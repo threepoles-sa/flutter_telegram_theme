@@ -24,6 +24,7 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/multi_select_dropdown.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/list_extension.dart';
@@ -487,11 +488,24 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                     alignment: Alignment.bottomCenter,
                     isLoading: state.requestStatus.isLoading,
                     onLoadingText: LocaleKeys.saving_changes.tr(),
-                    onPressed: () async => isFunctionActionAccessible()
-                        ? context
+                    onPressed: () async {
+                      if (isFunctionActionAccessible()) {
+                        // Check if there are any changes to save
+                        if (!state.isThereAnyChanges) {
+                          CustomSnackBar.warning(
+                            context,
+                            message:
+                                LocaleKeys.there_are_no_changes_to_save.tr(),
+                          );
+                          return;
+                        }
+
+                        // Proceed with submission
+                        context
                             .read<SalonSettingsCubit>()
-                            .submit(context: context)
-                        : null,
+                            .submit(context: context);
+                      }
+                    },
                   ),
                 ),
               ),

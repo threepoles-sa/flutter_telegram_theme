@@ -253,6 +253,7 @@ class _ServicesPackageEditingViewState
                   services: widget.servicesPackage?.services,
                   price: widget.servicesPackage?.price,
                   isActive: widget.servicesPackage?.isActive ?? true,
+                  originalPackage: widget.servicesPackage,
                 ),
               ),
               BlocProvider<UserSettingsCubit>.value(
@@ -319,9 +320,12 @@ class _ServicesPackageEditingViewState
                                                   .setImage(image);
                                             }
                                           }
-                                        },
-                                      ),
+                                        }
+                                      },
                                     ),
+                                  ),
+                                  child: Center(
+
                                     child: Stack(
                                       children: <Widget>[
                                         CircleAvatar(
@@ -884,6 +888,17 @@ class _ServicesPackageEditingViewState
                             if (!isFunctionActionAccessible()) {
                               return;
                             }
+
+                            if (!isNewServicesPackage &&
+                                !state.isThereAnyChanges) {
+                              CustomSnackBar.warning(
+                                context,
+                                message: LocaleKeys.there_are_no_changes_to_save
+                                    .tr(),
+                              );
+                              return;
+                            }
+
                             if (formKey.currentState!.validate()) {
                               if (state.services?.isEmpty ?? true) {
                                 CustomSnackBar.warning(

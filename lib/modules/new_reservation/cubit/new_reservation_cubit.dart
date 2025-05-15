@@ -66,6 +66,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                     Country.parse(
                       DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA',
                     ),
+            originalReservation: reservation,
+            originalSelectedTime: reservation?.startTime,
+            originalSpecialistId: reservation?.specialistId,
+            originalSelectedServices: reservation?.services,
+            originalSelectedServicesPackages: reservation?.servicesPackage,
+            originalClient: client,
+            originalIsDone: reservation?.startTime.isPast,
           ),
         );
 

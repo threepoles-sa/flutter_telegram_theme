@@ -107,6 +107,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                   serviceType: widget.service?.name,
                   price: widget.service?.price,
                   isActive: widget.service?.isActive ?? true,
+                  originalService: widget.service,
                 ),
               ),
               BlocProvider<UserSettingsCubit>.value(
@@ -424,6 +425,16 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                         if (!isFunctionActionAccessible()) {
                           return;
                         }
+
+                        if (!widget.isNewService && !state.isThereAnyChanges) {
+                          CustomSnackBar.warning(
+                            context,
+                            message:
+                                LocaleKeys.there_are_no_changes_to_save.tr(),
+                          );
+                          return;
+                        }
+
                         if (formKey.currentState!.validate()) {
                           if (widget.isNewService) {
                             await context

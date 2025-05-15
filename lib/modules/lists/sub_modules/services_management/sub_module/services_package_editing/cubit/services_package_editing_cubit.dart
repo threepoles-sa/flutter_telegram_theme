@@ -23,12 +23,14 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
     List<Service>? services,
     double? price,
     bool isActive = true,
+    ServicesPackage? originalPackage,
   }) : super(
           ServicesPackageEditingState(
             name: name,
             services: services,
             price: price,
             isActive: isActive,
+            originalPackage: originalPackage,
           ),
         );
 
