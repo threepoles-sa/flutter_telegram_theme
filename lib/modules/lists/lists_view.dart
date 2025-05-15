@@ -14,6 +14,7 @@ import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/subscription_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -994,53 +995,54 @@ class ListsView extends StatelessWidget {
                       ),
                     ),
 
-                    Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              'User Data: ',
-                              style: textTheme.titleLarge,
-                            ),
-                            kVerticalSpace,
-                            SelectableText(
-                              user
-                                  .toJson()
-                                  .entries
-                                  .map(
-                                    (MapEntry<String, dynamic> e) =>
-                                        '${e.key}: ${e.value}',
-                                  )
-                                  .join('\n'),
-                              textDirection: TextDirection.ltr,
-                              style: textTheme.titleMedium,
-                            ),
-                            kVerticalSpace,
-                            kVerticalSpace,
-                            Text(
-                              'Salon Data: ',
-                              style: textTheme.titleLarge,
-                            ),
-                            kVerticalSpace,
-                            SelectableText(
-                              salon
-                                  .toJson()
-                                  .entries
-                                  .map(
-                                    (MapEntry<String, dynamic> e) =>
-                                        '${e.key}: ${e.value}',
-                                  )
-                                  .join('\n'),
-                              textDirection: TextDirection.ltr,
-                              style: textTheme.titleMedium,
-                            ),
-                          ],
+                    if (flavor.isNotProduction)
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                'User Data: ',
+                                style: textTheme.titleLarge,
+                              ),
+                              kVerticalSpace,
+                              SelectableText(
+                                user
+                                    .toJson()
+                                    .entries
+                                    .map(
+                                      (MapEntry<String, dynamic> e) =>
+                                          '${e.key}: ${e.value}',
+                                    )
+                                    .join('\n'),
+                                textDirection: TextDirection.ltr,
+                                style: textTheme.titleMedium,
+                              ),
+                              kVerticalSpace,
+                              kVerticalSpace,
+                              Text(
+                                'Salon Data: ',
+                                style: textTheme.titleLarge,
+                              ),
+                              kVerticalSpace,
+                              SelectableText(
+                                salon
+                                    .toJson()
+                                    .entries
+                                    .map(
+                                      (MapEntry<String, dynamic> e) =>
+                                          '${e.key}: ${e.value}',
+                                    )
+                                    .join('\n'),
+                                textDirection: TextDirection.ltr,
+                                style: textTheme.titleMedium,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
                   ],
                 );
               },

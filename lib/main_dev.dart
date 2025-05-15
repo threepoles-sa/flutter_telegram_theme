@@ -6,21 +6,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/env.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/bloc_observer.dart';
 import 'package:salon_template/modules/app/app.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
-
-// declare your route as a global variable
-AppRouter globalAppRouter = AppRouter();
+import 'package:three_poles_core_app/data/models/enums/flavor.dart';
 
 /// The main entry point of the application.
 /// Initializes the necessary dependencies, sets up the app router,
 /// and initializes Sentry for error tracking.
 /// Finally, it runs the app and removes the native splash screen.
 void main() async {
+  flavor = Flavor.dev;
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   await Future.wait(
