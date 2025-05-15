@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.39 (2025-05-15)
+
+### Improvements
+
+- Enhancements on report module.
+
 ## 0.0.38 (2025-05-14)
 
 ### Improvements

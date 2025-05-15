@@ -242,9 +242,14 @@ class _PurchasesTabState extends State<PurchasesTab>
                           BuildContext context,
                           ReportsState state,
                         ) {
+                          final bool isShimmering = state
+                                  .purchasesBarChartTabReportStatus.isLoading &&
+                              state.purchasesBarChartTabReport == null;
                           final Map<DateTime, double>? report =
                               state.purchasesBarChartTabReport?.barChartData ??
-                                  DummyData.financialReport.barChartData;
+                                  (isShimmering
+                                      ? DummyData.financialReport.barChartData
+                                      : <DateTime, double>{});
                           final bool isGroupByDay =
                               state.purchasesTabFilterData.groupBy?.isDay ??
                                   true;
@@ -257,9 +262,7 @@ class _PurchasesTabState extends State<PurchasesTab>
                           );
 
                           return Skeletonizer(
-                            enabled: state.purchasesBarChartTabReportStatus
-                                    .isLoading &&
-                                state.purchasesBarChartTabReport == null,
+                            enabled: isShimmering,
                             child: Skeleton.shade(
                               child: BarChart(
                                 BarChartData(
@@ -406,12 +409,17 @@ class _PurchasesTabState extends State<PurchasesTab>
                             current.usersPurchasesStatus ||
                         previous.usersPurchases != current.usersPurchases,
                     builder: (BuildContext context, ReportsState state) {
+                      final bool isShimmering =
+                          state.usersPurchasesStatus.isLoading &&
+                              state.usersPurchases == null;
                       final List<FinancialReport> usersPurchases =
                           state.usersPurchases ??
-                              List<FinancialReport>.filled(
-                                isForSpecialist ? 1 : 5,
-                                DummyData.financialReport,
-                              );
+                              (isShimmering
+                                  ? List<FinancialReport>.filled(
+                                      isForSpecialist ? 1 : 5,
+                                      DummyData.financialReport,
+                                    )
+                                  : <FinancialReport>[]);
 
                       return Padding(
                         padding: const EdgeInsets.fromLTRB(12, 12, 12, 80),
@@ -419,7 +427,7 @@ class _PurchasesTabState extends State<PurchasesTab>
                           title: Text(
                             LocaleKeys.most_purchasing_specialists.tr(),
                           ),
-                          body: usersPurchases.isEmpty
+                          body: usersPurchases.isEmpty && !isShimmering
                               ? const EmptyDataWidget()
                               : Column(
                                   spacing: 16,

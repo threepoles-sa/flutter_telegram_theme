@@ -235,9 +235,14 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
                           ReportsState state,
                         ) {
                           final int showingTooltip = state.showingProfitTooltip;
-                          final Map<DateTime, double>? report =
-                              state.revenueBarChartTabReport?.barChartData ??
-                                  DummyData.financialReport.barChartData;
+                          final bool isShimmering =
+                              state.revenueBarChartTabReportStatus.isLoading &&
+                                  state.revenueBarChartTabReport == null;
+                          final Map<DateTime, double>? report = state
+                                  .revenueBarChartTabReport?.barChartData ??
+                              (isShimmering
+                                  ? DummyData.financialReport.barChartData
+                                  : <DateTime, double>{});
                           final bool isGroupByDay =
                               state.financialTabFilterData.groupBy?.isDay ??
                                   true;
@@ -249,9 +254,7 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
                           );
 
                           return Skeletonizer(
-                            enabled: state
-                                    .revenueBarChartTabReportStatus.isLoading &&
-                                state.revenueBarChartTabReport == null,
+                            enabled: isShimmering,
                             child: Skeleton.shade(
                               child: BarChart(
                                 BarChartData(
@@ -398,10 +401,13 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
                     builder: (BuildContext context, ReportsState state) {
                       final List<FinancialReport> usersFinancialReport =
                           state.usersFinancialReport ??
-                              List<FinancialReport>.filled(
-                                5,
-                                DummyData.financialReport,
-                              );
+                              (state.usersFinancialReport == null &&
+                                      state.usersFinancialReportStatus.isLoading
+                                  ? List<FinancialReport>.filled(
+                                      5,
+                                      DummyData.financialReport,
+                                    )
+                                  : <FinancialReport>[]);
 
                       return Padding(
                         padding: const EdgeInsets.fromLTRB(12, 12, 12, 80),
