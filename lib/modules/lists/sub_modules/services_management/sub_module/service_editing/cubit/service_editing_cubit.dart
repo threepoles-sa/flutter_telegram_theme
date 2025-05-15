@@ -23,12 +23,14 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
     MultipartFile? image,
     String? serviceType,
     double? price,
+    Service? originalService,
   }) : super(
           ServiceEditingState(
             image: image,
             price: price,
             isActive: isActive,
             name: serviceType,
+            originalService: originalService,
           ),
         );
 
