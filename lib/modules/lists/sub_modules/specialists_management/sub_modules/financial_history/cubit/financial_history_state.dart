@@ -4,8 +4,8 @@ class FinancialHistoryState extends Equatable {
   final RequestStatus requestStatus;
   final bool isContractShown;
   final PickerDateRange? dateRange;
-  final QueryList<Contract> queryContracts;
-  final QueryList<Incentive> queryIncentives;
+  final QueryList<Contract>? queryContracts;
+  final QueryList<Incentive>? queryIncentives;
   final bool isDateFilterFixed;
   final bool isAllMonthsSelected;
 

@@ -23,10 +23,14 @@ class CustomSalonNavBarWidget extends StatefulWidget {
   final TabsRouter pageController;
   final int currentIndex;
   final Function(int newIndex)? onChanged;
+  final User user;
+  final Salon salon;
 
   const CustomSalonNavBarWidget({
     required this.currentIndex,
     required this.pageController,
+    required this.user,
+    required this.salon,
     this.onChanged,
     super.key,
   });
@@ -51,13 +55,20 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
   @override
   void initState() {
     super.initState();
-    user = appServices.user ?? kNullUser;
-    salon = appServices.salon ?? kNullSalon;
+    user = widget.user;
+    salon = widget.salon;
   }
 
   void _updateIndex(int index) {
     widget.onChanged?.call(index);
     widget.pageController.setActiveIndex(index > 1 ? index - 1 : index);
+  }
+
+  @override
+  void didUpdateWidget(covariant CustomSalonNavBarWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    user = widget.user;
+    salon = widget.salon;
   }
 
   @override

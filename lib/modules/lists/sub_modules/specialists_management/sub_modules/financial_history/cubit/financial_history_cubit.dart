@@ -25,44 +25,70 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
     QueryList<Incentive>? initialIncentives,
   }) : super(
           FinancialHistoryState(
-            queryContracts: initialContracts ?? const QueryList<Contract>(),
-            queryIncentives: initialIncentives ?? const QueryList<Incentive>(),
+            queryContracts: initialContracts,
+            queryIncentives: initialIncentives,
+            requestStatus: RequestStatus.loading,
           ),
         );
 
   void toggleContract(bool isContractShown) =>
       emit(state.copyWith(isContractShown: isContractShown));
 
-  Future<bool> initData({
+  Future<String?> initData({
     PickerDateRange? dateRange,
-  }) {
+  }) async {
     try {
       emit(state.copyWith(requestStatus: RequestStatus.loading));
-      return Future.wait(<Future<Either<ApiException, QueryList<Object>>>>[
-        _userRepository.getUserContracts(
-          userId: _userId,
-          pickedDateRange: dateRange,
-        ),
-        _userRepository.getIncentives(userId: _userId),
-      ]).then((List<Either<ApiException, QueryList<Object>>> results) {
-        QueryList<Contract> queryContractsResult = state.queryContracts;
-        QueryList<Incentive> queryIncentivesResult = state.queryIncentives;
+      QueryList<Contract>? queryContractsResult;
+      QueryList<Incentive>? queryIncentivesResult;
+      String? errorMessage;
 
-        for (final Either<ApiException, QueryList<Object>> element in results) {
-          element.fold(
-            (ApiException error) {
-              logger.e('Error in initData: $error');
-            },
-            (QueryList<Object> value) {
-              if (value is QueryList<Contract>) {
-                queryContractsResult = value;
-              } else if (value is QueryList<Incentive>) {
-                queryIncentivesResult = value;
-              }
-            },
-          );
-        }
+      await Future.wait(<Future<void>>[
+        _userRepository
+            .getUserContracts(
+              userId: _userId,
+              pickedDateRange: dateRange,
+            )
+            .then(
+              (Either<ApiException, QueryList<Contract>> value) => value.fold(
+                (ApiException error) {
+                  logger.e('Error in getUserContracts: $error');
+                  errorMessage = error.message;
+                },
+                (QueryList<Contract> value) {
+                  queryContractsResult = value;
+                },
+              ),
+            ),
+        _userRepository
+            .getIncentives(
+              userId: _userId,
+              pickedDateRange: dateRange,
+            )
+            .then(
+              (Either<ApiException, QueryList<Incentive>> value) => value.fold(
+                (ApiException error) {
+                  logger.e('Error in getIncentives: $error');
+                  errorMessage = error.message;
+                },
+                (QueryList<Incentive> value) {
+                  queryIncentivesResult = value;
+                },
+              ),
+            ),
+      ]);
 
+      if (errorMessage != null) {
+        emit(
+          state.copyWith(
+            requestStatus: RequestStatus.failure,
+            queryContracts: queryContractsResult,
+            queryIncentives: queryIncentivesResult,
+            dateRange: dateRange,
+          ),
+        );
+        return errorMessage;
+      } else {
         emit(
           state.copyWith(
             requestStatus: RequestStatus.success,
@@ -71,18 +97,18 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
             dateRange: dateRange,
           ),
         );
-        return true;
-      });
+        return null;
+      }
     } catch (error, stackTrace) {
       logger.e('Error in initData', error: error, stackTrace: stackTrace);
       emit(state.copyWith(requestStatus: RequestStatus.failure));
-      return Future<bool>.value(false);
+      return LocaleKeys.error_happened.tr();
     }
   }
 
   Future<bool> loadMoreContracts() async {
     try {
-      if (state.queryContracts.isLastPage) {
+      if (state.queryContracts?.isLastPage ?? false) {
         return false;
       }
 
@@ -117,7 +143,7 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
 
   Future<bool> loadMoreIncentives() async {
     try {
-      if (state.queryIncentives.isLastPage) {
+      if (state.queryIncentives?.isLastPage ?? false) {
         return false;
       }
 
@@ -157,7 +183,7 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
                 final Incentive updatedIncentive =
                     incentive.copyWith(deletedAt: DateTime.now());
                 final List<Incentive> incentives =
-                    state.queryIncentives.data.toList();
+                    state.queryIncentives?.data.toList() ?? <Incentive>[];
                 final int index = incentives
                     .indexWhere((Incentive e) => e.id == incentive.id);
                 incentives[index] = updatedIncentive;
@@ -165,7 +191,7 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
                 emit(
                   state.copyWith(
                     queryIncentives:
-                        state.queryIncentives.copyWith(data: incentives),
+                        state.queryIncentives?.copyWith(data: incentives),
                   ),
                 );
                 return Right<String, Incentive>(updatedIncentive);
@@ -173,7 +199,7 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
             ),
           );
     } catch (e) {
-      return Left<String, Incentive>(LocaleKeys.error_happend.tr());
+      return Left<String, Incentive>(LocaleKeys.error_happened.tr());
     }
   }
 }

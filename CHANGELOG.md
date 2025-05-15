@@ -1,10 +1,61 @@
 # Changelog
 
+## 0.0.34 (2025-05-13)
+
+### Improvements
+
+- Enable financial history module for specialists and supervisors.
+
+
+## 0.0.33 (2025-05-12)
+
+### Improvements
+
+- Financial report connected to the API.
+- Auto select supplier in the purchase form.
+- Fixed: Purchases management module bugs.
+
+## 0.0.31 (2025-05-12)
+
+### Improvements
+
+- Fixed: Purchases management module bugs.
+
+## 0.0.30 (2025-05-11)
+
+### Improvements
+
+- Fixed: Account page bugs.
+  
+
+## 0.0.29 (2025-05-11)
+
+### Improvements
+
+- New UI updates for the financial report page.
+
+
+## 0.0.28 (2025-05-08)
+
+### Improvements
+
+- Improvements on the invoice generating. 
+
+
+## 0.0.27 (2025-05-07)
+
+### Improvements
+
+- Reset password fields after successful password update. 
+
+
 ## 0.0.26 (2025-05-07)
 
 ### Improvements
 
 - Disable time validation for the reservation form for creating a new confirmed reservation in the future.
+- Show 'Uncompleted' status in the reservations filter list instead of 'New'.
+- Fixed: Update user data in the profile page.
 
 
 ## 0.0.25 (2025-05-07)

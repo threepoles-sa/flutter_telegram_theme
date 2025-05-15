@@ -64,7 +64,7 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
     } catch (e) {
       emit(state.copyWith(moduleStatus: RequestStatus.failure));
       logger.e(e);
-      return LocaleKeys.error_happend.tr();
+      return LocaleKeys.error_happened.tr();
     }
   }
 

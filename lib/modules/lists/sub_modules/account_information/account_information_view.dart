@@ -33,10 +33,10 @@ import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/helper/device_helper.dart';
-import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/custom_rect_tween.dart';
 
 @RoutePage()
@@ -62,22 +62,23 @@ class AccountInformationView extends StatefulWidget {
 }
 
 class _AccountInformationViewState extends State<AccountInformationView> {
+  late User user = widget.user;
+  late Salon salon = widget.salon;
+  late final bool isUserSpecialist = widget.isUserSpecialist;
+
   late final TextEditingController nameController = TextEditingController(
     text: widget.isUserSpecialist ? widget.user.name : widget.salon.name,
   );
 
   late final TextEditingController phoneController = TextEditingController(
-      text: widget.user.fullPhoneNumber.formatPhoneNumber);
+    text: widget.user.fullPhoneNumber.formatPhoneNumber,
+  );
 
   late final TextEditingController emailController = TextEditingController(
     text: widget.user.email,
   );
 
   final TextEditingController commercialRegisterNameController =
-      TextEditingController();
-
-  final TextEditingController newPasswordController = TextEditingController();
-  final TextEditingController confirmPasswordController =
       TextEditingController();
 
   final AppServices appServices = GetIt.I.get<AppServices>();
@@ -108,8 +109,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
     phoneController.dispose();
     emailController.dispose();
     commercialRegisterNameController.dispose();
-    newPasswordController.dispose();
-    confirmPasswordController.dispose();
     emailFocusNode.dispose();
     confirmFocusNode.dispose();
     super.dispose();
@@ -120,6 +119,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
     final TextTheme textTheme = appTheme.textTheme;
     final StackRouter appRouter = context.appRouter;
     const EdgeInsets itemPadding = EdgeInsets.symmetric(vertical: 8);
+
+    final TextEditingController newPasswordController = TextEditingController();
+    final TextEditingController passwordVerificationController =
+        TextEditingController();
 
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
@@ -198,7 +201,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                       padding: itemPadding,
                       child: BorderlessTextField(
                         focusNode: confirmFocusNode,
-                        controller: confirmPasswordController,
+                        controller: passwordVerificationController,
                         isTextObscure: !isConfirmPasswordVisible,
                         labelWidget: RichText(
                           text: TextSpan(
@@ -259,44 +262,38 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                           // Validate form
                           if (formKey.currentState?.validate() ?? false) {
                             String? error;
+                            bool isSuccess = false;
                             setState(
                               () => isLoading = true,
                             );
                             // Move to OTP screen
                             await userRepository
                                 .sendOtp(
-                                  dialCode: widget.user.dialCode ?? '',
-                                  phoneNumber: widget.user.phoneNumber ?? '',
-                                  userRole: widget.user.role,
+                                  dialCode: user.dialCode ?? '',
+                                  phoneNumber: user.phoneNumber ?? '',
+                                  userRole: user.role,
                                 )
                                 .then(
-                                  (
-                                    Either<ApiException, String> value,
-                                  ) =>
+                                  (Either<ApiException, String> value) =>
                                       value.fold(
-                                    (
-                                      ApiException l,
-                                    ) =>
-                                        CustomSnackBar.error(
+                                    (ApiException l) => CustomSnackBar.error(
                                       context,
                                       message: l.message,
                                     ),
-                                    (
-                                      String otp,
-                                    ) async {
+                                    (String otp) async {
+                                      // Unfocus the text fields
+                                      FocusScope.of(sheetContext).unfocus();
+
                                       // Close the bottom sheet
-                                      setState(
-                                        () => isLoading = false,
-                                      );
+                                      setState(() => isLoading = false);
 
                                       // Move to OTP screen
                                       await appRouter
                                           .push(
                                         OtpRoute(
-                                          dialCode: widget.user.dialCode ?? '',
-                                          phoneNumber:
-                                              widget.user.phoneNumber ?? '',
-                                          userRole: widget.user.role,
+                                          dialCode: user.dialCode ?? '',
+                                          phoneNumber: user.phoneNumber ?? '',
+                                          userRole: user.role,
                                           otp: otp,
                                           verificationPurpose:
                                               VerificationPurpose
@@ -304,8 +301,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                           onOtpValidated: () async => context
                                               .read<AccountInformationCubit>()
                                               .updateUser(
-                                                password:
-                                                    newPasswordController.text,
+                                                password: newPasswordController
+                                                    .text
+                                                    .trim(),
                                               )
                                               .then(
                                                 (
@@ -313,7 +311,15 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                 ) =>
                                                     value.fold(
                                                   (String l) => error = l,
-                                                  (User r) => null,
+                                                  (User r) {
+                                                    // Reset the password fields
+                                                    newPasswordController
+                                                        .clear();
+                                                    passwordVerificationController
+                                                        .clear();
+
+                                                    isSuccess = true;
+                                                  },
                                                 ),
                                               ),
                                         ),
@@ -325,9 +331,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                           CustomSnackBar.error(
                                             context,
                                             message: error ??
-                                                LocaleKeys.error_happend.tr(),
+                                                LocaleKeys.error_happened.tr(),
                                           );
-                                        } else {
+                                        } else if (isSuccess) {
                                           await Navigator.of(
                                             sheetContext,
                                           ).maybePop();
@@ -410,10 +416,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
           create: (BuildContext context) => AccountInformationCubit(
             salonRepository,
             userRepository,
-            widget.salon.id ?? '',
-            widget.user.id ?? '',
-            user: widget.user,
-            salon: widget.user.role.isSpecialist ? null : widget.salon,
+            salon.id ?? '',
+            user.id ?? '',
+            user: user,
+            salon: user.role.isSpecialist ? null : salon,
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
@@ -507,19 +513,16 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                         radius: 36,
                                         backgroundColor: kWhiteColor200,
                                         backgroundImage: state.image == null
-                                            ? widget.isUserSpecialist
-                                                ? widget.user.imgUrl == null
+                                            ? isUserSpecialist
+                                                ? user.imgUrl == null
                                                     ? kPersonPlaceholder.image
                                                     : CachedNetworkImageProvider(
-                                                        widget.user.imgUrl ??
-                                                            '',
+                                                        user.imgUrl ?? '',
                                                       )
-                                                : widget.salon.imagePath.isBlank
+                                                : salon.imagePath.isBlank
                                                     ? kPersonPlaceholder.image
                                                     : CachedNetworkImageProvider(
-                                                        widget.salon
-                                                                .imagePath ??
-                                                            '',
+                                                        salon.imagePath ?? '',
                                                       )
                                             : kIsWeb
                                                 ? MemoryImage(
@@ -562,7 +565,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                               padding:
                                   const EdgeInsets.only(top: 8, bottom: 14),
                               child: Text(
-                                widget.isUserSpecialist
+                                isUserSpecialist
                                     ? state.user.name
                                     : (state.salon?.name ?? ''),
                                 style: textTheme.titleMedium,
@@ -593,7 +596,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                     emailFocusNode.requestFocus(),
                                 labelWidget: RichText(
                                   text: TextSpan(
-                                    text: widget.isUserSpecialist
+                                    text: isUserSpecialist
                                         ? LocaleKeys.name.tr()
                                         : LocaleKeys.salon_name.tr(),
                                     style: textTheme.bodyMedium?.copyWith(
@@ -616,7 +619,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                 validator: (String? value) =>
                                     FormValidator.required(
                                   value,
-                                  widget.isUserSpecialist
+                                  isUserSpecialist
                                       ? LocaleKeys.enter_your_name.tr()
                                       : LocaleKeys.enter_your_salon_name.tr(),
                                 ),
@@ -629,45 +632,34 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                             padding: itemPadding,
                             child: Directionality(
                               textDirection: TextDirection.ltr,
-                              child: BlocBuilder<AccountInformationCubit,
-                                  AccountInformationState>(
-                                buildWhen: (
-                                  AccountInformationState previous,
-                                  AccountInformationState current,
-                                ) =>
-                                    previous.phoneNumber !=
-                                        current.phoneNumber ||
-                                    previous.selectedCountry !=
-                                        current.selectedCountry,
-                                builder: (
-                                  BuildContext context,
-                                  AccountInformationState state,
-                                ) =>
-                                    BorderlessTextField(
-                                  controller: phoneController,
-                                  readOnly: true,
-                                  style: textTheme.bodyLarge
-                                      ?.copyWith(color: kDarkWhiteColor400),
-                                  labelWidget: Text(
-                                    LocaleKeys.phone_number.tr(),
-                                    style: textTheme.bodyLarge?.copyWith(
-                                      color: kDarkWhiteColor400,
+                              child: BorderlessTextField(
+                                controller: phoneController,
+                                readOnly: true,
+                                style: textTheme.bodyLarge
+                                    ?.copyWith(color: kDarkWhiteColor400),
+                                labelWidget: Text(
+                                  LocaleKeys.phone_number.tr(),
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kDarkWhiteColor400,
+                                  ),
+                                ),
+                                suffixWidget: InkWell(
+                                  onTap: () => appRouter.push(
+                                    UpdatePhoneNumberRoute(
+                                      onPhoneNumberUpdated: (
+                                        User updatedClient,
+                                      ) {
+                                        phoneController.text = updatedClient
+                                            .fullPhoneNumber.formatPhoneNumber;
+
+                                        widget.onUpdated
+                                            ?.call(updatedClient, null);
+                                      },
                                     ),
                                   ),
-                                  suffixWidget: InkWell(
-                                    onTap: () => appRouter.push(
-                                      UpdatePhoneNumberRoute(
-                                        onPhoneNumberUpdated: (
-                                          User updatedClient,
-                                        ) {
-                                          phoneController.text = updatedClient
-                                              .fullPhoneNumber
-                                              .formatPhoneNumber;
-
-                                          widget.onUpdated
-                                              ?.call(updatedClient, null);
-                                        },
-                                      ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 12.0,
                                     ),
                                     child: Row(
                                       spacing: 8,
@@ -756,7 +748,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                           ),
 
                           // 5- Location picker (if user is owner)
-                          if (!widget.isUserSpecialist && !kIsWeb)
+                          if (!isUserSpecialist && !kIsWeb)
                             Padding(
                               padding: itemPadding,
                               child: BlocBuilder<AccountInformationCubit,
@@ -774,231 +766,231 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                 builder: (
                                   BuildContext context,
                                   AccountInformationState state,
-                                ) => GestureDetector(
-                                    onTap: () async {
-                                      if (state.requestStatus.isLoading) {
-                                        return;
-                                      }
-                                
-                                      if (isFunctionNotAccessible(context)) {
-                                        return;
-                                      }
-                                
-                                      PlaceGeometry placeGeometry =
-                                          state.placeGeometry ??
-                                              state.salon?.placeGeometry ??
-                                              PlaceGeometry(
-                                                geohash: '',
-                                                latitude: 24.774265,
-                                                longitude: 46.738586,
+                                ) =>
+                                    GestureDetector(
+                                  onTap: () async {
+                                    if (state.requestStatus.isLoading) {
+                                      return;
+                                    }
+
+                                    if (isFunctionNotAccessible(context)) {
+                                      return;
+                                    }
+
+                                    PlaceGeometry placeGeometry =
+                                        state.placeGeometry ??
+                                            state.salon?.placeGeometry ??
+                                            PlaceGeometry(
+                                              geohash: '',
+                                              latitude: 24.774265,
+                                              longitude: 46.738586,
+                                            );
+
+                                    await appRouter.push(
+                                      PlacePickerRoute(
+                                        initialPosition:
+                                            placeGeometry.getLatLng,
+                                        onPlacePicked: (
+                                          Map<String, dynamic> result,
+                                        ) {
+                                          context
+                                              .read<AccountInformationCubit>()
+                                              .addressChanged(
+                                                placemark: result['placemark']
+                                                    as Placemark,
+                                                placeGeometry:
+                                                    result['placeGeometry']
+                                                        as PlaceGeometry,
                                               );
-                                
-                                      await appRouter.push(
-                                        PlacePickerRoute(
-                                          initialPosition:
-                                              placeGeometry.getLatLng,
-                                          onPlacePicked: (
-                                            Map<String, dynamic> result,
-                                          ) {
-                                            context
-                                                .read<AccountInformationCubit>()
-                                                .addressChanged(
-                                                  placemark: result['placemark']
-                                                      as Placemark,
-                                                  placeGeometry:
-                                                      result['placeGeometry']
-                                                          as PlaceGeometry,
-                                                );
-                                
-                                            logger
-                                                .i('PlacePickerRoute: $result');
-                                          },
-                                        ),
-                                      );
-                                    },
-                                    child: SizedBox(
-                                      height: 80,
-                                      width: double.maxFinite,
-                                      child: ClipRRect(
-                                        borderRadius: kDefaultRadius,
-                                        child: Stack(
-                                          children: <Widget>[
-                                            Image.asset(
-                                              AppStrings.googleMapBGImage,
-                                              width: size.width,
-                                              fit: BoxFit.cover,
+
+                                          logger.i('PlacePickerRoute: $result');
+                                        },
+                                      ),
+                                    );
+                                  },
+                                  child: SizedBox(
+                                    height: 80,
+                                    width: double.maxFinite,
+                                    child: ClipRRect(
+                                      borderRadius: kDefaultRadius,
+                                      child: Stack(
+                                        children: <Widget>[
+                                          Image.asset(
+                                            AppStrings.googleMapBGImage,
+                                            width: size.width,
+                                            fit: BoxFit.cover,
+                                          ),
+                                          Container(
+                                            height: 80,
+                                            decoration: BoxDecoration(
+                                              color: kBlackColor.withOpacity2,
                                             ),
-                                            Container(
-                                              height: 80,
-                                              decoration: BoxDecoration(
-                                                color: kBlackColor.withOpacity2,
-                                              ),
-                                              child: Align(
-                                                alignment: Alignment.center,
-                                                child: Container(
-                                                  constraints:
-                                                      const BoxConstraints(
-                                                    minHeight: 36,
-                                                    maxHeight: 56,
+                                            child: Align(
+                                              alignment: Alignment.center,
+                                              child: Container(
+                                                constraints:
+                                                    const BoxConstraints(
+                                                  minHeight: 36,
+                                                  maxHeight: 56,
+                                                ),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  vertical: 0,
+                                                  horizontal: 16,
+                                                ),
+                                                margin:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 16,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: kWhiteColor,
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                    300,
                                                   ),
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                    vertical: 0,
-                                                    horizontal: 16,
-                                                  ),
-                                                  margin: const EdgeInsets
-                                                      .symmetric(
-                                                    horizontal: 16,
-                                                  ),
-                                                  decoration: BoxDecoration(
-                                                    color: kWhiteColor,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                      300,
-                                                    ),
-                                                  ),
-                                                  child: state.placemark == null
-                                                      ? state.salon
-                                                                  ?.placeGeometry ==
-                                                              null
-                                                          ? Column(
-                                                              mainAxisAlignment:
-                                                                  MainAxisAlignment
-                                                                      .center,
-                                                              mainAxisSize:
-                                                                  MainAxisSize
-                                                                      .min,
-                                                              children: <Widget>[
-                                                                Text(
-                                                                  LocaleKeys
-                                                                      .salon_location_on_map
-                                                                      .tr(),
-                                                                  textAlign:
-                                                                      TextAlign
-                                                                          .center,
-                                                                  style: textTheme
-                                                                      .bodyLarge
-                                                                      ?.copyWith(
-                                                                    color:
-                                                                        kDarkWhiteColor500,
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                            )
-                                                          : Column(
-                                                              mainAxisAlignment:
-                                                                  MainAxisAlignment
-                                                                      .center,
-                                                              crossAxisAlignment:
-                                                                  CrossAxisAlignment
-                                                                      .center,
-                                                              mainAxisSize:
-                                                                  MainAxisSize
-                                                                      .min,
-                                                              children: <Widget>[
-                                                                Padding(
-                                                                  padding:
-                                                                      const EdgeInsets
-                                                                          .only(
-                                                                    bottom: 3,
-                                                                  ),
-                                                                  child: Text(
-                                                                    state.placeGeometry
-                                                                            ?.cityCode ??
-                                                                        '',
-                                                                    style: textTheme
-                                                                        .bodyLarge,
-                                                                  ),
-                                                                ),
-                                                                Padding(
-                                                                  padding:
-                                                                      const EdgeInsets
-                                                                          .only(
-                                                                    bottom: 4,
-                                                                  ),
-                                                                  child: Text(
-                                                                    state.placeGeometry
-                                                                            ?.address ??
-                                                                        '',
-                                                                    textAlign:
-                                                                        TextAlign
-                                                                            .center,
-                                                                    overflow:
-                                                                        TextOverflow
-                                                                            .ellipsis,
-                                                                    style: textTheme
-                                                                        .bodySmall
-                                                                        ?.copyWith(
-                                                                      color:
-                                                                          kDarkWhiteColor500,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                            )
-                                                      : Column(
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .center,
-                                                          crossAxisAlignment:
-                                                              CrossAxisAlignment
-                                                                  .center,
-                                                          mainAxisSize:
-                                                              MainAxisSize.min,
-                                                          children: <Widget>[
-                                                            Padding(
-                                                              padding:
-                                                                  const EdgeInsets
-                                                                      .only(
-                                                                bottom: 3,
-                                                              ),
-                                                              child: Text(
-                                                                state.placemark
-                                                                        ?.locality ??
-                                                                    '',
-                                                                style: textTheme
-                                                                    .bodyLarge,
-                                                              ),
-                                                            ),
-                                                            Padding(
-                                                              padding:
-                                                                  const EdgeInsets
-                                                                      .only(
-                                                                bottom: 4,
-                                                              ),
-                                                              child: Text(
-                                                                state.placemark
-                                                                        ?.street ??
-                                                                    '',
+                                                ),
+                                                child: state.placemark == null
+                                                    ? state.salon
+                                                                ?.placeGeometry ==
+                                                            null
+                                                        ? Column(
+                                                            mainAxisAlignment:
+                                                                MainAxisAlignment
+                                                                    .center,
+                                                            mainAxisSize:
+                                                                MainAxisSize
+                                                                    .min,
+                                                            children: <Widget>[
+                                                              Text(
+                                                                LocaleKeys
+                                                                    .salon_location_on_map
+                                                                    .tr(),
                                                                 textAlign:
                                                                     TextAlign
                                                                         .center,
-                                                                overflow:
-                                                                    TextOverflow
-                                                                        .ellipsis,
                                                                 style: textTheme
-                                                                    .bodySmall
+                                                                    .bodyLarge
                                                                     ?.copyWith(
                                                                   color:
                                                                       kDarkWhiteColor500,
                                                                 ),
                                                               ),
+                                                            ],
+                                                          )
+                                                        : Column(
+                                                            mainAxisAlignment:
+                                                                MainAxisAlignment
+                                                                    .center,
+                                                            crossAxisAlignment:
+                                                                CrossAxisAlignment
+                                                                    .center,
+                                                            mainAxisSize:
+                                                                MainAxisSize
+                                                                    .min,
+                                                            children: <Widget>[
+                                                              Padding(
+                                                                padding:
+                                                                    const EdgeInsets
+                                                                        .only(
+                                                                  bottom: 3,
+                                                                ),
+                                                                child: Text(
+                                                                  state.placeGeometry
+                                                                          ?.cityCode ??
+                                                                      '',
+                                                                  style: textTheme
+                                                                      .bodyLarge,
+                                                                ),
+                                                              ),
+                                                              Padding(
+                                                                padding:
+                                                                    const EdgeInsets
+                                                                        .only(
+                                                                  bottom: 4,
+                                                                ),
+                                                                child: Text(
+                                                                  state.placeGeometry
+                                                                          ?.address ??
+                                                                      '',
+                                                                  textAlign:
+                                                                      TextAlign
+                                                                          .center,
+                                                                  overflow:
+                                                                      TextOverflow
+                                                                          .ellipsis,
+                                                                  style: textTheme
+                                                                      .bodySmall
+                                                                      ?.copyWith(
+                                                                    color:
+                                                                        kDarkWhiteColor500,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          )
+                                                    : Column(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .center,
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .center,
+                                                        mainAxisSize:
+                                                            MainAxisSize.min,
+                                                        children: <Widget>[
+                                                          Padding(
+                                                            padding:
+                                                                const EdgeInsets
+                                                                    .only(
+                                                              bottom: 3,
                                                             ),
-                                                          ],
-                                                        ),
-                                                ),
+                                                            child: Text(
+                                                              state.placemark
+                                                                      ?.locality ??
+                                                                  '',
+                                                              style: textTheme
+                                                                  .bodyLarge,
+                                                            ),
+                                                          ),
+                                                          Padding(
+                                                            padding:
+                                                                const EdgeInsets
+                                                                    .only(
+                                                              bottom: 4,
+                                                            ),
+                                                            child: Text(
+                                                              state.placemark
+                                                                      ?.street ??
+                                                                  '',
+                                                              textAlign:
+                                                                  TextAlign
+                                                                      .center,
+                                                              overflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
+                                                              style: textTheme
+                                                                  .bodySmall
+                                                                  ?.copyWith(
+                                                                color:
+                                                                    kDarkWhiteColor500,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
                                               ),
                                             ),
-                                          ],
-                                        ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
+                                ),
                               ),
                             ),
 
                           // 6- Commercial register
-                          if (!widget.isUserSpecialist)
+                          if (!isUserSpecialist)
                             Padding(
                               padding: itemPadding,
                               child: BlocBuilder<AccountInformationCubit,
@@ -1093,7 +1085,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                       CustomSnackBar.error(
                                                         context,
                                                         message: LocaleKeys
-                                                            .error_happend
+                                                            .error_happened
                                                             .tr(),
                                                       );
                                                     }
@@ -1135,217 +1127,218 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                         ),
 
                                         // Open file from local storage or from URL
-                                        suffixWidget: Padding(
-                                          padding:
-                                              const EdgeInsetsDirectional.only(
-                                            end: 6,
-                                          ),
-                                          child: GestureDetector(
-                                            onTap: () =>
-                                                DialogHelper.showHeroDialog(
-                                              context,
-                                              tag:
-                                                  'commercial_register_preview',
-                                              child: Stack(
-                                                children: <Widget>[
-                                                  Padding(
-                                                    padding: EdgeInsets.only(
-                                                      bottom:
-                                                          commercialRegister !=
-                                                                  null
-                                                              ? 80.0
-                                                              : 0,
-                                                    ),
-                                                    child: commercialRegister !=
-                                                            null
-                                                        ? isPickedRegisterPhoto
-                                                            ? ClipRRect(
-                                                                borderRadius:
-                                                                    kDefaultRadius,
-                                                                child: commercialRegister
-                                                                            .path ==
-                                                                        null
-                                                                    ? Image
-                                                                        .memory(
-                                                                        commercialRegister
-                                                                            .bytes!,
-                                                                      )
-                                                                    : Image
-                                                                        .file(
-                                                                        File(
-                                                                          commercialRegister
-                                                                              .path!,
-                                                                        ),
-                                                                      ),
-                                                              )
-                                                            : SizedBox(
-                                                                height: 400,
-                                                                child: commercialRegister
-                                                                            .path ==
-                                                                        null
-                                                                    ? SfPdfViewer
-                                                                        .memory(
-                                                                        commercialRegister
-                                                                            .bytes!,
-                                                                      )
-                                                                    : SfPdfViewer
-                                                                        .file(
-                                                                        File(
-                                                                          commercialRegister
-                                                                              .path!,
-                                                                        ),
-                                                                      ),
-                                                              )
-                                                        : commercialRegisterUrl
-                                                                .isNotBlank
-                                                            ? isPickedRegisterPhoto
-                                                                ? ClipRRect(
-                                                                    borderRadius:
-                                                                        kDefaultRadius,
-                                                                    child:
-                                                                        CachedNetworkImage(
-                                                                      imageUrl:
-                                                                          commercialRegisterUrl ??
-                                                                              '',
-                                                                      placeholder: (
-                                                                        BuildContext
-                                                                            context,
-                                                                        String
-                                                                            url,
-                                                                      ) =>
-                                                                          const Center(
-                                                                        child:
-                                                                            CircularProgressIndicator(),
-                                                                      ),
-                                                                      errorWidget: (
-                                                                        BuildContext
-                                                                            context,
-                                                                        String
-                                                                            url,
-                                                                        Object
-                                                                            error,
-                                                                      ) =>
-                                                                          const Icon(
-                                                                        Icons
-                                                                            .error,
-                                                                      ),
-                                                                    ),
-                                                                  )
-                                                                : SizedBox(
-                                                                    height: 400,
-                                                                    child: SfPdfViewer
-                                                                        .network(
-                                                                      commercialRegisterUrl ??
-                                                                          '',
-                                                                    ),
-                                                                  )
-                                                            : kEmptyWidget,
+                                        suffixWidget: InkWell(
+                                          onTap: () =>
+                                              DialogHelper.showHeroDialog(
+                                            context,
+                                            tag: 'commercial_register_preview',
+                                            child: Stack(
+                                              children: <Widget>[
+                                                Padding(
+                                                  padding: EdgeInsets.only(
+                                                    bottom:
+                                                        commercialRegister !=
+                                                                null
+                                                            ? 80.0
+                                                            : 0,
                                                   ),
+                                                  child: commercialRegister !=
+                                                          null
+                                                      ? isPickedRegisterPhoto
+                                                          ? ClipRRect(
+                                                              borderRadius:
+                                                                  kDefaultRadius,
+                                                              child: commercialRegister
+                                                                          .path ==
+                                                                      null
+                                                                  ? Image
+                                                                      .memory(
+                                                                      commercialRegister
+                                                                          .bytes!,
+                                                                    )
+                                                                  : Image.file(
+                                                                      File(
+                                                                        commercialRegister
+                                                                            .path!,
+                                                                      ),
+                                                                    ),
+                                                            )
+                                                          : SizedBox(
+                                                              height: 400,
+                                                              child: commercialRegister
+                                                                          .path ==
+                                                                      null
+                                                                  ? SfPdfViewer
+                                                                      .memory(
+                                                                      commercialRegister
+                                                                          .bytes!,
+                                                                    )
+                                                                  : SfPdfViewer
+                                                                      .file(
+                                                                      File(
+                                                                        commercialRegister
+                                                                            .path!,
+                                                                      ),
+                                                                    ),
+                                                            )
+                                                      : commercialRegisterUrl
+                                                              .isNotBlank
+                                                          ? isPickedRegisterPhoto
+                                                              ? ClipRRect(
+                                                                  borderRadius:
+                                                                      kDefaultRadius,
+                                                                  child:
+                                                                      CachedNetworkImage(
+                                                                    imageUrl:
+                                                                        commercialRegisterUrl ??
+                                                                            '',
+                                                                    placeholder: (
+                                                                      BuildContext
+                                                                          context,
+                                                                      String
+                                                                          url,
+                                                                    ) =>
+                                                                        const Center(
+                                                                      child:
+                                                                          CircularProgressIndicator(),
+                                                                    ),
+                                                                    errorWidget: (
+                                                                      BuildContext
+                                                                          context,
+                                                                      String
+                                                                          url,
+                                                                      Object
+                                                                          error,
+                                                                    ) =>
+                                                                        const Icon(
+                                                                      Icons
+                                                                          .error,
+                                                                    ),
+                                                                  ),
+                                                                )
+                                                              : SizedBox(
+                                                                  height: 400,
+                                                                  child: SfPdfViewer
+                                                                      .network(
+                                                                    commercialRegisterUrl ??
+                                                                        '',
+                                                                  ),
+                                                                )
+                                                          : kEmptyWidget,
+                                                ),
 
-                                                  // Delete button
-                                                  if (commercialRegister !=
-                                                      null)
-                                                    Positioned(
-                                                      bottom: 0,
-                                                      left: 0,
-                                                      right: 0,
-                                                      child: Center(
-                                                        child: ElevatedButton(
-                                                          style:
-                                                              kRedElevatedOutlinedButtonTheme,
-                                                          child: Row(
-                                                            spacing: 8,
-                                                            mainAxisSize:
-                                                                MainAxisSize
-                                                                    .min,
-                                                            children: <Widget>[
-                                                              const Icon(
-                                                                Icons.delete,
-                                                              ),
-                                                              Text(
-                                                                LocaleKeys
-                                                                    .remove_file
-                                                                    .tr(),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                          onPressed: () {
-                                                            if (state
-                                                                .requestStatus
-                                                                .isLoading) {
-                                                              return;
-                                                            }
-
-                                                            Navigator.of(
-                                                              context,
-                                                            ).pop();
-
-                                                            // Delete the file after the dialog is closed
-                                                            Future<void>.delayed(
-                                                                kThemeAnimationDuration,
-                                                                () {
-                                                              // Clear the text field
-                                                              commercialRegisterNameController
-                                                                  .clear();
-
-                                                              // Remove the file from the state
-                                                              context.mounted
-                                                                  ? context
-                                                                      .read<
-                                                                          AccountInformationCubit>()
-                                                                      .commercialRegisterChanged(
-                                                                        null,
-                                                                        false,
-                                                                      )
-                                                                  : null;
-                                                            });
-                                                          },
-                                                        ),
-                                                      ),
-                                                    ),
-
-                                                  // Close button
-                                                  Align(
-                                                    alignment:
-                                                        AlignmentDirectional
-                                                            .topEnd,
-                                                    child: GestureDetector(
-                                                      behavior: HitTestBehavior
-                                                          .opaque,
-                                                      onTap: () async =>
-                                                          Navigator.of(
-                                                        context,
-                                                      ).pop(),
-                                                      child: Container(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .all(2),
-                                                        margin: const EdgeInsets
-                                                            .all(8),
-                                                        decoration:
-                                                            const BoxDecoration(
-                                                          shape:
-                                                              BoxShape.circle,
-                                                          color: kWhiteColor,
-                                                          border: Border
-                                                              .fromBorderSide(
-                                                            BorderSide(
-                                                              color: kRedColor,
-                                                              width: 2,
+                                                // Delete button
+                                                if (commercialRegister != null)
+                                                  Positioned(
+                                                    bottom: 0,
+                                                    left: 0,
+                                                    right: 0,
+                                                    child: Center(
+                                                      child: ElevatedButton(
+                                                        style:
+                                                            kRedElevatedOutlinedButtonTheme,
+                                                        child: Row(
+                                                          spacing: 8,
+                                                          mainAxisSize:
+                                                              MainAxisSize.min,
+                                                          children: <Widget>[
+                                                            const Icon(
+                                                              Icons.delete,
                                                             ),
-                                                          ),
+                                                            Text(
+                                                              LocaleKeys
+                                                                  .remove_file
+                                                                  .tr(),
+                                                            ),
+                                                          ],
                                                         ),
-                                                        child: const Icon(
-                                                          Icons.close,
-                                                          color: kRedColor,
-                                                        ),
+                                                        onPressed: () {
+                                                          if (state
+                                                              .requestStatus
+                                                              .isLoading) {
+                                                            return;
+                                                          }
+
+                                                          Navigator.of(
+                                                            context,
+                                                          ).pop();
+
+                                                          // Delete the file after the dialog is closed
+                                                          Future<void>.delayed(
+                                                              kThemeAnimationDuration,
+                                                              () {
+                                                            // Clear the text field
+                                                            commercialRegisterNameController
+                                                                .clear();
+
+                                                            // Remove the file from the state
+                                                            context.mounted
+                                                                ? context
+                                                                    .read<
+                                                                        AccountInformationCubit>()
+                                                                    .commercialRegisterChanged(
+                                                                      null,
+                                                                      false,
+                                                                    )
+                                                                : null;
+                                                          });
+                                                        },
                                                       ),
                                                     ),
                                                   ),
-                                                ],
-                                              ),
+
+                                                // Close button
+                                                Align(
+                                                  alignment:
+                                                      AlignmentDirectional
+                                                          .topEnd,
+                                                  child: GestureDetector(
+                                                    behavior:
+                                                        HitTestBehavior.opaque,
+                                                    onTap: () async =>
+                                                        Navigator.of(
+                                                      context,
+                                                    ).pop(),
+                                                    child: Container(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                        2,
+                                                      ),
+                                                      margin:
+                                                          const EdgeInsets.all(
+                                                        8,
+                                                      ),
+                                                      decoration:
+                                                          const BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        color: kWhiteColor,
+                                                        border: Border
+                                                            .fromBorderSide(
+                                                          BorderSide(
+                                                            color: kRedColor,
+                                                            width: 2,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      child: const Icon(
+                                                        Icons.close,
+                                                        color: kRedColor,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
-                                            child: const Icon(
+                                          ),
+                                          child: const Padding(
+                                            padding:
+                                                EdgeInsetsDirectional.fromSTEB(
+                                              12,
+                                              12,
+                                              5,
+                                              12,
+                                            ),
+                                            child: Icon(
                                               Icons.visibility_outlined,
                                               color: kBlackColor,
                                             ),
@@ -1399,7 +1392,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                             ),
                           ),
 
-                          if (!widget.isUserSpecialist)
+                          if (!isUserSpecialist)
                             // - Delete account button
                             Padding(
                               padding: itemPadding,
@@ -1504,15 +1497,13 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                     // Move to OTP screen
                                                     appRouter.push(
                                                       OtpRoute(
-                                                        dialCode: widget.user
-                                                                .dialCode ??
-                                                            '',
-                                                        phoneNumber: widget.user
-                                                                .phoneNumber ??
-                                                            '',
+                                                        dialCode:
+                                                            user.dialCode ?? '',
+                                                        phoneNumber:
+                                                            user.phoneNumber ??
+                                                                '',
                                                         otp: '',
-                                                        userRole:
-                                                            widget.user.role,
+                                                        userRole: user.role,
                                                         verificationPurpose:
                                                             VerificationPurpose
                                                                 .deleteAccount,
@@ -1603,24 +1594,15 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                               }
 
                               if (formKey.currentState!.validate()) {
-                                final String phoneNumber =
-                                    phoneController.text.trim();
-                                if (widget.isUserSpecialist) {
-                                  // Update user data
-                                  final String trimmedName =
-                                      nameController.text.trim();
-                                  final String trimmedPhone =
-                                      phoneNumber.trim();
-                                  final String trimmedEmail =
-                                      emailController.text.trim();
+                                final String trimmedName =
+                                    nameController.text.trim();
+                                final String trimmedEmail =
+                                    emailController.text.trim();
 
+                                if (isUserSpecialist) {
                                   await context
                                       .read<AccountInformationCubit>()
                                       .updateUser(
-                                        phoneNumber: state.user.phoneNumber !=
-                                                trimmedPhone
-                                            ? trimmedPhone
-                                            : null,
                                         name: state.user.name != trimmedName
                                             ? trimmedName
                                             : null,
@@ -1630,28 +1612,21 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                         password: null,
                                       )
                                       .then(
-                                        (
-                                          Either<String, User> value,
-                                        ) =>
+                                        (Either<String, User> value) =>
                                             value.fold(
                                           (String l) => CustomSnackBar.error(
                                             context,
                                             message: l,
                                           ),
-                                          (User r) =>
-                                              widget.onUpdated?.call(r, null),
+                                          (User r) {
+                                            user = r;
+                                            return widget.onUpdated
+                                                ?.call(r, null);
+                                          },
                                         ),
                                       );
                                 } else {
                                   // Update salon and user data
-
-                                  final String trimmedName =
-                                      nameController.text.trim();
-                                  final String trimmedPhone =
-                                      phoneNumber.trim();
-                                  final String trimmedEmail =
-                                      emailController.text.trim();
-
                                   context
                                       .read<AccountInformationCubit>()
                                       .updateSalonInformation(
@@ -1663,10 +1638,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                             state.salon?.name != trimmedName
                                                 ? trimmedName
                                                 : null,
-                                        phoneNumber: state.user.phoneNumber !=
-                                                trimmedPhone
-                                            ? trimmedPhone
-                                            : null,
                                         email: (state.user.email ?? '') !=
                                                 trimmedEmail
                                             ? trimmedEmail
@@ -1684,6 +1655,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                             message: error,
                                           ),
                                           (Tuple2<Salon, User> result) {
+                                            // Update the user data
+                                            salon = result.value1;
+                                            user = result.value2;
+
                                             widget.onUpdated?.call(
                                               result.value2,
                                               result.value1,

@@ -138,7 +138,9 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
                         textChanged: (String value) {
                           logger.d('Text changed: $value');
                           textChanged(value);
-                          fieldState.didChange(value);
+                          if (fieldState.mounted) {
+                            fieldState.didChange(value);
+                          }
                         },
                         focusNode: focusNode,
                         textInputAction: textInputAction,

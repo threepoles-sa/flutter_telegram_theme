@@ -1,6 +1,5 @@
-import 'dart:developer';
-
 import 'package:auto_route/annotations.dart';
+import 'package:collection/collection.dart';
 import 'package:dart_geohash/dart_geohash.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -15,6 +14,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
+import 'package:three_poles_core_app/global.dart';
 
 @RoutePage()
 class PlacePickerView extends StatelessWidget {
@@ -134,8 +134,8 @@ class PlacePickerView extends StatelessWidget {
                 allFields: true,
               );
 
-              log('**//** Place details: ${details.body?.name}');
-              log('**//** Opening hours: ${details.body?.currentOpeningHours}');
+              logger.i('**//** Place details: ${details.body?.name}');
+              logger.i('**//** Opening hours: ${details.body?.currentOpeningHours}');
 
               extractOpeningHours(details.body, pickedWeekDays);
 
@@ -144,6 +144,18 @@ class PlacePickerView extends StatelessWidget {
                 details.body?.location?.longitude ?? 0,
                 details.body?.location?.latitude ?? 0,
               );
+
+              final String? countryCode = details.body?.addressComponents
+                  ?.firstWhereOrNull((new_places.AddressComponent element) =>
+                      element.types?.contains(new_places.PlaceType.country) ??
+                      false)
+                  ?.shortText;
+
+              final String? city = details.body?.addressComponents
+                  ?.firstWhereOrNull((new_places.AddressComponent element) =>
+                      element.types?.contains(new_places.PlaceType.locality) ??
+                      false)
+                  ?.shortText;
 
               onPlacePicked?.call(<String, dynamic>{
                 'opening_hours': pickedWeekDays,
@@ -156,14 +168,8 @@ class PlacePickerView extends StatelessWidget {
                   geohash: geohash,
                   latitude: details.body?.location?.latitude ?? 0,
                   longitude: details.body?.location?.longitude ?? 0,
-                  cityCode: getAddressComponentShortText(
-                    details.body?.addressComponents,
-                    'locality',
-                  ),
-                  countryCode: getAddressComponentShortText(
-                    details.body?.addressComponents,
-                    'country',
-                  ),
+                  countryCode: countryCode,
+                  cityCode: city,
                   address: details.body?.formattedAddress,
                   addressAr: details.body?.formattedAddress,
                 ),
@@ -181,26 +187,6 @@ class PlacePickerView extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String getAddressComponentShortText(
-    List<new_places.AddressComponent>? components,
-    String type,
-  ) {
-    if (components == null) {
-      return '';
-    }
-    try {
-      return components
-              .firstWhere(
-                (new_places.AddressComponent c) =>
-                    c.types != null && c.types!.contains(type),
-              )
-              .shortText ??
-          '';
-    } catch (e) {
-      return '';
-    }
   }
 
   void extractOpeningHours(

@@ -36,4 +36,12 @@ final class Endpoints {
   static const String checkPassword = '$authentication/checkPassword';
   static const String subscription = '$authentication/subscription';
   static const String settings = '/Settings';
+
+  static const String financialReport = '/financialReports';
+  static const String generalReport = '$financialReport/generalReports/financialManagement';
+  static const String generalPurchasesReport = '$financialReport/generalReports/purchases/summary';
+  static const String purchasesBarChartData = '$financialReport/purchases/charts';
+  static const String usersPurchases = '$financialReport/purchases/users';
+  static const String revenueBarChartData = '$financialReport/financialManagement/orders/charts';
+  static const String usersGeneralReports = '$financialReport/financialManagement/topSpecialists';
 }

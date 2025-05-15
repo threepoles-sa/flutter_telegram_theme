@@ -1,4 +1,3 @@
-import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
@@ -11,16 +10,15 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
-import 'package:three_poles_core_app/helper/device_helper.dart';
 
 part 'account_information_state.dart';
 
@@ -46,15 +44,9 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
             user: user,
             salon: salon,
             name: user.role.isAdmin ? salon?.name ?? user.name : user.name,
-            phoneNumber: user.phoneNumber,
             email: user.email,
             placeGeometry: user.role.isAdmin ? salon?.placeGeometry : null,
             requestStatus: RequestStatus.initial,
-            selectedCountry:
-                CountryParser.tryParsePhoneCode(user.dialCode ?? '') ??
-                    Country.parse(
-                      DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA',
-                    ),
           ),
         );
 
@@ -75,29 +67,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
           requestStatus: initial ? null : RequestStatus.ready,
         ),
       );
-
-  /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
-  void setPhoneNumber(String? phoneNumber) {
-    final int phoneNumberLength =
-        state.selectedCountry.intlCountry?.maxLength ?? 0;
-
-    final String? input = phoneNumber?.trim(); // Trim input
-    if (input == null || input.length != phoneNumberLength) {
-      emit(
-        state.copyWith(
-          phoneNumber: input,
-          requestStatus: RequestStatus.initial,
-        ),
-      );
-    } else {
-      emit(
-        state.copyWith(
-          phoneNumber: input,
-          requestStatus: RequestStatus.ready,
-        ),
-      );
-    }
-  }
 
   /// Validate email address
   void setEmail(String? email) {
@@ -154,9 +123,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
         ),
       );
 
-  void setSelectedCountry(Country? country) =>
-      emit(state.copyWith(selectedCountry: country));
-
   void setName(String? name) => emit(
         state.copyWith(
           name: name?.trim(),
@@ -171,7 +137,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
 
   Future<Either<String, Tuple2<Salon, User>>> updateSalonInformation({
     String? salonName,
-    String? phoneNumber,
     PlaceGeometry? placeGeometry,
     String? email,
   }) async {
@@ -195,12 +160,11 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
               ),
       ]);
 
-      logger.i('salon name: $salonName\n'
-          'phone number: $phoneNumber\n'
-          'email: $email\n'
-          'place geometry: $placeGeometry\n'
-          'salon logo: ${state.image?.name}\n'
-          'commercial register: ${state.commercialRegister?.name}');
+
+      final NavigationCubit? navigationCubit =
+          GetIt.I.isRegistered<NavigationCubit>()
+              ? GetIt.I<NavigationCubit>()
+              : null;
 
       await Future.wait(<Future<void>>[
         // Updating salon information
@@ -224,26 +188,22 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
 
                     // Updating local data
                     GetIt.I<AppServices>().updateSalon(r);
+
+                    if (state.image != null && navigationCubit != null) {
+                      navigationCubit.setSalon(r);
+                    }
                   },
                 ),
               ),
 
         // Updating user information
-        if (salonName != null ||
-            phoneNumber != null ||
-            email != null ||
-            state.selectedCountry.phoneCode != currentUser.dialCode)
+        if (salonName != null || email != null || salonLogo != null)
           _userRepository
               .updateUser(
                 userId: _userId,
                 name: salonName,
-                dialCode:
-                    currentUser.dialCode != state.selectedCountry.phoneCode ||
-                            phoneNumber != null
-                        ? state.selectedCountry.phoneCode
-                        : null,
-                phoneNumber: phoneNumber,
                 email: email,
+                userImage: salonLogo?.clone(),
               )
               .then(
                 (Either<ApiException, User> value) => value.fold(
@@ -254,6 +214,11 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
                     // Updating local data
                     if (GetIt.I.isRegistered<AppServices>()) {
                       GetIt.I<AppServices>().user = r;
+                    }
+
+                    // If image updated successfully, then update the image in NavigationCubit
+                    if (state.image != null && navigationCubit != null) {
+                      navigationCubit.setUser(r);
                     }
                   },
                 ),
@@ -286,13 +251,12 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
     } catch (e, s) {
       logger.e('Error while updating salon', error: e, stackTrace: s);
       emit(state.copyWith(requestStatus: RequestStatus.failure));
-      return Left<String, Tuple2<Salon, User>>(LocaleKeys.error_happend.tr());
+      return Left<String, Tuple2<Salon, User>>(LocaleKeys.error_happened.tr());
     }
   }
 
   /// Update user data
   Future<Either<String, User>> updateUser({
-    String? phoneNumber,
     String? name,
     String? email,
     String? password,
@@ -311,11 +275,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
           .updateUser(
             userId: _userId,
             name: name,
-            dialCode: currentUser.dialCode != state.selectedCountry.phoneCode ||
-                    phoneNumber != null
-                ? state.selectedCountry.phoneCode
-                : null,
-            phoneNumber: phoneNumber,
             email: email,
             password: password,
             userImage: userImage,
@@ -339,6 +298,14 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
                 // Updating local data
                 currentUser = r;
                 GetIt.I<AppServices>().user = r;
+
+                // If image updated successfully, then update the image in NavigationCubit
+                if (state.image != null) {
+                  final NavigationCubit navigationCubit =
+                      GetIt.I<NavigationCubit>();
+                  navigationCubit.setUser(r);
+                }
+
                 return Right<String, User>(r);
               },
             ),
@@ -347,7 +314,7 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
       logger.e('Error while updating user', error: e, stackTrace: s);
       emit(state.copyWith(requestStatus: RequestStatus.failure));
 
-      return Left<String, User>(LocaleKeys.error_happend.tr());
+      return Left<String, User>(LocaleKeys.error_happened.tr());
     }
   }
 }

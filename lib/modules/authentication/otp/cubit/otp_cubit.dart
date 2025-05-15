@@ -146,13 +146,13 @@ class OtpCubit extends Cubit<OtpState> {
               logger.i(r);
               // Update state with new OTP code
               emit(
-                state.copyWith(sentOtpCode: r['otp']),
+                state.copyWith(sentOtpCode: r['otp'] ?? r['code']),
               );
 
               // Start timer again
               startTimer();
 
-              return Right<String, String>(r['otp']);
+              return Right<String, String>(r['otp'] ?? r['code']);
             });
           },
         );
@@ -187,7 +187,7 @@ class OtpCubit extends Cubit<OtpState> {
       logger.e(error);
       emit(state.copyWith(newOtpStatus: RequestStatus.failure));
 
-      return Left<String, String>(LocaleKeys.error_happend.tr());
+      return Left<String, String>(LocaleKeys.error_happened.tr());
     }
   }
 

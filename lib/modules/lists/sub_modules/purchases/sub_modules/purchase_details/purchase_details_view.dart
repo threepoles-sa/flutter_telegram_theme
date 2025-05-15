@@ -15,7 +15,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/purchase_details/cubit/purchase_details_cubit.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:salon_template/widgets/info_card.dart';
+import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:salon_template/widgets/product_card.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -208,9 +208,8 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                 Padding(
                                   padding: rowPadding,
                                   child: Text(
-                                    widget.createdBy.phoneNumber
-                                            ?.formatPhoneNumber ??
-                                        '',
+                                    widget.createdBy.fullPhoneNumber
+                                        .formatPhoneNumber,
                                     style: textTheme.bodyLarge,
                                     textDirection: TextDirection.ltr,
                                   ),
@@ -542,7 +541,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                                     CustomSnackBar.error(
                                                       context,
                                                       message: LocaleKeys
-                                                          .error_happend
+                                                          .error_happened
                                                           .tr(),
                                                     );
                                                   }

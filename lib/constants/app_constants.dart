@@ -6,6 +6,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
 import 'package:intl_phone_field/countries.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
@@ -61,6 +62,7 @@ const Color kWhiteColor50 = Color(0xFFFBFBFB);
 const Color kWhiteColor100 = Color(0xFFF8F8F8);
 const Color kWhiteColor200 = Color(0xFFEEEEEE);
 const Color kWhiteColor300 = Color(0xFFD6D6D6);
+const Color kWhiteColor400 = Color(0xFFFDFDFD);
 
 // Dark White shades
 const Color kDarkWhiteColor = Color(0xFFA5A5A5);
@@ -593,6 +595,8 @@ const IconData kCreditIcon = FontAwesomeIcons.creditCard;
 const String kDefaultLanguage = 'ar';
 const String kDefaultDateTimeFormat = 'yyyy-MM-dd'; // 2023-12-30
 const String kDefaultTimeFormat = 'h:mm a'; // 12:59 PM
+const String kMMDD = 'MM-dd'; // 12-30
+const String kYYMM = 'yy/MM';
 const List<String> kAvailableDateTimeFormats = <String>[
   'yyyy-MM-dd',
   'dd-MM-yyyy',
@@ -691,3 +695,32 @@ const EdgeInsetsDirectional kVerticalListViewPadding =
   top: 20,
   bottom: 60,
 );
+
+const Gap kGap0 = Gap(0);
+const Gap kGap5 = Gap(5);
+const Gap kGap8 = Gap(8);
+const Gap kGap10 = Gap(10);
+const Gap kGap14 = Gap(14);
+const Gap kGap15 = Gap(15);
+const Gap kGap20 = Gap(20);
+const Gap kGap25 = Gap(25);
+const Gap kGap30 = Gap(30);
+const Gap kGap35 = Gap(35);
+const Gap kGap40 = Gap(40);
+const Gap kGap50 = Gap(50);
+const Gap kGap60 = Gap(60);
+const Gap kGap100 = Gap(100);
+
+const MaxGap kMaxGap0 = MaxGap(0);
+const MaxGap kMaxGap5 = MaxGap(5);
+const MaxGap kMaxGap8 = MaxGap(8);
+const MaxGap kMaxGap10 = MaxGap(10);
+const MaxGap kMaxGap15 = MaxGap(15);
+const MaxGap kMaxGap20 = MaxGap(20);
+const MaxGap kMaxGap25 = MaxGap(25);
+const MaxGap kMaxGap30 = MaxGap(30);
+const MaxGap kMaxGap35 = MaxGap(35);
+const MaxGap kMaxGap40 = MaxGap(40);
+const MaxGap kMaxGap50 = MaxGap(50);
+const MaxGap kMaxGap60 = MaxGap(60);
+const MaxGap kMaxGap100 = MaxGap(100);

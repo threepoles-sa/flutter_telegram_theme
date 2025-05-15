@@ -281,6 +281,7 @@ class FilterSection extends StatelessWidget {
                       onConfirm: (
                         DateTime? startDate,
                         DateTime? endDate,
+                        PeriodFilter? periodFilter,
                         bool isDateFilterFixed,
                         bool isAllMonthsSelected,
                       ) =>
@@ -350,7 +351,7 @@ class FilterSection extends StatelessWidget {
                                 horizontalTitleGap: 0,
                                 shape: InputBorder.none,
                                 title: Text(
-                                  LocaleKeys.new_word.tr(),
+                                  LocaleKeys.uncompleted.tr(),
                                   style: textTheme.bodyLarge,
                                 ),
                                 leading: Checkbox(

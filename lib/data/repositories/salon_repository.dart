@@ -84,7 +84,8 @@ class SalonRepository extends AbstractRepository {
       } else {
         return Left<ApiException, bool>(
           UnknownException(
-            message: response.data?['message'] ?? LocaleKeys.error_happend.tr(),
+            message:
+                response.data?['message'] ?? LocaleKeys.error_happened.tr(),
             url: registerEndpoint,
           ),
         );
@@ -334,38 +335,49 @@ class SalonRepository extends AbstractRepository {
               );
 
       if (response['data'] != null) {
-        final List<WeekDay> list = (((response['data']['attributes']
-                            ['working_hours']
-                        as Map<dynamic, dynamic>?)?['opening_hours']
-                    as Map<dynamic, dynamic>?) ??
-                <dynamic, dynamic>{})
-            .map<dynamic, WeekDay>(
-              (key, value) {
-                WeekDay weekDay = WeekDay.fromString(
-                  dayName: key,
-                  periods: value as List<dynamic>,
-                  isUtc: true,
-                );
+        final dynamic workingHoursData =
+            response['data']['attributes']['working_hours'];
+        if (workingHoursData is Map<dynamic, dynamic>) {
+          final dynamic openingHours = workingHoursData['opening_hours'];
+          final dynamic openingDays = workingHoursData['opening_days'];
 
-                // Set opening status
-                weekDay = weekDay.copyWith(
-                  isOpen: response['data']['attributes']['working_hours']
-                      ['opening_days'][key],
-                );
+          if (openingHours is Map<dynamic, dynamic> &&
+              openingDays is Map<dynamic, dynamic>) {
+            final List<WeekDay> list = openingHours
+                .map<dynamic, WeekDay>(
+                  (key, value) {
+                    WeekDay weekDay = WeekDay.fromString(
+                      dayName: key,
+                      periods: value as List<dynamic>,
+                      isUtc: true,
+                    );
 
-                return MapEntry<dynamic, WeekDay>(
-                  key,
-                  weekDay,
-                );
-              },
-            )
-            .values
-            .toList();
+                    // Set opening status
+                    weekDay = weekDay.copyWith(
+                      isOpen: openingDays[key] as bool? ?? false,
+                    );
 
-        // Sort the list by index
-        list.sort((WeekDay a, WeekDay b) => a.index.compareTo(b.index));
+                    return MapEntry<dynamic, WeekDay>(
+                      key,
+                      weekDay,
+                    );
+                  },
+                )
+                .values
+                .toList();
 
-        return Right<ApiException, List<WeekDay>>(list);
+            // Sort the list by index
+            list.sort((WeekDay a, WeekDay b) => a.index.compareTo(b.index));
+
+            return Right<ApiException, List<WeekDay>>(list);
+          }
+        }
+        return Left<ApiException, List<WeekDay>>(
+          UnknownException(
+            message: 'Invalid working hours data format',
+            url: Endpoints.workingHours,
+          ),
+        );
       } else {
         return Left<ApiException, List<WeekDay>>(
           UnknownException(

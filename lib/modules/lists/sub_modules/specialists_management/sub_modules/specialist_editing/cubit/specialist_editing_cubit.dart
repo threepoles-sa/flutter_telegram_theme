@@ -231,12 +231,12 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
       );
       return result ??
           Left<ApiException, User>(
-            UnknownException(message: LocaleKeys.error_happend.tr()),
+            UnknownException(message: LocaleKeys.error_happened.tr()),
           );
     } catch (e) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
       return Left<ApiException, User>(
-        UnknownException(message: LocaleKeys.error_happend.tr()),
+        UnknownException(message: LocaleKeys.error_happened.tr()),
       );
     }
   }
@@ -297,7 +297,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     } catch (e) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
       return Left<ApiException, User>(
-        UnknownException(message: LocaleKeys.error_happend.tr()),
+        UnknownException(message: LocaleKeys.error_happened.tr()),
       );
     }
   }

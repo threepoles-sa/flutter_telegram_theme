@@ -419,7 +419,7 @@ class _ServicesPackageEditingViewState
                                           .requestFocus(enNameFocusNode),
                                   onChanged: (String value) => context
                                       .read<ServicesPackageEditingCubit>()
-                                      .setName(value),
+                                      .setName(value.trim()),
                                   suffixWidget: nameController.text.isNotEmpty
                                       ? GestureDetector(
                                           onTap: () {

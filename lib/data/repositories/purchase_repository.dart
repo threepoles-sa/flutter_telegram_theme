@@ -39,6 +39,7 @@ class PurchasesRepository extends AbstractRepository {
     Purchase purchase,
   ) async {
     Purchase newPurchase = purchase;
+
     try {
       // Create supplier if not exists.
       if (newPurchase.supplier != null && newPurchase.supplier?.id == null) {
@@ -109,7 +110,8 @@ class PurchasesRepository extends AbstractRepository {
       } else {
         return Left<ApiException, Purchase>(
           UnknownException(
-            message: response.data?['message'] ?? LocaleKeys.error_happend.tr(),
+            message:
+                response.data?['message'] ?? LocaleKeys.error_happened.tr(),
             url: purchasesEndpoint,
           ),
         );
@@ -146,7 +148,7 @@ class PurchasesRepository extends AbstractRepository {
       } else {
         return Left<ApiException, void>(
           UnknownException(
-            message: LocaleKeys.error_happend.tr(),
+            message: LocaleKeys.error_happened.tr(),
             url: purchasesEndpoint,
           ),
         );
@@ -164,6 +166,7 @@ class PurchasesRepository extends AbstractRepository {
 
   /// Get all purchases.
   Future<Either<ApiException, QueryList<Purchase>>> getPurchases({
+    String? userId,
     QueryList<Purchase>? oldQueryList,
     PurchaseDataFilter? filterData,
   }) async {
@@ -190,12 +193,16 @@ class PurchasesRepository extends AbstractRepository {
                 'payment[$index]': filterData.paymentMethods[index].name,
           },
 
-// Specialists
-          if (filterData?.specialistsIds != null)
+          // Specialists
+          // Specialists
+          if (filterData?.specialistsIds != null &&
+              filterData!.specialistsIds.isNotEmpty)
             for (int index = 0;
-                index < filterData!.specialistsIds.length;
+                index < filterData.specialistsIds.length;
                 index++)
-              'specialist[$index]': filterData.specialistsIds[index],
+              'specialist[$index]': filterData.specialistsIds[index]
+          else if (userId != null)
+            'specialist[0]': userId,
 
           // Categories
           if (filterData?.categories != null)
