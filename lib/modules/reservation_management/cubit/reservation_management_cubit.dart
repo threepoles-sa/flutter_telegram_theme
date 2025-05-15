@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/reservation_list_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
@@ -348,4 +349,14 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   /// [filterData] is the filter data to be updated.
   void updateFilterData(FilterData filterData) =>
       emit(state.copyWith(filterData: filterData));
+
+  @override
+  Future<void> close() async {
+    // Unregister the cubit from GetIt.
+    if(GetIt.I.isRegistered<ReservationManagementCubit>()) {
+      GetIt.I.unregister<ReservationManagementCubit>();
+    }
+
+    await super.close();
+  }
 }

@@ -160,7 +160,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
               ),
       ]);
 
-
       final NavigationCubit? navigationCubit =
           GetIt.I.isRegistered<NavigationCubit>()
               ? GetIt.I<NavigationCubit>()
@@ -286,6 +285,19 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
                 return Left<String, User>(l.message);
               },
               (User r) {
+                // Updating local data
+                currentUser = r;
+                GetIt.I<AppServices>().user = r;
+
+                // If image updated successfully, then update the image in NavigationCubit
+                if (state.image != null) {
+                  final NavigationCubit? navigationCubit =
+                      GetIt.I.isRegistered<NavigationCubit>()
+                          ? GetIt.I<NavigationCubit>()
+                          : null;
+                  navigationCubit?.setUser(r);
+                }
+
                 emit(
                   state.copyWith(
                     requestStatus: RequestStatus.success,
@@ -294,18 +306,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
                     clearCommercialRegister: true,
                   ),
                 );
-
-                // Updating local data
-                currentUser = r;
-                GetIt.I<AppServices>().user = r;
-
-                // If image updated successfully, then update the image in NavigationCubit
-                if (state.image != null) {
-                  final NavigationCubit navigationCubit =
-                      GetIt.I<NavigationCubit>();
-                  navigationCubit.setUser(r);
-                }
-
                 return Right<String, User>(r);
               },
             ),

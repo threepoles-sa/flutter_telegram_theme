@@ -8,6 +8,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
 import 'package:salon_template/modules/navigation_bar/custom_navbar_widget.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:three_poles_core_app/global.dart';
 
 @RoutePage()
 class NavigationBarView extends StatefulWidget {
@@ -33,9 +34,11 @@ class _NavigationBarViewState extends State<NavigationBarView> {
             salon: appServices.salon ?? kNullSalon,
           );
 
-          if (!GetIt.I.isRegistered<NavigationCubit>()) {
-            GetIt.I.registerSingleton<NavigationCubit>(cubit);
+          if (GetIt.I.isRegistered<NavigationCubit>()) {
+            // Unregister the previous instance
+            GetIt.I.unregister<NavigationCubit>();
           }
+          GetIt.I.registerSingleton<NavigationCubit>(cubit);
 
           return cubit;
         },
@@ -90,6 +93,7 @@ class _NavigationBarViewState extends State<NavigationBarView> {
   @override
   void initState() {
     super.initState();
-    Future<void>.delayed(const Duration(milliseconds: 100), () => widget.onInit?.call());
+    Future<void>.delayed(
+        const Duration(milliseconds: 100), () => widget.onInit?.call());
   }
 }

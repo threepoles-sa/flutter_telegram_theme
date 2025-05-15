@@ -220,6 +220,7 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
     final int servicePackageIndex = state.selectedServicePackages.indexWhere(
       (ServicesPackage element) => element.id == servicePackage.id,
     );
+
     final List<ServicesPackage> newSelectedServicePackages =
         state.selectedServicePackages.toList();
     newSelectedServicePackages

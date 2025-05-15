@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.0.38 (2025-05-14)
+
+### Improvements
+
+- Ability to set 0 as a paid amount in the reservation form & purchase form.
+- Change "percentage" to "commission" and "incentive" to "bonus".- Change "percentage" to "commission" and "incentive" to "bonus".
+
+
+
+## 0.0.37 (2025-05-14)
+
+### Improvements
+
+- Tooltip to demonstrate supervision permissions.
+- Fixed: Update package image.
+
+
+## 0.0.36 (2025-05-14)
+
+### Improvements
+
+- Enhancements on commission & salary fields in the contract editing module.
+- Fixed: Adding incentive to specialist is not deserved.
+
+
+## 0.0.35 (2025-05-13)
+
+### Improvements
+
+- Hint message for the salon owner in the contract editing module.
+- Fixed: Text overflow issue of the tab bar in the financial report page.
+- Fixed: Manage NavigationCubit & ReservationManagementCubit controller with GetIt.
+
+
 ## 0.0.34 (2025-05-13)
 
 ### Improvements

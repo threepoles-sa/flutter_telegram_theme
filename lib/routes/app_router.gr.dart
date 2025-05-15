@@ -376,7 +376,7 @@ class NewContractRouteArgs {
 class NewIncentiveRoute extends PageRouteInfo<NewIncentiveRouteArgs> {
   NewIncentiveRoute({
     required String specialistId,
-    dynamic Function(Incentive)? onIncentiveAdded,
+    dynamic Function(Incentive?)? onIncentiveAdded,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -413,7 +413,7 @@ class NewIncentiveRouteArgs {
 
   final String specialistId;
 
-  final dynamic Function(Incentive)? onIncentiveAdded;
+  final dynamic Function(Incentive?)? onIncentiveAdded;
 
   final Key? key;
 

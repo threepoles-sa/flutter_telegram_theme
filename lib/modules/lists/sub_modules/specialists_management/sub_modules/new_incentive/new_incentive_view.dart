@@ -1,4 +1,5 @@
 import 'package:auto_route/annotations.dart';
+import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
@@ -29,7 +30,10 @@ import 'package:world_countries/world_countries.dart';
 @RoutePage()
 class NewIncentiveView extends StatefulWidget {
   final String specialistId;
-  final Function(Incentive)? onIncentiveAdded;
+
+  /// Callback when the incentive is added successfully.
+  /// It returns only the current user incentive.
+  final Function(Incentive?)? onIncentiveAdded;
 
   const NewIncentiveView({
     required this.specialistId,
@@ -52,6 +56,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
   final SizedBox verticalSpace = const SizedBox(height: 12);
   final FocusNode valueFocusNode = FocusNode();
   final FocusNode descriptionFocusNode = FocusNode();
+  final Color black04 = Colors.black.withValues(alpha: 0.04);
 
   @override
   void dispose() {
@@ -136,7 +141,6 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
               BuildContext context,
               Tuple3<String, String, Currency?> settings,
             ) {
-              final String timeFormat = settings.value1;
               final String dateFormat = settings.value2;
 
               final String currency =
@@ -227,10 +231,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                                 height: 40,
                                                 decoration: BoxDecoration(
                                                   shape: BoxShape.circle,
-                                                  color:
-                                                      Colors.black.withOpacity(
-                                                    0.04,
-                                                  ),
+                                                  color: black04,
                                                 ),
                                               ),
                                             ),
@@ -248,10 +249,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                                     width: 80,
                                                     height: 16,
                                                     decoration: BoxDecoration(
-                                                      color: Colors.black
-                                                          .withOpacity(
-                                                        0.04,
-                                                      ),
+                                                      color: black04,
                                                       borderRadius:
                                                           const BorderRadius
                                                               .all(
@@ -558,8 +556,17 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                       context.showErrorSnackBar(message: l),
                                   (List<Incentive> incentives) async {
                                     await context.appRouter.maybePop();
+
+                                    final Incentive? currentUserIncentive =
+                                        incentives.firstWhereOrNull(
+                                      (Incentive element) =>
+                                          element.specialistId ==
+                                          widget.specialistId,
+                                    );
+
                                     widget.onIncentiveAdded
-                                        ?.call(incentives.first);
+                                        ?.call(currentUserIncentive);
+
                                     if (context.mounted) {
                                       context.showSuccessSnackBar(
                                         message: state.isIncentive

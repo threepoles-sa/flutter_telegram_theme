@@ -557,10 +557,7 @@ spacing: 8,
                         title: LocaleKeys.discount.tr(),
                         valueWidget: MoneyText(
                           currency: currency,
-                          value: actualPrice -
-                              (cash + credit == 0
-                                  ? actualPrice
-                                  : (cash + credit)),
+                          value: actualPrice - (cash + credit),
                         ),
                       ),
 
