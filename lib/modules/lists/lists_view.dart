@@ -136,7 +136,7 @@ class ListsView extends StatelessWidget {
           ),
         ),
         body: MultiBlocProvider(
-          providers: <BlocProvider>[
+          providers: <BlocProvider<dynamic>>[
             BlocProvider<ListsCubit>(
               create: (BuildContext context) {
                 final ListsCubit cubit = ListsCubit(
@@ -315,70 +315,72 @@ class ListsView extends StatelessWidget {
                         ),
                       ),
 
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: StatefulBuilder(
-                        builder: (BuildContext context, setState) =>
-                            IndicatorButton(
-                          isLoading: isLoading,
-                          text: LocaleKeys.create_new_subscription.tr(),
-                          onLoadingText: LocaleKeys.confirming.tr(),
-                          onPressed: () async {
-                            // Send request to create new subscription record
-                            final SubscriptionRepository
-                                subscriptionRepository = SubscriptionRepository(
-                              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                              salonId: salon.id,
-                              userId: user.id,
-                            );
+                    if (flavor.isNotProduction)
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: StatefulBuilder(
+                          builder: (BuildContext context, setState) =>
+                              IndicatorButton(
+                            isLoading: isLoading,
+                            text: LocaleKeys.create_new_subscription.tr(),
+                            onLoadingText: LocaleKeys.confirming.tr(),
+                            onPressed: () async {
+                              // Send request to create new subscription record
+                              final SubscriptionRepository
+                                  subscriptionRepository =
+                                  SubscriptionRepository(
+                                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                                salonId: salon.id,
+                                userId: user.id,
+                              );
 
-                            setState(() => isLoading = true);
+                              setState(() => isLoading = true);
 
-                            await subscriptionRepository
-                                .createSubscription(
-                                  SubscriptionRecord(
-                                    id: '1',
-                                    startDate: DateTime.now(),
-                                    endDate: DateTime.now().add(
-                                      const Duration(days: 7),
+                              await subscriptionRepository
+                                  .createSubscription(
+                                    SubscriptionRecord(
+                                      id: '1',
+                                      startDate: DateTime.now(),
+                                      endDate: DateTime.now().add(
+                                        const Duration(days: 7),
+                                      ),
+                                      isActive: true,
+                                      subscriptionType: 'basic',
+                                      duration: 7,
                                     ),
-                                    isActive: true,
-                                    subscriptionType: 'basic',
-                                    duration: 7,
-                                  ),
-                                )
-                                .then(
-                                  (
-                                    Either<ApiException, SubscriptionRecord>
-                                        value,
-                                  ) =>
-                                      value.fold(
-                                    (ApiException error) {
-                                      CustomSnackBar.error(
-                                        context,
-                                        message: error.message,
-                                      );
-                                    },
-                                    (SubscriptionRecord subscriptionRecord) {
-                                      context
-                                          .read<ListsCubit>()
-                                          .refreshUserData();
-                                      CustomSnackBar.successful(
-                                        context,
-                                        message: LocaleKeys
-                                            .subscription_created_successfully
-                                            .tr(),
-                                      );
-                                    },
-                                  ),
-                                )
-                                .whenComplete(
-                                  () => setState(() => isLoading = false),
-                                );
-                          },
+                                  )
+                                  .then(
+                                    (
+                                      Either<ApiException, SubscriptionRecord>
+                                          value,
+                                    ) =>
+                                        value.fold(
+                                      (ApiException error) {
+                                        CustomSnackBar.error(
+                                          context,
+                                          message: error.message,
+                                        );
+                                      },
+                                      (SubscriptionRecord subscriptionRecord) {
+                                        context
+                                            .read<ListsCubit>()
+                                            .refreshUserData();
+                                        CustomSnackBar.successful(
+                                          context,
+                                          message: LocaleKeys
+                                              .subscription_created_successfully
+                                              .tr(),
+                                        );
+                                      },
+                                    ),
+                                  )
+                                  .whenComplete(
+                                    () => setState(() => isLoading = false),
+                                  );
+                            },
+                          ),
                         ),
                       ),
-                    ),
 
                     // Demo mode card
                     isDemoMode
