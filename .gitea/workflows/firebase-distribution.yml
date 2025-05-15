@@ -119,7 +119,7 @@ jobs:
       - name: Build APK
         working-directory: main_project
         run: |
-          flutter build apk --release
+          flutter build apk --release -t lib/main_staging.dart
           
       # Extract latest release notes from CHANGELOG.md
       - name: Extract latest release notes

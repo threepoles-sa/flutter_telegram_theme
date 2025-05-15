@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.39 (2025-05-15)
+
+### Improvements
+
+- Prevent submitting an updating request without any changes.
+- Enhancements on report module.
+
+
 ## 0.0.38 (2025-05-14)
 
 ### Improvements

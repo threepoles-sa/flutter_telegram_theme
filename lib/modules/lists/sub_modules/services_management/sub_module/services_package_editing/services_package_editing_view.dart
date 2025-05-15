@@ -300,84 +300,86 @@ class _ServicesPackageEditingViewState
                                         Either<String, FilePickerResult?> value,
                                       ) =>
                                           value.fold(
-                                        (String l) => CustomSnackBar.error(
-                                          context,
-                                          message: l,
-                                        ),
-                                        (FilePickerResult? result) async {
-                                          final PlatformFile? pickedFile =
-                                              result?.files.first;
+                                              (String l) =>
+                                                  CustomSnackBar.error(
+                                                    context,
+                                                    message: l,
+                                                  ),
+                                              (FilePickerResult? result) async {
+                                        final PlatformFile? pickedFile =
+                                            result?.files.first;
 
-                                          if (pickedFile != null) {
-                                            serviceImage = pickedFile;
-                                            final MultipartFile image =
-                                                await pickedFile
-                                                    .createMultipartFile();
-                                            if (context.mounted) {
-                                              context
-                                                  .read<
-                                                      ServicesPackageEditingCubit>()
-                                                  .setImage(image);
-                                            }
+                                        if (pickedFile != null) {
+                                          serviceImage = pickedFile;
+                                          final MultipartFile image =
+                                              await pickedFile
+                                                  .createMultipartFile();
+                                          if (context.mounted) {
+                                            context
+                                                .read<
+                                                    ServicesPackageEditingCubit>()
+                                                .setImage(image);
                                           }
                                         }
-                                      },
+                                      }),
                                     ),
-                                  ),
-                                  child: Center(
+                                    child: Center(
+                                      child: Stack(
+                                        children: <Widget>[
+                                          CircleAvatar(
+                                            radius: 40,
+                                            backgroundColor: kWhiteColor200,
+                                            backgroundImage: serviceImage ==
+                                                    null
+                                                ? widget.servicesPackage?.imgUrl
+                                                            ?.isNotBlank ??
+                                                        false
+                                                    ? CachedNetworkImageProvider(
+                                                        widget.servicesPackage
+                                                                ?.imgUrl ??
+                                                            '',
+                                                      )
+                                                    : null
+                                                : kIsWeb
+                                                    ? MemoryImage(
+                                                        serviceImage!.bytes!,
+                                                      )
+                                                    : Image.file(
+                                                        File(
+                                                          serviceImage!.path!,
+                                                        ),
+                                                      ).image,
+                                            child: (widget.servicesPackage
+                                                            ?.imgUrl.isBlank ??
+                                                        true) &&
+                                                    serviceImage == null
+                                                ? const Icon(
+                                                    Icons
+                                                        .add_photo_alternate_outlined,
+                                                    color: kDarkWhiteColor500,
+                                                  )
+                                                : null,
+                                          ),
 
-                                    child: Stack(
-                                      children: <Widget>[
-                                        CircleAvatar(
-                                          radius: 40,
-                                          backgroundColor: kWhiteColor200,
-                                          backgroundImage: serviceImage == null
-                                              ? widget.servicesPackage?.imgUrl
-                                                          ?.isNotBlank ??
-                                                      false
-                                                  ? CachedNetworkImageProvider(
-                                                      widget.servicesPackage
-                                                              ?.imgUrl ??
-                                                          '',
-                                                    )
-                                                  : null
-                                              : kIsWeb
-                                                  ? MemoryImage(
-                                                      serviceImage!.bytes!,
-                                                    )
-                                                  : Image.file(
-                                                      File(serviceImage!.path!),
-                                                    ).image,
-                                          child: (widget.servicesPackage?.imgUrl
-                                                          .isBlank ??
-                                                      true) &&
-                                                  serviceImage == null
-                                              ? const Icon(
-                                                  Icons
-                                                      .add_photo_alternate_outlined,
-                                                  color: kDarkWhiteColor500,
-                                                )
-                                              : null,
-                                        ),
-
-                                        // Edit image icon
-                                        Positioned(
-                                          bottom: 0,
-                                          right: 0,
-                                          child: Container(
-                                            padding: const EdgeInsets.all(4),
-                                            decoration: const BoxDecoration(
-                                              color: kPrimaryColor,
-                                              shape: BoxShape.circle,
-                                            ),
-                                            child: const Icon(
-                                              Icons.edit_outlined,
-                                              color: kBlackColor,
-                                              size: 18,
+                                          // Edit image icon
+                                          Positioned(
+                                            bottom: 0,
+                                            right: 0,
+                                            child: Container(
+                                              padding: const EdgeInsets.all(4),
+                                              decoration: const BoxDecoration(
+                                                color: kPrimaryColor,
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: const Icon(
+                                                Icons.edit_outlined,
+                                                color: kBlackColor,
+                                                size: 18,
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -585,7 +587,8 @@ class _ServicesPackageEditingViewState
                                                           color: kRedColor,
                                                         ),
                                                         onPressed: () {
-                                                          final ServicesPackageEditingCubit cubit =
+                                                          final ServicesPackageEditingCubit
+                                                              cubit =
                                                               context.read<
                                                                   ServicesPackageEditingCubit>();
                                                           cubit.removeService(

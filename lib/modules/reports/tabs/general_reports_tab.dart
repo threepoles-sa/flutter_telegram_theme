@@ -219,12 +219,14 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                         previous.generalPurchaseTabReport !=
                             current.generalPurchaseTabReport,
                     builder: (BuildContext context, ReportsState state) {
-                      final FinancialReport report =
-                          state.generalPurchaseTabReport ??
-                              DummyData.financialReport;
                       final bool isShimmering =
                           state.generalPurchaseTabReportStatus.isLoading &&
                               state.generalPurchaseTabReport == null;
+                      final FinancialReport report =
+                          state.generalPurchaseTabReport ??
+                              (isShimmering
+                                  ? DummyData.financialReport
+                                  : const FinancialReport());
 
                       return InfoCard(
                         isShimmering: isShimmering,
@@ -289,11 +291,13 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                             current.generalTabReportStatus ||
                         previous.generalTabReport != current.generalTabReport,
                     builder: (BuildContext context, ReportsState state) {
-                      final FinancialReport report =
-                          state.generalTabReport ?? DummyData.financialReport;
                       final bool isShimmering =
                           state.generalTabReportStatus.isLoading &&
                               state.generalTabReport == null;
+                      final FinancialReport report = state.generalTabReport ??
+                          (isShimmering
+                              ? DummyData.financialReport
+                              : const FinancialReport());
                       return InfoCard(
                         isShimmering: isShimmering,
                         bodyPadding: EdgeInsets.zero,

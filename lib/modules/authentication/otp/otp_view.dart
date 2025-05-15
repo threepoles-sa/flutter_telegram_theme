@@ -12,6 +12,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -202,17 +203,19 @@ class _OtpViewState extends State<OtpView> {
               SizedBox(height: size.height * 0.1),
 
               // OTP code
-              BlocBuilder<OtpCubit, OtpState>(
-                buildWhen: (OtpState previous, OtpState current) =>
-                    current.sentOtpCode != previous.sentOtpCode, 
-                builder: (BuildContext context, OtpState state) => SelectableText(
+              if (flavor.isNotProduction)
+                BlocBuilder<OtpCubit, OtpState>(
+                  buildWhen: (OtpState previous, OtpState current) =>
+                      current.sentOtpCode != previous.sentOtpCode,
+                  builder: (BuildContext context, OtpState state) =>
+                      SelectableText(
                     'OTP: ${state.sentOtpCode}',
                     textAlign: TextAlign.center,
                     style: textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-              ),
+                ),
 
               // Subtitle
               Padding(
@@ -260,9 +263,7 @@ class _OtpViewState extends State<OtpView> {
                     builder: (BuildContext context, OtpState state) => Pinput(
                       length: 4,
                       controller: otpController,
-                      defaultPinTheme: kDefaultPinTheme.copyWith(
-                          // width: size.width * 0.25,
-                          ),
+                      defaultPinTheme: kDefaultPinTheme,
                       onCompleted: (String value) => _submitForm(context),
                       cursor: Container(
                         width: 2,
@@ -356,10 +357,12 @@ class _OtpViewState extends State<OtpView> {
                                               );
                                             },
                                             (String r) {
-                                              CustomSnackBar.successful(
-                                                context,
-                                                message: r,
-                                              );
+                                              flavor.isNotProduction
+                                                  ? CustomSnackBar.successful(
+                                                      context,
+                                                      message: r,
+                                                    )
+                                                  : null;
                                               _startListeningForUserConsent();
                                             },
                                           ),
