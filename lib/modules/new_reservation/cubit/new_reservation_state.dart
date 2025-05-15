@@ -23,6 +23,14 @@ class NewReservationState extends Equatable {
   final Reservation? reservation;
   final List<Client> clients;
 
+  final Reservation? originalReservation;
+  final DateTime? originalSelectedTime;
+  final String? originalSpecialistId;
+  final List<Service>? originalSelectedServices;
+  final List<ServicesPackage>? originalSelectedServicesPackages;
+  final Client? originalClient;
+  final bool? originalIsDone;
+
   const NewReservationState({
     required this.selectedTime,
     required this.selectedCountry,
@@ -39,6 +47,13 @@ class NewReservationState extends Equatable {
     this.availableUsers = const <User>[],
     this.reservation,
     this.clients = const <Client>[],
+    this.originalReservation,
+    this.originalSelectedTime,
+    this.originalSpecialistId,
+    this.originalSelectedServices,
+    this.originalSelectedServicesPackages,
+    this.originalClient,
+    this.originalIsDone,
   });
 
   NewReservationState copyWith({
@@ -57,6 +72,13 @@ class NewReservationState extends Equatable {
     Reservation? reservation,
     Country? selectedCountry,
     List<Client>? clients,
+    Reservation? originalReservation,
+    DateTime? originalSelectedTime,
+    String? originalSpecialistId,
+    List<Service>? originalSelectedServices,
+    List<ServicesPackage>? originalSelectedServicesPackages,
+    Client? originalClient,
+    bool? originalIsDone,
   }) =>
       NewReservationState(
         moduleStatus: moduleStatus ?? this.moduleStatus,
@@ -76,7 +98,78 @@ class NewReservationState extends Equatable {
         reservation: reservation ?? this.reservation,
         selectedCountry: selectedCountry ?? this.selectedCountry,
         clients: clients ?? this.clients,
+        originalReservation: originalReservation ?? this.originalReservation,
+        originalSelectedTime: originalSelectedTime ?? this.originalSelectedTime,
+        originalSpecialistId: originalSpecialistId ?? this.originalSpecialistId,
+        originalSelectedServices:
+            originalSelectedServices ?? this.originalSelectedServices,
+        originalSelectedServicesPackages: originalSelectedServicesPackages ??
+            this.originalSelectedServicesPackages,
+        originalClient: originalClient ?? this.originalClient,
+        originalIsDone: originalIsDone ?? this.originalIsDone,
       );
+
+  bool get isThereAnyChanges {
+    if (originalReservation == null) {
+      return selectedSpecialistId != null &&
+          (selectedServices.isNotEmpty || selectedServicesPackages.isNotEmpty);
+    }
+
+    bool hasSpecialistChanged = selectedSpecialistId != originalSpecialistId;
+    bool hasTimeChanged = originalSelectedTime != null &&
+        selectedTime.toString() != originalSelectedTime.toString();
+    bool hasStatusChanged = originalIsDone != null && isDone != originalIsDone;
+
+    bool haveServicesChanged = false;
+    if (originalSelectedServices != null) {
+      if (selectedServices.length != originalSelectedServices!.length) {
+        haveServicesChanged = true;
+      } else {
+        final List<String> currentServiceIds =
+            selectedServices.map((Service s) => s.id).toList();
+        final List<String> originalServiceIds =
+            originalSelectedServices!.map((Service s) => s.id).toList();
+        haveServicesChanged = currentServiceIds
+                .any((String id) => !originalServiceIds.contains(id)) ||
+            originalServiceIds
+                .any((String id) => !currentServiceIds.contains(id));
+      }
+    }
+
+    bool havePackagesChanged = false;
+    if (originalSelectedServicesPackages != null) {
+      if (selectedServicesPackages.length !=
+          originalSelectedServicesPackages!.length) {
+        havePackagesChanged = true;
+      } else {
+        final List<String> currentPackageIds =
+            selectedServicesPackages.map((ServicesPackage p) => p.id).toList();
+        final List<String> originalPackageIds =
+            originalSelectedServicesPackages!
+                .map((ServicesPackage p) => p.id)
+                .toList();
+        havePackagesChanged = currentPackageIds
+                .any((String id) => !originalPackageIds.contains(id)) ||
+            originalPackageIds
+                .any((String id) => !currentPackageIds.contains(id));
+      }
+    }
+
+    bool hasClientChanged = false;
+    if (originalClient != null && client != null) {
+      hasClientChanged = client!.name != originalClient!.name ||
+          client!.phoneNumber != originalClient!.phoneNumber;
+    } else if ((originalClient == null) != (client == null)) {
+      hasClientChanged = true;
+    }
+
+    return hasSpecialistChanged ||
+        hasTimeChanged ||
+        hasStatusChanged ||
+        haveServicesChanged ||
+        havePackagesChanged ||
+        hasClientChanged;
+  }
 
   @override
   List<Object?> get props => <Object?>[
@@ -95,5 +188,12 @@ class NewReservationState extends Equatable {
         reservation,
         selectedCountry,
         clients,
+        originalReservation,
+        originalSelectedTime,
+        originalSpecialistId,
+        originalSelectedServices,
+        originalSelectedServicesPackages,
+        originalClient,
+        originalIsDone,
       ];
 }

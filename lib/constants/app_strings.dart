@@ -173,4 +173,6 @@ final class AppStrings {
   * API
   * */
   static String tokenKey(String token) => 'Bearer $token';
+
+  static const String noChanges = 'no_changes';
 }

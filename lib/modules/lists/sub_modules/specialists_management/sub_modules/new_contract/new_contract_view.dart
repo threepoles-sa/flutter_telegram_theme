@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -16,6 +17,7 @@ import 'package:salon_template/widgets/borderless_test_field/borderless_text_fie
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:world_countries/world_countries.dart';
@@ -193,7 +195,6 @@ class _NewContractViewState extends State<NewContractView> {
                             ],
                           ),
                         ),
-
                         Form(
                           key: formKey,
                           child: Row(
@@ -430,7 +431,16 @@ class _NewContractViewState extends State<NewContractView> {
                             .then(
                               (Either<String, Contract> value) => value.fold(
                                 (String message) {
-                                  context.showErrorSnackBar(message: message);
+                                  if (message == AppStrings.noChanges) {
+                                    CustomSnackBar.warning(
+                                      context,
+                                      message: LocaleKeys
+                                          .there_are_no_changes_to_save
+                                          .tr(),
+                                    );
+                                  } else {
+                                    context.showErrorSnackBar(message: message);
+                                  }
                                 },
                                 (Contract newContract) async {
                                   if (context.mounted) {

@@ -38,6 +38,20 @@ class SalonSettingsState extends Equatable {
         requestStatus: requestStatus ?? this.requestStatus,
       );
 
+  /// Checks if there are any changes to save
+  bool get isThereAnyChanges {
+    final AppServices appServices = GetIt.I.get<AppServices>();
+    final UserSettingsCubit userSettingsCubit =
+        GetIt.I.get<UserSettingsCubit>();
+    final UserSettingsState userSettingsState = userSettingsCubit.state;
+
+    return userSettingsState.userPreferences != userPreferences ||
+        userSettingsState.appSettings != appSettings ||
+        appServices.authSettings != authSettings ||
+        (!user.role.isSpecialist &&
+            userSettingsState.salonSettings != salonSettings);
+  }
+
   @override
   List<Object?> get props => <Object?>[
         salon,

@@ -13,6 +13,8 @@ class ServicesPackageEditingState extends Equatable {
 
   final RequestStatus requestStatus;
 
+  final ServicesPackage? originalPackage;
+
   const ServicesPackageEditingState({
     this.name,
     this.image,
@@ -20,6 +22,7 @@ class ServicesPackageEditingState extends Equatable {
     this.price,
     this.isActive = true,
     this.requestStatus = RequestStatus.initial,
+    this.originalPackage,
   });
 
   ServicesPackageEditingState copyWith({
@@ -29,6 +32,7 @@ class ServicesPackageEditingState extends Equatable {
     double? price,
     bool? isActive,
     RequestStatus? requestStatus,
+    ServicesPackage? originalPackage,
   }) =>
       ServicesPackageEditingState(
         name: name ?? this.name,
@@ -37,7 +41,46 @@ class ServicesPackageEditingState extends Equatable {
         price: price ?? this.price,
         isActive: isActive ?? this.isActive,
         requestStatus: requestStatus ?? this.requestStatus,
+        originalPackage: originalPackage ?? this.originalPackage,
       );
+
+  bool get isThereAnyChanges {
+    if (originalPackage == null) {
+      return name != null &&
+          name!.isNotEmpty &&
+          services != null &&
+          services!.isNotEmpty &&
+          price != null &&
+          price! > 0;
+    }
+
+    bool hasNameChanged = name != originalPackage!.name;
+    bool hasPriceChanged = price != originalPackage!.price;
+    bool hasStatusChanged = isActive != originalPackage!.isActive;
+    bool hasImageChanged = image != null;
+
+    bool haveServicesChanged = false;
+    if (services != null) {
+      List<String> currentServiceIds =
+          services!.map((Service service) => service.id).toList();
+      List<String> originalServiceIds = originalPackage!.services
+          .map((Service service) => service.id)
+          .toList();
+
+      haveServicesChanged =
+          currentServiceIds.length != originalServiceIds.length ||
+              currentServiceIds
+                  .any((String id) => !originalServiceIds.contains(id)) ||
+              originalServiceIds
+                  .any((String id) => !currentServiceIds.contains(id));
+    }
+
+    return hasNameChanged ||
+        hasPriceChanged ||
+        hasStatusChanged ||
+        hasImageChanged ||
+        haveServicesChanged;
+  }
 
   @override
   List<Object?> get props => <Object?>[
@@ -47,5 +90,6 @@ class ServicesPackageEditingState extends Equatable {
         price,
         isActive,
         requestStatus,
+        originalPackage,
       ];
 }

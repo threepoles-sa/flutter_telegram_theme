@@ -775,7 +775,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                         }
 
                         if (!state.isThereAnyChanges) {
-                          context.showErrorSnackBar(
+                          CustomSnackBar.warning(
+                            context,
                             message:
                                 LocaleKeys.there_are_no_changes_to_save.tr(),
                           );
