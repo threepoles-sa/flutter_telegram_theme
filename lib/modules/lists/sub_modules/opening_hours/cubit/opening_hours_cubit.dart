@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
@@ -65,6 +66,8 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                       periods: <Period>[],
                     ),
                   ],
+            originalWeekDays:
+                weekDays.isNotEmpty ? List<WeekDay>.from(weekDays) : null,
           ),
         );
 
@@ -183,6 +186,10 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       );
 
   Future<Either<String, void>> submitForm() async {
+        if (!state.isThereAnyChanges) {
+      return const Left<String, void>(AppStrings.noChanges);
+    }
+    
     // Validate form
     // Check if there any crossed time slots
     final List<String> crossedPeriods = <String>[];
@@ -270,7 +277,10 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                     );
                 }
 
-                emit(state.copyWith(requestStatus: RequestStatus.success));
+                emit(state.copyWith(
+                  requestStatus: RequestStatus.success,
+                  originalWeekDays: List<WeekDay>.from(state.weekDays),
+                ));
 
                 return const Right<String, void>(null);
               },

@@ -27,6 +27,7 @@ import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
@@ -623,30 +624,41 @@ class OpeningHoursView extends StatelessWidget {
                         isLoading: state.requestStatus.isLoading,
                         text: LocaleKeys.save_changes.tr(),
                         onLoadingText: LocaleKeys.saving_changes.tr(),
-                        onPressed: () async => isFunctionActionAccessible(
-                                  context,
-                                ) &&
-                                !state.requestStatus.isLoading
-                            ? context
-                                .read<OpeningHoursCubit>()
-                                .submitForm()
-                                .then(
-                                  (Either<String, void> value) => value.fold(
-                                    (String message) => context.mounted
-                                        ? context.showErrorSnackBar(
-                                            message: message,
-                                          )
-                                        : null,
-                                    (r) {
-                                      context.showSuccessSnackBar(
-                                        message: LocaleKeys.changes_saved.tr(),
-                                      );
+                        onPressed: () async {
+                          if (!isFunctionActionAccessible(context) ||
+                              state.requestStatus.isLoading) {
+                            return;
+                          }
 
-                                      onWeekDaysChanged?.call(state.weekDays);
-                                    },
-                                  ),
-                                )
-                            : null,
+                          await context
+                              .read<OpeningHoursCubit>()
+                              .submitForm()
+                              .then(
+                                (Either<String, void> value) => value.fold(
+                                  (String message) {
+                                    if (message == AppStrings.noChanges) {
+                                      CustomSnackBar.warning(
+                                        context,
+                                        message: LocaleKeys
+                                            .there_are_no_changes_to_save
+                                            .tr(),
+                                      );
+                                    } else {
+                                      context.showErrorSnackBar(
+                                        message: message,
+                                      );
+                                    }
+                                  },
+                                  (r) {
+                                    context.showSuccessSnackBar(
+                                      message: LocaleKeys.changes_saved.tr(),
+                                    );
+
+                                    onWeekDaysChanged?.call(state.weekDays);
+                                  },
+                                ),
+                              );
+                        },
                       ),
                     ),
                   ),

@@ -3,6 +3,7 @@ part of 'opening_hours_cubit.dart';
 class OpeningHoursState extends Equatable {
   final RequestStatus requestStatus;
   final List<WeekDay> weekDays;
+  final List<WeekDay>? originalWeekDays;
 
   /// List of crossed errors in day periods.
   /// Contains names of days with crossed periods.
@@ -19,6 +20,7 @@ class OpeningHoursState extends Equatable {
   const OpeningHoursState({
     this.requestStatus = RequestStatus.initial,
     this.weekDays = const <WeekDay>[],
+    this.originalWeekDays,
     this.crossedErrors,
     this.startTimeErrors,
     this.focusedDayIndex,
@@ -29,6 +31,7 @@ class OpeningHoursState extends Equatable {
   OpeningHoursState copyWith({
     RequestStatus? requestStatus,
     List<WeekDay>? weekDays,
+    List<WeekDay>? originalWeekDays,
     List<String>? crossedErrors,
     List<String>? startTimeErrors,
     int? focusedDayIndex,
@@ -39,6 +42,7 @@ class OpeningHoursState extends Equatable {
       OpeningHoursState(
         requestStatus: requestStatus ?? this.requestStatus,
         weekDays: weekDays ?? this.weekDays,
+        originalWeekDays: originalWeekDays ?? this.originalWeekDays,
         crossedErrors: crossedErrors ?? this.crossedErrors,
         startTimeErrors: startTimeErrors ?? this.startTimeErrors,
         focusedDayIndex: clearFocusedDayIndex
@@ -48,10 +52,51 @@ class OpeningHoursState extends Equatable {
         placeGeometry: placeGeometry ?? this.placeGeometry,
       );
 
+  bool get isThereAnyChanges {
+    if (originalWeekDays == null || originalWeekDays!.isEmpty) {
+      return true;
+    }
+
+    if (weekDays.length != originalWeekDays!.length) {
+      return true;
+    }
+
+    for (int i = 0; i < weekDays.length; i++) {
+      final WeekDay currentDay = weekDays[i];
+      final WeekDay originalDay = originalWeekDays![i];
+
+      if (currentDay.isOpen != originalDay.isOpen) {
+        return true;
+      }
+
+      if (!currentDay.isOpen && !originalDay.isOpen) {
+        continue;
+      }
+
+      if (currentDay.periods.length != originalDay.periods.length) {
+        return true;
+      }
+
+      for (int j = 0; j < currentDay.periods.length; j++) {
+        final Period currentPeriod = currentDay.periods[j];
+        final Period originalPeriod = originalDay.periods[j];
+
+        if (currentPeriod.from.hour != originalPeriod.from.hour ||
+            currentPeriod.from.minute != originalPeriod.from.minute ||
+            currentPeriod.to.hour != originalPeriod.to.hour ||
+            currentPeriod.to.minute != originalPeriod.to.minute) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   @override
   List<Object?> get props => <Object?>[
         requestStatus,
         weekDays,
+        originalWeekDays,
         crossedErrors,
         startTimeErrors,
         focusedDayIndex,
