@@ -267,51 +267,49 @@ class ListsView extends StatelessWidget {
                     if (subscriptionRecord != null)
                       Container(
                         decoration: kContainerDecoration,
-                        clipBehavior: Clip.hardEdge,
-                        // margin: const EdgeInsets.symmetric(
-                        //   vertical: 14,
-                        //   horizontal: 16,
-                        // ),
                         margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                        child: Column(
-                          children: <Widget>[
-                            // Subscription status
-                            SimpleTableRow(
-                              title: LocaleKeys.subscription_status.tr(),
-                              value: subscriptionRecord.isActive
-                                  ? LocaleKeys.active.tr()
-                                  : LocaleKeys.expired.tr(),
-                            ),
-
-                            // Subscription type
-                            SimpleTableRow(
-                              title: LocaleKeys.type.tr(),
-                              value: subscriptionRecord.subscriptionType,
-                              isDark: true,
-                            ),
-
-                            // Duration
-                            SimpleTableRow(
-                              title: LocaleKeys.duration.tr(),
-                              value:
-                                  '${subscriptionRecord.duration} ${LocaleKeys.days.tr()}',
-                            ),
-
-                            // Start date
-                            SimpleTableRow(
-                              title: LocaleKeys.start_date.tr(),
-                              value: subscriptionRecord.startDate
-                                  .formatDate(dateFormat: dateFormat),
-                              isDark: true,
-                            ),
-
-                            // End date
-                            SimpleTableRow(
-                              title: LocaleKeys.end_date.tr(),
-                              value: subscriptionRecord.endDate
-                                  .formatDate(dateFormat: dateFormat),
-                            ),
-                          ],
+                        child: ClipRRect(
+                          borderRadius: kDefaultRadius,
+                          child: Column(
+                            children: <Widget>[
+                              // Subscription status
+                              SimpleTableRow(
+                                title: LocaleKeys.subscription_status.tr(),
+                                value: subscriptionRecord.isActive
+                                    ? LocaleKeys.active.tr()
+                                    : LocaleKeys.expired.tr(),
+                              ),
+                          
+                              // Subscription type
+                              SimpleTableRow(
+                                title: LocaleKeys.type.tr(),
+                                value: subscriptionRecord.subscriptionType,
+                                isDark: true,
+                              ),
+                          
+                              // Duration
+                              SimpleTableRow(
+                                title: LocaleKeys.duration.tr(),
+                                value:
+                                    '${subscriptionRecord.duration} ${LocaleKeys.days.tr()}',
+                              ),
+                          
+                              // Start date
+                              SimpleTableRow(
+                                title: LocaleKeys.start_date.tr(),
+                                value: subscriptionRecord.startDate
+                                    .formatDate(dateFormat: dateFormat),
+                                isDark: true,
+                              ),
+                          
+                              // End date
+                              SimpleTableRow(
+                                title: LocaleKeys.end_date.tr(),
+                                value: subscriptionRecord.endDate
+                                    .formatDate(dateFormat: dateFormat),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
 
