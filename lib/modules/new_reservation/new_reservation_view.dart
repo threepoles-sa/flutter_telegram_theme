@@ -261,7 +261,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                                               key: const Key(
                                                 'generate_invoice_loading',
                                               ),
-                                              spacing: 10,
+spacing: 10,
                                               mainAxisAlignment:
                                                   MainAxisAlignment.center,
                                               crossAxisAlignment:
@@ -285,7 +285,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                                               key: const Key(
                                                 'generate_invoice',
                                               ),
-                                              spacing: 8,
+spacing: 8,
                                               mainAxisAlignment:
                                                   MainAxisAlignment.center,
                                               crossAxisAlignment:
@@ -338,6 +338,13 @@ class _NewReservationViewState extends State<NewReservationView> {
     final TextTheme textTheme = context.textTheme;
     final NewReservationCubit cubit = context.read<NewReservationCubit>();
     final NewReservationState state = cubit.state;
+    
+    if (widget.isEdit && !state.isThereAnyChanges) {
+      return context.showWarningSnackBar(
+        message: LocaleKeys.there_are_no_changes_to_save.tr(),
+      );
+    }
+    
     final User specialist = state.availableUsers.firstWhere(
       (User user) => user.id == state.selectedSpecialistId,
       orElse: () => kNullUser,
