@@ -275,102 +275,106 @@ class _ServicesPackageEditingViewState
                           padding: const EdgeInsets.only(bottom: 120),
                           children: <Widget>[
                             // 1- Service image
-                            Padding(
-                              padding:
-                                  const EdgeInsets.only(top: 20.0, bottom: 30),
-                              child: BlocBuilder<ServicesPackageEditingCubit,
-                                  ServicesPackageEditingState>(
-                                buildWhen: (
-                                  ServicesPackageEditingState previous,
-                                  ServicesPackageEditingState current,
-                                ) =>
-                                    previous.image != current.image,
-                                builder: (
-                                  BuildContext context,
-                                  ServicesPackageEditingState state,
-                                ) =>
-                                    GestureDetector(
-                                  onTap: () async =>
-                                      DeviceHelper.pickImage().then(
-                                    (
-                                      Either<String, FilePickerResult?> value,
-                                    ) =>
-                                        value.fold(
-                                      (String l) => CustomSnackBar.error(
-                                        context,
-                                        message: l,
-                                      ),
-                                      (FilePickerResult? result) async {
-                                        final PlatformFile? pickedFile =
-                                            result?.files.first;
+                            Center(
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  top: 20.0,
+                                  bottom: 30,
+                                ),
+                                child: BlocBuilder<ServicesPackageEditingCubit,
+                                    ServicesPackageEditingState>(
+                                  buildWhen: (
+                                    ServicesPackageEditingState previous,
+                                    ServicesPackageEditingState current,
+                                  ) =>
+                                      previous.image != current.image,
+                                  builder: (
+                                    BuildContext context,
+                                    ServicesPackageEditingState state,
+                                  ) =>
+                                      GestureDetector(
+                                    onTap: () async =>
+                                        DeviceHelper.pickImage().then(
+                                      (
+                                        Either<String, FilePickerResult?> value,
+                                      ) =>
+                                          value.fold(
+                                        (String l) => CustomSnackBar.error(
+                                          context,
+                                          message: l,
+                                        ),
+                                        (FilePickerResult? result) async {
+                                          final PlatformFile? pickedFile =
+                                              result?.files.first;
 
-                                        if (pickedFile != null) {
-                                          serviceImage = pickedFile;
-                                          final MultipartFile image =
-                                              await pickedFile
-                                                  .createMultipartFile();
-                                          if (context.mounted) {
-                                            context
-                                                .read<
-                                                    ServicesPackageEditingCubit>()
-                                                .setImage(image);
+                                          if (pickedFile != null) {
+                                            serviceImage = pickedFile;
+                                            final MultipartFile image =
+                                                await pickedFile
+                                                    .createMultipartFile();
+                                            if (context.mounted) {
+                                              context
+                                                  .read<
+                                                      ServicesPackageEditingCubit>()
+                                                  .setImage(image);
+                                            }
                                           }
-                                        }
-                                      },
-                                    ),
-                                  ),
-                                  child: Stack(
-                                    children: <Widget>[
-                                      CircleAvatar(
-                                        radius: 40,
-                                        backgroundColor: kWhiteColor200,
-                                        backgroundImage: serviceImage == null
-                                            ? widget.servicesPackage?.imgUrl
-                                                        ?.isNotBlank ??
-                                                    false
-                                                ? CachedNetworkImageProvider(
-                                                    widget.servicesPackage
-                                                            ?.imgUrl ??
-                                                        '',
-                                                  )
-                                                : null
-                                            : kIsWeb
-                                                ? MemoryImage(
-                                                    serviceImage!.bytes!,
-                                                  )
-                                                : Image.file(
-                                                    File(serviceImage!.path!),
-                                                  ).image,
-                                        child: (widget.servicesPackage?.imgUrl
-                                                        .isBlank ??
-                                                    true) &&
-                                                serviceImage == null
-                                            ? const Icon(
-                                                Icons
-                                                    .add_photo_alternate_outlined,
-                                                color: kDarkWhiteColor500,
-                                              )
-                                            : null,
+                                        },
                                       ),
+                                    ),
+                                    child: Stack(
+                                      children: <Widget>[
+                                        CircleAvatar(
+                                          radius: 40,
+                                          backgroundColor: kWhiteColor200,
+                                          backgroundImage: serviceImage == null
+                                              ? widget.servicesPackage?.imgUrl
+                                                          ?.isNotBlank ??
+                                                      false
+                                                  ? CachedNetworkImageProvider(
+                                                      widget.servicesPackage
+                                                              ?.imgUrl ??
+                                                          '',
+                                                    )
+                                                  : null
+                                              : kIsWeb
+                                                  ? MemoryImage(
+                                                      serviceImage!.bytes!,
+                                                    )
+                                                  : Image.file(
+                                                      File(serviceImage!.path!),
+                                                    ).image,
+                                          child: (widget.servicesPackage?.imgUrl
+                                                          .isBlank ??
+                                                      true) &&
+                                                  serviceImage == null
+                                              ? const Icon(
+                                                  Icons
+                                                      .add_photo_alternate_outlined,
+                                                  color: kDarkWhiteColor500,
+                                                )
+                                              : null,
+                                        ),
 
-                                      // Edit image icon
-                                      Positioned(
-                                        bottom: 0,
-                                        right: 0,
-                                        child: Container(
-                                          padding: const EdgeInsets.all(4),
-                                          decoration: const BoxDecoration(
-                                            color: kPrimaryColor,
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: const Icon(
-                                            Icons.edit_outlined,
-                                            color: kBlackColor,
-                                            size: 18,
+                                        // Edit image icon
+                                        Positioned(
+                                          bottom: 0,
+                                          right: 0,
+                                          child: Container(
+                                            padding: const EdgeInsets.all(4),
+                                            decoration: const BoxDecoration(
+                                              color: kPrimaryColor,
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: const Icon(
+                                              Icons.edit_outlined,
+                                              color: kBlackColor,
+                                              size: 18,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -570,6 +574,45 @@ class _ServicesPackageEditingViewState
                                                                 service.imgUrl!,
                                                               ),
                                                       ),
+                                                      trailing: IconButton(
+                                                        icon: const Icon(
+                                                          Icons
+                                                              .delete_outline_outlined,
+                                                          color: kRedColor,
+                                                        ),
+                                                        onPressed: () {
+                                                          final ServicesPackageEditingCubit cubit =
+                                                              context.read<
+                                                                  ServicesPackageEditingCubit>();
+                                                          cubit.removeService(
+                                                            service.id,
+                                                          );
+
+                                                          final double
+                                                              maxPrice = cubit
+                                                                      .state
+                                                                      .services
+                                                                      ?.getTotalPrice ??
+                                                                  0;
+                                                          final double
+                                                              currentPrice =
+                                                              double.tryParse(
+                                                                    priceController
+                                                                        .text,
+                                                                  ) ??
+                                                                  0;
+                                                          if (currentPrice >
+                                                              maxPrice) {
+                                                            priceController
+                                                                    .text =
+                                                                maxPrice
+                                                                    .toString();
+                                                            cubit.setPrice(
+                                                              maxPrice,
+                                                            );
+                                                          }
+                                                        },
+                                                      ),
                                                     ),
                                                   ),
                                                 ),
@@ -750,12 +793,30 @@ class _ServicesPackageEditingViewState
                                   onChanged: (String value) => context
                                       .read<ServicesPackageEditingCubit>()
                                       .setPrice(double.tryParse(value) ?? 0),
-                                  validator: (String? value) =>
-                                      FormValidator.required(
-                                    value,
-                                    LocaleKeys.enter_total_group_services_price
-                                        .tr(),
-                                  ),
+                                  validator: (String? value) {
+                                    final String? error =
+                                        FormValidator.required(
+                                      value,
+                                      LocaleKeys
+                                          .enter_total_group_services_price
+                                          .tr(),
+                                    );
+
+                                    if (error != null) {
+                                      return error;
+                                    }
+
+                                    if (state.services != null &&
+                                        state.price != null &&
+                                        state.price! >
+                                            state.services!.getTotalPrice) {
+                                      return LocaleKeys
+                                          .total_group_services_price_must_be_less
+                                          .tr();
+                                    }
+
+                                    return null;
+                                  },
                                 ),
                               ),
                             ),

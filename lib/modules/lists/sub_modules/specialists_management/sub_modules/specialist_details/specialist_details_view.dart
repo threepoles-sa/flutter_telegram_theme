@@ -19,18 +19,19 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/cubit/specialist_details_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
+import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:sharik_app_core/data/models/dummy_data.dart';
-import 'package:sharik_app_core/widgets/incentive_card.dart';
-import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/contract_record.dart';
+import 'package:sharik_app_core/widgets/incentive_card.dart';
+import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
@@ -176,9 +177,30 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                             leading: Image.asset(
                               AppStrings.crown,
                             ),
-                            title: Text(
-                              LocaleKeys.supervisor.tr(),
-                              style: textTheme.titleMedium,
+                            title: RichText(
+                              text: TextSpan(
+                                children: <InlineSpan>[
+                                  TextSpan(
+                                    text: LocaleKeys.supervisor.tr(),
+                                    style: textTheme.titleMedium,
+                                  ),
+                                  WidgetSpan(
+                                    alignment: PlaceholderAlignment.middle,
+                                    child: Padding(
+                                      padding: const EdgeInsetsDirectional.only(
+                                        start: 6.0,
+                                      ),
+                                      child: CustomTooltip(
+                                        message: LocaleKeys
+                                            .supervisor_permission_list_hint
+                                            .tr(),
+                                        showDuration:
+                                            const Duration(seconds: 30),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                             subtitle: Text(
                               LocaleKeys.what_is_supervision.tr(),
@@ -811,16 +833,27 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                                           Either<String, Incentive>
                                                                               value,
                                                                         ) {
-                                                                          setState(() =>
-                                                                              isLoading = false);
-                                                                          return value.fold((String
-                                                                              l) {
-                                                                            CustomSnackBar.error(context,
-                                                                                message: l);
-                                                                          }, (Incentive
-                                                                              r) {
-                                                                            CustomSnackBar.successful(context,
-                                                                                message: LocaleKeys.successfully_confirmed.tr());
+                                                                          setState(
+                                                                            () =>
+                                                                                isLoading = false,
+                                                                          );
+                                                                          return value
+                                                                              .fold((
+                                                                            String
+                                                                                l,
+                                                                          ) {
+                                                                            CustomSnackBar.error(
+                                                                              context,
+                                                                              message: l,
+                                                                            );
+                                                                          }, (
+                                                                            Incentive
+                                                                                r,
+                                                                          ) {
+                                                                            CustomSnackBar.successful(
+                                                                              context,
+                                                                              message: LocaleKeys.successfully_confirmed.tr(),
+                                                                            );
                                                                             Navigator.of(sheetContext).pop();
                                                                           });
                                                                         });
@@ -908,14 +941,14 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                           specialistId:
                                               state.specialist.id ?? '',
                                           onIncentiveAdded: (
-                                            Incentive incentive,
+                                            Incentive? incentive,
                                           ) =>
-                                              context
-                                                  .read<
-                                                      SpecialistDetailsCubit>()
-                                                  .addIncentive(
-                                                    incentive,
-                                                  ),
+                                              incentive != null
+                                                  ? context
+                                                      .read<
+                                                          SpecialistDetailsCubit>()
+                                                      .addIncentive(incentive)
+                                                  : null,
                                         ),
                                       );
                                     },

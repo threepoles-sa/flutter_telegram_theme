@@ -67,8 +67,12 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
   @override
   void didUpdateWidget(covariant CustomSalonNavBarWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    user = widget.user;
-    salon = widget.salon;
+    if (oldWidget.user != widget.user) {
+      user = widget.user;
+    }
+    if (oldWidget.salon != widget.salon) {
+      salon = widget.salon;
+    }
   }
 
   @override

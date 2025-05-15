@@ -416,9 +416,9 @@ abstract class  LocaleKeys {
   static const contract_details = 'contract_details';
   static const percentage_of_income_only = 'percentage_of_income_only';
   static const salary_percentage_of_income = 'salary_percentage_of_income';
+  static const income_percentage = 'income_percentage';
   static const salary_only = 'salary_only';
   static const salary = 'salary';
-  static const income_percentage = 'income_percentage';
   static const max_value_is_100 = 'max_value_is_100';
   static const example = 'example';
   static const total_income = 'total_income';
@@ -824,5 +824,9 @@ abstract class  LocaleKeys {
   static const salon_net_income_tooltip = 'salon_net_income_tooltip';
   static const products_count = 'products_count';
   static const financial_record = 'financial_record';
+  static const update_contract_hint = 'update_contract_hint';
+  static const add_value_less_than_or_equal_100 = 'add_value_less_than_or_equal_100';
+  static const supervisor_permission_list_hint = 'supervisor_permission_list_hint';
+  static const total_group_services_price_must_be_less = 'total_group_services_price_must_be_less';
 
 }

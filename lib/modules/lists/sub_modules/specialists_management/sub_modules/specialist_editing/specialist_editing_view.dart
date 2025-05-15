@@ -26,6 +26,7 @@ import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:sharik_app_core/widgets/custom_tooltip.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -180,7 +181,6 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                   child: Form(
                     key: formKey,
                     child: ListView(
-                      physics: const BouncingScrollPhysics(),
                       padding: const EdgeInsets.only(bottom: 100),
                       children: <Widget>[
                         // 1- Image
@@ -708,9 +708,31 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               leading: Image.asset(
                                 AppStrings.crown,
                               ),
-                              title: Text(
-                                LocaleKeys.supervisor.tr(),
-                                style: textTheme.titleMedium,
+                              title: RichText(
+                                text: TextSpan(
+                                  children: <InlineSpan>[
+                                    TextSpan(
+                                      text: LocaleKeys.supervisor.tr(),
+                                      style: textTheme.titleMedium,
+                                    ),
+                                    WidgetSpan(
+                                      alignment: PlaceholderAlignment.middle,
+                                      child: Padding(
+                                        padding:
+                                            const EdgeInsetsDirectional.only(
+                                          start: 6.0,
+                                        ),
+                                        child: CustomTooltip(
+                                          message: LocaleKeys
+                                              .supervisor_permission_list_hint
+                                              .tr(),
+                                          showDuration:
+                                              const Duration(seconds: 30),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                               subtitle: Text(
                                 LocaleKeys.what_is_supervision.tr(),

@@ -51,6 +51,9 @@ class BorderlessTextField extends StatelessWidget {
 
   final InputDecoration? inputDecoration;
 
+  final TextDirection? textDirection;
+  final TextAlign textAlign;
+
   const BorderlessTextField({
     super.key,
     this.prefixWidget,
@@ -80,6 +83,8 @@ class BorderlessTextField extends StatelessWidget {
     this.style,
     this.autofocus = false,
     this.inputDecoration,
+    this.textDirection,
+    this.textAlign = TextAlign.start,
   });
 
   @override
@@ -142,6 +147,8 @@ class BorderlessTextField extends StatelessWidget {
                         },
                         child: TextFormField(
                           controller: controller,
+                          textAlign: textAlign,
+                          textDirection: textDirection,
                           key: initialValue == null
                               ? null
                               : Key(

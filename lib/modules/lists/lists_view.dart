@@ -782,7 +782,7 @@ class ListsView extends StatelessWidget {
                           ),
 
                           // 6.3- Financial record
-                          if (isUserSpecialist)
+                          if (!user.role.isAdmin)
                             getRowItem(
                               onTap: () => appRouter.push(
                                 FinancialHistoryRoute(
