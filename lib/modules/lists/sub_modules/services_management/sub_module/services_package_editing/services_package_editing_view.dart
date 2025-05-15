@@ -253,6 +253,7 @@ class _ServicesPackageEditingViewState
                   services: widget.servicesPackage?.services,
                   price: widget.servicesPackage?.price,
                   isActive: widget.servicesPackage?.isActive ?? true,
+                  originalPackage: widget.servicesPackage,
                 ),
               ),
               BlocProvider<UserSettingsCubit>.value(
@@ -319,58 +320,62 @@ class _ServicesPackageEditingViewState
                                       },
                                     ),
                                   ),
-                                  child: Stack(
-                                    children: <Widget>[
-                                      CircleAvatar(
-                                        radius: 40,
-                                        backgroundColor: kWhiteColor200,
-                                        backgroundImage: serviceImage == null
-                                            ? widget.servicesPackage?.imgUrl
-                                                        ?.isNotBlank ??
-                                                    false
-                                                ? CachedNetworkImageProvider(
-                                                    widget.servicesPackage
-                                                            ?.imgUrl ??
-                                                        '',
-                                                  )
-                                                : null
-                                            : kIsWeb
-                                                ? MemoryImage(
-                                                    serviceImage!.bytes!,
-                                                  )
-                                                : Image.file(
-                                                    File(serviceImage!.path!),
-                                                  ).image,
-                                        child: (widget.servicesPackage?.imgUrl
-                                                        .isBlank ??
-                                                    true) &&
-                                                serviceImage == null
-                                            ? const Icon(
-                                                Icons
-                                                    .add_photo_alternate_outlined,
-                                                color: kDarkWhiteColor500,
-                                              )
-                                            : null,
-                                      ),
+                                  child: Center(
+                                    child: Stack(
+                                      children: <Widget>[
+                                        CircleAvatar(
+                                          radius: 40,
+                                          backgroundColor: kWhiteColor200,
+                                          backgroundImage: serviceImage == null
+                                              ? widget.servicesPackage?.imgUrl
+                                                          ?.isNotBlank ??
+                                                      false
+                                                  ? CachedNetworkImageProvider(
+                                                      widget.servicesPackage
+                                                              ?.imgUrl ??
+                                                          '',
+                                                    )
+                                                  : null
+                                              : kIsWeb
+                                                  ? MemoryImage(
+                                                      serviceImage!.bytes!,
+                                                    )
+                                                  : Image.file(
+                                                      File(
+                                                        serviceImage!.path!,
+                                                      ),
+                                                    ).image,
+                                          child: (widget.servicesPackage?.imgUrl
+                                                          .isBlank ??
+                                                      true) &&
+                                                  serviceImage == null
+                                              ? const Icon(
+                                                  Icons
+                                                      .add_photo_alternate_outlined,
+                                                  color: kDarkWhiteColor500,
+                                                )
+                                              : null,
+                                        ),
 
-                                      // Edit image icon
-                                      Positioned(
-                                        bottom: 0,
-                                        right: 0,
-                                        child: Container(
-                                          padding: const EdgeInsets.all(4),
-                                          decoration: const BoxDecoration(
-                                            color: kPrimaryColor,
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: const Icon(
-                                            Icons.edit_outlined,
-                                            color: kBlackColor,
-                                            size: 18,
+                                        // Edit image icon
+                                        Positioned(
+                                          bottom: 0,
+                                          right: 0,
+                                          child: Container(
+                                            padding: const EdgeInsets.all(4),
+                                            decoration: const BoxDecoration(
+                                              color: kPrimaryColor,
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: const Icon(
+                                              Icons.edit_outlined,
+                                              color: kBlackColor,
+                                              size: 18,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -823,6 +828,17 @@ class _ServicesPackageEditingViewState
                             if (!isFunctionActionAccessible()) {
                               return;
                             }
+
+                            if (!isNewServicesPackage &&
+                                !state.isThereAnyChanges) {
+                              CustomSnackBar.warning(
+                                context,
+                                message: LocaleKeys.there_are_no_changes_to_save
+                                    .tr(),
+                              );
+                              return;
+                            }
+
                             if (formKey.currentState!.validate()) {
                               if (state.services?.isEmpty ?? true) {
                                 CustomSnackBar.warning(
