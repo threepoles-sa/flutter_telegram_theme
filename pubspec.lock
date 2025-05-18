@@ -1902,7 +1902,7 @@ packages:
   sharik_app_core:
     dependency: "direct main"
     description:
-      path: "../mother_of_flutter/packages/cores/sharik_app_core"
+      path: "../sharik_app_core"
       relative: true
     source: path
     version: "1.0.0"
@@ -2154,7 +2154,7 @@ packages:
   three_poles_core_app:
     dependency: "direct main"
     description:
-      path: "../mother_of_flutter/packages/three_poles_core_app"
+      path: "../three_poles_core_app"
       relative: true
     source: path
     version: "1.0.3"

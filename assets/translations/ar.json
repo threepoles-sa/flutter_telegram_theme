@@ -823,5 +823,10 @@
   "update_contract_hint": "سيتم احتساب العقد تلقائيًا في تقاريرك المالية لهذا الشهر، مما يضمن دقة البيانات المالية لصالونك.",
   "add_value_less_than_or_equal_100": "أضف قيمة أقل من أو تساوي 100",
   "supervisor_permission_list_hint": "• إضافة حجوزات لدى الأخصائيين.\n• متابعة التقارير المالية لدى صالونك.",
-  "total_group_services_price_must_be_less": "يجب أن تكون تكلفة الباقة أقل من أو تساوي تكلفة مجموعة الخدمات"
+  "total_group_services_price_must_be_less": "يجب أن تكون تكلفة الباقة أقل من أو تساوي تكلفة مجموعة الخدمات",
+  "cashier_mode": "وضع المحاسب",
+  "cashier_mode_description": "عند تفعيل هذا الخيار، سيتم إعادة تعيين النموذج تلقائيًا بعد كل حجز، مما يتيح لك إضافة حجوزات جديدة بسرعة وسهولة.",
+  "no_incentives_or_deductions_in_this_period": "لا توجد مكافآت أو خصومات في هذه الفترة",
+  "there_are_no_prior_contract_changes_in_this_period": "لا توجد تغييرات سابقة في العقد في هذه الفترة",
+  "salon_purchases": "مشتريات الصالون"
 }
