@@ -579,6 +579,7 @@
   "general_reports": "General reports",
   "months_with_highest_highest_purchase_rate": "Months with the highest purchase rate",
   "most_purchasing_specialists": "Most purchasing specialists",
+  "most_purchasing": "Most purchasing",
   "profits": "Profits",
   "earnings_details_are_displayed": "Earnings details are displayed",
   "sort": "Sort",
@@ -829,5 +830,6 @@
   "cashier_mode_description": "When this option is activated, the form will be automatically reset after each reservation, allowing you to add new reservations quickly and easily.",
   "no_incentives_or_deductions_in_this_period": "No bonuses or deductions in this period",
   "there_are_no_prior_contract_changes_in_this_period": "No prior contract changes in this period",
-  "salon_purchases": "Salon purchases"
+  "salon_purchases": "Salon purchases",
+  "deduction_date": "Deduction date"
 }

@@ -389,6 +389,7 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
                     ),
                   ),
                 ),
+                const SliverGap(20),
 
                 // Most revenue specialists
                 SliverToBoxAdapter(

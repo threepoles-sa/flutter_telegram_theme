@@ -583,6 +583,7 @@ abstract class  LocaleKeys {
   static const general_reports = 'general_reports';
   static const months_with_highest_highest_purchase_rate = 'months_with_highest_highest_purchase_rate';
   static const most_purchasing_specialists = 'most_purchasing_specialists';
+  static const most_purchasing = 'most_purchasing';
   static const profits = 'profits';
   static const earnings_details_are_displayed = 'earnings_details_are_displayed';
   static const sort = 'sort';
@@ -833,5 +834,6 @@ abstract class  LocaleKeys {
   static const no_incentives_or_deductions_in_this_period = 'no_incentives_or_deductions_in_this_period';
   static const there_are_no_prior_contract_changes_in_this_period = 'there_are_no_prior_contract_changes_in_this_period';
   static const salon_purchases = 'salon_purchases';
+  static const deduction_date = 'deduction_date';
 
 }

@@ -425,7 +425,7 @@ class _PurchasesTabState extends State<PurchasesTab>
                         padding: const EdgeInsets.fromLTRB(12, 12, 12, 80),
                         child: InfoCard(
                           title: Text(
-                            LocaleKeys.most_purchasing_specialists.tr(),
+                            LocaleKeys.most_purchasing.tr(),
                           ),
                           body: usersPurchases.isEmpty && !isShimmering
                               ? const EmptyDataWidget()

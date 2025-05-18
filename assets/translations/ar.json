@@ -579,6 +579,7 @@
   "general_reports": "تقارير العامة",
   "months_with_highest_highest_purchase_rate": "الاشهر التى تم فيها اعلي معدل عملية شراء",
   "most_purchasing_specialists": "الأخصائيين الأكثر شراء",
+  "most_purchasing": "الأكثر شراء",
   "profits": "الأرباح",
   "earnings_details_are_displayed": "يتم عرض تفاصيل الأرباح",
   "sort": "ترتيب",
@@ -828,5 +829,6 @@
   "cashier_mode_description": "عند تفعيل هذا الخيار، سيتم إعادة تعيين النموذج تلقائيًا بعد كل حجز، مما يتيح لك إضافة حجوزات جديدة بسرعة وسهولة.",
   "no_incentives_or_deductions_in_this_period": "لا توجد مكافآت أو خصومات في هذه الفترة",
   "there_are_no_prior_contract_changes_in_this_period": "لا توجد تغييرات سابقة في العقد في هذه الفترة",
-  "salon_purchases": "مشتريات الصالون"
+  "salon_purchases": "مشتريات الصالون",
+  "deduction_date": "تاريخ الخصم"
 }
