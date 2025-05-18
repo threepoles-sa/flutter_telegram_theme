@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.39 (2025-05-16)
+
+- Bugs fixes and improvements.
+
 ## 0.0.39 (2025-05-15)
 
 ### Improvements

@@ -407,7 +407,7 @@
   "contracts": "Contracts",
   "personal_financial_income": "Personal financial income",
   "financial_management": "Financial management",
-  "contract_details": "contract details",
+  "contract_details": "Contract details",
   "create_contract": "Create contract",
   "percentage_of_income_only": "Commission of income only",
   "salary_percentage_of_income": "Salary and commission",
@@ -827,4 +827,7 @@
   "total_group_services_price_must_be_less": "Total package price must be less than or equal to the total group services price",
   "cashier_mode": "Cashier mode",
   "cashier_mode_description": "When this option is activated, the form will be automatically reset after each reservation, allowing you to add new reservations quickly and easily."
+  "no_incentives_or_deductions_in_this_period": "No bonuses or deductions in this period",
+  "there_are_no_prior_contract_changes_in_this_period": "No prior contract changes in this period",
+  "salon_purchases": "Salon purchases"
 }
