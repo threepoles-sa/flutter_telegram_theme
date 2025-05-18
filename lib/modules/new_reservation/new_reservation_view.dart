@@ -138,6 +138,25 @@ class _NewReservationViewState extends State<NewReservationView> {
   }) async {
     onReservationCreated?.call(reservation);
 
+    final bool cashierMode =
+        context.read<NewReservationCubit>().state.cashierMode;
+
+    if (cashierMode) {
+      // Reset the form and cubit state for a new reservation
+      clientNameController.clear();
+      clientPhoneController.clear();
+      clientPhoneFocusNode.unfocus();
+      clientFormKey.currentState?.reset();
+      context.read<NewReservationCubit>().resetForm();
+      setState(() {});
+      context.showSuccessSnackBar(
+        message: widget.isEdit
+            ? LocaleKeys.reservation_updated.tr()
+            : LocaleKeys.reservation_created_successfully.tr(),
+      );
+      return;
+    }
+
     await appRouter.maybePop().then(
       (bool value) {
         bool isGeneratingInvoice = false;
@@ -261,7 +280,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                                               key: const Key(
                                                 'generate_invoice_loading',
                                               ),
-spacing: 10,
+                                              spacing: 10,
                                               mainAxisAlignment:
                                                   MainAxisAlignment.center,
                                               crossAxisAlignment:
@@ -285,7 +304,7 @@ spacing: 10,
                                               key: const Key(
                                                 'generate_invoice',
                                               ),
-spacing: 8,
+                                              spacing: 8,
                                               mainAxisAlignment:
                                                   MainAxisAlignment.center,
                                               crossAxisAlignment:
@@ -338,13 +357,13 @@ spacing: 8,
     final TextTheme textTheme = context.textTheme;
     final NewReservationCubit cubit = context.read<NewReservationCubit>();
     final NewReservationState state = cubit.state;
-    
+
     if (widget.isEdit && !state.isThereAnyChanges) {
       return context.showWarningSnackBar(
         message: LocaleKeys.there_are_no_changes_to_save.tr(),
       );
     }
-    
+
     final User specialist = state.availableUsers.firstWhere(
       (User user) => user.id == state.selectedSpecialistId,
       orElse: () => kNullUser,
@@ -948,9 +967,7 @@ spacing: 8,
                     constraints: BoxConstraints.expand(
                       width: constraints.maxWidth * 0.45,
                     ),
-                    onPressed: (
-                      int selected,
-                    ) {
+                    onPressed: (int selected) {
                       pageIndex = selected;
                       searchQuery = selected == 0 ? '' : searchQuery;
                       pageController.animateToPage(
@@ -1211,12 +1228,72 @@ spacing: 8,
                                 child: ListView(
                                   padding: const EdgeInsets.only(bottom: 70),
                                   children: <Widget>[
+                                    BlocBuilder<NewReservationCubit,
+                                        NewReservationState>(
+                                      buildWhen: (
+                                        NewReservationState previous,
+                                        NewReservationState current,
+                                      ) =>
+                                          previous.cashierMode !=
+                                          current.cashierMode,
+                                      builder: (
+                                        BuildContext context,
+                                        NewReservationState state,
+                                      ) =>
+                                          GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () => context
+                                            .read<NewReservationCubit>()
+                                            .setCashierMode(!state.cashierMode),
+                                        child: Padding(
+                                          padding: kScaffoldPadding.copyWith(
+                                            bottom: 0,
+                                          ),
+                                          child: ListTile(
+                                            tileColor: kTransparent,
+                                            leading: Checkbox(
+                                              value: state.cashierMode,
+                                              onChanged: (bool? value) {
+                                                context
+                                                    .read<NewReservationCubit>()
+                                                    .setCashierMode(
+                                                      value ?? false,
+                                                    );
+                                              },
+                                            ),
+                                            title: Text(
+                                              LocaleKeys.cashier_mode.tr(),
+                                              style:
+                                                  context.textTheme.titleMedium,
+                                            ),
+                                            subtitle: Text(
+                                              LocaleKeys
+                                                  .cashier_mode_description
+                                                  .tr(),
+                                              style: context
+                                                  .textTheme.bodyMedium
+                                                  ?.copyWith(
+                                                color: kDarkWhiteColor400,
+                                              ),
+                                            ),
+                                            onTap: () => context
+                                                .read<NewReservationCubit>()
+                                                .setCashierMode(
+                                                  !state.cashierMode,
+                                                ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+
                                     // Time picker & reservation status
                                     Container(
                                       padding: const EdgeInsets.all(12),
-                                      margin: const EdgeInsets.symmetric(
-                                        vertical: 14,
-                                        horizontal: 14,
+                                      margin: const EdgeInsets.fromLTRB(
+                                        14,
+                                        0,
+                                        14,
+                                        14,
                                       ),
                                       decoration: const BoxDecoration(
                                         borderRadius: kDefaultRadius,

@@ -451,4 +451,36 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           ),
         );
   }
+
+  void setCashierMode(bool value) {
+    emit(state.copyWith(cashierMode: value));
+  }
+
+  void resetForm() {
+    emit(NewReservationState(
+      reservation: null,
+      moduleStatus: RequestStatus.ready,
+      selectedTime: DateTime.now(),
+      selectedSpecialistId: null,
+      selectedServices: <Service>[],
+      selectedServicesPackages: <ServicesPackage>[],
+      client: null,
+      isDone: true,
+      isClintDataEnabled: false,
+      availableServices: state.availableServices,
+      availableServicesPackages: state.availableServicesPackages,
+      availableUsers: state.availableUsers,
+      clients: state.clients,
+      selectedCountry: CountryParser.tryParsePhoneCode('') ??
+          Country.parse(DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA'),
+      originalReservation: null,
+      originalSelectedTime: null,
+      originalSpecialistId: null,
+      originalSelectedServices: null,
+      originalSelectedServicesPackages: null,
+      originalClient: null,
+      originalIsDone: null,
+      cashierMode: state.cashierMode,
+    ));
+  }
 }

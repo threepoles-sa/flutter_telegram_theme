@@ -31,6 +31,8 @@ class NewReservationState extends Equatable {
   final Client? originalClient;
   final bool? originalIsDone;
 
+  final bool cashierMode;
+
   const NewReservationState({
     required this.selectedTime,
     required this.selectedCountry,
@@ -54,6 +56,7 @@ class NewReservationState extends Equatable {
     this.originalSelectedServicesPackages,
     this.originalClient,
     this.originalIsDone,
+    this.cashierMode = false,
   });
 
   NewReservationState copyWith({
@@ -79,6 +82,7 @@ class NewReservationState extends Equatable {
     List<ServicesPackage>? originalSelectedServicesPackages,
     Client? originalClient,
     bool? originalIsDone,
+    bool? cashierMode,
   }) =>
       NewReservationState(
         moduleStatus: moduleStatus ?? this.moduleStatus,
@@ -107,6 +111,7 @@ class NewReservationState extends Equatable {
             this.originalSelectedServicesPackages,
         originalClient: originalClient ?? this.originalClient,
         originalIsDone: originalIsDone ?? this.originalIsDone,
+        cashierMode: cashierMode ?? this.cashierMode,
       );
 
   bool get isThereAnyChanges {
@@ -195,5 +200,6 @@ class NewReservationState extends Equatable {
         originalSelectedServicesPackages,
         originalClient,
         originalIsDone,
+        cashierMode,
       ];
 }

@@ -828,5 +828,7 @@ abstract class  LocaleKeys {
   static const add_value_less_than_or_equal_100 = 'add_value_less_than_or_equal_100';
   static const supervisor_permission_list_hint = 'supervisor_permission_list_hint';
   static const total_group_services_price_must_be_less = 'total_group_services_price_must_be_less';
+  static const cashier_mode = 'cashier_mode';
+  static const cashier_mode_description = 'cashier_mode_description';
 
 }

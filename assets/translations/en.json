@@ -824,5 +824,7 @@
   "update_contract_hint": "The contract will be automatically calculated in your financial reports for this month, ensuring the accuracy of your salon's financial data.",
   "add_value_less_than_or_equal_100": "Add value less than or equal 100",
   "supervisor_permission_list_hint": "• Add reservations for specialists.\n• Follow up on financial reports for your salon.",
-  "total_group_services_price_must_be_less": "Total package price must be less than or equal to the total group services price"
+  "total_group_services_price_must_be_less": "Total package price must be less than or equal to the total group services price",
+  "cashier_mode": "Cashier mode",
+  "cashier_mode_description": "When this option is activated, the form will be automatically reset after each reservation, allowing you to add new reservations quickly and easily."
 }

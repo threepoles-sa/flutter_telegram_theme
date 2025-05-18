@@ -115,14 +115,14 @@ dependencies:
     #    git:
     #      url: git@github.com:threepoles-sa/flutter-core-app.git
     #      ref: impl
-    path: ../three_poles_core_app
+    path: ../mother_of_flutter/packages/three_poles_core_app
 
   # Core
   sharik_app_core:
     #    git:
     #      url: git@github.com:threepoles-sa/sharik-app-core.git
     #      ref: impl
-    path: ../sharik_app_core
+    path: ../mother_of_flutter/packages/cores/sharik_app_core
 
 
 dev_dependencies:
