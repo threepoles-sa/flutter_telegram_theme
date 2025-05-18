@@ -1504,6 +1504,18 @@ class _NewReservationViewState extends State<NewReservationView> {
                                                   child: BlocBuilder<
                                                       NewReservationCubit,
                                                       NewReservationState>(
+                                                    buildWhen: (
+                                                      NewReservationState
+                                                          previous,
+                                                      NewReservationState
+                                                          current,
+                                                    ) =>
+                                                        previous.selectedTime !=
+                                                            current
+                                                                .selectedTime ||
+                                                        previous.isSelectedTimeAuto !=
+                                                            current
+                                                                .isSelectedTimeAuto,
                                                     builder: (
                                                       BuildContext context,
                                                       NewReservationState state,
@@ -1512,6 +1524,17 @@ class _NewReservationViewState extends State<NewReservationView> {
                                                             ScrollNotification>(
                                                       child:
                                                           CupertinoDatePicker(
+                                                        key: state
+                                                                .isSelectedTimeAuto
+                                                            ? ValueKey<
+                                                                DateTime>(
+                                                                state
+                                                                    .selectedTime,
+                                                              )
+                                                            : const ValueKey<
+                                                                String>(
+                                                                'timePicker',
+                                                              ),
                                                         initialDateTime:
                                                             state.selectedTime,
                                                         use24hFormat: false,

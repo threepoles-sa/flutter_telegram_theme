@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
@@ -33,6 +35,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   final UserRepository _userRepository;
   final bool isDemoMode;
   final String? reservationId;
+  Timer? _timer;
 
   NewReservationCubit(
     this._reservationRepository,
@@ -75,6 +78,62 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             originalIsDone: reservation?.startTime.isPast,
           ),
         );
+
+  @override
+  Future<void> close() {
+    _timer?.cancel();
+    return super.close();
+  }
+
+  void startSelectedTimeTimer() {
+    _timer?.cancel();
+
+    // Calculate the duration until the next minute starts
+    final now = DateTime.now();
+    final int msUntilNextMinute = (60 - now.second) * 1000 - now.millisecond;
+
+    // Start a one-shot timer to align with the next minute
+    Timer(Duration(milliseconds: msUntilNextMinute), () {
+      // Update immediately at the next minute
+      if (state.cashierMode &&
+          !state.hasSelectedData &&
+          state.isSelectedTimeAuto) {
+        final syncNow = DateTime.now();
+        emit(
+          state.copyWith(
+            selectedTime: DateTime(
+              syncNow.year,
+              syncNow.month,
+              syncNow.day,
+              syncNow.hour,
+              syncNow.minute,
+            ),
+            isSelectedTimeAuto: true,
+          ),
+        );
+      }
+      // Now start periodic timer every minute, always at the start of the minute
+      _timer = Timer.periodic(const Duration(minutes: 1), (_) {
+        if (state.cashierMode &&
+            !state.hasSelectedData &&
+            state.isSelectedTimeAuto) {
+          final syncNow = DateTime.now();
+          emit(
+            state.copyWith(
+              selectedTime: DateTime(
+                syncNow.year,
+                syncNow.month,
+                syncNow.day,
+                syncNow.hour,
+                syncNow.minute,
+              ),
+              isSelectedTimeAuto: true,
+            ),
+          );
+        }
+      });
+    });
+  }
 
   /// Update services and packages and specialists
   ///
@@ -220,6 +279,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       state.copyWith(
         selectedTime: newTime,
         isDone: newTime.isBefore(DateTime.now()),
+        isSelectedTimeAuto: false,
       ),
     );
   }
@@ -454,33 +514,62 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   void setCashierMode(bool value) {
     emit(state.copyWith(cashierMode: value));
+    // Feature: If enabling cashier mode and no data is selected, set time to now
+    if (value && !state.hasSelectedData) {
+      final now = DateTime.now();
+      emit(
+        state.copyWith(
+          selectedTime: DateTime(
+            now.year,
+            now.month,
+            now.day,
+            now.hour,
+            now.minute,
+          ),
+        ),
+      );
+    }
+    // Start or stop timer based on cashier mode
+    if (value) {
+      emit(
+        state.copyWith(
+          isSelectedTimeAuto: true,
+        ),
+      );
+      startSelectedTimeTimer();
+    } else {
+      _timer?.cancel();
+    }
   }
 
-  void resetForm() {
-    emit(NewReservationState(
-      reservation: null,
-      moduleStatus: RequestStatus.ready,
-      selectedTime: DateTime.now(),
-      selectedSpecialistId: null,
-      selectedServices: <Service>[],
-      selectedServicesPackages: <ServicesPackage>[],
-      client: null,
-      isDone: true,
-      isClintDataEnabled: false,
-      availableServices: state.availableServices,
-      availableServicesPackages: state.availableServicesPackages,
-      availableUsers: state.availableUsers,
-      clients: state.clients,
-      selectedCountry: CountryParser.tryParsePhoneCode('') ??
-          Country.parse(DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA'),
-      originalReservation: null,
-      originalSelectedTime: null,
-      originalSpecialistId: null,
-      originalSelectedServices: null,
-      originalSelectedServicesPackages: null,
-      originalClient: null,
-      originalIsDone: null,
-      cashierMode: state.cashierMode,
-    ));
-  }
+  void resetForm() => emit(
+        NewReservationState(
+          reservation: null,
+          moduleStatus: RequestStatus.ready,
+          selectedTime: DateTime.now(),
+          selectedSpecialistId: null,
+          selectedServices: <Service>[],
+          selectedServicesPackages: <ServicesPackage>[],
+          client: null,
+          isDone: true,
+          isClintDataEnabled: false,
+          availableServices: state.availableServices,
+          availableServicesPackages: state.availableServicesPackages,
+          availableUsers: state.availableUsers,
+          clients: state.clients,
+          selectedCountry: CountryParser.tryParsePhoneCode('') ??
+              Country.parse(
+                DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA',
+              ),
+          originalReservation: null,
+          originalSelectedTime: null,
+          originalSpecialistId: null,
+          originalSelectedServices: null,
+          originalSelectedServicesPackages: null,
+          originalClient: null,
+          originalIsDone: null,
+          cashierMode: state.cashierMode,
+          isSelectedTimeAuto: true,
+        ),
+      );
 }
