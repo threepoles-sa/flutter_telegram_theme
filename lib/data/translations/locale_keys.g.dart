@@ -828,5 +828,8 @@ abstract class  LocaleKeys {
   static const add_value_less_than_or_equal_100 = 'add_value_less_than_or_equal_100';
   static const supervisor_permission_list_hint = 'supervisor_permission_list_hint';
   static const total_group_services_price_must_be_less = 'total_group_services_price_must_be_less';
+  static const no_incentives_or_deductions_in_this_period = 'no_incentives_or_deductions_in_this_period';
+  static const there_are_no_prior_contract_changes_in_this_period = 'there_are_no_prior_contract_changes_in_this_period';
+  static const salon_purchases = 'salon_purchases';
 
 }

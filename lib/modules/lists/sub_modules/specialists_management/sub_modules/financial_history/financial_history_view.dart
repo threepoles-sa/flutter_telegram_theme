@@ -625,19 +625,12 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                                 kVerticalGridMargin,
                                             horizontalGridMargin:
                                                 kHorizontalGridSpacingRGL,
-                                            children: List<Widget>.generate(
-                                              contracts.length,
-                                              (int index) {
-                                                final Contract contract =
-                                                    contracts[contracts.length -
-                                                        index -
-                                                        1];
-                                                final Contract?
-                                                    previousContract = contracts
-                                                        .getPrevious(contract);
+                                            children: contracts.map((Contract contract) {
+                                            final Contract? previousContract =
+                                                contracts.getNext(contract);
 
                                                 return ContractRecord(
-                                                  isActive: index == 0,
+                                                  isActive: contract.isActive,
                                                   contract: contract,
                                                   previousContract:
                                                       previousContract,
@@ -648,9 +641,13 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                                       contractTextPadding,
                                                   currency: currency,
                                                   isShimmer: false,
+                                                  noPreviousContractTitle:
+                                                      LocaleKeys
+                                                          .there_are_no_prior_contract_changes_in_this_period
+                                                          .tr(),
                                                 );
                                               },
-                                            ),
+                                            ).toList(),
                                           ),
                                         ],
                                   if (contracts.isNotEmpty)
@@ -892,24 +889,19 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
 
                                                         // No incentives & deductions history
                                                         Text(
-                                                          LocaleKeys
-                                                              .no_incentives_or_deductions_until_now
-                                                              .tr(),
-                                                          style:
-                                                              emptyListTextStyle,
-                                                          textAlign:
-                                                              TextAlign.center,
+                                                          state.dateRange == null
+                                                            ? LocaleKeys.no_incentives_or_deductions_until_now.tr()
+                                                            : LocaleKeys.no_incentives_or_deductions_in_this_period.tr(),
+                                                          style: emptyListTextStyle,
+                                                          textAlign: TextAlign.center,
                                                         ),
 
                                                         // No incentives & deductions history description
+                                                        if (state.dateRange == null)
                                                         Text(
-                                                          LocaleKeys
-                                                              .no_incentives_or_discounts_have_been_added_yet
-                                                              .tr(),
-                                                          style:
-                                                              emptyListDescriptionTextStyle,
-                                                          textAlign:
-                                                              TextAlign.center,
+                                                          LocaleKeys.no_incentives_or_discounts_have_been_added_yet.tr(),
+                                                          style: emptyListDescriptionTextStyle,
+                                                          textAlign: TextAlign.center,
                                                         ),
                                                         kVerticalSpace,
                                                       ],
