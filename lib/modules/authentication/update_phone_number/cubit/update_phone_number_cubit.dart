@@ -35,7 +35,7 @@ class UpdatePhoneNumberCubit extends Cubit<UpdatePhoneNumberState> {
         ),
         super(
           UpdatePhoneNumberState(
-            selectedCountry: Country.parse('SA'),
+            selectedCountry: Country.parse('EG'),
           ),
         );
 
