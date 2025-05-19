@@ -63,26 +63,30 @@ class _OtpViewState extends State<OtpView> {
   @override
   void initState() {
     super.initState();
-    _initOtpController();
+    _init();
   }
 
-  Future<void> _initOtpController() async {
+  void _init() {
     if (kIsWeb) {
       otpController = TextEditingController();
     } else {
-      await _initInteractor();
-      otpController = OTPTextEditController(
-        codeLength: 4,
-        otpInteractor: _otpInteractor!,
-        onTimeOutException: () {
-          logger.e('Your Application receive code - TimeOutException');
-          _startListeningForUserConsent();
-        },
-      )..startListenUserConsent(_extractCode);
+      _initInteractor();
+      _initController();
     }
   }
 
-  Future<void> _initInteractor() async {
+  void _initController() {
+    otpController = OTPTextEditController(
+      codeLength: 4,
+      otpInteractor: _otpInteractor!,
+      onTimeOutException: () {
+        logger.e('Your Application receive code - TimeOutException');
+        _startListeningForUserConsent();
+      },
+    )..startListenUserConsent(_extractCode);
+  }
+
+  void _initInteractor() {
     if (!kIsWeb) {
       _otpInteractor = OTPInteractor();
     }

@@ -23,7 +23,6 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/global.dart';
-import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:world_countries/world_countries.dart' hide Country;
 
 part 'register_state.dart';
@@ -35,9 +34,7 @@ class RegisterCubit extends Cubit<RegisterState> {
   RegisterCubit(this._salonRepository, this._userRepository)
       : super(
           RegisterState(
-            selectedCountry: Country.parse(
-              DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA',
-            ),
+            selectedCountry: Country.parse('EG'),
           ),
         );
 
@@ -79,8 +76,8 @@ class RegisterCubit extends Cubit<RegisterState> {
 
   /// Validate salon name
   void validateSalonName(String? salonName) {
-    final String? input = salonName?.trim(); // Trim input
-    if (input == null || input.length <= 3) {
+    final String? input = salonName?.trim();
+    if (input == null || input.length < 3) {
       emit(
         state.copyWith(
           isSalonNameValid: false,
@@ -186,7 +183,7 @@ class RegisterCubit extends Cubit<RegisterState> {
       // Extract currency by country code
       final String countryCode = state.selectedCountry.countryCode;
       final WorldCountry fiatCountry =
-          WorldCountry.fromCodeShort(countryCode ?? 'SA');
+          WorldCountry.fromCodeShort(countryCode);
       final Currency? currency = fiatCountry.currencies?.firstOrNull;
 
       await _salonRepository

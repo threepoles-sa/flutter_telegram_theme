@@ -190,7 +190,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                             FormValidator.password(
                           value,
                           LocaleKeys
-                              .please_enter_a_password_that_is_not_less_than_6_characters
+                              .please_enter_a_password_that_is_not_less_than_8_characters
                               .tr(),
                         ),
                       ),

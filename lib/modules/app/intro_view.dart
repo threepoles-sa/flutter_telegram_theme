@@ -6,7 +6,6 @@ import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_stor
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:flutter_udid/flutter_udid.dart';
 import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -414,7 +413,7 @@ class _IntroViewState extends State<IntroView> {
                                             password.length < 8 ||
                                             password.contains(RegExp(r'\s'))
                                         ? LocaleKeys
-                                            .please_enter_a_password_that_is_not_less_than_6_characters
+                                            .please_enter_a_password_that_is_not_less_than_8_characters
                                             .tr()
                                         : null,
                                     labelWidget: RichText(
@@ -465,7 +464,7 @@ class _IntroViewState extends State<IntroView> {
                                                 password.length < 8 ||
                                                 password.contains(RegExp(r'\s'))
                                             ? LocaleKeys
-                                                .please_enter_a_password_that_is_not_less_than_6_characters
+                                                .please_enter_a_password_that_is_not_less_than_8_characters
                                                 .tr()
                                             : null,
                                     labelWidget: RichText(

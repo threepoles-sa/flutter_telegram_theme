@@ -18,7 +18,6 @@ import 'package:sharik_app_core/data/models/supplier.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
-import 'package:three_poles_core_app/helper/device_helper.dart';
 
 part 'new_purchase_state.dart';
 
@@ -39,9 +38,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
             beneficiaries: <User>[beneficiary],
             purchasedTime: DateTime.now(),
             purchasedDate: DateTime.now(),
-            selectedCountry: Country.parse(
-              DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA',
-            ),
+            selectedCountry: Country.parse('EG'),
           ),
         );
 
