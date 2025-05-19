@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.0.39 (2025-05-16)
+## 0.0.41 (2025-05-19)
+
+- Bugs fixes and improvements.
+- Fix: Lock fields while loading.
+
+## 0.0.40 (2025-05-18)
 
 - Bugs fixes and improvements.
 
