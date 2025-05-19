@@ -76,8 +76,8 @@ class RegisterCubit extends Cubit<RegisterState> {
 
   /// Validate salon name
   void validateSalonName(String? salonName) {
-    final String? input = salonName?.trim(); // Trim input
-    if (input == null || input.length <= 3) {
+    final String? input = salonName?.trim();
+    if (input == null || input.length < 3) {
       emit(
         state.copyWith(
           isSalonNameValid: false,

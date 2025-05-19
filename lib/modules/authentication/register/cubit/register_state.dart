@@ -36,9 +36,9 @@ class RegisterState extends Equatable {
     this.placeGeometry,
     this.salonLogo,
     this.commercialRegister,
-    this.isSalonNameValid = true,
-    this.isPhoneNumberValid = true,
-    this.isPasswordValid = true,
+    this.isSalonNameValid = false,
+    this.isPhoneNumberValid = false,
+    this.isPasswordValid = false,
     this.isPasswordObscure = true,
     this.currentFocusNode,
   });

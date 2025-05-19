@@ -307,10 +307,17 @@ class _RegisterViewState extends State<RegisterView> {
                                 .read<RegisterCubit>()
                                 .validateSalonName(value);
                           },
-                          // validator: (String? value) {
-                          //   context.read<RegisterCubit>().validateSalonName(value);
-                          //   return null;
-                          // },
+                          validator: (String? value) {
+                            if (value == null || value.isEmpty) {
+                              return LocaleKeys.please_enter_your_salon_name
+                                  .tr();
+                            } else if (value.length < 3) {
+                              return LocaleKeys
+                                  .the_salon_name_must_be_at_least_3_characters
+                                  .tr();
+                            }
+                            return null;
+                          },
                         ),
                       ),
                     ),
@@ -409,7 +416,6 @@ class _RegisterViewState extends State<RegisterView> {
                                   ),
                                 ),
                               ),
-
                               suffixWidget: Center(
                                 child: _phoneController.text.isNotEmpty
                                     ? GestureDetector(
@@ -426,12 +432,22 @@ class _RegisterViewState extends State<RegisterView> {
                               onChanged: (String value) => context
                                   .read<RegisterCubit>()
                                   .validatePhoneNumber(value),
-                              // validator: (String? value) {
-                              //   context
-                              //       .read<RegisterCubit>()
-                              //       .validatePhoneNumber('966$value');
-                              //   return null;
-                              // },
+                              validator: (String? value) {
+                                if (value == null || value.isEmpty) {
+                                  return LocaleKeys
+                                      .you_must_enter_the_phone_number_correctly
+                                      .tr();
+                                }
+                                // Let the RegisterCubit handle complex phone validation
+                                final state =
+                                    context.read<RegisterCubit>().state;
+                                if (!state.isPhoneNumberValid) {
+                                  return LocaleKeys
+                                      .you_must_enter_the_phone_number_correctly
+                                      .tr();
+                                }
+                                return null;
+                              },
                             ),
                           );
                         },
@@ -884,9 +900,8 @@ class _RegisterViewState extends State<RegisterView> {
                           keyboardType: TextInputType.visiblePassword,
                           isTextObscure: state.isPasswordObscure,
                           isFocused: state.currentFocusNode == 'password',
-                          autoValidate: true,
                           errorText: LocaleKeys
-                              .please_enter_a_password_that_is_not_less_than_6_characters
+                              .please_enter_a_password_that_is_not_less_than_8_characters
                               .tr(),
                           onFocus: () {
                             if (_passwordFocusNode.hasPrimaryFocus) {
@@ -917,13 +932,20 @@ class _RegisterViewState extends State<RegisterView> {
                               ),
                             ],
                           ),
-                          validator: (String? password) => password == null ||
-                                  password.length < 8 ||
-                                  password.contains(RegExp(r'\s'))
-                              ? LocaleKeys
-                                  .please_enter_a_password_that_is_not_less_than_6_characters
-                                  .tr()
-                              : null,
+                          onChanged: (String value) => context
+                              .read<RegisterCubit>()
+                              .validatePassword(value),
+                          validator: (String? value) {
+                            if (value == null ||
+                                value.isEmpty ||
+                                value.length < 8 ||
+                                value.contains(RegExp(r'\s'))) {
+                              return LocaleKeys
+                                  .please_enter_a_password_that_is_not_less_than_8_characters
+                                  .tr();
+                            }
+                            return null;
+                          },
                           suffixWidget: Padding(
                             padding: const EdgeInsetsDirectional.only(end: 6),
                             child: state.isPasswordObscure
@@ -948,9 +970,6 @@ class _RegisterViewState extends State<RegisterView> {
                                     ),
                                   ),
                           ),
-                          onChanged: (String value) => context
-                              .read<RegisterCubit>()
-                              .validatePassword(value),
                           // validator: (String? value) {
                           //   context.read<RegisterCubit>().validatePassword(value);
                           //   return null;
@@ -969,8 +988,7 @@ class _RegisterViewState extends State<RegisterView> {
 
                           return IndicatorButton(
                             onPressed: () {
-                              if (isButtonEnabled &&
-                                  !state.requestStatus.isLoading &&
+                              if (!state.requestStatus.isLoading &&
                                   _formKey.currentState!.validate()) {
                                 context
                                     .read<RegisterCubit>()

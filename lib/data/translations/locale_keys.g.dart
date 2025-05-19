@@ -547,8 +547,8 @@ abstract class LocaleKeys {
   static const attach_the_commercial_register =
       'attach_the_commercial_register';
   static const by_registering_you_agree_to = 'by_registering_you_agree_to';
-  static const please_enter_a_password_that_is_not_less_than_6_characters =
-      'please_enter_a_password_that_is_not_less_than_6_characters';
+  static const please_enter_a_password_that_is_not_less_than_8_characters =
+      'please_enter_a_password_that_is_not_less_than_8_characters';
   static const you_should_attache_commercial_register =
       'you_should_attache_commercial_register';
   static const you_should_select_salon_location_on_map =
@@ -926,4 +926,6 @@ abstract class LocaleKeys {
       'supervisor_permission_list_hint';
   static const total_group_services_price_must_be_less =
       'total_group_services_price_must_be_less';
+  static const the_salon_name_must_be_at_least_3_characters =
+      'the_salon_name_must_be_at_least_3_characters';
 }
