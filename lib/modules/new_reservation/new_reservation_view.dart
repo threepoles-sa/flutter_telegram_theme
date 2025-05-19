@@ -13,6 +13,7 @@ import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:lottie/lottie.dart';
+import 'package:overflow_view/overflow_view.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -1134,6 +1135,8 @@ class _NewReservationViewState extends State<NewReservationView> {
             BlocProvider<NewReservationCubit>(
               create: (BuildContext context) {
                 final NewReservationCubit cubit = NewReservationCubit(
+                  appServices,
+                  userSettingsCubit,
                   ReservationRepository(
                     salonId: appServices.salon?.id,
                     userId: appServices.user?.id,
@@ -1193,9 +1196,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                 return cubit;
               },
             ),
-            BlocProvider<UserSettingsCubit>.value(
-              value: GetIt.I<UserSettingsCubit>(),
-            ),
+            BlocProvider<UserSettingsCubit>.value(value: userSettingsCubit),
           ],
           child: BlocSelector<UserSettingsCubit, UserSettingsState,
               Tuple2<String, SalonSettings>>(
@@ -1224,48 +1225,27 @@ class _NewReservationViewState extends State<NewReservationView> {
                         ? const Center(
                             child: CircularProgressIndicator(),
                           )
-                        : ResponsiveBreakpoints.of(context)
-                                .largerOrEqualTo(TABLET)
-                            ? NewReservationMainLayout(
-                                isTablet: true,
-                                state: state,
-                                user: user,
-                                currency: currency,
-                                salonSettings: salonSettings,
-                                widgetPadding: widgetPadding,
-                                size: size,
-                                dateFieldController: dateFieldController,
-                                clientNameController: clientNameController,
-                                clientPhoneController: clientPhoneController,
-                                clientPhoneFocusNode: clientPhoneFocusNode,
-                                clientFormKey: clientFormKey,
-                                pickServices: pickServices,
-                                onConfirmReservation: onConfirmReservation,
-                                isEdit: widget.isEdit,
-                                dateFormat: dateFormat,
-                                isFunctionActionAccessible:
-                                    isFunctionActionAccessible,
-                              )
-                            : NewReservationMainLayout(
-                                isTablet: false,
-                                state: state,
-                                user: user,
-                                currency: currency,
-                                salonSettings: salonSettings,
-                                widgetPadding: widgetPadding,
-                                size: size,
-                                dateFieldController: dateFieldController,
-                                clientNameController: clientNameController,
-                                clientPhoneController: clientPhoneController,
-                                clientPhoneFocusNode: clientPhoneFocusNode,
-                                clientFormKey: clientFormKey,
-                                pickServices: pickServices,
-                                onConfirmReservation: onConfirmReservation,
-                                isEdit: widget.isEdit,
-                                dateFormat: dateFormat,
-                                isFunctionActionAccessible:
-                                    isFunctionActionAccessible,
-                              ),
+                        : NewReservationMainLayout(
+                            isTablet: ResponsiveBreakpoints.of(context)
+                                .largerOrEqualTo(TABLET),
+                            state: state,
+                            user: user,
+                            currency: currency,
+                            salonSettings: salonSettings,
+                            widgetPadding: widgetPadding,
+                            size: size,
+                            dateFieldController: dateFieldController,
+                            clientNameController: clientNameController,
+                            clientPhoneController: clientPhoneController,
+                            clientPhoneFocusNode: clientPhoneFocusNode,
+                            clientFormKey: clientFormKey,
+                            pickServices: pickServices,
+                            onConfirmReservation: onConfirmReservation,
+                            isEdit: widget.isEdit,
+                            dateFormat: dateFormat,
+                            isFunctionActionAccessible:
+                                isFunctionActionAccessible,
+                          ),
               );
             },
           ),

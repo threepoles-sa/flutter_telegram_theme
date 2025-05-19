@@ -23,9 +23,6 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
   late final TextTheme textTheme = context.textTheme;
   final PageController pageController = PageController();
 
-  String searchQuery = '';
-  int pageIndex = 0;
-
   @override
   Widget build(BuildContext context) => Padding(
         padding: kScaffoldPadding,
@@ -39,17 +36,22 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                   current.availableServicesPackages ||
               previous.selectedServices != current.selectedServices ||
               previous.selectedServicesPackages !=
-                  current.selectedServicesPackages,
+                  current.selectedServicesPackages ||
+              previous.searchQuery != current.searchQuery ||
+              previous.foundedServices != current.foundedServices ||
+              previous.foundedServicesPackages !=
+                  current.foundedServicesPackages ||
+              previous.servicesPageIndex != current.servicesPageIndex,
           builder: (BuildContext context, NewReservationState state) {
             logger.i('selectedServices: ${state.selectedServices}');
             final List<Service> selectedService =
                 state.selectedServices.toList();
             final List<ServicesPackage> selectedServicesPackages =
                 state.selectedServicesPackages.toList();
-            final List<Service> foundedServices =
-                state.availableServices.search(searchQuery);
+            final List<Service> foundedServices = state.foundedServices;
             final List<ServicesPackage> foundedServicesPackages =
-                state.availableServicesPackages.search(searchQuery);
+                state.foundedServicesPackages;
+            final int servicesPageIndex = state.servicesPageIndex;
             return Column(
               children: [
                 // Services & packages toggle buttons
@@ -64,15 +66,18 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                     ) =>
                         ToggleButtons(
                       isSelected: <bool>[
-                        pageIndex == 0,
-                        pageIndex == 1,
+                        servicesPageIndex == 0,
+                        servicesPageIndex == 1,
                       ],
                       constraints: BoxConstraints.expand(
                         width: constraints.maxWidth * 0.45,
                       ),
                       onPressed: (int selected) {
-                        pageIndex = selected;
-                        searchQuery = selected == 0 ? '' : searchQuery;
+                        context
+                            .read<NewReservationCubit>()
+                            .setServicesPageIndex(selected);
+                        context.read<NewReservationCubit>().updateSearchQuery(
+                            selected == 0 ? '' : state.searchQuery);
                         pageController.animateToPage(
                           selected,
                           duration: kThemeAnimationDuration,
@@ -81,11 +86,11 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                       },
                       children: <Widget>[
                         ToggleOption(
-                          isSelected: pageIndex == 0,
+                          isSelected: servicesPageIndex == 0,
                           title: LocaleKeys.services.tr(),
                         ),
                         ToggleOption(
-                          isSelected: pageIndex == 1,
+                          isSelected: servicesPageIndex == 1,
                           title: LocaleKeys.services_packages.tr(),
                         ),
                       ],
@@ -106,9 +111,9 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                         fontSize: 17,
                       ),
                     ),
-                    // onChanged: (String value) => setter(
-                    //   () => searchQuery = value,
-                    // ),
+                    onChanged: (String value) => context
+                        .read<NewReservationCubit>()
+                        .updateSearchQuery(value),
                     suffixWidget: const Icon(
                       Icons.search,
                       color: kBlackColor,
@@ -121,12 +126,11 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                   child: PageView(
                     controller: pageController,
                     onPageChanged: (int page) {
-                      // setter(
-                      //   () {
-                      pageIndex = page;
-                      searchQuery = page == 0 ? '' : searchQuery;
-                      //   },
-                      // );
+                      context
+                          .read<NewReservationCubit>()
+                          .setServicesPageIndex(page);
+                      context.read<NewReservationCubit>().updateSearchQuery(
+                          page == 0 ? '' : state.searchQuery);
                     },
                     children: <Widget>[
                       // Services
@@ -136,15 +140,9 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                             ServiceListTile(
                               currency: widget.currency,
                               service: service,
-
                               isSelected: selectedService.contains(
                                 service,
                               ),
-                              // onTap: () => setter(
-                              //   () => selectedService.onSelect(
-                              //     service,
-                              //   ),
-                              // ),
                               onTap: () => context
                                   .read<NewReservationCubit>()
                                   .onSelectService(service),
