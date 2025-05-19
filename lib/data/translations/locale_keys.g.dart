@@ -638,6 +638,7 @@ abstract class LocaleKeys {
   static const months_with_highest_highest_purchase_rate =
       'months_with_highest_highest_purchase_rate';
   static const most_purchasing_specialists = 'most_purchasing_specialists';
+  static const most_purchasing = 'most_purchasing';
   static const profits = 'profits';
   static const earnings_details_are_displayed =
       'earnings_details_are_displayed';
@@ -920,6 +921,14 @@ abstract class LocaleKeys {
   static const products_count = 'products_count';
   static const financial_record = 'financial_record';
   static const update_contract_hint = 'update_contract_hint';
+  static const add_value_less_than_or_equal_100 = 'add_value_less_than_or_equal_100';
+  static const supervisor_permission_list_hint = 'supervisor_permission_list_hint';
+  static const total_group_services_price_must_be_less = 'total_group_services_price_must_be_less';
+  static const no_incentives_or_deductions_in_this_period = 'no_incentives_or_deductions_in_this_period';
+  static const there_are_no_prior_contract_changes_in_this_period = 'there_are_no_prior_contract_changes_in_this_period';
+  static const salon_purchases = 'salon_purchases';
+  static const deduction_date = 'deduction_date';
+  static const specialist_name_should_be_at_least_3_characters = 'specialist_name_should_be_at_least_3_characters';
   static const add_value_less_than_or_equal_100 =
       'add_value_less_than_or_equal_100';
   static const supervisor_permission_list_hint =

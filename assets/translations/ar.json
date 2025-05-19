@@ -574,11 +574,12 @@
   "invoices_number": "عدد الفواتير",
   "total_salaries": "إجمالي الرواتب",
   "total_deductions": "إجمالي الخصومات",
-  "total_incentives": "إجمالي الحوافز",
+  "total_incentives": "إجمالي المكافآت",
   "total_percentages": "إجمالي العمولات",
   "general_reports": "تقارير العامة",
   "months_with_highest_highest_purchase_rate": "الاشهر التى تم فيها اعلي معدل عملية شراء",
   "most_purchasing_specialists": "الأخصائيين الأكثر شراء",
+  "most_purchasing": "الأكثر شراء",
   "profits": "الأرباح",
   "earnings_details_are_displayed": "يتم عرض تفاصيل الأرباح",
   "sort": "ترتيب",
@@ -824,6 +825,10 @@
   "add_value_less_than_or_equal_100": "أضف قيمة أقل من أو تساوي 100",
   "supervisor_permission_list_hint": "• إضافة حجوزات لدى الأخصائيين.\n• متابعة التقارير المالية لدى صالونك.",
   "total_group_services_price_must_be_less": "يجب أن تكون تكلفة الباقة أقل من أو تساوي تكلفة مجموعة الخدمات",
+  "no_incentives_or_deductions_in_this_period": "لا توجد مكافآت أو خصومات في هذه الفترة",
+  "there_are_no_prior_contract_changes_in_this_period": "لا توجد تغييرات سابقة في العقد في هذه الفترة",
+  "salon_purchases": "مشتريات الصالون",
+  "deduction_date": "تاريخ الخصم",
+  "specialist_name_should_be_at_least_3_characters": "يجب أن يكون اسم الأخصائي مكون من 3 أحرف على الأقل",
   "the_salon_name_must_be_at_least_3_characters": "يجب أن يكون اسم الصالون 3 أحرف على الأقل"
-
 }

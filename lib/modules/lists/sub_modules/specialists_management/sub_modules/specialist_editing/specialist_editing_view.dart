@@ -336,9 +336,12 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 }
                               },
                               validator: (String? value) =>
-                                  FormValidator.required(
+                                  FormValidator.minLength(
                                 value,
-                                LocaleKeys.enter_specialist_name.tr(),
+                                ValidatorOptions(minLength: 3),
+                                LocaleKeys
+                                    .specialist_name_should_be_at_least_3_characters
+                                    .tr(),
                               ),
                             ),
                           ),
@@ -510,6 +513,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 child: BorderlessTextField(
                                   focusNode: phoneFocusNode,
                                   controller: phoneController,
+                                  enabled: !state.requestStatus.isLoading,
                                   textInputAction: TextInputAction.next,
                                   keyboardType: TextInputType.phone,
                                   maxLength:
@@ -784,7 +788,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                           return;
                         }
 
-                        if (formKey.currentState!.validate()) {
+                        if (formKey.currentState?.validate() ?? false) {
                           if (widget.isEditing) {
                             await context
                                 .read<SpecialistEditingCubit>()

@@ -147,50 +147,50 @@ class _IntroViewState extends State<IntroView> {
         SalonSettings? salonSettings;
 
         if (activeToken != null) {
-          // if token is expired, refresh the token
-          if (activeToken.isExpired) {
-            final Either<ApiException, String> refreshedToken =
-                await userRepository.refreshToken();
-            refreshedToken.fold(
-              (ApiException l) async {
-                logger.e(
-                  'Error occurred while refreshing the token: ${l.message}',
-                );
+          // // if token is expired, refresh the token
+          // if (activeToken.isExpired) {
+          //   final Either<ApiException, String> refreshedToken =
+          //       await userRepository.refreshToken();
+          //   refreshedToken.fold(
+          //     (ApiException l) async {
+          //       logger.e(
+          //         'Error occurred while refreshing the token: ${l.message}',
+          //       );
 
-                // Close old token
-                // Updating auth settings
-                if (authSettings != null) {
-                  authSettings
-                          ?.loggedUserData[authSettings?.activeUserId ?? ''] =
-                      activeToken.copyWith(
-                    isAbleToRefresh: false,
-                    lastUpdated: DateTime.now(),
-                  );
+          //       // Close old token
+          //       // Updating auth settings
+          //       if (authSettings != null) {
+          //         authSettings
+          //                 ?.loggedUserData[authSettings?.activeUserId ?? ''] =
+          //             activeToken.copyWith(
+          //           isAbleToRefresh: false,
+          //           lastUpdated: DateTime.now(),
+          //         );
 
-                  authSettings =
-                      authSettings?.copyWith(isSwitchUserEnable: false);
-                  await authCache
-                      .putAuthSettings(authSettings ?? AuthSettings());
-                }
-              },
-              (String r) async {
-                logger.i('Token refreshed successfully: $r');
-                // Update the token
-                apiBaseHelper.updateToken(AppStrings.tokenKey(r));
+          //         authSettings =
+          //             authSettings?.copyWith(isSwitchUserEnable: false);
+          //         await authCache
+          //             .putAuthSettings(authSettings ?? AuthSettings());
+          //       }
+          //     },
+          //     (String r) async {
+          //       logger.i('Token refreshed successfully: $r');
+          //       // Update the token
+          //       apiBaseHelper.updateToken(AppStrings.tokenKey(r));
 
-                // Update the active user token
-                authSettings?.loggedUserData[authSettings?.activeUserId ?? ''] =
-                    activeToken.copyWith(
-                  token: r,
-                  lastUpdated: DateTime.now(),
-                  isAbleToRefresh: true,
-                );
+          //       // Update the active user token
+          //       authSettings?.loggedUserData[authSettings?.activeUserId ?? ''] =
+          //           activeToken.copyWith(
+          //         token: r,
+          //         lastUpdated: DateTime.now(),
+          //         isAbleToRefresh: true,
+          //       );
 
-                // Update the auth settings
-                await authCache.putAuthSettings(authSettings!);
-              },
-            );
-          }
+          //       // Update the auth settings
+          //       await authCache.putAuthSettings(authSettings!);
+          //     },
+          //   );
+          // }
 
           // Get user data & salon data
           await Future.wait(<Future<bool>>[
