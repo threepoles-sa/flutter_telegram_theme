@@ -151,6 +151,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                       padding: itemPadding,
                       child: BorderlessTextField(
                         controller: newPasswordController,
+                        enabled: !isLoading,
                         isTextObscure: !isNewPasswordVisible,
                         textInputAction: TextInputAction.next,
                         onEditingComplete: () =>
@@ -202,6 +203,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                       child: BorderlessTextField(
                         focusNode: confirmFocusNode,
                         controller: passwordVerificationController,
+                        enabled: !isLoading,
                         isTextObscure: !isConfirmPasswordVisible,
                         labelWidget: RichText(
                           text: TextSpan(
@@ -259,6 +261,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                         text: LocaleKeys.confirm_by_otp.tr(),
                         onLoadingText: LocaleKeys.confirming.tr(),
                         onPressed: () async {
+                          if(isLoading) {
+                            return;
+                          }
+
                           // Validate form
                           if (formKey.currentState?.validate() ?? false) {
                             String? error;

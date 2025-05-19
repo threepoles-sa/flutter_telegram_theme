@@ -833,5 +833,6 @@ abstract class  LocaleKeys {
   static const there_are_no_prior_contract_changes_in_this_period = 'there_are_no_prior_contract_changes_in_this_period';
   static const salon_purchases = 'salon_purchases';
   static const deduction_date = 'deduction_date';
+  static const specialist_name_should_be_at_least_3_characters = 'specialist_name_should_be_at_least_3_characters';
 
 }
