@@ -432,7 +432,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                   phoneFocusNode.requestFocus(),
                               labelWidget: RichText(
                                 text: TextSpan(
-                                  text: LocaleKeys.ave_service_time.tr(),
+                                  text: LocaleKeys.ave_service_time_per_client
+                                      .tr(),
                                   style: textTheme.bodyMedium?.copyWith(
                                     color: kDarkWhiteColor400,
                                   ),
