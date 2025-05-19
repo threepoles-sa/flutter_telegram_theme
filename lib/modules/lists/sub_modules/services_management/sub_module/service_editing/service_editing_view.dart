@@ -240,7 +240,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                 text: TextSpan(
                                   text: LocaleKeys.service_name.tr(),
                                   style: textTheme.bodyLarge?.copyWith(
-                                    color: kDarkWhiteColor400,
+                                    color: kBlackColor900,
                                   ),
                                   children: <TextSpan>[
                                     TextSpan(
@@ -306,7 +306,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                 text: TextSpan(
                                   text: LocaleKeys.price_including_tax.tr(),
                                   style: textTheme.bodyLarge?.copyWith(
-                                    color: kDarkWhiteColor400,
+                                    color: kBlackColor900,
                                   ),
                                   children: <TextSpan>[
                                     TextSpan(

@@ -158,13 +158,13 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
                           label: labelWidget != null
                               ? DefaultTextStyle(
                                   style: context.textTheme.labelLarge?.copyWith(
-                                        color: kDarkWhiteColor400,
+                                        color: kBlackColor900,
                                         fontSize: 16,
                                         fontWeight: FontWeight.w400,
                                       ) ??
                                       const TextStyle(
                                         fontSize: 16,
-                                        color: kDarkWhiteColor400,
+                                        color: kBlackColor900,
                                         fontWeight: FontWeight.w400,
                                       ),
                                   child: labelWidget!,

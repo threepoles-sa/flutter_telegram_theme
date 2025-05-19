@@ -15,7 +15,6 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-import 'package:three_poles_core_app/helper/device_helper.dart';
 
 part 'specialist_editing_state.dart';
 
@@ -38,9 +37,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
             name: specialist?.name,
             selectedCountry:
                 CountryParser.tryParsePhoneCode(specialist?.dialCode ?? '') ??
-                    Country.parse(
-                      DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA',
-                    ),
+                    Country.parse('EG'),
           ),
         );
 

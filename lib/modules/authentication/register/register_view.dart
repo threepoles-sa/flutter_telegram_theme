@@ -307,10 +307,17 @@ class _RegisterViewState extends State<RegisterView> {
                                 .read<RegisterCubit>()
                                 .validateSalonName(value);
                           },
-                          // validator: (String? value) {
-                          //   context.read<RegisterCubit>().validateSalonName(value);
-                          //   return null;
-                          // },
+                          validator: (String? value) {
+                            if (value == null || value.isEmpty) {
+                              return LocaleKeys.please_enter_your_salon_name
+                                  .tr();
+                            } else if (value.length < 3) {
+                              return LocaleKeys
+                                  .the_salon_name_must_be_at_least_3_characters
+                                  .tr();
+                            }
+                            return null;
+                          },
                         ),
                       ),
                     ),
@@ -361,7 +368,7 @@ class _RegisterViewState extends State<RegisterView> {
                                   Text(
                                     LocaleKeys.phone_number.tr(),
                                     style: textTheme.bodyLarge?.copyWith(
-                                      color: kGrayColor,
+                                      color: kBlackColor900,
                                     ),
                                   ),
                                 ],
@@ -409,7 +416,6 @@ class _RegisterViewState extends State<RegisterView> {
                                   ),
                                 ),
                               ),
-
                               suffixWidget: Center(
                                 child: _phoneController.text.isNotEmpty
                                     ? GestureDetector(
@@ -426,12 +432,22 @@ class _RegisterViewState extends State<RegisterView> {
                               onChanged: (String value) => context
                                   .read<RegisterCubit>()
                                   .validatePhoneNumber(value),
-                              // validator: (String? value) {
-                              //   context
-                              //       .read<RegisterCubit>()
-                              //       .validatePhoneNumber('966$value');
-                              //   return null;
-                              // },
+                              validator: (String? value) {
+                                if (value == null || value.isEmpty) {
+                                  return LocaleKeys
+                                      .you_must_enter_the_phone_number_correctly
+                                      .tr();
+                                }
+                                // Let the RegisterCubit handle complex phone validation
+                                final state =
+                                    context.read<RegisterCubit>().state;
+                                if (!state.isPhoneNumberValid) {
+                                  return LocaleKeys
+                                      .you_must_enter_the_phone_number_correctly
+                                      .tr();
+                                }
+                                return null;
+                              },
                             ),
                           );
                         },
@@ -632,7 +648,7 @@ class _RegisterViewState extends State<RegisterView> {
                               labelWidget: Text(
                                 LocaleKeys.commercial_register.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
-                                  color: kGrayColor,
+                                  color: kBlackColor900,
                                 ),
                               ),
 
@@ -884,9 +900,8 @@ class _RegisterViewState extends State<RegisterView> {
                           keyboardType: TextInputType.visiblePassword,
                           isTextObscure: state.isPasswordObscure,
                           isFocused: state.currentFocusNode == 'password',
-                          autoValidate: true,
                           errorText: LocaleKeys
-                              .please_enter_a_password_that_is_not_less_than_6_characters
+                              .please_enter_a_password_that_is_not_less_than_8_characters
                               .tr(),
                           onFocus: () {
                             if (_passwordFocusNode.hasPrimaryFocus) {
@@ -903,7 +918,7 @@ class _RegisterViewState extends State<RegisterView> {
                               Text(
                                 LocaleKeys.password.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
-                                  color: kGrayColor,
+                                  color: kBlackColor900,
                                 ),
                               ),
 
@@ -917,13 +932,20 @@ class _RegisterViewState extends State<RegisterView> {
                               ),
                             ],
                           ),
-                          validator: (String? password) => password == null ||
-                                  password.length < 8 ||
-                                  password.contains(RegExp(r'\s'))
-                              ? LocaleKeys
-                                  .please_enter_a_password_that_is_not_less_than_6_characters
-                                  .tr()
-                              : null,
+                          onChanged: (String value) => context
+                              .read<RegisterCubit>()
+                              .validatePassword(value),
+                          validator: (String? value) {
+                            if (value == null ||
+                                value.isEmpty ||
+                                value.length < 8 ||
+                                value.contains(RegExp(r'\s'))) {
+                              return LocaleKeys
+                                  .please_enter_a_password_that_is_not_less_than_8_characters
+                                  .tr();
+                            }
+                            return null;
+                          },
                           suffixWidget: Padding(
                             padding: const EdgeInsetsDirectional.only(end: 6),
                             child: state.isPasswordObscure
@@ -948,9 +970,6 @@ class _RegisterViewState extends State<RegisterView> {
                                     ),
                                   ),
                           ),
-                          onChanged: (String value) => context
-                              .read<RegisterCubit>()
-                              .validatePassword(value),
                           // validator: (String? value) {
                           //   context.read<RegisterCubit>().validatePassword(value);
                           //   return null;
@@ -969,8 +988,7 @@ class _RegisterViewState extends State<RegisterView> {
 
                           return IndicatorButton(
                             onPressed: () {
-                              if (isButtonEnabled &&
-                                  !state.requestStatus.isLoading &&
+                              if (!state.requestStatus.isLoading &&
                                   _formKey.currentState!.validate()) {
                                 context
                                     .read<RegisterCubit>()
@@ -995,20 +1013,22 @@ class _RegisterViewState extends State<RegisterView> {
                         children: <Widget>[
                           Text(
                             '${LocaleKeys.by_registering_you_agree_to.tr()} ',
-                            style: textTheme.bodyMedium?.copyWith(
+                            style: textTheme.bodyLarge?.copyWith(
                               color: kBlackColor,
                             ),
                           ),
                           GestureDetector(
                             onTap: () {
-                              // TODO: Add terms and conditions
+                              _showTermsAndConditionsDialog(context);
                             },
                             child: Text(
                               LocaleKeys.terms_and_conditions.tr(),
-                              style: textTheme.bodyMedium?.copyWith(
+                              style: textTheme.bodyLarge?.copyWith(
                                 decoration: TextDecoration.underline,
-                                color: kBlackColor,
-                                fontWeight: FontWeight.w500,
+                                decorationThickness: 1.5,
+                                fontWeight: FontWeight.bold,
+                                color: kPrimaryColor,
+                                decorationColor: kPrimaryColor,
                               ),
                             ),
                           ),
@@ -1024,7 +1044,7 @@ class _RegisterViewState extends State<RegisterView> {
                         children: <Widget>[
                           Text(
                             '${LocaleKeys.do_you_have_an_account.tr()} ',
-                            style: textTheme.bodyMedium?.copyWith(
+                            style: textTheme.bodyLarge?.copyWith(
                               color: kBlackColor,
                             ),
                           ),
@@ -1034,10 +1054,12 @@ class _RegisterViewState extends State<RegisterView> {
                                 : appRouter.replace(const LoginRoute()),
                             child: Text(
                               LocaleKeys.login.tr(),
-                              style: textTheme.bodyMedium?.copyWith(
+                              style: textTheme.bodyLarge?.copyWith(
                                 decoration: TextDecoration.underline,
-                                color: kBlackColor,
-                                fontWeight: FontWeight.w500,
+                                decorationThickness: 1.5,
+                                fontWeight: FontWeight.bold,
+                                color: kPrimaryColor,
+                                decorationColor: kPrimaryColor,
                               ),
                             ),
                           ),
@@ -1058,4 +1080,127 @@ class _RegisterViewState extends State<RegisterView> {
       ),
     );
   }
+
+  void _showTermsAndConditionsDialog(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    DialogHelper.showHeroDialog(
+      context,
+      tag: 'terms_and_conditions',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const Icon(Icons.gavel_rounded, color: kPrimaryColor),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  LocaleKeys.terms_and_conditions.tr(),
+                  style: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const Divider(height: 16, thickness: 1),
+          SizedBox(
+            height: MediaQuery.of(context).size.height * 0.4,
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _buildTermsSection(
+                    textTheme,
+                    title: 'Title 1',
+                    content:
+                        'Lorem ipsum dolor sit amet, consectetur adipiscing elit. '
+                        'Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. '
+                        'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris '
+                        'nisi ut aliquip ex ea commodo consequat.',
+                  ),
+                  _buildTermsSection(
+                    textTheme,
+                    title: 'Title 2',
+                    content:
+                        'Duis aute irure dolor in reprehenderit in voluptate velit esse '
+                        'cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat '
+                        'cupidatat non proident, sunt in culpa qui officia deserunt mollit '
+                        'anim id est laborum.',
+                  ),
+                  _buildTermsSection(
+                    textTheme,
+                    title: 'Title 3',
+                    content:
+                        'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut '
+                        'odit aut fugit, sed quia consequuntur magni dolores eos qui '
+                        'ratione voluptatem sequi nesciunt. Neque porro quisquam est, '
+                        'qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.',
+                  ),
+                  _buildTermsSection(
+                    textTheme,
+                    title: 'Title 4',
+                    content:
+                        'Sed ut perspiciatis unde omnis iste natus error sit voluptatem '
+                        'accusantium doloremque laudantium, totam rem aperiam, eaque ipsa '
+                        'quae ab illo inventore veritatis et quasi architecto beatae vitae '
+                        'dicta sunt explicabo.',
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 16.0),
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: kPrimaryColor,
+                minimumSize: const Size(double.infinity, 48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(
+                LocaleKeys.ok.tr(),
+                style: textTheme.bodyLarge?.copyWith(
+                  color: kWhiteColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTermsSection(
+    TextTheme textTheme, {
+    required String title,
+    required String content,
+  }) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              title,
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: kPrimaryColor,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              content,
+              style: textTheme.bodyMedium,
+            ),
+          ],
+        ),
+      );
 }

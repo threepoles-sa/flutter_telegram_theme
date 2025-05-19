@@ -358,7 +358,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                     TextSpan(
                                       text: '${LocaleKeys.nationality.tr()}: ',
                                       style: textTheme.bodyLarge?.copyWith(
-                                        color: kDarkWhiteColor400,
+                                        color: kBlackColor900,
                                         fontWeight: FontWeight.w400,
                                       ),
                                     ),
@@ -385,9 +385,10 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
 
                                     // Service time
                                     TextSpan(
-                                      text: '${LocaleKeys.service_time.tr()}: ',
+                                      text:
+                                          '${LocaleKeys.service_time_per_client.tr()}: ',
                                       style: textTheme.bodyLarge?.copyWith(
-                                        color: kDarkWhiteColor400,
+                                        color: kBlackColor900,
                                         fontWeight: FontWeight.w400,
                                       ),
                                     ),

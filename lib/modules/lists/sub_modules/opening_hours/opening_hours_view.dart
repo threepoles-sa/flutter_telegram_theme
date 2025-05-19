@@ -337,7 +337,7 @@ class OpeningHoursView extends StatelessWidget {
                                                 overflow: TextOverflow.ellipsis,
                                                 style: textTheme.bodyLarge
                                                     ?.copyWith(
-                                                  color: kDarkWhiteColor400,
+                                                  color: kBlackColor900,
                                                 ),
                                               )
                                             : Text(
@@ -712,7 +712,7 @@ class FieldContainer extends StatelessWidget {
             child: Text(
               text,
               style: context.textTheme.titleSmall?.copyWith(
-                color: kDarkWhiteColor400,
+                color: kBlackColor900,
                 fontWeight: FontWeight.w400,
               ),
             ),

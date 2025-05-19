@@ -44,7 +44,7 @@ class InvoiceData extends StatelessWidget {
 
     final TextTheme textTheme = context.textTheme;
     final TextStyle? fieldLabelTextStyle =
-        textTheme.titleSmall?.copyWith(color: kWhiteColor300);
+        textTheme.bodyLarge?.copyWith(color: kBlackColor900);
     final bool isRtl = context.isRtl;
 
     return Padding(
@@ -296,7 +296,7 @@ class InvoiceData extends StatelessWidget {
                                   },
                                   icon: const Icon(
                                     Icons.close,
-                                    color: kDarkWhiteColor400,
+                                    color: kBlackColor900,
                                   ),
                                 ),
                           validator: (String? value) => value.isBlank
@@ -517,7 +517,7 @@ class InvoiceData extends StatelessWidget {
                                           },
                                           icon: const Icon(
                                             Icons.close,
-                                            color: kDarkWhiteColor400,
+                                            color: kBlackColor900,
                                           ),
                                         ),
                             );
@@ -565,7 +565,7 @@ class InvoiceData extends StatelessWidget {
                                       ),
                                   icon: const Icon(
                                     Icons.close,
-                                    color: kDarkWhiteColor400,
+                                    color: kBlackColor900,
                                   ),
                                 ),
                         ),

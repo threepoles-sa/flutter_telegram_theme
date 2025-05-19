@@ -235,7 +235,7 @@ class _NewContractViewState extends State<NewContractView> {
                                           text: LocaleKeys.salary.tr(),
                                           style:
                                               textTheme.titleMedium?.copyWith(
-                                            color: kDarkWhiteColor400,
+                                            color: kBlackColor900,
                                           ),
                                           children: const <InlineSpan>[
                                             kMandatoryField,
@@ -263,7 +263,7 @@ class _NewContractViewState extends State<NewContractView> {
                                                 '',
                                             style:
                                                 textTheme.titleMedium?.copyWith(
-                                              color: kDarkWhiteColor400,
+                                              color: kBlackColor900,
                                             ),
                                           ),
                                         ),
@@ -327,7 +327,7 @@ class _NewContractViewState extends State<NewContractView> {
                                           text: LocaleKeys.percentage_only.tr(),
                                           style:
                                               textTheme.titleMedium?.copyWith(
-                                            color: kDarkWhiteColor400,
+                                            color: kBlackColor900,
                                           ),
                                           children: const <InlineSpan>[
                                             kMandatoryField,
@@ -350,7 +350,7 @@ class _NewContractViewState extends State<NewContractView> {
                                           '%',
                                           style:
                                               textTheme.titleMedium?.copyWith(
-                                            color: kDarkWhiteColor400,
+                                            color: kBlackColor900,
                                           ),
                                         ),
                                       ),

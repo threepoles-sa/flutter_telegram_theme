@@ -172,7 +172,7 @@
   "this_place_doesnt_have_opening_hours": "This Place Doesn't have opening hours",
   "successfully_confirmed": "Successfully Confirmed",
   "choose_service": "Choose at least 1 service",
-  "ave_service_time": "Average service time",
+  "ave_service_time_per_client": "Average service time per client",
   "created_at": "Created at",
   "changes_saved": "Changes saved",
   "you_have_already_used_all_services_in_the_stage": "You have already used all the services on the stage.",
@@ -497,7 +497,7 @@
   "salon_location_on_map": "Salon location on map",
   "attach_the_commercial_register": "Attach the commercial register",
   "by_registering_you_agree_to": "By registering, you agree to",
-  "please_enter_a_password_that_is_not_less_than_6_characters": "Please enter a password that is not less than 6 characters, and should not contain spaces.",
+  "please_enter_a_password_that_is_not_less_than_8_characters": "Please enter a password that is not less than 8 characters, and should not contain spaces.",
   "you_should_attache_commercial_register": "You should attach the commercial register",
   "you_should_select_salon_location_on_map": "You should select salon location on map",
   "there_is_no_internet_connection": "There is no internet connection",
@@ -563,7 +563,7 @@
   "bought_date": "Bought date",
   "all_specialists": "All specialists",
   "specialist_details": "Specialist details",
-  "service_time": "Service time",
+  "service_time_per_client": "Service time per client",
   "incentive_or_deduction": "Incentive / deduction",
   "what_is_supervision": "Manage salon specialists' reservations and check their reservation history",
   "edit_data": "Edit data",
@@ -831,5 +831,7 @@
   "no_incentives_or_deductions_in_this_period": "No bonuses or deductions in this period",
   "there_are_no_prior_contract_changes_in_this_period": "No prior contract changes in this period",
   "salon_purchases": "Salon purchases",
-  "deduction_date": "Deduction date"
+  "deduction_date": "Deduction date",
+  "specialist_name_should_be_at_least_3_characters": "The specialist name must be at least 3 characters",
+  "the_salon_name_must_be_at_least_3_characters": "The salon name must be at least 3 characters"
 }

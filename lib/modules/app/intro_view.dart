@@ -413,14 +413,14 @@ class _IntroViewState extends State<IntroView> {
                                             password.length < 8 ||
                                             password.contains(RegExp(r'\s'))
                                         ? LocaleKeys
-                                            .please_enter_a_password_that_is_not_less_than_6_characters
+                                            .please_enter_a_password_that_is_not_less_than_8_characters
                                             .tr()
                                         : null,
                                     labelWidget: RichText(
                                       text: TextSpan(
                                         text: LocaleKeys.new_password.tr(),
                                         style: textTheme.bodyMedium?.copyWith(
-                                          color: kDarkWhiteColor400,
+                                          color: kBlackColor900,
                                         ),
                                         children: <TextSpan>[
                                           TextSpan(
@@ -464,14 +464,14 @@ class _IntroViewState extends State<IntroView> {
                                                 password.length < 8 ||
                                                 password.contains(RegExp(r'\s'))
                                             ? LocaleKeys
-                                                .please_enter_a_password_that_is_not_less_than_6_characters
+                                                .please_enter_a_password_that_is_not_less_than_8_characters
                                                 .tr()
                                             : null,
                                     labelWidget: RichText(
                                       text: TextSpan(
                                         text: LocaleKeys.confirm_password.tr(),
                                         style: textTheme.bodyMedium?.copyWith(
-                                          color: kDarkWhiteColor400,
+                                          color: kBlackColor900,
                                         ),
                                         children: <TextSpan>[
                                           TextSpan(

@@ -178,7 +178,7 @@ abstract class  LocaleKeys {
   static const choose_service = 'choose_service';
   static const created_at = 'created_at';
   static const changes_saved = 'changes_saved';
-  static const ave_service_time = 'ave_service_time';
+  static const ave_service_time_per_client = 'ave_service_time_per_client';
   static const you_have_already_used_all_services_in_the_stage = 'you_have_already_used_all_services_in_the_stage';
   static const invalid_mobile_number = 'invalid_mobile_number';
   static const all_months = 'all_months';
@@ -501,7 +501,7 @@ abstract class  LocaleKeys {
   static const salon_location_on_map = 'salon_location_on_map';
   static const attach_the_commercial_register = 'attach_the_commercial_register';
   static const by_registering_you_agree_to = 'by_registering_you_agree_to';
-  static const please_enter_a_password_that_is_not_less_than_6_characters = 'please_enter_a_password_that_is_not_less_than_6_characters';
+  static const please_enter_a_password_that_is_not_less_than_8_characters = 'please_enter_a_password_that_is_not_less_than_8_characters';
   static const you_should_attache_commercial_register = 'you_should_attache_commercial_register';
   static const you_should_select_salon_location_on_map = 'you_should_select_salon_location_on_map';
   static const there_is_no_internet_connection = 'there_is_no_internet_connection';
@@ -567,7 +567,7 @@ abstract class  LocaleKeys {
   static const bought_date = 'bought_date';
   static const all_specialists = 'all_specialists';
   static const specialist_details = 'specialist_details';
-  static const service_time = 'service_time';
+  static const service_time_per_client = 'service_time_per_client';
   static const incentive_or_deduction = 'incentive_or_deduction';
   static const what_is_supervision = 'what_is_supervision';
   static const edit_data = 'edit_data';
@@ -835,5 +835,7 @@ abstract class  LocaleKeys {
   static const there_are_no_prior_contract_changes_in_this_period = 'there_are_no_prior_contract_changes_in_this_period';
   static const salon_purchases = 'salon_purchases';
   static const deduction_date = 'deduction_date';
+  static const specialist_name_should_be_at_least_3_characters = 'specialist_name_should_be_at_least_3_characters';
+  static const the_salon_name_must_be_at_least_3_characters = 'the_salon_name_must_be_at_least_3_characters';
 
 }

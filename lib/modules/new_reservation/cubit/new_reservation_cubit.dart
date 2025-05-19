@@ -25,7 +25,6 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
-import 'package:three_poles_core_app/helper/device_helper.dart';
 
 part 'new_reservation_state.dart';
 
@@ -66,9 +65,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             availableUsers: availableUsers,
             selectedCountry:
                 CountryParser.tryParsePhoneCode(client?.dialCode ?? '') ??
-                    Country.parse(
-                      DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA',
-                    ),
+                    Country.parse('EG'),
             originalReservation: reservation,
             originalSelectedTime: reservation?.startTime,
             originalSpecialistId: reservation?.specialistId,

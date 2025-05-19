@@ -875,7 +875,7 @@ class FilterSection extends StatelessWidget {
                                     LocaleKeys.search_by_service_or_package_name
                                         .tr(),
                                     style: textTheme.bodyLarge?.copyWith(
-                                      color: kDarkWhiteColor400,
+                                      color: kBlackColor900,
                                       fontSize: 17,
                                     ),
                                   ),

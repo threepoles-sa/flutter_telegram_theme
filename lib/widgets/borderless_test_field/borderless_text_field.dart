@@ -196,13 +196,13 @@ class BorderlessTextField extends StatelessWidget {
                                     ? DefaultTextStyle(
                                         style: context.textTheme.labelLarge
                                                 ?.copyWith(
-                                              color: kDarkWhiteColor400,
+                                              color: kBlackColor,
                                               fontSize: 16,
                                               fontWeight: FontWeight.w400,
                                             ) ??
                                             const TextStyle(
                                               fontSize: 16,
-                                              color: kDarkWhiteColor400,
+                                              color: kBlackColor,
                                               fontWeight: FontWeight.w400,
                                             ),
                                         child: labelWidget!,

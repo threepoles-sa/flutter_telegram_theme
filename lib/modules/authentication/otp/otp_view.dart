@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -56,16 +57,28 @@ class OtpView extends StatefulWidget {
 }
 
 class _OtpViewState extends State<OtpView> {
-  late OTPTextEditController otpController;
-  late OTPInteractor _otpInteractor;
+  late TextEditingController otpController;
+  OTPInteractor? _otpInteractor;
 
   @override
   void initState() {
     super.initState();
-    _initInteractor();
+    _init();
+  }
+
+  void _init() {
+    if (kIsWeb) {
+      otpController = TextEditingController();
+    } else {
+      _initInteractor();
+      _initController();
+    }
+  }
+
+  void _initController() {
     otpController = OTPTextEditController(
       codeLength: 4,
-      otpInteractor: _otpInteractor,
+      otpInteractor: _otpInteractor!,
       onTimeOutException: () {
         logger.e('Your Application receive code - TimeOutException');
         _startListeningForUserConsent();
@@ -73,12 +86,17 @@ class _OtpViewState extends State<OtpView> {
     )..startListenUserConsent(_extractCode);
   }
 
-  Future<void> _initInteractor() async {
-    _otpInteractor = OTPInteractor();
+  void _initInteractor() {
+    if (!kIsWeb) {
+      _otpInteractor = OTPInteractor();
+    }
   }
 
   void _startListeningForUserConsent() {
-    otpController.startListenUserConsent(_extractCode);
+    if (!kIsWeb && otpController is OTPTextEditController) {
+      (otpController as OTPTextEditController)
+          .startListenUserConsent(_extractCode);
+    }
   }
 
   String _extractCode(String? code) {
@@ -88,8 +106,11 @@ class _OtpViewState extends State<OtpView> {
 
   @override
   Future<void> dispose() async {
+    if (!kIsWeb && otpController is OTPTextEditController) {
+      await (otpController as OTPTextEditController).stopListen();
+    }
+    otpController.dispose();
     super.dispose();
-    await otpController.stopListen();
   }
 
   Future<void> _submitForm(BuildContext context) async {

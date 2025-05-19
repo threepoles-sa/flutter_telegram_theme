@@ -296,13 +296,13 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               labelWidget: RichText(
                                 text: TextSpan(
                                   text: LocaleKeys.name.tr(),
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: kDarkWhiteColor400,
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kBlackColor900,
                                   ),
                                   children: <TextSpan>[
                                     TextSpan(
                                       text: ' *',
-                                      style: textTheme.bodyMedium?.copyWith(
+                                      style: textTheme.bodyLarge?.copyWith(
                                         color: kRedColor,
                                       ),
                                     ),
@@ -336,9 +336,12 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 }
                               },
                               validator: (String? value) =>
-                                  FormValidator.required(
+                                  FormValidator.minLength(
                                 value,
-                                LocaleKeys.enter_specialist_name.tr(),
+                                ValidatorOptions(minLength: 3),
+                                LocaleKeys
+                                    .specialist_name_should_be_at_least_3_characters
+                                    .tr(),
                               ),
                             ),
                           ),
@@ -377,13 +380,13 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               labelWidget: RichText(
                                 text: TextSpan(
                                   text: LocaleKeys.nationality.tr(),
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: kDarkWhiteColor400,
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kBlackColor900,
                                   ),
                                   children: <TextSpan>[
                                     TextSpan(
                                       text: ' *',
-                                      style: textTheme.bodyMedium?.copyWith(
+                                      style: textTheme.bodyLarge?.copyWith(
                                         color: kRedColor,
                                       ),
                                     ),
@@ -432,14 +435,15 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                   phoneFocusNode.requestFocus(),
                               labelWidget: RichText(
                                 text: TextSpan(
-                                  text: LocaleKeys.ave_service_time.tr(),
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: kDarkWhiteColor400,
+                                  text: LocaleKeys.ave_service_time_per_client
+                                      .tr(),
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kBlackColor900,
                                   ),
                                   children: <TextSpan>[
                                     TextSpan(
                                       text: ' *',
-                                      style: textTheme.bodyMedium?.copyWith(
+                                      style: textTheme.bodyLarge?.copyWith(
                                         color: kRedColor,
                                       ),
                                     ),
@@ -509,6 +513,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 child: BorderlessTextField(
                                   focusNode: phoneFocusNode,
                                   controller: phoneController,
+                                  enabled: !state.requestStatus.isLoading,
                                   textInputAction: TextInputAction.next,
                                   keyboardType: TextInputType.phone,
                                   maxLength:
@@ -542,7 +547,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                       Text(
                                         LocaleKeys.phone_number.tr(),
                                         style: textTheme.bodyLarge?.copyWith(
-                                          color: kGrayColor,
+                                          color: kBlackColor900,
                                         ),
                                       ),
                                     ],
@@ -666,8 +671,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 ),
                                 labelWidget: Text(
                                   LocaleKeys.email.tr(),
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: kDarkWhiteColor400,
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kBlackColor900,
                                   ),
                                 ),
                                 onChanged: (String value) => context
@@ -783,7 +788,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                           return;
                         }
 
-                        if (formKey.currentState!.validate()) {
+                        if (formKey.currentState?.validate() ?? false) {
                           if (widget.isEditing) {
                             await context
                                 .read<SpecialistEditingCubit>()

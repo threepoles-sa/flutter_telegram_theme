@@ -25,6 +25,9 @@ class Payments extends StatelessWidget {
         const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0);
     final TextTheme textTheme = context.textTheme;
 
+    final TextStyle? fieldLabelTextStyle =
+        context.textTheme.bodyLarge?.copyWith(color: kBlackColor900);
+
     return Padding(
       padding: pagePadding,
       child: Stack(
@@ -228,10 +231,7 @@ class Payments extends StatelessWidget {
                                           children: <InlineSpan>[
                                             TextSpan(
                                               text: LocaleKeys.cash.tr(),
-                                              style: textTheme.titleMedium
-                                                  ?.copyWith(
-                                                color: kDarkWhiteColor500,
-                                              ),
+                                              style: fieldLabelTextStyle,
                                             ),
                                             kMandatoryField,
                                           ],
@@ -298,10 +298,7 @@ class Payments extends StatelessWidget {
                                           children: <InlineSpan>[
                                             TextSpan(
                                               text: LocaleKeys.credit.tr(),
-                                              style: textTheme.titleMedium
-                                                  ?.copyWith(
-                                                color: kDarkWhiteColor500,
-                                              ),
+                                              style: fieldLabelTextStyle,
                                             ),
                                             kMandatoryField,
                                           ],

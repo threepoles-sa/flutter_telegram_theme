@@ -168,7 +168,7 @@ class _LoginViewState extends State<LoginView> {
                               Text(
                                 LocaleKeys.phone_number.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
-                                  color: kGrayColor,
+                                  color: kBlackColor900,
                                 ),
                               ),
                             ],
@@ -403,7 +403,7 @@ class _LoginViewState extends State<LoginView> {
                   children: <Widget>[
                     Text(
                       '${LocaleKeys.you_dont_have_account.tr()} ',
-                      style: textTheme.bodyMedium,
+                      style: textTheme.bodyLarge,
                     ),
                     GestureDetector(
                       onTap: () async => state.loginStatus.isLoading
@@ -411,10 +411,12 @@ class _LoginViewState extends State<LoginView> {
                           : appRouter.push(const RegisterRoute()),
                       child: Text(
                         LocaleKeys.create_new_account.tr(),
-                        style: textTheme.bodyMedium?.copyWith(
+                        style: textTheme.bodyLarge?.copyWith(
                           decoration: TextDecoration.underline,
                           decorationThickness: 1.5,
                           fontWeight: FontWeight.bold,
+                          color: kPrimaryColor,
+                          decorationColor: kPrimaryColor,
                         ),
                       ),
                     ),

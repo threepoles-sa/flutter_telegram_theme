@@ -167,7 +167,7 @@ class _ServicesPackageEditingViewState
                         currency: currency,
                         value: service.price,
                         valueStyle: textTheme.titleMedium?.copyWith(
-                          color: kDarkWhiteColor400,
+                          color: kBlackColor900,
                           fontWeight: FontWeight.w400,
                         ),
                       ),
@@ -411,7 +411,7 @@ class _ServicesPackageEditingViewState
                                     text: TextSpan(
                                       text: LocaleKeys.package_name.tr(),
                                       style: textTheme.bodyLarge?.copyWith(
-                                        color: kDarkWhiteColor400,
+                                        color: kBlackColor900,
                                       ),
                                       children: <TextSpan>[
                                         TextSpan(
@@ -560,8 +560,7 @@ class _ServicesPackageEditingViewState
                                                         valueStyle: textTheme
                                                             .titleMedium
                                                             ?.copyWith(
-                                                          color:
-                                                              kDarkWhiteColor400,
+                                                          color: kBlackColor900,
                                                           fontWeight:
                                                               FontWeight.w400,
                                                         ),
@@ -750,7 +749,7 @@ class _ServicesPackageEditingViewState
                                     text: TextSpan(
                                       text: LocaleKeys.price_including_tax.tr(),
                                       style: textTheme.bodyLarge?.copyWith(
-                                        color: kDarkWhiteColor400,
+                                        color: kBlackColor900,
                                       ),
                                       children: <TextSpan>[
                                         TextSpan(

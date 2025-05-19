@@ -106,7 +106,7 @@ class UpdatePhoneNumberView extends StatelessWidget {
                               Text(
                                 LocaleKeys.phone_number.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
-                                  color: kGrayColor,
+                                  color: kBlackColor900,
                                 ),
                               ),
                             ],

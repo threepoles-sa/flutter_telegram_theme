@@ -187,8 +187,8 @@ class _ReportsViewState extends State<ReportsView>
       labelStyle: context.textTheme.titleMedium?.copyWith(
         fontWeight: FontWeight.w400,
       ),
-      unselectedLabelColor: kGrayColor,
-      indicatorColor: kGrayColor,
+      unselectedLabelColor: kBlackColor900,
+      indicatorColor: kBlackColor900,
       labelColor: kWhiteColor,
       indicator: kContainerDecoration.copyWith(
         color: kPrimaryColor,
