@@ -995,7 +995,7 @@ class _RegisterViewState extends State<RegisterView> {
                         children: <Widget>[
                           Text(
                             '${LocaleKeys.by_registering_you_agree_to.tr()} ',
-                            style: textTheme.bodyMedium?.copyWith(
+                            style: textTheme.bodyLarge?.copyWith(
                               color: kBlackColor,
                             ),
                           ),
@@ -1005,10 +1005,12 @@ class _RegisterViewState extends State<RegisterView> {
                             },
                             child: Text(
                               LocaleKeys.terms_and_conditions.tr(),
-                              style: textTheme.bodyMedium?.copyWith(
+                              style: textTheme.bodyLarge?.copyWith(
                                 decoration: TextDecoration.underline,
-                                color: kBlackColor,
-                                fontWeight: FontWeight.w500,
+                                decorationThickness: 1.5,
+                                fontWeight: FontWeight.bold,
+                                color: kPrimaryColor,
+                                decorationColor: kPrimaryColor,
                               ),
                             ),
                           ),
@@ -1024,7 +1026,7 @@ class _RegisterViewState extends State<RegisterView> {
                         children: <Widget>[
                           Text(
                             '${LocaleKeys.do_you_have_an_account.tr()} ',
-                            style: textTheme.bodyMedium?.copyWith(
+                            style: textTheme.bodyLarge?.copyWith(
                               color: kBlackColor,
                             ),
                           ),
@@ -1034,10 +1036,12 @@ class _RegisterViewState extends State<RegisterView> {
                                 : appRouter.replace(const LoginRoute()),
                             child: Text(
                               LocaleKeys.login.tr(),
-                              style: textTheme.bodyMedium?.copyWith(
+                              style: textTheme.bodyLarge?.copyWith(
                                 decoration: TextDecoration.underline,
-                                color: kBlackColor,
-                                fontWeight: FontWeight.w500,
+                                decorationThickness: 1.5,
+                                fontWeight: FontWeight.bold,
+                                color: kPrimaryColor,
+                                decorationColor: kPrimaryColor,
                               ),
                             ),
                           ),
