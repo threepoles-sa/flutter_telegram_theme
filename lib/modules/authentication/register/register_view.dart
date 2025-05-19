@@ -1001,7 +1001,7 @@ class _RegisterViewState extends State<RegisterView> {
                           ),
                           GestureDetector(
                             onTap: () {
-                              // TODO: Add terms and conditions
+                              _showTermsAndConditionsDialog(context);
                             },
                             child: Text(
                               LocaleKeys.terms_and_conditions.tr(),
@@ -1058,4 +1058,127 @@ class _RegisterViewState extends State<RegisterView> {
       ),
     );
   }
+
+  void _showTermsAndConditionsDialog(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    DialogHelper.showHeroDialog(
+      context,
+      tag: 'terms_and_conditions',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const Icon(Icons.gavel_rounded, color: kPrimaryColor),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  LocaleKeys.terms_and_conditions.tr(),
+                  style: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const Divider(height: 16, thickness: 1),
+          SizedBox(
+            height: MediaQuery.of(context).size.height * 0.4,
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _buildTermsSection(
+                    textTheme,
+                    title: 'Title 1',
+                    content:
+                        'Lorem ipsum dolor sit amet, consectetur adipiscing elit. '
+                        'Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. '
+                        'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris '
+                        'nisi ut aliquip ex ea commodo consequat.',
+                  ),
+                  _buildTermsSection(
+                    textTheme,
+                    title: 'Title 2',
+                    content:
+                        'Duis aute irure dolor in reprehenderit in voluptate velit esse '
+                        'cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat '
+                        'cupidatat non proident, sunt in culpa qui officia deserunt mollit '
+                        'anim id est laborum.',
+                  ),
+                  _buildTermsSection(
+                    textTheme,
+                    title: 'Title 3',
+                    content:
+                        'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut '
+                        'odit aut fugit, sed quia consequuntur magni dolores eos qui '
+                        'ratione voluptatem sequi nesciunt. Neque porro quisquam est, '
+                        'qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.',
+                  ),
+                  _buildTermsSection(
+                    textTheme,
+                    title: 'Title 4',
+                    content:
+                        'Sed ut perspiciatis unde omnis iste natus error sit voluptatem '
+                        'accusantium doloremque laudantium, totam rem aperiam, eaque ipsa '
+                        'quae ab illo inventore veritatis et quasi architecto beatae vitae '
+                        'dicta sunt explicabo.',
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 16.0),
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: kPrimaryColor,
+                minimumSize: const Size(double.infinity, 48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(
+                LocaleKeys.ok.tr(),
+                style: textTheme.bodyLarge?.copyWith(
+                  color: kWhiteColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTermsSection(
+    TextTheme textTheme, {
+    required String title,
+    required String content,
+  }) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              title,
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: kPrimaryColor,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              content,
+              style: textTheme.bodyMedium,
+            ),
+          ],
+        ),
+      );
 }
