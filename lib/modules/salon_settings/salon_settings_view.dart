@@ -232,12 +232,12 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                                   )
                                               : null,
                                       style: textTheme.bodyLarge?.copyWith(
-                                        color: kDarkWhiteColor400,
+                                        color: kBlackColor900,
                                       ),
                                       prefixWidget: Text(
                                         '%',
                                         style: textTheme.bodyLarge?.copyWith(
-                                          color: kDarkWhiteColor400,
+                                          color: kBlackColor900,
                                         ),
                                       ),
                                     ),

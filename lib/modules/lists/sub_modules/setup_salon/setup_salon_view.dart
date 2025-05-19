@@ -67,7 +67,7 @@ class SetupSalonView extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.fromBorderSide(
                       BorderSide(
-                        color: isDone ? kPrimaryColor : kDarkWhiteColor400,
+                        color: isDone ? kPrimaryColor : kBlackColor900,
                         width: 2,
                       ),
                     ),
@@ -91,7 +91,7 @@ class SetupSalonView extends StatelessWidget {
                 const Spacer(),
                 const Icon(
                   Icons.arrow_forward_ios,
-                  color: kDarkWhiteColor400,
+                  color: kBlackColor900,
                   size: 22,
                 ),
               ],

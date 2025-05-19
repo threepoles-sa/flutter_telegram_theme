@@ -319,10 +319,10 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                         // Is quick login user?
                                         if (!kIsWeb &&
                                             (authSettings?.isQuickLoginEnabled(
-                                              user.phoneNumber ??
-                                                  AppStrings.nullValue,
-                                              user.role.isAdmin,
-                                            ) ??
+                                                  user.phoneNumber ??
+                                                      AppStrings.nullValue,
+                                                  user.role.isAdmin,
+                                                ) ??
                                                 false))
                                           Positioned(
                                             top: 0,
@@ -364,7 +364,7 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                     Text(
                                       user.name,
                                       style: context.textTheme.titleSmall
-                                          ?.copyWith(color: kGrayColor),
+                                          ?.copyWith(color: kBlackColor900),
                                     ),
                                     verticalSpace,
 
@@ -415,7 +415,7 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                                     LocaleKeys.specialist.tr(),
                                                     style: textTheme.bodyMedium
                                                         ?.copyWith(
-                                                      color: kDarkWhiteColor400,
+                                                      color: kBlackColor900,
                                                     ),
                                                   ),
                                                 ],

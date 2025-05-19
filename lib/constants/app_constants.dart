@@ -248,7 +248,7 @@ const InputDecorationTheme kInputDecorationTheme = InputDecorationTheme(
     color: kWhiteColor200,
   ),
   // fillColor: Color.fromRGBO(246, 246, 246, 1),
-  labelStyle: TextStyle(color: kBlackColor),
+  labelStyle: TextStyle(color: kBlackColor900),
 
   hintStyle: TextStyle(
     color: kWhiteColor200,

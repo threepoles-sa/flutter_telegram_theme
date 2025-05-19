@@ -22,6 +22,9 @@ class _ProductsState extends State<Products> {
   late final FocusNode priceNode = FocusNode();
   late final FocusNode quantityNode = FocusNode();
 
+  late final TextStyle? fieldLabelTextStyle =
+      context.textTheme.bodyLarge?.copyWith(color: kBlackColor900);
+
   @override
   void dispose() {
     nameController.dispose();
@@ -218,9 +221,7 @@ class _ProductsState extends State<Products> {
                     labelWidget: RichText(
                       text: TextSpan(
                         text: LocaleKeys.product_name.tr(),
-                        style: textTheme.titleMedium?.copyWith(
-                          color: kDarkWhiteColor400,
-                        ),
+                        style: fieldLabelTextStyle,
                         children: const <InlineSpan>[
                           kMandatoryField,
                         ],
@@ -275,9 +276,7 @@ class _ProductsState extends State<Products> {
                           labelWidget: RichText(
                             text: TextSpan(
                               text: LocaleKeys.price.tr(),
-                              style: textTheme.titleMedium?.copyWith(
-                                color: kDarkWhiteColor400,
-                              ),
+                              style: fieldLabelTextStyle,
                               children: const <InlineSpan>[
                                 kMandatoryField,
                               ],
@@ -309,9 +308,7 @@ class _ProductsState extends State<Products> {
                           labelWidget: RichText(
                             text: TextSpan(
                               text: LocaleKeys.quantity.tr(),
-                              style: textTheme.titleMedium?.copyWith(
-                                color: kDarkWhiteColor400,
-                              ),
+                              style: fieldLabelTextStyle,
                               children: const <InlineSpan>[
                                 kMandatoryField,
                               ],

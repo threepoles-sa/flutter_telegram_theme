@@ -625,9 +625,11 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                                 kVerticalGridMargin,
                                             horizontalGridMargin:
                                                 kHorizontalGridSpacingRGL,
-                                            children: contracts.map((Contract contract) {
-                                            final Contract? previousContract =
-                                                contracts.getNext(contract);
+                                            children: contracts.map(
+                                              (Contract contract) {
+                                                final Contract?
+                                                    previousContract =
+                                                    contracts.getNext(contract);
 
                                                 return ContractRecord(
                                                   isActive: contract.isActive,
@@ -889,20 +891,32 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
 
                                                         // No incentives & deductions history
                                                         Text(
-                                                          state.dateRange == null
-                                                            ? LocaleKeys.no_incentives_or_deductions_until_now.tr()
-                                                            : LocaleKeys.no_incentives_or_deductions_in_this_period.tr(),
-                                                          style: emptyListTextStyle,
-                                                          textAlign: TextAlign.center,
+                                                          state.dateRange ==
+                                                                  null
+                                                              ? LocaleKeys
+                                                                  .no_incentives_or_deductions_until_now
+                                                                  .tr()
+                                                              : LocaleKeys
+                                                                  .no_incentives_or_deductions_in_this_period
+                                                                  .tr(),
+                                                          style:
+                                                              emptyListTextStyle,
+                                                          textAlign:
+                                                              TextAlign.center,
                                                         ),
 
                                                         // No incentives & deductions history description
-                                                        if (state.dateRange == null)
-                                                        Text(
-                                                          LocaleKeys.no_incentives_or_discounts_have_been_added_yet.tr(),
-                                                          style: emptyListDescriptionTextStyle,
-                                                          textAlign: TextAlign.center,
-                                                        ),
+                                                        if (state.dateRange ==
+                                                            null)
+                                                          Text(
+                                                            LocaleKeys
+                                                                .no_incentives_or_discounts_have_been_added_yet
+                                                                .tr(),
+                                                            style:
+                                                                emptyListDescriptionTextStyle,
+                                                            textAlign: TextAlign
+                                                                .center,
+                                                          ),
                                                         kVerticalSpace,
                                                       ],
                                                     ),
