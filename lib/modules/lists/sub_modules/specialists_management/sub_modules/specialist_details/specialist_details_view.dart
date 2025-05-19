@@ -385,7 +385,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
 
                                     // Service time
                                     TextSpan(
-                                      text: '${LocaleKeys.service_time.tr()}: ',
+                                      text:
+                                          '${LocaleKeys.service_time_per_client.tr()}: ',
                                       style: textTheme.bodyLarge?.copyWith(
                                         color: kDarkWhiteColor400,
                                         fontWeight: FontWeight.w400,

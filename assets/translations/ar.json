@@ -174,7 +174,7 @@
   "choose_service": "اختر خدمة واحدة على الاقل",
   "created_at": "أنشئ في",
   "changes_saved": "تم حفظ التغييرات",
-  "ave_service_time": "متوسط وقت الخدمة",
+  "ave_service_time_per_client": "متوسط وقت الخدمة لكل عميل",
   "you_have_already_used_all_services_in_the_stage": "لقد استخدمت بالفعل جميع الخدمات على المنصة",
   "invalid_mobile_number": "رقم الجوال غير صالح",
   "all_months": "كل الشهور",
@@ -497,7 +497,7 @@
   "salon_location_on_map": "موقع الصالون على الخريطة",
   "attach_the_commercial_register": "إرفاق السجل التجاري",
   "by_registering_you_agree_to": "بالتسجيل فإنك توافق على",
-  "please_enter_a_password_that_is_not_less_than_6_characters": "الرجاء إدخال كلمة مرور لا تقل عن 6 أحرف ولايجب ان تحتوى على مسافات.",
+  "please_enter_a_password_that_is_not_less_than_8_characters": "الرجاء إدخال كلمة مرور لا تقل عن 8 أحرف ولايجب ان تحتوى على مسافات.",
   "you_should_attache_commercial_register": "يجب عليك إرفاق السجل التجاري",
   "you_should_select_salon_location_on_map": "يجب عليك تحديد موقع الصالون على الخريطة",
   "there_is_no_internet_connection": "لا يوجد اتصال بالإنترنت",
@@ -563,7 +563,7 @@
   "bought_date": "تاريخ الشراء",
   "all_specialists": "جميع الأخصائيين",
   "specialist_details": "تفاصيل الأخصائي",
-  "service_time": "وقت الخدمة",
+  "service_time_per_client": "وقت الخدمة لكل عميل",
   "incentive_or_deduction": "المكافأة / الخصم",
   "what_is_supervision": "إدارة حجوزات المتخصصين في الصالون والتحقق من سجل حجوزاتهم",
   "edit_data": "تعديل البيانات",
@@ -829,5 +829,6 @@
   "there_are_no_prior_contract_changes_in_this_period": "لا توجد تغييرات سابقة في العقد في هذه الفترة",
   "salon_purchases": "مشتريات الصالون",
   "deduction_date": "تاريخ الخصم",
-  "specialist_name_should_be_at_least_3_characters": "يجب أن يكون اسم الأخصائي مكون من 3 أحرف على الأقل"
+  "specialist_name_should_be_at_least_3_characters": "يجب أن يكون اسم الأخصائي مكون من 3 أحرف على الأقل",
+  "the_salon_name_must_be_at_least_3_characters": "يجب أن يكون اسم الصالون 3 أحرف على الأقل"
 }

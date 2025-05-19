@@ -34,7 +34,7 @@ class LoginCubit extends Cubit<LoginState> {
   })  : _userRepository = userRepository,
         super(
           LoginState.empty(
-            selectedCountry: Country.parse(currentCountryCode ?? 'SA'),
+            selectedCountry: Country.parse('EG'),
           ),
         );
 
