@@ -67,7 +67,7 @@ dependencies:
   animations: ^2.0.11
   flutter_offline: ^4.0.0
 #  showcaseview: ^2.1.0
-  responsive_framework: ^1.4.0
+  responsive_framework: ^1.5.1
   flutter_native_splash: ^2.4.0
   flag: ^7.0.0
   syncfusion_flutter_pdfviewer: ^28.1.41

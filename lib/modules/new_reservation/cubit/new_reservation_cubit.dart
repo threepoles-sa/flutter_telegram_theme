@@ -311,6 +311,38 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         ),
       );
 
+  /// Update selected services
+  void onSelectService(Service service) {
+    final List<Service> selectedServices =
+        List<Service>.from(state.selectedServices);
+    if (selectedServices.contains(service)) {
+      selectedServices.remove(service);
+    } else {
+      selectedServices.add(service);
+    }
+    validateForm(
+      state.copyWith(
+        selectedServices: selectedServices,
+      ),
+    );
+  }
+
+  /// Update selected services packages
+  void onSelectServicesPackage(ServicesPackage servicesPackage) {
+    final List<ServicesPackage> selectedServicesPackages =
+        List<ServicesPackage>.from(state.selectedServicesPackages);
+    if (selectedServicesPackages.contains(servicesPackage)) {
+      selectedServicesPackages.remove(servicesPackage);
+    } else {
+      selectedServicesPackages.add(servicesPackage);
+    }
+    validateForm(
+      state.copyWith(
+        selectedServicesPackages: selectedServicesPackages,
+      ),
+    );
+  }
+
   /// Update [state.selectedSpecialist] with the given [specialist].
   void onSelectSpecialist(String specialistId) => validateForm(
         state.copyWith(

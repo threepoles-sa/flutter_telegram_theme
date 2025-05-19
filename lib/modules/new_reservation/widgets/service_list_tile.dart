@@ -28,6 +28,7 @@ class ServiceListTile extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: ListTile(
+        tileColor: kTransparent,
         shape: const RoundedRectangleBorder(
           side: BorderSide.none,
           borderRadius: BorderRadius.zero,
