@@ -26,6 +26,7 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 
 part 'new_reservation_state.dart';
@@ -56,8 +57,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   }) : super(
           NewReservationState(
             reservation: reservation,
-            cashierMode:
-                _userSettingsCubit.state.userPreferences.isCashierModeEnabled,
+            cashierMode: reservation == null
+                ? _userSettingsCubit.state.userPreferences.isCashierModeEnabled
+                : false,
             moduleStatus:
                 isDemoMode ? RequestStatus.ready : RequestStatus.loading,
             selectedTime: reservation?.startTime ?? DateTime.now(),
@@ -85,8 +87,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             foundedServicesPackages: availableServicesPackages,
             servicesPageIndex: 0, // <-- Add this line
           ),
-        );
-
+        ) {
+    // Initialize the timer if cashier mode is enabled
+    if (reservation == null &&
+        _userSettingsCubit.state.userPreferences.isCashierModeEnabled) {
+      startSelectedTimeTimer();
+    }
+  }
 
   @override
   Future<void> close() {
@@ -499,12 +506,19 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 : null,
           )
           .then(
-            (Either<ApiException, Reservation> value) => value.fold(
+            (Either<ApiException, Tuple2<Reservation, Client?>> value) =>
+                value.fold(
               (ApiException l) {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
                 return Left<String, Reservation>(l.message);
               },
-              (Reservation r) async {
+              (Tuple2<Reservation, Client?> result) async {
+                final Reservation r = result.value1;
+                final Client? client = result.value2;
+                if (client != null) {
+                  addClientIfNotExist(client);
+                }
+
                 emit(state.copyWith(requestStatus: RequestStatus.success));
 
                 return Right<String, Reservation>(
@@ -516,6 +530,19 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               },
             ),
           );
+    }
+  }
+
+  void addClientIfNotExist(Client client) {
+    if (client.id.isNotBlank) {
+      return;
+    }
+
+    final bool exists = state.clients.any((Client c) => c.id == client.id);
+    if (!exists) {
+      final List<Client> updatedClients = List<Client>.from(state.clients)
+        ..add(client);
+      emit(state.copyWith(clients: updatedClients));
     }
   }
 
@@ -547,12 +574,19 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               .getDifference(reservation.servicesPackage),
         )
         .then(
-          (Either<ApiException, Reservation> value) => value.fold(
+          (Either<ApiException, Tuple2<Reservation, Client?>> value) =>
+              value.fold(
             (ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               return Left<String, Reservation>(l.message);
             },
-            (Reservation r) async {
+            (Tuple2<Reservation, Client?> result) async {
+              final Reservation r = result.value1;
+              final Client? client = result.value2;
+              if (client != null) {
+                addClientIfNotExist(client);
+              }
+
               emit(state.copyWith(requestStatus: RequestStatus.success));
               return Right<String, Reservation>(
                 r.copyWith(
@@ -629,6 +663,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           isClintDataEnabled: false,
           availableServices: state.availableServices,
           availableServicesPackages: state.availableServicesPackages,
+          foundedServices: List<Service>.from(state.availableServices),
+          foundedServicesPackages:
+              List<ServicesPackage>.from(state.availableServicesPackages),
           availableUsers: state.availableUsers,
           clients: state.clients,
           selectedCountry: Country.parse('EG'),
@@ -650,7 +687,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   void updateSearchQuery(String query) {
     final String trimmedQuery = query.trim();
-    final List<Service> foundedServices = state.availableServices.toList().search(trimmedQuery);
+    final List<Service> foundedServices =
+        state.availableServices.toList().search(trimmedQuery);
     final List<ServicesPackage> foundedServicesPackages =
         state.availableServicesPackages.toList().search(trimmedQuery);
     emit(

@@ -21,6 +21,7 @@ class ServicesPickerWidget extends StatefulWidget {
 class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
   late final Size size = context.mediaQuery.size;
   late final TextTheme textTheme = context.textTheme;
+  final TextEditingController searchController = TextEditingController();
   final PageController pageController = PageController();
 
   @override
@@ -53,7 +54,7 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                 state.foundedServicesPackages;
             final int servicesPageIndex = state.servicesPageIndex;
             return Column(
-              children: [
+              children: <Widget>[
                 // Services & packages toggle buttons
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -76,8 +77,9 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                         context
                             .read<NewReservationCubit>()
                             .setServicesPageIndex(selected);
-                        context.read<NewReservationCubit>().updateSearchQuery(
-                            selected == 0 ? '' : state.searchQuery);
+                        // context.read<NewReservationCubit>().updateSearchQuery(
+                        //       selected == 0 ? '' : state.searchQuery,
+                        //     );
                         pageController.animateToPage(
                           selected,
                           duration: kThemeAnimationDuration,
@@ -104,6 +106,7 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                     vertical: 18.0,
                   ),
                   child: BorderlessTextField(
+                    controller: searchController,
                     labelWidget: Text(
                       LocaleKeys.search_by_service_or_package_name.tr(),
                       style: textTheme.bodyLarge?.copyWith(
@@ -114,10 +117,23 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                     onChanged: (String value) => context
                         .read<NewReservationCubit>()
                         .updateSearchQuery(value),
-                    suffixWidget: const Icon(
-                      Icons.search,
-                      color: kBlackColor,
-                    ),
+                    suffixWidget: state.searchQuery.isNotEmpty
+                        ? IconButton(
+                            onPressed: () {
+                              context
+                                  .read<NewReservationCubit>()
+                                  .updateSearchQuery('');
+                              searchController.clear();
+                            },
+                            icon: const Icon(
+                              Icons.close,
+                              color: kBlackColor,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.search,
+                            color: kBlackColor,
+                          ),
                   ),
                 ),
 
@@ -129,44 +145,76 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                       context
                           .read<NewReservationCubit>()
                           .setServicesPageIndex(page);
-                      context.read<NewReservationCubit>().updateSearchQuery(
-                          page == 0 ? '' : state.searchQuery);
+                      // context.read<NewReservationCubit>().updateSearchQuery(
+                      //       page == 0 ? '' : state.searchQuery,
+                      //     );
                     },
                     children: <Widget>[
                       // Services
-                      ListView(
-                        children: <Widget>[
-                          for (Service service in foundedServices)
-                            ServiceListTile(
-                              currency: widget.currency,
-                              service: service,
-                              isSelected: selectedService.contains(
-                                service,
+                      foundedServices.isEmpty
+                          ? Center(
+                              child: Text(
+                                LocaleKeys.no_services_found.tr(),
+                                style: textTheme.bodyMedium,
                               ),
-                              onTap: () => context
-                                  .read<NewReservationCubit>()
-                                  .onSelectService(service),
+                            )
+                          : ListView.builder(
+                              itemCount: foundedServices.length,
+                              itemBuilder: (BuildContext context, int index) {
+                                final Service service = foundedServices[index];
+                                final bool isSelected =
+                                    selectedService.contains(service);
+                                return Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 8.0),
+                                  child: ServiceListTile(
+                                    currency: widget.currency,
+                                    service: service,
+                                    isSelected: isSelected,
+                                    shape: isSelected
+                                        ? kSelectedCardShapeBorder
+                                        : kUnSelectedCardShapeBorder,
+                                    onTap: () => context
+                                        .read<NewReservationCubit>()
+                                        .onSelectService(service),
+                                  ),
+                                );
+                              },
                             ),
-                        ],
-                      ),
 
                       // Services packages
-                      ListView(
-                        children: <Widget>[
-                          for (ServicesPackage servicePackage
-                              in foundedServicesPackages)
-                            ServiceListTile(
-                              currency: widget.currency,
-                              service: servicePackage,
-                              isSelected: selectedServicesPackages.contains(
-                                servicePackage,
+                      foundedServicesPackages.isEmpty
+                          ? Center(
+                              child: Text(
+                                LocaleKeys.no_services_packages_found.tr(),
+                                style: textTheme.bodyMedium,
                               ),
-                              onTap: () => context
-                                  .read<NewReservationCubit>()
-                                  .onSelectServicesPackage(servicePackage),
+                            )
+                          : ListView.builder(
+                              itemCount: foundedServicesPackages.length,
+                              itemBuilder: (BuildContext context, int index) {
+                                final ServicesPackage servicePackage =
+                                    foundedServicesPackages[index];
+                                final bool isSelected = selectedServicesPackages
+                                    .contains(servicePackage);
+                                return Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 8.0),
+                                  child: ServiceListTile(
+                                    currency: widget.currency,
+                                    service: servicePackage,
+                                    isSelected: isSelected,
+                                    shape: isSelected
+                                        ? kSelectedCardShapeBorder
+                                        : kUnSelectedCardShapeBorder,
+                                    onTap: () => context
+                                        .read<NewReservationCubit>()
+                                        .onSelectServicesPackage(
+                                            servicePackage),
+                                  ),
+                                );
+                              },
                             ),
-                        ],
-                      ),
                     ],
                   ),
                 ),

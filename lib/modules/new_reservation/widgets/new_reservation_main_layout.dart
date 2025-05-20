@@ -54,53 +54,55 @@ class NewReservationMainLayout extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.only(bottom: 70),
             children: <Widget>[
-              BlocBuilder<NewReservationCubit, NewReservationState>(
-                buildWhen: (
-                  NewReservationState previous,
-                  NewReservationState current,
-                ) =>
-                    previous.cashierMode != current.cashierMode,
-                builder: (
-                  BuildContext context,
-                  NewReservationState state,
-                ) =>
-                    GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => context
-                      .read<NewReservationCubit>()
-                      .setCashierMode(!state.cashierMode),
-                  child: Padding(
-                    padding: kScaffoldPadding.copyWith(
-                      bottom: 0,
-                    ),
-                    child: ListTile(
-                      tileColor: kTransparent,
-                      leading: Checkbox(
-                        value: state.cashierMode,
-                        onChanged: (bool? value) {
-                          context.read<NewReservationCubit>().setCashierMode(
-                                value ?? false,
-                              );
-                        },
+              // Cashier mode
+              if (!isEdit)
+                BlocBuilder<NewReservationCubit, NewReservationState>(
+                  buildWhen: (
+                    NewReservationState previous,
+                    NewReservationState current,
+                  ) =>
+                      previous.cashierMode != current.cashierMode,
+                  builder: (
+                    BuildContext context,
+                    NewReservationState state,
+                  ) =>
+                      GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => context
+                        .read<NewReservationCubit>()
+                        .setCashierMode(!state.cashierMode),
+                    child: Padding(
+                      padding: kScaffoldPadding.copyWith(
+                        bottom: 0,
                       ),
-                      title: Text(
-                        LocaleKeys.cashier_mode.tr(),
-                        style: context.textTheme.titleMedium,
-                      ),
-                      subtitle: Text(
-                        LocaleKeys.cashier_mode_description.tr(),
-                        style: context.textTheme.bodyMedium?.copyWith(
-                          color: kDarkWhiteColor400,
+                      child: ListTile(
+                        tileColor: kTransparent,
+                        leading: Checkbox(
+                          value: state.cashierMode,
+                          onChanged: (bool? value) {
+                            context.read<NewReservationCubit>().setCashierMode(
+                                  value ?? false,
+                                );
+                          },
                         ),
+                        title: Text(
+                          LocaleKeys.cashier_mode.tr(),
+                          style: context.textTheme.titleMedium,
+                        ),
+                        subtitle: Text(
+                          LocaleKeys.cashier_mode_description.tr(),
+                          style: context.textTheme.bodyMedium?.copyWith(
+                            color: kDarkWhiteColor400,
+                          ),
+                        ),
+                        onTap: () =>
+                            context.read<NewReservationCubit>().setCashierMode(
+                                  !state.cashierMode,
+                                ),
                       ),
-                      onTap: () =>
-                          context.read<NewReservationCubit>().setCashierMode(
-                                !state.cashierMode,
-                              ),
                     ),
                   ),
                 ),
-              ),
 
               // Time picker & reservation status
               Container(
@@ -408,152 +410,156 @@ class NewReservationMainLayout extends StatelessWidget {
               ],
 
               // Services picker
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  24,
-                  24,
-                  24,
-                  16,
-                ),
-                child: BlocBuilder<NewReservationCubit, NewReservationState>(
-                  buildWhen: (
-                    NewReservationState previous,
-                    NewReservationState current,
-                  ) =>
-                      previous.selectedServicesPackages !=
-                          current.selectedServicesPackages ||
-                      previous.selectedServices != current.selectedServices,
-                  builder: (
-                    BuildContext context,
-                    NewReservationState state,
-                  ) =>
-                      GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => pickServices(
-                      context: context,
-                      state: state,
-                      currency: currency,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        // Title & Selected services list
-                        Flexible(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              // Title
-                              RichText(
-                                text: TextSpan(
-                                  text: LocaleKeys.select_service_and_package
-                                      .tr(),
-                                  style: textTheme.titleMedium?.copyWith(
-                                    color: kBlackColor,
-                                  ),
-                                  children: <InlineSpan>[
-                                    TextSpan(
-                                      text: ' *',
-                                      style: textTheme.titleMedium?.copyWith(
-                                        color: kRedColor,
-                                      ),
+              if (!isTablet)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    24,
+                    24,
+                    24,
+                    0,
+                  ),
+                  child: BlocBuilder<NewReservationCubit, NewReservationState>(
+                    buildWhen: (
+                      NewReservationState previous,
+                      NewReservationState current,
+                    ) =>
+                        previous.selectedServicesPackages !=
+                            current.selectedServicesPackages ||
+                        previous.selectedServices != current.selectedServices,
+                    builder: (
+                      BuildContext context,
+                      NewReservationState state,
+                    ) =>
+                        GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => pickServices(
+                        context: context,
+                        state: state,
+                        currency: currency,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          // Title & Selected services list
+                          Flexible(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                // Title
+                                RichText(
+                                  text: TextSpan(
+                                    text: LocaleKeys.select_service_and_package
+                                        .tr(),
+                                    style: textTheme.titleMedium?.copyWith(
+                                      color: kBlackColor,
                                     ),
+                                    children: <InlineSpan>[
+                                      TextSpan(
+                                        text: ' *',
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: kRedColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+
+                                // Selected services list
+                                OverflowView.flexible(
+                                  spacing: 6,
+                                  direction: Axis.horizontal,
+                                  children: <Widget>[
+                                    for (ServicesPackage service
+                                        in state.selectedServicesPackages)
+                                      Container(
+                                        padding: const EdgeInsets.all(
+                                          4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: kWhiteColor100,
+                                          borderRadius: BorderRadius.circular(
+                                            50,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          service.name,
+                                          style: textTheme.bodyMedium!.copyWith(
+                                            color: kGrayColor500,
+                                          ),
+                                        ),
+                                      ),
+                                    for (Service service
+                                        in state.selectedServices)
+                                      Container(
+                                        padding: const EdgeInsets.all(
+                                          4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: kWhiteColor100,
+                                          borderRadius: BorderRadius.circular(
+                                            50,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          service.name,
+                                          style: textTheme.bodyMedium!.copyWith(
+                                            color: kGrayColor500,
+                                          ),
+                                        ),
+                                      ),
                                   ],
-                                ),
-                              ),
-
-                              // Selected services list
-                              OverflowView.flexible(
-                                spacing: 6,
-                                direction: Axis.horizontal,
-                                children: <Widget>[
-                                  for (ServicesPackage service
-                                      in state.selectedServicesPackages)
-                                    Container(
-                                      padding: const EdgeInsets.all(
-                                        4,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: kWhiteColor100,
-                                        borderRadius: BorderRadius.circular(
-                                          50,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        service.name,
-                                        style: textTheme.bodyMedium!.copyWith(
-                                          color: kGrayColor500,
-                                        ),
+                                  builder: (
+                                    BuildContext context,
+                                    int remainingItemCount,
+                                  ) =>
+                                      Container(
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: BoxDecoration(
+                                      color: kWhiteColor100,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: kCardBorderColor,
+                                        width: 1,
                                       ),
                                     ),
-                                  for (Service service
-                                      in state.selectedServices)
-                                    Container(
-                                      padding: const EdgeInsets.all(
-                                        4,
+                                    child: Text(
+                                      '+$remainingItemCount',
+                                      style: textTheme.bodyMedium!.copyWith(
+                                        color: kGrayColor500,
                                       ),
-                                      decoration: BoxDecoration(
-                                        color: kWhiteColor100,
-                                        borderRadius: BorderRadius.circular(
-                                          50,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        service.name,
-                                        style: textTheme.bodyMedium!.copyWith(
-                                          color: kGrayColor500,
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                                builder: (
-                                  BuildContext context,
-                                  int remainingItemCount,
-                                ) =>
-                                    Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: BoxDecoration(
-                                    color: kWhiteColor100,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: kCardBorderColor,
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    '+$remainingItemCount',
-                                    style: textTheme.bodyMedium!.copyWith(
-                                      color: kGrayColor500,
                                     ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
 
-                        // Arrow icon
-                        const Icon(
-                          Icons.arrow_forward_ios,
-                          size: 16,
-                          color: kBlackColor900,
-                        ),
-                      ],
+                          // Arrow icon
+                          const Icon(
+                            Icons.arrow_forward_ios,
+                            size: 16,
+                            color: kBlackColor900,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
 
               // Client
-              ClientForm(
-                widgetPadding: widgetPadding,
-                clientFormKey: clientFormKey,
-                clientNameController: clientNameController,
-                clientPhoneController: clientPhoneController,
-                clientPhoneFocusNode: clientPhoneFocusNode,
-                // clientNameAutoCompleteKey:
-                //     clientNameAutoCompleteKey,
-                // clientPhoneAutoCompleteKey:
-                //     clientPhoneAutoCompleteKey,
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: ClientForm(
+                  widgetPadding: widgetPadding,
+                  clientFormKey: clientFormKey,
+                  clientNameController: clientNameController,
+                  clientPhoneController: clientPhoneController,
+                  clientPhoneFocusNode: clientPhoneFocusNode,
+                  // clientNameAutoCompleteKey:
+                  //     clientNameAutoCompleteKey,
+                  // clientPhoneAutoCompleteKey:
+                  //     clientPhoneAutoCompleteKey,
+                ),
               ),
             ],
           ),
@@ -610,6 +616,7 @@ class NewReservationMainLayout extends StatelessWidget {
 
     if (isTablet) {
       return Row(
+        spacing: 16,
         children: <Widget>[
           Expanded(
             flex: 3,

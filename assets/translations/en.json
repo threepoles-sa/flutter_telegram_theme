@@ -301,7 +301,7 @@
   "service_successfully_deleted": "Service successfully deleted",
   "select_your_birthday": "Select your birthday",
   "edit_package": "Edit package",
-  "there_are_no_services": "There are no services.",
+  "there_are_no_services": "There are no services",
   "change_date_range": "Change date range",
   "the_order": "Order",
   "the_customer": "Customer",
@@ -833,5 +833,7 @@
   "salon_purchases": "Salon purchases",
   "deduction_date": "Deduction date",
   "specialist_name_should_be_at_least_3_characters": "The specialist name must be at least 3 characters",
-  "the_salon_name_must_be_at_least_3_characters": "The salon name must be at least 3 characters"
+  "the_salon_name_must_be_at_least_3_characters": "The salon name must be at least 3 characters",
+  "no_services_found": "No services found",
+  "no_services_packages_found": "No packages found"
 }

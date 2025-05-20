@@ -15,6 +15,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/invoice_helper.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -181,12 +182,13 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
           reservation: reservation,
         )
         .then(
-          (Either<ApiException, Reservation> value) => value.fold(
+          (Either<ApiException, Tuple2<Reservation, Client?>> value) => value.fold(
             (ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               return Left<String, Reservation>(l.message);
             },
-            (Reservation r) async {
+            (Tuple2<Reservation, Client?> tuple) async {
+              final Reservation r = tuple.value1;
               // Check if the reservation is completed & there is a notification close it.
               if (r.status.isCompleted || r.status.isCanceled) {
                 await AppNotificationsServices.cancelNotification(

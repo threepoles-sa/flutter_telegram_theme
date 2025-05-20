@@ -87,7 +87,6 @@ class ClientForm extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 12.0),
                     child: CustomAutoCompleteTextField<Client?>(
-                      // autoCompleteFieldKey: clientNameAutoCompleteKey,
                       enabled: !isLoading,
                       suggestions: state.clients,
                       keyboardType: TextInputType.text,
@@ -96,6 +95,8 @@ class ClientForm extends StatelessWidget {
                       textChanged: (String value) => context
                           .read<NewReservationCubit>()
                           .setClientName(value),
+                      onEditingComplete: () =>
+                          clientPhoneFocusNode.requestFocus(),
                       itemSorter: (Client? a, Client? b) => a?.name == b?.name
                           ? 0
                           : (a?.name?.length ?? 0) > (b?.name?.length ?? 0)
@@ -187,7 +188,6 @@ class ClientForm extends StatelessWidget {
                     child: Directionality(
                       textDirection: TextDirection.ltr,
                       child: CustomAutoCompleteTextField<Client?>(
-                        // autoCompleteFieldKey: clientPhoneAutoCompleteKey,
                         enabled: !state.requestStatus.isLoading,
                         maxLength: selectedCountrySettings?.maxLength ?? 0,
                         errorText: LocaleKeys

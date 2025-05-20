@@ -300,7 +300,7 @@
   "service_successfully_deleted": "تم حذف الخدمة بنجاح",
   "select_your_birthday": "إختر تاريخ ميلادك",
   "edit_package": "تعديل الباقة",
-  "there_are_no_services": "لا توجد خدمات.",
+  "there_are_no_services": "لا توجد خدمات",
   "change_date_range": "تغيير النطاق الزمني",
   "the_order": "الطلب",
   "the_customer": "العميل",
@@ -832,5 +832,8 @@
   "salon_purchases": "مشتريات الصالون",
   "deduction_date": "تاريخ الخصم",
   "specialist_name_should_be_at_least_3_characters": "يجب أن يكون اسم الأخصائي مكون من 3 أحرف على الأقل",
-  "the_salon_name_must_be_at_least_3_characters": "يجب أن يكون اسم الصالون 3 أحرف على الأقل"
+  "the_salon_name_must_be_at_least_3_characters": "يجب أن يكون اسم الصالون 3 أحرف على الأقل",
+  "no_services_packages_found": "لا توجد باقات",
+  "no_services_found": "لا توجد خدمات"
+  
 }

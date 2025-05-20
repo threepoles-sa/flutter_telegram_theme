@@ -404,6 +404,16 @@ const ShapeDecoration kInputDecoration = ShapeDecoration(
   ),
 );
 
+const ShapeBorder kSelectedCardShapeBorder = RoundedRectangleBorder(
+  side: BorderSide(width: 1, color: kPrimaryColor),
+  borderRadius: kDefaultRadius,
+);
+
+const ShapeBorder kUnSelectedCardShapeBorder = RoundedRectangleBorder(
+  side: BorderSide(width: 1, color: kBlackColor600),
+  borderRadius: kDefaultRadius,
+);
+
 const BoxDecoration kCardTopCornerDecoration = BoxDecoration(
   borderRadius: BorderRadius.only(
     topLeft: Radius.circular(12),

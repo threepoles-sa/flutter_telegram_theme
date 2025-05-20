@@ -183,7 +183,7 @@ class ReservationRepository extends AbstractRepository {
   ///
   /// Returns the id of the reservation.
 
-  Future<Either<ApiException, Reservation>> createReservation({
+  Future<Either<ApiException, Tuple2<Reservation, Client?>>> createReservation({
     required Reservation reservation,
     Client? client,
   }) async {
@@ -204,16 +204,7 @@ class ReservationRepository extends AbstractRepository {
           );
         }
       }
-      logger.i(
-        'Start time: ${reservation.startTime.toServerDateTimeOnlyFormat}\nEnd time: ${reservation.finishTime.toServerDateTimeOnlyFormat}',
-      );
-
-      // return Left(ApiException(
-      //   'Error',
-      //   '400',
-      //   ordersEndpoint,
-      // ));
-
+      
       final dynamic response = await apiBaseHelper
           .post(
         endpoint: ordersEndpoint,
@@ -288,21 +279,23 @@ class ReservationRepository extends AbstractRepository {
         });
       }
 
-      return Right<ApiException, Reservation>(newReservation!);
+      return Right<ApiException, Tuple2<Reservation, Client?>>(
+        Tuple2<Reservation, Client?>(newReservation!, newClient),
+      );
     } on ApiException catch (error, stackTrace) {
       logger.e(
         'Create reservation error',
         error: error,
         stackTrace: stackTrace,
       );
-      return Left<ApiException, Reservation>(error);
+      return Left<ApiException, Tuple2<Reservation, Client?>>(error);
     } catch (error, stackTrace) {
       logger.e(
         'Create reservation error',
         error: error,
         stackTrace: stackTrace,
       );
-      return Left<ApiException, Reservation>(
+      return Left<ApiException, Tuple2<Reservation, Client?>>(
         UnknownException(message: error.toString(), url: ordersEndpoint),
       );
     }
@@ -311,7 +304,7 @@ class ReservationRepository extends AbstractRepository {
   /// Update reservation.
   /// - [reservation] is the reservation to be updated.
   ///
-  Future<Either<ApiException, Reservation>> updateReservation({
+  Future<Either<ApiException, Tuple2<Reservation, Client?>>> updateReservation({
     required Reservation reservation,
     List<Service>? newServices,
     List<ServicesPackage>? newServicesPackages,
@@ -386,9 +379,12 @@ class ReservationRepository extends AbstractRepository {
         }
       });
 
-      return Right<ApiException, Reservation>(
-        newReservation!.copyWith(
-          client: newClient?.copyWith(id: newClientId),
+      return Right<ApiException, Tuple2<Reservation, Client?>>(
+        Tuple2<Reservation, Client?>(
+          newReservation!.copyWith(
+            client: newClient?.copyWith(id: newClientId),
+          ),
+          newClient?.copyWith(id: newClientId),
         ),
       );
     } on ApiException catch (error, stackTrace) {
@@ -397,14 +393,14 @@ class ReservationRepository extends AbstractRepository {
         error: error,
         stackTrace: stackTrace,
       );
-      return Left<ApiException, Reservation>(error);
+      return Left<ApiException, Tuple2<Reservation, Client?>>(error);
     } catch (error, stackTrace) {
       logger.e(
         'Update reservation error',
         error: error,
         stackTrace: stackTrace,
       );
-      return Left<ApiException, Reservation>(
+      return Left<ApiException, Tuple2<Reservation, Client?>>(
         UnknownException(
           message: error.toString(),
           url: '$ordersEndpoint/${reservation.id}',
