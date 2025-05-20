@@ -534,7 +534,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   }
 
   void addClientIfNotExist(Client client) {
-    if (client.id.isNotBlank) {
+    if (client.id.isBlank) {
       return;
     }
 

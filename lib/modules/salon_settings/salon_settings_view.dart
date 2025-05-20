@@ -349,19 +349,16 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                 ),
                                 trailing: ToggleButtons(
                                   constraints: toggleButtonConstraints,
-                                  onPressed: isEditingEnabled
-                                      ? (int index) {
-                                          context
-                                              .read<SalonSettingsCubit>()
-                                              .updateServicesOrderOption(
-                                                index == 0
-                                                    ? ServicesOrderOption
-                                                        .mostSelling
-                                                    : ServicesOrderOption
-                                                        .custom,
-                                              );
-                                        }
-                                      : null,
+                                  onPressed: (int index) => isEditingEnabled
+                                        ? context
+                                            .read<SalonSettingsCubit>()
+                                            .updateServicesOrderOption(
+                                              index == 0
+                                                  ? ServicesOrderOption
+                                                      .mostSelling
+                                                  : ServicesOrderOption.custom,
+                                            )
+                                        : null,
                                   isSelected: <bool>[
                                     state.userPreferences.servicesOrderOption
                                         .isMostSelling,
@@ -394,6 +391,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                     child: MultiSelectDropdown<Currency>(
                                       controller: currencyController,
                                       searchEnabled: true,
+                                      readOnly: !isEditingEnabled,
                                       singleSelect: true,
                                       preventUnselect: true,
                                       suffixWidget: const Icon(

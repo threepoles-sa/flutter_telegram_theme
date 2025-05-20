@@ -555,7 +555,7 @@ class ReservationRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         return Right<ApiException, Client>(
-          Client.fromResponse(response['data']),
+          Client.fromAttributesResponse(response['data']),
         );
       }
 

@@ -212,7 +212,7 @@ class NewReservationMainLayout extends StatelessWidget {
                                   text: TextSpan(
                                     text: LocaleKeys.reservation_date.tr(),
                                     style: textTheme.titleSmall?.copyWith(
-                                      color: kWhiteColor300,
+                                      color: kBlackColor900,
                                     ),
                                     children: const <InlineSpan>[
                                       kMandatoryField,

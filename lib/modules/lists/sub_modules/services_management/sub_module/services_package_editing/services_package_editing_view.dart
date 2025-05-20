@@ -285,41 +285,47 @@ class _ServicesPackageEditingViewState
                                     ServicesPackageEditingState previous,
                                     ServicesPackageEditingState current,
                                   ) =>
+                                      previous.requestStatus !=
+                                          current.requestStatus ||
                                       previous.image != current.image,
                                   builder: (
                                     BuildContext context,
                                     ServicesPackageEditingState state,
                                   ) =>
                                       GestureDetector(
-                                    onTap: () async =>
-                                        DeviceHelper.pickImage().then(
-                                      (
-                                        Either<String, FilePickerResult?> value,
-                                      ) =>
-                                          value.fold(
-                                              (String l) =>
-                                                  CustomSnackBar.error(
-                                                    context,
-                                                    message: l,
-                                                  ),
-                                              (FilePickerResult? result) async {
-                                        final PlatformFile? pickedFile =
-                                            result?.files.first;
+                                    onTap: () async => state
+                                            .requestStatus.isLoading
+                                        ? null
+                                        : DeviceHelper.pickImage().then(
+                                            (
+                                              Either<String, FilePickerResult?>
+                                                  value,
+                                            ) =>
+                                                value.fold(
+                                                    (String l) =>
+                                                        CustomSnackBar.error(
+                                                          context,
+                                                          message: l,
+                                                        ),
+                                                    (FilePickerResult?
+                                                        result) async {
+                                              final PlatformFile? pickedFile =
+                                                  result?.files.first;
 
-                                        if (pickedFile != null) {
-                                          serviceImage = pickedFile;
-                                          final MultipartFile image =
-                                              await pickedFile
-                                                  .createMultipartFile();
-                                          if (context.mounted) {
-                                            context
-                                                .read<
-                                                    ServicesPackageEditingCubit>()
-                                                .setImage(image);
-                                          }
-                                        }
-                                      }),
-                                    ),
+                                              if (pickedFile != null) {
+                                                serviceImage = pickedFile;
+                                                final MultipartFile image =
+                                                    await pickedFile
+                                                        .createMultipartFile();
+                                                if (context.mounted) {
+                                                  context
+                                                      .read<
+                                                          ServicesPackageEditingCubit>()
+                                                      .setImage(image);
+                                                }
+                                              }
+                                            }),
+                                          ),
                                     child: Center(
                                       child: Stack(
                                         children: <Widget>[
@@ -393,6 +399,8 @@ class _ServicesPackageEditingViewState
                                   ServicesPackageEditingState previous,
                                   ServicesPackageEditingState current,
                                 ) =>
+                                    previous.requestStatus !=
+                                        current.requestStatus ||
                                     previous.name != current.name,
                                 builder: (
                                   BuildContext context,
@@ -400,6 +408,7 @@ class _ServicesPackageEditingViewState
                                 ) =>
                                     BorderlessTextField(
                                   controller: nameController,
+                                  enabled: !state.requestStatus.isLoading,
                                   textInputAction: TextInputAction.next,
                                   style: textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w400,
@@ -463,6 +472,8 @@ class _ServicesPackageEditingViewState
                                   ServicesPackageEditingState previous,
                                   ServicesPackageEditingState current,
                                 ) =>
+                                    previous.requestStatus !=
+                                        current.requestStatus ||
                                     previous.services != current.services,
                                 builder: (
                                   BuildContext context,
@@ -482,18 +493,21 @@ class _ServicesPackageEditingViewState
 
                                         // New service button
                                         GestureDetector(
-                                          onTap: () => openServicesPicker(
-                                            context: context,
-                                            state: state,
-                                            currency: currency,
-                                            onCompleted: () {
-                                              priceController.clear();
-                                              context
-                                                  .read<
-                                                      ServicesPackageEditingCubit>()
-                                                  .setPrice(0);
-                                            },
-                                          ),
+                                          onTap: () =>
+                                              !state.requestStatus.isLoading
+                                                  ? null
+                                                  : openServicesPicker(
+                                                      context: context,
+                                                      state: state,
+                                                      currency: currency,
+                                                      onCompleted: () {
+                                                        priceController.clear();
+                                                        context
+                                                            .read<
+                                                                ServicesPackageEditingCubit>()
+                                                            .setPrice(0);
+                                                      },
+                                                    ),
                                           child: RichText(
                                             text: TextSpan(
                                               style: textTheme.titleLarge
@@ -617,6 +631,12 @@ class _ServicesPackageEditingViewState
                                                           color: kRedColor,
                                                         ),
                                                         onPressed: () {
+                                                          if (state
+                                                              .requestStatus
+                                                              .isLoading) {
+                                                            return;
+                                                          }
+
                                                           final ServicesPackageEditingCubit
                                                               cubit =
                                                               context.read<
@@ -764,6 +784,8 @@ class _ServicesPackageEditingViewState
                                   ServicesPackageEditingState previous,
                                   ServicesPackageEditingState current,
                                 ) =>
+                                    previous.requestStatus !=
+                                        current.requestStatus ||
                                     previous.price != current.price ||
                                     previous.services != current.services,
                                 builder: (
@@ -773,6 +795,7 @@ class _ServicesPackageEditingViewState
                                     BorderlessTextField(
                                   controller: priceController,
                                   focusNode: priceFocusNode,
+                                  enabled: !state.requestStatus.isLoading,
                                   style: textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w400,
                                   ),
@@ -815,6 +838,10 @@ class _ServicesPackageEditingViewState
                                   suffixWidget: priceController.text.isNotEmpty
                                       ? GestureDetector(
                                           onTap: () {
+                                            if (state.requestStatus.isLoading) {
+                                              return;
+                                            }
+
                                             priceController.clear();
                                             context
                                                 .read<
@@ -865,6 +892,8 @@ class _ServicesPackageEditingViewState
                                 ServicesPackageEditingState previous,
                                 ServicesPackageEditingState current,
                               ) =>
+                                  previous.requestStatus !=
+                                      current.requestStatus ||
                                   previous.isActive != current.isActive,
                               builder: (
                                 BuildContext context,
@@ -886,9 +915,13 @@ class _ServicesPackageEditingViewState
                                     // Switch
                                     Switch(
                                       value: state.isActive,
-                                      onChanged: (bool value) => context
-                                          .read<ServicesPackageEditingCubit>()
-                                          .setServiceStatus(value),
+                                      onChanged: (bool value) => state
+                                              .requestStatus.isLoading
+                                          ? null
+                                          : context
+                                              .read<
+                                                  ServicesPackageEditingCubit>()
+                                              .setServiceStatus(value),
                                     ),
                                   ],
                                 ),

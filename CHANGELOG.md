@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.43 (2025-05-20)
+
+- Fixed: Lock fields while loading in the service editing form & package editing form.
+
+
 ## 0.0.42 (2025-05-20)
 
 - Cashier module is now available for all users.
