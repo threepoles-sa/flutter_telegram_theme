@@ -37,7 +37,7 @@ class OtpCubit extends Cubit<OtpState> {
 
   /// Validates the OTP code.
   /// return true if the OTP code is valid, otherwise return false.
-  Future<bool> validateOtp({
+  Future<String> validateOtp({
     required String otp,
     required UserRole userRole,
     required String dialCode,
@@ -45,7 +45,7 @@ class OtpCubit extends Cubit<OtpState> {
     required BuildContext context,
     Future<void> Function()? onSuccess,
   }) async {
-    bool isOtpValid = false;
+    String errorMessage = '';
     OtpState otpSate = state.copyWith(
       requestStatus: RequestStatus.loading,
     );
@@ -58,6 +58,7 @@ class OtpCubit extends Cubit<OtpState> {
             .then(
               (Either<ApiException, void> value) =>
                   value.fold((ApiException l) {
+                errorMessage = l.message;
                 emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
               }, (data) async {
                 // Updating locale data
@@ -72,9 +73,18 @@ class OtpCubit extends Cubit<OtpState> {
                 //     token: data['data']['attributes']['jwt'] ?? '',
                 //   ),
                 // );
-                isOtpValid = true;
-                await onSuccess?.call();
-                emit(otpSate.copyWith(requestStatus: RequestStatus.success));
+
+                try {
+                  await onSuccess?.call();
+                  emit(otpSate.copyWith(requestStatus: RequestStatus.success));
+                } catch (exception) {
+                  if (exception is ApiException) {
+                    errorMessage = exception.message;
+                  } else {
+                    errorMessage = LocaleKeys.error_happened.tr();
+                  }
+                  emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+                }
               }),
             );
       } else {
@@ -89,6 +99,7 @@ class OtpCubit extends Cubit<OtpState> {
             .then(
               (Either<ApiException, Map<String, dynamic>> value) =>
                   value.fold((ApiException l) {
+                errorMessage = l.message;
                 emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
               }, (Map<String, dynamic> data) async {
                 // Updating locale data
@@ -103,13 +114,22 @@ class OtpCubit extends Cubit<OtpState> {
                     token: data['data']['attributes']['jwt'] ?? '',
                   ),
                 );
-                isOtpValid = true;
-                await onSuccess?.call();
-                emit(otpSate.copyWith(requestStatus: RequestStatus.success));
+
+                try {
+                  await onSuccess?.call();
+                  emit(otpSate.copyWith(requestStatus: RequestStatus.success));
+                } catch (exception) {
+                  if (exception is ApiException) {
+                    errorMessage = exception.message;
+                  } else {
+                    errorMessage = LocaleKeys.error_happened.tr();
+                  }
+                  emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+                }
               }),
             );
       }
-      return isOtpValid;
+      return errorMessage;
     } catch (error, stackTrace) {
       logger.e(
         'Error while validating OTP code',
@@ -119,7 +139,7 @@ class OtpCubit extends Cubit<OtpState> {
       isClosed
           ? null
           : emit(otpSate.copyWith(requestStatus: RequestStatus.failure));
-      return false;
+      return LocaleKeys.error_happened.tr();
     }
   }
 

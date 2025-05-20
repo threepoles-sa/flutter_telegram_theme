@@ -1507,9 +1507,23 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                         verificationPurpose:
                                                             VerificationPurpose
                                                                 .deleteAccount,
-                                                        onOtpValidated: () async =>
-                                                            salonRepository
-                                                                .deleteSalon(),
+                                                        onOtpValidated:
+                                                            () async {
+                                                          final Either<
+                                                                  ApiException,
+                                                                  void> result =
+                                                              await salonRepository
+                                                                  .deleteSalon();
+                                                          return result.fold(
+                                                            (ApiException
+                                                                error) {
+                                                              throw error;
+                                                            },
+                                                            (_) {
+                                                              return;
+                                                            },
+                                                          );
+                                                        },
                                                       ),
                                                     );
                                                     Navigator.of(
