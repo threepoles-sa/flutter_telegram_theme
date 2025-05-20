@@ -822,6 +822,8 @@ abstract class LocaleKeys {
   static const demo_mode_warning_message = 'demo_mode_warning_message';
   static const you_are_in_demo_mode = 'you_are_in_demo_mode';
   static const demo_mode_explanation = 'demo_mode_explanation';
+  static const inactive_title = 'inactive_title';
+  static const inactive_description = 'inactive_description';
   static const start_real_mode = 'start_real_mode';
   static const empty_service_message = 'empty_service_message';
   static const getting_opening_hours_from_google_maps =

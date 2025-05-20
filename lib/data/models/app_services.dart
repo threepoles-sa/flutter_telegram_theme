@@ -461,6 +461,13 @@ class AppServicesImplementation extends AppServices {
           CustomBottomSheet.showDemoBottomSheet(context);
         }
         break;
+      case SalonStatus.inactive:
+        isActionAccessible = false;
+        // Show inactive mode sheet
+        if (!isActionAccessible && context != null && showSheet) {
+          CustomBottomSheet.showInactiveBottomSheet(context);
+        }
+        break;
     }
 
     return isActionAccessible;

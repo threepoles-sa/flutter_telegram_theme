@@ -523,8 +523,8 @@ class SalonRepository extends AbstractRepository {
   ///
   Future<Either<ApiException, void>> deleteSalon() async {
     try {
-      await apiBaseHelper.delete(
-        endpoint: '$salonsEndpoint/$salonId',
+      await apiBaseHelper.post(
+        endpoint: Endpoints.deactivateSalon,
       );
       return const Right<ApiException, void>(null);
     } on ApiException catch (error) {
@@ -533,7 +533,7 @@ class SalonRepository extends AbstractRepository {
       return Left<ApiException, void>(
         UnknownException(
           message: error.toString(),
-          url: '$salonsEndpoint/$salonId',
+          url: Endpoints.deactivateSalon,
         ),
       );
     }
