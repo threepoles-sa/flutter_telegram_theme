@@ -317,6 +317,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                             bodyPadding: EdgeInsets.zero,
                             body: CustomListTile(
                               selectable: false,
+                              titleHeight: 100,
                               borderColor: kTransparent,
                               leadingHeight:
                                   widget.specialist.email.isBlank ? null : 150,
@@ -325,9 +326,13 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                   : CachedNetworkImageProvider(
                                       state.specialist.imgUrl ?? '',
                                     ),
-                              title: Text(
-                                state.specialist.name,
-                                style: textTheme.titleLarge,
+                              title: Flexible(
+                                child: Text(
+                                  state.specialist.name,
+                                  style: textTheme.titleLarge,
+                                  softWrap: true,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                               subTitle1: Row(
                                 children: <Widget>[

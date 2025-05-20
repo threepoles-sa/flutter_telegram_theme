@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.44 (2025-05-20)
+
+- Ability to deactivate the salon account.
+- UI Fixes.
+
+
+
 ## 0.0.43 (2025-05-20)
 
 - Fixed: Lock fields while loading in the service editing form & package editing form.
