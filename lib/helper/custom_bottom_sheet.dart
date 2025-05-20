@@ -231,6 +231,59 @@ class CustomBottomSheet {
     );
   }
 
+  /// Shows inactive bottom sheet.
+  static Future<dynamic> showInactiveBottomSheet(BuildContext context) {
+    final TextTheme textTheme = context.textTheme;
+    return show(
+      context,
+      height: 380,
+      confirmText: LocaleKeys.ok.tr(),
+      onConfirm: (BuildContext context) {
+        Navigator.of(context).pop();
+      },
+      widget: (BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 34.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            // Warning image.
+            const Spacer(),
+            const Center(
+              child: Icon(
+                Icons.error_outline,
+                size: 80,
+                color: kOrangeColor,
+              ),
+            ),
+            const Spacer(),
+
+            // Title
+            Text(
+              LocaleKeys.inactive_title.tr(),
+              maxLines: 3,
+              style: textTheme.headlineSmall?.copyWith(
+                color: kBlackColor,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            kVerticalSpace,
+
+            // Description
+            Text(
+              LocaleKeys.inactive_description.tr(),
+              maxLines: 3,
+              style: textTheme.bodyLarge?.copyWith(
+                color: kDarkWhiteColor500,
+              ),
+            ),
+            const Spacer(),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// Shows subscription bottom sheet.
   static Future<dynamic> showSubscriptionBottomSheet(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
