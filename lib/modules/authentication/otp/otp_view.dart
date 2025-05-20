@@ -115,7 +115,7 @@ class _OtpViewState extends State<OtpView> {
 
   Future<void> _submitForm(BuildContext context) async {
     final StackRouter appRouter = context.appRouter;
-    final bool isValidated = await context.read<OtpCubit>().validateOtp(
+    final String errorMessage = await context.read<OtpCubit>().validateOtp(
           context: context,
           otp: otpController.text,
           userRole: widget.userRole,
@@ -127,7 +127,7 @@ class _OtpViewState extends State<OtpView> {
     if (!context.mounted) {
       return;
     }
-    if (isValidated) {
+    if (errorMessage.isEmpty) {
       switch (widget.verificationPurpose) {
         case VerificationPurpose.login:
         case VerificationPurpose.register:
@@ -169,7 +169,7 @@ class _OtpViewState extends State<OtpView> {
       // Show error message.
       CustomSnackBar.error(
         context,
-        message: LocaleKeys.the_otp_code_is_incorrect.tr(),
+        message: errorMessage,
       );
     }
   }
