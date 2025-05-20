@@ -23,7 +23,7 @@ import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
-import 'package:sharik_app_core/data/models/query_list.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/contract_record.dart';
@@ -243,7 +243,9 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                   // Title
                                   Padding(
                                     padding: const EdgeInsets.only(
-                                        top: 36, bottom: 8),
+                                      top: 36,
+                                      bottom: 8,
+                                    ),
                                     child: Text(
                                       LocaleKeys.record_changes.tr(),
                                       style: textTheme.titleMedium?.copyWith(
@@ -366,13 +368,19 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                           ) =>
                               previous.queryContracts !=
                                   current.queryContracts ||
+                              previous.dateRange != current.dateRange ||
                               previous.requestStatus != current.requestStatus,
                           builder: (
                             BuildContext context,
                             FinancialHistoryState state,
                           ) {
+                            final QueryList<Contract> queryContracts =
+                                state.queryContracts ??
+                                    const QueryList<Contract>();
+                            final bool hasMoreData =
+                                queryContracts.isNotLastPage;
                             final List<Contract> contracts =
-                                state.queryContracts?.data ?? <Contract>[];
+                                queryContracts.data;
 
                             return EasyRefresh.builder(
                               controller: easyRefreshController,
@@ -643,10 +651,18 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                                       contractTextPadding,
                                                   currency: currency,
                                                   isShimmer: false,
+                                                  showPreviousContractWidget:
+                                                      (!hasMoreData &&
+                                                              state.dateRange ==
+                                                                  null) ||
+                                                          previousContract !=
+                                                              null,
                                                   noPreviousContractTitle:
-                                                      LocaleKeys
-                                                          .there_are_no_prior_contract_changes_in_this_period
-                                                          .tr(),
+                                                      hasMoreData
+                                                          ? LocaleKeys
+                                                              .load_more_contract_changes
+                                                              .tr()
+                                                          : null,
                                                 );
                                               },
                                             ).toList(),

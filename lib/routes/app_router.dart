@@ -47,7 +47,7 @@ import 'package:salon_template/widgets/place_picker_view.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
-import 'package:sharik_app_core/data/models/query_list.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';

@@ -23,6 +23,7 @@ class FinancialHistoryState extends Equatable {
     RequestStatus? requestStatus,
     bool? isContractShown,
     PickerDateRange? dateRange,
+    bool clearDateRange = false,
     QueryList<Contract>? queryContracts,
     QueryList<Incentive>? queryIncentives,
     bool? isDateFilterFixed,
@@ -31,7 +32,7 @@ class FinancialHistoryState extends Equatable {
       FinancialHistoryState(
         requestStatus: requestStatus ?? this.requestStatus,
         isContractShown: isContractShown ?? this.isContractShown,
-        dateRange: dateRange ?? this.dateRange,
+        dateRange: clearDateRange ? null : dateRange ?? this.dateRange,
         queryContracts: queryContracts ?? this.queryContracts,
         queryIncentives: queryIncentives ?? this.queryIncentives,
         isDateFilterFixed: isDateFilterFixed ?? this.isDateFilterFixed,

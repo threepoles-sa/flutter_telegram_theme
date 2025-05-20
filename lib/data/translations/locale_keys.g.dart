@@ -839,5 +839,6 @@ abstract class  LocaleKeys {
   static const the_salon_name_must_be_at_least_3_characters = 'the_salon_name_must_be_at_least_3_characters';
   static const no_services_packages_found = 'no_services_packages_found';
   static const no_services_found = 'no_services_found';
+  static const load_more_contract_changes = 'load_more_contract_changes';
 
 }
