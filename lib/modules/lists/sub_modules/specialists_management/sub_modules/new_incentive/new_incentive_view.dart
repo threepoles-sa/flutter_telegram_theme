@@ -92,7 +92,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
     final TextTheme textTheme = context.textTheme;
     final TextStyle? textFiledLabelStyle =
         context.textTheme.labelLarge?.copyWith(
-      color: kDarkWhiteColor400,
+      color: kBlackColor900,
       fontWeight: FontWeight.w400,
       fontSize: 16,
     );
@@ -417,7 +417,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                     suffixWidget: Text(
                                       currency,
                                       style: textTheme.titleMedium?.copyWith(
-                                        color: kDarkWhiteColor400,
+                                        color: kBlackColor900,
                                       ),
                                     ),
                                     onChanged: (String value) => context

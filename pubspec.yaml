@@ -4,7 +4,7 @@ description: A new Flutter project.
 # Prevent accidental publishing to pub.dev.
 publish_to: 'none'
 
-version: 0.0.40+39
+version: 0.0.43+43
 
 environment:
   sdk: '>=3.0.6 <4.0.0'
@@ -67,7 +67,7 @@ dependencies:
   animations: ^2.0.11
   flutter_offline: ^4.0.0
 #  showcaseview: ^2.1.0
-  responsive_framework: ^1.4.0
+  responsive_framework: ^1.5.1
   flutter_native_splash: ^2.4.0
   flag: ^7.0.0
   syncfusion_flutter_pdfviewer: ^28.1.41
@@ -115,6 +115,7 @@ dependencies:
     #    git:
     #      url: git@github.com:threepoles-sa/flutter-core-app.git
     #      ref: impl
+    # path: ../mother_of_flutter/packages/three_poles_core_app
     path: ../three_poles_core_app
 
   # Core
@@ -122,6 +123,7 @@ dependencies:
     #    git:
     #      url: git@github.com:threepoles-sa/sharik-app-core.git
     #      ref: impl
+    # path: ../mother_of_flutter/packages/cores/sharik_app_core
     path: ../sharik_app_core
 
 
@@ -181,6 +183,9 @@ flutter:
           weight: 300
         - asset: assets/fonts/DinNext/DinNext-ULTRALIGHT.otf
           weight: 200
+
+
+
 
 
 

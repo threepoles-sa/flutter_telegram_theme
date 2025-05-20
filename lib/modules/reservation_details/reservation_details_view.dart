@@ -934,7 +934,20 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                             InfoCard(
                               bodyPadding: EdgeInsets.zero,
                               title: Text(LocaleKeys.services.tr()),
-                              body: ResponsiveGridList(
+                              body: 
+                              reservation.services.isEmpty &&
+                                  reservation.servicesPackage.isEmpty
+                                  ? Padding(
+                                      padding: kScaffoldPadding,
+                                      child: Text(
+                                        LocaleKeys.there_are_no_services.tr(),
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: kDarkWhiteColor500,
+                                        ),
+                                      ),
+                                    )
+                                  :
+                              ResponsiveGridList(
                                 listViewBuilderOptions:
                                     kStaticListViewOptionsRGL,
                                 minItemWidth: kMinItemWidthRGL,

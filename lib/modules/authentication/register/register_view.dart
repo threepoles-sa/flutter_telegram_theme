@@ -368,7 +368,7 @@ class _RegisterViewState extends State<RegisterView> {
                                   Text(
                                     LocaleKeys.phone_number.tr(),
                                     style: textTheme.bodyLarge?.copyWith(
-                                      color: kGrayColor,
+                                      color: kBlackColor900,
                                     ),
                                   ),
                                 ],
@@ -648,7 +648,7 @@ class _RegisterViewState extends State<RegisterView> {
                               labelWidget: Text(
                                 LocaleKeys.commercial_register.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
-                                  color: kGrayColor,
+                                  color: kBlackColor900,
                                 ),
                               ),
 
@@ -918,7 +918,7 @@ class _RegisterViewState extends State<RegisterView> {
                               Text(
                                 LocaleKeys.password.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
-                                  color: kGrayColor,
+                                  color: kBlackColor900,
                                 ),
                               ),
 

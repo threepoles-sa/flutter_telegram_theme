@@ -13,7 +13,7 @@ import 'package:sharik_app_core/data/models/product.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/purchase_category.dart';
 import 'package:sharik_app_core/data/models/purchase_data_filter.dart';
-import 'package:sharik_app_core/data/models/query_list.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:sharik_app_core/data/models/supplier.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';

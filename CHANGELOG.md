@@ -1,8 +1,29 @@
 # Changelog
 
-## 0.0.39 (2025-05-16)
+## 0.0.43 (2025-05-20)
+
+- Fixed: Lock fields while loading in the service editing form & package editing form.
+
+
+## 0.0.42 (2025-05-20)
+
+- Cashier module is now available for all users.
+- New layout for the new reservation page on tablets.
+- Update text field label color.
+- Fixed: Last contract card title.
+- Fixed: Service box height in the services package editing page.
+
+
+## 0.0.41 (2025-05-19)
 
 - Bugs fixes and improvements.
+- Fix: Lock fields while loading.
+
+
+## 0.0.40 (2025-05-18)
+
+- Bugs fixes and improvements.
+
 
 ## 0.0.39 (2025-05-15)
 

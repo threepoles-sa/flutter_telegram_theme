@@ -31,6 +31,14 @@ class NewReservationState extends Equatable {
   final Client? originalClient;
   final bool? originalIsDone;
 
+  final bool cashierMode;
+  final bool isSelectedTimeAuto; // <-- Add this line
+
+  final String searchQuery;
+  final List<Service> foundedServices;
+  final List<ServicesPackage> foundedServicesPackages;
+  final int servicesPageIndex; // <-- Add this line
+
   const NewReservationState({
     required this.selectedTime,
     required this.selectedCountry,
@@ -54,6 +62,12 @@ class NewReservationState extends Equatable {
     this.originalSelectedServicesPackages,
     this.originalClient,
     this.originalIsDone,
+    this.cashierMode = false,
+    this.isSelectedTimeAuto = false,
+    this.searchQuery = '',
+    this.foundedServices = const <Service>[],
+    this.foundedServicesPackages = const <ServicesPackage>[],
+    this.servicesPageIndex = 0, // <-- Add this line
   });
 
   NewReservationState copyWith({
@@ -79,6 +93,12 @@ class NewReservationState extends Equatable {
     List<ServicesPackage>? originalSelectedServicesPackages,
     Client? originalClient,
     bool? originalIsDone,
+    bool? cashierMode,
+    bool? isSelectedTimeAuto, // <-- Add this line
+    String? searchQuery, // <-- Add this line
+    List<Service>? foundedServices, // <-- Add this line
+    List<ServicesPackage>? foundedServicesPackages, // <-- Add this line
+    int? servicesPageIndex, // <-- Add this line
   }) =>
       NewReservationState(
         moduleStatus: moduleStatus ?? this.moduleStatus,
@@ -107,7 +127,24 @@ class NewReservationState extends Equatable {
             this.originalSelectedServicesPackages,
         originalClient: originalClient ?? this.originalClient,
         originalIsDone: originalIsDone ?? this.originalIsDone,
+        cashierMode: cashierMode ?? this.cashierMode,
+        isSelectedTimeAuto:
+            isSelectedTimeAuto ?? this.isSelectedTimeAuto, // <-- Add this line
+        searchQuery: searchQuery ?? this.searchQuery, // <-- Add this line
+        foundedServices:
+            foundedServices ?? this.foundedServices, // <-- Add this line
+        foundedServicesPackages: foundedServicesPackages ??
+            this.foundedServicesPackages, // <-- Add this line
+        servicesPageIndex:
+            servicesPageIndex ?? this.servicesPageIndex, // <-- Add this line
       );
+
+  // If no data is selected, set time to now, otherwise keep as is
+  bool get hasSelectedData =>
+      (selectedSpecialistId != null) ||
+      selectedServices.isNotEmpty ||
+      selectedServicesPackages.isNotEmpty ||
+      (client != null);
 
   bool get isThereAnyChanges {
     if (originalReservation == null) {
@@ -195,5 +232,11 @@ class NewReservationState extends Equatable {
         originalSelectedServicesPackages,
         originalClient,
         originalIsDone,
+        cashierMode,
+        isSelectedTimeAuto, // <-- Add this line
+        searchQuery, // <-- Add this line
+        foundedServices, // <-- Add this line
+        foundedServicesPackages, // <-- Add this line
+        servicesPageIndex, // <-- Add this line
       ];
 }

@@ -160,7 +160,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                           text: TextSpan(
                             text: LocaleKeys.new_password.tr(),
                             style: textTheme.bodyMedium?.copyWith(
-                              color: kDarkWhiteColor400,
+                              color: kBlackColor900,
                             ),
                             children: <TextSpan>[
                               TextSpan(
@@ -209,7 +209,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                           text: TextSpan(
                             text: LocaleKeys.confirm_password.tr(),
                             style: textTheme.bodyMedium?.copyWith(
-                              color: kDarkWhiteColor400,
+                              color: kBlackColor900,
                             ),
                             children: <TextSpan>[
                               TextSpan(
@@ -261,7 +261,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                         text: LocaleKeys.confirm_by_otp.tr(),
                         onLoadingText: LocaleKeys.confirming.tr(),
                         onPressed: () async {
-                          if(isLoading) {
+                          if (isLoading) {
                             return;
                           }
 
@@ -606,7 +606,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                         ? LocaleKeys.name.tr()
                                         : LocaleKeys.salon_name.tr(),
                                     style: textTheme.bodyMedium?.copyWith(
-                                      color: kDarkWhiteColor400,
+                                      color: kBlackColor900,
                                     ),
                                     children: <TextSpan>[
                                       TextSpan(
@@ -642,11 +642,11 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                 controller: phoneController,
                                 readOnly: true,
                                 style: textTheme.bodyLarge
-                                    ?.copyWith(color: kDarkWhiteColor400),
+                                    ?.copyWith(color: kBlackColor900),
                                 labelWidget: Text(
                                   LocaleKeys.phone_number.tr(),
                                   style: textTheme.bodyLarge?.copyWith(
-                                    color: kDarkWhiteColor400,
+                                    color: kBlackColor900,
                                   ),
                                 ),
                                 suffixWidget: InkWell(
@@ -733,7 +733,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                   labelWidget: Text(
                                     LocaleKeys.email.tr(),
                                     style: textTheme.bodyMedium?.copyWith(
-                                      color: kDarkWhiteColor400,
+                                      color: kBlackColor900,
                                     ),
                                   ),
                                   enabled: !state.requestStatus.isLoading,
@@ -1128,7 +1128,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                         labelWidget: Text(
                                           LocaleKeys.commercial_register.tr(),
                                           style: textTheme.bodyLarge?.copyWith(
-                                            color: kGrayColor,
+                                            color: kBlackColor900,
                                           ),
                                         ),
 

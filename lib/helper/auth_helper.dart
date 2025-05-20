@@ -262,7 +262,7 @@ class AuthHelper {
                       text: TextSpan(
                         text: LocaleKeys.password.tr(),
                         style: textTheme.bodyMedium?.copyWith(
-                          color: kDarkWhiteColor400,
+                          color: kBlackColor900,
                         ),
                         children: <TextSpan>[
                           TextSpan(

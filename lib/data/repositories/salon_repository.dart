@@ -372,12 +372,7 @@ class SalonRepository extends AbstractRepository {
             return Right<ApiException, List<WeekDay>>(list);
           }
         }
-        return Left<ApiException, List<WeekDay>>(
-          UnknownException(
-            message: 'Invalid working hours data format',
-            url: Endpoints.workingHours,
-          ),
-        );
+        return const Right<ApiException, List<WeekDay>>(<WeekDay>[]);
       } else {
         return Left<ApiException, List<WeekDay>>(
           UnknownException(

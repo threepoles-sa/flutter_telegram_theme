@@ -420,7 +420,7 @@ class _IntroViewState extends State<IntroView> {
                                       text: TextSpan(
                                         text: LocaleKeys.new_password.tr(),
                                         style: textTheme.bodyMedium?.copyWith(
-                                          color: kDarkWhiteColor400,
+                                          color: kBlackColor900,
                                         ),
                                         children: <TextSpan>[
                                           TextSpan(
@@ -471,7 +471,7 @@ class _IntroViewState extends State<IntroView> {
                                       text: TextSpan(
                                         text: LocaleKeys.confirm_password.tr(),
                                         style: textTheme.bodyMedium?.copyWith(
-                                          color: kDarkWhiteColor400,
+                                          color: kBlackColor900,
                                         ),
                                         children: <TextSpan>[
                                           TextSpan(

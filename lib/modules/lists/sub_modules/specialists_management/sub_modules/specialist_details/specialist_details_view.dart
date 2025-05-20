@@ -35,6 +35,7 @@ import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -358,7 +359,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                     TextSpan(
                                       text: '${LocaleKeys.nationality.tr()}: ',
                                       style: textTheme.bodyLarge?.copyWith(
-                                        color: kDarkWhiteColor400,
+                                        color: kBlackColor900,
                                         fontWeight: FontWeight.w400,
                                       ),
                                     ),
@@ -388,7 +389,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                       text:
                                           '${LocaleKeys.service_time_per_client.tr()}: ',
                                       style: textTheme.bodyLarge?.copyWith(
-                                        color: kDarkWhiteColor400,
+                                        color: kBlackColor900,
                                         fontWeight: FontWeight.w400,
                                       ),
                                     ),
@@ -1002,9 +1003,13 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                             BuildContext context,
                             SpecialistDetailsState state,
                           ) {
+                            final QueryList<Contract> queryContracts =
+                                state.queryContracts ??
+                                    const QueryList<Contract>();
+                            final bool hasMoreData =
+                                queryContracts.isNotLastPage;
                             final List<Contract> contracts =
-                                state.queryContracts?.data.toList() ??
-                                    <Contract>[];
+                                queryContracts.data;
                             return state.queryContracts == null &&
                                     state.moduleStatus.isLoading
                                 ? Column(
@@ -1086,6 +1091,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                               ),
                                               contractTextPadding:
                                                   contractTextPadding,
+                                              showPreviousContractWidget:
+                                                  !hasMoreData,
                                               currency: currency,
                                             );
                                           }),
