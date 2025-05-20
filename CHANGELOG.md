@@ -5,6 +5,7 @@
 - Cashier module is now available for all users.
 - New layout for the new reservation page on tablets.
 - Update text field label color.
+- Fixed: Last contract card title.
 - Fixed: Service box height in the services package editing page.
 
 
