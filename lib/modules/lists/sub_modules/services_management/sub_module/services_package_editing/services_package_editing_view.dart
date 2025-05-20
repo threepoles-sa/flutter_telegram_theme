@@ -74,12 +74,9 @@ class _ServicesPackageEditingViewState
   PlatformFile? serviceImage;
   late final TextEditingController priceController;
   late final TextEditingController nameController;
-  // final TextEditingController enNameController = TextEditingController(
-  //   text: servicesPackage?.nameEn,
-  // );
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-  final FocusNode enNameFocusNode = FocusNode();
+  final FocusNode nameFocusNode = FocusNode();
   final FocusNode priceFocusNode = FocusNode();
 
   bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
@@ -426,7 +423,7 @@ class _ServicesPackageEditingViewState
                                   ),
                                   onEditingComplete: () =>
                                       FocusScope.of(context)
-                                          .requestFocus(enNameFocusNode),
+                                          .requestFocus(nameFocusNode),
                                   onChanged: (String value) => context
                                       .read<ServicesPackageEditingCubit>()
                                       .setName(value.trim()),
@@ -530,43 +527,35 @@ class _ServicesPackageEditingViewState
                                       ],
                                     ),
 
-                                    if (state.services != null &&
-                                        (state.services?.isNotEmpty ?? false))
+                                    if (state.services.isNotBlank)
                                       SizedBox(
-                                        height: 80,
+                                        height: 100,
                                         child: ListView(
                                           scrollDirection: Axis.horizontal,
                                           padding:
                                               const EdgeInsets.only(top: 12),
                                           children: state.services!
                                               .map(
-                                                (Service service) => Padding(
-                                                  padding: const EdgeInsets
+                                                (Service service) => Container(
+                                                  margin: const EdgeInsets
                                                       .symmetric(
                                                     horizontal: 6,
                                                   ),
-                                                  child: SizedBox(
-                                                    width: 210,
-                                                    height: 80,
-                                                    child: ListTile(
-                                                      title: Text(
-                                                        service.name,
-                                                        style: textTheme
-                                                            .titleMedium,
-                                                      ),
-                                                      subtitle: MoneyText(
-                                                        currency: currency,
-                                                        value: service.price,
-                                                        valueStyle: textTheme
-                                                            .titleMedium
-                                                            ?.copyWith(
-                                                          color: kBlackColor900,
-                                                          fontWeight:
-                                                              FontWeight.w400,
-                                                        ),
-                                                      ),
-                                                      isThreeLine: false,
-                                                      leading: CircleAvatar(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 4,
+                                                  ),
+                                                  decoration:
+                                                      const BoxDecoration(
+                                                    color: Colors.white,
+                                                    borderRadius:
+                                                        kDefaultRadius,
+                                                  ),
+                                                  child: Row(
+                                                    spacing: 12,
+                                                    children: <Widget>[
+                                                      CircleAvatar(
                                                         radius: 20,
                                                         backgroundColor:
                                                             kWhiteColor200,
@@ -579,7 +568,49 @@ class _ServicesPackageEditingViewState
                                                                 service.imgUrl!,
                                                               ),
                                                       ),
-                                                      trailing: IconButton(
+                                                      Column(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .center,
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
+                                                        children: <Widget>[
+                                                          ConstrainedBox(
+                                                            constraints:
+                                                                const BoxConstraints(
+                                                              maxWidth: 150,
+                                                            ),
+                                                            child: Text(
+                                                              service.name,
+                                                              style: textTheme
+                                                                  .titleMedium,
+                                                              softWrap: true,
+                                                              maxLines: 2,
+                                                              overflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
+                                                            ),
+                                                          ),
+                                                          MoneyText(
+                                                            currency: currency,
+                                                            value:
+                                                                service.price,
+                                                            valueStyle:
+                                                                textTheme
+                                                                    .titleMedium
+                                                                    ?.copyWith(
+                                                              color:
+                                                                  kBlackColor900,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w400,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      kGap8,
+                                                      IconButton(
                                                         icon: const Icon(
                                                           Icons
                                                               .delete_outline_outlined,
@@ -619,7 +650,7 @@ class _ServicesPackageEditingViewState
                                                           }
                                                         },
                                                       ),
-                                                    ),
+                                                    ],
                                                   ),
                                                 ),
                                               )

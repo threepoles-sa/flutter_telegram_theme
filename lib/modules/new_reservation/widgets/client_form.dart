@@ -90,7 +90,7 @@ class ClientForm extends StatelessWidget {
                       enabled: !isLoading,
                       suggestions: state.clients,
                       keyboardType: TextInputType.text,
-                      textInputAction: TextInputAction.next,
+                      textInputAction: TextInputAction.done,
                       controller: clientNameController,
                       textChanged: (String value) => context
                           .read<NewReservationCubit>()

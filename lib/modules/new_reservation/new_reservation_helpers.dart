@@ -45,7 +45,6 @@ final class NewReservationHelpers {
 
     await appRouter.maybePop().then(
       (bool value) {
-        bool isGeneratingInvoice = false;
         context.mounted
             ? _showReservationSuccessSheet(
                 context: context,

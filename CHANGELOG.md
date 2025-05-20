@@ -1,8 +1,11 @@
 # Changelog
 
-## 0.0.42 (2025-05-19)
+## 0.0.42 (2025-05-20)
 
+- Cashier module is now available for all users.
+- New layout for the new reservation page on tablets.
 - Update text field label color.
+- Fixed: Service box height in the services package editing page.
 
 
 ## 0.0.41 (2025-05-19)
