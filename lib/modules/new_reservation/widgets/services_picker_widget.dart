@@ -44,7 +44,6 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                   current.foundedServicesPackages ||
               previous.servicesPageIndex != current.servicesPageIndex,
           builder: (BuildContext context, NewReservationState state) {
-            logger.i('selectedServices: ${state.selectedServices}');
             final List<Service> selectedService =
                 state.selectedServices.toList();
             final List<ServicesPackage> selectedServicesPackages =
@@ -53,6 +52,7 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
             final List<ServicesPackage> foundedServicesPackages =
                 state.foundedServicesPackages;
             final int servicesPageIndex = state.servicesPageIndex;
+            
             return Column(
               children: <Widget>[
                 // Services & packages toggle buttons
@@ -145,9 +145,6 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                       context
                           .read<NewReservationCubit>()
                           .setServicesPageIndex(page);
-                      // context.read<NewReservationCubit>().updateSearchQuery(
-                      //       page == 0 ? '' : state.searchQuery,
-                      //     );
                     },
                     children: <Widget>[
                       // Services
@@ -158,28 +155,34 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                                 style: textTheme.bodyMedium,
                               ),
                             )
-                          : ListView.builder(
-                              itemCount: foundedServices.length,
-                              itemBuilder: (BuildContext context, int index) {
-                                final Service service = foundedServices[index];
-                                final bool isSelected =
-                                    selectedService.contains(service);
-                                return Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 8.0),
-                                  child: ServiceListTile(
-                                    currency: widget.currency,
-                                    service: service,
-                                    isSelected: isSelected,
-                                    shape: isSelected
-                                        ? kSelectedCardShapeBorder
-                                        : kUnSelectedCardShapeBorder,
-                                    onTap: () => context
-                                        .read<NewReservationCubit>()
-                                        .onSelectService(service),
-                                  ),
-                                );
-                              },
+                          : RepaintBoundary(
+                              child: ListView.builder(
+                                key: const PageStorageKey('services_list'),
+                                itemCount: foundedServices.length,
+                                itemBuilder: (BuildContext context, int index) {
+                                  final Service service =
+                                      foundedServices[index];
+                                  final bool isSelected =
+                                      selectedService.contains(service);
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 8.0,
+                                    ),
+                                    child: ServiceListTile(
+                                      key: ValueKey('service_${service.id}'),
+                                      currency: widget.currency,
+                                      service: service,
+                                      isSelected: isSelected,
+                                      shape: isSelected
+                                          ? kSelectedCardShapeBorder
+                                          : kUnSelectedCardShapeBorder,
+                                      onTap: () => context
+                                          .read<NewReservationCubit>()
+                                          .onSelectService(service),
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
 
                       // Services packages
@@ -190,30 +193,39 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                                 style: textTheme.bodyMedium,
                               ),
                             )
-                          : ListView.builder(
-                              itemCount: foundedServicesPackages.length,
-                              itemBuilder: (BuildContext context, int index) {
-                                final ServicesPackage servicePackage =
-                                    foundedServicesPackages[index];
-                                final bool isSelected = selectedServicesPackages
-                                    .contains(servicePackage);
-                                return Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 8.0),
-                                  child: ServiceListTile(
-                                    currency: widget.currency,
-                                    service: servicePackage,
-                                    isSelected: isSelected,
-                                    shape: isSelected
-                                        ? kSelectedCardShapeBorder
-                                        : kUnSelectedCardShapeBorder,
-                                    onTap: () => context
-                                        .read<NewReservationCubit>()
-                                        .onSelectServicesPackage(
-                                            servicePackage),
-                                  ),
-                                );
-                              },
+                          : RepaintBoundary(
+                              child: ListView.builder(
+                                key: const PageStorageKey('packages_list'),
+                                itemCount: foundedServicesPackages.length,
+                                itemBuilder: (BuildContext context, int index) {
+                                  final ServicesPackage servicePackage =
+                                      foundedServicesPackages[index];
+                                  final bool isSelected =
+                                      selectedServicesPackages
+                                          .contains(servicePackage);
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 8.0,
+                                    ),
+                                    child: ServiceListTile(
+                                      key: ValueKey(
+                                        'package_${servicePackage.id}',
+                                      ),
+                                      currency: widget.currency,
+                                      service: servicePackage,
+                                      isSelected: isSelected,
+                                      shape: isSelected
+                                          ? kSelectedCardShapeBorder
+                                          : kUnSelectedCardShapeBorder,
+                                      onTap: () => context
+                                          .read<NewReservationCubit>()
+                                          .onSelectServicesPackage(
+                                            servicePackage,
+                                          ),
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
                     ],
                   ),
