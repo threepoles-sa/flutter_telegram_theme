@@ -79,9 +79,6 @@ class _NewContractViewState extends State<NewContractView> {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final Size size = MediaQuery.of(context).size;
-    final double width = size.width;
-
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
@@ -128,71 +125,70 @@ class _NewContractViewState extends State<NewContractView> {
                         // Toggle buttons
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 16.0),
-                          child: ToggleButtons(
-                            color: kRed100,
-                            constraints:
-                                BoxConstraints(minWidth: (width - 36) / 3),
-                            isSelected: <bool>[
-                              state.contractType.isSalaryOnly,
-                              state.contractType.isPercentageOnly,
-                              state.contractType.isSalaryPercentageOfIncome,
-                            ],
-                            onPressed: (int index) {
-                              switch (index) {
-                                case 0:
-                                  // // Reset percentage
-                                  // percentageController.clear();
-                                  // context
-                                  //     .read<NewContractCubit>()
-                                  //     .setPercentage(0);
-                                  context
-                                      .read<NewContractCubit>()
-                                      .setContractType(
-                                        ContractType.salary_only,
-                                      );
-                                  break;
-                                case 1:
-                                  // // Reset salary
-                                  // salaryController.clear();
-                                  // context.read<NewContractCubit>().setSalary(0);
-                                  context
-                                      .read<NewContractCubit>()
-                                      .setContractType(
-                                        ContractType.percentage_only,
-                                      );
-                                  break;
-                                case 2:
-                                  context
-                                      .read<NewContractCubit>()
-                                      .setContractType(
-                                        ContractType
-                                            .salary_percentage_of_income,
-                                      );
-                                  break;
-                                default:
-                                  break;
-                              }
-                            },
-                            children: <Widget>[
-                              ToggleOption(
-                                title: LocaleKeys.salary_only.tr(),
-                                isSelected: state.contractType.isSalaryOnly,
-                                minWidth: (width - 36) / 3,
-                              ),
-                              ToggleOption(
-                                title:
-                                    LocaleKeys.percentage_of_income_only.tr(),
-                                isSelected: state.contractType.isPercentageOnly,
-                                minWidth: (width - 36) / 3,
-                              ),
-                              ToggleOption(
-                                title:
-                                    LocaleKeys.salary_percentage_of_income.tr(),
-                                isSelected: state
-                                    .contractType.isSalaryPercentageOfIncome,
-                                minWidth: (width - 36) / 3,
-                              ),
-                            ],
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: ToggleButtons(
+                              color: kRed100,
+                              isSelected: <bool>[
+                                state.contractType.isSalaryOnly,
+                                state.contractType.isPercentageOnly,
+                                state.contractType.isSalaryPercentageOfIncome,
+                              ],
+                              onPressed: (int index) {
+                                switch (index) {
+                                  case 0:
+                                    // // Reset percentage
+                                    // percentageController.clear();
+                                    // context
+                                    //     .read<NewContractCubit>()
+                                    //     .setPercentage(0);
+                                    context
+                                        .read<NewContractCubit>()
+                                        .setContractType(
+                                          ContractType.salary_only,
+                                        );
+                                    break;
+                                  case 1:
+                                    // // Reset salary
+                                    // salaryController.clear();
+                                    // context.read<NewContractCubit>().setSalary(0);
+                                    context
+                                        .read<NewContractCubit>()
+                                        .setContractType(
+                                          ContractType.percentage_only,
+                                        );
+                                    break;
+                                  case 2:
+                                    context
+                                        .read<NewContractCubit>()
+                                        .setContractType(
+                                          ContractType
+                                              .salary_percentage_of_income,
+                                        );
+                                    break;
+                                  default:
+                                    break;
+                                }
+                              },
+                              children: <Widget>[
+                                ToggleOption(
+                                  title: LocaleKeys.salary_only.tr(),
+                                  isSelected: state.contractType.isSalaryOnly,
+                                ),
+                                ToggleOption(
+                                  title:
+                                      LocaleKeys.percentage_of_income_only.tr(),
+                                  isSelected:
+                                      state.contractType.isPercentageOnly,
+                                ),
+                                ToggleOption(
+                                  title: LocaleKeys.salary_percentage_of_income
+                                      .tr(),
+                                  isSelected: state
+                                      .contractType.isSalaryPercentageOfIncome,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                         Form(
