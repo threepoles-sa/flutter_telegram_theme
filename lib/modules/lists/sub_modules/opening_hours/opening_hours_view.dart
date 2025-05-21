@@ -312,42 +312,43 @@ class OpeningHoursView extends StatelessWidget {
                                 children: <Widget>[
                                   // Day name and opening hours
                                   Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: <Widget>[
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            top: 16.0,
-                                            bottom: 8,
-                                          ),
-                                          child: Text(
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: <Widget>[
+                                          Text(
                                             weekDay.name.tr().capitalizeFirst,
                                             style: textTheme.titleMedium,
                                           ),
-                                        ),
-                                        weekDay.isOpen
-                                            ? Text(
-                                                weekDay.periods
-                                                    .map(
-                                                      (Period e) =>
-                                                          '${e.from.formatDateToTime(timeFormat: timeFormat)} - ${e.to.formatDateToTime(timeFormat: timeFormat)}',
-                                                    )
-                                                    .join(' . '),
-                                                overflow: TextOverflow.ellipsis,
-                                                style: textTheme.bodyLarge
-                                                    ?.copyWith(
-                                                  color: kDarkWhiteColor400,
+                                          const SizedBox(
+                                            height: 8,
+                                          ),
+                                          weekDay.isOpen
+                                              ? Text(
+                                                  weekDay.periods
+                                                      .map(
+                                                        (Period e) =>
+                                                            '${e.from.formatDateToTime(timeFormat: timeFormat)} - ${e.to.formatDateToTime(timeFormat: timeFormat)}',
+                                                      )
+                                                      .join(' . '),
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: textTheme.bodyLarge
+                                                      ?.copyWith(
+                                                    color: kDarkWhiteColor400,
+                                                  ),
+                                                )
+                                              : Text(
+                                                  LocaleKeys.closed.tr(),
+                                                  style: textTheme.bodyLarge
+                                                      ?.copyWith(
+                                                    color: kRedColor,
+                                                  ),
                                                 ),
-                                              )
-                                            : Text(
-                                                LocaleKeys.closed.tr(),
-                                                style: textTheme.bodyLarge
-                                                    ?.copyWith(
-                                                  color: kRedColor,
-                                                ),
-                                              ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
 

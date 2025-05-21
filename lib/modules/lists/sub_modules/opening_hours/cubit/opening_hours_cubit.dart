@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -186,10 +185,10 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       );
 
   Future<Either<String, void>> submitForm() async {
-        if (!state.isThereAnyChanges) {
+    if (!state.isThereAnyChanges) {
       return const Left<String, void>(AppStrings.noChanges);
     }
-    
+
     // Validate form
     // Check if there any crossed time slots
     final List<String> crossedPeriods = <String>[];
@@ -200,20 +199,28 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
     // Validate the form
     for (int weekDayIndex = 0; weekDayIndex < 7; weekDayIndex++) {
-      final List<Period> periods = state.weekDays[weekDayIndex].periods;
+      // Ensure periods are sorted by start time for consistent validation
+      final List<Period> periods =
+          List<Period>.from(state.weekDays[weekDayIndex].periods);
+      periods.sort(
+        (Period a, Period b) => a.from.compareTo(
+          b.from,
+        ),
+      );
+
       for (int index = 0; index < periods.length; index++) {
         final Period currentShift = periods[index];
         final Period? previousShift = index > 0 ? periods[index - 1] : null;
 
         // Check if the end time after start time
-        if (currentShift.from.isAfterInTime(currentShift.to)) {
+        if (_isTimeAfter(currentShift.from, currentShift.to)) {
           startTimeErrorPeriods.add(state.weekDays[weekDayIndex].name);
           errorDayIndex ??= weekDayIndex;
         }
 
         // Check if the current shit has crossed time slot
         if (previousShift != null) {
-          if (previousShift.to.isAfterInTime(currentShift.from)) {
+          if (_isTimeAfter(previousShift.to, currentShift.from)) {
             crossedPeriods.add(state.weekDays[weekDayIndex].name);
             errorDayIndex ??= weekDayIndex;
           }
@@ -277,15 +284,33 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                     );
                 }
 
-                emit(state.copyWith(
-                  requestStatus: RequestStatus.success,
-                  originalWeekDays: List<WeekDay>.from(state.weekDays),
-                ));
+                emit(
+                  state.copyWith(
+                    requestStatus: RequestStatus.success,
+                    originalWeekDays: List<WeekDay>.from(state.weekDays),
+                  ),
+                );
 
                 return const Right<String, void>(null);
               },
             ),
           );
     }
+  }
+
+  bool _isTimeAfter(DateTime time1, DateTime time2) {
+    if (time1.hour > time2.hour) {
+      return true;
+    }
+    if (time1.hour < time2.hour) {
+      return false;
+    }
+    if (time1.minute > time2.minute) {
+      return true;
+    }
+    if (time1.minute < time2.minute) {
+      return false;
+    }
+    return time1.second > time2.second;
   }
 }
