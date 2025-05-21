@@ -1475,6 +1475,22 @@ class SwitchAccountRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [TermsAndConditionsView]
+class TermsAndConditionsRoute extends PageRouteInfo<void> {
+  const TermsAndConditionsRoute({List<PageRouteInfo>? children})
+    : super(TermsAndConditionsRoute.name, initialChildren: children);
+
+  static const String name = 'TermsAndConditionsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const TermsAndConditionsView();
+    },
+  );
+}
+
+/// generated route for
 /// [UpdatePhoneNumberView]
 class UpdatePhoneNumberRoute extends PageRouteInfo<UpdatePhoneNumberRouteArgs> {
   UpdatePhoneNumberRoute({
