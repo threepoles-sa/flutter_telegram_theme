@@ -346,6 +346,7 @@ class OpeningHoursView extends StatelessWidget {
                                                       ?.copyWith(
                                                     color: kRedColor,
                                                   ),
+                                              ),
 
                                         ],
                                       ),
