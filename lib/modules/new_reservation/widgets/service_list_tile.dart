@@ -11,12 +11,17 @@ class ServiceListTile extends StatelessWidget {
   final AbstractService service;
   final bool isSelected;
   final String currency;
+  final ShapeBorder shape;
 
   const ServiceListTile({
     required this.service,
     required this.currency,
     this.onTap,
     this.isSelected = false,
+    this.shape = const RoundedRectangleBorder(
+      side: BorderSide.none,
+      borderRadius: BorderRadius.zero,
+    ),
     super.key,
   });
 
@@ -28,10 +33,8 @@ class ServiceListTile extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: ListTile(
-        shape: const RoundedRectangleBorder(
-          side: BorderSide.none,
-          borderRadius: BorderRadius.zero,
-        ),
+        tileColor: kTransparent,
+        shape: shape,
         contentPadding: EdgeInsets.zero,
         title: Row(
           children: <Widget>[
@@ -69,16 +72,23 @@ class ServiceListTile extends StatelessWidget {
             ),
           ],
         ),
-        subtitle: Text(
-          service.description ?? '',
-          style: textTheme.bodySmall?.copyWith(
-            color: kDarkWhiteColor500,
+        subtitle: service.description == null
+            ? null
+            : Text(
+                service.description ?? '',
+                style: textTheme.bodySmall?.copyWith(
+                  color: kDarkWhiteColor500,
+                ),
+              ),
+        trailing: Padding(
+          padding: const EdgeInsetsDirectional.only(
+            end: 8.0,
           ),
-        ),
-        trailing: MoneyText(
-          currency: currency,
-          value: service.price,
-          valueStyle: textTheme.bodyLarge,
+          child: MoneyText(
+            currency: currency,
+            value: service.price,
+            valueStyle: textTheme.bodyLarge,
+          ),
         ),
       ),
     );

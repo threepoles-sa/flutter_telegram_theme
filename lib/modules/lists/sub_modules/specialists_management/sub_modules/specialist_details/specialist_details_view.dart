@@ -32,10 +32,14 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/contract_record.dart';
 import 'package:sharik_app_core/widgets/incentive_card.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
+
+part 'widgets/current_contract_summary.dart';
 
 @RoutePage()
 class SpecialistDetailsView extends StatefulWidget {
@@ -291,7 +295,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                     children: <Widget>[
                                       const Icon(
                                         Icons.edit_outlined,
-                                        color: kDarkWhiteColor400,
+                                        color: kPrimaryColor,
                                       ),
                                       Padding(
                                         padding:
@@ -301,7 +305,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                         child: Text(
                                           LocaleKeys.edit.tr(),
                                           style: textTheme.bodyLarge?.copyWith(
-                                            color: kDarkWhiteColor400,
+                                            color: kPrimaryColor,
                                           ),
                                         ),
                                       ),
@@ -355,7 +359,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                     TextSpan(
                                       text: '${LocaleKeys.nationality.tr()}: ',
                                       style: textTheme.bodyLarge?.copyWith(
-                                        color: kDarkWhiteColor400,
+                                        color: kBlackColor900,
                                         fontWeight: FontWeight.w400,
                                       ),
                                     ),
@@ -385,7 +389,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                       text:
                                           '${LocaleKeys.service_time_per_client.tr()}: ',
                                       style: textTheme.bodyLarge?.copyWith(
-                                        color: kDarkWhiteColor400,
+                                        color: kBlackColor900,
                                         fontWeight: FontWeight.w400,
                                       ),
                                     ),
@@ -424,11 +428,6 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                   <Contract>[];
                           final Contract? latestContract =
                               state.queryContracts?.data.firstOrNull;
-
-                          final bool showSalary =
-                              !(latestContract?.isPercentageOnly ?? true);
-                          final bool showPercentage =
-                              !(latestContract?.isSalaryOnly ?? true);
 
                           return InfoCard(
                             title: Row(
@@ -477,7 +476,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                           children: <Widget>[
                                             const Icon(
                                               Icons.edit_outlined,
-                                              color: kDarkWhiteColor400,
+                                              color: kPrimaryColor,
                                             ),
                                             Padding(
                                               padding:
@@ -489,7 +488,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                 LocaleKeys.edit.tr(),
                                                 style: textTheme.bodyLarge
                                                     ?.copyWith(
-                                                  color: kDarkWhiteColor400,
+                                                  color: kPrimaryColor,
                                                 ),
                                               ),
                                             ),
@@ -500,164 +499,145 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                             ),
                             bodyPadding: EdgeInsets.zero,
                             body: Center(
-                              child: contracts.isEmpty
-                                  ? Column(
-                                      children: <Widget>[
-                                        // Contract asset image
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            top: 22.0,
-                                            bottom: 16.0,
-                                          ),
-                                          child: Image.asset(
-                                            AppStrings.contractImage,
-                                            height: 100,
-                                            width: 100,
-                                          ),
-                                        ),
+                              child: state.queryContracts == null &&
+                                      state.moduleStatus.isLoading
+                                  ? CurrentContractSummary(
+                                      contract: DummyData.contracts.first,
+                                      currency: currency,
+                                      timeFormat: timeFormat,
+                                      dateFormat: dateFormat,
+                                      isShimmer: true,
+                                    )
+                                  : contracts.isEmpty
+                                      ? Column(
+                                          children: <Widget>[
+                                            // Contract asset image
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                top: 22.0,
+                                                bottom: 16.0,
+                                              ),
+                                              child: Image.asset(
+                                                AppStrings.contractImage,
+                                                height: 100,
+                                                width: 100,
+                                              ),
+                                            ),
 
-                                        // No contract changes history
-                                        Text(
-                                          LocaleKeys.no_details_until_now.tr(),
-                                          style: emptyListTextStyle,
-                                          textAlign: TextAlign.center,
-                                        ),
+                                            // No contract changes history
+                                            Text(
+                                              LocaleKeys.no_details_until_now
+                                                  .tr(),
+                                              style: emptyListTextStyle,
+                                              textAlign: TextAlign.center,
+                                            ),
 
-                                        // No contract changes history description
-                                        Text(
-                                          LocaleKeys
-                                              .no_contracts_details_until_now
-                                              .tr(),
-                                          style: emptyListDescriptionTextStyle,
-                                          textAlign: TextAlign.center,
-                                        ),
+                                            // No contract changes history description
+                                            Text(
+                                              LocaleKeys
+                                                  .no_contracts_details_until_now
+                                                  .tr(),
+                                              style:
+                                                  emptyListDescriptionTextStyle,
+                                              textAlign: TextAlign.center,
+                                            ),
 
-                                        // Add contract button
-                                        Padding(
-                                          padding: const EdgeInsets.all(
-                                            26,
-                                          ),
-                                          child: GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () async {
-                                              if (!isFunctionActionAccessible()) {
-                                                return;
-                                              }
-                                              await appRouter.push<Contract?>(
-                                                NewContractRoute(
-                                                  specialistId:
-                                                      widget.specialist.id ??
+                                            // Add contract button
+                                            Padding(
+                                              padding: const EdgeInsets.all(
+                                                26,
+                                              ),
+                                              child: GestureDetector(
+                                                behavior:
+                                                    HitTestBehavior.opaque,
+                                                onTap: () async {
+                                                  if (!isFunctionActionAccessible()) {
+                                                    return;
+                                                  }
+                                                  await appRouter
+                                                      .push<Contract?>(
+                                                    NewContractRoute(
+                                                      specialistId: widget
+                                                              .specialist.id ??
                                                           '',
 
-                                                  // Only active contracts
-                                                  latestContract:
-                                                      latestContract,
+                                                      // Only active contracts
+                                                      latestContract:
+                                                          latestContract,
 
-                                                  onContractAdded: (
-                                                    Contract contract,
-                                                  ) {
-                                                    context
-                                                        .read<
-                                                            SpecialistDetailsCubit>()
-                                                        .addContract(
-                                                          contract,
+                                                      onContractAdded: (
+                                                        Contract contract,
+                                                      ) {
+                                                        context
+                                                            .read<
+                                                                SpecialistDetailsCubit>()
+                                                            .addContract(
+                                                              contract,
+                                                            );
+                                                        context
+                                                            .showSuccessSnackBar(
+                                                          message: LocaleKeys
+                                                              .updated_successfully
+                                                              .tr(),
                                                         );
-                                                    context.showSuccessSnackBar(
-                                                      message: LocaleKeys
-                                                          .updated_successfully
-                                                          .tr(),
-                                                    );
-                                                  },
-                                                ),
-                                              );
-                                            },
-                                            child: DottedBorder(
-                                              borderType: BorderType.RRect,
-                                              radius: const Radius.circular(
-                                                kRadius,
-                                              ),
-                                              dashPattern: const <double>[
-                                                8,
-                                                10,
-                                              ],
-                                              color: kPrimaryColor,
-                                              child: SizedBox(
-                                                width: double.maxFinite,
-                                                height: 60,
-                                                child: Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  children: <Widget>[
-                                                    const Icon(
-                                                      Icons.add,
-                                                      color: kPrimaryColor,
+                                                      },
                                                     ),
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsetsDirectional
-                                                              .only(
-                                                        start: 12,
-                                                      ),
-                                                      child: Text(
-                                                        LocaleKeys
-                                                            .add_contract_details
-                                                            .tr(),
-                                                        style: textTheme
-                                                            .titleLarge
-                                                            ?.copyWith(
+                                                  );
+                                                },
+                                                child: DottedBorder(
+                                                  borderType: BorderType.RRect,
+                                                  radius: const Radius.circular(
+                                                    kRadius,
+                                                  ),
+                                                  dashPattern: const <double>[
+                                                    8,
+                                                    10,
+                                                  ],
+                                                  color: kPrimaryColor,
+                                                  child: SizedBox(
+                                                    width: double.maxFinite,
+                                                    height: 60,
+                                                    child: Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
+                                                      children: <Widget>[
+                                                        const Icon(
+                                                          Icons.add,
                                                           color: kPrimaryColor,
                                                         ),
-                                                      ),
+                                                        Padding(
+                                                          padding:
+                                                              const EdgeInsetsDirectional
+                                                                  .only(
+                                                            start: 12,
+                                                          ),
+                                                          child: Text(
+                                                            LocaleKeys
+                                                                .add_contract_details
+                                                                .tr(),
+                                                            style: textTheme
+                                                                .titleLarge
+                                                                ?.copyWith(
+                                                              color:
+                                                                  kPrimaryColor,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
                                                     ),
-                                                  ],
+                                                  ),
                                                 ),
                                               ),
                                             ),
-                                          ),
+                                          ],
+                                        )
+                                      : CurrentContractSummary(
+                                          contract: latestContract,
+                                          currency: currency,
+                                          timeFormat: timeFormat,
+                                          dateFormat: dateFormat,
                                         ),
-                                      ],
-                                    )
-                                  : Column(
-                                      children: <Widget>[
-                                        // Contract type
-                                        SimpleTableRow(
-                                          title: LocaleKeys.contract_type.tr(),
-                                          value: latestContract?.type.name.tr(),
-                                        ),
-
-                                        // Salary. Shows if the type of contract is
-                                        // salary_percentage_of_income or salary_only
-                                        if (showSalary)
-                                          SimpleTableRow(
-                                            title: LocaleKeys.salary.tr(),
-                                            valueWidget: MoneyText(
-                                              currency: currency,
-                                              value:
-                                                  latestContract?.salary ?? 0,
-                                            ),
-                                            isDark: true,
-                                          ),
-
-                                        // Percentage. Shows if the type of contract is
-                                        // salary_percentage_of_income or percentage_only
-                                        if (showPercentage)
-                                          SimpleTableRow(
-                                            title:
-                                                LocaleKeys.percentage_only.tr(),
-                                            value:
-                                                '${(latestContract?.percentage ?? 0) * 100}%',
-                                            isDark: !showSalary,
-                                          ),
-
-                                        // Created date
-                                        SimpleTableRow(
-                                          title: LocaleKeys.created_at.tr(),
-                                          value:
-                                              '${latestContract?.createdTime.formatDateToTime(timeFormat: timeFormat)} | ${latestContract?.createdTime.formatDate(dateFormat: dateFormat)}',
-                                          isDark: showPercentage && showSalary,
-                                        ),
-                                      ],
-                                    ),
                             ),
                           );
                         },
@@ -1023,9 +1003,13 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                             BuildContext context,
                             SpecialistDetailsState state,
                           ) {
+                            final QueryList<Contract> queryContracts =
+                                state.queryContracts ??
+                                    const QueryList<Contract>();
+                            final bool hasMoreData =
+                                queryContracts.isNotLastPage;
                             final List<Contract> contracts =
-                                state.queryContracts?.data.toList() ??
-                                    <Contract>[];
+                                queryContracts.data;
                             return state.queryContracts == null &&
                                     state.moduleStatus.isLoading
                                 ? Column(
@@ -1107,6 +1091,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                               ),
                                               contractTextPadding:
                                                   contractTextPadding,
+                                              showPreviousContractWidget:
+                                                  !hasMoreData,
                                               currency: currency,
                                             );
                                           }),

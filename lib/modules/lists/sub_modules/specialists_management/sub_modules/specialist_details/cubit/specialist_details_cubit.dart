@@ -7,10 +7,10 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
-import 'package:sharik_app_core/data/models/query_list.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 
 part 'specialist_details_state.dart';
 

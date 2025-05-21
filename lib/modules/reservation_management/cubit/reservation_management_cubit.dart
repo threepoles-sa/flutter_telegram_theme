@@ -13,7 +13,7 @@ import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
-import 'package:sharik_app_core/data/models/query_list.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -353,7 +353,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   @override
   Future<void> close() async {
     // Unregister the cubit from GetIt.
-    if(GetIt.I.isRegistered<ReservationManagementCubit>()) {
+    if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
       GetIt.I.unregister<ReservationManagementCubit>();
     }
 

@@ -1,0 +1,989 @@
+part of 'new_reservation_view.dart';
+
+final class NewReservationHelpers {
+  NewReservationHelpers._();
+
+  static Future<void> handleReservationCreated({
+    required BuildContext context,
+    required StackRouter appRouter,
+    required User specialist,
+    required String currency,
+    required Reservation reservation,
+    required bool isEdit,
+    required AppServices appServices,
+    required TextEditingController clientNameController,
+    required TextEditingController clientPhoneController,
+    required FocusNode clientPhoneFocusNode,
+    required GlobalKey<FormState> clientFormKey,
+    Function(Reservation)? onReservationCreated,
+  }) async {
+    // ...full function code from previous handleReservationCreated...
+    onReservationCreated?.call(reservation);
+
+    final bool cashierMode =
+        context.read<NewReservationCubit>().state.cashierMode;
+
+    if (cashierMode) {
+      clientNameController.clear();
+      clientPhoneController.clear();
+      clientPhoneFocusNode.unfocus();
+      clientFormKey.currentState?.reset();
+      context.read<NewReservationCubit>().resetForm();
+
+      _showReservationSuccessSheet(
+        context: context,
+        isEdit: isEdit,
+        appRouter: appRouter,
+        appServices: appServices,
+        specialist: specialist,
+        currency: currency,
+        reservation: reservation,
+      );
+
+      return;
+    }
+
+    await appRouter.maybePop().then(
+      (bool value) {
+        context.mounted
+            ? _showReservationSuccessSheet(
+                context: context,
+                isEdit: isEdit,
+                appRouter: appRouter,
+                appServices: appServices,
+                specialist: specialist,
+                currency: currency,
+                reservation: reservation,
+              )
+            : null;
+      },
+    );
+  }
+
+  static Future<void> _showReservationSuccessSheet({
+    required BuildContext context,
+    required StackRouter appRouter,
+    required AppServices appServices,
+    required User specialist,
+    required String currency,
+    required Reservation reservation,
+    required bool isEdit,
+  }) async {
+    bool isGeneratingInvoice = false;
+    !reservation.status.isCompleted
+        ? context.showSuccessSnackBar(
+            message: isEdit
+                ? LocaleKeys.reservation_updated.tr()
+                : LocaleKeys.reservation_created_successfully.tr(),
+          )
+        : CustomBottomSheet.show(
+            context,
+            height: 350,
+            widget: (BuildContext context) => StatefulBuilder(
+              builder: (BuildContext context, setState) => Column(
+                children: <Widget>[
+                  Lottie.asset(
+                    AppStrings.successLottie,
+                    repeat: false,
+                    frameRate: FrameRate.max,
+                  ),
+                  Text(
+                    reservation.status.isCompleted
+                        ? LocaleKeys.reservation_confirmed_successfully.tr()
+                        : isEdit
+                            ? LocaleKeys.reservation_updated.tr()
+                            : LocaleKeys.reservation_created_successfully.tr(),
+                    style: context.textTheme.titleLarge,
+                  ),
+                  const Spacer(),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    spacing: 14,
+                    children: <Widget>[
+                      Expanded(
+                        child: ElevatedButton(
+                          style: kElevatedOutlinedButtonTheme,
+                          onPressed: () => appRouter.maybePop(),
+                          child: Text(
+                            LocaleKeys.close.tr(),
+                          ),
+                        ),
+                      ),
+                      if (reservation.status.isCompleted)
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () async {
+                              try {
+                                if (isGeneratingInvoice) {
+                                  return;
+                                }
+                                setState(
+                                  () => isGeneratingInvoice = true,
+                                );
+                                final InvoiceData invoiceData = InvoiceData(
+                                  salonName: appServices.salon?.name ?? '',
+                                  creatorName: specialist.name,
+                                  reservation: reservation,
+                                  user: appServices.user!,
+                                  currency: currency,
+                                );
+                                final InvoiceHelper invoiceHelper =
+                                    await InvoiceHelper.init(
+                                  invoiceData: invoiceData,
+                                  salonImage:
+                                      appServices.salon?.imagePath.isNotBlank ??
+                                              false
+                                          ? NetworkImage(
+                                              appServices.salon!.imagePath!,
+                                            )
+                                          : null,
+                                );
+                                if (context.mounted) {
+                                  await invoiceHelper
+                                      .buildPdfReservationInvoice(
+                                    context,
+                                    invoiceData: invoiceData,
+                                    language: kArLocale.languageCode,
+                                    printDirectly: true,
+                                  );
+                                }
+                                if (context.mounted) {
+                                  await context.maybePop();
+                                }
+                              } catch (e, s) {
+                                logger.e(
+                                  'Error generating invoice: $e',
+                                  stackTrace: s,
+                                );
+                                if (context.mounted) {
+                                  context.showErrorSnackBar(
+                                    message: LocaleKeys.error_happened.tr(),
+                                  );
+                                }
+                              } finally {
+                                setState(
+                                  () => isGeneratingInvoice = false,
+                                );
+                              }
+                            },
+                            child: AnimatedSlidingSwitcher(
+                              child: isGeneratingInvoice
+                                  ? Row(
+                                      key: const Key(
+                                        'generate_invoice_loading',
+                                      ),
+                                      spacing: 10,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: <Widget>[
+                                        const Icon(
+                                          Icons.print_outlined,
+                                          size: 24,
+                                          color: kWhiteColor,
+                                        ),
+                                        LoadingAnimationWidget.discreteCircle(
+                                          size: 24,
+                                          color: kWhiteColor,
+                                          secondRingColor: kBlueColor,
+                                          thirdRingColor: kOrangeColor,
+                                        ),
+                                      ],
+                                    )
+                                  : Row(
+                                      key: const Key(
+                                        'generate_invoice',
+                                      ),
+                                      spacing: 8,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: <Widget>[
+                                        const Icon(
+                                          Icons.print_outlined,
+                                          size: 24,
+                                          color: kWhiteColor,
+                                        ),
+                                        Text(
+                                          LocaleKeys.print_invoice.tr(),
+                                          style: context.textTheme.titleMedium
+                                              ?.copyWith(
+                                            color: kWhiteColor,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+  }
+
+  static Future<void> onConfirmReservation({
+    required BuildContext context,
+    required SalonSettings salonSettings,
+    required bool isEdit,
+    required AppServices appServices,
+    required TextEditingController clientNameController,
+    required TextEditingController clientPhoneController,
+    required FocusNode clientPhoneFocusNode,
+    required GlobalKey<FormState> clientFormKey,
+    required TextEditingController dateFieldController,
+    required Future<void> Function({
+      required BuildContext context,
+      required StackRouter appRouter,
+      required User specialist,
+      required String currency,
+      required Reservation reservation,
+      Function(Reservation)? onReservationCreated,
+    }) handleReservationCreated,
+    Function(Reservation)? onReservationCreated,
+  }) async {
+    // ...full function code from previous onConfirmReservation...
+    final String currency =
+        salonSettings.currency.symbol ?? salonSettings.currency.code;
+    final StackRouter appRouter = context.appRouter;
+    final TextTheme textTheme = context.textTheme;
+    final NewReservationCubit cubit = context.read<NewReservationCubit>();
+    final NewReservationState state = cubit.state;
+
+    if (isEdit && !state.isThereAnyChanges) {
+      context.showWarningSnackBar(
+        message: LocaleKeys.there_are_no_changes_to_save.tr(),
+      );
+      return;
+    }
+
+    final User specialist = state.availableUsers.firstWhere(
+      (User user) => user.id == state.selectedSpecialistId,
+      orElse: () => kNullUser,
+    );
+
+    final bool isServiceSelectionInvalid = state.selectedServices.isEmpty &&
+        state.selectedServicesPackages.isEmpty &&
+        state.isDone;
+
+    final bool isSpecialistNotSelected = state.selectedSpecialistId == null;
+
+    final bool isServiceRequiredButNotSelected =
+        !(salonSettings.enableBookWithoutService) &&
+            state.selectedServices.isEmpty &&
+            state.selectedServicesPackages.isEmpty;
+
+    final bool isClientPhoneMissing =
+        state.isClintDataEnabled && clientPhoneController.text.isEmpty;
+
+    if (isServiceSelectionInvalid) {
+      context.showWarningSnackBar(
+        message: LocaleKeys.you_should_select_service_or_package.tr(),
+      );
+      return;
+    }
+
+    if (isSpecialistNotSelected ||
+        isServiceRequiredButNotSelected ||
+        isClientPhoneMissing) {
+      context.showWarningSnackBar(
+        message: LocaleKeys.please_fill_out_the_form.tr(),
+      );
+      return;
+    }
+
+    final double totalPrice = state.selectedServices.getTotalPrice +
+        state.selectedServicesPackages.getTotalPrice;
+    final Reservation newReservation = state.reservation != null
+        ? state.reservation!.copyWith(
+            specialistId: state.selectedSpecialistId,
+            startTime: state.selectedTime,
+            finishTime: state.selectedTime.add(
+              const Duration(minutes: 10),
+            ),
+            paidPrice: totalPrice,
+            status:
+                state.isDone ? ElementStatus.completed : ElementStatus.active,
+            services: state.selectedServices,
+            servicesPackage: state.selectedServicesPackages,
+          )
+        : Reservation(
+            id: '0',
+            createdBy: appServices.user?.id ?? '0',
+            specialistId: state.selectedSpecialistId ?? '0',
+            closingCause: '',
+            totalPriceCredit: 0,
+            totalPriceCash: 0,
+            totalPrice: 0,
+            paidPrice: totalPrice,
+            discount: 0,
+            totalTax: totalPrice * 0.15,
+            tax: 0.15,
+            startTime: state.selectedTime,
+            finishTime: state.selectedTime.add(
+              const Duration(minutes: 10),
+            ),
+            status:
+                state.isDone ? ElementStatus.completed : ElementStatus.active,
+            services: state.selectedServices,
+            servicesPackage: state.selectedServicesPackages,
+            timeCreated: DateTime.now(),
+            paymentMethod: PaymentMethod.credit,
+          );
+
+    if (state.isDone) {
+      final double totalServicesPrice = state.selectedServices.getTotalPrice;
+      final double totalServicesPackagePrice =
+          state.selectedServicesPackages.getTotalPrice;
+      final double actualPrice = totalServicesPrice + totalServicesPackagePrice;
+      PaymentMethod selectedPaymentMethod = PaymentMethod.credit;
+      final TextEditingController cashController = TextEditingController();
+      final TextEditingController creditController = TextEditingController(
+        text: actualPrice.toString(),
+      );
+      final FocusNode creditFocusNode = FocusNode();
+      final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+      double cash = 0;
+      double credit = actualPrice;
+      bool isSubmitReady = false;
+
+      void changePaymentMethod(
+        PaymentMethod paymentMethod,
+      ) {
+        cashController.clear();
+        creditController.clear();
+        cash = 0;
+        credit = 0;
+        selectedPaymentMethod = paymentMethod;
+      }
+
+      await CustomBottomSheet.show(
+        context,
+        title: LocaleKeys.payment_method.tr(),
+        height: 500,
+        widget: (BuildContext sheetContext) => StatefulBuilder(
+          builder: (
+            BuildContext context,
+            setState,
+          ) =>
+              Column(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.only(
+                  top: 30.0,
+                  bottom: 8,
+                ),
+                child: SizedBox(
+                  height: 54,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: PaymentMethod.values.map((
+                      PaymentMethod paymentMethod,
+                    ) {
+                      final bool isSelected =
+                          selectedPaymentMethod == paymentMethod;
+
+                      return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => setState(
+                          () => changePaymentMethod(
+                            paymentMethod,
+                          ),
+                        ),
+                        child: Container(
+                          margin: const EdgeInsetsDirectional.only(
+                            bottom: 12.0,
+                            end: 8,
+                          ),
+                          decoration: kContainerDecoration.copyWith(
+                            color: isSelected ? kPrimaryColor100 : kWhiteColor,
+                            border: Border.all(
+                              color:
+                                  isSelected ? kPrimaryColor : kWhiteColor200,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              OutlineRadioButton<PaymentMethod>(
+                                value: paymentMethod,
+                                groupValue: selectedPaymentMethod,
+                                onChanged: (
+                                  PaymentMethod? paymentMethod,
+                                ) =>
+                                    paymentMethod == null
+                                        ? null
+                                        : setState(() {
+                                            changePaymentMethod(
+                                              paymentMethod,
+                                            );
+                                          }),
+                              ),
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 8.0,
+                                ),
+                                child: Text(
+                                  paymentMethod.name.tr(),
+                                  style: textTheme.titleMedium?.copyWith(
+                                    color: kDarkWhiteColor500,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16.0,
+                ),
+                child: InfoCard(
+                  bodyPadding: EdgeInsets.zero,
+                  title: Text(
+                    LocaleKeys.details.tr(),
+                  ),
+                  body: Column(
+                    children: <Widget>[
+                      SimpleTableRow(
+                        title: LocaleKeys.discount.tr(),
+                        valueWidget: MoneyText(
+                          currency: currency,
+                          value: actualPrice - (cash + credit),
+                        ),
+                      ),
+                      SimpleTableRow(
+                        title: LocaleKeys.actual_price.tr(),
+                        valueWidget: MoneyText(
+                          currency: currency,
+                          value: actualPrice,
+                        ),
+                        isDark: true,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Form(
+                key: formKey,
+                child: selectedPaymentMethod.isCashAndCredit
+                    ? Row(
+                        children: <Widget>[
+                          Expanded(
+                            flex: 1,
+                            child: BorderlessTextField(
+                              controller: cashController,
+                              labelWidget: RichText(
+                                text: TextSpan(
+                                  children: <InlineSpan>[
+                                    TextSpan(
+                                      text: LocaleKeys.cash.tr(),
+                                      style: textTheme.titleMedium?.copyWith(
+                                        color: kDarkWhiteColor500,
+                                      ),
+                                    ),
+                                    kMandatoryField,
+                                  ],
+                                ),
+                              ),
+                              suffixWidget: Text(
+                                currency,
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: kDarkWhiteColor500,
+                                ),
+                              ),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              textInputAction: TextInputAction.next,
+                              onEditingComplete: () =>
+                                  creditFocusNode.requestFocus(),
+                              onChanged: (String value) {
+                                final double cashValue = double.tryParse(
+                                      value,
+                                    ) ??
+                                    0;
+                                setState(() => cash = cashValue);
+                              },
+                              inputFormatters: <TextInputFormatter>[
+                                PriceInputFormatter(),
+                                NumericalRangeFormatter(
+                                  min: 0,
+                                  max: actualPrice - credit,
+                                ),
+                              ],
+                              validator: (
+                                String? value,
+                              ) =>
+                                  FormValidator.required(
+                                value,
+                                LocaleKeys.enter_total_cash_cost.tr(),
+                              ),
+                            ),
+                          ),
+                          kHorizontalSpace,
+                          Expanded(
+                            flex: 1,
+                            child: BorderlessTextField(
+                              focusNode: creditFocusNode,
+                              controller: creditController,
+                              labelWidget: RichText(
+                                text: TextSpan(
+                                  children: <InlineSpan>[
+                                    TextSpan(
+                                      text: LocaleKeys.credit.tr(),
+                                      style: textTheme.titleMedium?.copyWith(
+                                        color: kDarkWhiteColor500,
+                                      ),
+                                    ),
+                                    kMandatoryField,
+                                  ],
+                                ),
+                              ),
+                              suffixWidget: Text(
+                                currency,
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: kDarkWhiteColor500,
+                                ),
+                              ),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              onChanged: (
+                                String value,
+                              ) {
+                                final double creditValue = double.tryParse(
+                                      value,
+                                    ) ??
+                                    0;
+                                setState(
+                                  () {
+                                    credit = creditValue;
+                                  },
+                                );
+                              },
+                              inputFormatters: <TextInputFormatter>[
+                                PriceInputFormatter(),
+                                NumericalRangeFormatter(
+                                  min: 0,
+                                  max: actualPrice - cash,
+                                ),
+                              ],
+                              validator: (
+                                String? value,
+                              ) =>
+                                  FormValidator.required(
+                                value,
+                                LocaleKeys.enter_total_credit_cost.tr(),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : BorderlessTextField(
+                        controller: creditController,
+                        labelWidget: RichText(
+                          text: TextSpan(
+                            children: <InlineSpan>[
+                              TextSpan(
+                                text: LocaleKeys.amount_paid.tr(),
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: kDarkWhiteColor500,
+                                ),
+                              ),
+                              kMandatoryField,
+                            ],
+                          ),
+                        ),
+                        onChanged: (String value) {
+                          final double priceValue = double.tryParse(
+                                value,
+                              ) ??
+                              0;
+                          setState(
+                            () {
+                              selectedPaymentMethod.isCash
+                                  ? cash = priceValue
+                                  : credit = priceValue;
+                            },
+                          );
+                        },
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        suffixWidget: Text(
+                          currency,
+                          style: textTheme.titleMedium?.copyWith(
+                            color: kDarkWhiteColor500,
+                          ),
+                        ),
+                        inputFormatters: <TextInputFormatter>[
+                          PriceInputFormatter(),
+                          NumericalRangeFormatter(
+                            min: 0,
+                            max: actualPrice,
+                          ),
+                        ],
+                        validator: (
+                          String? value,
+                        ) =>
+                            FormValidator.required(
+                          value,
+                          selectedPaymentMethod.isCash
+                              ? LocaleKeys.enter_total_cash_cost.tr()
+                              : LocaleKeys.enter_total_credit_cost.tr(),
+                        ),
+                      ),
+              ),
+              const Spacer(),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16.0,
+                ),
+                child: ElevatedButton(
+                  onPressed: () {
+                    if (formKey.currentState!.validate()) {
+                      isSubmitReady = true;
+                      Navigator.pop(context);
+                    }
+                  },
+                  child: Text(
+                    LocaleKeys.confirm.tr(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ).then(
+        (value) {
+          final double totalPaid = cash + credit;
+          isSubmitReady
+              ? isEdit
+                  ? context
+                      .read<NewReservationCubit>()
+                      .updateReservation(
+                        newReservation.copyWith(
+                          paymentMethod: selectedPaymentMethod,
+                          totalPriceCash: cash,
+                          totalPriceCredit: credit,
+                          totalPrice: totalPaid,
+                          paidPrice: actualPrice,
+                          discount: actualPrice - (cash + credit),
+                        ),
+                      )
+                      .then(
+                      (
+                        Either<String, Reservation> value,
+                      ) {
+                        value.fold(
+                          (String message) => context.showErrorSnackBar(
+                            message: message,
+                          ),
+                          (
+                            Reservation reservation,
+                          ) =>
+                              handleReservationCreated(
+                            context: context,
+                            reservation: reservation,
+                            appRouter: appRouter,
+                            onReservationCreated: onReservationCreated,
+                            currency: currency,
+                            specialist: specialist,
+                          ),
+                        );
+                      },
+                    )
+                  : context
+                      .read<NewReservationCubit>()
+                      .createReservation(
+                        newReservation.copyWith(
+                          paymentMethod: selectedPaymentMethod,
+                          totalPriceCash: cash,
+                          totalPriceCredit: credit,
+                          totalPrice: totalPaid,
+                          paidPrice: actualPrice,
+                          discount: actualPrice - (cash + credit),
+                        ),
+                      )
+                      .then((
+                      Either<String, Reservation> value,
+                    ) {
+                      value.fold(
+                        (String message) => context.showErrorSnackBar(
+                          message: message,
+                        ),
+                        (Reservation reservation) => handleReservationCreated(
+                          context: context,
+                          reservation: reservation,
+                          appRouter: appRouter,
+                          onReservationCreated: onReservationCreated,
+                          currency: currency,
+                          specialist: specialist,
+                        ),
+                      );
+                    })
+              : null;
+        },
+      );
+      return;
+    } else {
+      if (isEdit) {
+        context
+            .read<NewReservationCubit>()
+            .updateReservation(newReservation)
+            .then(
+              (
+                Either<String, Reservation> value,
+              ) =>
+                  value.fold(
+                (String message) => context.showErrorSnackBar(
+                  message: message,
+                ),
+                (Reservation reservation) => handleReservationCreated(
+                  context: context,
+                  reservation: reservation,
+                  appRouter: appRouter,
+                  onReservationCreated: onReservationCreated,
+                  currency: currency,
+                  specialist: specialist,
+                ),
+              ),
+            );
+      } else {
+        context
+            .read<NewReservationCubit>()
+            .createReservation(newReservation)
+            .then(
+              (
+                Either<String, Reservation> value,
+              ) =>
+                  value.fold(
+                (String message) => context.showErrorSnackBar(
+                  message: message,
+                ),
+                (Reservation reservation) => handleReservationCreated(
+                  context: context,
+                  reservation: reservation,
+                  appRouter: appRouter,
+                  onReservationCreated: onReservationCreated,
+                  currency: currency,
+                  specialist: specialist,
+                ),
+              ),
+            );
+      }
+    }
+  }
+
+  static Future<void> pickServices({
+    required BuildContext context,
+    required NewReservationState state,
+    required String currency,
+    required TextEditingController clientNameController,
+    required TextEditingController clientPhoneController,
+  }) async {
+    // ...full function code from previous pickServices...
+    final Size size = context.mediaQuery.size;
+    final TextTheme textTheme = context.textTheme;
+
+    String searchQuery = '';
+    final List<Service> selectedService = state.selectedServices.toList();
+    final List<ServicesPackage> selectedServicesPackages =
+        state.selectedServicesPackages.toList();
+    final List<Service> availableServices = state.availableServices;
+    final List<ServicesPackage> availableServicesPackages =
+        state.availableServicesPackages;
+
+    final PageController pageController = PageController();
+    final TextEditingController searchController = TextEditingController();
+    int pageIndex = 0;
+
+    await CustomBottomSheet.show(
+      context,
+      height: size.height * 0.8,
+      title: LocaleKeys.select_service_and_package.tr(),
+      widget: (BuildContext sheetContext) => StatefulBuilder(
+        builder: (
+          BuildContext context,
+          setter,
+        ) {
+          final List<Service> foundedServices =
+              availableServices.search(searchQuery);
+          final List<ServicesPackage> foundedServicesPackages =
+              availableServicesPackages.search(searchQuery);
+
+          return Column(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12.0,
+                ),
+                child: LayoutBuilder(
+                  builder: (
+                    BuildContext context,
+                    BoxConstraints constraints,
+                  ) =>
+                      ToggleButtons(
+                    isSelected: <bool>[
+                      pageIndex == 0,
+                      pageIndex == 1,
+                    ],
+                    constraints: BoxConstraints.expand(
+                      width: constraints.maxWidth * 0.45,
+                    ),
+                    onPressed: (int selected) {
+                      pageIndex = selected;
+                      // searchQuery = selected == 0 ? '' : searchQuery;
+                      pageController.animateToPage(
+                        selected,
+                        duration: kThemeAnimationDuration,
+                        curve: Curves.easeInOut,
+                      );
+                    },
+                    children: <Widget>[
+                      ToggleOption(
+                        isSelected: pageIndex == 0,
+                        title: LocaleKeys.services.tr(),
+                      ),
+                      ToggleOption(
+                        isSelected: pageIndex == 1,
+                        title: LocaleKeys.services_packages.tr(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 18.0,
+                ),
+                child: BorderlessTextField(
+                  labelWidget: Text(
+                    LocaleKeys.search_by_service_or_package_name.tr(),
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: kBlackColor900,
+                      fontSize: 17,
+                    ),
+                  ),
+                  onChanged: (String value) => setter(
+                    () => searchQuery = value,
+                  ),
+                  suffixWidget: state.searchQuery.isNotEmpty
+                      ? IconButton(
+                          onPressed: () {
+                            context
+                                .read<NewReservationCubit>()
+                                .updateSearchQuery('');
+                            searchController.clear();
+                          },
+                          icon: const Icon(
+                            Icons.close,
+                            color: kBlackColor,
+                          ),
+                        )
+                      : const Icon(
+                          Icons.search,
+                          color: kBlackColor,
+                        ),
+                ),
+              ),
+              Expanded(
+                child: Material(
+                  elevation: 0,
+                  child: PageView(
+                    controller: pageController,
+                    onPageChanged: (int page) {
+                      setter(
+                        () {
+                          pageIndex = page;
+                          // searchQuery = page == 0 ? '' : searchQuery;
+                        },
+                      );
+                    },
+                    children: <Widget>[
+                      ListView(
+                        children: <Widget>[
+                          for (Service service in foundedServices)
+                            ServiceListTile(
+                              currency: currency,
+                              service: service,
+                              isSelected: selectedService.contains(
+                                service,
+                              ),
+                              onTap: () => setter(
+                                () => selectedService.onSelect(
+                                  service,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      ListView(
+                        children: <Widget>[
+                          for (ServicesPackage servicePackage
+                              in foundedServicesPackages)
+                            ServiceListTile(
+                              currency: currency,
+                              service: servicePackage,
+                              isSelected: selectedServicesPackages.contains(
+                                servicePackage,
+                              ),
+                              onTap: () => setter(
+                                () => selectedServicesPackages.onSelect(
+                                  servicePackage,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 18.0,
+                ),
+                child: ElevatedButton(
+                  child: Text(
+                    LocaleKeys.save_options.tr(),
+                  ),
+                  onPressed: () =>
+                      Navigator.pop(context, <String, List<Object>>{
+                    'selectedServices': selectedService,
+                    'selectedServicesPackages': selectedServicesPackages,
+                  }),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    ).then((value) {
+      if (!context.mounted) {
+        return;
+      }
+      final Map<String, List<Object>>? data = value;
+      if (data != null) {
+        context.read<NewReservationCubit>().updateSelectedServices(
+              data['selectedServices'] as List<Service>,
+            );
+        context.read<NewReservationCubit>().updateSelectedServicesPackages(
+              data['selectedServicesPackages'] as List<ServicesPackage>,
+            );
+      }
+    });
+  }
+}

@@ -6,7 +6,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
-import 'package:sharik_app_core/data/models/query_list.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -38,7 +38,11 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
     PickerDateRange? dateRange,
   }) async {
     try {
-      emit(state.copyWith(requestStatus: RequestStatus.loading));
+      emit(
+        state.copyWith(
+          requestStatus: RequestStatus.loading,
+        ),
+      );
       QueryList<Contract>? queryContractsResult;
       QueryList<Incentive>? queryIncentivesResult;
       String? errorMessage;
@@ -84,7 +88,6 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
             requestStatus: RequestStatus.failure,
             queryContracts: queryContractsResult,
             queryIncentives: queryIncentivesResult,
-            dateRange: dateRange,
           ),
         );
         return errorMessage;
@@ -95,6 +98,7 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
             queryContracts: queryContractsResult,
             queryIncentives: queryIncentivesResult,
             dateRange: dateRange,
+            clearDateRange: dateRange == null,
           ),
         );
         return null;

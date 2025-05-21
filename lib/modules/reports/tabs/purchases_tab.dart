@@ -102,7 +102,7 @@ class _PurchasesTabState extends State<PurchasesTab>
                 ),
               ),
               trailing: SizedBox(
-                width: 140,
+                width: 130,
                 child: FilterBox(
                   margin: EdgeInsets.zero,
                   isEnabled: true,
@@ -425,7 +425,7 @@ class _PurchasesTabState extends State<PurchasesTab>
                         padding: const EdgeInsets.fromLTRB(12, 12, 12, 80),
                         child: InfoCard(
                           title: Text(
-                            LocaleKeys.most_purchasing_specialists.tr(),
+                            LocaleKeys.most_purchasing.tr(),
                           ),
                           body: usersPurchases.isEmpty && !isShimmering
                               ? const EmptyDataWidget()
@@ -507,6 +507,11 @@ class _PurchasesTabState extends State<PurchasesTab>
                                                   // Role
                                                   Flexible(
                                                     child: Text(
+                                                      specialist
+                                                              .role.isAdmin
+                                                          ? LocaleKeys
+                                                              .salon
+                                                              .tr():
                                                       specialist
                                                               .role.isSupervisor
                                                           ? LocaleKeys

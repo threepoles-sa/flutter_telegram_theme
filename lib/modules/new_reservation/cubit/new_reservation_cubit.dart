@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
@@ -22,6 +25,8 @@ import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 
 part 'new_reservation_state.dart';
@@ -32,8 +37,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   final UserRepository _userRepository;
   final bool isDemoMode;
   final String? reservationId;
+  final AppServices _appServices;
+  UserSettingsCubit _userSettingsCubit;
+  Timer? _timer;
 
   NewReservationCubit(
+    this._appServices,
+    this._userSettingsCubit,
     this._reservationRepository,
     this._servicesRepository,
     this._userRepository, {
@@ -47,6 +57,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   }) : super(
           NewReservationState(
             reservation: reservation,
+            cashierMode: reservation == null
+                ? _userSettingsCubit.state.userPreferences.isCashierModeEnabled
+                : false,
             moduleStatus:
                 isDemoMode ? RequestStatus.ready : RequestStatus.loading,
             selectedTime: reservation?.startTime ?? DateTime.now(),
@@ -70,8 +83,73 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             originalSelectedServicesPackages: reservation?.servicesPackage,
             originalClient: client,
             originalIsDone: reservation?.startTime.isPast,
+            foundedServices: availableServices,
+            foundedServicesPackages: availableServicesPackages,
+            servicesPageIndex: 0, // <-- Add this line
+          ),
+        ) {
+    // Initialize the timer if cashier mode is enabled
+    if (reservation == null &&
+        _userSettingsCubit.state.userPreferences.isCashierModeEnabled) {
+      startSelectedTimeTimer();
+    }
+  }
+
+  @override
+  Future<void> close() {
+    _timer?.cancel();
+    return super.close();
+  }
+
+  void startSelectedTimeTimer() {
+    _timer?.cancel();
+
+    // Calculate the duration until the next minute starts
+    final DateTime now = DateTime.now();
+    final int msUntilNextMinute = (60 - now.second) * 1000 - now.millisecond;
+
+    // Start a one-shot timer to align with the next minute
+    Timer(Duration(milliseconds: msUntilNextMinute), () {
+      // Update immediately at the next minute
+      if (state.cashierMode &&
+          !state.hasSelectedData &&
+          state.isSelectedTimeAuto) {
+        final DateTime syncNow = DateTime.now();
+        safeEmit(
+          state.copyWith(
+            selectedTime: DateTime(
+              syncNow.year,
+              syncNow.month,
+              syncNow.day,
+              syncNow.hour,
+              syncNow.minute,
+            ),
+            isSelectedTimeAuto: true,
           ),
         );
+      }
+      // Now start periodic timer every minute, always at the start of the minute
+      _timer = Timer.periodic(const Duration(minutes: 1), (_) {
+        if (state.cashierMode &&
+            !state.hasSelectedData &&
+            state.isSelectedTimeAuto) {
+          final DateTime syncNow = DateTime.now();
+          safeEmit(
+            state.copyWith(
+              selectedTime: DateTime(
+                syncNow.year,
+                syncNow.month,
+                syncNow.day,
+                syncNow.hour,
+                syncNow.minute,
+              ),
+              isSelectedTimeAuto: true,
+            ),
+          );
+        }
+      });
+    });
+  }
 
   /// Update services and packages and specialists
   ///
@@ -188,12 +266,24 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 client: fetchedReservation?.client,
                 isClintDataEnabled: fetchedReservation?.client != null,
                 isDone: fetchedReservation?.startTime.isPast,
+                foundedServices: state.searchQuery.isEmpty
+                    ? services
+                    : services.search(state.searchQuery),
+                foundedServicesPackages: state.searchQuery.isEmpty
+                    ? servicesPackages
+                    : servicesPackages.search(state.searchQuery),
               )
             : state.copyWith(
                 moduleStatus: RequestStatus.ready,
                 availableServices: services,
                 availableServicesPackages: servicesPackages,
                 availableUsers: specialists,
+                foundedServices: state.searchQuery.isEmpty
+                    ? services
+                    : services.search(state.searchQuery),
+                foundedServicesPackages: state.searchQuery.isEmpty
+                    ? servicesPackages
+                    : servicesPackages.search(state.searchQuery),
                 selectedSpecialistId: currentSpecialistId,
               ),
       );
@@ -217,6 +307,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       state.copyWith(
         selectedTime: newTime,
         isDone: newTime.isBefore(DateTime.now()),
+        isSelectedTimeAuto: false,
       ),
     );
   }
@@ -247,6 +338,38 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           selectedServicesPackages: servicesPackages,
         ),
       );
+
+  /// Update selected services
+  void onSelectService(Service service) {
+    final List<Service> selectedServices =
+        List<Service>.from(state.selectedServices);
+    if (selectedServices.contains(service)) {
+      selectedServices.remove(service);
+    } else {
+      selectedServices.add(service);
+    }
+    validateForm(
+      state.copyWith(
+        selectedServices: selectedServices,
+      ),
+    );
+  }
+
+  /// Update selected services packages
+  void onSelectServicesPackage(ServicesPackage servicesPackage) {
+    final List<ServicesPackage> selectedServicesPackages =
+        List<ServicesPackage>.from(state.selectedServicesPackages);
+    if (selectedServicesPackages.contains(servicesPackage)) {
+      selectedServicesPackages.remove(servicesPackage);
+    } else {
+      selectedServicesPackages.add(servicesPackage);
+    }
+    validateForm(
+      state.copyWith(
+        selectedServicesPackages: selectedServicesPackages,
+      ),
+    );
+  }
 
   /// Update [state.selectedSpecialist] with the given [specialist].
   void onSelectSpecialist(String specialistId) => validateForm(
@@ -383,12 +506,19 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 : null,
           )
           .then(
-            (Either<ApiException, Reservation> value) => value.fold(
+            (Either<ApiException, Tuple2<Reservation, Client?>> value) =>
+                value.fold(
               (ApiException l) {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
                 return Left<String, Reservation>(l.message);
               },
-              (Reservation r) async {
+              (Tuple2<Reservation, Client?> result) async {
+                final Reservation r = result.value1;
+                final Client? client = result.value2;
+                if (client != null) {
+                  addClientIfNotExist(client);
+                }
+
                 emit(state.copyWith(requestStatus: RequestStatus.success));
 
                 return Right<String, Reservation>(
@@ -400,6 +530,19 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               },
             ),
           );
+    }
+  }
+
+  void addClientIfNotExist(Client client) {
+    if (client.id.isBlank) {
+      return;
+    }
+
+    final bool exists = state.clients.any((Client c) => c.id == client.id);
+    if (!exists) {
+      final List<Client> updatedClients = List<Client>.from(state.clients)
+        ..add(client);
+      emit(state.copyWith(clients: updatedClients));
     }
   }
 
@@ -431,12 +574,19 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               .getDifference(reservation.servicesPackage),
         )
         .then(
-          (Either<ApiException, Reservation> value) => value.fold(
+          (Either<ApiException, Tuple2<Reservation, Client?>> value) =>
+              value.fold(
             (ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               return Left<String, Reservation>(l.message);
             },
-            (Reservation r) async {
+            (Tuple2<Reservation, Client?> result) async {
+              final Reservation r = result.value1;
+              final Client? client = result.value2;
+              if (client != null) {
+                addClientIfNotExist(client);
+              }
+
               emit(state.copyWith(requestStatus: RequestStatus.success));
               return Right<String, Reservation>(
                 r.copyWith(
@@ -447,5 +597,106 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             },
           ),
         );
+  }
+
+  void setCashierMode(bool value) {
+    emit(state.copyWith(cashierMode: value));
+    // Feature: If enabling cashier mode and no data is selected, set time to now
+    if (value && !state.hasSelectedData) {
+      final DateTime now = DateTime.now();
+      emit(
+        state.copyWith(
+          selectedTime: DateTime(
+            now.year,
+            now.month,
+            now.day,
+            now.hour,
+            now.minute,
+          ),
+        ),
+      );
+    }
+    // Start or stop timer based on cashier mode
+    if (value) {
+      emit(
+        state.copyWith(
+          isSelectedTimeAuto: true,
+        ),
+      );
+      startSelectedTimeTimer();
+    } else {
+      _timer?.cancel();
+    }
+
+    // Update user preferences
+    try {
+      final UserPreferences userPreferences =
+          _userSettingsCubit.state.userPreferences.copyWith(
+        isCashierModeEnabled: value,
+      );
+
+      _appServices.updateUserPreferences(userPreferences).then(
+        (value) {},
+        onError: (error, stackTrace) {
+          logger.e(
+            'Error while updating user preferences.',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        },
+      );
+    } catch (e, s) {
+      logger.e('Error while submitting the changes.', error: e, stackTrace: s);
+    }
+  }
+
+  void resetForm() => emit(
+        NewReservationState(
+          reservation: null,
+          moduleStatus: RequestStatus.ready,
+          selectedTime: DateTime.now(),
+          selectedSpecialistId: null,
+          selectedServices: <Service>[],
+          selectedServicesPackages: <ServicesPackage>[],
+          client: null,
+          isDone: true,
+          isClintDataEnabled: false,
+          availableServices: state.availableServices,
+          availableServicesPackages: state.availableServicesPackages,
+          foundedServices: List<Service>.from(state.availableServices),
+          foundedServicesPackages:
+              List<ServicesPackage>.from(state.availableServicesPackages),
+          availableUsers: state.availableUsers,
+          clients: state.clients,
+          selectedCountry: Country.parse('EG'),
+          originalReservation: null,
+          originalSelectedTime: null,
+          originalSpecialistId: null,
+          originalSelectedServices: null,
+          originalSelectedServicesPackages: null,
+          originalClient: null,
+          originalIsDone: null,
+          cashierMode: state.cashierMode,
+          isSelectedTimeAuto: true,
+        ),
+      );
+
+  void setServicesPageIndex(int index) {
+    emit(state.copyWith(servicesPageIndex: index));
+  }
+
+  void updateSearchQuery(String query) {
+    final String trimmedQuery = query.trim();
+    final List<Service> foundedServices =
+        state.availableServices.toList().search(trimmedQuery);
+    final List<ServicesPackage> foundedServicesPackages =
+        state.availableServicesPackages.toList().search(trimmedQuery);
+    emit(
+      state.copyWith(
+        searchQuery: trimmedQuery,
+        foundedServices: foundedServices,
+        foundedServicesPackages: foundedServicesPackages,
+      ),
+    );
   }
 }

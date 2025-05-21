@@ -32,7 +32,6 @@ import 'package:sharik_app_core/data/models/purchase_data_filter.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -565,7 +564,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                   state.specialists
                                                       .firstOrNull ??
                                                   kNullUser;
-                                                  
+
                                               return PurchaseCard(
                                                 currency: currency,
                                                 purchase: purchase,

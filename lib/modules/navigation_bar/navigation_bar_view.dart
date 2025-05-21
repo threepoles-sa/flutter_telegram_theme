@@ -8,7 +8,6 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
 import 'package:salon_template/modules/navigation_bar/custom_navbar_widget.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:three_poles_core_app/global.dart';
 
 @RoutePage()
 class NavigationBarView extends StatefulWidget {

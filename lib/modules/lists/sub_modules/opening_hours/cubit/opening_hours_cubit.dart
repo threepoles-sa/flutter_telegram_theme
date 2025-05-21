@@ -80,7 +80,45 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       (List<WeekDay> weekDays) {
         emit(
           state.copyWith(
-            weekDays: weekDays,
+            weekDays: weekDays.isEmpty?
+                <WeekDay>[
+                  const WeekDay(
+                    index: 0,
+                    name: LocaleKeys.sunday,
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 1,
+                    name: LocaleKeys.monday,
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 2,
+                    name: LocaleKeys.thursday,
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 3,
+                    name: LocaleKeys.wednesday,
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 4,
+                    name: LocaleKeys.tuesday,
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 5,
+                    name: LocaleKeys.friday,
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 6,
+                    name: LocaleKeys.saturday,
+                    periods: <Period>[],
+                  ),
+                ]
+                : weekDays,
             requestStatus: RequestStatus.success,
           ),
         );

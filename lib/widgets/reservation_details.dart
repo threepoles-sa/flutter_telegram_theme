@@ -23,8 +23,6 @@ class ReservationDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String languageCode = WidgetsBinding.instance.platformDispatcher.views
-        .first.platformDispatcher.locale.languageCode;
     final TextTheme textTheme = Theme.of(context).textTheme;
     final TextStyle? textTitleStyle = textTheme.titleLarge;
     final TextStyle? textBodyStyle = textTheme.bodyMedium;

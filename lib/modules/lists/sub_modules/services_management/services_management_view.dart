@@ -75,7 +75,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
           child: Center(
             child: Icon(
               Icons.drag_handle_rounded,
-              color: kGrayColor,
+              color: kBlackColor900,
             ),
           ),
         ),
@@ -130,8 +130,8 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
         labelStyle: context.textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w400,
         ),
-        unselectedLabelColor: kGrayColor,
-        indicatorColor: kGrayColor,
+        unselectedLabelColor: kBlackColor900,
+        indicatorColor: kBlackColor900,
         labelColor: kWhiteColor,
         indicator: kContainerDecoration.copyWith(
           color: kPrimaryColor,
@@ -427,7 +427,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                     .titleMedium
                                                                     ?.copyWith(
                                                                   color:
-                                                                      kDarkWhiteColor400,
+                                                                      kBlackColor900,
                                                                   fontWeight:
                                                                       FontWeight
                                                                           .w400,
@@ -655,7 +655,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                       .titleMedium
                                                                       ?.copyWith(
                                                                     color:
-                                                                        kDarkWhiteColor400,
+                                                                        kBlackColor900,
                                                                     fontWeight:
                                                                         FontWeight
                                                                             .w400,

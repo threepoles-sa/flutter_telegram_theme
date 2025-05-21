@@ -104,7 +104,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                 ),
               ),
               trailing: SizedBox(
-                width: 120,
+                width: 130,
                 child: FilterBox(
                   margin: EdgeInsets.zero,
                   isEnabled: true,
@@ -350,7 +350,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                                 textTheme: textTheme,
                                 title: isForSpecialist
                                     ? LocaleKeys.purchases.tr()
-                                    : LocaleKeys.total_purchases.tr(),
+                                    : LocaleKeys.salon_purchases.tr(),
                                 amount: report.totalPurchases,
                                 currency: currency,
                               ),

@@ -95,7 +95,7 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
                 ),
               ),
               trailing: SizedBox(
-                width: 100,
+                width: 130,
                 child: FilterBox(
                   margin: EdgeInsets.zero,
                   isEnabled: true,
@@ -389,6 +389,7 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
                     ),
                   ),
                 ),
+                const SliverGap(20),
 
                 // Most revenue specialists
                 SliverToBoxAdapter(
