@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.46 (2025-05-21)
+
+- Fixed: Saving authentication token issue.
+- Fixed: Opening hours validation issue.
+
+
 ## 0.0.45 (2025-05-21)
 
 - Fixed: Opening hours validation issue.
