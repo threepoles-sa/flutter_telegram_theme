@@ -43,7 +43,6 @@ class ToggleOption extends StatelessWidget {
             title,
             softWrap: true,
             textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: isSelected ? activeTextColor : inactiveTextColor,
               fontSize: 14,
