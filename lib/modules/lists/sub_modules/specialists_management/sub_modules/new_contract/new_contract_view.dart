@@ -79,6 +79,9 @@ class _NewContractViewState extends State<NewContractView> {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
+    final Size size = MediaQuery.of(context).size;
+    final double width = size.width;
+    
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
