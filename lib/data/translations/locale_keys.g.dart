@@ -842,5 +842,7 @@ abstract class  LocaleKeys {
   static const no_services_packages_found = 'no_services_packages_found';
   static const no_services_found = 'no_services_found';
   static const load_more_contract_changes = 'load_more_contract_changes';
+  static const from_and_to_times_cannot_be_equal = 'from_and_to_times_cannot_be_equal';
+
 
 }

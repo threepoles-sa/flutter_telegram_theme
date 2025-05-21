@@ -36,6 +36,7 @@ import 'package:salon_template/modules/reservation_management/reservation_manage
 import 'package:salon_template/modules/salon_settings/salon_settings_view.dart';
 import 'package:salon_template/modules/store/store_view.dart';
 import 'package:salon_template/modules/suspended/suspended_view.dart';
+import 'package:salon_template/modules/terms_conditions/terms_and_conditions_view.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/routes/guards/auth_route_guard.dart';
 import 'package:salon_template/routes/guards/check_data_guard.dart';
@@ -98,6 +99,11 @@ class AppRouter extends RootStackRouter {
           page: PlacePickerRoute.page,
           path: DeepLinks.placePicker,
           guards: <AutoRouteGuard>[CheckDataGuard()],
+        ),
+
+        AutoRoute(
+          page: TermsAndConditionsRoute.page,
+          path: DeepLinks.termsAndConditions,
         ),
 
         AutoRoute(

@@ -838,5 +838,6 @@
   "the_salon_name_must_be_at_least_3_characters": "The salon name must be at least 3 characters",
   "no_services_found": "No services found",
   "no_services_packages_found": "No packages found",
-  "load_more_contract_changes": "Load more contract changes"
+  "load_more_contract_changes": "Load more contract changes",
+  "from_and_to_times_cannot_be_equal": "Opening and closing times cannot be equal"
 }

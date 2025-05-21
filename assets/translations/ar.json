@@ -837,5 +837,6 @@
   "the_salon_name_must_be_at_least_3_characters": "يجب أن يكون اسم الصالون 3 أحرف على الأقل",
   "no_services_packages_found": "لا توجد باقات",
   "no_services_found": "لا توجد خدمات",
-  "load_more_contract_changes": "تحميل المزيد من التغييرات"
+  "load_more_contract_changes": "تحميل المزيد من التغييرات",
+  "from_and_to_times_cannot_be_equal": "لا يمكن أن تكون أوقات الفتح والإغلاق متساوية"
 }

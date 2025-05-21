@@ -47,4 +47,5 @@ final class DeepLinks {
   // **************************
   static const String placePicker = '/place_picker';
   static const String reservationsHistory = '/reservations_history';
+  static const String termsAndConditions = '/terms_and_conditions';
 }
