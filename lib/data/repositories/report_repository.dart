@@ -398,7 +398,7 @@ class ReportRepository extends AbstractRepository {
                 role: UserRole.from(dataMap['current_role']?.toString() ?? ''),
               ),
               totalIncome:
-                  double.tryParse(dataMap['total_income'].toString()) ?? 0,
+                  double.tryParse(dataMap['salon_income'].toString()) ?? 0,
               totalIncentives:
                   double.tryParse(dataMap['total_bonuses'].toString()) ?? 0,
               totalDeductions:
