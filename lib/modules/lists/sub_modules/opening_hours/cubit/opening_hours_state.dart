@@ -11,6 +11,9 @@ class OpeningHoursState extends Equatable {
 
   /// List of periods start before end.
   final List<String>? startTimeErrors;
+  
+  /// List of periods where from and to times are equal.
+  final List<String>? equalTimesErrors;
 
   final int? focusedDayIndex;
 
@@ -23,6 +26,7 @@ class OpeningHoursState extends Equatable {
     this.originalWeekDays,
     this.crossedErrors,
     this.startTimeErrors,
+    this.equalTimesErrors,
     this.focusedDayIndex,
     this.address,
     this.placeGeometry,
@@ -34,6 +38,7 @@ class OpeningHoursState extends Equatable {
     List<WeekDay>? originalWeekDays,
     List<String>? crossedErrors,
     List<String>? startTimeErrors,
+    List<String>? equalTimesErrors,
     int? focusedDayIndex,
     bool clearFocusedDayIndex = false,
     Placemark? address,
@@ -45,6 +50,7 @@ class OpeningHoursState extends Equatable {
         originalWeekDays: originalWeekDays ?? this.originalWeekDays,
         crossedErrors: crossedErrors ?? this.crossedErrors,
         startTimeErrors: startTimeErrors ?? this.startTimeErrors,
+        equalTimesErrors: equalTimesErrors ?? this.equalTimesErrors,
         focusedDayIndex: clearFocusedDayIndex
             ? null
             : focusedDayIndex ?? this.focusedDayIndex,
@@ -99,6 +105,7 @@ class OpeningHoursState extends Equatable {
         originalWeekDays,
         crossedErrors,
         startTimeErrors,
+        equalTimesErrors,
         focusedDayIndex,
         address,
         placeGeometry,

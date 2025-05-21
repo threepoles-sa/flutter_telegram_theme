@@ -288,6 +288,9 @@ class OpeningHoursView extends StatelessWidget {
                                         false) ||
                                     (state.startTimeErrors
                                             ?.contains(weekDay.name) ??
+                                        false) ||
+                                    (state.equalTimesErrors
+                                            ?.contains(weekDay.name) ??
                                         false);
                             final int weekDayIndex =
                                 state.weekDays.indexOf(weekDay);

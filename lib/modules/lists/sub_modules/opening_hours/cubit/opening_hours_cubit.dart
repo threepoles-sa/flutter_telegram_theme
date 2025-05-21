@@ -231,6 +231,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     // Check if there any crossed time slots
     final List<String> crossedPeriods = <String>[];
     final List<String> startTimeErrorPeriods = <String>[];
+    final List<String> equalTimesPeriods = <String>[];
     int? errorDayIndex;
 
     emit(state.copyWith(requestStatus: RequestStatus.loading));
@@ -255,6 +256,13 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           startTimeErrorPeriods.add(state.weekDays[weekDayIndex].name);
           errorDayIndex ??= weekDayIndex;
         }
+        
+        // Check if from and to times are equal
+        if (currentShift.from.hour == currentShift.to.hour && 
+            currentShift.from.minute == currentShift.to.minute) {
+          equalTimesPeriods.add(state.weekDays[weekDayIndex].name);
+          errorDayIndex ??= weekDayIndex;
+        }
 
         // Check if the current shit has crossed time slot
         if (previousShift != null) {
@@ -266,29 +274,34 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       }
     }
 
-    if (crossedPeriods.isNotEmpty || startTimeErrorPeriods.isNotEmpty) {
+    if (crossedPeriods.isNotEmpty || startTimeErrorPeriods.isNotEmpty || equalTimesPeriods.isNotEmpty) {
       emit(
         state.copyWith(
           requestStatus: RequestStatus.failure,
           crossedErrors: crossedPeriods,
           startTimeErrors: startTimeErrorPeriods,
+          equalTimesErrors: equalTimesPeriods,
           focusedDayIndex: errorDayIndex,
         ),
       );
 
       return Left<String, void>(
-        startTimeErrorPeriods.isNotEmpty
-            ? LocaleKeys.there_is_work_shift_has_finish_time.tr()
-            : LocaleKeys.there_are_crossed_time_slots.tr(),
+        equalTimesPeriods.isNotEmpty
+            ? LocaleKeys.from_and_to_times_cannot_be_equal.tr()
+            : startTimeErrorPeriods.isNotEmpty
+                ? LocaleKeys.there_is_work_shift_has_finish_time.tr()
+                : LocaleKeys.there_are_crossed_time_slots.tr(),
       );
     } else {
       // Clear errors if exit
       if ((state.startTimeErrors?.isNotEmpty ?? false) ||
-          (state.crossedErrors?.isNotEmpty ?? false)) {
+          (state.crossedErrors?.isNotEmpty ?? false) ||
+          (state.equalTimesErrors?.isNotEmpty ?? false)) {
         emit(
           state.copyWith(
             crossedErrors: <String>[],
             startTimeErrors: <String>[],
+            equalTimesErrors: <String>[],
           ),
         );
       }
