@@ -127,11 +127,14 @@ class _PurchasesTabState extends State<PurchasesTab>
                       final DateTime? startDateX = periodFilter != null
                           ? periodFilter.startDate
                           : startDate;
-                      final DateTime? endDateX =
-                          periodFilter != null ? periodFilter.endDate : endDate;
+                      final DateTime endDateX = (periodFilter != null
+                              ? periodFilter.endDate
+                              : endDate) ??
+                          startDateX ??
+                          DateTime.now();
 
                       final int difference =
-                          endDateX!.difference(startDateX!).inDays;
+                          endDateX.difference(startDateX!).inDays;
 
                       context.read<ReportsCubit>().setPurchasesReportFilterData(
                             filter.copyWith(
@@ -507,19 +510,17 @@ class _PurchasesTabState extends State<PurchasesTab>
                                                   // Role
                                                   Flexible(
                                                     child: Text(
-                                                      specialist
-                                                              .role.isAdmin
-                                                          ? LocaleKeys
-                                                              .salon
-                                                              .tr():
-                                                      specialist
-                                                              .role.isSupervisor
-                                                          ? LocaleKeys
-                                                              .supervisor
+                                                      specialist.role.isAdmin
+                                                          ? LocaleKeys.salon
                                                               .tr()
-                                                          : LocaleKeys
-                                                              .specialist
-                                                              .tr(),
+                                                          : specialist.role
+                                                                  .isSupervisor
+                                                              ? LocaleKeys
+                                                                  .supervisor
+                                                                  .tr()
+                                                              : LocaleKeys
+                                                                  .specialist
+                                                                  .tr(),
                                                       softWrap: true,
                                                       maxLines: 2,
                                                       overflow:

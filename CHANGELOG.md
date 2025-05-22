@@ -3,6 +3,7 @@
 ## 0.0.47 (2025-05-22)
 
 - Upgrade to Flutter 3.32.0.
+- Remove user role from login page.
 
 
 ## 0.0.46 (2025-05-21)
