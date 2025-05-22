@@ -33,7 +33,6 @@ class OtpView extends StatefulWidget {
   final String phoneNumber;
   final String otp;
 
-  final UserRole userRole;
 
   /// The purpose of the verification. It can be used for login, register, update password, or switch account.
   /// It is used to show the correct message to the user.
@@ -46,7 +45,6 @@ class OtpView extends StatefulWidget {
     required this.dialCode,
     required this.phoneNumber,
     required this.otp,
-    required this.userRole,
     required this.verificationPurpose,
     this.onOtpValidated,
     super.key,
@@ -118,7 +116,6 @@ class _OtpViewState extends State<OtpView> {
     final String errorMessage = await context.read<OtpCubit>().validateOtp(
           context: context,
           otp: otpController.text,
-          userRole: widget.userRole,
           dialCode: widget.dialCode,
           phoneNumber: widget.phoneNumber,
           onSuccess: widget.onOtpValidated,
@@ -206,7 +203,6 @@ class _OtpViewState extends State<OtpView> {
             // Send OTP code if otp is empty
             if (widget.otp.isEmpty) {
               cubit.resendOtp(
-                userRole: widget.userRole,
                 dialCode: widget.dialCode,
                 phoneNumber: widget.phoneNumber,
               );
@@ -364,7 +360,6 @@ class _OtpViewState extends State<OtpView> {
                                     : context
                                         .read<OtpCubit>()
                                         .resendOtp(
-                                          userRole: widget.userRole,
                                           dialCode: widget.dialCode,
                                           phoneNumber: widget.phoneNumber,
                                         )

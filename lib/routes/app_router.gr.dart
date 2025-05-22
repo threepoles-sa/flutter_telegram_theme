@@ -582,7 +582,6 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
     required String dialCode,
     required String phoneNumber,
     required String otp,
-    required UserRole userRole,
     required VerificationPurpose verificationPurpose,
     Future<void> Function()? onOtpValidated,
     Key? key,
@@ -593,7 +592,6 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
            dialCode: dialCode,
            phoneNumber: phoneNumber,
            otp: otp,
-           userRole: userRole,
            verificationPurpose: verificationPurpose,
            onOtpValidated: onOtpValidated,
            key: key,
@@ -611,7 +609,6 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
         dialCode: args.dialCode,
         phoneNumber: args.phoneNumber,
         otp: args.otp,
-        userRole: args.userRole,
         verificationPurpose: args.verificationPurpose,
         onOtpValidated: args.onOtpValidated,
         key: args.key,
@@ -625,7 +622,6 @@ class OtpRouteArgs {
     required this.dialCode,
     required this.phoneNumber,
     required this.otp,
-    required this.userRole,
     required this.verificationPurpose,
     this.onOtpValidated,
     this.key,
@@ -637,8 +633,6 @@ class OtpRouteArgs {
 
   final String otp;
 
-  final UserRole userRole;
-
   final VerificationPurpose verificationPurpose;
 
   final Future<void> Function()? onOtpValidated;
@@ -647,7 +641,7 @@ class OtpRouteArgs {
 
   @override
   String toString() {
-    return 'OtpRouteArgs{dialCode: $dialCode, phoneNumber: $phoneNumber, otp: $otp, userRole: $userRole, verificationPurpose: $verificationPurpose, onOtpValidated: $onOtpValidated, key: $key}';
+    return 'OtpRouteArgs{dialCode: $dialCode, phoneNumber: $phoneNumber, otp: $otp, verificationPurpose: $verificationPurpose, onOtpValidated: $onOtpValidated, key: $key}';
   }
 }
 

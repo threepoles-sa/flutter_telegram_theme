@@ -206,7 +206,6 @@ class RegisterCubit extends Cubit<RegisterState> {
               // Send OTP to the user
               await _userRepository
                   .sendOtp(
-                    userRole: UserRole.admin,
                     dialCode: state.selectedCountry.phoneCode,
                     phoneNumber: state.phoneNumber ?? '',
                   )
@@ -222,7 +221,6 @@ class RegisterCubit extends Cubit<RegisterState> {
                       },
                       (String otp) => context.appRouter.push(
                         OtpRoute(
-                          userRole: UserRole.admin,
                           verificationPurpose: VerificationPurpose.register,
                           dialCode: state.selectedCountry.phoneCode,
                           phoneNumber: state.phoneNumber ?? '',

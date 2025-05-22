@@ -46,7 +46,6 @@ class LoginCubit extends Cubit<LoginState> {
         .isHasPassword(
           dialCode: state.selectedCountry.phoneCode,
           phoneNumber: state.phoneNumber,
-          userRole: state.userRole,
         )
         .then(
           (Either<ApiException, bool> value) => value.fold(
@@ -64,7 +63,6 @@ class LoginCubit extends Cubit<LoginState> {
       // Login user.
       return _userRepository
           .sendOtp(
-            userRole: state.userRole,
             dialCode: state.selectedCountry.phoneCode,
             phoneNumber: state.phoneNumber,
           )
@@ -135,7 +133,6 @@ class LoginCubit extends Cubit<LoginState> {
         .login(
           dialCode: state.selectedCountry.phoneCode,
           phoneNumber: state.phoneNumber,
-          userRole: state.userRole,
           verifyVia: isViaQuickLogin ? VerifyVia.device : VerifyVia.password,
           verifyValue: isViaQuickLogin
               ? await FlutterUdid.consistentUdid
@@ -156,7 +153,6 @@ class LoginCubit extends Cubit<LoginState> {
               user: User(
                 id: data['data']['id'] ?? '',
                 phoneNumber: state.phoneNumber,
-                role: state.userRole,
                 name: '',
                 token: data['data']['attributes']['jwt'] ?? '',
               ),

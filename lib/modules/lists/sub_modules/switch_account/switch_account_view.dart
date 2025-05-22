@@ -226,7 +226,6 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                   : AuthHelper.startAuthProcess(
                                       context: context,
                                       phoneNumber: user.phoneNumber ?? '',
-                                      isUserOwner: user.role.isAdmin,
                                       isPasswordExist: user.hasPassword,
                                       authSettings: authSettings,
                                       onMoveToOTP: () async {
@@ -243,7 +242,6 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                           }
                                           appRouter.push(
                                             OtpRoute(
-                                              userRole: user.role,
                                               verificationPurpose:
                                                   VerificationPurpose
                                                       .switchAccount,
@@ -327,7 +325,6 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                             (authSettings?.isQuickLoginEnabled(
                                                   user.phoneNumber ??
                                                       AppStrings.nullValue,
-                                                  user.role.isAdmin,
                                                 ) ??
                                                 false))
                                           Positioned(
