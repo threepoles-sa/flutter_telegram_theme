@@ -187,18 +187,18 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                     child: CircleAvatar(
                                       radius: 34,
                                       backgroundColor: kWhiteColor200,
-                                      backgroundImage:
-                                          widget.createdBy.role.isAdmin
-                                              ? salon.imagePath.isBlank
-                                                  ? kPersonPlaceholder.image
-                                                  : CachedNetworkImageProvider(
-                                                      salon.imagePath ?? '',
-                                                    )
-                                              : currentUser.imgUrl == null
-                                                  ? kPersonPlaceholder.image
-                                                  : CachedNetworkImageProvider(
-                                                      currentUser.imgUrl ?? '',
-                                                    ),
+                                      backgroundImage: widget
+                                              .createdBy.role.isAdmin
+                                          ? salon.imagePath.isBlank
+                                              ? kPersonPlaceholder.image
+                                              : CachedNetworkImageProvider(
+                                                  salon.imagePath ?? '',
+                                                )
+                                          : widget.createdBy.imgUrl.isBlank
+                                              ? kPersonPlaceholder.image
+                                              : CachedNetworkImageProvider(
+                                                  widget.createdBy.imgUrl ?? '',
+                                                ),
                                     ),
                                   ),
                                   Column(
