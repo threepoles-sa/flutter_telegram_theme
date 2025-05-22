@@ -843,5 +843,7 @@ abstract class  LocaleKeys {
   static const no_services_found = 'no_services_found';
   static const load_more_contract_changes = 'load_more_contract_changes';
   static const from_and_to_times_cannot_be_equal = 'from_and_to_times_cannot_be_equal';
+  static const please_select_specialist = 'please_select_specialist';
+  static const please_enter_client_phone_number = 'please_enter_client_phone_number';
 
 }

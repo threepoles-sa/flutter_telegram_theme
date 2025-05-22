@@ -439,10 +439,12 @@ class NewReservationMainLayout extends StatelessWidget {
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           // Title & Selected services list
                           Flexible(
                             child: Column(
+                              spacing: 8,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
                                 // Title
@@ -465,18 +467,20 @@ class NewReservationMainLayout extends StatelessWidget {
                                 ),
 
                                 // Selected services list
-                                OverflowView.flexible(
-                                  spacing: 6,
-                                  direction: Axis.horizontal,
+                                Wrap(
+                                  spacing: 12,
+                                  runSpacing: 8,
                                   children: <Widget>[
-                                    for (ServicesPackage service
-                                        in state.selectedServicesPackages)
-                                      Container(
-                                        padding: const EdgeInsets.all(
-                                          4,
+                                    ...state.selectedServicesPackages.map(
+                                      (ServicesPackage service) => Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 6,
+                                          horizontal: 12,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: kWhiteColor100,
+                                          color: kBlackColor600.withValues(
+                                            alpha: 0.7,
+                                          ),
                                           borderRadius: BorderRadius.circular(
                                             50,
                                           ),
@@ -484,18 +488,21 @@ class NewReservationMainLayout extends StatelessWidget {
                                         child: Text(
                                           service.name,
                                           style: textTheme.bodyMedium!.copyWith(
-                                            color: kGrayColor500,
+                                            color: kBlackColor800,
                                           ),
                                         ),
                                       ),
-                                    for (Service service
-                                        in state.selectedServices)
-                                      Container(
-                                        padding: const EdgeInsets.all(
-                                          4,
+                                    ),
+                                    ...state.selectedServices.map(
+                                      (Service service) => Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 6,
+                                          horizontal: 12,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: kWhiteColor100,
+                                          color: kBlackColor600.withValues(
+                                            alpha: 0.7,
+                                          ),
                                           borderRadius: BorderRadius.circular(
                                             50,
                                           ),
@@ -503,42 +510,25 @@ class NewReservationMainLayout extends StatelessWidget {
                                         child: Text(
                                           service.name,
                                           style: textTheme.bodyMedium!.copyWith(
-                                            color: kGrayColor500,
+                                            color: kBlackColor800,
                                           ),
                                         ),
                                       ),
+                                    ),
                                   ],
-                                  builder: (
-                                    BuildContext context,
-                                    int remainingItemCount,
-                                  ) =>
-                                      Container(
-                                    padding: const EdgeInsets.all(4),
-                                    decoration: BoxDecoration(
-                                      color: kWhiteColor100,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: kCardBorderColor,
-                                        width: 1,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      '+$remainingItemCount',
-                                      style: textTheme.bodyMedium!.copyWith(
-                                        color: kGrayColor500,
-                                      ),
-                                    ),
-                                  ),
                                 ),
                               ],
                             ),
                           ),
 
                           // Arrow icon
-                          const Icon(
-                            Icons.arrow_forward_ios,
-                            size: 16,
-                            color: kBlackColor900,
+                          const Padding(
+                            padding: EdgeInsets.only(top: 8),
+                            child: Icon(
+                              Icons.arrow_forward_ios,
+                              size: 20,
+                              color: kGrayColor500,
+                            ),
                           ),
                         ],
                       ),
