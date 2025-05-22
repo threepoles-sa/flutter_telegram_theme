@@ -5,6 +5,7 @@
 - Upgrade to Flutter 3.32.0.
 - Remove user role from login page.
 - Improve validation messages for new reservation module.
+- Terms and Conditions button in the list page.
 
 
 ## 0.0.46 (2025-05-21)
