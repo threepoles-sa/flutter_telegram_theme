@@ -221,67 +221,71 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                             (User user) => GestureDetector(
                               key: ValueKey<String>(user.id ?? ''),
                               behavior: HitTestBehavior.opaque,
-                              onTap: () async => AuthHelper.startAuthProcess(
-                                context: context,
-                                phoneNumber: user.phoneNumber ?? '',
-                                isUserOwner: user.role.isAdmin,
-                                isPasswordExist: user.hasPassword,
-                                authSettings: authSettings,
-                                onMoveToOTP: () async {
-                                  final String? otpCode = await context
-                                      .read<SwitchAccountCubit>()
-                                      .validateUserInfo(
-                                        context: context,
-                                        user: user,
-                                      );
-                                  if (otpCode != null) {
-                                    // If validateUserInfo returns true, navigate to OTP screen.
-                                    if (!context.mounted) {
-                                      return false;
-                                    }
-                                    appRouter.push(
-                                      OtpRoute(
-                                        userRole: user.role,
-                                        verificationPurpose:
-                                            VerificationPurpose.switchAccount,
-                                        dialCode: user.dialCode ?? '',
-                                        phoneNumber: user.phoneNumber ?? '',
-                                        otp: otpCode,
-                                      ),
-                                    );
-                                    return true;
-                                  }
+                              onTap: () async => state.requestStatus.isLoading
+                                  ? null
+                                  : AuthHelper.startAuthProcess(
+                                      context: context,
+                                      phoneNumber: user.phoneNumber ?? '',
+                                      isPasswordExist: user.hasPassword,
+                                      authSettings: authSettings,
+                                      onMoveToOTP: () async {
+                                        final String? otpCode = await context
+                                            .read<SwitchAccountCubit>()
+                                            .validateUserInfo(
+                                              context: context,
+                                              user: user,
+                                            );
+                                        if (otpCode != null) {
+                                          // If validateUserInfo returns true, navigate to OTP screen.
+                                          if (!context.mounted) {
+                                            return false;
+                                          }
+                                          appRouter.push(
+                                            OtpRoute(
+                                              verificationPurpose:
+                                                  VerificationPurpose
+                                                      .switchAccount,
+                                              dialCode: user.dialCode ?? '',
+                                              phoneNumber:
+                                                  user.phoneNumber ?? '',
+                                              otp: otpCode,
+                                            ),
+                                          );
+                                          return true;
+                                        }
 
-                                  return false;
-                                },
-                                onSubmitForm: (
-                                  String? password,
-                                  bool isViaQuickLogin,
-                                ) async {
-                                  // Unregister the cubits and onInitialized object.
-                                  if (GetIt.I.isRegistered<
-                                      ReservationManagementCubit>()) {
-                                    await GetIt.I.unregister<
-                                        ReservationManagementCubit>();
-                                  }
-                                  if (GetIt.I.isRegistered<OnInitialized>()) {
-                                    await GetIt.I.unregister<OnInitialized>();
-                                  }
+                                        return false;
+                                      },
+                                      onSubmitForm: (
+                                        String? password,
+                                        bool isViaQuickLogin,
+                                      ) async {
+                                        // Unregister the cubits and onInitialized object.
+                                        if (GetIt.I.isRegistered<
+                                            ReservationManagementCubit>()) {
+                                          await GetIt.I.unregister<
+                                              ReservationManagementCubit>();
+                                        }
+                                        if (GetIt.I
+                                            .isRegistered<OnInitialized>()) {
+                                          await GetIt.I
+                                              .unregister<OnInitialized>();
+                                        }
 
-                                  // If the user has a password, navigate to the password screen.
-                                  if (!context.mounted) {
-                                    return;
-                                  }
-                                  await context
-                                      .read<SwitchAccountCubit>()
-                                      .login(
-                                        context: context,
-                                        user: user,
-                                        password: password ?? '',
-                                        isViaQuickLogin: isViaQuickLogin,
-                                      );
-                                },
-                              ),
+                                        // If the user has a password, navigate to the password screen.
+                                        if (!context.mounted) {
+                                          return;
+                                        }
+                                        await context
+                                            .read<SwitchAccountCubit>()
+                                            .login(
+                                              context: context,
+                                              user: user,
+                                              password: password ?? '',
+                                              isViaQuickLogin: isViaQuickLogin,
+                                            );
+                                      },
+                                    ),
                               child: Container(
                                 width: 100,
                                 // height: 100,
@@ -321,7 +325,6 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                             (authSettings?.isQuickLoginEnabled(
                                                   user.phoneNumber ??
                                                       AppStrings.nullValue,
-                                                  user.role.isAdmin,
                                                 ) ??
                                                 false))
                                           Positioned(

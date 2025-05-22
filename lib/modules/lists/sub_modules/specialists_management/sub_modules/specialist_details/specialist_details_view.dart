@@ -590,15 +590,15 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                   );
                                                 },
                                                 child: DottedBorder(
-                                                  borderType: BorderType.RRect,
-                                                  radius: const Radius.circular(
-                                                    kRadius,
+                                                  options:
+                                                      const RectDottedBorderOptions(
+                                                    strokeWidth: 1,
+                                                    color: kPrimaryColor,
+                                                    dashPattern: <double>[
+                                                      8,
+                                                      10,
+                                                    ],
                                                   ),
-                                                  dashPattern: const <double>[
-                                                    8,
-                                                    10,
-                                                  ],
-                                                  color: kPrimaryColor,
                                                   child: SizedBox(
                                                     width: double.maxFinite,
                                                     height: 60,
@@ -939,15 +939,23 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                       );
                                     },
                                     child: DottedBorder(
-                                      borderType: BorderType.RRect,
-                                      radius: const Radius.circular(
-                                        kRadius,
+                                      // borderType: BorderType.RRect,
+                                      // radius: const Radius.circular(
+                                      //   kRadius,
+                                      // ),
+                                      // dashPattern: const <double>[
+                                      //   8,
+                                      //   10,
+                                      // ],
+                                      // color: kPrimaryColor,
+                                      options: const RectDottedBorderOptions(
+                                        strokeWidth: 1,
+                                        color: kPrimaryColor,
+                                        dashPattern: <double>[
+                                          8,
+                                          10,
+                                        ],
                                       ),
-                                      dashPattern: const <double>[
-                                        8,
-                                        10,
-                                      ],
-                                      color: kPrimaryColor,
                                       child: SizedBox(
                                         width: double.maxFinite,
                                         height: 60,

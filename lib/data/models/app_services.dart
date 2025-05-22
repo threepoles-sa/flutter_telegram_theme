@@ -309,26 +309,15 @@ class AppServicesImplementation extends AppServices {
   Future<void> signOut({bool isLogoutPermanently = false}) async {
     // Update [authSettings]
     await updateAuthSettings(
-      authSettings?.customCopyWith(
-            removeActiveUserId: true,
-            removeActiveSalonId: isLogoutPermanently,
-            isSwitchUserEnable: !isLogoutPermanently &&
-                (authSettings?.isSwitchUserEnable ?? false),
-          ) ??
-          AuthSettings(
-            quickLoginUserPhoneNumber: !kIsWeb
-                ? authSettings?.quickLoginUserPhoneNumber
-                : null,
-            isQuickLoginOwner: !kIsWeb
-                ? authSettings?.isQuickLoginOwner ?? false
-                : false,
-            loggedUserData:
-                authSettings?.loggedUserData ?? <String, UserToken>{},
-            isSwitchUserEnable: !isLogoutPermanently &&
-                (authSettings?.isSwitchUserEnable ?? false),
-            activeSalonId:
-                isLogoutPermanently ? null : authSettings?.activeSalonId,
-          ),
+      authSettings == null || isLogoutPermanently
+          ? AuthSettings()
+          : authSettings?.customCopyWith(
+                removeActiveUserId: true,
+                removeActiveSalonId: isLogoutPermanently,
+                isSwitchUserEnable: !isLogoutPermanently &&
+                    (authSettings?.isSwitchUserEnable ?? false),
+              ) ??
+              AuthSettings(),
     );
 
     // Remove old data
@@ -732,10 +721,11 @@ class AppServicesImplementation extends AppServices {
         .updateAppSettings(appSettingsCache.getAppSettings(userId: user.id));
 
     // Update token in ApiBaseHelper
-    if(user.token.isNotBlank) {
-      GetIt.I<ApiBaseHelper>().updateToken(AppStrings.tokenKey(user.token ?? ''));
+    if (user.token.isNotBlank) {
+      GetIt.I<ApiBaseHelper>()
+          .updateToken(AppStrings.tokenKey(user.token ?? ''));
     }
-    
+
     // Update OneSignal user data
     OneSignalService.setUserData(phoneNumber: user.phoneNumber);
   }

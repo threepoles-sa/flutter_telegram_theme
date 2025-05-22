@@ -8,24 +8,24 @@ import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/raw_contracts_list_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
-import 'package:sharik_app_core/data/models/auth_settings.dart'
-    show AuthSettings;
-import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:three_poles_core_app/global.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/auth_settings.dart'
+    show AuthSettings;
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
-import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:sharik_app_core/data/models/raw_contract.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_token.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
+import 'package:three_poles_core_app/global.dart';
 
 enum VerifyVia {
   phone,
@@ -81,14 +81,12 @@ class UserRepository extends AbstractRepository {
   ///
   /// params:
   /// - [phoneNumber] is the phone number of the user. with the country code, e.g. +966123456789
-  /// - [userRole] is the role of the user.
   ///
   /// returns:
   /// String containing the OTP code.
   Future<Either<ApiException, String>> sendOtp({
     required String dialCode,
     required String phoneNumber,
-    required UserRole userRole,
   }) async {
     const String sendOtpEndpoint = Endpoints.sendOtp;
     try {
@@ -97,7 +95,6 @@ class UserRepository extends AbstractRepository {
         body: <String, dynamic>{
           'mobile_number': phoneNumber,
           'mobile_country_code': dialCode,
-          'type': userRole.isAdmin ? userRole.value : UserRole.specialist.value,
         },
       );
 
@@ -128,7 +125,6 @@ class UserRepository extends AbstractRepository {
   ///
   /// params:
   /// - [phoneNumber] is the phone number of the user. with the country code, e.g. +966123456789
-  /// - [userRole] is the role of the user.
   /// - [verifyVia] is the verification method.
   /// - [verifyValue] is the value to be verified.
   ///
@@ -137,7 +133,6 @@ class UserRepository extends AbstractRepository {
   Future<Either<ApiException, Map<String, dynamic>>> login({
     required String dialCode,
     required String phoneNumber,
-    required UserRole userRole,
     required VerifyVia verifyVia,
     String? verifyValue,
   }) async {
@@ -148,7 +143,6 @@ class UserRepository extends AbstractRepository {
         body: <String, dynamic>{
           'mobile_number': phoneNumber,
           'mobile_country_code': dialCode,
-          'type': userRole.isAdmin ? userRole.value : UserRole.specialist.value,
 
           // Validation
           (verifyVia.isViaPhone
@@ -183,7 +177,6 @@ class UserRepository extends AbstractRepository {
   /// params:
   /// - [phoneNumber] is the phone number of the user.
   /// - [verifyValue] is the OTP sent to the user.
-  /// - [userRole] is the role of the user.
   /// - [verifyVia] is the verification method.
   ///
   /// returns:
@@ -191,7 +184,6 @@ class UserRepository extends AbstractRepository {
   Future<Either<ApiException, Map<String, dynamic>>> verify({
     required String dialCode,
     required String phoneNumber,
-    required UserRole userRole,
     required String verifyValue,
     required VerifyVia verifyVia,
   }) async {
@@ -202,7 +194,6 @@ class UserRepository extends AbstractRepository {
         body: <String, dynamic>{
           'mobile_number': phoneNumber,
           'mobile_country_code': dialCode,
-          'type': userRole.isAdmin ? userRole.value : UserRole.specialist.value,
           'via': verifyVia.name,
           (verifyVia.isViaPhone
               ? 'code'
@@ -676,7 +667,6 @@ class UserRepository extends AbstractRepository {
   Future<Either<ApiException, bool>> isHasPassword({
     required String dialCode,
     required String phoneNumber,
-    required UserRole userRole,
   }) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper.post(
@@ -684,7 +674,6 @@ class UserRepository extends AbstractRepository {
         body: <String, dynamic>{
           'mobile_number': phoneNumber,
           'mobile_country_code': dialCode,
-          'type': userRole.value,
         },
       ).then(
         (Response<dynamic> value) => value.data ?? <String, dynamic>{},

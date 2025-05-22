@@ -93,42 +93,6 @@ class _LoginViewState extends State<LoginView> {
                 ),
               ),
 
-              // Account type
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                child: BlocBuilder<LoginCubit, LoginState>(
-                  builder: (BuildContext context, LoginState state) =>
-                      ToggleButtons(
-                    onPressed: (int index) =>
-                        context.read<LoginCubit>().changeAccountType(
-                              index == 0 ? UserRole.specialist : UserRole.admin,
-                            ),
-                    isSelected: <bool>[
-                      state.userRole.isSpecialist,
-                      // state.userRole.isSupervisor,
-                      state.userRole.isAdmin,
-                    ],
-                    children: <Widget>[
-                      ToggleOption(
-                        title: LocaleKeys.specialist.tr(),
-                        minWidth: 100.0,
-                        isSelected: state.userRole.isSpecialist,
-                      ),
-                      // ToggleOption(
-                      //   title: LocaleKeys.supervisor.tr(),
-                      //   minWidth: 100.0,
-                      //   isSelected: state.userRole.isSupervisor,
-                      // ),
-                      ToggleOption(
-                        title: LocaleKeys.manager.tr(),
-                        minWidth: 100.0,
-                        isSelected: state.userRole.isAdmin,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
               // Phone number
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
@@ -279,7 +243,6 @@ class _LoginViewState extends State<LoginView> {
                               context: context,
                               phoneNumber: _phoneNumberController.text,
                               isPasswordExist: isUserHasPassword ?? false,
-                              isUserOwner: state.userRole.isAdmin,
                               authSettings: authSettings,
                               onCancel: (_) => context.mounted &&
                                       !context.read<LoginCubit>().isClosed
@@ -302,10 +265,6 @@ class _LoginViewState extends State<LoginView> {
                                     context.appRouter
                                         .push(
                                           OtpRoute(
-                                            userRole: context
-                                                .read<LoginCubit>()
-                                                .state
-                                                .userRole,
                                             verificationPurpose:
                                                 VerificationPurpose.login,
                                             dialCode:

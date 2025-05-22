@@ -494,7 +494,7 @@ class _ServicesPackageEditingViewState
                                         // New service button
                                         GestureDetector(
                                           onTap: () =>
-                                              !state.requestStatus.isLoading
+                                              state.requestStatus.isLoading
                                                   ? null
                                                   : openServicesPicker(
                                                       context: context,

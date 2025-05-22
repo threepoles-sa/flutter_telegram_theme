@@ -13,7 +13,6 @@ import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 
 class AuthHelper {
@@ -47,7 +46,6 @@ class AuthHelper {
   static Future<void> startAuthProcess({
     required BuildContext context,
     required String phoneNumber,
-    required bool isUserOwner,
     required bool isPasswordExist,
 
     /// This function will be called if the user wants to login using the OTP.
@@ -66,12 +64,9 @@ class AuthHelper {
     final BiometricAuthHelper biometricAuthHelper = BiometricAuthHelper();
     final StackRouter appRouter = context.router;
 
-    logger.i(
-      'isQuickLoginEnabled: ${authSettings?.isQuickLoginEnabled(phoneNumber, isUserOwner)}',
-    );
 
     if (!kIsWeb &&
-        (authSettings?.isQuickLoginEnabled(phoneNumber, isUserOwner) ??
+        (authSettings?.isQuickLoginEnabled(phoneNumber) ??
             false)) {
       bool isQuickLoginLoading = false;
       await CustomBottomSheet.show(

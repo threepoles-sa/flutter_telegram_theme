@@ -273,7 +273,6 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                             !kIsWeb
                                 ? user.phoneNumber ?? ''
                                 : '',
-                            !kIsWeb ? user.role.isAdmin : false,
                           );
                           return Column(
                             children: <Widget>[

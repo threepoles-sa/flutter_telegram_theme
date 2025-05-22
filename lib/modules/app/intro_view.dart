@@ -521,7 +521,6 @@ class _IntroViewState extends State<IntroView> {
                                             .sendOtp(
                                           dialCode: user.dialCode ?? '',
                                           phoneNumber: user.phoneNumber ?? '',
-                                          userRole: user.role,
                                         )
                                             .then((
                                           Either<ApiException, String> value,
@@ -540,7 +539,6 @@ class _IntroViewState extends State<IntroView> {
                                                 phoneNumber:
                                                     user.phoneNumber ?? '',
                                                 otp: otp,
-                                                userRole: user.role,
                                                 verificationPurpose:
                                                     VerificationPurpose
                                                         .updatePassword,

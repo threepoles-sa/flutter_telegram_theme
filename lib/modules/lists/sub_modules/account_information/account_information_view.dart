@@ -277,7 +277,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                 .sendOtp(
                                   dialCode: user.dialCode ?? '',
                                   phoneNumber: user.phoneNumber ?? '',
-                                  userRole: user.role,
                                 )
                                 .then(
                                   (Either<ApiException, String> value) =>
@@ -299,7 +298,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                         OtpRoute(
                                           dialCode: user.dialCode ?? '',
                                           phoneNumber: user.phoneNumber ?? '',
-                                          userRole: user.role,
                                           otp: otp,
                                           verificationPurpose:
                                               VerificationPurpose
@@ -1509,7 +1507,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                             user.phoneNumber ??
                                                                 '',
                                                         otp: '',
-                                                        userRole: user.role,
                                                         verificationPurpose:
                                                             VerificationPurpose
                                                                 .deleteAccount,

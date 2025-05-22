@@ -67,7 +67,6 @@ class UpdatePhoneNumberCubit extends Cubit<UpdatePhoneNumberState> {
             },
             (Map<String, dynamic> result) => context.appRouter.push(
               OtpRoute(
-                userRole: _user.role,
                 verificationPurpose: VerificationPurpose.updateAccount,
                 dialCode: dialCode,
                 phoneNumber: phoneNumber,
