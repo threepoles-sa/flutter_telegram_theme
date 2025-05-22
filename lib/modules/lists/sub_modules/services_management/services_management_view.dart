@@ -68,7 +68,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     super.initState();
     salon = appServices.salon ?? kNullSalon;
     user = appServices.user ?? kNullUser;
-    isUserSpecialist = !user.role.isAdmin;
+    isUserSpecialist = user.role.isSpecialist;
   }
 
   Widget reorderLines(int index) => ReorderableDragStartListener(

@@ -89,7 +89,7 @@ class _ReportsViewState extends State<ReportsView>
     final int reportLength = report?.length ?? 0;
     final List<BarChartGroupData> barGroups = <BarChartGroupData>[];
 
-    if (reportLength > 27) {
+    if (reportLength > 18) {
       final List<DateTime> sortedKeys = report!.keys.toList()..sort();
       const int groupSize = 7;
       for (int i = 0; i < sortedKeys.length; i += groupSize) {
@@ -182,6 +182,7 @@ class _ReportsViewState extends State<ReportsView>
     return TabBar(
       isScrollable: false,
       controller: tabController,
+      labelPadding: const EdgeInsets.symmetric(vertical: 8),
       indicatorSize: TabBarIndicatorSize.tab,
       splashFactory: NoSplash.splashFactory,
       overlayColor: WidgetStateProperty.all<Color>(kPrimaryColor100),

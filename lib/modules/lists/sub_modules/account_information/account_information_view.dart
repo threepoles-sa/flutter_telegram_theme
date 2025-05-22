@@ -1606,6 +1606,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                             isLoading: requestStatus.isLoading,
                             onLoadingText: LocaleKeys.saving_changes.tr(),
                             onPressed: () async {
+                              if (requestStatus.isLoading) {
+                                return;
+                              }
+
                               if (isFunctionNotAccessible(context)) {
                                 return;
                               }
