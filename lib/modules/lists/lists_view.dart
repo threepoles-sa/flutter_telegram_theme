@@ -279,21 +279,21 @@ class ListsView extends StatelessWidget {
                                     ? LocaleKeys.active.tr()
                                     : LocaleKeys.expired.tr(),
                               ),
-                          
+
                               // Subscription type
                               SimpleTableRow(
                                 title: LocaleKeys.type.tr(),
                                 value: subscriptionRecord.subscriptionType,
                                 isDark: true,
                               ),
-                          
+
                               // Duration
                               SimpleTableRow(
                                 title: LocaleKeys.duration.tr(),
                                 value:
                                     '${subscriptionRecord.duration} ${LocaleKeys.days.tr()}',
                               ),
-                          
+
                               // Start date
                               SimpleTableRow(
                                 title: LocaleKeys.start_date.tr(),
@@ -301,7 +301,7 @@ class ListsView extends StatelessWidget {
                                     .formatDate(dateFormat: dateFormat),
                                 isDark: true,
                               ),
-                          
+
                               // End date
                               SimpleTableRow(
                                 title: LocaleKeys.end_date.tr(),
@@ -951,6 +951,13 @@ class ListsView extends StatelessWidget {
                             title: LocaleKeys.contact_us.tr(),
                             textStyle: titleStyle,
                             icon: Icons.call_outlined,
+                          ),
+                          getRowItem(
+                            onTap: () async => context
+                                .pushRoute(const TermsAndConditionsRoute()),
+                            title: LocaleKeys.terms_and_conditions.tr(),
+                            textStyle: titleStyle,
+                            icon: Icons.gavel,
                           ),
 
                           // 10.2- Switch account
