@@ -648,19 +648,27 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                   ),
                                 ),
                                 suffixWidget: InkWell(
-                                  onTap: () => appRouter.push(
-                                    UpdatePhoneNumberRoute(
-                                      onPhoneNumberUpdated: (
-                                        User updatedClient,
-                                      ) {
-                                        phoneController.text = updatedClient
-                                            .fullPhoneNumber.formatPhoneNumber;
+                                  onTap: () => state.requestStatus.isLoading
+                                      ? null
+                                      : isFunctionNotAccessible(context)
+                                          ? null
+                                          : appRouter.push(
+                                              UpdatePhoneNumberRoute(
+                                                onPhoneNumberUpdated: (
+                                                  User updatedClient,
+                                                ) {
+                                                  phoneController.text =
+                                                      updatedClient
+                                                          .fullPhoneNumber
+                                                          .formatPhoneNumber;
 
-                                        widget.onUpdated
-                                            ?.call(updatedClient, null);
-                                      },
-                                    ),
-                                  ),
+                                                  widget.onUpdated?.call(
+                                                    updatedClient,
+                                                    null,
+                                                  );
+                                                },
+                                              ),
+                                            ),
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
                                       vertical: 12.0,
@@ -1518,8 +1526,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                               await salonRepository
                                                                   .deleteSalon();
                                                           return result.fold(
-                                                            (ApiException
-                                                                error) {
+                                                            (
+                                                              ApiException
+                                                                  error,
+                                                            ) {
                                                               throw error;
                                                             },
                                                             (_) {
