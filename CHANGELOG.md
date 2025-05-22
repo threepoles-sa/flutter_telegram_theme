@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.48 (2025-05-22)
+
+- Enable the supervisor to manage services.
+- Enhance charts in the financial report page.
+- Hide inactive users in the switch account page.
+- Fix updating working hours during loading.
+
+
 ## 0.0.47 (2025-05-22)
 
 - Upgrade to Flutter 3.32.0.
