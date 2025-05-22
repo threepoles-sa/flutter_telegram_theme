@@ -103,7 +103,7 @@ class AppRouter extends RootStackRouter {
 
         AutoRoute(
           page: TermsAndConditionsRoute.page,
-          path: DeepLinks.termsAndConditions,
+          path: '/${DeepLinks.termsAndConditions}',
         ),
 
         AutoRoute(
@@ -285,6 +285,10 @@ class AppRouter extends RootStackRouter {
                     AutoRoute(
                       page: OpeningHoursRoute.page,
                       path: DeepLinks.openingHours,
+                    ),
+                    AutoRoute(
+                      page: TermsAndConditionsRoute.page,
+                      path: DeepLinks.termsAndConditions,
                     ),
                     AutoRoute(
                       page: SwitchAccountRoute.page,
