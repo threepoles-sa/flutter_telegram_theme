@@ -106,6 +106,7 @@ dependencies:
   google_maps_flutter: ^2.6.1
   place_picker_google: ^0.0.16
   google_maps_apis: ^3.0.1
+  hive_ce_flutter: ^2.3.1
 
   # Core
   three_poles_core_app:

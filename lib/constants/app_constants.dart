@@ -686,7 +686,7 @@ const AxisTitles kEmptyAxisTitles = AxisTitles(
 const int kPerPage = 30;
 
 /// Null [User] object.
-const User kNullUser = User(
+User kNullUser = User(
   name: AppStrings.nullValue,
   phoneNumber: '+966000000000',
 );
