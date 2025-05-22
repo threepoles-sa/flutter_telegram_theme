@@ -25,7 +25,7 @@ class TermsAndConditionsView extends StatelessWidget {
             // Main content
             Expanded(
               child: Container(
-                padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 child: Card(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -111,7 +111,7 @@ class TermsAndConditionsView extends StatelessWidget {
 
             // Accept button at the bottom
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              padding: const EdgeInsets.fromLTRB(16.0, 0, 16.0, 16.0),
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: kPrimaryColor,
