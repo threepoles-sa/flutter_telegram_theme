@@ -478,15 +478,14 @@ class _ProductsState extends State<Products> {
                           }
                         },
                         child: DottedBorder(
-                          borderType: BorderType.RRect,
-                          radius: const Radius.circular(
-                            kRadius,
+                          options: const RectDottedBorderOptions(
+                            strokeWidth: 1,
+                            color: kWhiteColor300,
+                            dashPattern: <double>[
+                              8,
+                              10,
+                            ],
                           ),
-                          dashPattern: const <double>[
-                            8,
-                            10,
-                          ],
-                          color: kWhiteColor300,
                           child: SizedBox(
                             width: size.width,
                             height: 60,

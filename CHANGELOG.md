@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.47 (2025-05-22)
+
+- Upgrade to Flutter 3.32.0.
+
+
 ## 0.0.46 (2025-05-21)
 
 - Fixed: Saving authentication token issue.
@@ -10,7 +15,6 @@
 
 - Fixed: Opening hours validation issue.
 - UI Fixes.
-
 
 
 ## 0.0.44 (2025-05-20)

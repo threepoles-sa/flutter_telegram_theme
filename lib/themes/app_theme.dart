@@ -103,7 +103,7 @@ final class AppTheme {
       ),
     ),
 
-    cardTheme: const CardTheme(
+    cardTheme: const CardThemeData(
       shadowColor: kTransparent,
       color: kWhiteColor,
       elevation: 0,
@@ -354,7 +354,7 @@ final class AppTheme {
             minWidth: 80,
           ),
         ),
-        cardTheme: const CardTheme(
+        cardTheme: const CardThemeData(
           shadowColor: kTransparent,
           color: kDarkWhiteColor500,
           shape: RoundedRectangleBorder(borderRadius: kDefaultRadius),
