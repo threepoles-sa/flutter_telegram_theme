@@ -52,7 +52,12 @@ void main() async {
   final AppRouter appRouter = globalAppRouter = AppRouter();
 
   SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(systemNavigationBarColor: Colors.white),
+    const SystemUiOverlayStyle(
+      systemNavigationBarColor: Colors.white,
+      statusBarBrightness: Brightness.light,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarColor: kPrimaryColor,
+    ),
   );
 
   void startApp() => runApp(
