@@ -429,110 +429,98 @@ class NewReservationMainLayout extends StatelessWidget {
                     builder: (
                       BuildContext context,
                       NewReservationState state,
-                    ) =>
-                        GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => pickServices(
-                        context: context,
-                        state: state,
-                        currency: currency,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          // Title & Selected services list
-                          Flexible(
-                            child: Column(
-                              spacing: 8,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                // Title
-                                RichText(
-                                  text: TextSpan(
-                                    text: LocaleKeys.select_service_and_package
-                                        .tr(),
-                                    style: textTheme.titleMedium?.copyWith(
-                                      color: kBlackColor,
-                                    ),
-                                    children: <InlineSpan>[
-                                      TextSpan(
-                                        text: ' *',
-                                        style: textTheme.titleMedium?.copyWith(
-                                          color: kRedColor,
-                                        ),
+                    ) {
+                      final List<AbstractService> selectedServices =
+                          <AbstractService>[
+                        ...state.selectedServicesPackages,
+                        ...state.selectedServices,
+                      ];
+
+                      return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => pickServices(
+                          context: context,
+                          state: state,
+                          currency: currency,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            // Title & Selected services list
+                            Flexible(
+                              child: Column(
+                                spacing: 8,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  // Title
+                                  RichText(
+                                    text: TextSpan(
+                                      text: LocaleKeys
+                                          .select_service_and_package
+                                          .tr(),
+                                      style: textTheme.titleMedium?.copyWith(
+                                        color: kBlackColor,
                                       ),
-                                    ],
+                                      children: <InlineSpan>[
+                                        TextSpan(
+                                          text: ' *',
+                                          style:
+                                              textTheme.titleMedium?.copyWith(
+                                            color: kRedColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
 
-                                // Selected services list
-                                Wrap(
-                                  spacing: 12,
-                                  runSpacing: 8,
-                                  children: <Widget>[
-                                    ...state.selectedServicesPackages.map(
-                                      (ServicesPackage service) => Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 6,
-                                          horizontal: 12,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: kBlackColor600.withValues(
-                                            alpha: 0.7,
+                                  // Selected services list
+                                  Wrap(
+                                    spacing: 12,
+                                    runSpacing: 8,
+                                    children: selectedServices
+                                        .map(
+                                          (AbstractService service) =>
+                                              Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 6,
+                                              horizontal: 12,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: kBlackColor600.withValues(
+                                                alpha: 0.7,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(50),
+                                            ),
+                                            child: Text(
+                                              service.name,
+                                              style: textTheme.bodyMedium
+                                                  ?.copyWith(
+                                                color: kBlackColor800,
+                                              ),
+                                            ),
                                           ),
-                                          borderRadius: BorderRadius.circular(
-                                            50,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          service.name,
-                                          style: textTheme.bodyMedium!.copyWith(
-                                            color: kBlackColor800,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    ...state.selectedServices.map(
-                                      (Service service) => Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 6,
-                                          horizontal: 12,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: kBlackColor600.withValues(
-                                            alpha: 0.7,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            50,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          service.name,
-                                          style: textTheme.bodyMedium!.copyWith(
-                                            color: kBlackColor800,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
+                                        )
+                                        .toList(),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
 
-                          // Arrow icon
-                          const Padding(
-                            padding: EdgeInsets.only(top: 8),
-                            child: Icon(
-                              Icons.arrow_forward_ios,
-                              size: 20,
-                              color: kGrayColor500,
+                            // Arrow icon
+                            const Padding(
+                              padding: EdgeInsets.only(top: 8),
+                              child: Icon(
+                                Icons.arrow_forward_ios,
+                                size: 20,
+                                color: kGrayColor500,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
                 ),
 

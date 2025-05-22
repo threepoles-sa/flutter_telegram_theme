@@ -412,6 +412,7 @@ class UserRepository extends AbstractRepository {
   Future<Either<ApiException, List<User>>> getUsers({
     bool forSwitchAccount = false,
     bool withoutAdmin = false,
+    bool onlyActive = false,
   }) async {
     try {
       // Check if the token is empty, if empty will get the token from the cache.
@@ -444,15 +445,23 @@ class UserRepository extends AbstractRepository {
       }
 
       final List<User> users = <User>[];
-      final Map<String, dynamic> response = await apiBaseHelper
-          .get(endpoint: _usersEndpoint)
-          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
+      final Map<String, dynamic> response = await apiBaseHelper.get(
+        endpoint: _usersEndpoint,
+        queryParameters: <String, dynamic>{
+          AppStrings.perPage: 10000,
+        },
+      ).then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
           users.add(User.fromResponse(item));
         }
       }
+
+      if (onlyActive) {
+        users.removeWhere((User user) => user.isActivated == false);
+      }
+
       if (withoutAdmin) {
         users.removeWhere((User user) => user.role == UserRole.admin);
       }

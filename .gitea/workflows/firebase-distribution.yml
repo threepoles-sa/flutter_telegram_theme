@@ -28,14 +28,6 @@ jobs:
           ref: ahmed
           token: ${{ secrets.REPO_ACCESS }} # Required for private repos
 
-      # - name: Checkout three-core
-      #   uses: https://github.com/actions/checkout@v4
-      #   with:
-      #     repository: Ahmed/flutter-core-app # Replace with your three-core repo
-      #     path: three_poles_core_app
-      #     ref: impl
-      #     token: ${{ secrets.REPO_ACCESS }} # Required for private repos
-
       # Setup Java 17
       - name: Setup Java 17
         uses: actions/setup-java@v3
