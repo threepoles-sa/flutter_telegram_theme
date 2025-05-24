@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.49 (2025-05-24)
+
+- Update name validation in the account information page.
+
+
 ## 0.0.48 (2025-05-22)
 
 - Enable the supervisor to manage services.
