@@ -836,6 +836,7 @@
   "deduction_date": "Deduction date",
   "specialist_name_should_be_at_least_3_characters": "The specialist name must be at least 3 characters",
   "the_salon_name_must_be_at_least_3_characters": "The salon name must be at least 3 characters",
+  "the_name_must_be_at_least_3_characters": "The name must be at least 3 characters",
   "no_services_found": "No services found",
   "no_services_packages_found": "No packages found",
   "load_more_contract_changes": "Load more contract changes",

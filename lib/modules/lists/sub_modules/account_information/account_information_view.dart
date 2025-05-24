@@ -622,11 +622,17 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                     .setName(value),
                                 validator: (String? value) =>
                                     FormValidator.required(
-                                  value,
-                                  isUserSpecialist
-                                      ? LocaleKeys.enter_your_name.tr()
-                                      : LocaleKeys.enter_your_salon_name.tr(),
-                                ),
+                                      value,
+                                      isUserSpecialist
+                                          ? LocaleKeys.enter_your_name.tr()
+                                          : LocaleKeys.enter_your_salon_name
+                                              .tr(),
+                                    ) ??
+                                    ((value?.length ?? 0) < 3
+                                        ? LocaleKeys
+                                            .the_name_must_be_at_least_3_characters
+                                            .tr()
+                                        : null),
                               ),
                             ),
                           ),

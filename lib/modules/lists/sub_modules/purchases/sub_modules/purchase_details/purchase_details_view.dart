@@ -54,6 +54,7 @@ class PurchaseDetailsView extends StatefulWidget {
 
 class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
   final AppServices appServices = GetIt.I.get<AppServices>();
+  late final User createdBy = widget.createdBy;
   late User currentUser;
   late Salon salon;
   final EdgeInsetsGeometry rowPadding =
@@ -127,7 +128,19 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
               return BlocBuilder<PurchaseDetailsCubit, PurchaseDetailsState>(
                 builder: (BuildContext context, PurchaseDetailsState state) {
                   final Purchase purchase = state.purchase;
-                  logger.i('PurchaseDetailsView: ${purchase.supplier}');
+
+                  // Creator variables
+                  final String creatorName =
+                      createdBy.role.isAdmin ? salon.name : createdBy.name;
+                  final String creatorPhoneNumber =
+                      createdBy.fullPhoneNumber.formatPhoneNumber;
+                  final dynamic creatorImagePath = createdBy.role.isAdmin
+                      ? salon.imagePath.isBlank
+                          ? kPersonPlaceholder.image
+                          : salon.imagePath ?? ''
+                      : createdBy.imgUrl.isBlank
+                          ? kPersonPlaceholder.image
+                          : createdBy.imgUrl ?? '';
 
                   // badge variables
                   Color badgeColor = kLightGreenColor;
@@ -156,20 +169,6 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                     LocaleKeys.user_data.tr(),
                                     style: textTheme.titleMedium,
                                   ),
-                                  // Row(
-                                  //   children: <Widget>[
-                                  //     const Icon(
-                                  //       Icons.edit_outlined,
-                                  //       color: kDarkWhiteColor400,
-                                  //     ),
-                                  //     Text(
-                                  //       LocaleKeys.edit.tr(),
-                                  //       style: textTheme.bodyLarge?.copyWith(
-                                  //         color: kDarkWhiteColor400,
-                                  //       ),
-                                  //     ),
-                                  //   ],
-                                  // ),
                                 ],
                               ),
                               body: Row(
@@ -187,17 +186,11 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                     child: CircleAvatar(
                                       radius: 34,
                                       backgroundColor: kWhiteColor200,
-                                      backgroundImage: widget
-                                              .createdBy.role.isAdmin
-                                          ? salon.imagePath.isBlank
-                                              ? kPersonPlaceholder.image
+                                      backgroundImage:
+                                          creatorImagePath is ImageProvider
+                                              ? creatorImagePath
                                               : CachedNetworkImageProvider(
-                                                  salon.imagePath ?? '',
-                                                )
-                                          : widget.createdBy.imgUrl.isBlank
-                                              ? kPersonPlaceholder.image
-                                              : CachedNetworkImageProvider(
-                                                  widget.createdBy.imgUrl ?? '',
+                                                  creatorImagePath,
                                                 ),
                                     ),
                                   ),
@@ -208,15 +201,14 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                       Padding(
                                         padding: rowPadding,
                                         child: Text(
-                                          widget.createdBy.name,
+                                          creatorName,
                                           style: textTheme.titleMedium,
                                         ),
                                       ),
                                       Padding(
                                         padding: rowPadding,
                                         child: Text(
-                                          widget.createdBy.fullPhoneNumber
-                                              .formatPhoneNumber,
+                                          creatorPhoneNumber,
                                           style: textTheme.bodyLarge,
                                           textDirection: TextDirection.ltr,
                                         ),
@@ -240,7 +232,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                 children: <Widget>[
                                   SimpleTableRow(
                                     title: LocaleKeys.created_by.tr(),
-                                    value: widget.createdBy.name,
+                                    value: createdBy.name,
                                   ),
                                   // Reservation status
                                   SimpleTableRow(
