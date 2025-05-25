@@ -5,6 +5,7 @@ import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -22,6 +23,7 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 
 @RoutePage()
 class SpecialistsManagementView extends StatefulWidget {
@@ -65,7 +67,8 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
       );
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = context.textTheme;
+    final ThemeData appTheme = context.appTheme;
+    final TextTheme textTheme = appTheme.textTheme;
     final StackRouter appRouter = context.appRouter;
 
     return Container(
@@ -327,32 +330,74 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                                   fontWeight: FontWeight.w400,
                                                 ),
                                               ),
-                                              trailing: currentUser
-                                                          .role.isSupervisor ||
-                                                      !currentUser
-                                                          .role.isSpecialist
-                                                  ? Switch(
-                                                      value: specialist
-                                                          .isActivated,
-                                                      onChanged: (
-                                                        bool? value,
-                                                      ) =>
-                                                          isFunctionActionAccessible()
-                                                              ? context
-                                                                  .read<
-                                                                      SpecialistsManagementCubit>()
-                                                                  .setSpecialistActiveStatus(
-                                                                    context:
-                                                                        context,
-                                                                    index:
-                                                                        index,
-                                                                    isActive:
-                                                                        value ??
-                                                                            false,
+                                              trailing: BlocBuilder<
+                                                  SpecialistsManagementCubit,
+                                                  SpecialistsManagementState>(
+                                                buildWhen: (
+                                                  SpecialistsManagementState
+                                                      previous,
+                                                  SpecialistsManagementState
+                                                      current,
+                                                ) =>
+                                                    previous.specialistAvailabilityStatus[
+                                                            specialist.id ??
+                                                                ''] !=
+                                                        current.specialistAvailabilityStatus[
+                                                            specialist.id ??
+                                                                ''] ||
+                                                    previous.moduleStatus !=
+                                                        current.moduleStatus,
+                                                builder: (
+                                                  BuildContext context,
+                                                  SpecialistsManagementState
+                                                      state,
+                                                ) =>
+                                                    currentUser.role
+                                                                .isSupervisor ||
+                                                            !currentUser.role
+                                                                .isSpecialist
+                                                        ? AnimatedSlidingSwitcher(
+                                                            child: state
+                                                                        .specialistAvailabilityStatus[
+                                                                            specialist.id ??
+                                                                                '']
+                                                                        ?.isLoading ??
+                                                                    false
+                                                                ? LoadingAnimationWidget
+                                                                    .discreteCircle(
+                                                                    key:
+                                                                        const Key(
+                                                                      'draft_loading_status',
+                                                                    ),
+                                                                    size: 30,
+                                                                    color: appTheme
+                                                                        .primaryColor,
+                                                                    secondRingColor:
+                                                                        kOrangeColor,
+                                                                    thirdRingColor:
+                                                                        kBlueColor,
                                                                   )
-                                                              : null,
-                                                    )
-                                                  : null,
+                                                                : Switch(
+                                                                    key: Key(
+                                                                      'specialist_active_switch_${specialist.id}',
+                                                                    ),
+                                                                    value: specialist
+                                                                        .isActivated,
+                                                                    onChanged: (
+                                                                      bool?
+                                                                          value,
+                                                                    ) =>
+                                                                        isFunctionActionAccessible()
+                                                                            ? context.read<SpecialistsManagementCubit>().setSpecialistActiveStatus(
+                                                                                  context: context,
+                                                                                  index: index,
+                                                                                  isActive: value ?? false,
+                                                                                )
+                                                                            : null,
+                                                                  ),
+                                                          )
+                                                        : kEmptyWidget,
+                                              ),
                                               onPress: () => appRouter.push(
                                                 SpecialistDetailsRoute(
                                                   specialist: specialist,

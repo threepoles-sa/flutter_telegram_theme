@@ -72,36 +72,57 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
     required bool isActive,
   }) async {
     final List<User> specialists = state.specialists.toList();
+    final Map<String, RequestStatus> specialistAvailabilityStatus =
+        Map<String, RequestStatus>.from(state.specialistAvailabilityStatus);
+
     specialists[index] = specialists[index].copyWith(isActivated: isActive);
+    specialistAvailabilityStatus[specialists[index].id ?? ''] =
+        RequestStatus.loading;
+
     emit(
       state.copyWith(
         specialists: specialists,
+        specialistAvailabilityStatus: specialistAvailabilityStatus,
       ),
     );
     try {
       await _userRepository
           .updateUser(
-            userId: specialists[index].id ?? '',
-            isActive: isActive,
-          )
+        userId: specialists[index].id ?? '',
+        isActive: isActive,
+      )
           .then(
-            (Either<ApiException, void> value) => value.fold(
-              (ApiException l) {
-                final List<User> specialists = state.specialists.toList();
-                // Revert the change
-                specialists[index] =
-                    specialists[index].copyWith(isActivated: !isActive);
-                emit(
-                  state.copyWith(
-                    specialists: specialists,
-                  ),
-                );
-
-                context.showErrorSnackBar(message: l.message);
-              },
-              (r) => null,
+        (Either<ApiException, void> value) {
+          final Map<String, RequestStatus> specialistAvailabilityStatus =
+              Map<String, RequestStatus>.from(
+            state.specialistAvailabilityStatus,
+          );
+          specialistAvailabilityStatus[specialists[index].id ?? ''] =
+              RequestStatus.initial;
+          emit(
+            state.copyWith(
+              specialistAvailabilityStatus: specialistAvailabilityStatus,
             ),
           );
+
+          return value.fold(
+            (ApiException l) {
+              final List<User> specialists = state.specialists.toList();
+              // Revert the change
+              specialists[index] =
+                  specialists[index].copyWith(isActivated: !isActive);
+              emit(
+                state.copyWith(
+                  specialists: specialists,
+                ),
+              );
+
+              context.showErrorSnackBar(message: l.message);
+            },
+            (r) => null,
+          );
+        },
+      );
     } catch (e) {
       final List<User> specialists = state.specialists.toList();
       // Revert the change
