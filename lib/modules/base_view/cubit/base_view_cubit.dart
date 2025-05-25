@@ -7,7 +7,6 @@ import 'package:salon_template/modules/base_view/cubit/base_view_state.dart';
 import 'package:three_poles_core_app/global.dart';
 
 class BaseViewCubit extends Cubit<BaseViewState> {
-  final ConnectivityHelper _connectivityHelper = ConnectivityHelper();
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   Timer? _toastToBannerTimer;
   final Function(List<ConnectivityResult>)? onConnectivityChanged;
@@ -17,7 +16,7 @@ class BaseViewCubit extends Cubit<BaseViewState> {
   }
   Future<void> _init() async {
     try {
-      final bool isConnected = await _connectivityHelper.isConnected();
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
 
       emit(
         state.copyWith(
@@ -32,7 +31,7 @@ class BaseViewCubit extends Cubit<BaseViewState> {
       }
 
       _connectivitySubscription =
-          _connectivityHelper.connectivityStream.listen(_onConnectivityChanged);
+          ConnectivityHelper.instance.connectivityStream.listen(_onConnectivityChanged);
     } catch (e, s) {
       logger.e(
         'Error initializing connectivity monitoring',

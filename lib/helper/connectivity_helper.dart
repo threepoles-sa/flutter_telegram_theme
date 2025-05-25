@@ -3,7 +3,15 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
 class ConnectivityHelper {
-  final Connectivity _connectivity = Connectivity();
+  static ConnectivityHelper? _instance;
+  static final Connectivity _connectivity = Connectivity();
+
+  ConnectivityHelper._();
+
+  static ConnectivityHelper get instance {
+    _instance ??= ConnectivityHelper._();
+    return _instance!;
+  }
 
   Stream<List<ConnectivityResult>> get connectivityStream =>
       _connectivity.onConnectivityChanged;
