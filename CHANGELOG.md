@@ -4,6 +4,7 @@
 
 - Refactor: Split financial history contracts and incentives pages into separate part files for better modularity.
 - Integrate Firebase Remote Config and initialize it in all main entry points (dev, staging, production).
+- Update supervisor permission hints in translations for improved clarity.
 
 
 
