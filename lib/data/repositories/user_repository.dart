@@ -877,21 +877,31 @@ class UserRepository extends AbstractRepository {
     QueryList<Contract>? oldQueryList,
     PickerDateRange? pickedDateRange,
   }) async {
+    final String endpoint = Endpoints.salonContracts;
     try {
       final List<RawContract> rawContracts = <RawContract>[];
       QueryList<Contract> newQueryList =
           oldQueryList ?? const QueryList<Contract>();
 
-      final Map<String, dynamic> response = await apiBaseHelper.get(
-        endpoint: _contractEndpoint,
+      final Map<String, dynamic> response = await apiBaseHelper.post(
+        endpoint: endpoint,
         queryParameters: <String, dynamic>{
           if (oldQueryList?.isNotLastPage ?? false)
             AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
-          'specialist[0]': userId,
+        },
+        body: <String, dynamic>{
+          'user_id': userId,
           if (pickedDateRange?.startDate != null &&
-              pickedDateRange?.endDate != null)
-            'createAt':
-                '${pickedDateRange?.startDate?.toLocalServerDateOnlyFormat},${pickedDateRange?.endDate?.toLocalServerDateOnlyFormat}',
+              pickedDateRange?.endDate != null) ...<String, dynamic>{
+            'start':
+                pickedDateRange?.startDate?.toLocalServerDateOnlyFormat ?? '',
+            'end': pickedDateRange?.endDate?.toLocalServerDateOnlyFormat ?? '',
+          },
+          // 'specialist[0]': userId,
+          // if (pickedDateRange?.startDate != null &&
+          //     pickedDateRange?.endDate != null)
+          //   'createAt':
+          //       '${pickedDateRange?.startDate?.toLocalServerDateOnlyFormat},${pickedDateRange?.endDate?.toLocalServerDateOnlyFormat}',
         },
       ).then(
         (Response<dynamic> value) => value.data ?? <String, dynamic>{},
@@ -926,7 +936,7 @@ class UserRepository extends AbstractRepository {
         stackTrace: stackTrace,
       );
       return Left<ApiException, QueryList<Contract>>(
-        UnknownException(message: error.toString(), url: _contractEndpoint),
+        UnknownException(message: error.toString(), url: endpoint),
       );
     }
   }
@@ -938,20 +948,25 @@ class UserRepository extends AbstractRepository {
     QueryList<Incentive>? oldQueryList,
     PickerDateRange? pickedDateRange,
   }) async {
+    final String endpoint = Endpoints.bonuses;
     try {
       QueryList<Incentive> newQueryList =
           oldQueryList ?? const QueryList<Incentive>();
 
-      final Map<String, dynamic> response = await apiBaseHelper.get(
-        endpoint: _incentiveEndpoint,
+      final Map<String, dynamic> response = await apiBaseHelper.post(
+        endpoint: endpoint,
         queryParameters: <String, dynamic>{
           if (oldQueryList?.isNotLastPage ?? false)
             AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
-          'specialist[0]': userId,
+        },
+        body: <String, dynamic>{
+          'user_id': userId,
           if (pickedDateRange?.startDate != null &&
-              pickedDateRange?.endDate != null)
-            'createAt':
-                '${pickedDateRange?.startDate?.toLocalServerDateOnlyFormat},${pickedDateRange?.endDate?.toLocalServerDateOnlyFormat}',
+              pickedDateRange?.endDate != null) ...<String, dynamic>{
+            'start':
+                pickedDateRange?.startDate?.toLocalServerDateOnlyFormat ?? '',
+            'end': pickedDateRange?.endDate?.toLocalServerDateOnlyFormat ?? '',
+          },
         },
       ).then(
         (Response<dynamic> value) => value.data ?? <String, dynamic>{},
@@ -976,7 +991,7 @@ class UserRepository extends AbstractRepository {
     } catch (error, stackTrace) {
       logger.e('Error', error: error, stackTrace: stackTrace);
       return Left<ApiException, QueryList<Incentive>>(
-        UnknownException(message: error.toString(), url: _incentiveEndpoint),
+        UnknownException(message: error.toString(), url: endpoint),
       );
     }
   }
