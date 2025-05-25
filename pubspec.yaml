@@ -125,7 +125,6 @@ dependencies:
     #      ref: impl
     path: ../tp_flutter_packages/packages/cores/sharik_app_core
 
-
 dev_dependencies:
   flutter_test:
     sdk: flutter

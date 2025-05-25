@@ -281,62 +281,100 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                     TabBarView(
                       controller: tabController,
                       children: <Widget>[
-                        ServicesTab(
-                          services: state.selectedServices,
-                          state: state,
-                          userPreferences: userPreferences,
-                          currency: currency,
-                          isUserSpecialist: isUserSpecialist,
-                          titleConstraints: titleConstraints,
-                          cardPadding: cardPadding,
-                          servicesController: servicesController,
-                          serviceGridKey: serviceGridKey,
-                          onServiceUpdated: (service) {
-                            context
+                        // Services tab
+                        BlocBuilder<ServicesManagementCubit,
+                            ServicesManagementState>(
+                          buildWhen: (
+                            ServicesManagementState previous,
+                            ServicesManagementState current,
+                          ) =>
+                              previous.selectedServices !=
+                                  current.selectedServices ||
+                              previous.selectedServicePackages !=
+                                  current.selectedServicePackages ||
+                              previous.moduleStatus != current.moduleStatus,
+                          builder: (
+                            BuildContext context,
+                            ServicesManagementState state,
+                          ) =>
+                              ServicesTab(
+                            services: state.selectedServices,
+                            state: state,
+                            userPreferences: userPreferences,
+                            currency: currency,
+                            isUserSpecialist: isUserSpecialist,
+                            titleConstraints: titleConstraints,
+                            cardPadding: cardPadding,
+                            servicesController: servicesController,
+                            serviceGridKey: serviceGridKey,
+                            onServiceUpdated: (Service service) {
+                              context
+                                  .read<ServicesManagementCubit>()
+                                  .updateService(service);
+                              widget.onServicesChanged?.call();
+                            },
+                            onServiceStatusChanged: (Service service) => context
                                 .read<ServicesManagementCubit>()
-                                .updateService(service);
-                            widget.onServicesChanged?.call();
-                          },
-                          onServiceStatusChanged: (service) => context
-                              .read<ServicesManagementCubit>()
-                              .setServiceStatus(service, !service.isActive),
-                          onReorderServices: context
-                              .read<ServicesManagementCubit>()
-                              .onReorderServices,
-                          reorderLines: reorderLines,
-                          proxyDecorator: proxyDecorator,
-                          loadingWidget: loadingWidget(),
-                          appRouter: appRouter,
-                          onServicesChanged: widget.onServicesChanged,
+                                .setServiceStatus(service, !service.isActive),
+                            onReorderServices: context
+                                .read<ServicesManagementCubit>()
+                                .onReorderServices,
+                            reorderLines: reorderLines,
+                            proxyDecorator: proxyDecorator,
+                            loadingWidget: loadingWidget(),
+                            appRouter: appRouter,
+                            onServicesChanged: widget.onServicesChanged,
+                          ),
                         ),
-                        ServicesPackagesTab(
-                          servicesPackages: state.selectedServicePackages,
-                          state: state,
-                          userPreferences: userPreferences,
-                          currency: currency,
-                          isUserSpecialist: isUserSpecialist,
-                          titleConstraints: titleConstraints,
-                          cardPadding: cardPadding,
-                          servicesGroupsController: servicesGroupsController,
-                          serviceGroupGridKey: serviceGroupGridKey,
-                          onPackageUpdated: (package) {
-                            context
+
+                        // Services packages tab
+                        BlocBuilder<ServicesManagementCubit,
+                            ServicesManagementState>(
+                          buildWhen: (
+                            ServicesManagementState previous,
+                            ServicesManagementState current,
+                          ) =>
+                              previous.selectedServices !=
+                                  current.selectedServices ||
+                              previous.selectedServicePackages !=
+                                  current.selectedServicePackages ||
+                              previous.moduleStatus != current.moduleStatus,
+                          builder: (
+                            BuildContext context,
+                            ServicesManagementState state,
+                          ) =>
+                              ServicesPackagesTab(
+                            servicesPackages: state.selectedServicePackages,
+                            state: state,
+                            userPreferences: userPreferences,
+                            currency: currency,
+                            isUserSpecialist: isUserSpecialist,
+                            titleConstraints: titleConstraints,
+                            cardPadding: cardPadding,
+                            servicesGroupsController: servicesGroupsController,
+                            serviceGroupGridKey: serviceGroupGridKey,
+                            onPackageUpdated: (ServicesPackage package) {
+                              context
+                                  .read<ServicesManagementCubit>()
+                                  .updateServicePackage(package);
+                              widget.onServicesChanged?.call();
+                            },
+                            onPackageStatusChanged: (ServicesPackage package) =>
+                                context
+                                    .read<ServicesManagementCubit>()
+                                    .setServicePackageStatus(
+                                      package,
+                                      !package.isActive,
+                                    ),
+                            onReorderServicesPackages: context
                                 .read<ServicesManagementCubit>()
-                                .updateServicePackage(package);
-                            widget.onServicesChanged?.call();
-                          },
-                          onPackageStatusChanged: (package) => context
-                              .read<ServicesManagementCubit>()
-                              .setServicePackageStatus(
-                                  package, !package.isActive),
-                          onReorderServicesPackages: context
-                              .read<ServicesManagementCubit>()
-                              .onReorderServicesPackages,
-                          reorderLines: reorderLines,
-                          proxyDecorator: proxyDecorator,
-                          loadingWidget: loadingWidget(),
-                          appRouter: appRouter,
-                          onServicesChanged: widget.onServicesChanged,
+                                .onReorderServicesPackages,
+                            reorderLines: reorderLines,
+                            proxyDecorator: proxyDecorator,
+                            loadingWidget: loadingWidget(),
+                            appRouter: appRouter,
+                            onServicesChanged: widget.onServicesChanged,
+                          ),
                         ),
                       ],
                     ),

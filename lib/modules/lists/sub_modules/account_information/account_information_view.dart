@@ -653,53 +653,64 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                     color: kBlackColor900,
                                   ),
                                 ),
-                                suffixWidget: InkWell(
-                                  onTap: () => state.requestStatus.isLoading
-                                      ? null
-                                      : isFunctionNotAccessible(context)
+                                suffixWidget:
+                                    BlocBuilder<AccountInformationCubit,
+                                        AccountInformationState>(
+                                  buildWhen: (
+                                    AccountInformationState previous,
+                                    AccountInformationState current,
+                                  ) =>
+                                      previous.requestStatus !=
+                                          current.requestStatus, 
+                                  builder: (BuildContext context, AccountInformationState state) => InkWell(
+                                      onTap: () => state.requestStatus.isLoading
                                           ? null
-                                          : appRouter.push(
-                                              UpdatePhoneNumberRoute(
-                                                onPhoneNumberUpdated: (
-                                                  User updatedClient,
-                                                ) {
-                                                  phoneController.text =
-                                                      updatedClient
-                                                          .fullPhoneNumber
-                                                          .formatPhoneNumber;
+                                          : isFunctionNotAccessible(context)
+                                              ? null
+                                              : appRouter.push(
+                                                  UpdatePhoneNumberRoute(
+                                                    onPhoneNumberUpdated: (
+                                                      User updatedClient,
+                                                    ) {
+                                                      phoneController.text =
+                                                          updatedClient
+                                                              .fullPhoneNumber
+                                                              .formatPhoneNumber;
 
-                                                  widget.onUpdated?.call(
-                                                    updatedClient,
-                                                    null,
-                                                  );
-                                                },
+                                                      widget.onUpdated?.call(
+                                                        updatedClient,
+                                                        null,
+                                                      );
+                                                    },
+                                                  ),
+                                                ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 12.0,
+                                        ),
+                                        child: Row(
+                                          spacing: 8,
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.center,
+                                          children: <Widget>[
+                                            Text(
+                                              LocaleKeys.update.tr(),
+                                              textAlign: TextAlign.center,
+                                              style:
+                                                  textTheme.bodyLarge?.copyWith(
+                                                color: kPrimaryColor,
                                               ),
                                             ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12.0,
-                                    ),
-                                    child: Row(
-                                      spacing: 8,
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: <Widget>[
-                                        Text(
-                                          LocaleKeys.update.tr(),
-                                          textAlign: TextAlign.center,
-                                          style: textTheme.bodyLarge?.copyWith(
-                                            color: kPrimaryColor,
-                                          ),
+                                            const Icon(
+                                              Icons.edit,
+                                              color: kPrimaryColor,
+                                              size: 24,
+                                            ),
+                                          ],
                                         ),
-                                        const Icon(
-                                          Icons.edit,
-                                          color: kPrimaryColor,
-                                          size: 24,
-                                        ),
-                                      ],
+                                      ),
                                     ),
-                                  ),
                                 ),
                               ),
                             ),

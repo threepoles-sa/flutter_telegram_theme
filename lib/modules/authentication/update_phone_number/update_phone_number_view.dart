@@ -92,6 +92,7 @@ class UpdatePhoneNumberView extends StatelessWidget {
                           keyboardType: TextInputType.phone,
                           maxLength: selectedCountrySettings?.maxLength ?? 0,
                           inputFormatters: kPhoneNumberFormatter,
+                          enabled: !state.status.isLoading,
                           labelWidget: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
@@ -204,9 +205,10 @@ class UpdatePhoneNumberView extends StatelessWidget {
                                       context.router.maybePop();
 
                                       context.showSuccessSnackBar(
-                                          message: LocaleKeys
-                                              .phone_number_updated_successfully
-                                              .tr());
+                                        message: LocaleKeys
+                                            .phone_number_updated_successfully
+                                            .tr(),
+                                      );
                                     },
                                   )
                               : null,
