@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:in_app_update/in_app_update.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -12,14 +13,28 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 import 'package:world_countries/world_countries.dart';
 
+
 /// The Widget that configures your application.
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   final AppRouter appRouter;
 
   const MyApp({
     required this.appRouter,
     super.key,
   });
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _checkForUpdate(context));
+  }
+  
 
   bool _defaultOnNavigationNotification(NavigationNotification _) {
     switch (WidgetsBinding.instance.lifecycleState) {
@@ -38,11 +53,31 @@ class MyApp extends StatelessWidget {
     }
   }
 
+  Future<void> _checkForUpdate(BuildContext context) async {
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final AppUpdateInfo updateInfo = await InAppUpdate.checkForUpdate();
+        if (updateInfo.updateAvailability ==
+            UpdateAvailability.updateAvailable) {
+          // Immediate update
+          await InAppUpdate.performImmediateUpdate();
+        }
+      } catch (e, s) {
+        // Optionally handle error (e.g., show a snackbar)
+        await Sentry.captureException(
+          'Error checking for update\n$e',
+          stackTrace: s,
+        );
+  
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final List<LocalizationsDelegate<dynamic>> localizationDelegate =
-        context.localizationDelegates;
-    localizationDelegate.add(CountryLocalizations.delegate);
+    final List<LocalizationsDelegate> localizationDelegate =
+        List<LocalizationsDelegate<dynamic>>.from(context.localizationDelegates)
+          ..add(CountryLocalizations.delegate);
 
     return ToastificationWrapper(
       child: MaterialApp.router(
@@ -70,7 +105,7 @@ class MyApp extends StatelessWidget {
         theme: AppTheme().light,
         // Define a function to handle named routes in order to support
         // Flutter web url navigation and deep linking
-        routerConfig: appRouter.config(
+        routerConfig: widget.appRouter.config(
           navigatorObservers: () => <NavigatorObserver>[
             HeroController(),
             GlobalNavigationObserver(),
