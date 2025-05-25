@@ -36,22 +36,7 @@ class _MyAppState extends State<MyApp> {
   }
   
 
-  bool _defaultOnNavigationNotification(NavigationNotification _) {
-    switch (WidgetsBinding.instance.lifecycleState) {
-      case null:
-      case AppLifecycleState.detached:
-      case AppLifecycleState.inactive:
-        // Avoid updating the engine when the app isn't ready.
-        return true;
-      case AppLifecycleState.resumed:
-      case AppLifecycleState.hidden:
-      case AppLifecycleState.paused:
-        SystemNavigator.setFrameworkHandlesBack(true);
 
-        /// This must be `true` instead of `notification.canHandlePop`, otherwise application closes on back gesture.
-        return true;
-    }
-  }
 
   Future<void> _checkForUpdate(BuildContext context) async {
     if (defaultTargetPlatform == TargetPlatform.android) {
@@ -91,7 +76,6 @@ class _MyAppState extends State<MyApp> {
         supportedLocales: context.supportedLocales,
         locale: context.locale,
         debugShowCheckedModeBanner: false,
-        onNavigationNotification: _defaultOnNavigationNotification,
         // Use AppLocalizations to configure the correct application title
         // depending on the user's locale.
         //
