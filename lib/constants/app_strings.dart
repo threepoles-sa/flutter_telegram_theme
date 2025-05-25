@@ -175,4 +175,12 @@ final class AppStrings {
   static String tokenKey(String token) => 'Bearer $token';
 
   static const String noChanges = 'no_changes';
+
+  // Hive boxes names
+  static const String userBoxName = 'userBox';
+  static const String salonBoxName = 'salonBox';
+  static const String salonSettingsBoxName = 'salonSettingsBox';
+  static const String currentUserKey = 'currentUser';
+  static const String currentSalonKey = 'currentSalon';
+  static const String currentSalonSettingsKey = 'currentSalonSettings';
 }

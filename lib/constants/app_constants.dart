@@ -692,7 +692,7 @@ User kNullUser = User(
 );
 
 /// Null [Salon] object.
-const Salon kNullSalon = Salon(
+ Salon kNullSalon = Salon(
   name: AppStrings.nullValue,
   specialists: <String>[],
   services: <String>[],
