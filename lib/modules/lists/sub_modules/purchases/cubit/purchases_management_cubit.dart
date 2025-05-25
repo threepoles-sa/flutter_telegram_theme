@@ -93,20 +93,32 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
               )
               .then(
                 (Either<ApiException, QueryList<Purchase>> value) => value.fold(
-                  (ApiException error) => errorMessage = error.message,
-                  (QueryList<Purchase> value) => purchases = value,
+                  (ApiException error) {
+                    errorMessage = error.message;
+                  },
+                  (QueryList<Purchase> value) {
+                     purchases = value;
+                  },
                 ),
               ),
           _purchasesRepository.getSuppliers().then(
                 (Either<ApiException, List<Supplier>> value) => value.fold(
-                  (ApiException error) => errorMessage = error.message,
-                  (List<Supplier> value) => suppliers = value,
+                  (ApiException error) {
+                    errorMessage = error.message;
+                  },
+                  (List<Supplier> value) {
+                    suppliers = value;
+                  },
                 ),
               ),
           _userRepository.getUsers().then(
                 (Either<ApiException, List<User>> value) => value.fold(
-                  (ApiException error) => errorMessage = error.message,
-                  (List<User> value) => specialists = value,
+                  (ApiException error) {
+                    errorMessage = error.message;
+                  },
+                  (List<User> value) {
+                    specialists = value;
+                  },
                 ),
               ),
         ]).then(
