@@ -429,6 +429,12 @@ class UserRepository extends AbstractRepository {
     bool withoutAdmin = false,
   }) async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      
+      if (!isConnected) {
+        return await _localUserDataSource.getCachedUsers();
+      }
+
       // Check if the token is empty, if empty will get the token from the cache.
       if (forSwitchAccount) {
         final AppServices appServices = GetIt.I<AppServices>();
@@ -471,6 +477,9 @@ class UserRepository extends AbstractRepository {
       if (withoutAdmin) {
         users.removeWhere((User user) => user.role == UserRole.admin);
       }
+
+      // Cache the users data
+      await _localUserDataSource.cacheUsers(users);
 
       return Right<ApiException, List<User>>(users);
     } on ApiException catch (error, stackTrace) {

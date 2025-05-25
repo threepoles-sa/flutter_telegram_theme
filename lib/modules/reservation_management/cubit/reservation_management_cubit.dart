@@ -1,3 +1,4 @@
+
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -115,7 +116,6 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
             ],
           ]);
         }
-
         // Retrieve reservations.
         final bool result = await _reservationRepository
             .getReservations(filterData: state.filterData)
@@ -206,16 +206,14 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 // Assign services & packages to the reservations.
                 for (final Reservation element in value.data) {
                   newReservationList.add(
-                    element.services.isEmpty && element.servicesPackage.isEmpty
-                        ? element.copyWith(
-                            services: state.allServices
-                                .getServicesByOrderItems(element.orderItems),
-                            servicesPackage: state.allServicesPackages
-                                .getServicesPackagesByOrderItems(
-                              element.orderItems,
-                            ),
-                          )
-                        : element,
+                    element.copyWith(
+                      services: state.allServices
+                          .getServicesByOrderItems(element.orderItems),
+                      servicesPackage: state.allServicesPackages
+                          .getServicesPackagesByOrderItems(
+                        element.orderItems,
+                      ),
+                    ),
                   );
                 }
 

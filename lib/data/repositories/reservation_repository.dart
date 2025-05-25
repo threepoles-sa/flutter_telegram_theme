@@ -7,21 +7,23 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/endpoints.dart';
+import 'package:salon_template/data/data_sources/local_reservation_data_source.dart';
 import 'package:salon_template/data/extensions/abstract_service_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
-import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/global.dart';
 
 class ReservationRepository extends AbstractRepository {
@@ -31,6 +33,9 @@ class ReservationRepository extends AbstractRepository {
   final String ordersDetach = '${Endpoints.orders}/detach';
   final String ordersCancel = '${Endpoints.orders}/cancel';
   final String ordersConfirm = '${Endpoints.orders}/confirm';
+
+  final LocalReservationDataSource _localReservationDataSource =
+      LocalReservationDataSource();
 
   ReservationRepository({
     required super.apiBaseHelper,
@@ -47,6 +52,11 @@ class ReservationRepository extends AbstractRepository {
     FilterData? filterData,
   }) async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+
+      if (!isConnected) {
+        return await _localReservationDataSource.getCachedReservations();
+      }
       QueryList<Reservation> newQueryList =
           oldQueryList ?? const QueryList<Reservation>(data: <Reservation>[]);
       final Map<String, dynamic> response = await apiBaseHelper.post(
@@ -119,6 +129,7 @@ class ReservationRepository extends AbstractRepository {
                 fromJson: (Map<String, dynamic> p0) =>
                     Reservation.fromResponse(p0),
               );
+          await _localReservationDataSource.cacheReservations(newQueryList);
       }
       return Right<ApiException, QueryList<Reservation>>(newQueryList);
     } on ApiException catch (error, stackTrace) {
@@ -146,6 +157,12 @@ class ReservationRepository extends AbstractRepository {
     String reservationId,
   ) async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return await _localReservationDataSource
+            .getCachedReservation(reservationId);
+      }
+
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
             endpoint: '$ordersEndpoint/$reservationId',
@@ -263,7 +280,7 @@ class ReservationRepository extends AbstractRepository {
             confirmReservation(newReservation?.id.toString() ?? '').then(
               (Either<ApiException, void> value) => value.fold(
                 (ApiException l) => null,
-                (r) => newReservation = newReservation?.copyWith(
+                (void r) => newReservation = newReservation?.copyWith(
                   status: ElementStatus.completed,
                 ),
               ),
@@ -372,7 +389,7 @@ class ReservationRepository extends AbstractRepository {
           await confirmReservation(reservation.id).then(
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) => null,
-              (r) => newReservation =
+              (void r) => newReservation =
                   newReservation!.copyWith(status: ElementStatus.completed),
             ),
           );
@@ -589,6 +606,11 @@ class ReservationRepository extends AbstractRepository {
     String? userId,
   }) async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return await _localReservationDataSource.getCachedClients();
+      }
+
       final List<Client> clients = <Client>[];
       final Map<String, dynamic> response = await apiBaseHelper.get(
         endpoint: userId == null
@@ -645,6 +667,9 @@ class ReservationRepository extends AbstractRepository {
       logger.i(
         'From repo Get clients: ${clients.length}',
       );
+
+      await _localReservationDataSource.cacheClients(clients);
+
       return Right<ApiException, List<Client>>(clients);
     } on ApiException catch (error, stackTrace) {
       logger.e(
@@ -669,6 +694,12 @@ class ReservationRepository extends AbstractRepository {
   /// - [phoneNumber] is the phone number of the client.
   Future<Either<ApiException, Client>> getClient(String phoneNumber) async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+
+      if (!isConnected) {
+        return await _localReservationDataSource.getCachedClient(phoneNumber);
+      }
+
       final Map<String, dynamic> response = await apiBaseHelper.get(
         endpoint: Endpoints.customers,
         queryParameters: <String, dynamic>{
