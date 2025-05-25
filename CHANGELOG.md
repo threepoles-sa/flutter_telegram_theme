@@ -1,5 +1,12 @@
 # Changelog
 
+
+## 0.0.51 (2025-05-25)
+
+- Update contracts and incentives endpoints, to fix filtering issues.
+- Loading indicators while updating specialist availability status.
+
+
 ## 0.0.50 (2025-05-25)
 
 - Refactor: Split financial history contracts and incentives pages into separate part files for better modularity.
