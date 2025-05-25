@@ -182,6 +182,7 @@ class BorderlessTextField extends StatelessWidget {
                           focusNode: focusNode,
                           obscureText: isTextObscure,
                           onEditingComplete: onEditingComplete,
+                          onTapOutside: (PointerDownEvent details) => FocusScope.of(context).unfocus(),
                           style: style,
                           decoration: inputDecoration ??
                               InputDecoration(
