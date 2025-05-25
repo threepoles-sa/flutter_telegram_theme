@@ -14,6 +14,8 @@ import 'package:salon_template/services/app_notification/src/app_notification_se
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:three_poles_core_app/data/models/enums/flavor.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_remote_config/firebase_remote_config.dart';
 
 /// The main entry point of the application.
 /// Initializes the necessary dependencies, sets up the app router,
@@ -23,10 +25,25 @@ void main() async {
   flavor = Flavor.production;
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+
+  // Ensure that the necessary dependencies are initialized.
   await Future.wait(
     <Future<void>>[
       EasyLocalization.ensureInitialized(),
       AppNotificationsServices.init(),
+      Firebase.initializeApp().then(
+        (FirebaseApp value) async {
+          final FirebaseRemoteConfig remoteConfig =
+              FirebaseRemoteConfig.instance;
+          await remoteConfig.setConfigSettings(
+            RemoteConfigSettings(
+              fetchTimeout: const Duration(seconds: 10),
+              minimumFetchInterval: const Duration(hours: 1),
+            ),
+          );
+          await remoteConfig.fetchAndActivate();
+        },
+      ),
     ],
   );
 

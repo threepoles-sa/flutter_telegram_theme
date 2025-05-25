@@ -109,7 +109,10 @@ final class NewReservationHelpers {
                           ),
                         ),
                       ),
-                      if (reservation.status.isCompleted)
+                      if (reservation.status.isCompleted &&
+                          FirebaseRemoteConfig.instance.getBool(
+                            RemoteConfigKeys.isInvoiceGenerationEnabled,
+                          ))
                         Expanded(
                           child: ElevatedButton(
                             onPressed: () async {

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.50 (2025-05-25)
+
+- Refactor: Split financial history contracts and incentives pages into separate part files for better modularity.
+- Integrate Firebase Remote Config and initialize it in all main entry points (dev, staging, production).
+
+
+
 ## 0.0.49 (2025-05-24)
 
 - Update name validation in the account information page.
