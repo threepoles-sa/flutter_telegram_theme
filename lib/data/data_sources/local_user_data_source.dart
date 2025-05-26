@@ -5,8 +5,11 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:sharik_app_core/data/models/contract.dart';
+import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:three_poles_core_app/data.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class LocalUserDataSource {
@@ -113,6 +116,94 @@ class LocalUserDataSource {
           url: 'local_cache',
         ),
       );
+    }
+  }
+
+  Future<Either<ApiException, QueryList<Contract>>>
+      getCachedContracts({required String userId}) async {
+    try {
+      final Box<QueryList<dynamic>> contractsBox =
+          await Hive.openBox<QueryList<dynamic>>(
+        AppStrings.contractsBoxName,
+      );
+
+      final QueryList<dynamic>? cachedData =
+          contractsBox.get(AppStrings.currentContractsKey(userId));
+      final QueryList<Contract> cachedContracts = QueryList<Contract>(
+        data: cachedData?.data.map((e) => e as Contract).toList() ??
+            <Contract>[],
+        currentPage: cachedData?.currentPage ?? 0,
+        lastPage: cachedData?.lastPage ?? 0,
+      );
+      return Right<ApiException, QueryList<Contract>>(cachedContracts);
+    } catch (error) {
+      return Left<ApiException, QueryList<Contract>>(
+        UnknownException(
+          message: error.toString(),
+          url: 'local_cache',
+        ),
+      );
+    }
+  }
+
+  Future<bool> cacheContracts({required QueryList<Contract> contracts, required String userId}) async {
+    try {
+      final Box<QueryList<dynamic>> contractsBox =
+          await Hive.openBox<QueryList<dynamic>>(
+        AppStrings.contractsBoxName,
+      );
+
+      await contractsBox.put(
+        AppStrings.currentContractsKey(userId),
+        contracts,
+      );
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  Future<Either<ApiException, QueryList<Incentive>>>
+      getCachedIncentives({required String userId}) async {
+    try {
+      final Box<QueryList<dynamic>> incentivesBox =
+          await Hive.openBox<QueryList<dynamic>>(
+        AppStrings.incentivesBoxName,
+      );
+
+      final QueryList<dynamic>? cachedData =
+          incentivesBox.get(AppStrings.currentIncentivesKey(userId));
+      final QueryList<Incentive> cachedIncentives = QueryList<Incentive>(
+        data: cachedData?.data.map((e) => e as Incentive).toList() ??
+            <Incentive>[],
+        currentPage: cachedData?.currentPage ?? 0,
+        lastPage: cachedData?.lastPage ?? 0,
+      );
+      return Right<ApiException, QueryList<Incentive>>(cachedIncentives);
+    } catch (error) {
+      return Left<ApiException, QueryList<Incentive>>(
+        UnknownException(
+          message: error.toString(),
+          url: 'local_cache',
+        ),
+      );
+    }
+  }
+
+  Future<bool> cacheIncentives({required QueryList<Incentive> incentives, required String userId}) async {
+    try {
+      final Box<QueryList<dynamic>> incentivesBox =
+          await Hive.openBox<QueryList<dynamic>>(
+        AppStrings.incentivesBoxName,
+      );
+
+      await incentivesBox.put(
+        AppStrings.currentIncentivesKey(userId),
+        incentives,
+      );
+      return true;
+    } catch (error) {
+      return false;
     }
   }
 }

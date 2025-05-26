@@ -430,7 +430,7 @@ class UserRepository extends AbstractRepository {
   }) async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
-      
+
       if (!isConnected) {
         return await _localUserDataSource.getCachedUsers();
       }
@@ -894,6 +894,12 @@ class UserRepository extends AbstractRepository {
     PickerDateRange? pickedDateRange,
   }) async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return await _localUserDataSource.getCachedContracts(
+          userId: userId,
+        );
+      }
       final List<RawContract> rawContracts = <RawContract>[];
       QueryList<Contract> newQueryList =
           oldQueryList ?? const QueryList<Contract>();
@@ -930,6 +936,10 @@ class UserRepository extends AbstractRepository {
                 json: response,
                 newData: rawContracts.toContracts,
               );
+        await _localUserDataSource.cacheContracts(
+          contracts: newQueryList,
+          userId: userId,
+        );
       }
       return Right<ApiException, QueryList<Contract>>(newQueryList);
     } on ApiException catch (error, stackTrace) {
@@ -955,6 +965,10 @@ class UserRepository extends AbstractRepository {
     PickerDateRange? pickedDateRange,
   }) async {
     try {
+      final isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return await _localUserDataSource.getCachedIncentives(userId: userId);
+      }
       QueryList<Incentive> newQueryList =
           oldQueryList ?? const QueryList<Incentive>();
 
@@ -984,6 +998,10 @@ class UserRepository extends AbstractRepository {
                 fromJson: (Map<String, dynamic> p0) =>
                     Incentive.fromResponse(p0),
               );
+        await _localUserDataSource.cacheIncentives(
+          incentives: newQueryList,
+          userId: userId,
+        );
       }
       return Right<ApiException, QueryList<Incentive>>(newQueryList);
     } on ApiException catch (error, stackTrace) {

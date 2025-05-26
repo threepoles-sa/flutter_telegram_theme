@@ -187,6 +187,9 @@ final class AppStrings {
   static const String servicesPackagesBoxName = 'servicesPackagesBox';
   static const String purchasesBoxName = 'purchasesBox';
   static const String suppliersBoxName = 'suppliersBox';
+  static const String contractsBoxName = 'contractsBox';
+  static const String incentivesBoxName = 'incentivesBox';
+
 
   // Hive keys
   static const String currentUserKey = 'currentUser';
@@ -194,4 +197,6 @@ final class AppStrings {
   static const String currentSalonSettingsKey = 'currentSalonSettings';
   static const String currentReservationsKey = 'currentReservations';
   static const String currentPurchasesKey = 'currentPurchases';
+  static String currentContractsKey(String userId) => '${userId}_currentContracts';
+  static String currentIncentivesKey(String userId) => '${userId}_currentIncentives';
 }
