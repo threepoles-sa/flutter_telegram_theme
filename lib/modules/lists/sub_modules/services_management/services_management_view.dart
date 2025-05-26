@@ -18,13 +18,13 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/cubit/services_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/CustomListTile.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -380,74 +380,80 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                     ),
 
                     // Add service button
-                    Container(
-                      margin: const EdgeInsets.all(12),
-                      alignment: Alignment.bottomCenter,
-                      child: BlocBuilder<ServicesManagementCubit,
-                          ServicesManagementState>(
-                        buildWhen: (
-                          ServicesManagementState previous,
-                          ServicesManagementState current,
-                        ) =>
-                            previous.tabIndex != current.tabIndex,
-                        builder: (
-                          BuildContext context,
-                          ServicesManagementState state,
-                        ) {
-                          final bool isServicesTab = state.tabIndex == 0;
-                          return ElevatedButton(
-                            onPressed: () async => isFunctionActionAccessible()
-                                ? isServicesTab
-                                    ? appRouter.push(
-                                        ServiceEditingRoute(
-                                          onServiceCreated: (Service? service) {
-                                            if (service != null) {
-                                              context
-                                                  .read<
-                                                      ServicesManagementCubit>()
-                                                  .addNewService(service);
-                                              widget.onServicesChanged?.call();
-                                            }
-                                          },
-                                        ),
-                                      )
-                                    : appRouter.push(
-                                        ServicesPackageEditingRoute(
-                                          availableServices:
-                                              state.selectedServices,
-                                          onPackageCreated:
-                                              (ServicesPackage? value) {
-                                            if (value != null) {
-                                              context
-                                                  .read<
-                                                      ServicesManagementCubit>()
-                                                  .addNewServicePackage(
-                                                    value,
-                                                  );
-                                              widget.onServicesChanged?.call();
-                                            }
-                                          },
-                                        ),
-                                      )
-                                : null,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              child: Text(
-                                isServicesTab
-                                    ? LocaleKeys.add_new_service.tr()
-                                    : LocaleKeys.add_new_services_package.tr(),
-                                style: textTheme.titleMedium?.copyWith(
-                                  color: kWhiteColor,
+                    if (isUserSpecialist == false)
+                      Container(
+                        margin: const EdgeInsets.all(12),
+                        alignment: Alignment.bottomCenter,
+                        child: BlocBuilder<ServicesManagementCubit,
+                            ServicesManagementState>(
+                          buildWhen: (
+                            ServicesManagementState previous,
+                            ServicesManagementState current,
+                          ) =>
+                              previous.tabIndex != current.tabIndex,
+                          builder: (
+                            BuildContext context,
+                            ServicesManagementState state,
+                          ) {
+                            final bool isServicesTab = state.tabIndex == 0;
+                            return ElevatedButton(
+                              onPressed: () async =>
+                                  isFunctionActionAccessible()
+                                      ? isServicesTab
+                                          ? appRouter.push(
+                                              ServiceEditingRoute(
+                                                onServiceCreated:
+                                                    (Service? service) {
+                                                  if (service != null) {
+                                                    context
+                                                        .read<
+                                                            ServicesManagementCubit>()
+                                                        .addNewService(service);
+                                                    widget.onServicesChanged
+                                                        ?.call();
+                                                  }
+                                                },
+                                              ),
+                                            )
+                                          : appRouter.push(
+                                              ServicesPackageEditingRoute(
+                                                availableServices:
+                                                    state.selectedServices,
+                                                onPackageCreated:
+                                                    (ServicesPackage? value) {
+                                                  if (value != null) {
+                                                    context
+                                                        .read<
+                                                            ServicesManagementCubit>()
+                                                        .addNewServicePackage(
+                                                          value,
+                                                        );
+                                                    widget.onServicesChanged
+                                                        ?.call();
+                                                  }
+                                                },
+                                              ),
+                                            )
+                                      : null,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                                child: Text(
+                                  isServicesTab
+                                      ? LocaleKeys.add_new_service.tr()
+                                      : LocaleKeys.add_new_services_package
+                                          .tr(),
+                                  style: textTheme.titleMedium?.copyWith(
+                                    color: kWhiteColor,
+                                  ),
                                 ),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
-                    ),
                   ],
                 ),
               );

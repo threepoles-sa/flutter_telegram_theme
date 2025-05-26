@@ -24,10 +24,8 @@ import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/reservation_details/cubit/reservation_details_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/CustomListTile.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:salon_template/widgets/outline_radio_button.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
@@ -40,9 +38,10 @@ import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:sharik_app_core/widgets/CustomListTile.dart';
+import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
@@ -1106,6 +1105,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                   },
                                   child: Text(
                                     LocaleKeys.cancel_reservation.tr(),
+                                    textAlign: TextAlign.center,
                                     style: textTheme.titleMedium?.copyWith(
                                       color: kRedColor,
                                       fontWeight: FontWeight.bold,

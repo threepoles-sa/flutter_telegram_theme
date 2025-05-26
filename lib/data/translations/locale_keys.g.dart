@@ -846,5 +846,7 @@ abstract class  LocaleKeys {
   static const from_and_to_times_cannot_be_equal = 'from_and_to_times_cannot_be_equal';
   static const please_select_specialist = 'please_select_specialist';
   static const please_enter_client_phone_number = 'please_enter_client_phone_number';
+  static const beneficiary_of_purchases = 'beneficiary_of_purchases';
+  static const select_beneficiary = 'select_beneficiary';
 
 }

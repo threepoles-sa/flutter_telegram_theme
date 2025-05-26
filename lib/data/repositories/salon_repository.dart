@@ -68,7 +68,7 @@ class SalonRepository extends AbstractRepository {
           // Salon location parameters
           if (placeGeometry != null)
             'location':
-                '${placeGeometry.latitude},${placeGeometry.longitude},${placeGeometry.geohash},${placeGeometry.countryCode},${placeGeometry.cityCode},${placeGeometry.addressAr}',
+                '${placeGeometry.latitude},${placeGeometry.longitude},${placeGeometry.geohash},${placeGeometry.countryCode},${placeGeometry.cityCode},${placeGeometry.addressAr?.replaceAll(',', ' ')}',
 
           // Files
           if (salonLogo != null) 'image': salonLogo,

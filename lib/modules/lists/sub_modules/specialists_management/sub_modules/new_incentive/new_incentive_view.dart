@@ -502,8 +502,10 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                   ) =>
                                       BorderlessTextField(
                                     controller: descriptionController,
+                                    maxLength: 100,
                                     maxLines: 4,
                                     keyboardType: TextInputType.multiline,
+                                    textInputAction: TextInputAction.done,
                                     labelWidget: Text(
                                       LocaleKeys.note.tr(),
                                     ),

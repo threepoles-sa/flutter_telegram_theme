@@ -94,7 +94,7 @@ class ServicesPackagesTab extends StatelessWidget {
                                 title: ConstrainedBox(
                                   constraints: titleConstraints,
                                   child: Text(
-                                    servicePackage.name,
+                                    servicePackage.name+' (${servicePackage.name}${servicePackage.name}${servicePackage.name} dd)',
                                     textAlign: TextAlign.start,
                                     softWrap: true,
                                     overflow: TextOverflow.ellipsis,

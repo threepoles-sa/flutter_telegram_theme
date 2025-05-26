@@ -167,6 +167,7 @@ class BorderlessTextField extends StatelessWidget {
                           },
                           enabled: enabled,
                           readOnly: readOnly,
+                          minLines: 1,
                           maxLines: maxLines,
                           initialValue: initialValue,
                           onTap: onTap,
