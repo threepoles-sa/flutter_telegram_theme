@@ -7,6 +7,7 @@ import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/data_sources/local_user_data_source.dart';
 import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/incentives_x.dart';
 import 'package:salon_template/data/extensions/raw_contracts_list_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -896,8 +897,28 @@ class UserRepository extends AbstractRepository {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
-        return await _localUserDataSource.getCachedContracts(
-          userId: userId,
+        final Either<ApiException, QueryList<Contract>> cachedResult =
+            await _localUserDataSource.getCachedContracts(userId: userId);
+
+        return cachedResult.fold(
+          (ApiException error) =>
+              Left<ApiException, QueryList<Contract>>(error),
+          (QueryList<Contract> contracts) {
+            if (pickedDateRange?.startDate != null &&
+                pickedDateRange?.endDate != null) {
+              final List<Contract> filteredContracts =
+                  contracts.data.filterByDate(
+                pickedDateRange?.startDate,
+                pickedDateRange?.endDate,
+              );
+              final QueryList<Contract> filteredQueryList =
+                  contracts.copyWith(data: filteredContracts);
+              return Right<ApiException, QueryList<Contract>>(
+                filteredQueryList,
+              );
+            }
+            return Right<ApiException, QueryList<Contract>>(contracts);
+          },
         );
       }
       final List<RawContract> rawContracts = <RawContract>[];
@@ -939,6 +960,8 @@ class UserRepository extends AbstractRepository {
         await _localUserDataSource.cacheContracts(
           contracts: newQueryList,
           userId: userId,
+          isHaveFilter: pickedDateRange?.startDate != null &&
+              pickedDateRange?.endDate != null,
         );
       }
       return Right<ApiException, QueryList<Contract>>(newQueryList);
@@ -965,9 +988,31 @@ class UserRepository extends AbstractRepository {
     PickerDateRange? pickedDateRange,
   }) async {
     try {
-      final isConnected = await ConnectivityHelper.instance.isConnected();
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
-        return await _localUserDataSource.getCachedIncentives(userId: userId);
+        final Either<ApiException, QueryList<Incentive>> cachedResult =
+            await _localUserDataSource.getCachedIncentives(userId: userId);
+
+        return cachedResult.fold(
+          (ApiException error) =>
+              Left<ApiException, QueryList<Incentive>>(error),
+          (QueryList<Incentive> incentives) {
+            if (pickedDateRange?.startDate != null &&
+                pickedDateRange?.endDate != null) {
+              final List<Incentive> filteredIncentives =
+                  incentives.data.filterByDate(
+                pickedDateRange?.startDate,
+                pickedDateRange?.endDate,
+              );
+              final QueryList<Incentive> filteredQueryList =
+                  incentives.copyWith(data: filteredIncentives);
+              return Right<ApiException, QueryList<Incentive>>(
+                filteredQueryList,
+              );
+            }
+            return Right<ApiException, QueryList<Incentive>>(incentives);
+          },
+        );
       }
       QueryList<Incentive> newQueryList =
           oldQueryList ?? const QueryList<Incentive>();
@@ -1001,6 +1046,8 @@ class UserRepository extends AbstractRepository {
         await _localUserDataSource.cacheIncentives(
           incentives: newQueryList,
           userId: userId,
+          isHaveFilter: pickedDateRange?.startDate != null &&
+              pickedDateRange?.endDate != null,
         );
       }
       return Right<ApiException, QueryList<Incentive>>(newQueryList);

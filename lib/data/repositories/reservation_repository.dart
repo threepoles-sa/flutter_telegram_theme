@@ -10,6 +10,7 @@ import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/data_sources/local_reservation_data_source.dart';
 import 'package:salon_template/data/extensions/abstract_service_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/reservation_list_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -50,10 +51,10 @@ class ReservationRepository extends AbstractRepository {
   /// - [filterData] is an optional parameter to filter the reservations.
   ///
   Future<Either<ApiException, QueryList<Reservation>>> getReservations({
-    QueryList<Reservation>? oldQueryList,
-    FilterData? filterData,
     required List<Service> services,
     required List<ServicesPackage> servicesPackages,
+    QueryList<Reservation>? oldQueryList,
+    FilterData? filterData,
   }) async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
@@ -62,10 +63,11 @@ class ReservationRepository extends AbstractRepository {
         final Either<ApiException, QueryList<Reservation>> cachedReservations =
             await _localReservationDataSource.getCachedReservations();
 
-        final List<Reservation> newReservationList = <Reservation>[];
         return cachedReservations.fold(
           (ApiException l) => Left<ApiException, QueryList<Reservation>>(l),
           (QueryList<Reservation> r) {
+            final List<Reservation> newReservationList = <Reservation>[];
+
             for (final Reservation element in r.data) {
               newReservationList.add(
                 element.copyWith(
@@ -79,9 +81,15 @@ class ReservationRepository extends AbstractRepository {
               );
             }
 
-            final QueryList<Reservation> newQueryList =
-                r.copyWith(data: newReservationList);
-            return Right<ApiException, QueryList<Reservation>>(newQueryList);
+            final List<Reservation> filteredReservations = filterData != null
+                ? newReservationList.filterReservation(filterData)
+                : newReservationList;
+
+            final QueryList<Reservation> filteredQueryList =
+                r.copyWith(data: filteredReservations);
+            return Right<ApiException, QueryList<Reservation>>(
+              filteredQueryList,
+            );
           },
         );
       }
@@ -157,26 +165,27 @@ class ReservationRepository extends AbstractRepository {
                 fromJson: (Map<String, dynamic> p0) =>
                     Reservation.fromResponse(p0),
               );
-        await _localReservationDataSource.cacheReservations(newQueryList);
+        await _localReservationDataSource.cacheReservations(
+          newQueryList,
+          isHaveFilter: filterData != null,
+        );
       }
-        final List<Reservation> newReservationList = <Reservation>[];
+      final List<Reservation> newReservationList = <Reservation>[];
 
-for (final Reservation element in newQueryList.data) {
-              newReservationList.add(
-                element.copyWith(
-                  services:
-                      services.getServicesByOrderItems(element.orderItems),
-                  servicesPackage:
-                      servicesPackages.getServicesPackagesByOrderItems(
-                    element.orderItems,
-                  ),
-                ),
-              );
-            }
+      for (final Reservation element in newQueryList.data) {
+        newReservationList.add(
+          element.copyWith(
+            services: services.getServicesByOrderItems(element.orderItems),
+            servicesPackage: servicesPackages.getServicesPackagesByOrderItems(
+              element.orderItems,
+            ),
+          ),
+        );
+      }
 
-            final QueryList<Reservation> assignedQueryList =
-                newQueryList.copyWith(data: newReservationList);
-            return Right<ApiException, QueryList<Reservation>>(assignedQueryList);
+      final QueryList<Reservation> assignedQueryList =
+          newQueryList.copyWith(data: newReservationList);
+      return Right<ApiException, QueryList<Reservation>>(assignedQueryList);
     } on ApiException catch (error, stackTrace) {
       logger.e(
         'Get reservation error: $error',

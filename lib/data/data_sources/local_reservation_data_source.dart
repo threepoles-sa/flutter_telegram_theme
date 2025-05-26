@@ -37,8 +37,15 @@ class LocalReservationDataSource {
     }
   }
 
-  Future<bool> cacheReservations(QueryList<Reservation> reservations) async {
+  Future<bool> cacheReservations(
+    QueryList<Reservation> reservations, {
+    bool isHaveFilter = false,
+  }) async {
     try {
+      if (isHaveFilter) {
+        return true;
+      }
+
       final Box<QueryList<Reservation>> reservationsBox =
           await Hive.openBox<QueryList<Reservation>>(
         AppStrings.reservationsBoxName,

@@ -1,4 +1,3 @@
-
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
@@ -10,7 +9,6 @@ import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class LocalUserDataSource {
   Future<Either<ApiException, Map<String, dynamic>>> getCachedUserData() async {
@@ -83,7 +81,8 @@ class LocalUserDataSource {
 
   Future<bool> cacheUsers(List<User> users) async {
     try {
-      final Box<User> usersBox = await Hive.openBox<User>(AppStrings.usersBoxName);
+      final Box<User> usersBox =
+          await Hive.openBox<User>(AppStrings.usersBoxName);
       await usersBox.clear();
       await usersBox.addAll(users);
 
@@ -96,9 +95,12 @@ class LocalUserDataSource {
   /// Get cached users list.
   Future<Either<ApiException, List<User>>> getCachedUsers() async {
     try {
-      final Box<User> usersBox = await Hive.openBox<User>(AppStrings.usersBoxName);
-      final List<User> usersData = usersBox.values.whereType<User>()
-    .map((User element) => element).toList();
+      final Box<User> usersBox =
+          await Hive.openBox<User>(AppStrings.usersBoxName);
+      final List<User> usersData = usersBox.values
+          .whereType<User>()
+          .map((User element) => element)
+          .toList();
 
       if (usersData.isEmpty) {
         return Left<ApiException, List<User>>(
@@ -120,8 +122,9 @@ class LocalUserDataSource {
     }
   }
 
-  Future<Either<ApiException, QueryList<Contract>>>
-      getCachedContracts({required String userId}) async {
+  Future<Either<ApiException, QueryList<Contract>>> getCachedContracts({
+    required String userId,
+  }) async {
     try {
       final Box<QueryList<dynamic>> contractsBox =
           await Hive.openBox<QueryList<dynamic>>(
@@ -131,8 +134,8 @@ class LocalUserDataSource {
       final QueryList<dynamic>? cachedData =
           contractsBox.get(AppStrings.currentContractsKey(userId));
       final QueryList<Contract> cachedContracts = QueryList<Contract>(
-        data: cachedData?.data.map((e) => e as Contract).toList() ??
-            <Contract>[],
+        data:
+            cachedData?.data.map((e) => e as Contract).toList() ?? <Contract>[],
         currentPage: cachedData?.currentPage ?? 0,
         lastPage: cachedData?.lastPage ?? 0,
       );
@@ -147,8 +150,16 @@ class LocalUserDataSource {
     }
   }
 
-  Future<bool> cacheContracts({required QueryList<Contract> contracts, required String userId}) async {
+  Future<bool> cacheContracts({
+    required QueryList<Contract> contracts,
+    required String userId,
+    bool isHaveFilter = false,
+  }) async {
     try {
+      if (isHaveFilter) {
+        return true;
+      }
+
       final Box<QueryList<dynamic>> contractsBox =
           await Hive.openBox<QueryList<dynamic>>(
         AppStrings.contractsBoxName,
@@ -164,8 +175,9 @@ class LocalUserDataSource {
     }
   }
 
-  Future<Either<ApiException, QueryList<Incentive>>>
-      getCachedIncentives({required String userId}) async {
+  Future<Either<ApiException, QueryList<Incentive>>> getCachedIncentives({
+    required String userId,
+  }) async {
     try {
       final Box<QueryList<dynamic>> incentivesBox =
           await Hive.openBox<QueryList<dynamic>>(
@@ -191,8 +203,16 @@ class LocalUserDataSource {
     }
   }
 
-  Future<bool> cacheIncentives({required QueryList<Incentive> incentives, required String userId}) async {
+  Future<bool> cacheIncentives({
+    required QueryList<Incentive> incentives,
+    required String userId,
+    bool isHaveFilter = false,
+  }) async {
     try {
+      if (isHaveFilter) {
+        return true;
+      }
+
       final Box<QueryList<dynamic>> incentivesBox =
           await Hive.openBox<QueryList<dynamic>>(
         AppStrings.incentivesBoxName,

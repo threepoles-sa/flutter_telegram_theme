@@ -7,8 +7,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 
 class LocalPurchaseDataSource {
-  Future<Either<ApiException, QueryList<Purchase>>>
-      getCachedPurchases() async {
+  Future<Either<ApiException, QueryList<Purchase>>> getCachedPurchases() async {
     try {
       final Box<QueryList<dynamic>> purchasesBox =
           await Hive.openBox<QueryList<dynamic>>(
@@ -18,8 +17,8 @@ class LocalPurchaseDataSource {
       final QueryList<dynamic>? cachedData =
           purchasesBox.get(AppStrings.currentPurchasesKey);
       final QueryList<Purchase> cachedPurchases = QueryList<Purchase>(
-        data: cachedData?.data.map((e) => e as Purchase).toList() ??
-            <Purchase>[],
+        data:
+            cachedData?.data.map((e) => e as Purchase).toList() ?? <Purchase>[],
         currentPage: cachedData?.currentPage ?? 0,
         lastPage: cachedData?.lastPage ?? 0,
       );
@@ -34,8 +33,15 @@ class LocalPurchaseDataSource {
     }
   }
 
-  Future<bool> cachePurchases(QueryList<Purchase> purchases) async {
+  Future<bool> cachePurchases(
+    QueryList<Purchase> purchases, {
+    bool isHaveFilter = false,
+  }) async {
     try {
+      if (isHaveFilter) {
+        return true;
+      }
+
       final Box<QueryList<dynamic>> purchasesBox =
           await Hive.openBox<QueryList<dynamic>>(
         AppStrings.purchasesBoxName,
@@ -75,8 +81,9 @@ class LocalPurchaseDataSource {
     try {
       final Box<Supplier> suppliersBox =
           await Hive.openBox<Supplier>(AppStrings.suppliersBoxName);
-      await suppliersBox
-          .putAll(<dynamic, Supplier>{for (Supplier v in suppliers) v.fullPhoneNumber: v});
+      await suppliersBox.putAll(<dynamic, Supplier>{
+        for (Supplier v in suppliers) v.fullPhoneNumber: v,
+      });
       return true;
     } catch (error) {
       return false;
