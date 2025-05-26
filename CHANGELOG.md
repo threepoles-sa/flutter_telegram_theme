@@ -1,6 +1,11 @@
 # Changelog
 
 
+## 0.0.55 (2025-05-26)
+
+- Fix: package name.
+
+
 ## 0.0.54 (2025-05-26)
 
 - Fix: package name.
