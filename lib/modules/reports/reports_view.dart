@@ -32,7 +32,6 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -120,6 +119,58 @@ class _ReportsViewState extends State<ReportsView>
       );
     }
     return barGroups;
+  }
+
+  /// Returns both the bar groups and a mapping from group.x to the list of dates it represents.
+  Tuple2<List<BarChartGroupData>, Map<int, List<DateTime>>>
+      buildBarGroupsWithDates({
+    required Map<DateTime, double>? report,
+    required int showingTooltip,
+  }) {
+    final int reportLength = report?.length ?? 0;
+    final List<BarChartGroupData> barGroups = <BarChartGroupData>[];
+    final Map<int, List<DateTime>> groupToDates = {};
+
+    if (reportLength > 18) {
+      final List<DateTime> sortedKeys = report!.keys.toList()..sort();
+      const int groupSize = 7;
+      for (int i = 0; i < sortedKeys.length; i += groupSize) {
+        final List<DateTime> groupDates =
+            sortedKeys.sublist(i, (i + groupSize).clamp(0, sortedKeys.length));
+        final List<double> yValues =
+            groupDates.map((d) => report[d] ?? 0).toList();
+        final int x = (i ~/ groupSize) + 1;
+        barGroups.add(
+          generateGroupData(
+            x: x,
+            yValues: yValues,
+            currentShowingTooltip: showingTooltip,
+          ),
+        );
+        groupToDates[x] = groupDates;
+      }
+    } else {
+      final keys =
+          (report ?? DummyData.financialReport.barChartData)?.keys.toList() ??
+              [];
+      for (int i = 0; i < keys.length; i++) {
+        final key = keys[i];
+        final value = (report != null
+                ? report[key]
+                : DummyData.financialReport.barChartData?[key]) ??
+            0;
+        barGroups.add(
+          generateGroupData(
+            x: i + 1,
+            yValues: <double>[value],
+            currentShowingTooltip: showingTooltip,
+            barWidth: reportLength < 14 ? 28 : null,
+          ),
+        );
+        groupToDates[i + 1] = [key];
+      }
+    }
+    return Tuple2(barGroups, groupToDates);
   }
 
   Widget getItem({
@@ -308,9 +359,10 @@ class _ReportsViewState extends State<ReportsView>
         child: Scaffold(
           appBar: AppBar(
             title: Text(LocaleKeys.the_reports.tr()),
-            bottom: PreferredSize(
-              preferredSize: tabBar(context, 0).preferredSize,
-              child: BlocBuilder<ReportsCubit, ReportsState>(
+          ),
+          body: Column(
+            children: [
+              BlocBuilder<ReportsCubit, ReportsState>(
                 buildWhen: (
                   ReportsState previous,
                   ReportsState current,
@@ -325,58 +377,62 @@ class _ReportsViewState extends State<ReportsView>
                   child: tabBar(context, state.tabIndex),
                 ),
               ),
-            ),
-          ),
-          body: BlocSelector<UserSettingsCubit, UserSettingsState,
-              Tuple2<String, Currency?>>(
-            selector: (UserSettingsState state) => Tuple2<String, Currency?>(
-              state.userPreferences.dateFormat,
-              state.salonSettings?.currency,
-            ),
-            builder: (BuildContext context, Tuple2<String, Currency?> state) {
-              final String dateFormat = state.value1;
-              final String currency =
-                  state.value2?.symbol ?? state.value2?.code ?? '';
+              Expanded(
+                child: BlocSelector<UserSettingsCubit, UserSettingsState,
+                    Tuple2<String, Currency?>>(
+                  selector: (UserSettingsState state) =>
+                      Tuple2<String, Currency?>(
+                    state.userPreferences.dateFormat,
+                    state.salonSettings?.currency,
+                  ),
+                  builder:
+                      (BuildContext context, Tuple2<String, Currency?> state) {
+                    final String dateFormat = state.value1;
+                    final String currency =
+                        state.value2?.symbol ?? state.value2?.code ?? '';
 
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
-                child: TabBarView(
-                  controller: tabController,
-                  children: <Widget>[
-                    Padding(
-                      padding: horizontalPadding,
-                      child: GeneralReportsTab(
-                        isForSpecialist: isForSpecialist,
-                        dateFormat: dateFormat,
-                        currency: currency,
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
+                      child: TabBarView(
+                        controller: tabController,
+                        children: <Widget>[
+                          Padding(
+                            padding: horizontalPadding,
+                            child: GeneralReportsTab(
+                              isForSpecialist: isForSpecialist,
+                              dateFormat: dateFormat,
+                              currency: currency,
+                            ),
+                          ),
+                          Padding(
+                            padding: horizontalPadding,
+                            child: PurchasesTab(
+                              isForSpecialist: isForSpecialist,
+                              dateFormat: dateFormat,
+                              currency: currency,
+                              chartsTextStyle: chartsTextStyle,
+                              textDirection: textDirection,
+                              tabController: tabController,
+                            ),
+                          ),
+                          if (isForSpecialist == false)
+                            Padding(
+                              padding: horizontalPadding,
+                              child: FinancialManagementTab(
+                                dateFormat: dateFormat,
+                                currency: currency,
+                                chartsTextStyle: chartsTextStyle,
+                                textDirection: textDirection,
+                                tabController: tabController,
+                              ),
+                            ),
+                        ],
                       ),
-                    ),
-                    Padding(
-                      padding: horizontalPadding,
-                      child: PurchasesTab(
-                        isForSpecialist: isForSpecialist,
-                        dateFormat: dateFormat,
-                        currency: currency,
-                        chartsTextStyle: chartsTextStyle,
-                        textDirection: textDirection,
-                        tabController: tabController,
-                      ),
-                    ),
-                    if (isForSpecialist == false)
-                      Padding(
-                        padding: horizontalPadding,
-                        child: FinancialManagementTab(
-                          dateFormat: dateFormat,
-                          currency: currency,
-                          chartsTextStyle: chartsTextStyle,
-                          textDirection: textDirection,
-                          tabController: tabController,
-                        ),
-                      ),
-                  ],
+                    );
+                  },
                 ),
-              );
-            },
+              ),
+            ],
           ),
         ),
       ),
