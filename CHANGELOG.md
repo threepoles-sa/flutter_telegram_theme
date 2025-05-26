@@ -1,6 +1,11 @@
 # Changelog
 
 
+## 0.0.54 (2025-05-26)
+
+- Fix: package name.
+
+
 ## 0.0.53 (2025-05-26)
 
 - Fix: creating an account without verification.

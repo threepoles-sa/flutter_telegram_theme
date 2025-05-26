@@ -85,7 +85,8 @@ class ServicesPackagesTab extends StatelessWidget {
                             if (userPreferences.servicesOrderOption ==
                                 ServicesOrderOption.custom)
                               reorderLines(
-                                  servicesPackages.indexOf(servicePackage)),
+                                servicesPackages.indexOf(servicePackage),
+                              ),
                             Flexible(
                               child: CustomListTile(
                                 selectable: false,
@@ -94,7 +95,7 @@ class ServicesPackagesTab extends StatelessWidget {
                                 title: ConstrainedBox(
                                   constraints: titleConstraints,
                                   child: Text(
-                                    servicePackage.name+' (${servicePackage.name}${servicePackage.name}${servicePackage.name} dd)',
+                                    servicePackage.name,
                                     textAlign: TextAlign.start,
                                     softWrap: true,
                                     overflow: TextOverflow.ellipsis,
@@ -119,7 +120,8 @@ class ServicesPackagesTab extends StatelessWidget {
                                         value: servicePackage.isActive,
                                         onChanged: (bool value) =>
                                             onPackageStatusChanged(
-                                                servicePackage),
+                                          servicePackage,
+                                        ),
                                       ),
                                 onPress: () {
                                   if (!isUserSpecialist) {
@@ -141,7 +143,8 @@ class ServicesPackagesTab extends StatelessWidget {
                                 leadingHeight: 80,
                                 image: servicePackage.imgUrl.isNotBlank
                                     ? CachedNetworkImageProvider(
-                                        servicePackage.imgUrl!)
+                                        servicePackage.imgUrl!,
+                                      )
                                     : kServicePlaceholder.image,
                               ),
                             ),
