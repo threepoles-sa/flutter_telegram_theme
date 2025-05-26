@@ -317,41 +317,68 @@ class OpeningHoursView extends StatelessWidget {
                                   Expanded(
                                     child: Padding(
                                       padding: const EdgeInsets.all(8.0),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: <Widget>[
-                                          Text(
-                                            weekDay.name.tr().capitalizeFirst,
-                                            style: textTheme.titleMedium,
-                                          ),
-                                          const SizedBox(
-                                            height: 8,
-                                          ),
-                                          weekDay.isOpen
-                                              ? Text(
-                                                  weekDay.periods
-                                                      .map(
-                                                        (Period e) =>
-                                                            '${e.from.formatDateToTime(timeFormat: timeFormat)} - ${e.to.formatDateToTime(timeFormat: timeFormat)}',
-                                                      )
-                                                      .join(' . '),
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: textTheme.bodyLarge
-                                                      ?.copyWith(
-                                                    color: kDarkWhiteColor400,
-                                                  ),
-                                                )
-                                              : Text(
-                                                  LocaleKeys.closed.tr(),
-                                                  style: textTheme.bodyLarge
-                                                      ?.copyWith(
-                                                    color: kRedColor,
-                                                  ),
+                                      child: weekDay.isOpen &&
+                                              weekDay.periods.isEmpty
+                                          ? Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: <Widget>[
+                                                const SizedBox(
+                                                  height: 16,
                                                 ),
-                                        ],
-                                      ),
+                                                Text(
+                                                  weekDay.name
+                                                      .tr()
+                                                      .capitalizeFirst,
+                                                  style: textTheme.titleMedium,
+                                                ),
+                                                const SizedBox(
+                                                  height: 16,
+                                                ),
+                                              ],
+                                            )
+                                          : Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: <Widget>[
+                                                Text(
+                                                  weekDay.name
+                                                      .tr()
+                                                      .capitalizeFirst,
+                                                  style: textTheme.titleMedium,
+                                                ),
+                                                const SizedBox(
+                                                  height: 8,
+                                                ),
+                                                weekDay.isOpen
+                                                    ? Text(
+                                                        weekDay.periods
+                                                            .map(
+                                                              (Period e) =>
+                                                                  '${e.from.formatDateToTime(timeFormat: timeFormat)} - ${e.to.formatDateToTime(timeFormat: timeFormat)}',
+                                                            )
+                                                            .join(' . '),
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        style: textTheme
+                                                            .bodyLarge
+                                                            ?.copyWith(
+                                                          color:
+                                                              kDarkWhiteColor400,
+                                                        ),
+                                                      )
+                                                    : Text(
+                                                        LocaleKeys.closed.tr(),
+                                                        style: textTheme
+                                                            .bodyLarge
+                                                            ?.copyWith(
+                                                          color: kRedColor,
+                                                        ),
+                                                      ),
+                                              ],
+                                            ),
                                     ),
                                   ),
 
