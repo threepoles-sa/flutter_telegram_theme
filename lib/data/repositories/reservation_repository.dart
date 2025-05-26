@@ -167,7 +167,7 @@ class ReservationRepository extends AbstractRepository {
               );
         await _localReservationDataSource.cacheReservations(
           newQueryList,
-          isHaveFilter: filterData != null,
+          isHaveFilter: filterData != null && filterData.isNotEmpty,
         );
       }
       final List<Reservation> newReservationList = <Reservation>[];

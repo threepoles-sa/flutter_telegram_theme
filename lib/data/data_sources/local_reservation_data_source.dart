@@ -26,6 +26,7 @@ class LocalReservationDataSource {
         currentPage: cachedData?.currentPage ?? 0,
         lastPage: cachedData?.lastPage ?? 0,
       );
+
       return Right<ApiException, QueryList<Reservation>>(cachedReservations);
     } catch (error) {
       return Left<ApiException, QueryList<Reservation>>(
@@ -55,6 +56,7 @@ class LocalReservationDataSource {
         AppStrings.currentReservationsKey,
         reservations,
       );
+
       return true;
     } catch (error) {
       return false;
@@ -88,6 +90,7 @@ class LocalReservationDataSource {
           await Hive.openBox<Client>(AppStrings.clientsBoxName);
       await clientsBox
           .putAll(<dynamic, Client>{for (Client v in clients) v.id: v});
+
       return true;
     } catch (error) {
       return false;

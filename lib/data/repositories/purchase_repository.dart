@@ -269,7 +269,7 @@ class PurchasesRepository extends AbstractRepository {
               );
         await localPurchaseDataSource.cachePurchases(
           newQueryList,
-          isHaveFilter: filterData != null,
+          isHaveFilter: filterData != null && filterData.isNotEmpty,
         );
       }
       return Right<ApiException, QueryList<Purchase>>(newQueryList);
