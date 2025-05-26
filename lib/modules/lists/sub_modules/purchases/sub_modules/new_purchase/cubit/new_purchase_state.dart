@@ -9,6 +9,7 @@ class NewPurchaseState extends Equatable {
   final Supplier? selectedSupplier;
   final String? invoiceNumber;
   final String? purchaseCategory;
+  final User? selectedBeneficiary;
   final List<User> beneficiaries;
   final List<User> users;
   final List<Product> products;
@@ -29,6 +30,7 @@ class NewPurchaseState extends Equatable {
     this.selectedSupplier,
     this.invoiceNumber,
     this.purchaseCategory,
+    this.selectedBeneficiary,
     this.beneficiaries = const <User>[],
     this.users = const <User>[],
     this.products = const <Product>[],
@@ -60,6 +62,7 @@ class NewPurchaseState extends Equatable {
     double? cash,
     List<String>? unvalidatedFields,
     Country? selectedCountry,
+    User? selectedBeneficiary,
   }) =>
       NewPurchaseState(
         purchasedTime: purchasedTime ?? this.purchasedTime,
@@ -82,6 +85,7 @@ class NewPurchaseState extends Equatable {
         credit: credit ?? this.credit,
         cash: cash ?? this.cash,
         selectedCountry: selectedCountry ?? this.selectedCountry,
+        selectedBeneficiary: selectedBeneficiary ?? this.selectedBeneficiary,
       );
 
   @override
@@ -94,6 +98,7 @@ class NewPurchaseState extends Equatable {
         selectedSupplier,
         invoiceNumber,
         purchaseCategory,
+        selectedBeneficiary,
         beneficiaries,
         users,
         products,

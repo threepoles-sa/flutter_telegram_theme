@@ -1,43 +1,72 @@
 part of '../new_purchase_view.dart';
 
-class InvoiceData extends StatelessWidget {
+class InvoiceData extends StatefulWidget {
+  final bool isUserSpecialist;
   final VoidCallback onNext;
-
   final GlobalKey<FormState> invoiceFrom;
-
-  // Fields controllers.
-  final TextEditingController supplierNameController;
-  final TextEditingController supplierPhoneController;
-  final TextEditingController invoiceNumberController;
-
+  final String? initialSupplierName;
+  final String? initialSupplierPhone;
+  final String? initialInvoiceNumber;
   final FocusNode supplierNameFocusNode;
   final FocusNode supplierPhoneFocusNode;
   final FocusNode invoiceNumberFocusNode;
-
-  // final GlobalKey<AutoCompleteTextFieldState<Supplier?>> autoCompleteFieldKey;
   final List<String> allPurchaseCategories;
-
   final String timeFormat;
   final String dateFormat;
 
   const InvoiceData({
+    required this.isUserSpecialist,
     required this.onNext,
     required this.invoiceFrom,
-    required this.supplierNameController,
-    required this.supplierPhoneController,
-    required this.invoiceNumberController,
     required this.supplierNameFocusNode,
     required this.supplierPhoneFocusNode,
     required this.invoiceNumberFocusNode,
-    // required this.autoCompleteFieldKey,
     required this.allPurchaseCategories,
     required this.timeFormat,
     required this.dateFormat,
+    this.initialSupplierName,
+    this.initialSupplierPhone,
+    this.initialInvoiceNumber,
     super.key,
   });
 
   @override
+  State<InvoiceData> createState() => _InvoiceDataState();
+}
+
+class _InvoiceDataState extends State<InvoiceData>
+    with AutomaticKeepAliveClientMixin {
+  late final TextEditingController supplierNameController;
+  late final TextEditingController supplierPhoneController;
+  late final TextEditingController invoiceNumberController;
+
+  @override
+  void initState() {
+    super.initState();
+    supplierNameController =
+        TextEditingController(text: widget.initialSupplierName ?? '');
+    supplierPhoneController =
+        TextEditingController(text: widget.initialSupplierPhone ?? '');
+    invoiceNumberController =
+        TextEditingController(text: widget.initialInvoiceNumber ?? '');
+  }
+
+  @override
+  void dispose() {
+    supplierNameController.dispose();
+    supplierPhoneController.dispose();
+    invoiceNumberController.dispose();
+    super.dispose();
+  }
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
+    logger.i(
+        'Building InvoiceData widget\nname: \\${supplierNameController.text}');
     final EdgeInsets pagePadding = const EdgeInsets.symmetric(horizontal: 0.0);
     final EdgeInsets rowPadding =
         const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0);
@@ -56,7 +85,7 @@ class InvoiceData extends StatelessWidget {
             child: SingleChildScrollView(
               padding: const EdgeInsets.only(bottom: 120),
               child: Form(
-                key: invoiceFrom,
+                key: widget.invoiceFrom,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -81,8 +110,8 @@ class InvoiceData extends StatelessWidget {
                             Expanded(
                               child: BorderlessTextField(
                                 enabled: false,
-                                initialValue: state.purchasedDate
-                                        ?.formatDate(dateFormat: dateFormat) ??
+                                initialValue: state.purchasedDate?.formatDate(
+                                        dateFormat: widget.dateFormat) ??
                                     '',
                                 onTap: () async {
                                   if (!state.requestStatus.isLoading) {
@@ -132,7 +161,7 @@ class InvoiceData extends StatelessWidget {
                                 enabled: false,
                                 initialValue:
                                     state.purchasedTime?.formatDateToTime(
-                                          timeFormat: timeFormat,
+                                          timeFormat: widget.timeFormat,
                                         ) ??
                                         '',
                                 onTap: () async {
@@ -195,7 +224,7 @@ class InvoiceData extends StatelessWidget {
                           NewPurchaseState state,
                         ) =>
                             CustomAutoCompleteTextField<Supplier?>(
-                          focusNode: supplierNameFocusNode,
+                          focusNode: widget.supplierNameFocusNode,
                           controller: supplierNameController,
                           enabled: !state.requestStatus.isLoading,
                           textInputAction: TextInputAction.next,
@@ -213,9 +242,6 @@ class InvoiceData extends StatelessWidget {
                             supplierNameController.text = value?.name ?? '';
                             supplierPhoneController.text =
                                 value?.phoneNumber ?? '';
-                            logger.i(
-                              'Supplier name: $value',
-                            );
                             context.read<NewPurchaseCubit>().setSupplier(value);
                             // supplierPhoneFocusNode.requestFocus();
                             return value;
@@ -347,7 +373,7 @@ class InvoiceData extends StatelessWidget {
                                           .read<NewPurchaseCubit>()
                                           .setSupplierPhoneNumber(value)
                                       : null,
-                              focusNode: supplierPhoneFocusNode,
+                              focusNode: widget.supplierPhoneFocusNode,
                               textInputAction: TextInputAction.next,
                               keyboardType: TextInputType.phone,
                               inputFormatters: kPhoneNumberFormatter,
@@ -393,7 +419,7 @@ class InvoiceData extends StatelessWidget {
                                     .read<NewPurchaseCubit>()
                                     .setSupplier(value);
 
-                                invoiceNumberFocusNode.requestFocus();
+                                widget.invoiceNumberFocusNode.requestFocus();
 
                                 return value;
                               },
@@ -542,7 +568,7 @@ class InvoiceData extends StatelessWidget {
                         ) =>
                             BorderlessTextField(
                           controller: invoiceNumberController,
-                          focusNode: invoiceNumberFocusNode,
+                          focusNode: widget.invoiceNumberFocusNode,
                           enabled: !state.requestStatus.isLoading,
                           labelWidget: RichText(
                             text: TextSpan(
@@ -603,7 +629,7 @@ class InvoiceData extends StatelessWidget {
                         ) =>
                             Wrap(
                           direction: Axis.horizontal,
-                          children: allPurchaseCategories.map((
+                          children: widget.allPurchaseCategories.map((
                             String category,
                           ) {
                             final bool isSelected =
@@ -670,76 +696,65 @@ class InvoiceData extends StatelessWidget {
                       ),
                     ),
 
-                    // Purchase for who title.
-                    // Padding(
-                    //   padding: rowPadding.copyWith(
-                    //     bottom: 16,
-                    //   ),
-                    //   child: RichText(
-                    //     text: TextSpan(
-                    //       text:
-                    //           LocaleKeys.purchase_for_who.tr(),
-                    //       style: textTheme.titleMedium,
-                    //       children: const <InlineSpan>[
-                    //         kMandatoryField,
-                    //       ],
-                    //     ),
-                    //   ),
-                    // ),
+                    if (widget.isUserSpecialist == false) ...<Widget>[
+                      // Purchase for who title.
+                      Padding(
+                        padding: rowPadding.copyWith(
+                          bottom: 16,
+                        ),
+                        child: RichText(
+                          text: TextSpan(
+                            text: LocaleKeys.beneficiary_of_purchases.tr(),
+                            style: textTheme.titleMedium,
+                            children: const <InlineSpan>[
+                              kMandatoryField,
+                            ],
+                          ),
+                        ),
+                      ),
 
-                    // Users list.
-                    // SizedBox(
-                    //   height: 110,
-                    //   child: BlocBuilder<NewPurchaseCubit,
-                    //       NewPurchaseState>(
-                    //     buildWhen: (
-                    //       NewPurchaseState previous,
-                    //       NewPurchaseState current,
-                    //     ) =>
-                    //         previous.users != current.users,
-                    //     builder: (
-                    //       BuildContext context,
-                    //       NewPurchaseState state,
-                    //     ) =>
-                    //         ListView(
-                    //       padding: const EdgeInsets.symmetric(
-                    //         horizontal: 16,
-                    //       ),
-                    //       scrollDirection: Axis.horizontal,
-                    //       shrinkWrap: true,
-                    //       children: <Widget>[
-                    //         // Salon
-                    //         SmallSpecialistCard(
-                    //           specialist: salonOwner,
-                    //           isSalon: true,
-                    //           isSelected: state.users
-                    //               .contains(salonOwner),
-                    //           onTap: () => context
-                    //               .read<NewPurchaseCubit>()
-                    //               .onSelectUser(
-                    //                 salonOwner,
-                    //               ),
-                    //         ),
-                    //
-                    //         ...users.map(
-                    //           (User user) =>
-                    //               SmallSpecialistCard(
-                    //             specialist: user,
-                    //             isSelected:
-                    //                 state.users.contains(
-                    //               user,
-                    //             ),
-                    //             onTap: () => context
-                    //                 .read<NewPurchaseCubit>()
-                    //                 .onSelectUser(
-                    //                   user,
-                    //                 ),
-                    //           ),
-                    //         ),
-                    //       ],
-                    //     ),
-                    //   ),
-                    // ),
+                      // Users list.
+                      SizedBox(
+                        height: 110,
+                        child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
+                          buildWhen: (
+                            NewPurchaseState previous,
+                            NewPurchaseState current,
+                          ) =>
+                              previous.requestStatus != current.requestStatus ||
+                              previous.selectedBeneficiary !=
+                                  current.selectedBeneficiary ||
+                              previous.users != current.users,
+                          builder: (
+                            BuildContext context,
+                            NewPurchaseState state,
+                          ) =>
+                              ListView(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                            ),
+                            scrollDirection: Axis.horizontal,
+                            shrinkWrap: true,
+                            children: state.users
+                                .map(
+                                  (User user) => SmallSpecialistCard(
+                                    isSalon: user.role.isAdmin,
+                                    key: ValueKey<String?>(user.id),
+                                    specialist: user,
+                                    isSelected: user.id ==
+                                        state.selectedBeneficiary?.id,
+                                    onTap: () => state.requestStatus.isLoading
+                                        ? null
+                                        : context
+                                            .read<NewPurchaseCubit>()
+                                            .setSelectedBeneficiary(user),
+                                  ),
+                                )
+                                .toList(),
+                          ),
+                        ),
+                      ),
+                    ]
                   ],
                 ),
               ),
@@ -761,8 +776,16 @@ class InvoiceData extends StatelessWidget {
                     return;
                   }
 
-                  if (invoiceFrom.currentState?.validate() ?? false) {
-                    onNext();
+                  if(state.selectedBeneficiary == null){
+                    CustomSnackBar.warning(
+                      context,
+                      message: LocaleKeys.select_beneficiary.tr(),
+                    );
+                    return;
+                  }
+
+                  if (widget.invoiceFrom.currentState?.validate() ?? false) {
+                    widget.onNext();
                   }
                 },
                 child: Text(LocaleKeys.adding_products.tr()),

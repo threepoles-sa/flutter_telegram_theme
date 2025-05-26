@@ -373,6 +373,10 @@ class Payments extends StatelessWidget {
                 text: LocaleKeys.confirm.tr(),
                 onLoadingText: LocaleKeys.confirming.tr(),
                 onPressed: () async {
+                  if (state.requestStatus.isLoading) {
+                    return;
+                  }
+
                   if (costForm.currentState?.validate() ?? false) {
                     await context
                         .read<NewPurchaseCubit>()

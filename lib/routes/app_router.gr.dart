@@ -710,8 +710,6 @@ class PlacePickerRouteArgs {
 class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
   PurchaseDetailsRoute({
     required Purchase purchase,
-    required List<User> beneficiaries,
-    required User createdBy,
     bool isNewPurchase = false,
     void Function(Purchase)? onPurchaseUpdated,
     Key? key,
@@ -720,8 +718,6 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
          PurchaseDetailsRoute.name,
          args: PurchaseDetailsRouteArgs(
            purchase: purchase,
-           beneficiaries: beneficiaries,
-           createdBy: createdBy,
            isNewPurchase: isNewPurchase,
            onPurchaseUpdated: onPurchaseUpdated,
            key: key,
@@ -737,8 +733,6 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
       final args = data.argsAs<PurchaseDetailsRouteArgs>();
       return PurchaseDetailsView(
         purchase: args.purchase,
-        beneficiaries: args.beneficiaries,
-        createdBy: args.createdBy,
         isNewPurchase: args.isNewPurchase,
         onPurchaseUpdated: args.onPurchaseUpdated,
         key: args.key,
@@ -750,18 +744,12 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
 class PurchaseDetailsRouteArgs {
   const PurchaseDetailsRouteArgs({
     required this.purchase,
-    required this.beneficiaries,
-    required this.createdBy,
     this.isNewPurchase = false,
     this.onPurchaseUpdated,
     this.key,
   });
 
   final Purchase purchase;
-
-  final List<User> beneficiaries;
-
-  final User createdBy;
 
   final bool isNewPurchase;
 
@@ -771,7 +759,7 @@ class PurchaseDetailsRouteArgs {
 
   @override
   String toString() {
-    return 'PurchaseDetailsRouteArgs{purchase: $purchase, beneficiaries: $beneficiaries, createdBy: $createdBy, isNewPurchase: $isNewPurchase, onPurchaseUpdated: $onPurchaseUpdated, key: $key}';
+    return 'PurchaseDetailsRouteArgs{purchase: $purchase, isNewPurchase: $isNewPurchase, onPurchaseUpdated: $onPurchaseUpdated, key: $key}';
   }
 }
 

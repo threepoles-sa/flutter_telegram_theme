@@ -30,6 +30,7 @@ import 'package:salon_template/widgets/custom_auto_complete_text_field/custom_au
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/outline_radio_button.dart';
 import 'package:salon_template/widgets/product_card.dart';
+import 'package:salon_template/widgets/small_specialist_card.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/product.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
@@ -79,12 +80,6 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
   // Controllers
   final PageController pageController = PageController(initialPage: 0);
 
-  final TextEditingController supplierNameController = TextEditingController();
-
-  final TextEditingController supplierPhoneController = TextEditingController();
-
-  final TextEditingController invoiceNumberController = TextEditingController();
-
   final TextEditingController cashController = TextEditingController();
 
   final TextEditingController creditController = TextEditingController();
@@ -102,10 +97,6 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
   final GlobalKey<FormState> invoiceFrom = GlobalKey<FormState>();
 
   final GlobalKey<FormState> costForm = GlobalKey<FormState>();
-
-  // AutoComplete
-  // final GlobalKey<AutoCompleteTextFieldState<Supplier?>> autoCompleteFieldKey =
-  //     GlobalKey<AutoCompleteTextFieldState<Supplier?>>();
 
   // UI Configurations
   final EdgeInsets pagePadding = const EdgeInsets.symmetric(horizontal: 0.0);
@@ -136,9 +127,6 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
 
   @override
   void dispose() {
-    supplierNameController.dispose();
-    supplierPhoneController.dispose();
-    invoiceNumberController.dispose();
     cashController.dispose();
     creditController.dispose();
     supplierNameFocusNode.dispose();
@@ -175,12 +163,9 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                     apiBaseHelper: apiBaseHelper,
                   ),
                   isDemoMode: salon.status.isDemo,
-                  beneficiary: currentUser,
-                )..initModule(
-                    // onSuppliersLoaded: (List<Supplier> suppliers) =>
-                    //     autoCompleteFieldKey.currentState
-                    //         ?.updateSuggestions(suppliers),
-                    );
+                  selectedBeneficiary:
+                      currentUser.role.isSpecialist ? currentUser : null,
+                )..initModule();
                 return cubit;
               },
             ),
@@ -287,24 +272,39 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                         physics: const NeverScrollableScrollPhysics(),
                         children: <Widget>[
                           // 2.1. Invoice data.
-                          InvoiceData(
-                            supplierNameController: supplierNameController,
-                            supplierPhoneController: supplierPhoneController,
-                            invoiceNumberController: invoiceNumberController,
-                            supplierNameFocusNode: supplierNameFocusNode,
-                            supplierPhoneFocusNode: supplierPhoneFocusNode,
-                            invoiceNumberFocusNode: invoiceNumberFocusNode,
-                            // autoCompleteFieldKey: autoCompleteFieldKey,
-                            invoiceFrom: invoiceFrom,
-                            allPurchaseCategories: allPurchaseCategories,
-                            dateFormat: dateFormat,
-                            timeFormat: timeFormat,
-                            onNext: () {
-                              context
-                                  .read<NewPurchaseCubit>()
-                                  .setActiveIndex(1);
-                              animatedJumpToPage(1);
-                            },
+                          BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
+                            buildWhen: (
+                              NewPurchaseState previous,
+                              NewPurchaseState current,
+                            ) =>
+                            
+                                previous.selectedSupplier !=
+                                    current.selectedSupplier ||
+                                previous.invoiceNumber != current.invoiceNumber,
+                            builder: (
+                              BuildContext context,
+                              NewPurchaseState state,
+                            ) =>
+                                InvoiceData(
+                              isUserSpecialist: currentUser.role.isSpecialist,
+                              initialSupplierName: state.selectedSupplier?.name,
+                              initialSupplierPhone:
+                                  state.selectedSupplier?.phoneNumber,
+                              initialInvoiceNumber: state.invoiceNumber,
+                              supplierNameFocusNode: supplierNameFocusNode,
+                              supplierPhoneFocusNode: supplierPhoneFocusNode,
+                              invoiceNumberFocusNode: invoiceNumberFocusNode,
+                              invoiceFrom: invoiceFrom,
+                              allPurchaseCategories: allPurchaseCategories,
+                              dateFormat: dateFormat,
+                              timeFormat: timeFormat,
+                              onNext: () {
+                                context
+                                    .read<NewPurchaseCubit>()
+                                    .setActiveIndex(1);
+                                animatedJumpToPage(1);
+                              },
+                            ),
                           ),
 
                           // 2.2. Products.
