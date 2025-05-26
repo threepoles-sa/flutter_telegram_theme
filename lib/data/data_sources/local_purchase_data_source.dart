@@ -36,8 +36,8 @@ class LocalPurchaseDataSource {
 
   Future<bool> cachePurchases(QueryList<Purchase> purchases) async {
     try {
-      final Box<QueryList<Purchase>> purchasesBox =
-          await Hive.openBox<QueryList<Purchase>>(
+      final Box<QueryList<dynamic>> purchasesBox =
+          await Hive.openBox<QueryList<dynamic>>(
         AppStrings.purchasesBoxName,
       );
 
