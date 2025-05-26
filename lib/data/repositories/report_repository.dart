@@ -308,16 +308,29 @@ class ReportRepository extends AbstractRepository {
   ///
   /// - startDate: The start date of the purchases
   /// - endDate: The end date of the purchases
+  /// - periodFilter: The period filter for cache key differentiation
   Future<Either<ApiException, List<FinancialReport>>> getUsersPurchases({
     required DateTime startDate,
     required DateTime endDate,
+    PeriodFilter? periodFilter,
   }) async {
     final String endpoint = Endpoints.usersPurchases;
 
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
-        return _localReportsDataSource.getCachedUsersPurchases();
+        // Only use cache for predefined periods, not custom date ranges
+        if (periodFilter != null) {
+          return _localReportsDataSource.getCachedUsersPurchases(periodFilter);
+        } else {
+          // For custom date ranges, return no internet error when offline
+          return Left<ApiException, List<FinancialReport>>(
+            UnknownException(
+              url: endpoint,
+              message: LocaleKeys.there_is_no_internet_connection.tr(),
+            ),
+          );
+        }
       }
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: endpoint,
@@ -345,7 +358,10 @@ class ReportRepository extends AbstractRepository {
             ),
           );
         }
-        await _localReportsDataSource.cacheUsersPurchases(usersPurchases);
+        // Only cache data for predefined periods, not custom date ranges
+        if (periodFilter != null) {
+          await _localReportsDataSource.cacheUsersPurchases(usersPurchases, periodFilter);
+        }
         return Right<ApiException, List<FinancialReport>>(usersPurchases);
       } else {
         return Left<ApiException, List<FinancialReport>>(
@@ -481,14 +497,27 @@ class ReportRepository extends AbstractRepository {
   ///
   /// - startDate: The start date of the reports
   /// - endDate: The end date of the reports
+  /// - periodFilter: The period filter for cache key differentiation
   Future<Either<ApiException, List<FinancialReport>>> getUsersGeneralReports({
     required DateTime startDate,
     required DateTime endDate,
+    PeriodFilter? periodFilter,
   }) async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
-        return _localReportsDataSource.getCachedUsersGeneralReports();
+        // Only use cache for predefined periods, not custom date ranges
+        if (periodFilter != null) {
+          return _localReportsDataSource.getCachedUsersGeneralReports(periodFilter);
+        } else {
+          // For custom date ranges, return no internet error when offline
+          return Left<ApiException, List<FinancialReport>>(
+            UnknownException(
+              url: Endpoints.usersGeneralReports,
+              message: LocaleKeys.there_is_no_internet_connection.tr(),
+            ),
+          );
+        }
       }
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: Endpoints.usersGeneralReports,
@@ -527,7 +556,10 @@ class ReportRepository extends AbstractRepository {
             ),
           );
         }
-        await _localReportsDataSource.cacheUsersGeneralReports(usersReports);
+        // Only cache data for predefined periods, not custom date ranges
+        if (periodFilter != null) {
+          await _localReportsDataSource.cacheUsersGeneralReports(usersReports, periodFilter);
+        }
         return Right<ApiException, List<FinancialReport>>(usersReports);
       } else {
         return Left<ApiException, List<FinancialReport>>(

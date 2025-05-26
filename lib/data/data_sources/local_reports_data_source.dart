@@ -203,16 +203,30 @@ class LocalReportsDataSource {
   }
 
   Future<Either<ApiException, List<FinancialReport>>>
-      getCachedUsersPurchases() async {
+      getCachedUsersPurchases(PeriodFilter? periodFilter) async {
     try {
       final Box<FinancialReport> usersPurchasesBox =
           await Hive.openBox<FinancialReport>(AppStrings.usersPurchasesBoxName);
 
-      final List<FinancialReport> cachedUsersPurchases = usersPurchasesBox.values
+      final String cacheKeyPrefix = AppStrings.periodAwareUsersPurchasesKey(periodFilter);
+      
+      // Get all keys that start with our cache key prefix
+      final List<FinancialReport> cachedUsersPurchases = usersPurchasesBox.keys
+          .where((key) => key.toString().startsWith(cacheKeyPrefix))
+          .map((key) => usersPurchasesBox.get(key))
           .whereType<FinancialReport>()
-          .map((FinancialReport element) => element)
           .toList();
-      return Right<ApiException, List<FinancialReport>>(cachedUsersPurchases);
+      
+      if (cachedUsersPurchases.isNotEmpty) {
+        return Right<ApiException, List<FinancialReport>>(cachedUsersPurchases);
+      } else {
+        return Left<ApiException, List<FinancialReport>>(
+          UnknownException(
+            message: LocaleKeys.there_is_no_internet_connection.tr(),
+            url: 'local_cache',
+          ),
+        );
+      }
     } catch (error) {
       return Left<ApiException, List<FinancialReport>>(
         UnknownException(
@@ -223,12 +237,27 @@ class LocalReportsDataSource {
     }
   }
 
-  Future<bool> cacheUsersPurchases(List<FinancialReport> usersPurchases) async {
+  Future<bool> cacheUsersPurchases(List<FinancialReport> usersPurchases, PeriodFilter? periodFilter) async {
     try {
       final Box<FinancialReport> usersPurchasesBox =
           await Hive.openBox<FinancialReport>(AppStrings.usersPurchasesBoxName);
-          await usersPurchasesBox.clear();
-      await usersPurchasesBox.addAll(usersPurchases);
+      
+      final String cacheKeyPrefix = AppStrings.periodAwareUsersPurchasesKey(periodFilter);
+      
+      // Clear existing entries for this period
+      final List<dynamic> keysToRemove = usersPurchasesBox.keys
+          .where((key) => key.toString().startsWith(cacheKeyPrefix))
+          .toList();
+      
+      for (final key in keysToRemove) {
+        await usersPurchasesBox.delete(key);
+      }
+      
+      // Store each report with indexed keys
+      for (int i = 0; i < usersPurchases.length; i++) {
+        await usersPurchasesBox.put('${cacheKeyPrefix}_$i', usersPurchases[i]);
+      }
+      
       return true;
     } catch (error) {
       return false;
@@ -236,16 +265,30 @@ class LocalReportsDataSource {
   }
 
   Future<Either<ApiException, List<FinancialReport>>>
-      getCachedUsersGeneralReports() async {
+      getCachedUsersGeneralReports(PeriodFilter? periodFilter) async {
     try {
       final Box<FinancialReport> usersGeneralReportsBox =
           await Hive.openBox<FinancialReport>(AppStrings.usersGeneralReportsBoxName);
 
-      final List<FinancialReport> cachedUsersGeneralReports = usersGeneralReportsBox.values
+      final String cacheKeyPrefix = AppStrings.periodAwareUsersGeneralReportsKey(periodFilter);
+      
+      // Get all keys that start with our cache key prefix
+      final List<FinancialReport> cachedUsersGeneralReports = usersGeneralReportsBox.keys
+          .where((key) => key.toString().startsWith(cacheKeyPrefix))
+          .map((key) => usersGeneralReportsBox.get(key))
           .whereType<FinancialReport>()
-          .map((FinancialReport element) => element)
           .toList();
-      return Right<ApiException, List<FinancialReport>>(cachedUsersGeneralReports);
+      
+      if (cachedUsersGeneralReports.isNotEmpty) {
+        return Right<ApiException, List<FinancialReport>>(cachedUsersGeneralReports);
+      } else {
+        return Left<ApiException, List<FinancialReport>>(
+          UnknownException(
+            message: LocaleKeys.there_is_no_internet_connection.tr(),
+            url: 'local_cache',
+          ),
+        );
+      }
     } catch (error) {
       return Left<ApiException, List<FinancialReport>>(
         UnknownException(
@@ -256,12 +299,27 @@ class LocalReportsDataSource {
     }
   }
 
-  Future<bool> cacheUsersGeneralReports(List<FinancialReport> usersGeneralReports) async {
+  Future<bool> cacheUsersGeneralReports(List<FinancialReport> usersGeneralReports, PeriodFilter? periodFilter) async {
     try {
       final Box<FinancialReport> usersGeneralReportsBox =
           await Hive.openBox<FinancialReport>(AppStrings.usersGeneralReportsBoxName);
-      await usersGeneralReportsBox.clear();
-      await usersGeneralReportsBox.addAll(usersGeneralReports);
+      
+      final String cacheKeyPrefix = AppStrings.periodAwareUsersGeneralReportsKey(periodFilter);
+      
+      // Clear existing entries for this period
+      final List<dynamic> keysToRemove = usersGeneralReportsBox.keys
+          .where((key) => key.toString().startsWith(cacheKeyPrefix))
+          .toList();
+      
+      for (final key in keysToRemove) {
+        await usersGeneralReportsBox.delete(key);
+      }
+      
+      // Store each report with indexed keys
+      for (int i = 0; i < usersGeneralReports.length; i++) {
+        await usersGeneralReportsBox.put('${cacheKeyPrefix}_$i', usersGeneralReports[i]);
+      }
+      
       return true;
     } catch (error) {
       return false;

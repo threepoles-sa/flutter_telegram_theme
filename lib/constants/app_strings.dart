@@ -238,4 +238,18 @@ final class AppStrings {
     }
     return '${revenueBarChartDataKey}_${periodFilter.name}';
   }
+
+  static String periodAwareUsersPurchasesKey(PeriodFilter? periodFilter) {
+    if (periodFilter == null) {
+      return 'usersPurchases_custom';
+    }
+    return 'usersPurchases_${periodFilter.name}';
+  }
+
+  static String periodAwareUsersGeneralReportsKey(PeriodFilter? periodFilter) {
+    if (periodFilter == null) {
+      return 'usersGeneralReports_custom';
+    }
+    return 'usersGeneralReports_${periodFilter.name}';
+  }
 }
