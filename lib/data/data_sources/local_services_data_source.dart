@@ -58,10 +58,8 @@ class LocalServicesDataSource {
           await Hive.openBox<ServicesPackage>(
         AppStrings.servicesPackagesBoxName,
       );
-
-      await servicesPackagesBox.putAll(<dynamic, ServicesPackage>{
-        for (ServicesPackage v in servicesPackages) v.id: v,
-      });
+      await servicesPackagesBox.clear();
+      await servicesPackagesBox.addAll(servicesPackages);
       return true;
     } catch (e) {
       return false;

@@ -5,6 +5,7 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
+import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class LocalSalonDataSource {
@@ -59,6 +60,39 @@ class LocalSalonDataSource {
           await Hive.openBox<SalonSettings>(AppStrings.salonSettingsBoxName);
 
       await salonSettingsBox.delete(AppStrings.currentSalonSettingsKey);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  Future<Either<ApiException, List<WeekDay>>>
+      getCachedWorkingHours() async {
+    try {
+      final Box<WeekDay> workingHoursBox =
+          await Hive.openBox<WeekDay>(AppStrings.workingHoursBoxName);
+
+      final List<WeekDay> cachedWorkingHours = workingHoursBox.values
+          .whereType<WeekDay>()
+          .map((WeekDay element) => element)
+          .toList();
+      return Right<ApiException, List<WeekDay>>(cachedWorkingHours);
+    } catch (error) {
+      return Left<ApiException, List<WeekDay>>(
+        UnknownException(
+          message: error.toString(),
+          url: 'local_cache',
+        ),
+      );
+    }
+  }
+
+  Future<bool> cacheWorkingHours(List<WeekDay> workingHours) async {
+    try {
+      final Box<WeekDay> workingHoursBox =
+          await Hive.openBox<WeekDay>(AppStrings.workingHoursBoxName);
+      await workingHoursBox.clear();
+      await workingHoursBox.addAll(workingHours);
       return true;
     } catch (error) {
       return false;

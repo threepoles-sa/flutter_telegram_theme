@@ -84,7 +84,8 @@ class LocalUserDataSource {
   Future<bool> cacheUsers(List<User> users) async {
     try {
       final Box<User> usersBox = await Hive.openBox<User>(AppStrings.usersBoxName);
-      await usersBox.putAll(<dynamic, User>{ for (User user in users) user.id : user });
+      await usersBox.clear();
+      await usersBox.addAll(users);
 
       return true;
     } catch (e) {

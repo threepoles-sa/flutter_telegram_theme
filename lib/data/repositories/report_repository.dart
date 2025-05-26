@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:salon_template/data/data_sources/local_reports_data_source.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -9,6 +11,8 @@ import 'package:three_poles_core_app/data.dart';
 import 'package:three_poles_core_app/global.dart';
 
 class ReportRepository extends AbstractRepository {
+  final LocalReportsDataSource _localReportsDataSource =
+      LocalReportsDataSource();
   ReportRepository({
     required super.apiBaseHelper,
     required super.salonId,
@@ -26,6 +30,10 @@ class ReportRepository extends AbstractRepository {
     required DateTime endDate,
   }) async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return _localReportsDataSource.getCachedGeneralPurchasesReport();
+      }
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: Endpoints.generalPurchasesReport,
         body: <String, dynamic>{
@@ -40,18 +48,21 @@ class ReportRepository extends AbstractRepository {
                 ? response.data['data'] as Map<String, dynamic>
                 : <String, dynamic>{};
 
+        FinancialReport financialReport = FinancialReport(
+          totalPurchasesCount: dataList['purchases_count'] ?? 0,
+          totalPurchases: dataList['total_amount']?.toDouble() ?? 0,
+          totalPurchasesProductsCount: dataList['products_count'] ?? 0,
+          higherMonths: dataList['months_by_amount'] is List<dynamic>
+              ? (dataList['months_by_amount'] as List<dynamic>)
+                  .map((dynamic e) =>
+                      DateTime.tryParse(e.toString()) ?? DateTime.now())
+                  .toList()
+              : <DateTime>[],
+        );
+        await _localReportsDataSource
+            .cacheGeneralPurchasesReport(financialReport);
         return Right<ApiException, FinancialReport>(
-          FinancialReport(
-            totalPurchasesCount: dataList['purchases_count'] ?? 0,
-            totalPurchases: dataList['total_amount']?.toDouble() ?? 0,
-            totalPurchasesProductsCount: dataList['products_count'] ?? 0,
-            higherMonths: dataList['months_by_amount'] is List<dynamic>
-                ? (dataList['months_by_amount'] as List<dynamic>)
-                    .map((dynamic e) =>
-                        DateTime.tryParse(e.toString()) ?? DateTime.now())
-                    .toList()
-                : <DateTime>[],
-          ),
+          financialReport,
         );
       } else {
         return Left<ApiException, FinancialReport>(
@@ -94,6 +105,10 @@ class ReportRepository extends AbstractRepository {
     required DateTime endDate,
   }) async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return _localReportsDataSource.getCachedGeneralReport();
+      }
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: Endpoints.generalReport,
         body: <String, dynamic>{
@@ -108,22 +123,25 @@ class ReportRepository extends AbstractRepository {
                 ? response.data['data'] as Map<String, dynamic>
                 : <String, dynamic>{};
 
+        FinancialReport financialReport = FinancialReport(
+          totalIncome: double.tryParse(dataMap['total_income'].toString()) ?? 0,
+          totalPurchases:
+              double.tryParse(dataMap['total_purchases'].toString()) ?? 0,
+          totalIncentives:
+              double.tryParse(dataMap['total_bonuses'].toString()) ?? 0,
+          totalDeductions:
+              double.tryParse(dataMap['total_discounts'].toString()) ?? 0,
+          totalSalaries:
+              double.tryParse(dataMap['total_salaries'].toString()) ?? 0,
+          totalPercentagesOfIncome:
+              double.tryParse(dataMap['total_percentages'].toString()) ?? 0,
+          netIncome: double.tryParse(dataMap['net_profit'].toString()) ?? 0,
+        );
+        await _localReportsDataSource.cacheGeneralReport(
+          financialReport,
+        );
         return Right<ApiException, FinancialReport>(
-          FinancialReport(
-            totalIncome:
-                double.tryParse(dataMap['total_income'].toString()) ?? 0,
-            totalPurchases:
-                double.tryParse(dataMap['total_purchases'].toString()) ?? 0,
-            totalIncentives:
-                double.tryParse(dataMap['total_bonuses'].toString()) ?? 0,
-            totalDeductions:
-                double.tryParse(dataMap['total_discounts'].toString()) ?? 0,
-            totalSalaries:
-                double.tryParse(dataMap['total_salaries'].toString()) ?? 0,
-            totalPercentagesOfIncome:
-                double.tryParse(dataMap['total_percentages'].toString()) ?? 0,
-            netIncome: double.tryParse(dataMap['net_profit'].toString()) ?? 0,
-          ),
+          financialReport,
         );
       } else {
         return Left<ApiException, FinancialReport>(
@@ -168,6 +186,10 @@ class ReportRepository extends AbstractRepository {
   }) async {
     final String endpoint = Endpoints.purchasesBarChartData;
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return _localReportsDataSource.getCachedPurchasesBarChartData();
+      }
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: endpoint,
         body: <String, dynamic>{
@@ -188,10 +210,14 @@ class ReportRepository extends AbstractRepository {
 
           barChartData[date] = dataMap['total_amount']?.toDouble() ?? 0;
         }
-        return Right<ApiException, FinancialReport>(
-          FinancialReport(
+        FinancialReport financialReport = FinancialReport(
             barChartData: barChartData,
-          ),
+          );
+        await _localReportsDataSource.cachePurchasesBarChartData(
+          financialReport,
+        );
+        return Right<ApiException, FinancialReport>(
+          financialReport,
         );
       } else {
         return Left<ApiException, FinancialReport>(
@@ -236,6 +262,10 @@ class ReportRepository extends AbstractRepository {
     final String endpoint = Endpoints.usersPurchases;
 
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return _localReportsDataSource.getCachedUsersPurchases();
+      }
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: endpoint,
         body: <String, dynamic>{
@@ -262,6 +292,7 @@ class ReportRepository extends AbstractRepository {
             ),
           );
         }
+        await _localReportsDataSource.cacheUsersPurchases(usersPurchases);
         return Right<ApiException, List<FinancialReport>>(usersPurchases);
       } else {
         return Left<ApiException, List<FinancialReport>>(
@@ -305,6 +336,10 @@ class ReportRepository extends AbstractRepository {
     required GroupBy groupBy,
   }) async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return _localReportsDataSource.getCachedRevenueBarChartData();
+      }
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: Endpoints.revenueBarChartData,
         body: <String, dynamic>{
@@ -330,10 +365,14 @@ class ReportRepository extends AbstractRepository {
               0;
           barChartData[date] = total;
         }
-        return Right<ApiException, FinancialReport>(
-          FinancialReport(
+        FinancialReport financialReport = FinancialReport(
             barChartData: barChartData,
-          ),
+          );
+        await _localReportsDataSource.cacheRevenueBarChartData(
+          financialReport,
+        );
+        return Right<ApiException, FinancialReport>(
+          financialReport,
         );
       } else {
         return Left<ApiException, FinancialReport>(
@@ -376,6 +415,10 @@ class ReportRepository extends AbstractRepository {
     required DateTime endDate,
   }) async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return _localReportsDataSource.getCachedUsersGeneralReports();
+      }
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: Endpoints.usersGeneralReports,
         body: <String, dynamic>{
@@ -413,6 +456,7 @@ class ReportRepository extends AbstractRepository {
             ),
           );
         }
+        await _localReportsDataSource.cacheUsersGeneralReports(usersReports);
         return Right<ApiException, List<FinancialReport>>(usersReports);
       } else {
         return Left<ApiException, List<FinancialReport>>(

@@ -332,6 +332,10 @@ class SalonRepository extends AbstractRepository {
   ///
   Future<Either<ApiException, List<WeekDay>>> getWorkingHours() async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return await _localSalonDataSource.getCachedWorkingHours();
+      }
       final Map<String, dynamic> response =
           await apiBaseHelper.get(endpoint: Endpoints.workingHours).then(
                 (Response<dynamic> value) => value.data ?? <String, dynamic>{},
@@ -371,7 +375,7 @@ class SalonRepository extends AbstractRepository {
 
             // Sort the list by index
             list.sort((WeekDay a, WeekDay b) => a.index.compareTo(b.index));
-
+            await _localSalonDataSource.cacheWorkingHours(list);
             return Right<ApiException, List<WeekDay>>(list);
           }
         }
