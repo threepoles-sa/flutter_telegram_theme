@@ -39,7 +39,7 @@ jobs:
       - name: Setup Android SDK
         uses: amyu/setup-android@v4
         with:
-          cache-disabled: false
+          cache-disabled: true
           # default: 34
           # sdk version
           # see https://developer.android.com/studio/releases/platforms
