@@ -10,6 +10,7 @@ import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/stage_settings.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
@@ -26,9 +27,11 @@ class SalonRepository extends AbstractRepository {
     required super.userId,
   });
 
-  /// Register new salon.
+  /// Verify the registration OTP.
   ///
   /// params:
+  /// - [otp] is the OTP code to be verified. (required)
+  /// - [dialCode] is the dial code of the phone number.
   /// - [phoneNumber] is the phone number of the user. (required)
   /// - [password] is the password of the user. (required)
   /// - [name] name of the salon. (required)
@@ -37,64 +40,93 @@ class SalonRepository extends AbstractRepository {
   /// - [commercialRegister] is the commercial register of the salon. (optional)
   ///
   /// returns:
-  /// - [bool] value indicating whether the user is registered or not.
-  Future<Either<ApiException, bool>> register({
-    required String dialCode,
-    required String phoneNumber,
-    required String password,
-    required String name,
-    required String currency,
-    PlaceGeometry? placeGeometry,
-    MultipartFile? salonLogo,
-    MultipartFile? commercialRegister,
+  /// Token if the registration is successful, otherwise an [ApiException].
+  Future<Either<ApiException, User>> verifyRegister({
+    required String otp,
+    required Map<String, dynamic> registrationBody,
   }) async {
-    const String registerEndpoint = Endpoints.register;
+    const String registerEndpoint = Endpoints.verifyRegistrationOtp;
     try {
-      // Log all image data
-      logger.i('Imgaes: ${salonLogo?.filename}\n $commercialRegister');
-      logger.i('Address: $placeGeometry');
-      logger.i('phone: $phoneNumber, password: $password, name: $name');
-
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: registerEndpoint,
         body: FormData.fromMap(<String, dynamic>{
-          'mobile_number': phoneNumber,
-          'mobile_country_code': dialCode,
-          'password': password,
-          'name': name,
-          'salon': name,
-          'currency': currency,
-
-          // Salon location parameters
-          if (placeGeometry != null)
-            'location':
-                '${placeGeometry.latitude},${placeGeometry.longitude},${placeGeometry.geohash},${placeGeometry.countryCode},${placeGeometry.cityCode},${placeGeometry.addressAr?.replaceAll(',', ' ')}',
-
-          // Files
-          if (salonLogo != null) 'image': salonLogo,
-
-          if (commercialRegister != null)
-            'commercial_register': commercialRegister,
+          'code': otp,
+          ...registrationBody,
         }),
       );
 
-      if (response.isSuccessful) {
-        logger.i('All: $response');
-        return const Right<ApiException, bool>(true);
+      final Map<String, dynamic> data = response.data ?? <String, dynamic>{};
+
+      if (data['data'] != null) {
+        return Right<ApiException, User>(
+          User(
+            id: data['data']['id'] ?? '',
+            name: '',
+            token: data['data']['attributes']['jwt'] ?? '',
+          ),
+        );
       } else {
-        return Left<ApiException, bool>(
+        return Left<ApiException, User>(
           UnknownException(
-            message:
-                response.data?['message'] ?? LocaleKeys.error_happened.tr(),
+            message: LocaleKeys.error_happened.tr(),
             url: registerEndpoint,
           ),
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, bool>(error);
+      logger.e('ApiException: $error');
+      return Left<ApiException, User>(error);
     } catch (error) {
-      return Left<ApiException, bool>(
-        UnknownException(message: error.toString(), url: registerEndpoint),
+      logger.e('UnknownException: $error');
+      return Left<ApiException, User>(
+        UnknownException(
+          message: error.toString(),
+          url: registerEndpoint,
+        ),
+      );
+    }
+  }
+
+  /// Send registration OTP.
+  ///
+  /// Parameters:
+  ///
+  /// - [dialCode] is the dial code of the phone number.
+  /// - [phoneNumber] is the phone number to send the OTP to.
+  Future<Either<ApiException, String>> sendRegistrationOtp({
+    required String dialCode,
+    required String phoneNumber,
+  }) async {
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper.post(
+        endpoint: Endpoints.sendRegistrationOtp,
+        body: <String, dynamic>{
+          'mobile_country_code': dialCode,
+          'mobile_number': phoneNumber,
+        },
+      ).then(
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+      );
+
+      // if (response['data'] != null) {
+      //   return Right<ApiException, String>(response['data']['otp']);
+      // } else {
+      //   return Left<ApiException, String>(
+      //     UnknownException(
+      //       message: response['message'],
+      //       url: Endpoints.sendRegistrationOtp,
+      //     ),
+      //   );
+      // }
+      return Right<ApiException, String>(response['code'] ?? '');
+    } on ApiException catch (error) {
+      return Left<ApiException, String>(error);
+    } catch (error) {
+      return Left<ApiException, String>(
+        UnknownException(
+          message: error.toString(),
+          url: Endpoints.sendRegistrationOtp,
+        ),
       );
     }
   }

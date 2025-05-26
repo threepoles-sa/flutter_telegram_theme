@@ -7,6 +7,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -19,10 +20,12 @@ part 'otp_state.dart';
 
 class OtpCubit extends Cubit<OtpState> {
   final UserRepository _userRepository;
+  final SalonRepository _salonRepository;
   late Timer timer;
   final VerificationPurpose verificationPurpose;
 
   OtpCubit(
+    this._salonRepository,
     this._userRepository, {
     required this.verificationPurpose,
     required String otpCode,
@@ -42,6 +45,7 @@ class OtpCubit extends Cubit<OtpState> {
     required String dialCode,
     required String phoneNumber,
     required BuildContext context,
+    Map<String, dynamic>? registrationBody,
     Future<void> Function()? onSuccess,
   }) async {
     String errorMessage = '';
@@ -51,7 +55,41 @@ class OtpCubit extends Cubit<OtpState> {
     emit(otpSate);
 
     try {
-      if (verificationPurpose.isUpdateAccount) {
+      if (verificationPurpose.isRegister) {
+        await _salonRepository
+            .verifyRegister(
+              otp: otp,
+              registrationBody: registrationBody ?? <String, dynamic>{},
+            )
+            .then(
+              (Either<ApiException, User> value) =>
+                  value.fold((ApiException l) {
+                errorMessage = l.message;
+                emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+              }, (User user) async {
+                // Updating locale data
+                await GetIt.I<AppServices>().signIn(
+                  verificationPurpose: verificationPurpose,
+                  context: context,
+                  user: user,
+                );
+
+                try {
+                  await onSuccess?.call();
+                  emit(
+                    otpSate.copyWith(requestStatus: RequestStatus.success),
+                  );
+                } catch (exception) {
+                  if (exception is ApiException) {
+                    errorMessage = exception.message;
+                  } else {
+                    errorMessage = LocaleKeys.error_happened.tr();
+                  }
+                  emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+                }
+              }),
+            );
+      } else if (verificationPurpose.isUpdateAccount) {
         await _userRepository
             .verifyNewPhoneNumber(dialCode, phoneNumber, otp)
             .then(

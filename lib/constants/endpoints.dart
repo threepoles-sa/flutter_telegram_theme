@@ -30,6 +30,8 @@ final class Endpoints {
   static const String verifyNewPhoneNumber = '$users/mobileNumbers/verify';
 
   static const String authentication = '/auth';
+  static const String sendRegistrationOtp = '$authentication/register/send';
+  static const String verifyRegistrationOtp = '$authentication/register/verify';
   static const String sendOtp = '$authentication/send';
   static const String verifyOtp = '$authentication/verify';
   static const String resendOtp = '$authentication/resend';

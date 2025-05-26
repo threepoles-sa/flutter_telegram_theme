@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 0.0.53 (2025-05-26)
+
+- Fix: creating an account without verification.
+
+
+
 ## 0.0.52 (2025-05-26)
 
 - Purchases beneficiary.

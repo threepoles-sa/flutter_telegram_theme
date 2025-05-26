@@ -182,54 +182,51 @@ class RegisterCubit extends Cubit<RegisterState> {
 
       // Extract currency by country code
       final String countryCode = state.selectedCountry.countryCode;
-      final WorldCountry fiatCountry =
-          WorldCountry.fromCodeShort(countryCode);
+      final WorldCountry fiatCountry = WorldCountry.fromCodeShort(countryCode);
       final Currency? currency = fiatCountry.currencies?.firstOrNull;
 
+      final Map<String, dynamic> requestBody = <String, dynamic>{
+        'mobile_number': state.phoneNumber,
+        'mobile_country_code': state.selectedCountry.phoneCode,
+        'password': state.password,
+        'name': state.salonName,
+        'salon': state.salonName,
+        'currency': currency?.code ?? 'USD',
+
+        // Salon location parameters
+        if (state.placeGeometry != null)
+          'location':
+              '${state.placeGeometry!.latitude},${state.placeGeometry!.longitude},${state.placeGeometry!.geohash},${state.placeGeometry!.countryCode},${state.placeGeometry!.cityCode},${state.placeGeometry!.addressAr?.replaceAll(',', ' ')}',
+
+        // Files
+        if (salonLogo != null) 'image': salonLogo,
+
+        if (commercialRegister != null)
+          'commercial_register': commercialRegister,
+      };
+
       await _salonRepository
-          .register(
+          .sendRegistrationOtp(
             dialCode: state.selectedCountry.phoneCode,
             phoneNumber: state.phoneNumber ?? '',
-            password: state.password ?? '',
-            name: state.salonName ?? '',
-            placeGeometry: state.placeGeometry,
-            salonLogo: salonLogo,
-            commercialRegister: commercialRegister,
-            currency: currency?.code ?? 'USD',
           )
           .then(
-            (Either<ApiException, bool> value) => value.fold((ApiException l) {
+            (value) => value.fold((ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               context.showErrorSnackBar(message: l.message);
-            }, (bool r) async {
+              // ignore: always_specify_types
+            }, (otp) async {
               logger.i('Salon registered successfully');
-              // Send OTP to the user
-              await _userRepository
-                  .sendOtp(
-                    dialCode: state.selectedCountry.phoneCode,
-                    phoneNumber: state.phoneNumber ?? '',
-                  )
-                  .then(
-                    (Either<ApiException, String> value) => value.fold(
-                      (ApiException l) {
-                        emit(
-                          state.copyWith(
-                            requestStatus: RequestStatus.failure,
-                          ),
-                        );
-                        context.showErrorSnackBar(message: l.message);
-                      },
-                      (String otp) => context.appRouter.push(
-                        OtpRoute(
-                          verificationPurpose: VerificationPurpose.register,
-                          dialCode: state.selectedCountry.phoneCode,
-                          phoneNumber: state.phoneNumber ?? '',
-                          otp: otp,
-                          onOtpValidated: () async {},
-                        ),
-                      ),
-                    ),
-                  );
+              context.appRouter.push(
+                OtpRoute(
+                  verificationPurpose: VerificationPurpose.register,
+                  dialCode: state.selectedCountry.phoneCode,
+                  registrationRequestBody: requestBody,
+                  phoneNumber: state.phoneNumber ?? '',
+                  otp: otp,
+                  onOtpValidated: () async {},
+                ),
+              );
 
               emit(state.copyWith(requestStatus: RequestStatus.success));
             }),

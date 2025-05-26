@@ -11,6 +11,7 @@ import 'package:pinput/pinput.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
@@ -19,7 +20,6 @@ import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -32,6 +32,10 @@ class OtpView extends StatefulWidget {
   final String dialCode;
   final String phoneNumber;
   final String otp;
+
+  /// The request body for registration.
+  /// This is used when the verification purpose is for registration.
+  final Map<String, dynamic>? registrationRequestBody;
 
 
   /// The purpose of the verification. It can be used for login, register, update password, or switch account.
@@ -46,6 +50,7 @@ class OtpView extends StatefulWidget {
     required this.phoneNumber,
     required this.otp,
     required this.verificationPurpose,
+    this.registrationRequestBody,
     this.onOtpValidated,
     super.key,
   });
@@ -115,6 +120,7 @@ class _OtpViewState extends State<OtpView> {
     final StackRouter appRouter = context.appRouter;
     final String errorMessage = await context.read<OtpCubit>().validateOtp(
           context: context,
+          registrationBody: widget.registrationRequestBody,
           otp: otpController.text,
           dialCode: widget.dialCode,
           phoneNumber: widget.phoneNumber,
@@ -190,9 +196,15 @@ class _OtpViewState extends State<OtpView> {
         ),
         body: BlocProvider<OtpCubit>(
           create: (BuildContext context) {
+            final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
             final OtpCubit cubit = OtpCubit(
+              SalonRepository(
+                apiBaseHelper: apiBaseHelper,
+                salonId: '0',
+                userId: ''
+              ),
               UserRepository(
-                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                apiBaseHelper: apiBaseHelper,
                 userId: '0',
                 salonId: '0',
               ),
