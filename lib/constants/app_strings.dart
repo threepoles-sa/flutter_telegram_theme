@@ -1,3 +1,5 @@
+import 'package:sharik_app_core/data/models/filter_data.dart';
+
 final class AppStrings {
   AppStrings._();
 
@@ -207,4 +209,33 @@ final class AppStrings {
   static const String generalReportKey = 'generalReport';
   static const String purchasesBarChartDataKey = 'purchasesBarChartData';
   static const String revenueBarChartDataKey = 'revenueBarChartData';
+
+  // Period-aware cache key helpers
+  static String periodAwareGeneralReportKey(PeriodFilter? periodFilter) {
+    if (periodFilter == null) {
+      return '${generalReportKey}_custom';
+    }
+    return '${generalReportKey}_${periodFilter.name}';
+  }
+
+  static String periodAwareGeneralPurchasesReportKey(PeriodFilter? periodFilter) {
+    if (periodFilter == null) {
+      return '${generalPurchasesReportKey}_custom';
+    }
+    return '${generalPurchasesReportKey}_${periodFilter.name}';
+  }
+
+  static String periodAwarePurchasesBarChartDataKey(PeriodFilter? periodFilter) {
+    if (periodFilter == null) {
+      return '${purchasesBarChartDataKey}_custom';
+    }
+    return '${purchasesBarChartDataKey}_${periodFilter.name}';
+  }
+
+  static String periodAwareRevenueBarChartDataKey(PeriodFilter? periodFilter) {
+    if (periodFilter == null) {
+      return '${revenueBarChartDataKey}_custom';
+    }
+    return '${revenueBarChartDataKey}_${periodFilter.name}';
+  }
 }

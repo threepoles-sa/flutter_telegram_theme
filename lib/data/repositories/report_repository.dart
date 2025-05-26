@@ -25,14 +25,16 @@ class ReportRepository extends AbstractRepository {
   ///
   /// - startDate: The start date of the report
   /// - endDate: The end date of the report
+  /// - periodFilter: The period filter for cache key differentiation
   Future<Either<ApiException, FinancialReport>> getGeneralPurchasesReport({
     required DateTime startDate,
     required DateTime endDate,
+    PeriodFilter? periodFilter,
   }) async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
-        return _localReportsDataSource.getCachedGeneralPurchasesReport();
+        return _localReportsDataSource.getCachedGeneralPurchasesReport(periodFilter);
       }
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: Endpoints.generalPurchasesReport,
@@ -60,7 +62,7 @@ class ReportRepository extends AbstractRepository {
               : <DateTime>[],
         );
         await _localReportsDataSource
-            .cacheGeneralPurchasesReport(financialReport);
+            .cacheGeneralPurchasesReport(financialReport, periodFilter);
         return Right<ApiException, FinancialReport>(
           financialReport,
         );
@@ -100,14 +102,16 @@ class ReportRepository extends AbstractRepository {
   ///
   /// - startDate: The start date of the report
   /// - endDate: The end date of the report
+  /// - periodFilter: The period filter for cache key differentiation
   Future<Either<ApiException, FinancialReport>> getGeneralReport({
     required DateTime startDate,
     required DateTime endDate,
+    PeriodFilter? periodFilter,
   }) async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
-        return _localReportsDataSource.getCachedGeneralReport();
+        return _localReportsDataSource.getCachedGeneralReport(periodFilter);
       }
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: Endpoints.generalReport,
@@ -139,6 +143,7 @@ class ReportRepository extends AbstractRepository {
         );
         await _localReportsDataSource.cacheGeneralReport(
           financialReport,
+          periodFilter,
         );
         return Right<ApiException, FinancialReport>(
           financialReport,
@@ -179,16 +184,18 @@ class ReportRepository extends AbstractRepository {
   ///
   /// - startDate: The start date of the chart data
   /// - endDate: The end date of the chart data
+  /// - periodFilter: The period filter for cache key differentiation
   Future<Either<ApiException, FinancialReport>> getPurchasesBarChartData({
     required DateTime startDate,
     required DateTime endDate,
     required GroupBy groupBy,
+    PeriodFilter? periodFilter,
   }) async {
     final String endpoint = Endpoints.purchasesBarChartData;
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
-        return _localReportsDataSource.getCachedPurchasesBarChartData();
+        return _localReportsDataSource.getCachedPurchasesBarChartData(periodFilter);
       }
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: endpoint,
@@ -215,6 +222,7 @@ class ReportRepository extends AbstractRepository {
           );
         await _localReportsDataSource.cachePurchasesBarChartData(
           financialReport,
+          periodFilter,
         );
         return Right<ApiException, FinancialReport>(
           financialReport,
@@ -330,15 +338,17 @@ class ReportRepository extends AbstractRepository {
   ///
   /// - startDate: The start date of the chart data
   /// - endDate: The end date of the chart data
+  /// - periodFilter: The period filter for cache key differentiation
   Future<Either<ApiException, FinancialReport>> getRevenueBarChartData({
     required DateTime startDate,
     required DateTime endDate,
     required GroupBy groupBy,
+    PeriodFilter? periodFilter,
   }) async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
-        return _localReportsDataSource.getCachedRevenueBarChartData();
+        return _localReportsDataSource.getCachedRevenueBarChartData(periodFilter);
       }
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: Endpoints.revenueBarChartData,
@@ -370,6 +380,7 @@ class ReportRepository extends AbstractRepository {
           );
         await _localReportsDataSource.cacheRevenueBarChartData(
           financialReport,
+          periodFilter,
         );
         return Right<ApiException, FinancialReport>(
           financialReport,

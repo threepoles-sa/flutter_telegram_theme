@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
@@ -5,18 +7,19 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
+import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class LocalReportsDataSource {
   Future<Either<ApiException, FinancialReport>>
-      getCachedGeneralPurchasesReport() async {
+      getCachedGeneralPurchasesReport(PeriodFilter? periodFilter) async {
     try {
       final Box<FinancialReport> financialReportBox =
           await Hive.openBox<FinancialReport>(
               AppStrings.financialReportBoxName);
 
       final FinancialReport? cachedFinancialReport =
-          financialReportBox.get(AppStrings.generalPurchasesReportKey);
+          financialReportBox.get(AppStrings.periodAwareGeneralPurchasesReportKey(periodFilter));
 
       if (cachedFinancialReport != null) {
         return Right<ApiException, FinancialReport>(cachedFinancialReport);
@@ -39,14 +42,14 @@ class LocalReportsDataSource {
   }
 
   Future<bool> cacheGeneralPurchasesReport(
-      FinancialReport generalPurchasesReport) async {
+      FinancialReport generalPurchasesReport, PeriodFilter? periodFilter) async {
     try {
       final Box<FinancialReport> financialReportBox =
           await Hive.openBox<FinancialReport>(
               AppStrings.financialReportBoxName);
 
       await financialReportBox.put(
-        AppStrings.generalPurchasesReportKey,
+        AppStrings.periodAwareGeneralPurchasesReportKey(periodFilter),
         generalPurchasesReport,
       );
 
@@ -56,14 +59,15 @@ class LocalReportsDataSource {
     }
   }
 
-  Future<Either<ApiException, FinancialReport>> getCachedGeneralReport() async {
+  Future<Either<ApiException, FinancialReport>> getCachedGeneralReport(PeriodFilter? periodFilter) async {
     try {
+      log('-=-= Fetching cached general report for period: $periodFilter');
       final Box<FinancialReport> financialReportBox =
           await Hive.openBox<FinancialReport>(
               AppStrings.financialReportBoxName);
 
       final FinancialReport? cachedFinancialReport =
-          financialReportBox.get(AppStrings.generalReportKey);
+          financialReportBox.get(AppStrings.periodAwareGeneralReportKey(periodFilter));
 
       if (cachedFinancialReport != null) {
         return Right<ApiException, FinancialReport>(cachedFinancialReport);
@@ -85,14 +89,14 @@ class LocalReportsDataSource {
     }
   }
 
-  Future<bool> cacheGeneralReport(FinancialReport generalReport) async {
+  Future<bool> cacheGeneralReport(FinancialReport generalReport, PeriodFilter? periodFilter) async {
     try {
       final Box<FinancialReport> financialReportBox =
           await Hive.openBox<FinancialReport>(
               AppStrings.financialReportBoxName);
 
       await financialReportBox.put(
-        AppStrings.generalReportKey,
+        AppStrings.periodAwareGeneralReportKey(periodFilter),
         generalReport,
       );
 
@@ -103,14 +107,14 @@ class LocalReportsDataSource {
   }
 
   Future<Either<ApiException, FinancialReport>>
-      getCachedPurchasesBarChartData() async {
+      getCachedPurchasesBarChartData(PeriodFilter? periodFilter) async {
     try {
       final Box<FinancialReport> financialReportBox =
           await Hive.openBox<FinancialReport>(
               AppStrings.financialReportBoxName);
 
       final FinancialReport? cachedFinancialReport =
-          financialReportBox.get(AppStrings.purchasesBarChartDataKey);
+          financialReportBox.get(AppStrings.periodAwarePurchasesBarChartDataKey(periodFilter));
 
       if (cachedFinancialReport != null) {
         return Right<ApiException, FinancialReport>(cachedFinancialReport);
@@ -133,14 +137,14 @@ class LocalReportsDataSource {
   }
 
   Future<bool> cachePurchasesBarChartData(
-      FinancialReport purchasesBarChartData) async {
+      FinancialReport purchasesBarChartData, PeriodFilter? periodFilter) async {
     try {
       final Box<FinancialReport> financialReportBox =
           await Hive.openBox<FinancialReport>(
               AppStrings.financialReportBoxName);
 
       await financialReportBox.put(
-        AppStrings.purchasesBarChartDataKey,
+        AppStrings.periodAwarePurchasesBarChartDataKey(periodFilter),
         purchasesBarChartData,
       );
 
@@ -151,14 +155,14 @@ class LocalReportsDataSource {
   }
 
   Future<Either<ApiException, FinancialReport>>
-      getCachedRevenueBarChartData() async {
+      getCachedRevenueBarChartData(PeriodFilter? periodFilter) async {
     try {
       final Box<FinancialReport> financialReportBox =
           await Hive.openBox<FinancialReport>(
               AppStrings.financialReportBoxName);
 
       final FinancialReport? cachedFinancialReport =
-          financialReportBox.get(AppStrings.revenueBarChartDataKey);
+          financialReportBox.get(AppStrings.periodAwareRevenueBarChartDataKey(periodFilter));
 
       if (cachedFinancialReport != null) {
         return Right<ApiException, FinancialReport>(cachedFinancialReport);
@@ -181,14 +185,14 @@ class LocalReportsDataSource {
   }
 
   Future<bool> cacheRevenueBarChartData(
-      FinancialReport revenueBarChartData) async {
+      FinancialReport revenueBarChartData, PeriodFilter? periodFilter) async {
     try {
       final Box<FinancialReport> financialReportBox =
           await Hive.openBox<FinancialReport>(
               AppStrings.financialReportBoxName);
 
       await financialReportBox.put(
-        AppStrings.revenueBarChartDataKey,
+        AppStrings.periodAwareRevenueBarChartDataKey(periodFilter),
         revenueBarChartData,
       );
 
