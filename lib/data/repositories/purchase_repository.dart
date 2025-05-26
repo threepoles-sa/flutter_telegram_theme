@@ -57,6 +57,7 @@ class PurchasesRepository extends AbstractRepository {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: purchasesEndpoint,
         body: FormData.fromMap(<String, dynamic>{
+          'name': 'purchase',
           'user_id': newPurchase.beneficiary?.id,
           'date': newPurchase.boughtAt.toServerDateTimeOnlyFormat,
           'status': newPurchase.status.name,

@@ -1,6 +1,13 @@
 # Changelog
 
 
+## 0.0.52 (2025-05-26)
+
+- Purchases beneficiary.
+- Show bonus note.
+- Fix: form validation issues in the purchase form.
+
+
 ## 0.0.51 (2025-05-25)
 
 - Update contracts and incentives endpoints, to fix filtering issues.
