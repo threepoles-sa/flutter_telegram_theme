@@ -395,7 +395,7 @@ class ReportRepository extends AbstractRepository {
                 id: dataMap['id']?.toString(),
                 name: dataMap['name']?.toString() ?? '',
                 imgUrl: dataMap['img']?.toString(),
-                role: UserRole.from(dataMap['current_role']?.toString() ?? ''),
+                role: UserRole.from(dataMap['role']?.toString() ?? ''),
               ),
               totalIncome:
                   double.tryParse(dataMap['salon_income'].toString()) ?? 0,
