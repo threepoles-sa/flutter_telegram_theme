@@ -12,52 +12,7 @@
           "package_name": "com.ninetwenty.salon"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "859965633082-16blbb3tp3krd8ql54743ltbl2uf20h3.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.ninetwenty.salon",
-            "certificate_hash": "6f165f9616f8158c46125aa098df30f791f75fa1"
-          }
-        },
-        {
-          "client_id": "859965633082-69n5li3oc0dqr8dg4efslccea3i8cf42.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.ninetwenty.salon",
-            "certificate_hash": "5f23e19b495072332e46dbf838e755ab2115fb01"
-          }
-        },
-        {
-          "client_id": "859965633082-8ahnjor8bmgf8490di8ipmlhnsmk8rq5.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.ninetwenty.salon",
-            "certificate_hash": "2e5fc3e6a5206070218f461c3cf63ccd294c03c1"
-          }
-        },
-        {
-          "client_id": "859965633082-iro82qsr2fpoovb5s1cindb23ne7oabh.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.ninetwenty.salon",
-            "certificate_hash": "0ee3aa8a398b4b374bee84033dcfa31d47215e06"
-          }
-        },
-        {
-          "client_id": "859965633082-tnpvk1aqkilj9gjkjc3hvu3ov7ujbe35.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.ninetwenty.salon",
-            "certificate_hash": "9b5145fa417813b531ad2c0e74fa92153bfd413e"
-          }
-        },
-        {
-          "client_id": "859965633082-0gbietms7tq4dk4b1q0jeg9t4c1bfba5.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
           "current_key": "AIzaSyAWIQPwXh_VD0X63hojefI288opsNNoQQ0"
@@ -65,19 +20,7 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "859965633082-0gbietms7tq4dk4b1q0jeg9t4c1bfba5.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "859965633082-rhp8iom5gaesp5r4ano94i009pma86rc.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.ninetwenty.salon"
-              }
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     },
@@ -88,52 +31,7 @@
           "package_name": "com.ninetwenty.salon.management"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "859965633082-0lp3qtd02oo3i4h63b232olg8jm8jaob.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.ninetwenty.salon.management",
-            "certificate_hash": "5f23e19b495072332e46dbf838e755ab2115fb01"
-          }
-        },
-        {
-          "client_id": "859965633082-9tkreq7me8ushqmhdfmn8pmjd732lmbj.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.ninetwenty.salon.management",
-            "certificate_hash": "6f165f9616f8158c46125aa098df30f791f75fa1"
-          }
-        },
-        {
-          "client_id": "859965633082-gvor5j5o09b8cjc2e181o25tnvio95eb.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.ninetwenty.salon.management",
-            "certificate_hash": "2e5fc3e6a5206070218f461c3cf63ccd294c03c1"
-          }
-        },
-        {
-          "client_id": "859965633082-je5bkb9ievfb3sma47b83cdumt0s8bko.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.ninetwenty.salon.management",
-            "certificate_hash": "0ee3aa8a398b4b374bee84033dcfa31d47215e06"
-          }
-        },
-        {
-          "client_id": "859965633082-m4ksv177f37vlhr65bi96etqr521an53.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.ninetwenty.salon.management",
-            "certificate_hash": "9b5145fa417813b531ad2c0e74fa92153bfd413e"
-          }
-        },
-        {
-          "client_id": "859965633082-0gbietms7tq4dk4b1q0jeg9t4c1bfba5.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
           "current_key": "AIzaSyAWIQPwXh_VD0X63hojefI288opsNNoQQ0"
@@ -141,19 +39,7 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "859965633082-0gbietms7tq4dk4b1q0jeg9t4c1bfba5.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "859965633082-rhp8iom5gaesp5r4ano94i009pma86rc.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.ninetwenty.salon"
-              }
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     },
@@ -164,12 +50,7 @@
           "package_name": "com.threepoles.sharik"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "859965633082-0gbietms7tq4dk4b1q0jeg9t4c1bfba5.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
           "current_key": "AIzaSyAWIQPwXh_VD0X63hojefI288opsNNoQQ0"
@@ -177,19 +58,7 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "859965633082-0gbietms7tq4dk4b1q0jeg9t4c1bfba5.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "859965633082-rhp8iom5gaesp5r4ano94i009pma86rc.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.ninetwenty.salon"
-              }
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }

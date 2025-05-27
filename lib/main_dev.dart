@@ -1,4 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -23,12 +25,29 @@ void main() async {
   flavor = Flavor.dev;
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+
+
+  // Ensure that the necessary dependencies are initialized.
   await Future.wait(
     <Future<void>>[
       EasyLocalization.ensureInitialized(),
       AppNotificationsServices.init(),
+      Firebase.initializeApp().then(
+        (FirebaseApp value) async {
+          final FirebaseRemoteConfig remoteConfig =
+              FirebaseRemoteConfig.instance;
+          await remoteConfig.setConfigSettings(
+            RemoteConfigSettings(
+              fetchTimeout: const Duration(seconds: 10),
+              minimumFetchInterval: const Duration(hours: 1),
+            ),
+          );
+          await remoteConfig.fetchAndActivate();
+        },
+      ),
     ],
   );
+
 
   /* Initializing OneSignal */
   if (!kIsWeb) {

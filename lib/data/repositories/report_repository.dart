@@ -111,7 +111,7 @@ class ReportRepository extends AbstractRepository {
         return Right<ApiException, FinancialReport>(
           FinancialReport(
             totalIncome:
-                double.tryParse(dataMap['total_income'].toString()) ?? 0,
+                double.tryParse(dataMap['salon_income'].toString()) ?? 0,
             totalPurchases:
                 double.tryParse(dataMap['total_purchases'].toString()) ?? 0,
             totalIncentives:
@@ -395,7 +395,7 @@ class ReportRepository extends AbstractRepository {
                 id: dataMap['id']?.toString(),
                 name: dataMap['name']?.toString() ?? '',
                 imgUrl: dataMap['img']?.toString(),
-                role: UserRole.from(dataMap['current_role']?.toString() ?? ''),
+                role: UserRole.from(dataMap['role']?.toString() ?? ''),
               ),
               totalIncome:
                   double.tryParse(dataMap['salon_income'].toString()) ?? 0,

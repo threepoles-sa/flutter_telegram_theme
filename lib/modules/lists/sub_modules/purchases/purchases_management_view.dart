@@ -551,25 +551,25 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                             children: dailyPurchases[dayIndex]!
                                                 .asMap()
                                                 .entries
-                                                .map((entry) {
+                                                .map((
+                                              MapEntry<int, Purchase> entry,
+                                            ) {
                                               final Purchase purchase =
                                                   entry.value;
-                                              final User createdBy = state
+                                              final User beneficiary = state
                                                       .specialists
                                                       .firstWhereOrNull(
                                                     (User element) =>
                                                         element.id ==
-                                                        purchase.creatorId,
+                                                        purchase.beneficiaryId,
                                                   ) ??
-                                                  state.specialists
-                                                      .firstOrNull ??
                                                   kNullUser;
 
                                               return PurchaseCard(
                                                 currency: currency,
                                                 purchase: purchase,
                                                 timeFormat: timeFormat,
-                                                user: createdBy,
+                                                user: beneficiary,
                                                 onTap: () =>
                                                     isFunctionActionAccessible(
                                                   action: FunctionAction
@@ -579,10 +579,6 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                             PurchaseDetailsRoute(
                                                               purchase:
                                                                   purchase,
-                                                              createdBy:
-                                                                  createdBy,
-                                                              beneficiaries: state
-                                                                  .specialists,
                                                               onPurchaseUpdated:
                                                                   (
                                                                 Purchase

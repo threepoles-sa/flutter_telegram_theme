@@ -35,14 +35,10 @@ import 'package:world_countries/world_countries.dart';
 class PurchaseDetailsView extends StatefulWidget {
   final Purchase purchase;
   final bool isNewPurchase;
-  final User createdBy;
-  final List<User> beneficiaries;
   final void Function(Purchase updatedPurchase)? onPurchaseUpdated;
 
   const PurchaseDetailsView({
     required this.purchase,
-    required this.beneficiaries,
-    required this.createdBy,
     this.isNewPurchase = false,
     this.onPurchaseUpdated,
     super.key,
@@ -56,6 +52,8 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
   final AppServices appServices = GetIt.I.get<AppServices>();
   late User currentUser;
   late Salon salon;
+  late User beneficiary;
+  late User createdBy;
   final EdgeInsetsGeometry rowPadding =
       const EdgeInsets.symmetric(vertical: 8, horizontal: 12);
   final EdgeInsetsGeometry cardPadding =
@@ -71,6 +69,8 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
     super.initState();
     currentUser = appServices.user ?? kNullUser;
     salon = appServices.salon ?? kNullSalon;
+    beneficiary = widget.purchase.beneficiary ?? kNullUser;
+    createdBy = widget.purchase.createdBy ?? kNullUser;
     isCash = widget.purchase.paymentMethod.isCash;
     isCredit = widget.purchase.paymentMethod.isCredit;
     isCashCredit = widget.purchase.paymentMethod.isCashAndCredit;
@@ -127,7 +127,19 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
               return BlocBuilder<PurchaseDetailsCubit, PurchaseDetailsState>(
                 builder: (BuildContext context, PurchaseDetailsState state) {
                   final Purchase purchase = state.purchase;
-                  logger.i('PurchaseDetailsView: ${purchase.supplier}');
+
+                  // Beneficiary variables
+                  final String beneficiaryName =
+                      beneficiary.role.isAdmin ? salon.name : beneficiary.name;
+                  final String beneficiaryPhoneNumber =
+                      beneficiary.fullPhoneNumber.formatPhoneNumber;
+                  final dynamic beneficiaryImagePath = beneficiary.role.isAdmin
+                      ? salon.imagePath.isBlank
+                          ? kPersonPlaceholder.image
+                          : salon.imagePath ?? ''
+                      : beneficiary.imgUrl.isBlank
+                          ? kPersonPlaceholder.image
+                          : beneficiary.imgUrl ?? '';
 
                   // badge variables
                   Color badgeColor = kLightGreenColor;
@@ -156,20 +168,6 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                     LocaleKeys.user_data.tr(),
                                     style: textTheme.titleMedium,
                                   ),
-                                  // Row(
-                                  //   children: <Widget>[
-                                  //     const Icon(
-                                  //       Icons.edit_outlined,
-                                  //       color: kDarkWhiteColor400,
-                                  //     ),
-                                  //     Text(
-                                  //       LocaleKeys.edit.tr(),
-                                  //       style: textTheme.bodyLarge?.copyWith(
-                                  //         color: kDarkWhiteColor400,
-                                  //       ),
-                                  //     ),
-                                  //   ],
-                                  // ),
                                 ],
                               ),
                               body: Row(
@@ -188,17 +186,11 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                       radius: 34,
                                       backgroundColor: kWhiteColor200,
                                       backgroundImage:
-                                          widget.createdBy.role.isAdmin
-                                              ? salon.imagePath.isBlank
-                                                  ? kPersonPlaceholder.image
-                                                  : CachedNetworkImageProvider(
-                                                      salon.imagePath ?? '',
-                                                    )
-                                              : currentUser.imgUrl == null
-                                                  ? kPersonPlaceholder.image
-                                                  : CachedNetworkImageProvider(
-                                                      currentUser.imgUrl ?? '',
-                                                    ),
+                                          beneficiaryImagePath is ImageProvider
+                                              ? beneficiaryImagePath
+                                              : CachedNetworkImageProvider(
+                                                  beneficiaryImagePath,
+                                                ),
                                     ),
                                   ),
                                   Column(
@@ -208,15 +200,14 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                       Padding(
                                         padding: rowPadding,
                                         child: Text(
-                                          widget.createdBy.name,
+                                          beneficiaryName,
                                           style: textTheme.titleMedium,
                                         ),
                                       ),
                                       Padding(
                                         padding: rowPadding,
                                         child: Text(
-                                          widget.createdBy.fullPhoneNumber
-                                              .formatPhoneNumber,
+                                          beneficiaryPhoneNumber,
                                           style: textTheme.bodyLarge,
                                           textDirection: TextDirection.ltr,
                                         ),
@@ -240,7 +231,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                 children: <Widget>[
                                   SimpleTableRow(
                                     title: LocaleKeys.created_by.tr(),
-                                    value: widget.createdBy.name,
+                                    value: createdBy.name,
                                   ),
                                   // Reservation status
                                   SimpleTableRow(
@@ -304,7 +295,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                                   .supplier?.fullPhoneNumber ??
                                               '';
                                           if (phoneNumber.isNotEmpty) {
-                                            String url = 'tel:$phoneNumber';
+                                            String url = 'tel:+$phoneNumber';
                                             if (await canLaunchUrlString(url)) {
                                               await launchUrlString(url);
                                             } else {}

@@ -1,8 +1,67 @@
 # Changelog
 
+
+## 0.0.56 (2025-05-27)
+
+- Fix: Show only active users in the new purchases module.
+
+
+## 0.0.55 (2025-05-26)
+
+- Fix: package name.
+
+
+## 0.0.54 (2025-05-26)
+
+- Fix: package name.
+
+
+## 0.0.53 (2025-05-26)
+
+- Fix: creating an account without verification.
+
+
+
+## 0.0.52 (2025-05-26)
+
+- Purchases beneficiary.
+- Show bonus note.
+- Fix: form validation issues in the purchase form.
+
+
+## 0.0.51 (2025-05-25)
+
+- Update contracts and incentives endpoints, to fix filtering issues.
+- Loading indicators while updating specialist availability status.
+
+
+## 0.0.50 (2025-05-25)
+
+- Refactor: Split financial history contracts and incentives pages into separate part files for better modularity.
+- Integrate Firebase Remote Config and initialize it in all main entry points (dev, staging, production).
+- Update supervisor permission hints in translations for improved clarity.
+
+
+
+## 0.0.49 (2025-05-24)
+
+- Update name validation in the account information page.
+
+
+## 0.0.48 (2025-05-22)
+
+- Enable the supervisor to manage services.
+- Enhance charts in the financial report page.
+- Hide inactive users in the switch account page.
+- Fix updating working hours during loading.
+
+
 ## 0.0.47 (2025-05-22)
 
 - Upgrade to Flutter 3.32.0.
+- Remove user role from login page.
+- Improve validation messages for new reservation module.
+- Terms and Conditions button in the list page.
 
 
 ## 0.0.46 (2025-05-21)

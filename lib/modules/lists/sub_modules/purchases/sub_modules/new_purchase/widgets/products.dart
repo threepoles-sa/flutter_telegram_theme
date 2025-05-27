@@ -480,7 +480,7 @@ class _ProductsState extends State<Products> {
                         child: DottedBorder(
                           options: const RectDottedBorderOptions(
                             strokeWidth: 1,
-                            color: kWhiteColor300,
+                            color: kPrimaryColor,
                             dashPattern: <double>[
                               8,
                               10,
@@ -493,7 +493,7 @@ class _ProductsState extends State<Products> {
                               child: Text(
                                 LocaleKeys.add_new_product.tr(),
                                 style: textTheme.titleLarge?.copyWith(
-                                  color: kDarkWhiteColor500,
+                                  color: kPrimaryColor,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),

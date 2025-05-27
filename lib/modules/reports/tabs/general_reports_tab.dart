@@ -33,7 +33,8 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
         final String? error =
             await context.read<ReportsCubit>().fetchGeneralReport();
 
-        if (error?.isNotBlank ?? false) {
+
+        if ((error?.isNotBlank ?? false) && context.mounted) {
           context.showErrorSnackBar(
             message: error ?? LocaleKeys.error_happened.tr(),
           );

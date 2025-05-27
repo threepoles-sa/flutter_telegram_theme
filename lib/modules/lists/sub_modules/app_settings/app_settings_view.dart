@@ -270,9 +270,7 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                             (BuildContext context, AppSettingsState state) {
                           final bool isQuickLoginEnabled =
                               state.authSettings.isQuickLoginEnabled(
-                            !kIsWeb
-                                ? user.phoneNumber ?? ''
-                                : '',
+                            !kIsWeb ? user.phoneNumber ?? '' : '',
                           );
                           return Column(
                             children: <Widget>[
@@ -386,47 +384,43 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                               ),
 
                               // 2.5 Font size
-                              // Padding(
-                              //   padding: rowPadding,
-                              //   child: getSettingItem(
-                              //     title: Text(
-                              //       LocaleKeys.font_size.tr(),
-                              //       style: textTheme.bodyLarge,
-                              //     ),
-                              //     trailing: ToggleButtons(                                constraints: toggleButtonConstraints,
-
-                              //       splashColor: kTransparent,
-                              //       highlightColor: kTransparent,
-                              //       hoverColor: kTransparent,
-                              //       focusColor: kTransparent,
-                              //       onPressed: (int index) {
-                              //         context
-                              //             .read<AppSettingsCubit>()
-                              //             .updateFontSize(
-                              //               index == 0 ? 0 : 4,
-                              //             );
-                              //       },
-                              //       isSelected: <bool>[
-                              //         state.userPreferences.extraFontSize == 0,
-                              //         state.userPreferences.extraFontSize == 4,
-                              //       ],
-                              //       children: <Widget>[
-                              //         ToggleOption(
-                              //           title: LocaleKeys.regular.tr(),
-                              //           minWidth: 100.0,
-                              //           isSelected:
-                              //               state.userPreferences.extraFontSize ==
-                              //                   0,
-                              //         ),
-                              //         ToggleOption(
-                              //           title: LocaleKeys.large.tr(),
-                              //           minWidth: 100.0,
-                              //           isSelected:
-                              //               state.userPreferences.extraFontSize ==
-                              //                   4,
-                              //         ),
-                              //       ],
-                              //     ),
+                              // getSettingItem(
+                              //   textTheme: textTheme,
+                              //   title: LocaleKeys.font_size.tr(),
+                              //   trailing: ToggleButtons(
+                              //     constraints: toggleButtonConstraints,
+                              //     splashColor: kTransparent,
+                              //     highlightColor: kTransparent,
+                              //     hoverColor: kTransparent,
+                              //     focusColor: kTransparent,
+                              //     onPressed: (int index) {
+                              //       context
+                              //           .read<AppSettingsCubit>()
+                              //           .updateFontSize(
+                              //             context,
+                              //             index == 0 ? 0 : 4,
+                              //           );
+                              //     },
+                              //     isSelected: <bool>[
+                              //       state.userPreferences.extraFontSize == 0,
+                              //       state.userPreferences.extraFontSize == 4,
+                              //     ],
+                              //     children: <Widget>[
+                              //       ToggleOption(
+                              //         title: LocaleKeys.regular.tr(),
+                              //         minWidth: 100.0,
+                              //         isSelected: state.userPreferences
+                              //                 .extraFontSize ==
+                              //             0,
+                              //       ),
+                              //       ToggleOption(
+                              //         title: LocaleKeys.large.tr(),
+                              //         minWidth: 100.0,
+                              //         isSelected: state.userPreferences
+                              //                 .extraFontSize ==
+                              //             4,
+                              //       ),
+                              //     ],
                               //   ),
                               // ),
 

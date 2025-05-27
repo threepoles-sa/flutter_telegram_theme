@@ -19,16 +19,12 @@ part 'update_phone_number_state.dart';
 
 class UpdatePhoneNumberCubit extends Cubit<UpdatePhoneNumberState> {
   final UserRepository _userRepository;
-  final User _user;
-  final String _salonId;
 
   UpdatePhoneNumberCubit({
     required User user,
     required String salonId,
     required ApiBaseHelper apiBaseHelper,
-  })  : _user = user,
-        _salonId = salonId,
-        _userRepository = UserRepository(
+  })  : _userRepository = UserRepository(
           userId: user.id ?? '',
           salonId: salonId,
           apiBaseHelper: apiBaseHelper,

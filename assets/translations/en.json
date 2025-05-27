@@ -826,7 +826,7 @@
   "financial_record": "Financial record",
   "update_contract_hint": "The contract will be automatically calculated in your financial reports for this month, ensuring the accuracy of your salon's financial data.",
   "add_value_less_than_or_equal_100": "Add value less than or equal 100",
-  "supervisor_permission_list_hint": "• Add reservations for specialists.\n• Follow up on financial reports for your salon.",
+  "supervisor_permission_list_hint": "• Add reservations for specialists.\n• Add purchases for specialists.\n• Follow up on financial reports for your salon.\n• Manage services and packages.",
   "total_group_services_price_must_be_less": "Total package price must be less than or equal to the total group services price",
   "cashier_mode": "Cashier mode",
   "cashier_mode_description": "When this option is activated, the form will be automatically reset after each reservation, allowing you to add new reservations quickly and easily.",
@@ -836,8 +836,13 @@
   "deduction_date": "Deduction date",
   "specialist_name_should_be_at_least_3_characters": "The specialist name must be at least 3 characters",
   "the_salon_name_must_be_at_least_3_characters": "The salon name must be at least 3 characters",
+  "the_name_must_be_at_least_3_characters": "The name must be at least 3 characters",
   "no_services_found": "No services found",
   "no_services_packages_found": "No packages found",
   "load_more_contract_changes": "Load more contract changes",
-  "from_and_to_times_cannot_be_equal": "Opening and closing times cannot be equal"
+  "beneficiary_of_purchases": "Beneficiary of purchases",
+  "from_and_to_times_cannot_be_equal": "Opening and closing times cannot be equal",
+  "please_select_specialist": "Please select a specialist",
+  "please_enter_client_phone_number": "Please enter the client's phone number",
+  "select_beneficiary": "Select beneficiary of purchases"
 }

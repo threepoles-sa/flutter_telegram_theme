@@ -622,11 +622,17 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                     .setName(value),
                                 validator: (String? value) =>
                                     FormValidator.required(
-                                  value,
-                                  isUserSpecialist
-                                      ? LocaleKeys.enter_your_name.tr()
-                                      : LocaleKeys.enter_your_salon_name.tr(),
-                                ),
+                                      value,
+                                      isUserSpecialist
+                                          ? LocaleKeys.enter_your_name.tr()
+                                          : LocaleKeys.enter_your_salon_name
+                                              .tr(),
+                                    ) ??
+                                    ((value?.length ?? 0) < 3
+                                        ? LocaleKeys
+                                            .the_name_must_be_at_least_3_characters
+                                            .tr()
+                                        : null),
                               ),
                             ),
                           ),
@@ -647,45 +653,64 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                     color: kBlackColor900,
                                   ),
                                 ),
-                                suffixWidget: InkWell(
-                                  onTap: () => appRouter.push(
-                                    UpdatePhoneNumberRoute(
-                                      onPhoneNumberUpdated: (
-                                        User updatedClient,
-                                      ) {
-                                        phoneController.text = updatedClient
-                                            .fullPhoneNumber.formatPhoneNumber;
+                                suffixWidget:
+                                    BlocBuilder<AccountInformationCubit,
+                                        AccountInformationState>(
+                                  buildWhen: (
+                                    AccountInformationState previous,
+                                    AccountInformationState current,
+                                  ) =>
+                                      previous.requestStatus !=
+                                          current.requestStatus, 
+                                  builder: (BuildContext context, AccountInformationState state) => InkWell(
+                                      onTap: () => state.requestStatus.isLoading
+                                          ? null
+                                          : isFunctionNotAccessible(context)
+                                              ? null
+                                              : appRouter.push(
+                                                  UpdatePhoneNumberRoute(
+                                                    onPhoneNumberUpdated: (
+                                                      User updatedClient,
+                                                    ) {
+                                                      phoneController.text =
+                                                          updatedClient
+                                                              .fullPhoneNumber
+                                                              .formatPhoneNumber;
 
-                                        widget.onUpdated
-                                            ?.call(updatedClient, null);
-                                      },
-                                    ),
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12.0,
-                                    ),
-                                    child: Row(
-                                      spacing: 8,
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: <Widget>[
-                                        Text(
-                                          LocaleKeys.update.tr(),
-                                          textAlign: TextAlign.center,
-                                          style: textTheme.bodyLarge?.copyWith(
-                                            color: kPrimaryColor,
-                                          ),
+                                                      widget.onUpdated?.call(
+                                                        updatedClient,
+                                                        null,
+                                                      );
+                                                    },
+                                                  ),
+                                                ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 12.0,
                                         ),
-                                        const Icon(
-                                          Icons.edit,
-                                          color: kPrimaryColor,
-                                          size: 24,
+                                        child: Row(
+                                          spacing: 8,
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.center,
+                                          children: <Widget>[
+                                            Text(
+                                              LocaleKeys.update.tr(),
+                                              textAlign: TextAlign.center,
+                                              style:
+                                                  textTheme.bodyLarge?.copyWith(
+                                                color: kPrimaryColor,
+                                              ),
+                                            ),
+                                            const Icon(
+                                              Icons.edit,
+                                              color: kPrimaryColor,
+                                              size: 24,
+                                            ),
+                                          ],
                                         ),
-                                      ],
+                                      ),
                                     ),
-                                  ),
                                 ),
                               ),
                             ),
@@ -1518,8 +1543,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                               await salonRepository
                                                                   .deleteSalon();
                                                           return result.fold(
-                                                            (ApiException
-                                                                error) {
+                                                            (
+                                                              ApiException
+                                                                  error,
+                                                            ) {
                                                               throw error;
                                                             },
                                                             (_) {
@@ -1596,6 +1623,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                             isLoading: requestStatus.isLoading,
                             onLoadingText: LocaleKeys.saving_changes.tr(),
                             onPressed: () async {
+                              if (requestStatus.isLoading) {
+                                return;
+                              }
+
                               if (isFunctionNotAccessible(context)) {
                                 return;
                               }

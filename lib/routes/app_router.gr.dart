@@ -131,10 +131,8 @@ class FinancialHistoryRoute extends PageRouteInfo<FinancialHistoryRouteArgs> {
     builder: (data) {
       final pathParams = data.inheritedPathParams;
       final args = data.argsAs<FinancialHistoryRouteArgs>(
-        orElse:
-            () => FinancialHistoryRouteArgs(
-              specialistId: pathParams.getString('id'),
-            ),
+        orElse: () =>
+            FinancialHistoryRouteArgs(specialistId: pathParams.getString('id')),
       );
       return FinancialHistoryView(
         specialistId: args.specialistId,
@@ -493,10 +491,8 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
     builder: (data) {
       final pathParams = data.inheritedPathParams;
       final args = data.argsAs<NewReservationRouteArgs>(
-        orElse:
-            () => NewReservationRouteArgs(
-              reservationId: pathParams.optString('id'),
-            ),
+        orElse: () =>
+            NewReservationRouteArgs(reservationId: pathParams.optString('id')),
       );
       return NewReservationView(
         key: args.key,
@@ -583,6 +579,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
     required String phoneNumber,
     required String otp,
     required VerificationPurpose verificationPurpose,
+    Map<String, dynamic>? registrationRequestBody,
     Future<void> Function()? onOtpValidated,
     Key? key,
     List<PageRouteInfo>? children,
@@ -593,6 +590,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
            phoneNumber: phoneNumber,
            otp: otp,
            verificationPurpose: verificationPurpose,
+           registrationRequestBody: registrationRequestBody,
            onOtpValidated: onOtpValidated,
            key: key,
          ),
@@ -610,6 +608,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
         phoneNumber: args.phoneNumber,
         otp: args.otp,
         verificationPurpose: args.verificationPurpose,
+        registrationRequestBody: args.registrationRequestBody,
         onOtpValidated: args.onOtpValidated,
         key: args.key,
       );
@@ -623,6 +622,7 @@ class OtpRouteArgs {
     required this.phoneNumber,
     required this.otp,
     required this.verificationPurpose,
+    this.registrationRequestBody,
     this.onOtpValidated,
     this.key,
   });
@@ -635,13 +635,15 @@ class OtpRouteArgs {
 
   final VerificationPurpose verificationPurpose;
 
+  final Map<String, dynamic>? registrationRequestBody;
+
   final Future<void> Function()? onOtpValidated;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'OtpRouteArgs{dialCode: $dialCode, phoneNumber: $phoneNumber, otp: $otp, verificationPurpose: $verificationPurpose, onOtpValidated: $onOtpValidated, key: $key}';
+    return 'OtpRouteArgs{dialCode: $dialCode, phoneNumber: $phoneNumber, otp: $otp, verificationPurpose: $verificationPurpose, registrationRequestBody: $registrationRequestBody, onOtpValidated: $onOtpValidated, key: $key}';
   }
 }
 
@@ -710,8 +712,6 @@ class PlacePickerRouteArgs {
 class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
   PurchaseDetailsRoute({
     required Purchase purchase,
-    required List<User> beneficiaries,
-    required User createdBy,
     bool isNewPurchase = false,
     void Function(Purchase)? onPurchaseUpdated,
     Key? key,
@@ -720,8 +720,6 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
          PurchaseDetailsRoute.name,
          args: PurchaseDetailsRouteArgs(
            purchase: purchase,
-           beneficiaries: beneficiaries,
-           createdBy: createdBy,
            isNewPurchase: isNewPurchase,
            onPurchaseUpdated: onPurchaseUpdated,
            key: key,
@@ -737,8 +735,6 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
       final args = data.argsAs<PurchaseDetailsRouteArgs>();
       return PurchaseDetailsView(
         purchase: args.purchase,
-        beneficiaries: args.beneficiaries,
-        createdBy: args.createdBy,
         isNewPurchase: args.isNewPurchase,
         onPurchaseUpdated: args.onPurchaseUpdated,
         key: args.key,
@@ -750,18 +746,12 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
 class PurchaseDetailsRouteArgs {
   const PurchaseDetailsRouteArgs({
     required this.purchase,
-    required this.beneficiaries,
-    required this.createdBy,
     this.isNewPurchase = false,
     this.onPurchaseUpdated,
     this.key,
   });
 
   final Purchase purchase;
-
-  final List<User> beneficiaries;
-
-  final User createdBy;
 
   final bool isNewPurchase;
 
@@ -771,7 +761,7 @@ class PurchaseDetailsRouteArgs {
 
   @override
   String toString() {
-    return 'PurchaseDetailsRouteArgs{purchase: $purchase, beneficiaries: $beneficiaries, createdBy: $createdBy, isNewPurchase: $isNewPurchase, onPurchaseUpdated: $onPurchaseUpdated, key: $key}';
+    return 'PurchaseDetailsRouteArgs{purchase: $purchase, isNewPurchase: $isNewPurchase, onPurchaseUpdated: $onPurchaseUpdated, key: $key}';
   }
 }
 

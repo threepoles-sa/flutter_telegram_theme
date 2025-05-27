@@ -839,9 +839,14 @@ abstract class  LocaleKeys {
   static const deduction_date = 'deduction_date';
   static const specialist_name_should_be_at_least_3_characters = 'specialist_name_should_be_at_least_3_characters';
   static const the_salon_name_must_be_at_least_3_characters = 'the_salon_name_must_be_at_least_3_characters';
+  static const the_name_must_be_at_least_3_characters = 'the_name_must_be_at_least_3_characters';
   static const no_services_packages_found = 'no_services_packages_found';
   static const no_services_found = 'no_services_found';
   static const load_more_contract_changes = 'load_more_contract_changes';
   static const from_and_to_times_cannot_be_equal = 'from_and_to_times_cannot_be_equal';
+  static const please_select_specialist = 'please_select_specialist';
+  static const please_enter_client_phone_number = 'please_enter_client_phone_number';
+  static const beneficiary_of_purchases = 'beneficiary_of_purchases';
+  static const select_beneficiary = 'select_beneficiary';
 
 }

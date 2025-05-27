@@ -9,8 +9,8 @@ class NewPurchaseState extends Equatable {
   final Supplier? selectedSupplier;
   final String? invoiceNumber;
   final String? purchaseCategory;
-  final List<User> beneficiaries;
-  final List<User> users;
+  final User? selectedBeneficiary;
+  final List<User>? users;
   final List<Product> products;
   final List<Supplier> suppliers;
   final PaymentMethod paymentMethod;
@@ -29,8 +29,8 @@ class NewPurchaseState extends Equatable {
     this.selectedSupplier,
     this.invoiceNumber,
     this.purchaseCategory,
-    this.beneficiaries = const <User>[],
-    this.users = const <User>[],
+    this.selectedBeneficiary,
+    this.users,
     this.products = const <Product>[],
     this.suppliers = const <Supplier>[],
     this.paymentMethod = PaymentMethod.credit,
@@ -51,7 +51,6 @@ class NewPurchaseState extends Equatable {
     String? purchaseCategory,
     bool clearPurchaseCategory = false,
     List<User>? users,
-    List<User>? beneficiaries,
     List<Product>? products,
     List<Supplier>? suppliers,
     PaymentMethod? paymentMethod,
@@ -60,6 +59,7 @@ class NewPurchaseState extends Equatable {
     double? cash,
     List<String>? unvalidatedFields,
     Country? selectedCountry,
+    User? selectedBeneficiary,
   }) =>
       NewPurchaseState(
         purchasedTime: purchasedTime ?? this.purchasedTime,
@@ -73,7 +73,6 @@ class NewPurchaseState extends Equatable {
         purchaseCategory: clearPurchaseCategory
             ? null
             : purchaseCategory ?? this.purchaseCategory,
-        beneficiaries: beneficiaries ?? this.beneficiaries,
         users: users ?? this.users,
         products: products ?? this.products,
         suppliers: suppliers ?? this.suppliers,
@@ -82,6 +81,7 @@ class NewPurchaseState extends Equatable {
         credit: credit ?? this.credit,
         cash: cash ?? this.cash,
         selectedCountry: selectedCountry ?? this.selectedCountry,
+        selectedBeneficiary: selectedBeneficiary ?? this.selectedBeneficiary,
       );
 
   @override
@@ -94,7 +94,7 @@ class NewPurchaseState extends Equatable {
         selectedSupplier,
         invoiceNumber,
         purchaseCategory,
-        beneficiaries,
+        selectedBeneficiary,
         users,
         products,
         suppliers,

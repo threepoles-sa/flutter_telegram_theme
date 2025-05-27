@@ -982,26 +982,21 @@ class _RegisterViewState extends State<RegisterView> {
                     Padding(
                       padding: const EdgeInsets.only(top: 10),
                       child: BlocBuilder<RegisterCubit, RegisterState>(
-                        builder: (BuildContext context, RegisterState state) {
-                          // Enable button if the form is valid and the phone number and password are not empty.
-                          final bool isButtonEnabled = state.isFormValid;
-
-                          return IndicatorButton(
-                            onPressed: () {
-                              if (!state.requestStatus.isLoading &&
-                                  _formKey.currentState!.validate()) {
-                                context
-                                    .read<RegisterCubit>()
-                                    .registerSalon(context);
-                              }
-                            },
-                            text: LocaleKeys.send_verification_code.tr(),
-                            onLoadingText:
-                                LocaleKeys.sending_verification_code.tr(),
-                            isLoading: state.requestStatus.isLoading,
-                            isEnabled: isButtonEnabled && state.isFormValid,
-                          );
-                        },
+                        builder: (BuildContext context, RegisterState state) =>
+                            IndicatorButton(
+                          onPressed: () {
+                            if (!state.requestStatus.isLoading &&
+                                _formKey.currentState!.validate()) {
+                              context
+                                  .read<RegisterCubit>()
+                                  .registerSalon(context);
+                            }
+                          },
+                          text: LocaleKeys.send_verification_code.tr(),
+                          onLoadingText:
+                              LocaleKeys.sending_verification_code.tr(),
+                          isLoading: state.requestStatus.isLoading,
+                        ),
                       ),
                     ),
 
