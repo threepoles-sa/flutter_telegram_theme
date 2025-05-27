@@ -872,9 +872,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                         incentive: incentive,
                                         currency: currency,
                                         dateFormat: dateFormat,
-                                        trailing: 
-                                        isActive && 
-                                        currentUser.role.isAdmin &&
+                                        trailing: isActive &&
+                                                currentUser.role.isAdmin &&
                                                 !incentive.isCancelled
                                             ? GestureDetector(
                                                 behavior:
@@ -1122,12 +1121,20 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                     onIncentiveUpdated: (
                                                       Incentive incentive,
                                                     ) {
-                                                      context
-                                                          .read<
-                                                              SpecialistDetailsCubit>()
-                                                          .updateIncentive(
-                                                            incentive,
-                                                          );
+                                                      final SpecialistDetailsCubit
+                                                          cubit = context.read<
+                                                              SpecialistDetailsCubit>();
+
+                                                      if (incentive.deletedAt !=
+                                                          null) {
+                                                        cubit.removeIncentive(
+                                                          incentive,
+                                                        );
+                                                      } else {
+                                                        cubit.updateIncentive(
+                                                          incentive,
+                                                        );
+                                                      }
                                                     },
                                                   ),
                                                 );
