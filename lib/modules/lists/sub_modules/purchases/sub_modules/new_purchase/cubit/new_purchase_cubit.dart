@@ -70,7 +70,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
                   },
                 ),
               ),
-          _userRepository.getUsers().then(
+          _userRepository.getUsers(onlyActive: true).then(
                 (Either<ApiException, List<User>> value) => value.fold(
                   (ApiException error) {
                     emit(state.copyWith(moduleStatus: RequestStatus.failure));
@@ -152,16 +152,6 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
           clearPurchaseCategory: purchaseCategory == null,
         ),
       );
-
-  void onSelectUser(User user) {
-    final List<User> users = state.beneficiaries.toList();
-    if (users.contains(user)) {
-      users.remove(user);
-    } else {
-      users.add(user);
-    }
-    emit(state.copyWith(users: users));
-  }
 
   void setSelectedBeneficiary(User? user) => emit(
         state.copyWith(

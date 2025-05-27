@@ -1,6 +1,11 @@
 # Changelog
 
 
+## 0.0.56 (2025-05-27)
+
+- Fix: Show only active users in the new purchases module.
+
+
 ## 0.0.55 (2025-05-26)
 
 - Fix: package name.

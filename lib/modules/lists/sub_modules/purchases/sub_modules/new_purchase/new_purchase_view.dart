@@ -31,6 +31,7 @@ import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/outline_radio_button.dart';
 import 'package:salon_template/widgets/product_card.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/product.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';

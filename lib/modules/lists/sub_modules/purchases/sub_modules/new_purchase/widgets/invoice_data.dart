@@ -721,7 +721,7 @@ class _InvoiceDataState extends State<InvoiceData>
                             NewPurchaseState previous,
                             NewPurchaseState current,
                           ) =>
-                              previous.requestStatus != current.requestStatus ||
+                              previous.moduleStatus != current.moduleStatus ||
                               previous.selectedBeneficiary !=
                                   current.selectedBeneficiary ||
                               previous.users != current.users,
@@ -735,22 +735,38 @@ class _InvoiceDataState extends State<InvoiceData>
                             ),
                             scrollDirection: Axis.horizontal,
                             shrinkWrap: true,
-                            children: state.users
-                                .map(
-                                  (User user) => SmallSpecialistCard(
-                                    isSalon: user.role.isAdmin,
-                                    key: ValueKey<String?>(user.id),
-                                    specialist: user,
-                                    isSelected: user.id ==
-                                        state.selectedBeneficiary?.id,
-                                    onTap: () => state.requestStatus.isLoading
-                                        ? null
-                                        : context
-                                            .read<NewPurchaseCubit>()
-                                            .setSelectedBeneficiary(user),
-                                  ),
-                                )
-                                .toList(),
+                            children: state.users == null &&
+                                    state.moduleStatus.isLoading
+                                ? List<Widget>.generate(
+                                    5,
+                                    (int index) => SmallSpecialistCard(
+                                      isSalon: false,
+                                      key: ValueKey<String>('shimmer_$index'),
+                                      specialist: DummyData.users.first,
+                                      isSelected: false,
+                                      isShimmer: true,
+                                      onTap: null,
+                                    ),
+                                  )
+                                : (state.users
+                                        ?.map(
+                                          (User user) => SmallSpecialistCard(
+                                            isSalon: user.role.isAdmin,
+                                            key: ValueKey<String?>(user.id),
+                                            specialist: user,
+                                            isSelected: user.id ==
+                                                state.selectedBeneficiary?.id,
+                                            onTap: () => state
+                                                    .requestStatus.isLoading
+                                                ? null
+                                                : context
+                                                    .read<NewPurchaseCubit>()
+                                                    .setSelectedBeneficiary(
+                                                        user),
+                                          ),
+                                        )
+                                        .toList() ??
+                                    <Widget>[]),
                           ),
                         ),
                       ),
@@ -776,7 +792,7 @@ class _InvoiceDataState extends State<InvoiceData>
                     return;
                   }
 
-                  if(state.selectedBeneficiary == null){
+                  if (state.selectedBeneficiary == null) {
                     CustomSnackBar.warning(
                       context,
                       message: LocaleKeys.select_beneficiary.tr(),

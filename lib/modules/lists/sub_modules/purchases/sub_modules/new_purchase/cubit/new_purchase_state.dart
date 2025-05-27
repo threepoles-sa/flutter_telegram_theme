@@ -10,8 +10,7 @@ class NewPurchaseState extends Equatable {
   final String? invoiceNumber;
   final String? purchaseCategory;
   final User? selectedBeneficiary;
-  final List<User> beneficiaries;
-  final List<User> users;
+  final List<User>? users;
   final List<Product> products;
   final List<Supplier> suppliers;
   final PaymentMethod paymentMethod;
@@ -31,8 +30,7 @@ class NewPurchaseState extends Equatable {
     this.invoiceNumber,
     this.purchaseCategory,
     this.selectedBeneficiary,
-    this.beneficiaries = const <User>[],
-    this.users = const <User>[],
+    this.users,
     this.products = const <Product>[],
     this.suppliers = const <Supplier>[],
     this.paymentMethod = PaymentMethod.credit,
@@ -53,7 +51,6 @@ class NewPurchaseState extends Equatable {
     String? purchaseCategory,
     bool clearPurchaseCategory = false,
     List<User>? users,
-    List<User>? beneficiaries,
     List<Product>? products,
     List<Supplier>? suppliers,
     PaymentMethod? paymentMethod,
@@ -76,7 +73,6 @@ class NewPurchaseState extends Equatable {
         purchaseCategory: clearPurchaseCategory
             ? null
             : purchaseCategory ?? this.purchaseCategory,
-        beneficiaries: beneficiaries ?? this.beneficiaries,
         users: users ?? this.users,
         products: products ?? this.products,
         suppliers: suppliers ?? this.suppliers,
@@ -99,7 +95,6 @@ class NewPurchaseState extends Equatable {
         invoiceNumber,
         purchaseCategory,
         selectedBeneficiary,
-        beneficiaries,
         users,
         products,
         suppliers,
