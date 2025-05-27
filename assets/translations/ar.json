@@ -843,5 +843,6 @@
   "please_select_specialist": "يرجى اختيار أخصائي",
   "please_enter_client_phone_number": "يرجى إدخال رقم هاتف العميل",
   "beneficiary_of_purchases": "مستفيد من المشتريات",
-  "select_beneficiary": "حدد المستفيد من المشتريات"
+  "select_beneficiary": "حدد المستفيد من المشتريات",
+  "bonuses_or_deductions": "المكافآت أو الخصومات"
 }

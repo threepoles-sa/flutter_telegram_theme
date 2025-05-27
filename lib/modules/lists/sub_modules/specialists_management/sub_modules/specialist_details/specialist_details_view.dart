@@ -795,7 +795,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                         // Incentives & Deductions history
                         InfoCard(
                           title: Text(
-                            LocaleKeys.incentive_or_deduction.tr(),
+                            LocaleKeys.bonuses_or_deductions.tr(),
                             style: infoTitleStyle,
                           ),
                           // contentPadding: EdgeInsets.zero,
