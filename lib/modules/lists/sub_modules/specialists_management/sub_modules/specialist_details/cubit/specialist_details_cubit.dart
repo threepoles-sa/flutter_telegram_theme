@@ -97,7 +97,7 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
                 final Incentive updatedIncentive =
                     incentive.copyWith(deletedAt: DateTime.now());
 
-                updateIncentive(updatedIncentive);
+                removeIncentive(updatedIncentive);
                 return Right<String, Incentive>(updatedIncentive);
               },
             ),
@@ -114,6 +114,18 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     final int index =
         incentives.indexWhere((Incentive e) => e.id == incentive.id);
     incentives[index] = incentive;
+    emit(
+      state.copyWith(
+        queryIncentives: state.queryIncentives?.copyWith(data: incentives),
+      ),
+    );
+  }
+
+  /// Remove incentive from the list
+  void removeIncentive(Incentive incentive) {
+    final List<Incentive> incentives =
+        state.queryIncentives?.data.toList() ?? <Incentive>[];
+    incentives.removeWhere((Incentive e) => e.id == incentive.id);
     emit(
       state.copyWith(
         queryIncentives: state.queryIncentives?.copyWith(data: incentives),

@@ -1090,12 +1090,15 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                   onIncentiveUpdated: (
                                                     Incentive incentive,
                                                   ) {
-                                                    context
+                                                    final SpecialistDetailsCubit cubit = context
                                                         .read<
-                                                            SpecialistDetailsCubit>()
-                                                        .updateIncentive(
-                                                          incentive,
-                                                        );
+                                                            SpecialistDetailsCubit>();
+                                                    
+                                                    if (incentive.deletedAt != null) {
+                                                      cubit.removeIncentive(incentive);
+                                                    } else {
+                                                      cubit.updateIncentive(incentive);
+                                                    }
                                                   },
                                                 ),
                                               );
