@@ -68,7 +68,7 @@ class ServiceListTile extends StatelessWidget {
             // Service name
             Flexible(
               child: Text(
-                '${service.name} ${service.name} ${service.name} ${service.name} ${service.name} ${service.name} ${service.name}',
+                service.name,
                 softWrap: true,
                 style: textTheme.bodyLarge,
               ),

@@ -1,4 +1,3 @@
-import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flag/flag_widget.dart';
 import 'package:flutter/material.dart';
@@ -31,13 +30,16 @@ class SmallSpecialistCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Skeletonizer(
-    enabled: isShimmer,
-    child: GestureDetector(
+        enabled: isShimmer,
+        child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Container(
-            width: 100,
-            height: 50,
+            constraints: const BoxConstraints(
+              maxWidth: 200,
+              minWidth: 100,
+              minHeight: 50,
+            ),
             padding: const EdgeInsets.all(16),
             margin: margin,
             decoration: ShapeDecoration(
@@ -67,7 +69,7 @@ class SmallSpecialistCard extends StatelessWidget {
                               : kPersonPlaceholder.image
                           : CachedNetworkImageProvider(specialist.imgUrl!),
                     ),
-    
+
                     // Status
                     Positioned(
                       top: 0,
@@ -77,8 +79,9 @@ class SmallSpecialistCard extends StatelessWidget {
                           width: 14,
                           height: 14,
                           decoration: ShapeDecoration(
-                            color:
-                                specialist.isActivated ? kGreenColor : kGrayColor,
+                            color: specialist.isActivated
+                                ? kGreenColor
+                                : kGrayColor,
                             shape: const OvalBorder(
                               side: BorderSide(width: 2, color: kWhiteColor),
                             ),
@@ -86,7 +89,7 @@ class SmallSpecialistCard extends StatelessWidget {
                         ),
                       ),
                     ),
-    
+
                     // Country flag
                     if (!specialist.nationality.isBlank)
                       Positioned(
@@ -104,16 +107,16 @@ class SmallSpecialistCard extends StatelessWidget {
                       ),
                   ],
                 ),
-    
+
                 // Name
                 Flexible(
                   child: Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: AutoSizeText(
+                    child: Text(
                       specialist.name,
                       style: context.textTheme.titleSmall
                           ?.copyWith(color: kGrayColor),
-                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -122,5 +125,5 @@ class SmallSpecialistCard extends StatelessWidget {
             ),
           ),
         ),
-  );
+      );
 }

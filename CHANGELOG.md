@@ -1,6 +1,13 @@
 # Changelog
 
 
+## 0.0.57 (2025-05-27)
+
+- Fix: Show only active users in the new bonus/deduction module.
+- Fix: current month filter in the financial report page.
+- Fix: Disable actions on deactivated users. 
+
+
 ## 0.0.56 (2025-05-27)
 
 - Fix: Show only active users in the new purchases module.
