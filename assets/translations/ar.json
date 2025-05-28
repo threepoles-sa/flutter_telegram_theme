@@ -844,5 +844,6 @@
   "please_enter_client_phone_number": "يرجى إدخال رقم هاتف العميل",
   "beneficiary_of_purchases": "مستفيد من المشتريات",
   "select_beneficiary": "حدد المستفيد من المشتريات",
-  "last_updated": "آخر تحديث"
+  "last_updated": "آخر تحديث",
+  "bonuses_or_deductions": "المكافآت أو الخصومات"
 }
