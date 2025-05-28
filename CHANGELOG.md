@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 0.0.59 (2025-05-28)
+
+- Unfocus  AutoCompleteTextField when clicking outside of it.
+
+
+
 ## 0.0.58 (2025-05-27)
 
 - Remove bonus/deduction card after deleting a bonus/deduction.
