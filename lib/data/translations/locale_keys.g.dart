@@ -848,6 +848,6 @@ abstract class  LocaleKeys {
   static const please_enter_client_phone_number = 'please_enter_client_phone_number';
   static const beneficiary_of_purchases = 'beneficiary_of_purchases';
   static const select_beneficiary = 'select_beneficiary';
+  static const last_updated = 'last_updated';
   static const bonuses_or_deductions = 'bonuses_or_deductions';
-
 }
