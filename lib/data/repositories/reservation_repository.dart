@@ -273,7 +273,9 @@ class ReservationRepository extends AbstractRepository {
           await getReservation(newReservation?.id.toString() ?? '').then(
             (Either<ApiException, Reservation> value) => value.fold(
               (ApiException l) => null,
-              (Reservation r) => newReservation = r,
+              (Reservation r) => newReservation = r.copyWith(
+                client: r.client ?? newClient,
+              ),
             ),
           );
         });
