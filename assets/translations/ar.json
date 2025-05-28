@@ -845,5 +845,6 @@
   "beneficiary_of_purchases": "مستفيد من المشتريات",
   "select_beneficiary": "حدد المستفيد من المشتريات",
   "last_updated": "آخر تحديث",
-  "bonuses_or_deductions": "المكافآت أو الخصومات"
+  "bonuses_or_deductions": "المكافآت أو الخصومات",
+  "error_launching_email": "حدث خطأ أثناء فتح تطبيق البريد الإلكتروني"
 }

@@ -6,6 +6,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/terms_conditions/data/models/terms_model.dart';
 import 'package:salon_template/modules/terms_conditions/data/models/terms_section_model.dart';
 import 'package:salon_template/modules/terms_conditions/data/repos/terms_repository.dart';
+import 'package:salon_template/modules/terms_conditions/widgets/contact_section_widget.dart';
 import 'package:salon_template/modules/terms_conditions/widgets/terms_section_widget.dart';
 
 @RoutePage()
@@ -86,6 +87,13 @@ class _TermsAndConditionsViewState extends State<TermsAndConditionsView> {
                             final TermsSection section = entry.value;
                             final bool isLast =
                                 index == _termsModel.sections.length - 1;
+
+                            if (isLast && section.getTitle('en').toLowerCase().contains('contact')) {
+                              return ContactSectionWidget(
+                                section: section,
+                                contactEmail: _termsModel.contactEmail,
+                              );
+                            }
 
                             return TermsSectionWidget(
                               section: section,
