@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
 extension DateTimeX on DateTime {
@@ -135,18 +136,42 @@ extension DateTimeX on DateTime {
   String getDayName(String? languageCode) =>
       DateFormat('EEEE', languageCode).format(this);
 
+  /// Helper to convert Eastern Arabic numerals to Western Arabic numerals.
+  String _replaceEasternArabicDigits(String input) {
+    const List<String> easternArabicDigits = <String>[
+      '٠',
+      '١',
+      '٢',
+      '٣',
+      '٤',
+      '٥',
+      '٦',
+      '٧',
+      '٨',
+      '٩'
+    ];
+    String formattedInput = input;
+    for (int i = 0; i < easternArabicDigits.length; i++) {
+      formattedInput = formattedInput.replaceAll(easternArabicDigits[i], i.toString());
+    }
+    return formattedInput;
+  }
+
   /// Format the current [DateTime] to Hijri date format 'yyyy dd MMMM'.
   String getHijriDate({required String dateFormat, String? languageCode}) {
+    final String format = dateFormat.replaceAll('MM', 'mm');
     final HijriCalendar date = HijriCalendar.fromDate(this);
 
     // Update language Hijri calendar
     HijriCalendar.setLocal(languageCode ?? 'ar');
-    return date.format(
+
+    final String formatted = date.format(
       date.hYear,
       date.hMonth,
       date.hDay,
-      dateFormat,
+      format,
     );
+    return _replaceEasternArabicDigits(formatted);
   }
 
   /// Returns `true` if the current [DateTime] is in the past.

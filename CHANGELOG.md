@@ -1,6 +1,13 @@
 # Changelog
 
 
+## 0.0.59 (2025-05-28)
+
+- Unfocus AutoCompleteTextField when clicking outside of it.
+- Fix: Hijri date format in the reservation module. 
+
+
+
 ## 0.0.58 (2025-05-27)
 
 - Remove bonus/deduction card after deleting a bonus/deduction.

@@ -472,6 +472,7 @@ class _ProductsState extends State<Products> {
                         NewPurchaseState state,
                       ) =>
                           GestureDetector(
+                        behavior: HitTestBehavior.opaque,
                         onTap: () {
                           if (!state.requestStatus.isLoading) {
                             newProductSheet(context: context);
