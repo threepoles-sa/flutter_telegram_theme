@@ -3,9 +3,10 @@
 
 ## 0.0.59 (2025-05-28)
 
+- Update terms and conditions.
 - Unfocus AutoCompleteTextField when clicking outside of it.
-- Fix: Hijri date format in the reservation module. 
-
+- Fix: Hijri date format in the reservation & purchases module.
+- Fix: Adding a created client to the reservation.
 
 
 ## 0.0.58 (2025-05-27)
