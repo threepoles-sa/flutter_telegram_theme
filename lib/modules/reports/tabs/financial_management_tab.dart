@@ -17,7 +17,7 @@ class FinancialManagementTab extends StatefulWidget {
   });
 
   @override
-  _FinancialManagementTabState createState() => _FinancialManagementTabState();
+  State<FinancialManagementTab> createState() => _FinancialManagementTabState();
 }
 
 /// Main tab for financial management reports.
@@ -501,6 +501,10 @@ class _MostRevenueSpecialistsCard extends StatelessWidget {
                             specialistReport.user ?? kNullUser;
 
                         return InfoCard(
+                          key: ValueKey<String>(
+                            specialist.id ??
+                                PasswordHelper.generateUniqueTextIdentifier,
+                          ),
                           isShimmering:
                               state.usersFinancialReportStatus.isLoading &&
                                   state.usersFinancialReport == null,

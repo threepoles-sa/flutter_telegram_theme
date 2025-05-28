@@ -185,6 +185,10 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                               NewIncentiveState previous,
                               NewIncentiveState current,
                             ) =>
+                                previous.moduleStatus.isLoading !=
+                                    current.moduleStatus.isLoading ||
+                                previous.requestStatus.isLoading !=
+                                    current.requestStatus.isLoading ||
                                 previous.selectedSpecialistId !=
                                     current.selectedSpecialistId ||
                                 previous.allSpecialists !=
@@ -275,11 +279,14 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                               .contains(
                                             specialist.id ?? '0',
                                           ),
-                                          onTap: () => context
-                                              .read<NewIncentiveCubit>()
-                                              .onSpecialistSelected(
-                                                specialist.id ?? '0',
-                                              ),
+                                          onTap: () =>
+                                              state.requestStatus.isLoading
+                                                  ? null
+                                                  : context
+                                                      .read<NewIncentiveCubit>()
+                                                      .onSpecialistSelected(
+                                                        specialist.id ?? '0',
+                                                      ),
                                         ),
                                       )
                                       .toList(),
@@ -301,8 +308,10 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                     NewIncentiveState previous,
                                     NewIncentiveState current,
                                   ) =>
+                                      previous.requestStatus !=
+                                          current.requestStatus ||
                                       previous.isIncentive !=
-                                      current.isIncentive,
+                                          current.isIncentive,
                                   builder: (
                                     BuildContext context,
                                     NewIncentiveState state,
@@ -315,6 +324,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                     mode: MiraiPopupMenuMode.dropDownMenu,
                                     showSelectedItemBackgroundColor: false,
                                     listThumbVisibility: false,
+                                    enable: !state.requestStatus.isLoading,
                                     valueNotifier: ValueNotifier<String>(
                                       state.isIncentive
                                           ? LocaleKeys.incentive.tr()
@@ -383,8 +393,10 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                     NewIncentiveState previous,
                                     NewIncentiveState current,
                                   ) =>
+                                      previous.requestStatus !=
+                                          current.requestStatus ||
                                       previous.incentiveValue !=
-                                      current.incentiveValue,
+                                          current.incentiveValue,
                                   builder: (
                                     BuildContext context,
                                     NewIncentiveState state,
@@ -392,6 +404,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                       BorderlessTextField(
                                     controller: valueController,
                                     focusNode: valueFocusNode,
+                                    enabled: !state.requestStatus.isLoading,
                                     keyboardType: TextInputType.number,
                                     textInputAction: TextInputAction.next,
                                     inputFormatters: <TextInputFormatter>[
@@ -444,8 +457,10 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                     NewIncentiveState previous,
                                     NewIncentiveState current,
                                   ) =>
+                                      previous.requestStatus !=
+                                          current.requestStatus ||
                                       previous.exchangeDate !=
-                                      current.exchangeDate,
+                                          current.exchangeDate,
                                   builder: (
                                     BuildContext context,
                                     NewIncentiveState state,
@@ -467,11 +482,14 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                       Icons.calendar_today_outlined,
                                       color: kBlackColor,
                                     ),
-                                    onTap: () async => onExchangeDateTap(
-                                      context: context,
-                                      exchangeDate: state.exchangeDate,
-                                      dateFormat: dateFormat,
-                                    ),
+                                    onTap: () async => state
+                                            .requestStatus.isLoading
+                                        ? null
+                                        : onExchangeDateTap(
+                                            context: context,
+                                            exchangeDate: state.exchangeDate,
+                                            dateFormat: dateFormat,
+                                          ),
                                     onEditingComplete: () =>
                                         FocusScope.of(context).requestFocus(
                                       descriptionFocusNode,
@@ -494,8 +512,10 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                     NewIncentiveState previous,
                                     NewIncentiveState current,
                                   ) =>
+                                      previous.requestStatus !=
+                                          current.requestStatus ||
                                       previous.description !=
-                                      current.description,
+                                          current.description,
                                   builder: (
                                     BuildContext context,
                                     NewIncentiveState state,
@@ -504,6 +524,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                     controller: descriptionController,
                                     maxLength: 100,
                                     maxLines: 4,
+                                    enabled: !state.requestStatus.isLoading,
                                     keyboardType: TextInputType.multiline,
                                     textInputAction: TextInputAction.done,
                                     labelWidget: Text(
@@ -532,6 +553,10 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                           (BuildContext context, NewIncentiveState state) =>
                               IndicatorButton(
                         onPressed: () {
+                          if (state.requestStatus.isLoading) {
+                            return;
+                          }
+
                           // Validate form
                           bool isThereError = false;
                           if (state.selectedSpecialistId.isEmpty) {

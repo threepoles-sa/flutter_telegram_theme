@@ -1,6 +1,11 @@
 # Changelog
 
 
+## 0.0.60 (2025-05-28)
+
+- Lock editing while submitting bonus form.
+
+
 ## 0.0.59 (2025-05-28)
 
 - Update terms and conditions.

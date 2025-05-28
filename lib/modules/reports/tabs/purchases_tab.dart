@@ -530,6 +530,10 @@ class _MostPurchasingSpecialistsCard extends StatelessWidget {
                             specialistReport.user ?? kNullUser;
 
                         return Material(
+                          key: ValueKey<String>(
+                            specialist.id ??
+                                PasswordHelper.generateUniqueTextIdentifier,
+                          ),
                           color: kWhiteColor,
                           child: Skeletonizer(
                             enabled: state.usersPurchasesStatus.isLoading &&
