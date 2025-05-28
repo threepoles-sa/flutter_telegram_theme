@@ -278,7 +278,6 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                               NewPurchaseState previous,
                               NewPurchaseState current,
                             ) =>
-                            
                                 previous.selectedSupplier !=
                                     current.selectedSupplier ||
                                 previous.invoiceNumber != current.invoiceNumber,
@@ -319,16 +318,13 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                                   context.read<NewPurchaseCubit>().state;
 
                               // Set total cost to credit controller as a default value.
-                              if (creditController.text.isEmpty &&
-                                  state.paymentMethod.isCredit) {
-                                final double totalCost = state.cost;
-                                context
-                                    .read<NewPurchaseCubit>()
-                                    .updateCredit(totalCost);
+                              final double totalCost = state.cost;
+                              context.read<NewPurchaseCubit>()
+                                ..selectPaymentMethod(PaymentMethod.credit)
+                                ..updateCredit(totalCost);
 
-                                creditController.text =
-                                    totalCost.toStringAsFixed(2);
-                              }
+                              creditController.text =
+                                  totalCost.toStringAsFixed(2);
 
                               animatedJumpToPage(2);
                             },

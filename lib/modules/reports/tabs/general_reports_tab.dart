@@ -271,7 +271,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                               valueWidget: (_ReportsViewState().getItem)(
                                 textTheme: textTheme,
                                 title: LocaleKeys.products_count.tr(),
-                                value: '${report.totalPurchasesCount}',
+                                value: '${report.totalPurchasesProductsCount}',
                               ),
                             ),
                           ],
