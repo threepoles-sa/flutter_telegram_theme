@@ -70,7 +70,7 @@ class ContactSectionWidget extends StatelessWidget {
               Expanded(
                 child: Text(
                   section.getTitle(context.locale.languageCode),
-                  style: textTheme.titleMedium?.copyWith(
+                  style: textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: kBlackColor,
                   ),
@@ -81,7 +81,7 @@ class ContactSectionWidget extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             section.getContent(context.locale.languageCode),
-            style: textTheme.bodyMedium?.copyWith(
+            style: textTheme.bodyLarge?.copyWith(
               height: 1.5,
               color: kDarkWhiteColor500,
             ),
@@ -123,7 +123,7 @@ class ContactSectionWidget extends StatelessWidget {
                       children: <Widget>[
                         Text(
                           contactEmail,
-                          style: textTheme.titleSmall?.copyWith(
+                          style: textTheme.titleMedium?.copyWith(
                             color: kPrimaryColor,
                             fontWeight: FontWeight.bold,
                           ),

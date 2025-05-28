@@ -70,7 +70,7 @@ class _TermsAndConditionsViewState extends State<TermsAndConditionsView> {
                             child: Center(
                               child: Text(
                                 '${LocaleKeys.last_updated.tr()}: ${DateFormat.yMMMMd(context.locale.languageCode).format(_termsModel.lastUpdated)}',
-                                style: textTheme.bodySmall?.copyWith(
+                                style: textTheme.bodyLarge?.copyWith(
                                   color: kDarkWhiteColor500,
                                 ),
                               ),
@@ -88,7 +88,11 @@ class _TermsAndConditionsViewState extends State<TermsAndConditionsView> {
                             final bool isLast =
                                 index == _termsModel.sections.length - 1;
 
-                            if (isLast && section.getTitle('en').toLowerCase().contains('contact')) {
+                            if (isLast &&
+                                section
+                                    .getTitle('en')
+                                    .toLowerCase()
+                                    .contains('contact')) {
                               return ContactSectionWidget(
                                 section: section,
                                 contactEmail: _termsModel.contactEmail,

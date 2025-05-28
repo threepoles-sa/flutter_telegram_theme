@@ -34,7 +34,7 @@ class TermsSectionWidget extends StatelessWidget {
               Expanded(
                 child: Text(
                   section.getTitle(context.locale.languageCode),
-                  style: textTheme.titleMedium?.copyWith(
+                  style: textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: kBlackColor,
                   ),
@@ -43,16 +43,14 @@ class TermsSectionWidget extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-
           Text(
             section.getContent(context.locale.languageCode),
-            style: textTheme.bodyMedium?.copyWith(
+            style: textTheme.bodyLarge?.copyWith(
               height: 1.5,
               color: kDarkWhiteColor500,
             ),
             textAlign: TextAlign.justify,
           ),
-
           if (!isLast)
             const Padding(
               padding: EdgeInsets.only(top: 16.0),
