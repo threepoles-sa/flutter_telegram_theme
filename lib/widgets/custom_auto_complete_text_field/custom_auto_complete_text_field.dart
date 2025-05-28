@@ -135,7 +135,7 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
                         controller: controller,
                         suggestions: suggestions,
                         clearOnSubmit: false,
-                        onTapOutside: (PointerDownEvent event) => FocusScope.of(context).unfocus(),
+                        onTapOutside: (PointerDownEvent event) => WidgetsBinding.instance.addPostFrameCallback((_) => FocusScope.of(context).unfocus()),
                         textChanged: (String value) {
                           logger.d('Text changed: $value');
                           textChanged(value);

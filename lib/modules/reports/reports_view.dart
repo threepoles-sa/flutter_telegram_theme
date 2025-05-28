@@ -94,7 +94,7 @@ class _ReportsViewState extends State<ReportsView>
       for (int i = 0; i < sortedKeys.length; i += groupSize) {
         final List<double> yValues = sortedKeys
             .sublist(i, (i + groupSize).clamp(0, sortedKeys.length))
-            .map((d) => report[d] ?? 0)
+            .map((DateTime d) => report[d] ?? 0)
             .toList();
         barGroups.add(
           (_ReportsViewState().generateGroupData)(
@@ -106,7 +106,7 @@ class _ReportsViewState extends State<ReportsView>
       }
     } else {
       (report ?? DummyData.financialReport.barChartData)?.forEach(
-        (key, value) {
+        (DateTime key, double value) {
           barGroups.add(
             (_ReportsViewState().generateGroupData)(
               x: (report?.keys.toList().indexOf(key) ?? 0) + 1,
@@ -129,7 +129,7 @@ class _ReportsViewState extends State<ReportsView>
   }) {
     final int reportLength = report?.length ?? 0;
     final List<BarChartGroupData> barGroups = <BarChartGroupData>[];
-    final Map<int, List<DateTime>> groupToDates = {};
+    final Map<int, List<DateTime>> groupToDates = <int, List<DateTime>>{};
 
     if (reportLength > 18) {
       final List<DateTime> sortedKeys = report!.keys.toList()..sort();
@@ -138,7 +138,7 @@ class _ReportsViewState extends State<ReportsView>
         final List<DateTime> groupDates =
             sortedKeys.sublist(i, (i + groupSize).clamp(0, sortedKeys.length));
         final List<double> yValues =
-            groupDates.map((d) => report[d] ?? 0).toList();
+            groupDates.map((DateTime d) => report[d] ?? 0).toList();
         final int x = (i ~/ groupSize) + 1;
         barGroups.add(
           generateGroupData(
@@ -150,12 +150,12 @@ class _ReportsViewState extends State<ReportsView>
         groupToDates[x] = groupDates;
       }
     } else {
-      final keys =
+      final List<DateTime> keys =
           (report ?? DummyData.financialReport.barChartData)?.keys.toList() ??
-              [];
+              <DateTime>[];
       for (int i = 0; i < keys.length; i++) {
-        final key = keys[i];
-        final value = (report != null
+        final DateTime key = keys[i];
+        final double value = (report != null
                 ? report[key]
                 : DummyData.financialReport.barChartData?[key]) ??
             0;
@@ -167,7 +167,7 @@ class _ReportsViewState extends State<ReportsView>
             barWidth: reportLength < 14 ? 28 : null,
           ),
         );
-        groupToDates[i + 1] = [key];
+        groupToDates[i + 1] = <DateTime>[key];
       }
     }
     return Tuple2(barGroups, groupToDates);
@@ -296,11 +296,13 @@ class _ReportsViewState extends State<ReportsView>
     required Map<DateTime, double>? report,
     required bool isGroupByDay,
   }) {
-    if (barGroups.isEmpty || barIndex < 0 || barIndex >= barGroups.length)
+    if (barGroups.isEmpty || barIndex < 0 || barIndex >= barGroups.length) {
       return '';
-    final group = barGroups[barIndex];
+    }
+    
+    final BarChartGroupData group = barGroups[barIndex];
     if (group.barRods.length > 1 && report != null && report.isNotEmpty) {
-      final sortedKeys = report.keys.toList()..sort();
+      final List<DateTime> sortedKeys = report.keys.toList()..sort();
       final int groupSize = (sortedKeys.length / barGroups.length).ceil();
       final int startIdx = barIndex * groupSize;
       final int endIdx =
@@ -308,11 +310,12 @@ class _ReportsViewState extends State<ReportsView>
       if (startIdx < sortedKeys.length &&
           endIdx < sortedKeys.length &&
           startIdx <= endIdx) {
-        final s = sortedKeys[startIdx], e = sortedKeys[endIdx];
+        final DateTime s = sortedKeys[startIdx];
+        final DateTime e = sortedKeys[endIdx];
         return '${s.month}/${s.day} - ${e.month}/${e.day}';
       }
     } else if (report != null && barIndex < report.keys.length) {
-      final date = report.keys.elementAt(barIndex);
+      final DateTime date = report.keys.elementAt(barIndex);
       return isGroupByDay
           ? '${date.month}/${date.day}'
           : '${date.year}/${date.month}';
@@ -361,7 +364,7 @@ class _ReportsViewState extends State<ReportsView>
             title: Text(LocaleKeys.the_reports.tr()),
           ),
           body: Column(
-            children: [
+            children: <Widget>[
               BlocBuilder<ReportsCubit, ReportsState>(
                 buildWhen: (
                   ReportsState previous,
