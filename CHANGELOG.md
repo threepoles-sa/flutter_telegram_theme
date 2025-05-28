@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 0.0.61 (2025-05-28)
+
+- Fix: User cards in financial report page.
+
+
+
 ## 0.0.60 (2025-05-28)
 
 - Lock editing while submitting bonus form.

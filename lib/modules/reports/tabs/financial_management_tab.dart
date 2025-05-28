@@ -501,10 +501,6 @@ class _MostRevenueSpecialistsCard extends StatelessWidget {
                             specialistReport.user ?? kNullUser;
 
                         return InfoCard(
-                          key: ValueKey<String>(
-                            specialist.id ??
-                                PasswordHelper.generateUniqueTextIdentifier,
-                          ),
                           isShimmering:
                               state.usersFinancialReportStatus.isLoading &&
                                   state.usersFinancialReport == null,
