@@ -3,7 +3,8 @@
 
 ## 0.0.59 (2025-05-28)
 
-- Unfocus  AutoCompleteTextField when clicking outside of it.
+- Unfocus AutoCompleteTextField when clicking outside of it.
+- Fix: Hijri date format in the reservation module. 
 
 
 
