@@ -172,7 +172,7 @@
   "this_place_doesnt_have_opening_hours": "This Place Doesn't have opening hours",
   "successfully_confirmed": "Successfully Confirmed",
   "choose_service": "Choose at least 1 service",
-  "ave_service_time_per_client": "Average service time per client",
+  "ave_service_time_per_client": "Average client service time in minutes",
   "created_at": "Created at",
   "changes_saved": "Changes saved",
   "you_have_already_used_all_services_in_the_stage": "You have already used all the services on the stage.",

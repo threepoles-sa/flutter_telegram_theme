@@ -174,7 +174,7 @@
   "choose_service": "اختر خدمة واحدة على الاقل",
   "created_at": "أنشئ في",
   "changes_saved": "تم حفظ التغييرات",
-  "ave_service_time_per_client": "متوسط وقت الخدمة لكل عميل",
+  "ave_service_time_per_client": "متوسط مدة خدمة العميل بالدقيقة",
   "you_have_already_used_all_services_in_the_stage": "لقد استخدمت بالفعل جميع الخدمات على المنصة",
   "invalid_mobile_number": "رقم الجوال غير صالح",
   "all_months": "كل الشهور",
