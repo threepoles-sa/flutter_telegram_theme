@@ -376,6 +376,7 @@ abstract class  LocaleKeys {
   static const supplier_phone_number = 'supplier_phone_number';
   static const select_purchase_category = 'select_purchase_category';
   static const invoice_number_from_the_supplier = 'invoice_number_from_the_supplier';
+  static const supplier_invoice_number = 'supplier_invoice_number';
   static const you_should_select_this_purchase_for_who = 'you_should_select_this_purchase_for_who';
   static const purchase_invoice_summary = 'purchase_invoice_summary';
   static const purchase_date = 'purchase_date';

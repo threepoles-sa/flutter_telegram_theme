@@ -372,6 +372,7 @@
   "supplier_phone_number": "Supplier phone number",
   "select_purchase_category": "Select invoice category",
   "invoice_number_from_the_supplier": "Invoice number from the supplier",
+  "supplier_invoice_number": "Supplier invoice number",
   "you_should_select_this_purchase_for_who": "You should select this purchase for who",
   "purchase_invoice_summary": "Purchase invoice summary",
   "purchase_date": "Purchase date",

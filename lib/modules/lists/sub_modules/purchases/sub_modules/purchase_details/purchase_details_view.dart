@@ -15,7 +15,6 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/purchase_details/cubit/purchase_details_cubit.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:salon_template/widgets/product_card.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -24,6 +23,7 @@ import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -152,7 +152,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                   }
 
                   return Column(
-                    children: [
+                    children: <Widget>[
                       Expanded(
                         child: ListView(
                           padding: const EdgeInsets.fromLTRB(16, 20, 16, 80),
@@ -222,9 +222,21 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                             InfoCard(
                               bodyPadding: EdgeInsets.zero,
                               margin: cardPadding,
-                              title: Text(
-                                LocaleKeys.invoice_details.tr(),
-                                style: textTheme.titleMedium,
+                              title: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  Text(
+                                    LocaleKeys.invoice_details.tr(),
+                                    style: textTheme.titleMedium,
+                                  ),
+                                  Text(
+                                    purchase.id != null
+                                        ? '#${purchase.id}'
+                                        : '',
+                                    style: textTheme.titleMedium,
+                                  ),
+                                ],
                               ),
                               body: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -306,7 +318,8 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                     ),
                                   ],
                                   SimpleTableRow(
-                                    title: LocaleKeys.invoice_number.tr(),
+                                    title:
+                                        LocaleKeys.supplier_invoice_number.tr(),
                                     value: purchase.sourceInvoiceId ?? '',
                                   ),
                                   SimpleTableRow(

@@ -372,6 +372,7 @@
   "supplier_phone_number": "رقم جوال المورد",
   "select_purchase_category": "اختر فئة الفاتورة",
   "invoice_number_from_the_supplier": "رقم الفاتورة من المورد",
+  "supplier_invoice_number": "رقم فاتورة المورد",
   "you_should_select_this_purchase_for_who": "يجب عليك تحديد هذا الشراء لمن",
   "purchase_invoice_summary": "ملخص فاتورة الشراء",
   "purchase_date": "تاريخ الشراء",
