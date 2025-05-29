@@ -3,10 +3,12 @@ import 'package:salon_template/modules/terms_conditions/data/models/terms_sectio
 class TermsModel {
   final List<TermsSection> sections;
   final DateTime lastUpdated;
+  final String contactEmail;
 
   const TermsModel({
     required this.sections,
     required this.lastUpdated,
+    required this.contactEmail,
   });
 
   factory TermsModel.fromJson(Map<String, dynamic> json) => TermsModel(
@@ -17,11 +19,6 @@ class TermsModel {
         lastUpdated: DateTime.parse(
           json['last_updated'] ?? DateTime.now().toIso8601String(),
         ),
+        contactEmail: json['contact_email'] ?? '',
       );
-
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'sections':
-            sections.map((TermsSection section) => section.toJson()).toList(),
-        'last_updated': lastUpdated.toIso8601String(),
-      };
 }

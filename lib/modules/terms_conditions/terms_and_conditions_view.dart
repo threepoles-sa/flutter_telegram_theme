@@ -6,6 +6,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/terms_conditions/data/models/terms_model.dart';
 import 'package:salon_template/modules/terms_conditions/data/models/terms_section_model.dart';
 import 'package:salon_template/modules/terms_conditions/data/repos/terms_repository.dart';
+import 'package:salon_template/modules/terms_conditions/widgets/contact_section_widget.dart';
 import 'package:salon_template/modules/terms_conditions/widgets/terms_section_widget.dart';
 
 @RoutePage()
@@ -37,25 +38,22 @@ class _TermsAndConditionsViewState extends State<TermsAndConditionsView> {
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          LocaleKeys.terms_and_conditions.tr(),
+    return Container(
+      decoration: kLinearGradientDecoration,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            LocaleKeys.terms_and_conditions.tr(),
+          ),
         ),
-      ),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            // Main content
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Card(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  elevation: 0.5,
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              // Main content
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: SingleChildScrollView(
@@ -72,7 +70,7 @@ class _TermsAndConditionsViewState extends State<TermsAndConditionsView> {
                             child: Center(
                               child: Text(
                                 '${LocaleKeys.last_updated.tr()}: ${DateFormat.yMMMMd(context.locale.languageCode).format(_termsModel.lastUpdated)}',
-                                style: textTheme.bodySmall?.copyWith(
+                                style: textTheme.bodyLarge?.copyWith(
                                   color: kDarkWhiteColor500,
                                 ),
                               ),
@@ -90,6 +88,17 @@ class _TermsAndConditionsViewState extends State<TermsAndConditionsView> {
                             final bool isLast =
                                 index == _termsModel.sections.length - 1;
 
+                            if (isLast &&
+                                section
+                                    .getTitle('en')
+                                    .toLowerCase()
+                                    .contains('contact')) {
+                              return ContactSectionWidget(
+                                section: section,
+                                contactEmail: _termsModel.contactEmail,
+                              );
+                            }
+
                             return TermsSectionWidget(
                               section: section,
                               isLast: isLast,
@@ -101,36 +110,36 @@ class _TermsAndConditionsViewState extends State<TermsAndConditionsView> {
                   ),
                 ),
               ),
-            ),
 
-            // Accept button at the bottom
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16.0, 0, 16.0, 16.0),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: kPrimaryColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+              // Accept button at the bottom
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16.0, 0, 16.0, 16.0),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: kPrimaryColor,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      elevation: 0,
                     ),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    elevation: 0,
-                  ),
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: Text(
-                    LocaleKeys.ok.tr(),
-                    style: textTheme.titleMedium?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    child: Text(
+                      LocaleKeys.ok.tr(),
+                      style: textTheme.titleMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -6,6 +6,7 @@ class TermsRepository {
   TermsModel getTerms() => TermsModel(
         sections: _getTermsSections(),
         lastUpdated: DateTime(2025, 5, 28),
+        contactEmail: 'privacy@shariktech.com',
       );
 
   List<TermsSection> _getTermsSections() => <TermsSection>[
@@ -121,9 +122,9 @@ class TermsRepository {
           titleAr: 'التواصل معنا',
           titleEn: 'Contact Us',
           contentAr:
-              'إذا كان لديك أي استفسار أو طلب يتعلق بسياسة الخصوصية، يمكنك التواصل معنا عبر:\n📧 privacy@shariktech.com',
+              'إذا كان لديك أي استفسار أو طلب يتعلق بسياسة الخصوصية، يمكنك التواصل معنا عبر:',
           contentEn:
-              'If you have any questions or requests regarding the privacy policy, you can contact us via:\n📧 privacy@shariktech.com',
+              'If you have any questions or requests regarding the privacy policy, you can contact us via:',
           icon: Icons.contact_mail,
         ),
       ];

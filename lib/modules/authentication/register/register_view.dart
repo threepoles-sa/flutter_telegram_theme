@@ -112,7 +112,7 @@ class _RegisterViewState extends State<RegisterView> {
                     // Page title
                     Center(
                       child: Text(
-                        LocaleKeys.create_new_account.tr(),
+                        LocaleKeys.create_new_salon_account.tr(),
                         style: textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w500,
                         ),
@@ -143,6 +143,72 @@ class _RegisterViewState extends State<RegisterView> {
                               ),
                             ],
                           ),
+                        ),
+                      ),
+                    ),
+
+                    // Salon owner notice
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 16.0,
+                        horizontal: 12.0,
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.all(16.0),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: <Color>[
+                              kPrimaryColor.withOpacity(0.1),
+                              kPrimaryColor.withOpacity(0.05),
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(12.0),
+                          border: Border.all(
+                            color: kPrimaryColor.withOpacity(0.4),
+                            width: 1.5,
+                          ),
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: kPrimaryColor.withOpacity(0.1),
+                              blurRadius: 8.0,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            Container(
+                              padding: const EdgeInsets.all(8.0),
+                              decoration: BoxDecoration(
+                                color: kPrimaryColor,
+                                borderRadius: BorderRadius.circular(8.0),
+                              ),
+                              child: const Icon(
+                                Icons.info_outline,
+                                color: kWhiteColor,
+                                size: 24.0,
+                              ),
+                            ),
+                            const SizedBox(width: 12.0),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    LocaleKeys.salon_owner_registration_notice
+                                        .tr(),
+                                    style: textTheme.bodyMedium?.copyWith(
+                                      color: kBlackColor,
+                                      height: 1.5,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -439,7 +505,7 @@ class _RegisterViewState extends State<RegisterView> {
                                       .tr();
                                 }
                                 // Let the RegisterCubit handle complex phone validation
-                                final state =
+                                final RegisterState state =
                                     context.read<RegisterCubit>().state;
                                 if (!state.isPhoneNumberValid) {
                                   return LocaleKeys

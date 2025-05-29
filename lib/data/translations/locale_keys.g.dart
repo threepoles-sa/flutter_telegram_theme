@@ -376,6 +376,7 @@ abstract class  LocaleKeys {
   static const supplier_phone_number = 'supplier_phone_number';
   static const select_purchase_category = 'select_purchase_category';
   static const invoice_number_from_the_supplier = 'invoice_number_from_the_supplier';
+  static const supplier_invoice_number = 'supplier_invoice_number';
   static const you_should_select_this_purchase_for_who = 'you_should_select_this_purchase_for_who';
   static const purchase_invoice_summary = 'purchase_invoice_summary';
   static const purchase_date = 'purchase_date';
@@ -485,7 +486,7 @@ abstract class  LocaleKeys {
   static const locale = 'locale';
   static const another_locale = 'another_locale';
   static const you_dont_have_account = 'you_dont_have_account';
-  static const create_new_account = 'create_new_account';
+  static const create_new_salon_account = 'create_new_salon_account';
   static const resend_otp = 'resend_otp';
   static const otp_code_sent = 'otp_code_sent';
   static const verifying_the_code = 'verifying_the_code';
@@ -850,4 +851,7 @@ abstract class  LocaleKeys {
   static const select_beneficiary = 'select_beneficiary';
   static const last_updated = 'last_updated';
   static const bonuses_or_deductions = 'bonuses_or_deductions';
+  static const error_launching_email = 'error_launching_email';
+  static const salon_owner_registration_notice = 'salon_owner_registration_notice';
+
 }

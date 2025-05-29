@@ -28,14 +28,6 @@ class TermsSection {
         icon: _getIconFromString(json['icon'] ?? 'info'),
       );
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'title_ar': titleAr,
-        'title_en': titleEn,
-        'content_ar': contentAr,
-        'content_en': contentEn,
-        'icon': icon.codePoint.toString(),
-      };
-
   static IconData _getIconFromString(String iconName) {
     switch (iconName.toLowerCase()) {
       case 'info':
