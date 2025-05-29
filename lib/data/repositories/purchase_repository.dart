@@ -60,7 +60,8 @@ class PurchasesRepository extends AbstractRepository {
           'name': 'purchase',
           'user_id': newPurchase.beneficiary?.id,
           'date': newPurchase.boughtAt.toServerDateTimeOnlyFormat,
-          'status': newPurchase.status.name,
+          'status':
+              newPurchase.status.isCompleted ? 'paid' : newPurchase.status,
           'supplier_id': newPurchase.supplier?.id,
           'invoice_type': newPurchase.category,
           if (newPurchase.sourceInvoiceId.isNotBlank)
