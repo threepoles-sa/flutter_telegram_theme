@@ -850,4 +850,8 @@ abstract class  LocaleKeys {
   static const select_beneficiary = 'select_beneficiary';
   static const last_updated = 'last_updated';
   static const bonuses_or_deductions = 'bonuses_or_deductions';
+  static const cancel_contract = 'cancel_contract';
+  static const cancel_contract_confirmation = 'cancel_contract_confirmation';
+  static const contract_cancelled_successfully = 'contract_cancelled_successfully';
+
 }

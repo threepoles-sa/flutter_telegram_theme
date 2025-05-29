@@ -1118,10 +1118,7 @@ class UserRepository extends AbstractRepository {
   ) async {
     try {
       await apiBaseHelper.delete(
-        endpoint: _contractEndpoint,
-        body: <String, dynamic>{
-          'contract_id': contractId,
-        },
+        endpoint: '$_contractEndpoint/$contractId',
       );
 
       return const Right<ApiException, void>(null);

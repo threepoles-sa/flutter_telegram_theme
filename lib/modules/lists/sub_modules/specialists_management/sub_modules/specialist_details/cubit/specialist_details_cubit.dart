@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:sharik_app_core/data/extensions/contract_list_x.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
@@ -209,5 +210,74 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
             QueryList<Incentive>(data: incentives),
       ),
     );
+  }
+
+  /// Update contract in the list and repository
+  void updateContract(Contract contract) {
+    final List<Contract> contracts =
+        state.queryContracts?.data.toList() ?? <Contract>[];
+    final int index = contracts.indexWhere(
+      (Contract e) =>
+          e.salaryId == contract.salaryId ||
+          e.percentageId == contract.percentageId,
+    );
+    if (index != -1) {
+      contracts[index] = contract;
+      emit(
+        state.copyWith(
+          queryContracts: state.queryContracts?.copyWith(data: contracts),
+        ),
+      );
+    }
+  }
+
+  /// Delete a contract from the list and repository
+  Future<String?> deleteCurrentContract() async {
+    final Contract? activeContract = state.queryContracts?.data.getActive;
+
+    if (activeContract == null) {
+      return null; // No active contract to delete
+    }
+    String? errorMessage;
+
+    // Call repository to delete contract using salaryId
+    await Future.wait(<Future<String?>>[
+      // Delete salary contract if exists
+      if (activeContract.isSalaryOnly)
+        _userRepository
+            .cancelContract(
+              activeContract.salaryId ?? '',
+            )
+            .then(
+              (Either<ApiException, void> value) => value.fold(
+                (ApiException l) => errorMessage = l.message,
+                (_) => null,
+              ),
+            ),
+
+      // Delete percentage contract if exists
+      if (activeContract.isPercentageOnly)
+        _userRepository
+            .cancelContract(
+              activeContract.percentageId ?? '',
+            )
+            .then(
+              (Either<ApiException, void> value) => value.fold(
+                (ApiException l) => errorMessage = l.message,
+                (_) => null,
+              ),
+            ),
+    ]);
+
+    if (errorMessage != null) {
+      return errorMessage;
+    } else {
+      // Update current contract status
+      final Contract updatedContract = activeContract.copyWith(
+        isActive: false,
+      );
+      updateContract(updatedContract);
+      return null; // Successfully deleted
+    }
   }
 }

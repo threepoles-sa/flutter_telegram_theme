@@ -845,5 +845,8 @@
   "beneficiary_of_purchases": "مستفيد من المشتريات",
   "select_beneficiary": "حدد المستفيد من المشتريات",
   "last_updated": "آخر تحديث",
-  "bonuses_or_deductions": "المكافآت أو الخصومات"
+  "bonuses_or_deductions": "المكافآت أو الخصومات",
+  "cancel_contract": "إلغاء العقد",
+  "cancel_contract_confirmation": "هل أنت متأكد من إلغاء العقد؟",
+  "contract_cancelled_successfully": "تم إلغاء العقد بنجاح"
 }
