@@ -17,7 +17,7 @@ class FinancialManagementTab extends StatefulWidget {
   });
 
   @override
-  _FinancialManagementTabState createState() => _FinancialManagementTabState();
+  State<FinancialManagementTab> createState() => _FinancialManagementTabState();
 }
 
 /// Main tab for financial management reports.
@@ -362,6 +362,7 @@ class _FinancialBarChart extends StatelessWidget {
                     rightTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
+                        maxIncluded: false,
                         reservedSize: 28,
                         getTitlesWidget: (
                           double value,

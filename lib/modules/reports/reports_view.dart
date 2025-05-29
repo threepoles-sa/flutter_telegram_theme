@@ -299,7 +299,7 @@ class _ReportsViewState extends State<ReportsView>
     if (barGroups.isEmpty || barIndex < 0 || barIndex >= barGroups.length) {
       return '';
     }
-    
+
     final BarChartGroupData group = barGroups[barIndex];
     if (group.barRods.length > 1 && report != null && report.isNotEmpty) {
       final List<DateTime> sortedKeys = report.keys.toList()..sort();

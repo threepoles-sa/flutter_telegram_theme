@@ -426,10 +426,11 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                             ),
                           ],
                         ),
-                      ), // Cancel button outline
+                      ), 
+                      
+                      // Cancel button outline
                       // Shows only if the user is not a specialist and the purchase is active.
-                      if (currentUser.role.isNotSpecialist &&
-                          purchase.status.isCompleted)
+                      if (currentUser.role.isAdmin)
                         Padding(
                           padding: kScaffoldPadding,
                           child: ElevatedButton(

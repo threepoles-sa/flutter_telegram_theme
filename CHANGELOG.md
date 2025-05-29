@@ -1,11 +1,30 @@
 # Changelog
 
 
+## 0.0.62 (2025-05-29)
+
+- Restrict specialists management to the salon owner only.
+- Disable deleting purchases from specialist and supervisor accounts.
+
+
+
+## 0.0.61 (2025-05-28)
+
+- Fix: User cards in financial report page.
+
+
+
+## 0.0.60 (2025-05-28)
+
+- Lock editing while submitting bonus form.
+
+
 ## 0.0.59 (2025-05-28)
 
+- Update terms and conditions.
 - Unfocus AutoCompleteTextField when clicking outside of it.
-- Fix: Hijri date format in the reservation module. 
-
+- Fix: Hijri date format in the reservation & purchases module.
+- Fix: Adding a created client to the reservation.
 
 
 ## 0.0.58 (2025-05-27)

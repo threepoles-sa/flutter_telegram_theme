@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -135,7 +136,6 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
                         controller: controller,
                         suggestions: suggestions,
                         clearOnSubmit: false,
-                        onTapOutside: (PointerDownEvent event) => WidgetsBinding.instance.addPostFrameCallback((_) => FocusScope.of(context).unfocus()),
                         textChanged: (String value) {
                           logger.d('Text changed: $value');
                           textChanged(value);
