@@ -848,8 +848,8 @@ class ListsView extends StatelessWidget {
                             icon: Icons.storefront_outlined,
                           ),
 
-                          // 8.2- Specialists management (only for owner & supervisor)
-                          if (!isUserSpecialist)
+                          // 8.2- Specialists management (only for owner)
+                          if  (user.role.isAdmin)
                             getRowItem(
                               onTap: () => appRouter.push(
                                 SpecialistsManagementRoute(

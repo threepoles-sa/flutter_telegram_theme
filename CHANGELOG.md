@@ -1,6 +1,13 @@
 # Changelog
 
 
+## 0.0.62 (2025-05-29)
+
+- Restrict specialists management to the salon owner only.
+- Disable deleting purchases from specialist and supervisor accounts.
+
+
+
 ## 0.0.61 (2025-05-28)
 
 - Fix: User cards in financial report page.
