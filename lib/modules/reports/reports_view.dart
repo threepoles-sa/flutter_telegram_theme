@@ -32,7 +32,6 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-import 'package:three_poles_core_app/helper/password_helper.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -300,7 +299,7 @@ class _ReportsViewState extends State<ReportsView>
     if (barGroups.isEmpty || barIndex < 0 || barIndex >= barGroups.length) {
       return '';
     }
-    
+
     final BarChartGroupData group = barGroups[barIndex];
     if (group.barRods.length > 1 && report != null && report.isNotEmpty) {
       final List<DateTime> sortedKeys = report.keys.toList()..sort();

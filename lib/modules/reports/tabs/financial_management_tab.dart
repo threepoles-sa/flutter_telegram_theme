@@ -362,6 +362,7 @@ class _FinancialBarChart extends StatelessWidget {
                     rightTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
+                        maxIncluded: false,
                         reservedSize: 28,
                         getTitlesWidget: (
                           double value,
