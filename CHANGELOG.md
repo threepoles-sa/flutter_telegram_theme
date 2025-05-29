@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 0.0.63 (2025-05-29)
+
+- Fix: exchange date of bonus/deduction.
+
+
+
 ## 0.0.62 (2025-05-29)
 
 - Restrict specialists management to the salon owner only.
