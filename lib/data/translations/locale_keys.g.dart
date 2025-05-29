@@ -485,7 +485,7 @@ abstract class  LocaleKeys {
   static const locale = 'locale';
   static const another_locale = 'another_locale';
   static const you_dont_have_account = 'you_dont_have_account';
-  static const create_new_account = 'create_new_account';
+  static const create_new_salon_account = 'create_new_salon_account';
   static const resend_otp = 'resend_otp';
   static const otp_code_sent = 'otp_code_sent';
   static const verifying_the_code = 'verifying_the_code';
@@ -851,5 +851,6 @@ abstract class  LocaleKeys {
   static const last_updated = 'last_updated';
   static const bonuses_or_deductions = 'bonuses_or_deductions';
   static const error_launching_email = 'error_launching_email';
+  static const salon_owner_registration_notice = 'salon_owner_registration_notice';
 
 }
