@@ -226,6 +226,34 @@ class OtpCubit extends Cubit<OtpState> {
             });
           },
         );
+      } else if (verificationPurpose.isRegister) {
+        return await _salonRepository
+            .sendRegistrationOtp(
+          dialCode: dialCode,
+          phoneNumber: phoneNumber,
+        )
+            .then((Either<ApiException, Map<String, dynamic>> value) {
+          emit(state.copyWith(newOtpStatus: RequestStatus.ready));
+
+          return value.fold((ApiException l) {
+            logger.e(l);
+            return Left<String, String>(l.message);
+          }, (Map<String, dynamic> r) {
+            logger.i(r);
+
+            // Update state with new OTP code
+            emit(
+              state.copyWith(
+                objectId: r['object_id'],
+                sentOtpCode: r['otp'] ?? r['code'],
+              ),
+            );
+
+            // Start timer again
+            startTimer();
+            return const Right<String, void>(null);
+          });
+        });
       } else {
         return await _userRepository
             .sendOtp(
