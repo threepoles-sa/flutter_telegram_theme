@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:sharik_app_core/data/extensions/contract_list_x.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
@@ -209,5 +210,69 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
             QueryList<Incentive>(data: incentives),
       ),
     );
+  }
+
+  /// Update contract in the list and repository
+  void updateContracts() {
+    final List<Contract> contracts =
+        state.queryContracts?.data.toList() ?? <Contract>[];
+    
+    // Set all contracts to inactive
+    final List<Contract> updatedContracts = contracts.map((Contract e) => 
+        e.copyWith(isActive: false)
+    ).toList();
+    
+    emit(
+      state.copyWith(
+        queryContracts: state.queryContracts?.copyWith(data: updatedContracts),
+      ),
+    );
+  }
+
+  /// Delete a contract from the list and repository
+  Future<String?> deleteCurrentContract() async {
+    final Contract? activeContract = state.queryContracts?.data.getActive;
+
+    if (activeContract == null) {
+      return null; // No active contract to delete
+    }
+    String? errorMessage;
+
+    List<String> contractIds = <String>[];
+    if (activeContract.isSalaryOnly && activeContract.salaryId != null) {
+      contractIds.add(activeContract.salaryId!);
+    } else if (activeContract.isPercentageOnly &&
+        activeContract.percentageId != null) {
+      contractIds.add(activeContract.percentageId!);
+    } else {
+      if (activeContract.salaryId != null &&
+          activeContract.percentageId != null) {
+        contractIds.add(activeContract.salaryId!);
+        contractIds.add(activeContract.percentageId!);
+      }
+    }
+    if (contractIds.isNotEmpty) {
+      // Call repository to delete contract using salaryId
+      await _userRepository
+          .cancelContract(
+            contractIds,
+          )
+          .then(
+            (Either<ApiException, void> value) => value.fold(
+              (ApiException l) => errorMessage = l.message,
+              (_) => null,
+            ),
+          );
+    }else{
+      errorMessage = LocaleKeys.error_happened.tr();
+    }
+
+    if (errorMessage != null) {
+      return errorMessage;
+    } else {
+      // Update current contracts status
+      updateContracts();
+      return null; // Successfully deleted
+    }
   }
 }

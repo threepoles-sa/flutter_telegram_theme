@@ -203,6 +203,127 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
     );
   }
 
+  void _showDeleteContractConfirmation({
+    required BuildContext context,
+    required TextTheme textTheme,
+    required ButtonStyle? elevatedButtonStyle,
+  }) {
+    if (!isFunctionActionAccessible()) {
+      return;
+    }
+
+    bool isLoading = false;
+    CustomBottomSheet.show(
+      context,
+      height: 400,
+      enableDrag: false,
+      isDismissible: false,
+      widget: (BuildContext sheetContext) => StatefulBuilder(
+        builder: (BuildContext sheetContext, setState) => Column(
+          children: <Widget>[
+            const Spacer(),
+            // Remove asset image
+            const Icon(
+              Icons.warning_amber_rounded,
+              color: kYellow,
+              size: 80,
+            ),
+            kVerticalSpace,
+
+            // Title
+            Text(
+              LocaleKeys.cancel_contract_confirmation.tr(),
+              style: textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+              textAlign: TextAlign.center,
+            ),
+
+            const Spacer(),
+            // Buttons
+            Padding(
+              padding: const EdgeInsets.only(
+                top: 12.0,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  // Confirm button
+                  Expanded(
+                    child: IndicatorButton(
+                      isLoading: isLoading,
+                      text: LocaleKeys.yes_delete.tr(),
+                      onLoadingText: LocaleKeys.deleting.tr(),
+                      bgColor: kRedColor,
+                      onPressed: () {
+                        if (isLoading) {
+                          return;
+                        }
+                        setState(() => isLoading = true);
+                        context
+                            .read<SpecialistDetailsCubit>()
+                            .deleteCurrentContract()
+                            .then((String? error) {
+                          setState(() => isLoading = false);
+
+                          if (error != null) {
+                            CustomSnackBar.error(
+                              context,
+                              message: error,
+                            );
+                          } else {
+                            context.showSuccessSnackBar(
+                              message: LocaleKeys
+                                  .contract_cancelled_successfully
+                                  .tr(),
+                            );
+                            Navigator.of(sheetContext).pop();
+                          }
+                        });
+                      },
+                    ),
+                  ),
+                  kHorizontalSpace,
+                  // Undo button
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () =>
+                          isLoading ? null : Navigator.of(sheetContext).pop(),
+                      style: elevatedButtonStyle?.copyWith(
+                        shape: WidgetStateProperty.all(
+                          RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              kRadius,
+                            ),
+                            side: const BorderSide(
+                              color: kWhiteColor300,
+                            ),
+                          ),
+                        ),
+                        backgroundColor: WidgetStateProperty.all(
+                          kTransparent,
+                        ),
+                      ),
+                      child: Text(
+                        LocaleKeys.undo.tr(),
+                        style: elevatedButtonStyle?.textStyle
+                            ?.resolve(WidgetState.values.toSet())
+                            ?.copyWith(
+                              color: kDarkWhiteColor500,
+                            ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            kVerticalSpace,
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
@@ -565,7 +686,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                 state.queryContracts?.data.toList() ??
                                     <Contract>[];
                             final Contract? latestContract =
-                                state.queryContracts?.data.firstOrNull;
+                                state.queryContracts?.data.getActive;
 
                             return InfoCard(
                               title: Row(
@@ -578,9 +699,46 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                   ),
 
                                   // Edit contract button
-                                  latestContract == null || isActive == false
-                                      ? kEmptyWidget
-                                      : GestureDetector(
+                                  Row(
+                                    spacing: 8,
+                                    children: <Widget>[
+                                      // New delete button
+                                      GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () =>
+                                            _showDeleteContractConfirmation(
+                                          context: context,
+                                          textTheme: textTheme,
+                                          elevatedButtonStyle:
+                                              elevatedButtonStyle,
+                                        ),
+                                        child: Row(
+                                          children: <Widget>[
+                                            const Icon(
+                                              Icons.delete_outline,
+                                              color: kRedColor,
+                                            ),
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsetsDirectional
+                                                      .only(
+                                                start: 6,
+                                              ),
+                                              child: Text(
+                                                LocaleKeys.delete.tr(),
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                  color: kRedColor,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+
+                                      // Existing edit button
+                                      if (isActive)
+                                        GestureDetector(
                                           behavior: HitTestBehavior.opaque,
                                           onTap: () async {
                                             if (!isFunctionActionAccessible()) {
@@ -634,6 +792,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                             ],
                                           ),
                                         ),
+                                    ],
+                                  ),
                                 ],
                               ),
                               bodyPadding: EdgeInsets.zero,
@@ -647,7 +807,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                         dateFormat: dateFormat,
                                         isShimmer: true,
                                       )
-                                    : contracts.isEmpty
+                                    : contracts.isEmpty ||
+                                            latestContract == null
                                         ? Column(
                                             children: <Widget>[
                                               // Contract asset image

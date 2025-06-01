@@ -45,6 +45,7 @@ class UserRepository extends AbstractRepository {
   final String _incentiveEndpoint = Endpoints.incentive;
   final String _registerDeviceEndpoint = Endpoints.registerDevice;
   final String _checkPasswordEndpoint = Endpoints.checkPassword;
+  final String _deactivateContractEndpoint = Endpoints.deactivateContract;
 
   UserRepository({
     required super.apiBaseHelper,
@@ -1112,15 +1113,15 @@ class UserRepository extends AbstractRepository {
   }
 
   /// Cancel contract.
-  /// - [contractId] is the id of the contract to be cancelled.
+  /// - [contractIds] is the id of the contract to be cancelled.
   Future<Either<ApiException, void>> cancelContract(
-    String contractId,
+    List<String> contractIds,
   ) async {
     try {
-      await apiBaseHelper.delete(
-        endpoint: _contractEndpoint,
-        body: <String, dynamic>{
-          'contract_id': contractId,
+      await apiBaseHelper.post(
+        endpoint: _deactivateContractEndpoint,
+        body: <String, List<String>>{
+          'ids': contractIds,
         },
       );
 

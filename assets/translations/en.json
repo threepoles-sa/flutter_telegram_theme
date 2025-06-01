@@ -849,6 +849,8 @@
   "please_enter_client_phone_number": "Please enter the client's phone number",
   "select_beneficiary": "Select beneficiary of purchases",
   "last_updated": "Last Updated",
+  "cancel_contract": "Cancel contract",
+  "cancel_contract_confirmation": "Are you sure to cancel the contract?",
+  "contract_cancelled_successfully": "Contract cancelled successfully",
   "error_launching_email": "Error occurred while launching email app"
-
 }
