@@ -213,22 +213,20 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
   }
 
   /// Update contract in the list and repository
-  void updateContract(Contract contract) {
+  void updateContracts() {
     final List<Contract> contracts =
         state.queryContracts?.data.toList() ?? <Contract>[];
-    final int index = contracts.indexWhere(
-      (Contract e) =>
-          e.salaryId == contract.salaryId ||
-          e.percentageId == contract.percentageId,
+    
+    // Set all contracts to inactive
+    final List<Contract> updatedContracts = contracts.map((Contract e) => 
+        e.copyWith(isActive: false)
+    ).toList();
+    
+    emit(
+      state.copyWith(
+        queryContracts: state.queryContracts?.copyWith(data: updatedContracts),
+      ),
     );
-    if (index != -1) {
-      contracts[index] = contract;
-      emit(
-        state.copyWith(
-          queryContracts: state.queryContracts?.copyWith(data: contracts),
-        ),
-      );
-    }
   }
 
   /// Delete a contract from the list and repository
@@ -240,43 +238,40 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     }
     String? errorMessage;
 
-    // Call repository to delete contract using salaryId
-    await Future.wait(<Future<String?>>[
-      // Delete salary contract if exists
-      if (activeContract.isSalaryOnly)
-        _userRepository
-            .cancelContract(
-              activeContract.salaryId ?? '',
-            )
-            .then(
-              (Either<ApiException, void> value) => value.fold(
-                (ApiException l) => errorMessage = l.message,
-                (_) => null,
-              ),
+    List<String> contractIds = <String>[];
+    if (activeContract.isSalaryOnly && activeContract.salaryId != null) {
+      contractIds.add(activeContract.salaryId!);
+    } else if (activeContract.isPercentageOnly &&
+        activeContract.percentageId != null) {
+      contractIds.add(activeContract.percentageId!);
+    } else {
+      if (activeContract.salaryId != null &&
+          activeContract.percentageId != null) {
+        contractIds.add(activeContract.salaryId!);
+        contractIds.add(activeContract.percentageId!);
+      }
+    }
+    if (contractIds.isNotEmpty) {
+      // Call repository to delete contract using salaryId
+      await _userRepository
+          .cancelContract(
+            contractIds,
+          )
+          .then(
+            (Either<ApiException, void> value) => value.fold(
+              (ApiException l) => errorMessage = l.message,
+              (_) => null,
             ),
-
-      // Delete percentage contract if exists
-      if (activeContract.isPercentageOnly)
-        _userRepository
-            .cancelContract(
-              activeContract.percentageId ?? '',
-            )
-            .then(
-              (Either<ApiException, void> value) => value.fold(
-                (ApiException l) => errorMessage = l.message,
-                (_) => null,
-              ),
-            ),
-    ]);
+          );
+    }else{
+      errorMessage = LocaleKeys.error_happened.tr();
+    }
 
     if (errorMessage != null) {
       return errorMessage;
     } else {
-      // Update current contract status
-      final Contract updatedContract = activeContract.copyWith(
-        isActive: false,
-      );
-      updateContract(updatedContract);
+      // Update current contracts status
+      updateContracts();
       return null; // Successfully deleted
     }
   }
