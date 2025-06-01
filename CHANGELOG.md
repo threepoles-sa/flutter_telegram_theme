@@ -1,9 +1,9 @@
 # Changelog
 
 
-## 0.0.66 (2025-06-1)
+## 1.0.0 (2025-06-01)
 
-- 
+- Release version 1.0.0 with all features and improvements.
 
 
 ## 0.0.65 (2025-06-1)
