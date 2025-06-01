@@ -288,7 +288,7 @@ class _ProductsState extends State<Products> {
                             );
                           },
                           validator: (String? value) => value.isBlank
-                              ? LocaleKeys.enter_product_quantity.tr()
+                              ? LocaleKeys.enter_product_price.tr()
                               : null,
                         ),
                       ),
@@ -320,7 +320,7 @@ class _ProductsState extends State<Products> {
                             );
                           },
                           validator: (String? value) => value.isBlank
-                              ? LocaleKeys.enter_product_price.tr()
+                              ? LocaleKeys.enter_product_quantity.tr()
                               : null,
                         ),
                       ),
