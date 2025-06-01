@@ -3,11 +3,16 @@
 
 ## 0.0.66 (2025-06-1)
 
+- 
+
+
+## 0.0.65 (2025-06-1)
+
 - Feat: Deactivate specialist's contract.
 - Tiny Fixes.
 
 
-## 0.0.65 (2025-05-31)
+## 0.0.64 (2025-05-31)
 
 - Tiny Fixes.
 
