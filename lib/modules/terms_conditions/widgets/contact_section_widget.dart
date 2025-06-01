@@ -85,7 +85,6 @@ class ContactSectionWidget extends StatelessWidget {
               height: 1.5,
               color: kDarkWhiteColor500,
             ),
-            textAlign: TextAlign.justify,
           ),
           const SizedBox(height: 12),
           InkWell(
