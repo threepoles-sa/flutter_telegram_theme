@@ -1014,7 +1014,7 @@ class UserRepository extends AbstractRepository {
                       'user_id': incentive.specialistId,
                       'bouns_amount': incentive.amount,
                       'bouns_date':
-                          incentive.exchangeDate.toServerDateTimeOnlyFormat,
+                          incentive.exchangeDate.toLocalServerDateOnlyFormat,
                       if (incentive.note.isNotBlank)
                         'bouns_reason': incentive.note,
                     }
@@ -1022,7 +1022,7 @@ class UserRepository extends AbstractRepository {
                       'user_id': incentive.specialistId,
                       'discount_amount': incentive.amount,
                       'discount_date':
-                          incentive.exchangeDate.toServerDateTimeOnlyFormat,
+                          incentive.exchangeDate.toLocalServerDateOnlyFormat,
                       if (incentive.note.isNotBlank)
                         'discount_reason': incentive.note,
                     },

@@ -185,7 +185,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       ..removeAt(index)
       ..insert(index, product);
 
-    emit(state.copyWith(products: products));
+    emit(state.copyWith(products: products, cost: products.getTotalCost));
   }
 
   /// Change payment method.

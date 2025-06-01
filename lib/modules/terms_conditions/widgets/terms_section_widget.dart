@@ -13,6 +13,71 @@ class TermsSectionWidget extends StatelessWidget {
     this.isLast = false,
   });
 
+  Widget _buildFormattedContent(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final String content = section.getContent(context.locale.languageCode);
+
+    // Split content by lines
+    final List<String> lines = content.split('\n');
+    final List<TextSpan> spans = <TextSpan>[];
+
+    for (int i = 0; i < lines.length; i++) {
+      final String line = lines[i];
+
+      // Check if line starts with letter patterns (a., b., أ., ب., etc.)
+      final RegExp pattern = RegExp(
+          r'^([أ-ي]\.|\u0623\.|\u0628\.|\u062C\.|\u062F\.|[a-z]\.)(.+?):');
+
+      if (pattern.hasMatch(line)) {
+        // Bold formatting for lines starting with a., b., أ., ب., etc. until the colon
+        final Match match = pattern.firstMatch(line)!;
+        final String boldPart = '${match.group(1)!}${match.group(2)!}:';
+        final String remainingText = line.substring(match.end);
+
+        spans.add(
+          TextSpan(
+            text: boldPart,
+            style: textTheme.bodyLarge?.copyWith(
+              height: 1.5,
+              color: kDarkWhiteColor500,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        );
+        spans.add(
+          TextSpan(
+            text: remainingText,
+            style: textTheme.bodyLarge?.copyWith(
+              height: 1.5,
+              color: kDarkWhiteColor500,
+            ),
+          ),
+        );
+      } else {
+        // Regular formatting for other lines
+        spans.add(
+          TextSpan(
+            text: line,
+            style: textTheme.bodyLarge?.copyWith(
+              height: 1.5,
+              color: kDarkWhiteColor500,
+            ),
+          ),
+        );
+      }
+
+      // Add line break except for the last line
+      if (i < lines.length - 1) {
+        spans.add(const TextSpan(text: '\n'));
+      }
+    }
+
+    return RichText(
+      textAlign: TextAlign.justify,
+      text: TextSpan(children: spans),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -34,7 +99,7 @@ class TermsSectionWidget extends StatelessWidget {
               Expanded(
                 child: Text(
                   section.getTitle(context.locale.languageCode),
-                  style: textTheme.titleMedium?.copyWith(
+                  style: textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: kBlackColor,
                   ),
@@ -43,16 +108,7 @@ class TermsSectionWidget extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-
-          Text(
-            section.getContent(context.locale.languageCode),
-            style: textTheme.bodyMedium?.copyWith(
-              height: 1.5,
-              color: kDarkWhiteColor500,
-            ),
-            textAlign: TextAlign.justify,
-          ),
-
+          _buildFormattedContent(context),
           if (!isLast)
             const Padding(
               padding: EdgeInsets.only(top: 16.0),

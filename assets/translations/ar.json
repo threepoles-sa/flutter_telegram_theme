@@ -174,7 +174,7 @@
   "choose_service": "اختر خدمة واحدة على الاقل",
   "created_at": "أنشئ في",
   "changes_saved": "تم حفظ التغييرات",
-  "ave_service_time_per_client": "متوسط وقت الخدمة لكل عميل",
+  "ave_service_time_per_client": "متوسط مدة خدمة العميل بالدقيقة",
   "you_have_already_used_all_services_in_the_stage": "لقد استخدمت بالفعل جميع الخدمات على المنصة",
   "invalid_mobile_number": "رقم الجوال غير صالح",
   "all_months": "كل الشهور",
@@ -372,6 +372,7 @@
   "supplier_phone_number": "رقم جوال المورد",
   "select_purchase_category": "اختر فئة الفاتورة",
   "invoice_number_from_the_supplier": "رقم الفاتورة من المورد",
+  "supplier_invoice_number": "رقم فاتورة المورد",
   "you_should_select_this_purchase_for_who": "يجب عليك تحديد هذا الشراء لمن",
   "purchase_invoice_summary": "ملخص فاتورة الشراء",
   "purchase_date": "تاريخ الشراء",
@@ -481,7 +482,7 @@
   "locale": "العربية",
   "another_locale": "English",
   "you_dont_have_account": "ليس لديك حساب؟",
-  "create_new_account": "إنشاء حساب جديد",
+  "create_new_salon_account": "إنشاء حساب صالون جديد",
   "resend_otp": "إعادة إرسال الرمز",
   "otp_code_sent": "تم إرسال الكود إلى",
   "verifying_the_code": "جاري التحقق من الكود...",
@@ -493,6 +494,7 @@
   "join_to_more_than": "انضم إلى أكثر من",
   "trusted_salons_in_sharik": "صالون وثقوا في شريك",
   "salon_logo": "شعار الصالون",
+  "salon_owner_registration_notice": "هذا التسجيل مخصص لأصحاب الصالونات فقط. سيتم إضافة المختصين من قبل المالك من التطبيق عند إنشاء الصالون.",
   "please_enter_your_salon_name": "الرجاء إدخال اسم الصالون",
   "salon_location_on_map": "موقع الصالون على الخريطة",
   "attach_the_commercial_register": "إرفاق السجل التجاري",
@@ -848,5 +850,6 @@
   "bonuses_or_deductions": "المكافآت أو الخصومات",
   "cancel_contract": "إلغاء العقد",
   "cancel_contract_confirmation": "هل أنت متأكد من إلغاء العقد؟",
-  "contract_cancelled_successfully": "تم إلغاء العقد بنجاح"
+  "contract_cancelled_successfully": "تم إلغاء العقد بنجاح",
+  "error_launching_email": "حدث خطأ أثناء فتح تطبيق البريد الإلكتروني"
 }

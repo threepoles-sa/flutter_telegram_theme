@@ -366,7 +366,7 @@ class _LoginViewState extends State<LoginView> {
                           ? null
                           : appRouter.push(const RegisterRoute()),
                       child: Text(
-                        LocaleKeys.create_new_account.tr(),
+                        LocaleKeys.create_new_salon_account.tr(),
                         style: textTheme.bodyLarge?.copyWith(
                           decoration: TextDecoration.underline,
                           decorationThickness: 1.5,
