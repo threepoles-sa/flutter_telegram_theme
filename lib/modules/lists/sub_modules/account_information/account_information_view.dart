@@ -279,13 +279,16 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                   phoneNumber: user.phoneNumber ?? '',
                                 )
                                 .then(
-                                  (Either<ApiException, String> value) =>
+                                  (
+                                    Either<ApiException, Map<String, dynamic>>
+                                        value,
+                                  ) =>
                                       value.fold(
                                     (ApiException l) => CustomSnackBar.error(
                                       context,
                                       message: l.message,
                                     ),
-                                    (String otp) async {
+                                    (Map<String, dynamic> data) async {
                                       // Unfocus the text fields
                                       FocusScope.of(sheetContext).unfocus();
 
@@ -298,7 +301,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                         OtpRoute(
                                           dialCode: user.dialCode ?? '',
                                           phoneNumber: user.phoneNumber ?? '',
-                                          otp: otp,
+                                          otp:
+                                              data['otp'] ?? data['code'] ?? '',
+                                          objectId: data['object_id'] ?? '',
                                           verificationPurpose:
                                               VerificationPurpose
                                                   .updatePassword,
@@ -653,64 +658,66 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                     color: kBlackColor900,
                                   ),
                                 ),
-                                suffixWidget:
-                                    BlocBuilder<AccountInformationCubit,
-                                        AccountInformationState>(
+                                suffixWidget: BlocBuilder<
+                                    AccountInformationCubit,
+                                    AccountInformationState>(
                                   buildWhen: (
                                     AccountInformationState previous,
                                     AccountInformationState current,
                                   ) =>
                                       previous.requestStatus !=
-                                          current.requestStatus, 
-                                  builder: (BuildContext context, AccountInformationState state) => InkWell(
-                                      onTap: () => state.requestStatus.isLoading
-                                          ? null
-                                          : isFunctionNotAccessible(context)
-                                              ? null
-                                              : appRouter.push(
-                                                  UpdatePhoneNumberRoute(
-                                                    onPhoneNumberUpdated: (
-                                                      User updatedClient,
-                                                    ) {
-                                                      phoneController.text =
-                                                          updatedClient
-                                                              .fullPhoneNumber
-                                                              .formatPhoneNumber;
+                                      current.requestStatus,
+                                  builder: (BuildContext context,
+                                          AccountInformationState state) =>
+                                      InkWell(
+                                    onTap: () => state.requestStatus.isLoading
+                                        ? null
+                                        : isFunctionNotAccessible(context)
+                                            ? null
+                                            : appRouter.push(
+                                                UpdatePhoneNumberRoute(
+                                                  onPhoneNumberUpdated: (
+                                                    User updatedClient,
+                                                  ) {
+                                                    phoneController.text =
+                                                        updatedClient
+                                                            .fullPhoneNumber
+                                                            .formatPhoneNumber;
 
-                                                      widget.onUpdated?.call(
-                                                        updatedClient,
-                                                        null,
-                                                      );
-                                                    },
-                                                  ),
+                                                    widget.onUpdated?.call(
+                                                      updatedClient,
+                                                      null,
+                                                    );
+                                                  },
                                                 ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 12.0,
-                                        ),
-                                        child: Row(
-                                          spacing: 8,
-                                          mainAxisSize: MainAxisSize.min,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.center,
-                                          children: <Widget>[
-                                            Text(
-                                              LocaleKeys.update.tr(),
-                                              textAlign: TextAlign.center,
-                                              style:
-                                                  textTheme.bodyLarge?.copyWith(
-                                                color: kPrimaryColor,
                                               ),
-                                            ),
-                                            const Icon(
-                                              Icons.edit,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 12.0,
+                                      ),
+                                      child: Row(
+                                        spacing: 8,
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: <Widget>[
+                                          Text(
+                                            LocaleKeys.update.tr(),
+                                            textAlign: TextAlign.center,
+                                            style:
+                                                textTheme.bodyLarge?.copyWith(
                                               color: kPrimaryColor,
-                                              size: 24,
                                             ),
-                                          ],
-                                        ),
+                                          ),
+                                          const Icon(
+                                            Icons.edit,
+                                            color: kPrimaryColor,
+                                            size: 24,
+                                          ),
+                                        ],
                                       ),
                                     ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -1532,6 +1539,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                             user.phoneNumber ??
                                                                 '',
                                                         otp: '',
+                                                        objectId: '',
                                                         verificationPurpose:
                                                             VerificationPurpose
                                                                 .deleteAccount,

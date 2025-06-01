@@ -229,13 +229,14 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                       isPasswordExist: user.hasPassword,
                                       authSettings: authSettings,
                                       onMoveToOTP: () async {
-                                        final String? otpCode = await context
-                                            .read<SwitchAccountCubit>()
-                                            .validateUserInfo(
-                                              context: context,
-                                              user: user,
-                                            );
-                                        if (otpCode != null) {
+                                        final Map<String, dynamic>? data =
+                                            await context
+                                                .read<SwitchAccountCubit>()
+                                                .validateUserInfo(
+                                                  context: context,
+                                                  user: user,
+                                                );
+                                        if (data != null) {
                                           // If validateUserInfo returns true, navigate to OTP screen.
                                           if (!context.mounted) {
                                             return false;
@@ -248,7 +249,12 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                               dialCode: user.dialCode ?? '',
                                               phoneNumber:
                                                   user.phoneNumber ?? '',
-                                              otp: otpCode,
+                                              otp: data['otp'] ??
+                                                  data['code'] as String? ??
+                                                  '',
+                                              objectId: data['object_id']
+                                                      as String? ??
+                                                  '',
                                             ),
                                           );
                                           return true;

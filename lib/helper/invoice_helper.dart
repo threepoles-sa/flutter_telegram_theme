@@ -59,7 +59,7 @@ class InvoiceHelper {
       <String, Map<String, String>>{
     'service_price': <String, String>{'en': 'Price', 'ar': 'السعر'},
     'service_name': <String, String>{'en': 'Service', 'ar': 'الخدمة'},
-    'service_counter': <String, String>{'en': 'Number', 'ar': 'العدد'},
+    'service_counter': <String, String>{'en': '#', 'ar': '#'},
     'date_time': <String, String>{'en': 'Date & Time', 'ar': 'التاريخ والوقت'},
     'invoice_number': <String, String>{
       'en': 'Invoice Number',

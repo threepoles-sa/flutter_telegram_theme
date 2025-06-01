@@ -498,6 +498,7 @@ abstract class  LocaleKeys {
   static const join_to_more_than = 'join_to_more_than';
   static const trusted_salons_in_sharik = 'trusted_salons_in_sharik';
   static const salon_logo = 'salon_logo';
+  static const salon_owner_registration_notice = 'salon_owner_registration_notice';
   static const please_enter_your_salon_name = 'please_enter_your_salon_name';
   static const salon_location_on_map = 'salon_location_on_map';
   static const attach_the_commercial_register = 'attach_the_commercial_register';
@@ -855,5 +856,7 @@ abstract class  LocaleKeys {
   static const cancel_contract_confirmation = 'cancel_contract_confirmation';
   static const contract_cancelled_successfully = 'contract_cancelled_successfully';
   static const error_launching_email = 'error_launching_email';
-  static const salon_owner_registration_notice = 'salon_owner_registration_notice';
+  static const yes_cancel = 'yes_cancel';
+  static const otp_sent_successfully = 'otp_sent_successfully';
+
 }

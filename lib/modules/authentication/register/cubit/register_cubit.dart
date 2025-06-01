@@ -17,7 +17,6 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
@@ -163,7 +162,7 @@ class RegisterCubit extends Cubit<RegisterState> {
         requestStatus: RequestStatus.loading,
       ),
     );
-
+    
     try {
       // Start the registration process
       MultipartFile? salonLogo;
@@ -211,11 +210,11 @@ class RegisterCubit extends Cubit<RegisterState> {
             phoneNumber: state.phoneNumber ?? '',
           )
           .then(
-            (value) => value.fold((ApiException l) {
+            (Either<ApiException, Map<String, dynamic>> value) => value.fold((ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               context.showErrorSnackBar(message: l.message);
               // ignore: always_specify_types
-            }, (otp) async {
+            }, (Map<String, dynamic> data) async {
               logger.i('Salon registered successfully');
               context.appRouter.push(
                 OtpRoute(
@@ -223,7 +222,8 @@ class RegisterCubit extends Cubit<RegisterState> {
                   dialCode: state.selectedCountry.phoneCode,
                   registrationRequestBody: requestBody,
                   phoneNumber: state.phoneNumber ?? '',
-                  otp: otp,
+                  otp:  data['otp'] ?? data['code']??'',
+                  objectId:  data['object_id'] ?? '',
                   onOtpValidated: () async {},
                 ),
               );
