@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
 import 'package:country_picker/country_picker.dart';
+import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:file_picker/file_picker.dart';
@@ -209,11 +210,11 @@ class RegisterCubit extends Cubit<RegisterState> {
             phoneNumber: state.phoneNumber ?? '',
           )
           .then(
-            (value) => value.fold((ApiException l) {
+            (Either<ApiException, Map<String, dynamic>> value) => value.fold((ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               context.showErrorSnackBar(message: l.message);
               // ignore: always_specify_types
-            }, (otp) async {
+            }, (Map<String, dynamic> data) async {
               logger.i('Salon registered successfully');
               context.appRouter.push(
                 OtpRoute(
@@ -221,7 +222,8 @@ class RegisterCubit extends Cubit<RegisterState> {
                   dialCode: state.selectedCountry.phoneCode,
                   registrationRequestBody: requestBody,
                   phoneNumber: state.phoneNumber ?? '',
-                  otp: otp,
+                  otp:  data['otp'] ?? data['code']??'',
+                  objectId:  data['object_id'] ?? '',
                   onOtpValidated: () async {},
                 ),
               );

@@ -853,5 +853,6 @@
   "cancel_contract_confirmation": "Are you sure to cancel the contract?",
   "contract_cancelled_successfully": "Contract cancelled successfully",
   "error_launching_email": "Error occurred while launching email app",
-  "yes_cancel": "Yes, cancel"
+  "yes_cancel": "Yes, cancel",
+  "otp_sent_successfully": "OTP sent successfully"
 }

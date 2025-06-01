@@ -579,6 +579,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
     required String phoneNumber,
     required String otp,
     required VerificationPurpose verificationPurpose,
+    required String objectId,
     Map<String, dynamic>? registrationRequestBody,
     Future<void> Function()? onOtpValidated,
     Key? key,
@@ -590,6 +591,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
            phoneNumber: phoneNumber,
            otp: otp,
            verificationPurpose: verificationPurpose,
+           objectId: objectId,
            registrationRequestBody: registrationRequestBody,
            onOtpValidated: onOtpValidated,
            key: key,
@@ -608,6 +610,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
         phoneNumber: args.phoneNumber,
         otp: args.otp,
         verificationPurpose: args.verificationPurpose,
+        objectId: args.objectId,
         registrationRequestBody: args.registrationRequestBody,
         onOtpValidated: args.onOtpValidated,
         key: args.key,
@@ -622,6 +625,7 @@ class OtpRouteArgs {
     required this.phoneNumber,
     required this.otp,
     required this.verificationPurpose,
+    required this.objectId,
     this.registrationRequestBody,
     this.onOtpValidated,
     this.key,
@@ -635,6 +639,8 @@ class OtpRouteArgs {
 
   final VerificationPurpose verificationPurpose;
 
+  final String objectId;
+
   final Map<String, dynamic>? registrationRequestBody;
 
   final Future<void> Function()? onOtpValidated;
@@ -643,7 +649,7 @@ class OtpRouteArgs {
 
   @override
   String toString() {
-    return 'OtpRouteArgs{dialCode: $dialCode, phoneNumber: $phoneNumber, otp: $otp, verificationPurpose: $verificationPurpose, registrationRequestBody: $registrationRequestBody, onOtpValidated: $onOtpValidated, key: $key}';
+    return 'OtpRouteArgs{dialCode: $dialCode, phoneNumber: $phoneNumber, otp: $otp, verificationPurpose: $verificationPurpose, objectId: $objectId, registrationRequestBody: $registrationRequestBody, onOtpValidated: $onOtpValidated, key: $key}';
   }
 }
 

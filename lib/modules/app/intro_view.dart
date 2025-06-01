@@ -523,7 +523,9 @@ class _IntroViewState extends State<IntroView> {
                                           phoneNumber: user.phoneNumber ?? '',
                                         )
                                             .then((
-                                          Either<ApiException, String> value,
+                                          Either<ApiException,
+                                                  Map<String, dynamic>>
+                                              value,
                                         ) {
                                           value.fold(
                                             (ApiException l) {
@@ -532,13 +534,17 @@ class _IntroViewState extends State<IntroView> {
                                                 message: l.message,
                                               );
                                             },
-                                            (String otp) async =>
+                                            (Map<String, dynamic> data) async =>
                                                 context.appRouter.push(
                                               OtpRoute(
                                                 dialCode: user.dialCode ?? '',
                                                 phoneNumber:
                                                     user.phoneNumber ?? '',
-                                                otp: otp,
+                                                otp: data['otp'] ??
+                                                    data['code'] ??
+                                                    '',
+                                                objectId:
+                                                    data['object_id'] ?? '',
                                                 verificationPurpose:
                                                     VerificationPurpose
                                                         .updatePassword,

@@ -857,5 +857,6 @@ abstract class  LocaleKeys {
   static const contract_cancelled_successfully = 'contract_cancelled_successfully';
   static const error_launching_email = 'error_launching_email';
   static const yes_cancel = 'yes_cancel';
+  static const otp_sent_successfully = 'otp_sent_successfully';
 
 }

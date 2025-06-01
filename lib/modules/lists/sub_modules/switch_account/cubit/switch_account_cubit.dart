@@ -40,9 +40,12 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
     String? expectedUserId,
   }) async {
     try {
-      return await _userRepository.getUsers(forSwitchAccount: true,
-      onlyActive: true,
-      ).then(
+      return await _userRepository
+          .getUsers(
+            forSwitchAccount: true,
+            onlyActive: true,
+          )
+          .then(
             (Either<ApiException, List<User>> value) =>
                 value.fold((ApiException l) {
               emit(state.copyWith(moduleStatus: RequestStatus.failure));
@@ -73,7 +76,7 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
   /// Start the login process.
   /// return true if the login process is successful, otherwise return false.
   ///
-  Future<String?> validateUserInfo({
+  Future<Map<String, dynamic>?> validateUserInfo({
     required BuildContext context,
     required User user,
   }) async {
@@ -83,16 +86,14 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
     emit(switchAccountState);
 
     try {
-      String? otpCode;
-
       // Login user.
-      await _userRepository
+      return await _userRepository
           .sendOtp(
             dialCode: user.dialCode ?? '',
             phoneNumber: user.phoneNumber ?? '',
           )
           .then(
-            (Either<ApiException, String> value) =>
+            (Either<ApiException, Map<String, dynamic>> value) =>
                 value.fold((ApiException l) {
               CustomSnackBar.error(
                 context,
@@ -103,17 +104,16 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
                   requestStatus: RequestStatus.failure,
                 ),
               );
-            }, (String otp) {
-              otpCode = otp;
+              return null;
+            }, (Map<String, dynamic> data) {
               emit(
                 switchAccountState.copyWith(
                   requestStatus: RequestStatus.success,
                 ),
               );
+              return data;
             }),
           );
-
-      return otpCode;
     } catch (error) {
       emit(switchAccountState.copyWith(requestStatus: RequestStatus.failure));
       logger.e(error);
