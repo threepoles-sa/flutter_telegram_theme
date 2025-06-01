@@ -162,7 +162,7 @@ class RegisterCubit extends Cubit<RegisterState> {
         requestStatus: RequestStatus.loading,
       ),
     );
-
+    
     try {
       // Start the registration process
       MultipartFile? salonLogo;

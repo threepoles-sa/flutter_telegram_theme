@@ -63,12 +63,14 @@
             </intent-filter>
 
             <meta-data android:name="flutter_deeplinking_enabled" android:value="true"/>
-            <intent-filter android:autoVerify="true">
+            <intent-filter android:autoVerify="true" android:label="httpDeepLink">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="http" android:host="shariktech.com"/>
                 <data android:scheme="https"/>
+                <data android:scheme="http"/>
+                <data android:host="shariktech.com"/>
+                <data android:pathPrefix="/salon"/>
             </intent-filter>
 
         </activity>

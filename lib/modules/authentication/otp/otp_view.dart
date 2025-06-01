@@ -212,12 +212,12 @@ class _OtpViewState extends State<OtpView> {
             );
 
             // Send OTP code if otp is empty
-            if (widget.otp.isEmpty) {
-              cubit.resendOtp(
-                dialCode: widget.dialCode,
-                phoneNumber: widget.phoneNumber,
-              );
-            }
+            // if (widget.otp.isEmpty) {
+            //   cubit.resendOtp(
+            //     dialCode: widget.dialCode,
+            //     phoneNumber: widget.phoneNumber,
+            //   );
+            // }
 
             // Start resend OTP timer
             cubit.startTimer();
@@ -289,7 +289,7 @@ class _OtpViewState extends State<OtpView> {
                         current.isButtonEnabled != previous.isButtonEnabled ||
                         current.requestStatus != previous.requestStatus,
                     builder: (BuildContext context, OtpState state) => Pinput(
-                      length: 4,
+                      length: 6,
                       controller: otpController,
                       defaultPinTheme: kDefaultPinTheme,
                       onCompleted: (String value) => _submitForm(context),
@@ -303,7 +303,7 @@ class _OtpViewState extends State<OtpView> {
                       ),
                       onChanged: (String value) => context
                           .read<OtpCubit>()
-                          .changeButtonStatus(otpController.text.length == 4),
+                          .changeButtonStatus(otpController.text.length == 6),
                     ),
                   ),
                 ),
