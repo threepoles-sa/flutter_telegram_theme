@@ -73,7 +73,6 @@ class TermsSectionWidget extends StatelessWidget {
     }
 
     return RichText(
-      textAlign: TextAlign.justify,
       text: TextSpan(children: spans),
     );
   }
