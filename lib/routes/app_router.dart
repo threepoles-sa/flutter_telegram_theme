@@ -164,13 +164,7 @@ class AppRouter extends RootStackRouter {
                 CheckDataGuard(),
               ],
             ),
-            
-            // Account Information
-            AutoRoute(
-              page: AccountInformationRoute.page,
-              path: DeepLinks.accountInformation,
-            ),
-            
+
             AutoRoute(
               page: NavigationBarRoute.page,
               path: DeepLinks.navigationBar,
@@ -221,6 +215,15 @@ class AppRouter extends RootStackRouter {
                   page: ListsViewBaseRoute.page,
                   path: DeepLinks.listsBase,
                   children: <AutoRoute>[
+                    // Account Information
+                    AutoRoute(
+                      page: AccountInformationRoute.page,
+                      path: DeepLinks.accountInformation,
+                      guards: <AutoRouteGuard>[
+                        CheckDataGuard(),
+                        AuthRouteGuard(),
+                      ],
+                    ),
                     AutoRoute(
                       page: SetupSalonRoute.page,
                       path: DeepLinks.setupSalon,
