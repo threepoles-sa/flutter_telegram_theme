@@ -3,6 +3,7 @@ import 'package:country_picker/country_picker.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -15,7 +16,6 @@ import 'package:three_poles_core_app/data.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 import 'package:world_countries/world_countries.dart';
-
 
 /// The Widget that configures your application.
 class MyApp extends StatefulWidget {
@@ -37,9 +37,6 @@ class _MyAppState extends State<MyApp> {
     WidgetsBinding.instance
         .addPostFrameCallback((_) => _checkForUpdate(context));
   }
-  
-
-
 
   Future<void> _checkForUpdate(BuildContext context) async {
     if (defaultTargetPlatform == TargetPlatform.android) {
@@ -56,7 +53,6 @@ class _MyAppState extends State<MyApp> {
           'Error checking for update\n$e',
           stackTrace: s,
         );
-  
       }
     }
   }
@@ -102,28 +98,52 @@ class _MyAppState extends State<MyApp> {
             ),
           ],
           deepLinkBuilder: (PlatformDeepLink deepLink) {
-            String path = deepLink.uri.path;
+            
+            // Check if the TabsRouter is registered to handle the deep link navigation
+            if (GetIt.I.isRegistered<TabsRouter>()) {
+              // Extract and clean the path from the deep link URI
+              String path = deepLink.uri.path
+                  .replaceFirst('/salon/', '')
+                  .replaceFirst('navigation_bar/', '');
 
-                deepLink.uri.queryParameters.isNotBlank
-                    ? path += '?${deepLink.uri.query}'
-                    : null;
+              // Construct the full path including query parameters if present
+              String fullPath = deepLink.uri.query.isNotEmpty
+                  ? '$path?${deepLink.uri.query}'
+                  : path;
 
-                /// Ignore the deep link if the user is on the login page.
-                /// This is to prevent the user from being redirected to the intro page.
-                final bool ignorePath = globalAppRouter.currentHierarchy().any(
-                      (HierarchySegment element) =>
-                          element.name == LoginRoute.name ||
-                          element.name == OtpRoute.name ||
-                          element.name == RegisterRoute.name,
+              logger.i('Old Path: $path\nNavigating to: $fullPath');
+
+              GetIt.I<TabsRouter>().navigateNamed(
+                fullPath,
+                includePrefixMatches: true,
+              );
+
+              // Return DeepLink.none to indicate no further deep link handling is needed
+              return DeepLink.none;
+            } else {
+              String path = deepLink.uri.path.replaceFirst('salon/', '');
+
+              deepLink.uri.queryParameters.isNotBlank
+                  ? path += '?${deepLink.uri.query}'
+                  : null;
+
+              /// Ignore the deep link if the user is on the login page.
+              /// This is to prevent the user from being redirected to the intro page.
+              final bool ignorePath = globalAppRouter.currentHierarchy().any(
+                    (HierarchySegment element) =>
+                        element.name == LoginRoute.name ||
+                        element.name == OtpRoute.name ||
+                        element.name == RegisterRoute.name,
+                  );
+
+              return ignorePath
+                  ? DeepLink.none
+                  : DeepLink.single(
+                      IntroRoute(
+                        routeTo: path.isEmpty ? null : path,
+                      ),
                     );
-
-                return ignorePath
-                    ? DeepLink.none
-                    : DeepLink.single(
-                        IntroRoute(
-                          routeTo: path.isEmpty ? null : path,
-                        ),
-                      );
+            }
           },
         ),
 
