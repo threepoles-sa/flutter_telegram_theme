@@ -15,7 +15,6 @@ import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -27,8 +26,10 @@ import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:sharik_app_core/widgets/custom_tooltip.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
@@ -180,7 +181,6 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                   child: Form(
                     key: formKey,
                     child: ListView(
-                      physics: const BouncingScrollPhysics(),
                       padding: const EdgeInsets.only(bottom: 100),
                       children: <Widget>[
                         // 1- Image
@@ -296,13 +296,13 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               labelWidget: RichText(
                                 text: TextSpan(
                                   text: LocaleKeys.name.tr(),
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: kDarkWhiteColor400,
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kBlackColor900,
                                   ),
                                   children: <TextSpan>[
                                     TextSpan(
                                       text: ' *',
-                                      style: textTheme.bodyMedium?.copyWith(
+                                      style: textTheme.bodyLarge?.copyWith(
                                         color: kRedColor,
                                       ),
                                     ),
@@ -336,9 +336,12 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 }
                               },
                               validator: (String? value) =>
-                                  FormValidator.required(
+                                  FormValidator.minLength(
                                 value,
-                                LocaleKeys.enter_specialist_name.tr(),
+                                ValidatorOptions(minLength: 3),
+                                LocaleKeys
+                                    .specialist_name_should_be_at_least_3_characters
+                                    .tr(),
                               ),
                             ),
                           ),
@@ -377,13 +380,13 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               labelWidget: RichText(
                                 text: TextSpan(
                                   text: LocaleKeys.nationality.tr(),
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: kDarkWhiteColor400,
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kBlackColor900,
                                   ),
                                   children: <TextSpan>[
                                     TextSpan(
                                       text: ' *',
-                                      style: textTheme.bodyMedium?.copyWith(
+                                      style: textTheme.bodyLarge?.copyWith(
                                         color: kRedColor,
                                       ),
                                     ),
@@ -432,14 +435,15 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                   phoneFocusNode.requestFocus(),
                               labelWidget: RichText(
                                 text: TextSpan(
-                                  text: LocaleKeys.ave_service_time.tr(),
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: kDarkWhiteColor400,
+                                  text: LocaleKeys.ave_service_time_per_client
+                                      .tr(),
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kBlackColor900,
                                   ),
                                   children: <TextSpan>[
                                     TextSpan(
                                       text: ' *',
-                                      style: textTheme.bodyMedium?.copyWith(
+                                      style: textTheme.bodyLarge?.copyWith(
                                         color: kRedColor,
                                       ),
                                     ),
@@ -503,11 +507,13 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               final intl_countries.Country?
                                   selectedCountrySettings =
                                   state.selectedCountry.intlCountry;
+
                               return Directionality(
                                 textDirection: TextDirection.ltr,
                                 child: BorderlessTextField(
                                   focusNode: phoneFocusNode,
                                   controller: phoneController,
+                                  enabled: !state.requestStatus.isLoading,
                                   textInputAction: TextInputAction.next,
                                   keyboardType: TextInputType.phone,
                                   maxLength:
@@ -541,7 +547,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                       Text(
                                         LocaleKeys.phone_number.tr(),
                                         style: textTheme.bodyLarge?.copyWith(
-                                          color: kGrayColor,
+                                          color: kBlackColor900,
                                         ),
                                       ),
                                     ],
@@ -665,8 +671,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 ),
                                 labelWidget: Text(
                                   LocaleKeys.email.tr(),
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: kDarkWhiteColor400,
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kBlackColor900,
                                   ),
                                 ),
                                 onChanged: (String value) => context
@@ -707,9 +713,31 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               leading: Image.asset(
                                 AppStrings.crown,
                               ),
-                              title: Text(
-                                LocaleKeys.supervisor.tr(),
-                                style: textTheme.titleMedium,
+                              title: RichText(
+                                text: TextSpan(
+                                  children: <InlineSpan>[
+                                    TextSpan(
+                                      text: LocaleKeys.supervisor.tr(),
+                                      style: textTheme.titleMedium,
+                                    ),
+                                    WidgetSpan(
+                                      alignment: PlaceholderAlignment.middle,
+                                      child: Padding(
+                                        padding:
+                                            const EdgeInsetsDirectional.only(
+                                          start: 6.0,
+                                        ),
+                                        child: CustomTooltip(
+                                          message: LocaleKeys
+                                              .supervisor_permission_list_hint
+                                              .tr(),
+                                          showDuration:
+                                              const Duration(seconds: 30),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                               subtitle: Text(
                                 LocaleKeys.what_is_supervision.tr(),
@@ -752,14 +780,15 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                         }
 
                         if (!state.isThereAnyChanges) {
-                          context.showErrorSnackBar(
+                          CustomSnackBar.warning(
+                            context,
                             message:
                                 LocaleKeys.there_are_no_changes_to_save.tr(),
                           );
                           return;
                         }
 
-                        if (formKey.currentState!.validate()) {
+                        if (formKey.currentState?.validate() ?? false) {
                           if (widget.isEditing) {
                             await context
                                 .read<SpecialistEditingCubit>()
@@ -767,6 +796,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                   image: pickedImage,
                                   specialist: widget.specialist!.copyWith(
                                     name: nameController.text,
+                                    dialCode: state.selectedCountry.phoneCode,
                                     phoneNumber: phoneController.text,
                                     aveTime: serviceTimeController.text,
                                     nationality: state.national,
@@ -797,6 +827,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                   image: pickedImage,
                                   specialist: User(
                                     name: nameController.text,
+                                    dialCode: state.selectedCountry.phoneCode,
                                     phoneNumber: phoneController.text,
                                     aveTime: serviceTimeController.text,
                                     nationality: state.national,

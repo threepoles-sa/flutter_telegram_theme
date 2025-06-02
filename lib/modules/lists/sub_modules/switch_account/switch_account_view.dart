@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flag/flag_widget.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -9,22 +10,21 @@ import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/auth_settings.dart';
-import 'package:sharik_app_core/data/models/on_initialized.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/auth_helper.dart';
-import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/switch_account/cubit/switch_account_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:sharik_app_core/data/models/auth_settings.dart';
+import 'package:sharik_app_core/data/models/on_initialized.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 
 @RoutePage()
@@ -203,11 +203,11 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                       ),
                     )
                   : ResponsiveGridListBuilder(
-                      minItemWidth: kMinItemWidthRGL,
+                      minItemWidth: 100,
                       maxItemsPerRow: kMaxItemsPerRowRGL,
-                      verticalGridSpacing: kVerticalGridSpacingRGL + 10,
+                      verticalGridSpacing: kVerticalGridSpacingRGL,
                       verticalGridMargin: kVerticalGridMargin,
-                      horizontalGridMargin: 5,
+                      horizontalGridMargin: 0,
                       builder: (
                         BuildContext context,
                         List<Widget> children,
@@ -219,64 +219,79 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                       gridItems: state.users
                           .map(
                             (User user) => GestureDetector(
+                              key: ValueKey<String>(user.id ?? ''),
                               behavior: HitTestBehavior.opaque,
-                              onTap: () async => AuthHelper.startAuthProcess(
-                                context: context,
-                                phoneNumber: user.phoneNumber ?? '',
-                                isUserOwner: user.role.isAdmin,
-                                isPasswordExist: user.hasPassword,
-                                authSettings: authSettings,
-                                onMoveToOTP: () async {
-                                  final String? otpCode = await context
-                                      .read<SwitchAccountCubit>()
-                                      .validateUserInfo(
-                                        context: context,
-                                        user: user,
-                                      );
-                                  if (otpCode != null) {
-                                    // If validateUserInfo returns true, navigate to OTP screen.
-                                    if (!context.mounted) {
-                                      return;
-                                    }
-                                    appRouter.push(
-                                      OtpRoute(
-                                        userRole: user.role,
-                                        verificationPurpose:
-                                            VerificationPurpose.switchAccount,
-                                        phoneNumber: user.phoneNumber ?? '',
-                                        otp: otpCode,
-                                      ),
-                                    );
-                                  }
-                                },
-                                onSubmitForm: (
-                                  String? password,
-                                  bool isViaQuickLogin,
-                                ) async {
-                                  // Unregister the cubits and onInitialized object.
-                                  if (GetIt.I.isRegistered<
-                                      ReservationManagementCubit>()) {
-                                    await GetIt.I.unregister<
-                                        ReservationManagementCubit>();
-                                  }
-                                  if (GetIt.I.isRegistered<OnInitialized>()) {
-                                    await GetIt.I.unregister<OnInitialized>();
-                                  }
+                              onTap: () async => state.requestStatus.isLoading
+                                  ? null
+                                  : AuthHelper.startAuthProcess(
+                                      context: context,
+                                      phoneNumber: user.phoneNumber ?? '',
+                                      isPasswordExist: user.hasPassword,
+                                      authSettings: authSettings,
+                                      onMoveToOTP: () async {
+                                        final Map<String, dynamic>? data =
+                                            await context
+                                                .read<SwitchAccountCubit>()
+                                                .validateUserInfo(
+                                                  context: context,
+                                                  user: user,
+                                                );
+                                        if (data != null) {
+                                          // If validateUserInfo returns true, navigate to OTP screen.
+                                          if (!context.mounted) {
+                                            return false;
+                                          }
+                                          appRouter.push(
+                                            OtpRoute(
+                                              verificationPurpose:
+                                                  VerificationPurpose
+                                                      .switchAccount,
+                                              dialCode: user.dialCode ?? '',
+                                              phoneNumber:
+                                                  user.phoneNumber ?? '',
+                                              otp: data['otp'] ??
+                                                  data['code'] as String? ??
+                                                  '',
+                                              objectId: data['object_id']
+                                                      as String? ??
+                                                  '',
+                                            ),
+                                          );
+                                          return true;
+                                        }
 
-                                  // If the user has a password, navigate to the password screen.
-                                  if (!context.mounted) {
-                                    return;
-                                  }
-                                  await context
-                                      .read<SwitchAccountCubit>()
-                                      .login(
-                                        context: context,
-                                        user: user,
-                                        password: password ?? '',
-                                        isViaQuickLogin: isViaQuickLogin,
-                                      );
-                                },
-                              ),
+                                        return false;
+                                      },
+                                      onSubmitForm: (
+                                        String? password,
+                                        bool isViaQuickLogin,
+                                      ) async {
+                                        // Unregister the cubits and onInitialized object.
+                                        if (GetIt.I.isRegistered<
+                                            ReservationManagementCubit>()) {
+                                          await GetIt.I.unregister<
+                                              ReservationManagementCubit>();
+                                        }
+                                        if (GetIt.I
+                                            .isRegistered<OnInitialized>()) {
+                                          await GetIt.I
+                                              .unregister<OnInitialized>();
+                                        }
+
+                                        // If the user has a password, navigate to the password screen.
+                                        if (!context.mounted) {
+                                          return;
+                                        }
+                                        await context
+                                            .read<SwitchAccountCubit>()
+                                            .login(
+                                              context: context,
+                                              user: user,
+                                              password: password ?? '',
+                                              isViaQuickLogin: isViaQuickLogin,
+                                            );
+                                      },
+                                    ),
                               child: Container(
                                 width: 100,
                                 // height: 100,
@@ -297,7 +312,9 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                   children: <Widget>[
                                     // Image & country flag
                                     Stack(
-                                      alignment: Alignment.center,
+                                      clipBehavior: Clip.none,
+                                      fit: StackFit.loose,
+                                      // alignment: Alignment.center,
                                       children: <Widget>[
                                         CircleAvatar(
                                           radius: 24,
@@ -310,12 +327,12 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                         ),
 
                                         // Is quick login user?
-                                        if (authSettings?.isQuickLoginEnabled(
-                                              user.phoneNumber ??
-                                                  AppStrings.nullValue,
-                                              user.role.isAdmin,
-                                            ) ??
-                                            false)
+                                        if (!kIsWeb &&
+                                            (authSettings?.isQuickLoginEnabled(
+                                                  user.phoneNumber ??
+                                                      AppStrings.nullValue,
+                                                ) ??
+                                                false))
                                           Positioned(
                                             top: 0,
                                             right: 0,
@@ -356,7 +373,7 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                     Text(
                                       user.name,
                                       style: context.textTheme.titleSmall
-                                          ?.copyWith(color: kGrayColor),
+                                          ?.copyWith(color: kBlackColor900),
                                     ),
                                     verticalSpace,
 
@@ -407,7 +424,7 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                                     LocaleKeys.specialist.tr(),
                                                     style: textTheme.bodyMedium
                                                         ?.copyWith(
-                                                      color: kDarkWhiteColor400,
+                                                      color: kBlackColor900,
                                                     ),
                                                   ),
                                                 ],

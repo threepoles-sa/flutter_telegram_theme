@@ -1,19 +1,17 @@
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
-import 'package:salon_template/data/repositories/salon_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 part 'opening_hours_state.dart';
@@ -43,7 +41,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                     ),
                     const WeekDay(
                       index: 2,
-                      name: LocaleKeys.thursday,
+                      name: LocaleKeys.tuesday,
                       periods: <Period>[],
                     ),
                     const WeekDay(
@@ -53,7 +51,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                     ),
                     const WeekDay(
                       index: 4,
-                      name: LocaleKeys.tuesday,
+                      name: LocaleKeys.thursday,
                       periods: <Period>[],
                     ),
                     const WeekDay(
@@ -67,8 +65,68 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                       periods: <Period>[],
                     ),
                   ],
+            originalWeekDays:
+                weekDays.isNotEmpty ? List<WeekDay>.from(weekDays) : null,
           ),
         );
+
+  Future<Either<String, List<WeekDay>>> init() async {
+    // Get the current working hours from the server
+    final Either<ApiException, List<WeekDay>> result =
+        await _salonRepository.getWorkingHours();
+
+    return result.fold(
+      (ApiException l) => Left<String, List<WeekDay>>(l.message),
+      (List<WeekDay> weekDays) {
+        emit(
+          state.copyWith(
+            weekDays: weekDays.isEmpty?
+                <WeekDay>[
+                  const WeekDay(
+                    index: 0,
+                    name: LocaleKeys.sunday,
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 1,
+                    name: LocaleKeys.monday,
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 2,
+                    name: LocaleKeys.tuesday,
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 3,
+                    name: LocaleKeys.wednesday,
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 4,
+                    name: LocaleKeys.thursday,
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 5,
+                    name: LocaleKeys.friday,
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 6,
+                    name: LocaleKeys.saturday,
+                    periods: <Period>[],
+                  ),
+                ]
+                : weekDays,
+            requestStatus: RequestStatus.success,
+          ),
+        );
+
+        return Right<String, List<WeekDay>>(weekDays);
+      },
+    );
+  }
 
   void addPeriod(int index, Period period) {
     final List<WeekDay> weekDays = state.weekDays.toList();
@@ -164,33 +222,51 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         ),
       );
 
-  Future<Either<ApiException?, void>> submitForm({
-    required BuildContext context,
-  }) async {
+  Future<Either<String, void>> submitForm() async {
+    if (!state.isThereAnyChanges) {
+      return const Left<String, void>(AppStrings.noChanges);
+    }
+
     // Validate form
     // Check if there any crossed time slots
     final List<String> crossedPeriods = <String>[];
     final List<String> startTimeErrorPeriods = <String>[];
+    final List<String> equalTimesPeriods = <String>[];
     int? errorDayIndex;
 
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
     // Validate the form
     for (int weekDayIndex = 0; weekDayIndex < 7; weekDayIndex++) {
-      final List<Period> periods = state.weekDays[weekDayIndex].periods;
+      // Ensure periods are sorted by start time for consistent validation
+      final List<Period> periods =
+          List<Period>.from(state.weekDays[weekDayIndex].periods);
+      periods.sort(
+        (Period a, Period b) => a.from.compareTo(
+          b.from,
+        ),
+      );
+
       for (int index = 0; index < periods.length; index++) {
         final Period currentShift = periods[index];
         final Period? previousShift = index > 0 ? periods[index - 1] : null;
 
         // Check if the end time after start time
-        if (currentShift.from.isAfterInTime(currentShift.to)) {
+        if (_isTimeAfter(currentShift.from, currentShift.to)) {
           startTimeErrorPeriods.add(state.weekDays[weekDayIndex].name);
+          errorDayIndex ??= weekDayIndex;
+        }
+        
+        // Check if from and to times are equal
+        if (currentShift.from.hour == currentShift.to.hour && 
+            currentShift.from.minute == currentShift.to.minute) {
+          equalTimesPeriods.add(state.weekDays[weekDayIndex].name);
           errorDayIndex ??= weekDayIndex;
         }
 
         // Check if the current shit has crossed time slot
         if (previousShift != null) {
-          if (previousShift.to.isAfterInTime(currentShift.from)) {
+          if (_isTimeAfter(previousShift.to, currentShift.from)) {
             crossedPeriods.add(state.weekDays[weekDayIndex].name);
             errorDayIndex ??= weekDayIndex;
           }
@@ -198,34 +274,34 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       }
     }
 
-    if (crossedPeriods.isNotEmpty || startTimeErrorPeriods.isNotEmpty) {
+    if (crossedPeriods.isNotEmpty || startTimeErrorPeriods.isNotEmpty || equalTimesPeriods.isNotEmpty) {
       emit(
         state.copyWith(
           requestStatus: RequestStatus.failure,
           crossedErrors: crossedPeriods,
           startTimeErrors: startTimeErrorPeriods,
+          equalTimesErrors: equalTimesPeriods,
           focusedDayIndex: errorDayIndex,
         ),
       );
 
-      startTimeErrorPeriods.isNotEmpty
-          ? CustomSnackBar.error(
-              context,
-              message: LocaleKeys.there_is_work_shift_has_finish_time.tr(),
-            )
-          : CustomSnackBar.error(
-              context,
-              message: LocaleKeys.there_are_crossed_time_slots.tr(),
-            );
-      return const Left<ApiException?, void>(null);
+      return Left<String, void>(
+        equalTimesPeriods.isNotEmpty
+            ? LocaleKeys.from_and_to_times_cannot_be_equal.tr()
+            : startTimeErrorPeriods.isNotEmpty
+                ? LocaleKeys.there_is_work_shift_has_finish_time.tr()
+                : LocaleKeys.there_are_crossed_time_slots.tr(),
+      );
     } else {
       // Clear errors if exit
       if ((state.startTimeErrors?.isNotEmpty ?? false) ||
-          (state.crossedErrors?.isNotEmpty ?? false)) {
+          (state.crossedErrors?.isNotEmpty ?? false) ||
+          (state.equalTimesErrors?.isNotEmpty ?? false)) {
         emit(
           state.copyWith(
             crossedErrors: <String>[],
             startTimeErrors: <String>[],
+            equalTimesErrors: <String>[],
           ),
         );
       }
@@ -235,8 +311,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
-                CustomSnackBar.error(context, message: l.message);
-                return Left<ApiException?, void>(l);
+                return Left<String, void>(l.message);
               },
               (r) async {
                 // Update local data
@@ -260,16 +335,33 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                     );
                 }
 
-                emit(state.copyWith(requestStatus: RequestStatus.success));
-                CustomSnackBar.successful(
-                  context,
-                  message: LocaleKeys.changes_saved.tr(),
+                emit(
+                  state.copyWith(
+                    requestStatus: RequestStatus.success,
+                    originalWeekDays: List<WeekDay>.from(state.weekDays),
+                  ),
                 );
 
-                return Right<ApiException?, void>(r);
+                return const Right<String, void>(null);
               },
             ),
           );
     }
+  }
+
+  bool _isTimeAfter(DateTime time1, DateTime time2) {
+    if (time1.hour > time2.hour) {
+      return true;
+    }
+    if (time1.hour < time2.hour) {
+      return false;
+    }
+    if (time1.minute > time2.minute) {
+      return true;
+    }
+    if (time1.minute < time2.minute) {
+      return false;
+    }
+    return time1.second > time2.second;
   }
 }

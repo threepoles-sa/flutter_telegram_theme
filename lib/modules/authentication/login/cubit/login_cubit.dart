@@ -1,5 +1,6 @@
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -10,7 +11,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/global.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -20,6 +21,7 @@ import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
+import 'package:three_poles_core_app/global.dart';
 
 part 'login_state.dart';
 
@@ -30,8 +32,11 @@ class LoginCubit extends Cubit<LoginState> {
     required UserRepository userRepository,
     String? currentCountryCode,
   })  : _userRepository = userRepository,
-        super(LoginState.empty(
-            selectedCountry: Country.parse(currentCountryCode ?? 'SA')));
+        super(
+          LoginState.empty(
+            selectedCountry: Country.parse('EG'),
+          ),
+        );
 
   /// Check if the user has password.
   /// return true if the user has password, otherwise return false.
@@ -39,8 +44,8 @@ class LoginCubit extends Cubit<LoginState> {
     startLoginProcess();
     return _userRepository
         .isHasPassword(
+          dialCode: state.selectedCountry.phoneCode,
           phoneNumber: state.phoneNumber,
-          userRole: state.userRole,
         )
         .then(
           (Either<ApiException, bool> value) => value.fold(
@@ -53,36 +58,29 @@ class LoginCubit extends Cubit<LoginState> {
   /// Start the login process.
   /// return true if the login process is successful, otherwise return false.
   ///
-  Future<String?> validateUserInfo({
-    required BuildContext context,
-  }) async {
+  Future<Either<String, Map<String, dynamic>>> sendOtp() async {
     try {
-      String? otpCode;
-
       // Login user.
-      await _userRepository
+      return _userRepository
           .sendOtp(
-            userRole: state.userRole,
+            dialCode: state.selectedCountry.phoneCode,
             phoneNumber: state.phoneNumber,
           )
           .then(
-            (Either<ApiException, String> value) =>
+            (Either<ApiException, Map<String, dynamic>> value) =>
                 value.fold((ApiException l) {
-              CustomSnackBar.error(
-                context,
-                message: l.message,
-              );
               emit(state.copyWith(loginStatus: RequestStatus.failure));
-            }, (String otp) {
-              otpCode = otp;
+              return Left<String, Map<String, dynamic>>(l.message);
+            }, (Map<String, dynamic> data) {
+              emit(state.copyWith(loginStatus: RequestStatus.success));
+
+              return Right<String, Map<String, dynamic>>(data);
             }),
           );
-
-      return otpCode;
     } catch (error) {
       emit(state.copyWith(loginStatus: RequestStatus.failure));
       logger.e(error);
-      return null;
+      return Left<String, Map<String, dynamic>>(LocaleKeys.error_happened.tr());
     }
   }
 
@@ -133,8 +131,8 @@ class LoginCubit extends Cubit<LoginState> {
     emit(state.copyWith(loginStatus: RequestStatus.loading));
     await _userRepository
         .login(
-          phoneNumber: '${state.selectedCountry.phoneCode}${state.phoneNumber}',
-          userRole: state.userRole,
+          dialCode: state.selectedCountry.phoneCode,
+          phoneNumber: state.phoneNumber,
           verifyVia: isViaQuickLogin ? VerifyVia.device : VerifyVia.password,
           verifyValue: isViaQuickLogin
               ? await FlutterUdid.consistentUdid
@@ -155,7 +153,6 @@ class LoginCubit extends Cubit<LoginState> {
               user: User(
                 id: data['data']['id'] ?? '',
                 phoneNumber: state.phoneNumber,
-                role: state.userRole,
                 name: '',
                 token: data['data']['attributes']['jwt'] ?? '',
               ),

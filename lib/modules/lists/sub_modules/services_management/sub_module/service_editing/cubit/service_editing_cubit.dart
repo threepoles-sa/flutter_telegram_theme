@@ -6,11 +6,11 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/service.dart';
-import 'package:salon_template/data/repositories/services_repository.dart';
-import 'package:salon_template/global.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 
 part 'service_editing_state.dart';
 
@@ -23,12 +23,14 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
     MultipartFile? image,
     String? serviceType,
     double? price,
+    Service? originalService,
   }) : super(
           ServiceEditingState(
             image: image,
             price: price,
             isActive: isActive,
             name: serviceType,
+            originalService: originalService,
           ),
         );
 

@@ -10,10 +10,8 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -21,7 +19,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/reservation_confirm/cubit/reservation_confirm_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:salon_template/widgets/info_card.dart';
+import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:salon_template/widgets/outline_radio_button.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
@@ -32,6 +30,8 @@ import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
 
 @RoutePage()
 class ReservationConfirmView extends StatefulWidget {
@@ -102,7 +102,8 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
           ) {
             final String timeFormat = settings.value1;
             final SalonSettings salonSettings = settings.value2;
-            final String currency = salonSettings.currency;
+            final String currency =
+                salonSettings.currency.symbol ?? salonSettings.currency.code;
 
             return BlocBuilder<ReservationConfirmCubit,
                 ReservationConfirmState>(
@@ -146,7 +147,8 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                       Text(
                                         widget.reservation.startTime
                                             .formatDateToTime(
-                                                timeFormat: timeFormat),
+                                          timeFormat: timeFormat,
+                                        ),
                                         style: textTheme.bodyLarge?.copyWith(
                                           color: kGrayColor500,
                                         ),
@@ -221,9 +223,12 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                           color: kGrayColor500,
                                         ),
                                       ),
-                                      Text(
-                                        '${widget.reservation.paidPrice.toCurrency} $currency',
-                                        style: textTheme.bodyLarge?.copyWith(
+                                      // Price
+                                      MoneyText(
+                                        currency: currency,
+                                        value: widget.reservation.paidPrice,
+                                        valueStyle:
+                                            textTheme.bodyLarge?.copyWith(
                                           color: kGrayColor500,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -343,9 +348,11 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                                 service.name,
                                                 style: textTheme.titleMedium,
                                               ),
-                                              Text(
-                                                '${service.price.toCurrency} $currency',
-                                                style: textTheme.titleMedium
+                                              MoneyText(
+                                                currency: currency,
+                                                value: service.price,
+                                                valueStyle: textTheme
+                                                    .titleMedium
                                                     ?.copyWith(
                                                   color: kGrayColor500,
                                                   fontWeight: FontWeight.w400,
@@ -514,16 +521,21 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                             children: <Widget>[
                                               SimpleTableRow(
                                                 title: LocaleKeys.discount.tr(),
-                                                value:
-                                                    '${(actualPrice - (credit + cash)).toCurrency} $currency',
+                                                valueWidget: MoneyText(
+                                                  currency: currency,
+                                                  value: actualPrice -
+                                                      (credit + cash),
+                                                ),
                                               ),
 
                                               // Total amount
                                               SimpleTableRow(
                                                 title: LocaleKeys.actual_price
                                                     .tr(),
-                                                value:
-                                                    '${actualPrice.toCurrency} $currency',
+                                                valueWidget: MoneyText(
+                                                  currency: currency,
+                                                  value: actualPrice,
+                                                ),
                                                 isDark: true,
                                               ),
                                             ],
@@ -818,7 +830,9 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                               context
                                   .read<ReservationConfirmCubit>()
                                   .createReservation(
-                                      context, widget.reservation);
+                                    context,
+                                    widget.reservation,
+                                  );
                             }
                           }
                         },

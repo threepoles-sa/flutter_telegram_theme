@@ -2,21 +2,26 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/num_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
 
 class ServiceListTile extends StatelessWidget {
   final Function()? onTap;
   final AbstractService service;
   final bool isSelected;
   final String currency;
+  final ShapeBorder shape;
 
   const ServiceListTile({
     required this.service,
     required this.currency,
     this.onTap,
     this.isSelected = false,
+    this.shape = const RoundedRectangleBorder(
+      side: BorderSide.none,
+      borderRadius: BorderRadius.zero,
+    ),
     super.key,
   });
 
@@ -28,10 +33,8 @@ class ServiceListTile extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: ListTile(
-        shape: const RoundedRectangleBorder(
-          side: BorderSide.none,
-          borderRadius: BorderRadius.zero,
-        ),
+        tileColor: kTransparent,
+        shape: shape,
         contentPadding: EdgeInsets.zero,
         title: Row(
           children: <Widget>[
@@ -63,21 +66,32 @@ class ServiceListTile extends StatelessWidget {
             ),
 
             // Service name
-            Text(
-              service.name,
-              style: textTheme.bodyLarge,
+            Flexible(
+              child: Text(
+                service.name,
+                softWrap: true,
+                style: textTheme.bodyLarge,
+              ),
             ),
           ],
         ),
-        subtitle: Text(
-          service.description ?? '',
-          style: textTheme.bodySmall?.copyWith(
-            color: kDarkWhiteColor500,
+        subtitle: service.description == null
+            ? null
+            : Text(
+                service.description ?? '',
+                style: textTheme.bodySmall?.copyWith(
+                  color: kDarkWhiteColor500,
+                ),
+              ),
+        trailing: Padding(
+          padding: const EdgeInsetsDirectional.only(
+            end: 8.0,
           ),
-        ),
-        trailing: Text(
-          '${service.price.toCurrency} $currency',
-          style: textTheme.bodyLarge,
+          child: MoneyText(
+            currency: currency,
+            value: service.price,
+            valueStyle: textTheme.bodyLarge,
+          ),
         ),
       ),
     );

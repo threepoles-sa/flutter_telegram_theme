@@ -11,9 +11,15 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/widgets/info_card.dart';
+import 'package:salon_template/data/repositories/subscription_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
+import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
+import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/routes/deep_links.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
@@ -21,15 +27,9 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
-import 'package:salon_template/data/repositories/subscription_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
-import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
-import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/routes/deep_links.dart';
-import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/helpers.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
@@ -136,7 +136,7 @@ class ListsView extends StatelessWidget {
           ),
         ),
         body: MultiBlocProvider(
-          providers: <BlocProvider>[
+          providers: <BlocProvider<dynamic>>[
             BlocProvider<ListsCubit>(
               create: (BuildContext context) {
                 final ListsCubit cubit = ListsCubit(
@@ -251,7 +251,8 @@ class ListsView extends StatelessWidget {
                           vertical: 2,
                         ),
                         child: Text(
-                          (user.phoneNumber ?? '966000000000')
+                          ((user.dialCode ?? '966') +
+                                  (user.phoneNumber ?? '000000000'))
                               .formatPhoneNumber,
                           textDirection: TextDirection.ltr,
                           style: textTheme.titleMedium?.copyWith(
@@ -266,118 +267,118 @@ class ListsView extends StatelessWidget {
                     if (subscriptionRecord != null)
                       Container(
                         decoration: kContainerDecoration,
-                        clipBehavior: Clip.hardEdge,
-                        // margin: const EdgeInsets.symmetric(
-                        //   vertical: 14,
-                        //   horizontal: 16,
-                        // ),
                         margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                        child: Column(
-                          children: <Widget>[
-                            // Subscription status
-                            SimpleTableRow(
-                              title: LocaleKeys.subscription_status.tr(),
-                              value: subscriptionRecord.isActive
-                                  ? LocaleKeys.active.tr()
-                                  : LocaleKeys.expired.tr(),
-                            ),
+                        child: ClipRRect(
+                          borderRadius: kDefaultRadius,
+                          child: Column(
+                            children: <Widget>[
+                              // Subscription status
+                              SimpleTableRow(
+                                title: LocaleKeys.subscription_status.tr(),
+                                value: subscriptionRecord.isActive
+                                    ? LocaleKeys.active.tr()
+                                    : LocaleKeys.expired.tr(),
+                              ),
 
-                            // Subscription type
-                            SimpleTableRow(
-                              title: LocaleKeys.type.tr(),
-                              value: subscriptionRecord.subscriptionType,
-                              isDark: true,
-                            ),
+                              // Subscription type
+                              SimpleTableRow(
+                                title: LocaleKeys.type.tr(),
+                                value: subscriptionRecord.subscriptionType,
+                                isDark: true,
+                              ),
 
-                            // Duration
-                            SimpleTableRow(
-                              title: LocaleKeys.duration.tr(),
-                              value:
-                                  '${subscriptionRecord.duration} ${LocaleKeys.days.tr()}',
-                            ),
+                              // Duration
+                              SimpleTableRow(
+                                title: LocaleKeys.duration.tr(),
+                                value:
+                                    '${subscriptionRecord.duration} ${LocaleKeys.days.tr()}',
+                              ),
 
-                            // Start date
-                            SimpleTableRow(
-                              title: LocaleKeys.start_date.tr(),
-                              value: subscriptionRecord.startDate
-                                  .formatDate(dateFormat: dateFormat),
-                              isDark: true,
-                            ),
+                              // Start date
+                              SimpleTableRow(
+                                title: LocaleKeys.start_date.tr(),
+                                value: subscriptionRecord.startDate
+                                    .formatDate(dateFormat: dateFormat),
+                                isDark: true,
+                              ),
 
-                            // End date
-                            SimpleTableRow(
-                              title: LocaleKeys.end_date.tr(),
-                              value: subscriptionRecord.endDate
-                                  .formatDate(dateFormat: dateFormat),
-                            ),
-                          ],
+                              // End date
+                              SimpleTableRow(
+                                title: LocaleKeys.end_date.tr(),
+                                value: subscriptionRecord.endDate
+                                    .formatDate(dateFormat: dateFormat),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
 
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: StatefulBuilder(
-                        builder: (BuildContext context, setState) =>
-                            IndicatorButton(
-                          isLoading: isLoading,
-                          text: LocaleKeys.create_new_subscription.tr(),
-                          onLoadingText: LocaleKeys.confirming.tr(),
-                          onPressed: () async {
-                            // Send request to create new subscription record
-                            final SubscriptionRepository
-                                subscriptionRepository = SubscriptionRepository(
-                              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                              salonId: salon.id,
-                              userId: user.id,
-                            );
+                    if (flavor.isNotProduction)
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: StatefulBuilder(
+                          builder: (BuildContext context, setState) =>
+                              IndicatorButton(
+                            isLoading: isLoading,
+                            text: LocaleKeys.create_new_subscription.tr(),
+                            onLoadingText: LocaleKeys.confirming.tr(),
+                            onPressed: () async {
+                              // Send request to create new subscription record
+                              final SubscriptionRepository
+                                  subscriptionRepository =
+                                  SubscriptionRepository(
+                                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                                salonId: salon.id,
+                                userId: user.id,
+                              );
 
-                            setState(() => isLoading = true);
+                              setState(() => isLoading = true);
 
-                            await subscriptionRepository
-                                .createSubscription(
-                                  SubscriptionRecord(
-                                    id: '1',
-                                    startDate: DateTime.now(),
-                                    endDate: DateTime.now().add(
-                                      const Duration(days: 7),
+                              await subscriptionRepository
+                                  .createSubscription(
+                                    SubscriptionRecord(
+                                      id: '1',
+                                      startDate: DateTime.now(),
+                                      endDate: DateTime.now().add(
+                                        const Duration(days: 7),
+                                      ),
+                                      isActive: true,
+                                      subscriptionType: 'basic',
+                                      duration: 7,
                                     ),
-                                    isActive: true,
-                                    subscriptionType: 'basic',
-                                    duration: 7,
-                                  ),
-                                )
-                                .then(
-                                  (
-                                    Either<ApiException, SubscriptionRecord>
-                                        value,
-                                  ) =>
-                                      value.fold(
-                                    (ApiException error) {
-                                      CustomSnackBar.error(
-                                        context,
-                                        message: error.message,
-                                      );
-                                    },
-                                    (SubscriptionRecord subscriptionRecord) {
-                                      context
-                                          .read<ListsCubit>()
-                                          .refreshUserData();
-                                      CustomSnackBar.successful(
-                                        context,
-                                        message: LocaleKeys
-                                            .subscription_created_successfully
-                                            .tr(),
-                                      );
-                                    },
-                                  ),
-                                )
-                                .whenComplete(
-                                  () => setState(() => isLoading = false),
-                                );
-                          },
+                                  )
+                                  .then(
+                                    (
+                                      Either<ApiException, SubscriptionRecord>
+                                          value,
+                                    ) =>
+                                        value.fold(
+                                      (ApiException error) {
+                                        CustomSnackBar.error(
+                                          context,
+                                          message: error.message,
+                                        );
+                                      },
+                                      (SubscriptionRecord subscriptionRecord) {
+                                        context
+                                            .read<ListsCubit>()
+                                            .refreshUserData();
+                                        CustomSnackBar.successful(
+                                          context,
+                                          message: LocaleKeys
+                                              .subscription_created_successfully
+                                              .tr(),
+                                        );
+                                      },
+                                    ),
+                                  )
+                                  .whenComplete(
+                                    () => setState(() => isLoading = false),
+                                  );
+                            },
+                          ),
                         ),
                       ),
-                    ),
 
                     // Demo mode card
                     isDemoMode
@@ -737,7 +738,9 @@ class ListsView extends StatelessWidget {
                     //   6.2- Purchase
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       decoration: const BoxDecoration(color: Colors.white),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -778,6 +781,19 @@ class ListsView extends StatelessWidget {
                             textStyle: titleStyle,
                             icon: Icons.shopping_cart_outlined,
                           ),
+
+                          // 6.3- Financial record
+                          if (!user.role.isAdmin)
+                            getRowItem(
+                              onTap: () => appRouter.push(
+                                FinancialHistoryRoute(
+                                  specialistId: user.id ?? '',
+                                ),
+                              ),
+                              title: LocaleKeys.financial_record.tr(),
+                              textStyle: titleStyle,
+                              icon: Icons.account_balance_wallet_outlined,
+                            ),
                         ],
                       ),
                     ),
@@ -799,12 +815,15 @@ class ListsView extends StatelessWidget {
 
                     // 8- Settings list
                     //   8.1- App settings
+                    //   8.2- Salon settings
                     //   8.2- Specialists management
                     //   8.3- Services management
-                    //   8.4- Opening hours
+                    //   8.5- Opening hours
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       decoration: const BoxDecoration(color: Colors.white),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -813,14 +832,24 @@ class ListsView extends StatelessWidget {
                         children: <Widget>[
                           // 8.1- App settings
                           getRowItem(
-                            onTap: () => appRouter.push(AppSettingsRoute()),
+                            onTap: () =>
+                                appRouter.push(const AppSettingsRoute()),
                             title: LocaleKeys.settings.tr(),
                             textStyle: titleStyle,
                             icon: Icons.settings_outlined,
                           ),
 
-                          // 8.2- Specialists management (only for owner & supervisor)
-                          if (!isUserSpecialist)
+                          // 8.2- Salon settings
+                          getRowItem(
+                            onTap: () =>
+                                appRouter.push(const SalonSettingsRoute()),
+                            title: LocaleKeys.salon_settings.tr(),
+                            textStyle: titleStyle,
+                            icon: Icons.storefront_outlined,
+                          ),
+
+                          // 8.2- Specialists management (only for owner)
+                          if  (user.role.isAdmin)
                             getRowItem(
                               onTap: () => appRouter.push(
                                 SpecialistsManagementRoute(
@@ -860,7 +889,7 @@ class ListsView extends StatelessWidget {
                             icon: Icons.playlist_add,
                           ),
 
-                          // 8.4- Opening hours
+                          // 8.5- Opening hours
                           getRowItem(
                             onTap: () => appRouter.push(
                               OpeningHoursRoute(
@@ -904,7 +933,9 @@ class ListsView extends StatelessWidget {
                     //   10.3- Logout
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       decoration: const BoxDecoration(color: Colors.white),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -920,6 +951,13 @@ class ListsView extends StatelessWidget {
                             title: LocaleKeys.contact_us.tr(),
                             textStyle: titleStyle,
                             icon: Icons.call_outlined,
+                          ),
+                          getRowItem(
+                            onTap: () async => context
+                                .pushRoute(const TermsAndConditionsRoute()),
+                            title: LocaleKeys.terms_and_conditions.tr(),
+                            textStyle: titleStyle,
+                            icon: Icons.gavel,
                           ),
 
                           // 10.2- Switch account
@@ -964,53 +1002,54 @@ class ListsView extends StatelessWidget {
                       ),
                     ),
 
-                    Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'User Data: ',
-                              style: textTheme.titleLarge,
-                            ),
-                            kVerticalSpace,
-                            SelectableText(
-                              user
-                                  .toJson()
-                                  .entries
-                                  .map(
-                                    (MapEntry<String, dynamic> e) =>
-                                        '${e.key}: ${e.value}',
-                                  )
-                                  .join('\n'),
-                              textDirection: TextDirection.ltr,
-                              style: textTheme.titleMedium,
-                            ),
-                            kVerticalSpace,
-                            kVerticalSpace,
-                            Text(
-                              'Salon Data: ',
-                              style: textTheme.titleLarge,
-                            ),
-                            kVerticalSpace,
-                            SelectableText(
-                              salon
-                                  .toJson()
-                                  .entries
-                                  .map(
-                                    (MapEntry<String, dynamic> e) =>
-                                        '${e.key}: ${e.value}',
-                                  )
-                                  .join('\n'),
-                              textDirection: TextDirection.ltr,
-                              style: textTheme.titleMedium,
-                            )
-                          ],
+                    if (flavor.isNotProduction)
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                'User Data: ',
+                                style: textTheme.titleLarge,
+                              ),
+                              kVerticalSpace,
+                              SelectableText(
+                                user
+                                    .toJson()
+                                    .entries
+                                    .map(
+                                      (MapEntry<String, dynamic> e) =>
+                                          '${e.key}: ${e.value}',
+                                    )
+                                    .join('\n'),
+                                textDirection: TextDirection.ltr,
+                                style: textTheme.titleMedium,
+                              ),
+                              kVerticalSpace,
+                              kVerticalSpace,
+                              Text(
+                                'Salon Data: ',
+                                style: textTheme.titleLarge,
+                              ),
+                              kVerticalSpace,
+                              SelectableText(
+                                salon
+                                    .toJson()
+                                    .entries
+                                    .map(
+                                      (MapEntry<String, dynamic> e) =>
+                                          '${e.key}: ${e.value}',
+                                    )
+                                    .join('\n'),
+                                textDirection: TextDirection.ltr,
+                                style: textTheme.titleMedium,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
                   ],
                 );
               },

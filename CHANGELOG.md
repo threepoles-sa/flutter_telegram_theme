@@ -1,0 +1,363 @@
+# Changelog
+
+
+## 1.0.2+6 (2025-06-02)
+
+- Fix: Showing reservation confirmation button only when the reservation is active.
+- Fix: Flutter workflow now removes broken Flutter cache before setup to prevent missing shared.sh errors in CI/CD.
+- Chore: Prepare env.dart for multi-flavor support using runtime flavor selection and generated env files.
+- Minor code and UI improvements.
+
+## 1.0.0 (2025-06-01)
+
+- Release version 1.0.0 with all features and improvements.
+
+
+## 0.0.65 (2025-06-1)
+
+- Feat: Deactivate specialist's contract.
+- Tiny Fixes.
+
+
+## 0.0.64 (2025-05-31)
+
+- Tiny Fixes.
+
+
+## 0.0.63 (2025-05-29)
+
+- Fix: exchange date of bonus/deduction.
+
+
+
+## 0.0.62 (2025-05-29)
+
+- Restrict specialists management to the salon owner only.
+- Disable deleting purchases from specialist and supervisor accounts.
+
+
+
+## 0.0.61 (2025-05-28)
+
+- Fix: User cards in financial report page.
+
+
+
+## 0.0.60 (2025-05-28)
+
+- Lock editing while submitting bonus form.
+
+
+## 0.0.59 (2025-05-28)
+
+- Update terms and conditions.
+- Unfocus AutoCompleteTextField when clicking outside of it.
+- Fix: Hijri date format in the reservation & purchases module.
+- Fix: Adding a created client to the reservation.
+
+
+## 0.0.58 (2025-05-27)
+
+- Remove bonus/deduction card after deleting a bonus/deduction.
+- Fix: Show only active users in the new bonus/deduction module.
+- Fix: current month filter in the financial report page.
+- Fix: Disable actions on deactivated users. 
+
+
+## 0.0.57 (2025-05-27)
+
+- Fix: Show only active users in the new bonus/deduction module.
+- Fix: current month filter in the financial report page.
+- Fix: Disable actions on deactivated users. 
+
+
+## 0.0.56 (2025-05-27)
+
+- Fix: Show only active users in the new purchases module.
+
+
+## 0.0.55 (2025-05-26)
+
+- Fix: package name.
+
+
+## 0.0.54 (2025-05-26)
+
+- Fix: package name.
+
+
+## 0.0.53 (2025-05-26)
+
+- Fix: creating an account without verification.
+
+
+
+## 0.0.52 (2025-05-26)
+
+- Purchases beneficiary.
+- Show bonus note.
+- Fix: form validation issues in the purchase form.
+
+
+## 0.0.51 (2025-05-25)
+
+- Update contracts and incentives endpoints, to fix filtering issues.
+- Loading indicators while updating specialist availability status.
+
+
+## 0.0.50 (2025-05-25)
+
+- Refactor: Split financial history contracts and incentives pages into separate part files for better modularity.
+- Integrate Firebase Remote Config and initialize it in all main entry points (dev, staging, production).
+- Update supervisor permission hints in translations for improved clarity.
+
+
+
+## 0.0.49 (2025-05-24)
+
+- Update name validation in the account information page.
+
+
+## 0.0.48 (2025-05-22)
+
+- Enable the supervisor to manage services.
+- Enhance charts in the financial report page.
+- Hide inactive users in the switch account page.
+- Fix updating working hours during loading.
+
+
+## 0.0.47 (2025-05-22)
+
+- Upgrade to Flutter 3.32.0.
+- Remove user role from login page.
+- Improve validation messages for new reservation module.
+- Terms and Conditions button in the list page.
+
+
+## 0.0.46 (2025-05-21)
+
+- Fixed: Saving authentication token issue.
+- Fixed: Opening hours validation issue.
+
+
+## 0.0.45 (2025-05-21)
+
+- Fixed: Opening hours validation issue.
+- UI Fixes.
+
+
+## 0.0.44 (2025-05-20)
+
+- Ability to deactivate the salon account.
+- UI Fixes.
+
+
+
+## 0.0.43 (2025-05-20)
+
+- Fixed: Lock fields while loading in the service editing form & package editing form.
+
+
+## 0.0.42 (2025-05-20)
+
+- Cashier module is now available for all users.
+- New layout for the new reservation page on tablets.
+- Update text field label color.
+- Fixed: Last contract card title.
+- Fixed: Service box height in the services package editing page.
+
+
+## 0.0.41 (2025-05-19)
+
+- Bugs fixes and improvements.
+- Fix: Lock fields while loading.
+
+
+## 0.0.40 (2025-05-18)
+
+- Bugs fixes and improvements.
+
+
+## 0.0.39 (2025-05-15)
+
+### Improvements
+
+- Prevent submitting an updating request without any changes.
+- Enhancements on report module.
+
+
+## 0.0.38 (2025-05-14)
+
+### Improvements
+
+- Ability to set 0 as a paid amount in the reservation form & purchase form.
+- Change "percentage" to "commission" and "incentive" to "bonus".- Change "percentage" to "commission" and "incentive" to "bonus".
+
+
+
+## 0.0.37 (2025-05-14)
+
+### Improvements
+
+- Tooltip to demonstrate supervision permissions.
+- Fixed: Update package image.
+
+
+## 0.0.36 (2025-05-14)
+
+### Improvements
+
+- Enhancements on commission & salary fields in the contract editing module.
+- Fixed: Adding incentive to specialist is not deserved.
+
+
+## 0.0.35 (2025-05-13)
+
+### Improvements
+
+- Hint message for the salon owner in the contract editing module.
+- Fixed: Text overflow issue of the tab bar in the financial report page.
+- Fixed: Manage NavigationCubit & ReservationManagementCubit controller with GetIt.
+
+
+## 0.0.34 (2025-05-13)
+
+### Improvements
+
+- Enable financial history module for specialists and supervisors.
+
+
+## 0.0.33 (2025-05-12)
+
+### Improvements
+
+- Financial report connected to the API.
+- Auto select supplier in the purchase form.
+- Fixed: Purchases management module bugs.
+
+## 0.0.31 (2025-05-12)
+
+### Improvements
+
+- Fixed: Purchases management module bugs.
+
+## 0.0.30 (2025-05-11)
+
+### Improvements
+
+- Fixed: Account page bugs.
+  
+
+## 0.0.29 (2025-05-11)
+
+### Improvements
+
+- New UI updates for the financial report page.
+
+
+## 0.0.28 (2025-05-08)
+
+### Improvements
+
+- Improvements on the invoice generating. 
+
+
+## 0.0.27 (2025-05-07)
+
+### Improvements
+
+- Reset password fields after successful password update. 
+
+
+## 0.0.26 (2025-05-07)
+
+### Improvements
+
+- Disable time validation for the reservation form for creating a new confirmed reservation in the future.
+- Show 'Uncompleted' status in the reservations filter list instead of 'New'.
+- Fixed: Update user data in the profile page.
+
+
+## 0.0.25 (2025-05-07)
+
+### Improvements
+
+- Update phone number after verification.
+- Enhance hero animation of the commercial registration field.
+- Fix the user's card width in the switch account page. 
+
+
+## 0.0.24 (2025-05-06)
+
+### Improvements
+
+- Enhancements on account page.
+- Enhance reservation flow with invoice printing functionality.
+- Prevent the user from confirming future reservations.
+- Fix switching between accounts in the app.
+- Fix default language for new logged-in user.
+
+
+## 0.0.23 (2025-05-04)
+
+### Improvements
+
+- Support UTC time zone.
+- UI Enhancements on the working hours page.
+- New button to remove registration document from registration form & update account form.
+
+
+## 0.0.22 (2025-05-04)
+
+### Improvements
+
+- Show tax in the reservation details page.
+
+## 0.0.21 (2025-05-04)
+
+### Improvements
+
+- Reservations and purchases filters are fixed.
+
+## 0.0.20 (2025-05-01)
+
+### Improvements
+
+- Fix client mapping data.
+- Fix suggestion field for client form and supplier form.
+
+
+## 0.0.18 (2025-04-30)
+
+### Improvements
+
+- Fix quick login.
+- Fix pagination for reservations.
+
+
+## 0.0.17 (2025-04-30)
+
+### Improvements
+
+- Separate salon settings from app settings module.
+
+
+## 0.0.16 (2025-04-30)
+
+### Improvements
+
+- Sort reservations and purchases via API.
+
+
+## 0.0.15 (2025-04-29)
+
+### Improvements
+
+- Support dynamic currency.
+
+
+## 0.0.14 (2025-04-29)
+
+### Improvements
+
+- Support dial code.

@@ -6,11 +6,11 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
-import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/setup_salon/cubit/setup_salon_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/week_day.dart';
 
 /// The view to setup the salon.
 /// The user will be able to setup the specialists, services, and working hours.
@@ -67,7 +67,7 @@ class SetupSalonView extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.fromBorderSide(
                       BorderSide(
-                        color: isDone ? kPrimaryColor : kDarkWhiteColor400,
+                        color: isDone ? kPrimaryColor : kBlackColor900,
                         width: 2,
                       ),
                     ),
@@ -91,7 +91,7 @@ class SetupSalonView extends StatelessWidget {
                 const Spacer(),
                 const Icon(
                   Icons.arrow_forward_ios,
-                  color: kDarkWhiteColor400,
+                  color: kBlackColor900,
                   size: 22,
                 ),
               ],

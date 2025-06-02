@@ -6,17 +6,18 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
 import 'package:intl_phone_field/countries.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:pinput/pinput.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/helper/price_input_formatter.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
-import 'package:salon_template/helper/price_input_formatter.dart';
-import 'package:salon_template/routes/app_router.dart';
 
 const String kAppFont = 'DinNext';
 const String kEmailDomain = '@salon.com';
@@ -61,6 +62,7 @@ const Color kWhiteColor50 = Color(0xFFFBFBFB);
 const Color kWhiteColor100 = Color(0xFFF8F8F8);
 const Color kWhiteColor200 = Color(0xFFEEEEEE);
 const Color kWhiteColor300 = Color(0xFFD6D6D6);
+const Color kWhiteColor400 = Color(0xFFFDFDFD);
 
 // Dark White shades
 const Color kDarkWhiteColor = Color(0xFFA5A5A5);
@@ -246,7 +248,7 @@ const InputDecorationTheme kInputDecorationTheme = InputDecorationTheme(
     color: kWhiteColor200,
   ),
   // fillColor: Color.fromRGBO(246, 246, 246, 1),
-  labelStyle: TextStyle(color: kBlackColor),
+  labelStyle: TextStyle(color: kBlackColor900),
 
   hintStyle: TextStyle(
     color: kWhiteColor200,
@@ -402,6 +404,16 @@ const ShapeDecoration kInputDecoration = ShapeDecoration(
   ),
 );
 
+const ShapeBorder kSelectedCardShapeBorder = RoundedRectangleBorder(
+  side: BorderSide(width: 1, color: kPrimaryColor),
+  borderRadius: kDefaultRadius,
+);
+
+const ShapeBorder kUnSelectedCardShapeBorder = RoundedRectangleBorder(
+  side: BorderSide(width: 1, color: kBlackColor600),
+  borderRadius: kDefaultRadius,
+);
+
 const BoxDecoration kCardTopCornerDecoration = BoxDecoration(
   borderRadius: BorderRadius.only(
     topLeft: Radius.circular(12),
@@ -430,7 +442,16 @@ Widget kFlightShuttleBuilder(
 ) =>
     DefaultTextStyle(
       style: DefaultTextStyle.of(toHeroContext).style,
-      child: toHeroContext.widget,
+      child: AnimatedBuilder(
+        animation: animation,
+        child: flightDirection == HeroFlightDirection.pop
+            ? fromHeroContext.widget
+            : toHeroContext.widget,
+        builder: (BuildContext context, Widget? child) => ClipRRect(
+          borderRadius: BorderRadius.circular(kRadius),
+          child: child,
+        ),
+      ),
     );
 
 final ButtonStyle kElevatedOutlinedButtonTheme = ButtonStyle(
@@ -584,6 +605,8 @@ const IconData kCreditIcon = FontAwesomeIcons.creditCard;
 const String kDefaultLanguage = 'ar';
 const String kDefaultDateTimeFormat = 'yyyy-MM-dd'; // 2023-12-30
 const String kDefaultTimeFormat = 'h:mm a'; // 12:59 PM
+const String kMMDD = 'MM-dd'; // 12-30
+const String kYYMM = 'yy/MM';
 const List<String> kAvailableDateTimeFormats = <String>[
   'yyyy-MM-dd',
   'dd-MM-yyyy',
@@ -614,9 +637,9 @@ const Icon kEmptyIcon = Icon(
 );
 
 final List<TextInputFormatter> kPhoneNumberFormatter = <TextInputFormatter>[
-  FilteringTextInputFormatter.allow(RegExp('[0-9]')),
+  // FilteringTextInputFormatter.allow(RegExp('[0-9]')),
   FilteringTextInputFormatter.digitsOnly,
-  LengthLimitingTextInputFormatter(9),
+  // LengthLimitingTextInputFormatter(9),
 ];
 final List<TextInputFormatter> kPriceFormatter = <TextInputFormatter>[
   PriceInputFormatter(),
@@ -660,7 +683,7 @@ const AxisTitles kEmptyAxisTitles = AxisTitles(
 );
 
 /// Default values for pagination.
-const MapEntry<String, int> kPerPage = MapEntry<String, int>('per_page', 50);
+const int kPerPage = 30;
 
 /// Null [User] object.
 const User kNullUser = User(
@@ -676,3 +699,38 @@ const Salon kNullSalon = Salon(
   servicesPackages: <String>[],
   weekDays: <WeekDay>[],
 );
+
+const EdgeInsetsDirectional kVerticalListViewPadding =
+    EdgeInsetsDirectional.only(
+  top: 20,
+  bottom: 60,
+);
+
+const Gap kGap0 = Gap(0);
+const Gap kGap5 = Gap(5);
+const Gap kGap8 = Gap(8);
+const Gap kGap10 = Gap(10);
+const Gap kGap14 = Gap(14);
+const Gap kGap15 = Gap(15);
+const Gap kGap20 = Gap(20);
+const Gap kGap25 = Gap(25);
+const Gap kGap30 = Gap(30);
+const Gap kGap35 = Gap(35);
+const Gap kGap40 = Gap(40);
+const Gap kGap50 = Gap(50);
+const Gap kGap60 = Gap(60);
+const Gap kGap100 = Gap(100);
+
+const MaxGap kMaxGap0 = MaxGap(0);
+const MaxGap kMaxGap5 = MaxGap(5);
+const MaxGap kMaxGap8 = MaxGap(8);
+const MaxGap kMaxGap10 = MaxGap(10);
+const MaxGap kMaxGap15 = MaxGap(15);
+const MaxGap kMaxGap20 = MaxGap(20);
+const MaxGap kMaxGap25 = MaxGap(25);
+const MaxGap kMaxGap30 = MaxGap(30);
+const MaxGap kMaxGap35 = MaxGap(35);
+const MaxGap kMaxGap40 = MaxGap(40);
+const MaxGap kMaxGap50 = MaxGap(50);
+const MaxGap kMaxGap60 = MaxGap(60);
+const MaxGap kMaxGap100 = MaxGap(100);

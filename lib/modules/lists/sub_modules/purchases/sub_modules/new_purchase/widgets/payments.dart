@@ -25,6 +25,9 @@ class Payments extends StatelessWidget {
         const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0);
     final TextTheme textTheme = context.textTheme;
 
+    final TextStyle? fieldLabelTextStyle =
+        context.textTheme.bodyLarge?.copyWith(color: kBlackColor900);
+
     return Padding(
       padding: pagePadding,
       child: Stack(
@@ -154,9 +157,10 @@ class Payments extends StatelessWidget {
                                     color: kDarkWhiteColor500,
                                   ),
                                 ),
-                                Text(
-                                  '${state.cost.toCurrency} $currency',
-                                  style: textTheme.bodyLarge?.copyWith(
+                                MoneyText(
+                                  currency: currency,
+                                  value: state.cost,
+                                  valueStyle: textTheme.bodyLarge?.copyWith(
                                     color: kDarkWhiteColor500,
                                   ),
                                 ),
@@ -173,9 +177,10 @@ class Payments extends StatelessWidget {
                                     color: kDarkWhiteColor500,
                                   ),
                                 ),
-                                Text(
-                                  '${(state.cost - (cash + credit == 0 ? state.cost : (cash + credit))).toCurrency} $currency',
-                                  style: textTheme.bodyLarge?.copyWith(
+                                MoneyText(
+                                  currency: currency,
+                                  value: state.cost - (cash + credit),
+                                  valueStyle: textTheme.bodyLarge?.copyWith(
                                     color: kDarkWhiteColor500,
                                   ),
                                 ),
@@ -205,192 +210,126 @@ class Payments extends StatelessWidget {
                             NewPurchaseState state,
                           ) {
                             final double actualPrice = state.cost;
-                            return Center(
-                              child: state.paymentMethod.isCashAndCredit
-                                  ? Row(
-                                      children: <Widget>[
-                                        // Cash
-                                        Expanded(
-                                          flex: 1,
-                                          child: BorderlessTextField(
-                                            controller: cashController,
-                                            inputFormatters: kPriceFormatter,
-                                            labelWidget: RichText(
-                                              text: TextSpan(
-                                                children: <InlineSpan>[
-                                                  TextSpan(
-                                                    text: LocaleKeys.cash.tr(),
-                                                    style: textTheme.titleMedium
-                                                        ?.copyWith(
-                                                      color: kDarkWhiteColor500,
-                                                    ),
-                                                  ),
-                                                  kMandatoryField,
-                                                ],
-                                              ),
-                                            ),
-                                            suffixWidget: Text(
-                                              currency,
-                                              style: textTheme.titleMedium
-                                                  ?.copyWith(
-                                                color: kDarkWhiteColor500,
-                                              ),
-                                            ),
-                                            keyboardType: const TextInputType
-                                                .numberWithOptions(
-                                              decimal: true,
-                                            ),
-                                            textInputAction:
-                                                TextInputAction.next,
-                                            onEditingComplete: () =>
-                                                creditNode.requestFocus(),
-                                            onChanged: (String value) {
-                                              if (!state
-                                                  .requestStatus.isLoading) {
-                                                final double cashValue =
-                                                    double.tryParse(
-                                                          value,
-                                                        ) ??
-                                                        0;
-                                                if ((cashValue + state.credit) >
-                                                    actualPrice) {
-                                                  cashController.text =
-                                                      (actualPrice -
-                                                              state.credit)
-                                                          .toString();
-                                                  context
-                                                      .read<NewPurchaseCubit>()
-                                                      .updateCash(
-                                                        actualPrice -
-                                                            state.credit,
-                                                      );
-                                                } else {
-                                                  context
-                                                      .read<NewPurchaseCubit>()
-                                                      .updateCash(
-                                                        cashValue,
-                                                      );
-                                                }
-                                              }
-                                            },
-                                            validator: (String? value) =>
-                                                FormValidator.required(
-                                              value,
-                                              LocaleKeys.enter_total_cash_cost
-                                                  .tr(),
-                                            ),
-                                          ),
-                                        ),
-                                        kHorizontalSpace,
-
-                                        // Credit
-                                        Expanded(
-                                          flex: 1,
-                                          child: BorderlessTextField(
-                                            focusNode: creditNode,
-                                            inputFormatters: kPriceFormatter,
-                                            controller: creditController,
-                                            labelWidget: RichText(
-                                              text: TextSpan(
-                                                children: <InlineSpan>[
-                                                  TextSpan(
-                                                    text:
-                                                        LocaleKeys.credit.tr(),
-                                                    style: textTheme.titleMedium
-                                                        ?.copyWith(
-                                                      color: kDarkWhiteColor500,
-                                                    ),
-                                                  ),
-                                                  kMandatoryField,
-                                                ],
-                                              ),
-                                            ),
-                                            suffixWidget: Text(
-                                              currency,
-                                              style: textTheme.titleMedium
-                                                  ?.copyWith(
-                                                color: kDarkWhiteColor500,
-                                              ),
-                                            ),
-                                            keyboardType: const TextInputType
-                                                .numberWithOptions(
-                                              decimal: true,
-                                            ),
-                                            onChanged: (String value) {
-                                              if (!state
-                                                  .requestStatus.isLoading) {
-                                                final double creditValue =
-                                                    double.tryParse(
-                                                          value,
-                                                        ) ??
-                                                        0;
-
-                                                if ((state.cash + creditValue) >
-                                                    actualPrice) {
-                                                  creditController.text =
-                                                      (actualPrice - state.cash)
-                                                          .toString();
-
-                                                  context
-                                                      .read<NewPurchaseCubit>()
-                                                      .updateCredit(
-                                                        actualPrice -
-                                                            state.cash,
-                                                      );
-                                                } else {
-                                                  context
-                                                      .read<NewPurchaseCubit>()
-                                                      .updateCredit(
-                                                        creditValue,
-                                                      );
-                                                }
-                                              }
-                                            },
-                                            validator: (String? value) =>
-                                                FormValidator.required(
-                                              value,
-                                              LocaleKeys.enter_total_credit_cost
-                                                  .tr(),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  : BorderlessTextField(
-                                      controller: creditController,
+                            final bool showCashField =
+                                state.paymentMethod.isCashAndCredit ||
+                                    state.paymentMethod.isCash;
+                            final bool showCreditField =
+                                state.paymentMethod.isCashAndCredit ||
+                                    state.paymentMethod.isCredit;
+                            return Row(
+                              spacing: 20,
+                              children: <Widget>[
+                                // Cash
+                                if (showCashField)
+                                  Expanded(
+                                    flex: 1,
+                                    child: BorderlessTextField(
+                                      controller: cashController,
+                                      inputFormatters: kPriceFormatter,
                                       labelWidget: RichText(
                                         text: TextSpan(
                                           children: <InlineSpan>[
                                             TextSpan(
-                                              text: LocaleKeys.amount_paid.tr(),
-                                              style: textTheme.titleMedium
-                                                  ?.copyWith(
-                                                color: kDarkWhiteColor500,
-                                              ),
+                                              text: LocaleKeys.cash.tr(),
+                                              style: fieldLabelTextStyle,
                                             ),
                                             kMandatoryField,
                                           ],
                                         ),
                                       ),
+                                      suffixWidget: Text(
+                                        currency,
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: kDarkWhiteColor500,
+                                        ),
+                                      ),
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                      textInputAction: TextInputAction.next,
+                                      onEditingComplete: () =>
+                                          creditNode.requestFocus(),
                                       onChanged: (String value) {
                                         if (!state.requestStatus.isLoading) {
-                                          final double creditValue =
+                                          final double cashValue =
                                               double.tryParse(
                                                     value,
                                                   ) ??
                                                   0;
 
-                                          if ((state.cash + creditValue) >
+                                          if ((cashValue + state.credit) >
                                               actualPrice) {
-                                            creditController.text =
-                                                (actualPrice - state.cash)
+                                            cashController.text =
+                                                (actualPrice - state.credit)
                                                     .toString();
-
                                             context
                                                 .read<NewPurchaseCubit>()
-                                                .updateCredit(
-                                                  actualPrice - state.cash,
+                                                .updateCash(
+                                                  actualPrice - state.credit,
                                                 );
+                                          } else {
+                                            context
+                                                .read<NewPurchaseCubit>()
+                                                .updateCash(
+                                                  cashValue,
+                                                );
+                                          }
+                                        }
+                                      },
+                                      validator: (String? value) =>
+                                          FormValidator.required(
+                                        value,
+                                        LocaleKeys.enter_total_cash_cost.tr(),
+                                      ),
+                                    ),
+                                  ),
+
+                                // Credit
+                                if (showCreditField)
+                                  Expanded(
+                                    flex: 1,
+                                    child: BorderlessTextField(
+                                      focusNode: creditNode,
+                                      inputFormatters: kPriceFormatter,
+                                      controller: creditController,
+                                      labelWidget: RichText(
+                                        text: TextSpan(
+                                          children: <InlineSpan>[
+                                            TextSpan(
+                                              text: LocaleKeys.credit.tr(),
+                                              style: fieldLabelTextStyle,
+                                            ),
+                                            kMandatoryField,
+                                          ],
+                                        ),
+                                      ),
+                                      suffixWidget: Text(
+                                        currency,
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: kDarkWhiteColor500,
+                                        ),
+                                      ),
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                      onChanged: (String value) {
+                                        if (!state.requestStatus.isLoading) {
+                                          final double? creditValue =
+                                              double.tryParse(value);
+                                          // Accept "0" as valid and update state
+                                          if (creditValue == null) {
+                                            context
+                                                .read<NewPurchaseCubit>()
+                                                .updateCredit(0);
+                                          } else if (creditValue >
+                                              actualPrice) {
+                                            creditController.text =
+                                                actualPrice.toString();
+                                            context
+                                                .read<NewPurchaseCubit>()
+                                                .updateCredit(actualPrice);
                                           } else {
                                             context
                                                 .read<NewPurchaseCubit>()
@@ -400,24 +339,14 @@ class Payments extends StatelessWidget {
                                           }
                                         }
                                       },
-                                      keyboardType:
-                                          const TextInputType.numberWithOptions(
-                                        decimal: true,
-                                      ),
-                                      suffixWidget: Text(
-                                        currency,
-                                        style: textTheme.titleMedium?.copyWith(
-                                          color: kDarkWhiteColor500,
-                                        ),
-                                      ),
-                                      inputFormatters: kPriceFormatter,
                                       validator: (String? value) =>
                                           FormValidator.required(
                                         value,
-                                        LocaleKeys.enter_total_invoice_cost
-                                            .tr(),
+                                        LocaleKeys.enter_total_credit_cost.tr(),
                                       ),
                                     ),
+                                  ),
+                              ],
                             );
                           },
                         ),
@@ -444,6 +373,10 @@ class Payments extends StatelessWidget {
                 text: LocaleKeys.confirm.tr(),
                 onLoadingText: LocaleKeys.confirming.tr(),
                 onPressed: () async {
+                  if (state.requestStatus.isLoading) {
+                    return;
+                  }
+
                   if (costForm.currentState?.validate() ?? false) {
                     await context
                         .read<NewPurchaseCubit>()

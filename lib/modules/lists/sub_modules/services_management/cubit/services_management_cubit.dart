@@ -1,20 +1,19 @@
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
-import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
-import 'package:salon_template/data/repositories/services_repository.dart';
-import 'package:salon_template/global.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 
 part 'services_management_state.dart';
 
@@ -56,13 +55,17 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
 
         // Get all services and service packages
         await Future.wait(<Future<List<Object>?>>[
-          _servicesRepository.getAllServices(userPreferences: userPreferences).then(
+          _servicesRepository
+              .getAllServices(userPreferences: userPreferences)
+              .then(
                 (Either<ApiException, List<Service>> value) => value.fold(
                   (ApiException l) => null,
                   (List<Service> r) => services = r,
                 ),
               ),
-          _servicesRepository.getAllServicesPackages(userPreferences: userPreferences).then(
+          _servicesRepository
+              .getAllServicesPackages(userPreferences: userPreferences)
+              .then(
                 (Either<ApiException, List<ServicesPackage>> value) =>
                     value.fold(
                   (ApiException l) => null,
@@ -217,6 +220,7 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
     final int servicePackageIndex = state.selectedServicePackages.indexWhere(
       (ServicesPackage element) => element.id == servicePackage.id,
     );
+
     final List<ServicesPackage> newSelectedServicePackages =
         state.selectedServicePackages.toList();
     newSelectedServicePackages
@@ -224,5 +228,13 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
       ..insert(servicePackageIndex, servicePackage);
 
     emit(state.copyWith(selectedServicePackages: newSelectedServicePackages));
+  }
+
+  @override
+  Future<void> close() {
+    if (GetIt.I.isRegistered<ServicesManagementCubit>()) {
+      GetIt.I.unregister<ServicesManagementCubit>();
+    }
+    return super.close();
   }
 }

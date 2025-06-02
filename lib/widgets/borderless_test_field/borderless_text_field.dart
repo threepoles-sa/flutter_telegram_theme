@@ -5,8 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/widgets/borderless_test_field/cubit/borderless_text_field_cubit.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 class BorderlessTextField extends StatelessWidget {
   final TextEditingController? controller;
@@ -49,6 +49,11 @@ class BorderlessTextField extends StatelessWidget {
 
   final bool autofocus;
 
+  final InputDecoration? inputDecoration;
+
+  final TextDirection? textDirection;
+  final TextAlign textAlign;
+
   const BorderlessTextField({
     super.key,
     this.prefixWidget,
@@ -77,6 +82,9 @@ class BorderlessTextField extends StatelessWidget {
     this.initialValue,
     this.style,
     this.autofocus = false,
+    this.inputDecoration,
+    this.textDirection,
+    this.textAlign = TextAlign.start,
   });
 
   @override
@@ -139,6 +147,8 @@ class BorderlessTextField extends StatelessWidget {
                         },
                         child: TextFormField(
                           controller: controller,
+                          textAlign: textAlign,
+                          textDirection: textDirection,
                           key: initialValue == null
                               ? null
                               : Key(
@@ -157,6 +167,7 @@ class BorderlessTextField extends StatelessWidget {
                           },
                           enabled: enabled,
                           readOnly: readOnly,
+                          minLines: 1,
                           maxLines: maxLines,
                           initialValue: initialValue,
                           onTap: onTap,
@@ -172,32 +183,35 @@ class BorderlessTextField extends StatelessWidget {
                           focusNode: focusNode,
                           obscureText: isTextObscure,
                           onEditingComplete: onEditingComplete,
+                          onTapOutside: (PointerDownEvent details) => FocusScope.of(context).unfocus(),
                           style: style,
-                          decoration: InputDecoration(
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            focusedErrorBorder: InputBorder.none,
-                            disabledBorder: InputBorder.none,
-                            errorStyle: const TextStyle(height: 0, fontSize: 0),
-                            label: labelWidget != null
-                                ? DefaultTextStyle(
-                                    style:
-                                        context.textTheme.labelLarge?.copyWith(
-                                              color: kDarkWhiteColor400,
+                          decoration: inputDecoration ??
+                              InputDecoration(
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                focusedErrorBorder: InputBorder.none,
+                                disabledBorder: InputBorder.none,
+                                errorStyle:
+                                    const TextStyle(height: 0, fontSize: 0),
+                                label: labelWidget != null
+                                    ? DefaultTextStyle(
+                                        style: context.textTheme.labelLarge
+                                                ?.copyWith(
+                                              color: kBlackColor,
                                               fontSize: 16,
                                               fontWeight: FontWeight.w400,
                                             ) ??
                                             const TextStyle(
                                               fontSize: 16,
-                                              color: kDarkWhiteColor400,
+                                              color: kBlackColor,
                                               fontWeight: FontWeight.w400,
                                             ),
-                                    child: labelWidget!,
-                                  )
-                                : null,
-                            counterText: '',
-                          ),
+                                        child: labelWidget!,
+                                      )
+                                    : null,
+                                counterText: '',
+                              ),
                         ),
                       ),
                     ),

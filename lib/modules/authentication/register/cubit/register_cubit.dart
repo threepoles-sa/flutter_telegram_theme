@@ -14,16 +14,14 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
-import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:world_countries/world_countries.dart' hide Country;
 
 part 'register_state.dart';
@@ -35,9 +33,7 @@ class RegisterCubit extends Cubit<RegisterState> {
   RegisterCubit(this._salonRepository, this._userRepository)
       : super(
           RegisterState(
-            selectedCountry: Country.parse(
-              DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA',
-            ),
+            selectedCountry: Country.parse('EG'),
           ),
         );
 
@@ -79,8 +75,8 @@ class RegisterCubit extends Cubit<RegisterState> {
 
   /// Validate salon name
   void validateSalonName(String? salonName) {
-    final String? input = salonName?.trim(); // Trim input
-    if (input == null || input.length <= 3) {
+    final String? input = salonName?.trim();
+    if (input == null || input.length < 3) {
       emit(
         state.copyWith(
           isSalonNameValid: false,
@@ -166,7 +162,7 @@ class RegisterCubit extends Cubit<RegisterState> {
         requestStatus: RequestStatus.loading,
       ),
     );
-
+    
     try {
       // Start the registration process
       MultipartFile? salonLogo;
@@ -184,54 +180,53 @@ class RegisterCubit extends Cubit<RegisterState> {
       ]);
 
       // Extract currency by country code
-      final String? countryCode = state.selectedCountry.countryCode;
-      final WorldCountry? fiatCountry =
-          WorldCountry.fromCodeShort(countryCode ?? 'SA');
-      final Currency? currency = fiatCountry?.currencies?.firstOrNull;
+      final String countryCode = state.selectedCountry.countryCode;
+      final WorldCountry fiatCountry = WorldCountry.fromCodeShort(countryCode);
+      final Currency? currency = fiatCountry.currencies?.firstOrNull;
+
+      final Map<String, dynamic> requestBody = <String, dynamic>{
+        'mobile_number': state.phoneNumber,
+        'mobile_country_code': state.selectedCountry.phoneCode,
+        'password': state.password,
+        'name': state.salonName,
+        'salon': state.salonName,
+        'currency': currency?.code ?? 'USD',
+
+        // Salon location parameters
+        if (state.placeGeometry != null)
+          'location':
+              '${state.placeGeometry!.latitude},${state.placeGeometry!.longitude},${state.placeGeometry!.geohash},${state.placeGeometry!.countryCode},${state.placeGeometry!.cityCode},${state.placeGeometry!.addressAr?.replaceAll(',', ' ')}',
+
+        // Files
+        if (salonLogo != null) 'image': salonLogo,
+
+        if (commercialRegister != null)
+          'commercial_register': commercialRegister,
+      };
 
       await _salonRepository
-          .register(
+          .sendRegistrationOtp(
+            dialCode: state.selectedCountry.phoneCode,
             phoneNumber: state.phoneNumber ?? '',
-            password: state.password ?? '',
-            name: state.salonName ?? '',
-            placeGeometry: state.placeGeometry,
-            salonLogo: salonLogo,
-            commercialRegister: commercialRegister,
-            currency: currency?.code ?? 'USD',
           )
           .then(
-            (Either<ApiException, bool> value) => value.fold((ApiException l) {
+            (Either<ApiException, Map<String, dynamic>> value) => value.fold((ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               context.showErrorSnackBar(message: l.message);
-            }, (bool r) async {
+              // ignore: always_specify_types
+            }, (Map<String, dynamic> data) async {
               logger.i('Salon registered successfully');
-              // Send OTP to the user
-              await _userRepository
-                  .sendOtp(
-                    userRole: UserRole.admin,
-                    phoneNumber: state.phoneNumber ?? '',
-                  )
-                  .then(
-                    (Either<ApiException, String> value) => value.fold(
-                      (ApiException l) {
-                        emit(
-                          state.copyWith(
-                            requestStatus: RequestStatus.failure,
-                          ),
-                        );
-                        context.showErrorSnackBar(message: l.message);
-                      },
-                      (String otp) => context.appRouter.push(
-                        OtpRoute(
-                          userRole: UserRole.admin,
-                          verificationPurpose: VerificationPurpose.register,
-                          phoneNumber: state.phoneNumber ?? '',
-                          otp: otp,
-                          onOtpValidated: () async {},
-                        ),
-                      ),
-                    ),
-                  );
+              context.appRouter.push(
+                OtpRoute(
+                  verificationPurpose: VerificationPurpose.register,
+                  dialCode: state.selectedCountry.phoneCode,
+                  registrationRequestBody: requestBody,
+                  phoneNumber: state.phoneNumber ?? '',
+                  otp:  data['otp'] ?? data['code']??'',
+                  objectId:  data['object_id'] ?? '',
+                  onOtpValidated: () async {},
+                ),
+              );
 
               emit(state.copyWith(requestStatus: RequestStatus.success));
             }),
@@ -239,7 +234,7 @@ class RegisterCubit extends Cubit<RegisterState> {
     } catch (e, s) {
       logger.e('Error while registering salon', error: e, stackTrace: s);
       if (context.mounted) {
-        context.showErrorSnackBar(message: LocaleKeys.error_happend.tr());
+        context.showErrorSnackBar(message: LocaleKeys.error_happened.tr());
       }
       emit(state.copyWith(requestStatus: RequestStatus.failure));
     }

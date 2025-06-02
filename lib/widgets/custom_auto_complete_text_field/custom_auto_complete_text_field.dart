@@ -1,9 +1,10 @@
-import 'package:autocomplete_textfield/autocomplete_textfield.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/global.dart';
+import 'package:three_poles_core_app/global.dart';
+import 'package:three_poles_core_app/widgets/autocomplete_textfield.dart';
 
 class CustomAutoCompleteTextField<T> extends StatelessWidget {
   final TextEditingController? controller;
@@ -12,13 +13,13 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
   final Widget? labelWidget;
   final int? maxLength;
   final List<TextInputFormatter>? inputFormatters;
-  final TextInputType? keyboardType;
+  final TextInputType keyboardType;
+  final TextInputAction textInputAction;
   final Function(String)? onChanged;
   final String? Function(String?)? validator;
   final Function()? onFocus;
   final Function()? onEditingComplete;
   final Function()? onTap;
-  final TextInputAction? textInputAction;
   final FocusNode? focusNode;
   final bool isTextObscure;
   final int maxLines;
@@ -46,7 +47,7 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
 
   final bool autofocus;
 
-  final GlobalKey<AutoCompleteTextFieldState<T>> autoCompleteFieldKey;
+  // final GlobalKey<AutoCompleteTextFieldState<T>> autoCompleteFieldKey;
 
   final List<T> suggestions;
 
@@ -61,11 +62,13 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
   final Widget Function(BuildContext, T) itemBuilder;
 
   const CustomAutoCompleteTextField({
-    required this.autoCompleteFieldKey,
+    // required this.autoCompleteFieldKey,
     required this.textChanged,
     required this.itemSorter,
     required this.itemFilter,
     required this.itemBuilder,
+    required this.textInputAction,
+    required this.keyboardType,
     super.key,
     this.itemSubmitted,
     this.prefixWidget,
@@ -74,15 +77,13 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
     this.labelWidget,
     this.maxLength,
     this.inputFormatters,
-    this.keyboardType,
     this.onChanged,
     this.validator,
     this.onEditingComplete,
     this.onTap,
     this.onFocus,
-    this.textInputAction,
-    this.maxLines = 1,
     this.focusNode,
+    this.maxLines = 1,
     this.isTextObscure = false,
     this.autoHideSuffix = false,
     this.isFocused = false,
@@ -131,37 +132,40 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
                         onFocus?.call();
                       },
                       child: AutoCompleteTextField<T>(
-                        key: autoCompleteFieldKey,
+                        // key: autoCompleteFieldKey,
                         controller: controller,
                         suggestions: suggestions,
                         clearOnSubmit: false,
                         textChanged: (String value) {
                           logger.d('Text changed: $value');
                           textChanged(value);
-                          fieldState.didChange(value);
+                          if (fieldState.mounted) {
+                            fieldState.didChange(value);
+                          }
                         },
                         focusNode: focusNode,
-                        textInputAction: TextInputAction.next,
-                        keyboardType: TextInputType.phone,
-                        inputFormatters: kPhoneNumberFormatter,
+                        textInputAction: textInputAction,
+                        keyboardType: keyboardType,
+                        inputFormatters: inputFormatters,
                         itemSorter: itemSorter,
                         itemSubmitted: itemSubmitted,
                         itemFilter: itemFilter,
                         itemBuilder: itemBuilder,
                         autofocus: autofocus,
                         cursorColor: kSecondaryColor,
+                        maxLength: maxLength,
                         style: style,
                         decoration: InputDecoration(
                           label: labelWidget != null
                               ? DefaultTextStyle(
                                   style: context.textTheme.labelLarge?.copyWith(
-                                        color: kDarkWhiteColor400,
+                                        color: kBlackColor900,
                                         fontSize: 16,
                                         fontWeight: FontWeight.w400,
                                       ) ??
                                       const TextStyle(
                                         fontSize: 16,
-                                        color: kDarkWhiteColor400,
+                                        color: kBlackColor900,
                                         fontWeight: FontWeight.w400,
                                       ),
                                   child: labelWidget!,

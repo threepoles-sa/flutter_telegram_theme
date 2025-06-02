@@ -49,13 +49,16 @@ class FilterBox extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     spacing: 2,
                     children: <Widget>[
-                      Text(
-                        title,
-                        style: context.textTheme.bodyMedium?.copyWith(
-                          color: kDarkWhiteColor500,
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: context.textTheme.bodyMedium?.copyWith(
+                            color: kDarkWhiteColor500,
+                          ),
+                          softWrap: true,
                         ),
                       ),
-                      const Spacer(),
+                      // const Spacer(),
                       const Icon(
                         Icons.expand_more_outlined,
                         size: 18,
@@ -67,29 +70,28 @@ class FilterBox extends StatelessWidget {
               ),
             ),
           ),
-          
           if (appliedFiltersCount > 0)
-          Positioned(
-            top: -6,
-            right: context.isRtl ? null : 0,
-            left: context.isLtr ? null : 0,
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                color: kPrimaryColor,
-                shape: BoxShape.circle,
-              ),
-              child: Text(
-                appliedFiltersCount.toString(),
-                textAlign: TextAlign.center,
-                style: context.textTheme.bodySmall?.copyWith(
-                  color: kWhiteColor,
-                  fontWeight: FontWeight.w600,
+            Positioned(
+              top: -6,
+              right: context.isRtl ? null : 0,
+              left: context.isLtr ? null : 0,
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  color: kPrimaryColor,
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  appliedFiltersCount.toString(),
+                  textAlign: TextAlign.center,
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: kWhiteColor,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
-          ),
         ],
       );
 }

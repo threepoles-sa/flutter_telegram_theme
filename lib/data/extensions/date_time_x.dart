@@ -2,10 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
 extension DateTimeX on DateTime {
-
   /// Returns date formatted via the user's preferred date format.
   String formatDate({required String dateFormat, String languageCode = 'en'}) =>
       DateFormat(
@@ -136,18 +136,42 @@ extension DateTimeX on DateTime {
   String getDayName(String? languageCode) =>
       DateFormat('EEEE', languageCode).format(this);
 
+  /// Helper to convert Eastern Arabic numerals to Western Arabic numerals.
+  String _replaceEasternArabicDigits(String input) {
+    const List<String> easternArabicDigits = <String>[
+      '٠',
+      '١',
+      '٢',
+      '٣',
+      '٤',
+      '٥',
+      '٦',
+      '٧',
+      '٨',
+      '٩'
+    ];
+    String formattedInput = input;
+    for (int i = 0; i < easternArabicDigits.length; i++) {
+      formattedInput = formattedInput.replaceAll(easternArabicDigits[i], i.toString());
+    }
+    return formattedInput;
+  }
+
   /// Format the current [DateTime] to Hijri date format 'yyyy dd MMMM'.
   String getHijriDate({required String dateFormat, String? languageCode}) {
+    final String format = dateFormat.replaceAll('MM', 'mm');
     final HijriCalendar date = HijriCalendar.fromDate(this);
 
     // Update language Hijri calendar
     HijriCalendar.setLocal(languageCode ?? 'ar');
-    return date.format(
+
+    final String formatted = date.format(
       date.hYear,
       date.hMonth,
       date.hDay,
-      dateFormat,
+      format,
     );
+    return _replaceEasternArabicDigits(formatted);
   }
 
   /// Returns `true` if the current [DateTime] is in the past.
@@ -156,12 +180,17 @@ extension DateTimeX on DateTime {
   /// Get the time in hours and minutes.
   /// For example, if the current [DateTime] is `12:00 PM`, the method will return `12:00`.
   String get toHoursMinutes =>
-      DateFormat('HH:mm', kEnLocale.languageCode).format(this);
+      DateFormat('HH:mm', kEnLocale.languageCode).format(toUtc());
 
   /// Returns the date in the format of `yyyy-MM-dd`.
   /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29`.
   String get toServerDateOnlyFormat =>
       DateFormat('yyyy-MM-dd', kEnLocale.languageCode).format(toUtc());
+
+  /// Returns the date in the format of `yyyy-MM-dd`. local time.
+  /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29`.
+  String get toLocalServerDateOnlyFormat =>
+      DateFormat('yyyy-MM-dd', kEnLocale.languageCode).format(this);
 
   /// Returns the date in the format of `yyyy-MM-dd HH:mm:ss`.
   /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29 12:00:00`.

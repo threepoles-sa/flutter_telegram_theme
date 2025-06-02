@@ -280,6 +280,7 @@ class FilterSection extends StatelessWidget {
                         onConfirm: (
                           DateTime? startDate,
                           DateTime? endDate,
+                          PeriodFilter? periodFilter,
                           bool isDateFilterFixed,
                           bool isAllMonthsSelected,
                         ) =>

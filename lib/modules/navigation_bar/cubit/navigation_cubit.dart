@@ -3,13 +3,19 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 
 part 'navigation_state.dart';
 
 class NavigationCubit extends Cubit<NavigationState> {
-  NavigationCubit()
-      : super(
-          const NavigationState(
+  NavigationCubit({
+    required User user,
+    required Salon salon,
+  }) : super(
+          NavigationState(
+            salon: salon,
+            user: user,
             currentPage: 0,
           ),
         );
@@ -29,6 +35,10 @@ class NavigationCubit extends Cubit<NavigationState> {
   void updateOpeningHoursSetupStatus(bool status) {
     emit(state.copyWith(isWorkingHoursCompleted: status));
   }
+
+  void setUser(User? user) => emit(state.copyWith(user: user));
+
+  void setSalon(Salon? salon) => emit(state.copyWith(salon: salon));
 
   bool onPop({
     required BuildContext context,

@@ -1,29 +1,40 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/global.dart';
-import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
-import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 
 part 'otp_state.dart';
 
 class OtpCubit extends Cubit<OtpState> {
   final UserRepository _userRepository;
+  final SalonRepository _salonRepository;
   late Timer timer;
+  final VerificationPurpose verificationPurpose;
 
-  OtpCubit(this._userRepository, {required String otpCode})
-      : super(
-          OtpState(sentOtpCode: otpCode),
+  OtpCubit(
+    this._salonRepository,
+    this._userRepository, {
+    required this.verificationPurpose,
+    required String otpCode,
+    required String objectId,
+  }) : super(
+          OtpState(
+            objectId: objectId,
+            sentOtpCode: otpCode,
+          ),
         );
 
   /// Changes the status of the button.
@@ -33,94 +44,250 @@ class OtpCubit extends Cubit<OtpState> {
 
   /// Validates the OTP code.
   /// return true if the OTP code is valid, otherwise return false.
-  Future<bool> validateOtp({
+  Future<String> validateOtp({
     required String otp,
-    required UserRole userRole,
+    required String dialCode,
     required String phoneNumber,
-    required VerificationPurpose verificationPurpose,
     required BuildContext context,
+    Map<String, dynamic>? registrationBody,
     Future<void> Function()? onSuccess,
   }) async {
-    bool isOtpValid = false;
+    String errorMessage = '';
     OtpState otpSate = state.copyWith(
       requestStatus: RequestStatus.loading,
     );
     emit(otpSate);
 
     try {
-      await _userRepository
-          .verify(
-            phoneNumber: phoneNumber,
-            verifyValue: otp,
-            userRole: userRole,
-            verifyVia: VerifyVia.phone,
-          )
-          .then(
-            (Either<ApiException, Map<String, dynamic>> value) =>
-                value.fold((ApiException l) {
-              emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
-            }, (Map<String, dynamic> data) async {
-              // Updating locale data
-              await GetIt.I<AppServices>().signIn(
-                verificationPurpose: verificationPurpose,
-                context: context,
-                user: User(
-                  id: data['data']['id'] ?? '',
-                  phoneNumber: phoneNumber,
-                  role: userRole,
-                  name: '',
-                  token: data['data']['attributes']['jwt'] ?? '',
-                ),
-              );
-              isOtpValid = true;
-              await onSuccess?.call();
-              emit(otpSate.copyWith(requestStatus: RequestStatus.success));
-            }),
-          );
-      return isOtpValid;
+      if (verificationPurpose.isRegister) {
+        await _salonRepository
+            .verifyRegister(
+              otp: otp,
+              registrationBody: registrationBody ?? <String, dynamic>{},
+              objectId: state.objectId,
+            )
+            .then(
+              (Either<ApiException, User> value) =>
+                  value.fold((ApiException l) {
+                errorMessage = l.message;
+                emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+              }, (User user) async {
+                // Updating locale data
+                await GetIt.I<AppServices>().signIn(
+                  verificationPurpose: verificationPurpose,
+                  context: context,
+                  user: user,
+                );
+
+                try {
+                  await onSuccess?.call();
+                  emit(
+                    otpSate.copyWith(requestStatus: RequestStatus.success),
+                  );
+                } catch (exception) {
+                  if (exception is ApiException) {
+                    errorMessage = exception.message;
+                  } else {
+                    errorMessage = LocaleKeys.error_happened.tr();
+                  }
+                  emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+                }
+              }),
+            );
+      } else if (verificationPurpose.isUpdateAccount) {
+        await _userRepository
+            .verifyNewPhoneNumber(
+              dialCode,
+              phoneNumber,
+              otp,
+              state.objectId,
+            )
+            .then(
+              (Either<ApiException, void> value) =>
+                  value.fold((ApiException l) {
+                errorMessage = l.message;
+                emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+              }, (data) async {
+                // Updating locale data
+                // await GetIt.I<AppServices>().signIn(
+                //   verificationPurpose: verificationPurpose,
+                //   context: context,
+                //   user: User(
+                //     id: data['data']['id'] ?? '',
+                //     phoneNumber: phoneNumber,
+                //     role: userRole,
+                //     name: '',
+                //     token: data['data']['attributes']['jwt'] ?? '',
+                //   ),
+                // );
+
+                try {
+                  await onSuccess?.call();
+                  emit(otpSate.copyWith(requestStatus: RequestStatus.success));
+                } catch (exception) {
+                  if (exception is ApiException) {
+                    errorMessage = exception.message;
+                  } else {
+                    errorMessage = LocaleKeys.error_happened.tr();
+                  }
+                  emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+                }
+              }),
+            );
+      } else {
+        await _userRepository
+            .verify(
+              dialCode: dialCode,
+              phoneNumber: phoneNumber,
+              verifyValue: otp,
+              objectId: state.objectId,
+              verifyVia: VerifyVia.phone,
+            )
+            .then(
+              (Either<ApiException, Map<String, dynamic>> value) =>
+                  value.fold((ApiException l) {
+                errorMessage = l.message;
+                emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+              }, (Map<String, dynamic> data) async {
+                // Updating locale data
+                await GetIt.I<AppServices>().signIn(
+                  verificationPurpose: verificationPurpose,
+                  context: context,
+                  user: User(
+                    id: data['data']['id'] ?? '',
+                    phoneNumber: phoneNumber,
+                    name: '',
+                    token: data['data']['attributes']['jwt'] ?? '',
+                  ),
+                );
+
+                try {
+                  await onSuccess?.call();
+                  emit(otpSate.copyWith(requestStatus: RequestStatus.success));
+                } catch (exception) {
+                  if (exception is ApiException) {
+                    errorMessage = exception.message;
+                  } else {
+                    errorMessage = LocaleKeys.error_happened.tr();
+                  }
+                  emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+                }
+              }),
+            );
+      }
+      return errorMessage;
     } catch (error, stackTrace) {
       logger.e(
         'Error while validating OTP code',
         error: error,
         stackTrace: stackTrace,
       );
-      emit(otpSate.copyWith(requestStatus: RequestStatus.failure));
-      return false;
+      isClosed
+          ? null
+          : emit(otpSate.copyWith(requestStatus: RequestStatus.failure));
+      return LocaleKeys.error_happened.tr();
     }
   }
 
   /// Resend the OTP code.
-  Future<void> resendOtp({
-    required BuildContext context,
+  Future<Either<String, void>> resendOtp({
+    required String dialCode,
     required String phoneNumber,
-    required UserRole userRole,
   }) async {
     try {
-      await _userRepository
-          .sendOtp(
-        userRole: userRole,
-        phoneNumber: phoneNumber,
-      )
-          .then((Either<ApiException, String> value) {
-        value.fold((ApiException l) {
-          logger.e(l);
-          CustomSnackBar.error(context, message: l.message);
-        }, (String r) {
-          logger.i(r);
+      emit(state.copyWith(newOtpStatus: RequestStatus.loading));
 
-          // Update state with new OTP code
-          emit(state.copyWith(sentOtpCode: r));
+      if (verificationPurpose.isUpdateAccount) {
+        return await _userRepository
+            .updatePhoneNumber(dialCode, phoneNumber)
+            .then(
+          (Either<ApiException, Map<String, dynamic>> value) {
+            emit(state.copyWith(newOtpStatus: RequestStatus.ready));
 
-          // Start timer again
-          startTimer();
+            return value.fold((ApiException l) {
+              logger.e(l);
+              return Left<String, String>(l.message);
+            }, (Map<String, dynamic> r) {
+              final String objectId = r['object_id'];
 
-          // TODO: Remove this line in production.
-          // Show the OTP code in the snackbar.
-          // CustomSnackBar.successful(context, message: r);
+              logger.i(r);
+              // Update state with new OTP code
+              emit(
+                state.copyWith(
+                  objectId: objectId,
+                  sentOtpCode: r['otp'] ?? r['code'],
+                ),
+              );
+
+              // Start timer again
+              startTimer();
+
+              return const Right<String, void>(null);
+            });
+          },
+        );
+      } else if (verificationPurpose.isRegister) {
+        return await _salonRepository
+            .sendRegistrationOtp(
+          dialCode: dialCode,
+          phoneNumber: phoneNumber,
+        )
+            .then((Either<ApiException, Map<String, dynamic>> value) {
+          emit(state.copyWith(newOtpStatus: RequestStatus.ready));
+
+          return value.fold((ApiException l) {
+            logger.e(l);
+            return Left<String, String>(l.message);
+          }, (Map<String, dynamic> r) {
+            logger.i(r);
+
+            // Update state with new OTP code
+            emit(
+              state.copyWith(
+                objectId: r['object_id'],
+                sentOtpCode: r['otp'] ?? r['code'],
+              ),
+            );
+
+            // Start timer again
+            startTimer();
+            return const Right<String, void>(null);
+          });
         });
-      });
+      } else {
+        return await _userRepository
+            .sendOtp(
+          dialCode: dialCode,
+          phoneNumber: phoneNumber,
+        )
+            .then((Either<ApiException, Map<String, dynamic>> value) {
+          emit(state.copyWith(newOtpStatus: RequestStatus.ready));
+
+          return value.fold((ApiException l) {
+            logger.e(l);
+            return Left<String, String>(l.message);
+          }, (Map<String, dynamic> r) {
+            logger.i(r);
+
+            // Update state with new OTP code
+            emit(
+              state.copyWith(
+                objectId: r['object_id'],
+                sentOtpCode: r['otp'] ?? r['code'],
+              ),
+            );
+
+            // Start timer again
+            startTimer();
+            return const Right<String, void>(null);
+          });
+        });
+      }
     } catch (error) {
       logger.e(error);
+      emit(state.copyWith(newOtpStatus: RequestStatus.failure));
+
+      return Left<String, String>(LocaleKeys.error_happened.tr());
     }
   }
 
@@ -148,7 +315,11 @@ class OtpCubit extends Cubit<OtpState> {
 
   @override
   Future<void> close() async {
-    timer.cancel();
+    // Cancel the timer if it is still running
+    if (timer.isActive) {
+      timer.cancel();
+    }
+
     return super.close();
   }
 }

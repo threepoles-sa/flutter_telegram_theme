@@ -1,10 +1,41 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.threepoles.sharik",
-    "sha256_cert_fingerprints":
-    ["AD:30:F4:9C:CB:47:4E:46:24:8F:9B:68:29:27:43:25:37:6C:22:6E:19:ED:D3:F6:2F:88:B8:F1:05:09:CA:2F"]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.threepoles.sharik",
+      "sha256_cert_fingerprints": [
+        "9D:81:33:94:5D:C0:CC:82:4A:4E:21:44:C3:90:C4:94:12:8B:25:01:0F:35:58:36:D5:34:61:71:78:4C:83:E7"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.threepoles.sharik.dev",
+      "sha256_cert_fingerprints": [
+        "9D:81:33:94:5D:C0:CC:82:4A:4E:21:44:C3:90:C4:94:12:8B:25:01:0F:35:58:36:D5:34:61:71:78:4C:83:E7"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.threepoles.sharik.staging",
+      "sha256_cert_fingerprints": [
+        "9D:81:33:94:5D:C0:CC:82:4A:4E:21:44:C3:90:C4:94:12:8B:25:01:0F:35:58:36:D5:34:61:71:78:4C:83:E7"
+      ]
+    }
   }
-}]
-
+]

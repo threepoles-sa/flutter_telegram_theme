@@ -22,6 +22,9 @@ class _ProductsState extends State<Products> {
   late final FocusNode priceNode = FocusNode();
   late final FocusNode quantityNode = FocusNode();
 
+  late final TextStyle? fieldLabelTextStyle =
+      context.textTheme.bodyLarge?.copyWith(color: kBlackColor900);
+
   @override
   void dispose() {
     nameController.dispose();
@@ -218,9 +221,7 @@ class _ProductsState extends State<Products> {
                     labelWidget: RichText(
                       text: TextSpan(
                         text: LocaleKeys.product_name.tr(),
-                        style: textTheme.titleMedium?.copyWith(
-                          color: kDarkWhiteColor400,
-                        ),
+                        style: fieldLabelTextStyle,
                         children: const <InlineSpan>[
                           kMandatoryField,
                         ],
@@ -275,9 +276,7 @@ class _ProductsState extends State<Products> {
                           labelWidget: RichText(
                             text: TextSpan(
                               text: LocaleKeys.price.tr(),
-                              style: textTheme.titleMedium?.copyWith(
-                                color: kDarkWhiteColor400,
-                              ),
+                              style: fieldLabelTextStyle,
                               children: const <InlineSpan>[
                                 kMandatoryField,
                               ],
@@ -289,7 +288,7 @@ class _ProductsState extends State<Products> {
                             );
                           },
                           validator: (String? value) => value.isBlank
-                              ? LocaleKeys.enter_product_quantity.tr()
+                              ? LocaleKeys.enter_product_price.tr()
                               : null,
                         ),
                       ),
@@ -309,9 +308,7 @@ class _ProductsState extends State<Products> {
                           labelWidget: RichText(
                             text: TextSpan(
                               text: LocaleKeys.quantity.tr(),
-                              style: textTheme.titleMedium?.copyWith(
-                                color: kDarkWhiteColor400,
-                              ),
+                              style: fieldLabelTextStyle,
                               children: const <InlineSpan>[
                                 kMandatoryField,
                               ],
@@ -323,7 +320,7 @@ class _ProductsState extends State<Products> {
                             );
                           },
                           validator: (String? value) => value.isBlank
-                              ? LocaleKeys.enter_product_price.tr()
+                              ? LocaleKeys.enter_product_quantity.tr()
                               : null,
                         ),
                       ),
@@ -475,21 +472,21 @@ class _ProductsState extends State<Products> {
                         NewPurchaseState state,
                       ) =>
                           GestureDetector(
+                        behavior: HitTestBehavior.opaque,
                         onTap: () {
                           if (!state.requestStatus.isLoading) {
                             newProductSheet(context: context);
                           }
                         },
                         child: DottedBorder(
-                          borderType: BorderType.RRect,
-                          radius: const Radius.circular(
-                            kRadius,
+                          options: const RectDottedBorderOptions(
+                            strokeWidth: 1,
+                            color: kPrimaryColor,
+                            dashPattern: <double>[
+                              8,
+                              10,
+                            ],
                           ),
-                          dashPattern: const <double>[
-                            8,
-                            10,
-                          ],
-                          color: kWhiteColor300,
                           child: SizedBox(
                             width: size.width,
                             height: 60,
@@ -497,7 +494,7 @@ class _ProductsState extends State<Products> {
                               child: Text(
                                 LocaleKeys.add_new_product.tr(),
                                 style: textTheme.titleLarge?.copyWith(
-                                  color: kDarkWhiteColor500,
+                                  color: kPrimaryColor,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),

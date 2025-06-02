@@ -21,6 +21,24 @@ class NewReservationState extends Equatable {
 
   final List<User> availableUsers;
   final Reservation? reservation;
+  final List<Client> clients;
+
+  final Reservation? originalReservation;
+  final DateTime? originalSelectedTime;
+  final String? originalSpecialistId;
+  final List<Service>? originalSelectedServices;
+  final List<ServicesPackage>? originalSelectedServicesPackages;
+  final Client? originalClient;
+  final bool? originalIsDone;
+
+  final bool cashierMode;
+  final bool isSelectedTimeAuto; // <-- Add this line
+
+  final String searchQuery;
+  final List<Service> foundedServices;
+  final List<ServicesPackage> foundedServicesPackages;
+  final int servicesPageIndex; // <-- Add this line
+
   const NewReservationState({
     required this.selectedTime,
     required this.selectedCountry,
@@ -36,6 +54,20 @@ class NewReservationState extends Equatable {
     this.availableServicesPackages = const <ServicesPackage>[],
     this.availableUsers = const <User>[],
     this.reservation,
+    this.clients = const <Client>[],
+    this.originalReservation,
+    this.originalSelectedTime,
+    this.originalSpecialistId,
+    this.originalSelectedServices,
+    this.originalSelectedServicesPackages,
+    this.originalClient,
+    this.originalIsDone,
+    this.cashierMode = false,
+    this.isSelectedTimeAuto = false,
+    this.searchQuery = '',
+    this.foundedServices = const <Service>[],
+    this.foundedServicesPackages = const <ServicesPackage>[],
+    this.servicesPageIndex = 0, // <-- Add this line
   });
 
   NewReservationState copyWith({
@@ -53,6 +85,20 @@ class NewReservationState extends Equatable {
     bool? isClintDataEnabled,
     Reservation? reservation,
     Country? selectedCountry,
+    List<Client>? clients,
+    Reservation? originalReservation,
+    DateTime? originalSelectedTime,
+    String? originalSpecialistId,
+    List<Service>? originalSelectedServices,
+    List<ServicesPackage>? originalSelectedServicesPackages,
+    Client? originalClient,
+    bool? originalIsDone,
+    bool? cashierMode,
+    bool? isSelectedTimeAuto, // <-- Add this line
+    String? searchQuery, // <-- Add this line
+    List<Service>? foundedServices, // <-- Add this line
+    List<ServicesPackage>? foundedServicesPackages, // <-- Add this line
+    int? servicesPageIndex, // <-- Add this line
   }) =>
       NewReservationState(
         moduleStatus: moduleStatus ?? this.moduleStatus,
@@ -71,7 +117,96 @@ class NewReservationState extends Equatable {
         isClintDataEnabled: isClintDataEnabled ?? this.isClintDataEnabled,
         reservation: reservation ?? this.reservation,
         selectedCountry: selectedCountry ?? this.selectedCountry,
+        clients: clients ?? this.clients,
+        originalReservation: originalReservation ?? this.originalReservation,
+        originalSelectedTime: originalSelectedTime ?? this.originalSelectedTime,
+        originalSpecialistId: originalSpecialistId ?? this.originalSpecialistId,
+        originalSelectedServices:
+            originalSelectedServices ?? this.originalSelectedServices,
+        originalSelectedServicesPackages: originalSelectedServicesPackages ??
+            this.originalSelectedServicesPackages,
+        originalClient: originalClient ?? this.originalClient,
+        originalIsDone: originalIsDone ?? this.originalIsDone,
+        cashierMode: cashierMode ?? this.cashierMode,
+        isSelectedTimeAuto:
+            isSelectedTimeAuto ?? this.isSelectedTimeAuto, // <-- Add this line
+        searchQuery: searchQuery ?? this.searchQuery, // <-- Add this line
+        foundedServices:
+            foundedServices ?? this.foundedServices, // <-- Add this line
+        foundedServicesPackages: foundedServicesPackages ??
+            this.foundedServicesPackages, // <-- Add this line
+        servicesPageIndex:
+            servicesPageIndex ?? this.servicesPageIndex, // <-- Add this line
       );
+
+  // If no data is selected, set time to now, otherwise keep as is
+  bool get hasSelectedData =>
+      (selectedSpecialistId != null) ||
+      selectedServices.isNotEmpty ||
+      selectedServicesPackages.isNotEmpty ||
+      (client != null);
+
+  bool get isThereAnyChanges {
+    if (originalReservation == null) {
+      return selectedSpecialistId != null &&
+          (selectedServices.isNotEmpty || selectedServicesPackages.isNotEmpty);
+    }
+
+    bool hasSpecialistChanged = selectedSpecialistId != originalSpecialistId;
+    bool hasTimeChanged = originalSelectedTime != null &&
+        selectedTime.toString() != originalSelectedTime.toString();
+    bool hasStatusChanged = originalIsDone != null && isDone != originalIsDone;
+
+    bool haveServicesChanged = false;
+    if (originalSelectedServices != null) {
+      if (selectedServices.length != originalSelectedServices!.length) {
+        haveServicesChanged = true;
+      } else {
+        final List<String> currentServiceIds =
+            selectedServices.map((Service s) => s.id).toList();
+        final List<String> originalServiceIds =
+            originalSelectedServices!.map((Service s) => s.id).toList();
+        haveServicesChanged = currentServiceIds
+                .any((String id) => !originalServiceIds.contains(id)) ||
+            originalServiceIds
+                .any((String id) => !currentServiceIds.contains(id));
+      }
+    }
+
+    bool havePackagesChanged = false;
+    if (originalSelectedServicesPackages != null) {
+      if (selectedServicesPackages.length !=
+          originalSelectedServicesPackages!.length) {
+        havePackagesChanged = true;
+      } else {
+        final List<String> currentPackageIds =
+            selectedServicesPackages.map((ServicesPackage p) => p.id).toList();
+        final List<String> originalPackageIds =
+            originalSelectedServicesPackages!
+                .map((ServicesPackage p) => p.id)
+                .toList();
+        havePackagesChanged = currentPackageIds
+                .any((String id) => !originalPackageIds.contains(id)) ||
+            originalPackageIds
+                .any((String id) => !currentPackageIds.contains(id));
+      }
+    }
+
+    bool hasClientChanged = false;
+    if (originalClient != null && client != null) {
+      hasClientChanged = client!.name != originalClient!.name ||
+          client!.phoneNumber != originalClient!.phoneNumber;
+    } else if ((originalClient == null) != (client == null)) {
+      hasClientChanged = true;
+    }
+
+    return hasSpecialistChanged ||
+        hasTimeChanged ||
+        hasStatusChanged ||
+        haveServicesChanged ||
+        havePackagesChanged ||
+        hasClientChanged;
+  }
 
   @override
   List<Object?> get props => <Object?>[
@@ -89,5 +224,19 @@ class NewReservationState extends Equatable {
         availableUsers,
         reservation,
         selectedCountry,
+        clients,
+        originalReservation,
+        originalSelectedTime,
+        originalSpecialistId,
+        originalSelectedServices,
+        originalSelectedServicesPackages,
+        originalClient,
+        originalIsDone,
+        cashierMode,
+        isSelectedTimeAuto, // <-- Add this line
+        searchQuery, // <-- Add this line
+        foundedServices, // <-- Add this line
+        foundedServicesPackages, // <-- Add this line
+        servicesPageIndex, // <-- Add this line
       ];
 }

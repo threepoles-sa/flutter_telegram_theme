@@ -48,6 +48,7 @@ final class AppStrings {
       'assets/images/successful_adding.png';
   static const String fingerprintImage = 'assets/images/fingerprint.png';
   static const String googleMapBGImage = 'assets/images/google_maps.png';
+  static const String successLottie = 'assets/images/success_lottie.json';
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';
   static const String almaraiBoldFontPath =
@@ -172,4 +173,6 @@ final class AppStrings {
   * API
   * */
   static String tokenKey(String token) => 'Bearer $token';
+
+  static const String noChanges = 'no_changes';
 }

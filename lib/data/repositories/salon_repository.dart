@@ -1,10 +1,8 @@
-import 'dart:convert';
-
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/constants/endpoints.dart';
-import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/period.dart';
@@ -12,10 +10,13 @@ import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/stage_settings.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
+import 'package:world_countries/world_countries.dart';
 
 class SalonRepository extends AbstractRepository {
   final String salonsEndpoint = Endpoints.salons;
@@ -26,9 +27,11 @@ class SalonRepository extends AbstractRepository {
     required super.userId,
   });
 
-  /// Register new salon.
+  /// Verify the registration OTP.
   ///
   /// params:
+  /// - [otp] is the OTP code to be verified. (required)
+  /// - [dialCode] is the dial code of the phone number.
   /// - [phoneNumber] is the phone number of the user. (required)
   /// - [password] is the password of the user. (required)
   /// - [name] name of the salon. (required)
@@ -37,60 +40,95 @@ class SalonRepository extends AbstractRepository {
   /// - [commercialRegister] is the commercial register of the salon. (optional)
   ///
   /// returns:
-  /// - [bool] value indicating whether the user is registered or not.
-  Future<Either<ApiException, bool>> register({
-    required String phoneNumber,
-    required String password,
-    required String name,
-    required String currency,
-    PlaceGeometry? placeGeometry,
-    MultipartFile? salonLogo,
-    MultipartFile? commercialRegister,
+  /// Token if the registration is successful, otherwise an [ApiException].
+  Future<Either<ApiException, User>> verifyRegister({
+    required String otp,
+    required String objectId,
+    required Map<String, dynamic> registrationBody,
   }) async {
-    const String registerEndpoint = Endpoints.register;
+    const String registerEndpoint = Endpoints.verifyRegistrationOtp;
     try {
-      //Log all image data
-      logger.i('Imgaes: ${salonLogo?.filename}7\n $commercialRegister');
-      logger.i('Address: $placeGeometry');
-      logger.i('phone: $phoneNumber, password: $password, name: $name');
-
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: registerEndpoint,
         body: FormData.fromMap(<String, dynamic>{
-          'phone': phoneNumber,
-          'password': password,
-          'name': name,
-          'salon': name,
-
-          // Salon location parameters
-          if (placeGeometry != null)
-            'location':
-                '${placeGeometry.latitude},${placeGeometry.longitude},${placeGeometry.geohash},${placeGeometry.countryCode},${placeGeometry.cityCode},${placeGeometry.addressAr}',
-
-          // Files
-          if (salonLogo != null) 'image': salonLogo,
-
-          if (commercialRegister != null)
-            'commercial_register': commercialRegister,
+          'code': otp,
+          'object_id': objectId,
+          ...registrationBody,
         }),
       );
 
-      if (response.isSuccessful) {
-        logger.i('All: $response');
-        return const Right<ApiException, bool>(true);
+      final Map<String, dynamic> data = response.data ?? <String, dynamic>{};
+
+      if (data['data'] != null) {
+        return Right<ApiException, User>(
+          User(
+            id: data['data']['id'] ?? '',
+            name: '',
+            token: data['data']['attributes']['jwt'] ?? '',
+          ),
+        );
       } else {
-        return Left<ApiException, bool>(
+        return Left<ApiException, User>(
           UnknownException(
-            message: response.data?['message'] ?? LocaleKeys.error_happend.tr(),
+            message: LocaleKeys.error_happened.tr(),
             url: registerEndpoint,
           ),
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, bool>(error);
+      logger.e('ApiException: $error');
+      return Left<ApiException, User>(error);
     } catch (error) {
-      return Left<ApiException, bool>(
-        UnknownException(message: error.toString(), url: registerEndpoint),
+      logger.e('UnknownException: $error');
+      return Left<ApiException, User>(
+        UnknownException(
+          message: error.toString(),
+          url: registerEndpoint,
+        ),
+      );
+    }
+  }
+
+  /// Send registration OTP.
+  ///
+  /// Parameters:
+  ///
+  /// - [dialCode] is the dial code of the phone number.
+  /// - [phoneNumber] is the phone number to send the OTP to.
+  Future<Either<ApiException, Map<String, dynamic>>> sendRegistrationOtp({
+    required String dialCode,
+    required String phoneNumber,
+  }) async {
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper.post(
+        endpoint: Endpoints.sendRegistrationOtp,
+        body: <String, dynamic>{
+          'mobile_country_code': dialCode,
+          'mobile_number': phoneNumber,
+        },
+      ).then(
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+      );
+
+      // if (response['data'] != null) {
+      //   return Right<ApiException, String>(response['data']['otp']);
+      // } else {
+      //   return Left<ApiException, String>(
+      //     UnknownException(
+      //       message: response['message'],
+      //       url: Endpoints.sendRegistrationOtp,
+      //     ),
+      //   );
+      // }
+      return Right<ApiException, Map<String, dynamic>>(response);
+    } on ApiException catch (error) {
+      return Left<ApiException, Map<String, dynamic>>(error);
+    } catch (error) {
+      return Left<ApiException, Map<String, dynamic>>(
+        UnknownException(
+          message: error.toString(),
+          url: Endpoints.sendRegistrationOtp,
+        ),
       );
     }
   }
@@ -133,8 +171,6 @@ class SalonRepository extends AbstractRepository {
 
   /// Update salon data.
   /// - [salonId] is the id of the salon to be updated.
-  /// - [phoneNumber] is the phone number of the salon to be updated.
-  /// - [password] is the password of the salon to be updated.
   /// - [name] is the name of the salon to be updated.
   /// - [placeGeometry] is the location of the salon to be updated.
   /// - [salonLogo] is the logo of the salon to be updated.
@@ -142,8 +178,6 @@ class SalonRepository extends AbstractRepository {
   ///
   Future<Either<ApiException, Salon>> updateSalon({
     required String salonId,
-    String? phoneNumber,
-    String? password,
     String? name,
     PlaceGeometry? placeGeometry,
     MultipartFile? salonLogo,
@@ -155,8 +189,6 @@ class SalonRepository extends AbstractRepository {
             endpoint: '$salonsEndpoint/$salonId',
             queryParameters: <String, dynamic>{'_method': 'PUT'},
             body: FormData.fromMap(<String, dynamic>{
-              if (phoneNumber != null) 'phone': phoneNumber,
-              if (password != null) 'password': password,
               if (name != null) 'name': name,
 
               // Salon location parameters
@@ -309,7 +341,7 @@ class SalonRepository extends AbstractRepository {
             for (final WeekDay day in weekDays)
               day.name: <String>[
                 for (final Period period in day.periods)
-                  '${period.from.toHoursMinutes}-${period.to.toHoursMinutes}',
+                  '${period.from.toServerTimeOnlyFormat}-${period.to.toServerTimeOnlyFormat}',
               ],
           },
         }),
@@ -319,6 +351,80 @@ class SalonRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
+        UnknownException(
+          message: error.toString(),
+          url: Endpoints.workingHours,
+        ),
+      );
+    }
+  }
+
+  /// Get working hours.
+  ///
+  Future<Either<ApiException, List<WeekDay>>> getWorkingHours() async {
+    try {
+      final Map<String, dynamic> response =
+          await apiBaseHelper.get(endpoint: Endpoints.workingHours).then(
+                (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+              );
+
+      if (response['data'] != null) {
+        final dynamic workingHoursData =
+            response['data']['attributes']['working_hours'];
+        if (workingHoursData is Map<dynamic, dynamic>) {
+          final dynamic openingHours = workingHoursData['opening_hours'];
+          final dynamic openingDays = workingHoursData['opening_days'];
+
+          if (openingHours is Map<dynamic, dynamic> &&
+              openingDays is Map<dynamic, dynamic>) {
+            final List<WeekDay> list = openingHours
+                .map<dynamic, WeekDay>(
+                  (key, value) {
+                    WeekDay weekDay = WeekDay.fromString(
+                      dayName: key,
+                      periods: value as List<dynamic>,
+                      isUtc: true,
+                    );
+
+                    // Set opening status
+                    weekDay = weekDay.copyWith(
+                      isOpen: openingDays[key] as bool? ?? false,
+                    );
+
+                    return MapEntry<dynamic, WeekDay>(
+                      key,
+                      weekDay,
+                    );
+                  },
+                )
+                .values
+                .toList();
+
+            // Sort the list by index
+            list.sort((WeekDay a, WeekDay b) => a.index.compareTo(b.index));
+
+            return Right<ApiException, List<WeekDay>>(list);
+          }
+        }
+        return const Right<ApiException, List<WeekDay>>(<WeekDay>[]);
+      } else {
+        return Left<ApiException, List<WeekDay>>(
+          UnknownException(
+            message: response['message'],
+            url: Endpoints.workingHours,
+          ),
+        );
+      }
+    } on ApiException catch (error) {
+      logger.e('Error while getting working hours', error: error);
+      return Left<ApiException, List<WeekDay>>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while getting working hours',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, List<WeekDay>>(
         UnknownException(
           message: error.toString(),
           url: Endpoints.workingHours,
@@ -338,6 +444,7 @@ class SalonRepository extends AbstractRepository {
       bool isAvailable = true;
       bool enableBookWithoutService = false;
       bool autoCheckTax = false;
+      Currency salonSettingsCurrency = const FiatUsd();
       ServicesOrderOption servicesOrderOption = ServicesOrderOption.mostSelling;
       double tax = 0;
 
@@ -360,6 +467,13 @@ class SalonRepository extends AbstractRepository {
                   ? ServicesOrderOption.mostSelling
                   : ServicesOrderOption.custom;
               break;
+            case 'currency':
+              final String? currencyCode = map['val'] as String?;
+              if (currencyCode.isNotBlank) {
+                salonSettingsCurrency =
+                    FiatCurrency.fromCode(currencyCode ?? '');
+              }
+              break;
             case 'tax':
               tax = double.tryParse(map['val']) ?? 0.0;
               break;
@@ -372,6 +486,7 @@ class SalonRepository extends AbstractRepository {
             enableBookWithoutService: enableBookWithoutService,
             isAvailable: isAvailable,
             servicesOrderOption: servicesOrderOption,
+            currency: salonSettingsCurrency,
           ),
         );
       } else {
@@ -411,6 +526,7 @@ class SalonRepository extends AbstractRepository {
           'is_available': salonSettings.isAvailable,
           'booking_way': salonSettings.enableBookWithoutService,
           'check_auto_tax': salonSettings.autoCheckTax,
+          'currency': salonSettings.currency.code,
           'sort': salonSettings.servicesOrderOption.isMostSelling
               ? 'most_popular'
               : 'custom',
@@ -436,8 +552,8 @@ class SalonRepository extends AbstractRepository {
   ///
   Future<Either<ApiException, void>> deleteSalon() async {
     try {
-      await apiBaseHelper.delete(
-        endpoint: '$salonsEndpoint/$salonId',
+      await apiBaseHelper.post(
+        endpoint: Endpoints.deactivateSalon,
       );
       return const Right<ApiException, void>(null);
     } on ApiException catch (error) {
@@ -446,7 +562,7 @@ class SalonRepository extends AbstractRepository {
       return Left<ApiException, void>(
         UnknownException(
           message: error.toString(),
-          url: '$salonsEndpoint/$salonId',
+          url: Endpoints.deactivateSalon,
         ),
       );
     }

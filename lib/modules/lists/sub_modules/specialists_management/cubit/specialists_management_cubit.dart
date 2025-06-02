@@ -4,13 +4,13 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 
 part 'specialists_management_state.dart';
 
@@ -72,37 +72,57 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
     required bool isActive,
   }) async {
     final List<User> specialists = state.specialists.toList();
+    final Map<String, RequestStatus> specialistAvailabilityStatus =
+        Map<String, RequestStatus>.from(state.specialistAvailabilityStatus);
+
     specialists[index] = specialists[index].copyWith(isActivated: isActive);
+    specialistAvailabilityStatus[specialists[index].id ?? ''] =
+        RequestStatus.loading;
+
     emit(
       state.copyWith(
         specialists: specialists,
+        specialistAvailabilityStatus: specialistAvailabilityStatus,
       ),
     );
     try {
       await _userRepository
           .updateUser(
-            userId: specialists[index].id ?? '',
-            isActive: isActive,
-            phoneNumber: specialists[index].phoneNumber ?? '',
-          )
+        userId: specialists[index].id ?? '',
+        isActive: isActive,
+      )
           .then(
-            (Either<ApiException, void> value) => value.fold(
-              (ApiException l) {
-                final List<User> specialists = state.specialists.toList();
-                // Revert the change
-                specialists[index] =
-                    specialists[index].copyWith(isActivated: !isActive);
-                emit(
-                  state.copyWith(
-                    specialists: specialists,
-                  ),
-                );
-
-                context.showErrorSnackBar(message: l.message);
-              },
-              (r) => null,
+        (Either<ApiException, void> value) {
+          final Map<String, RequestStatus> specialistAvailabilityStatus =
+              Map<String, RequestStatus>.from(
+            state.specialistAvailabilityStatus,
+          );
+          specialistAvailabilityStatus[specialists[index].id ?? ''] =
+              RequestStatus.initial;
+          emit(
+            state.copyWith(
+              specialistAvailabilityStatus: specialistAvailabilityStatus,
             ),
           );
+
+          return value.fold(
+            (ApiException l) {
+              final List<User> specialists = state.specialists.toList();
+              // Revert the change
+              specialists[index] =
+                  specialists[index].copyWith(isActivated: !isActive);
+              emit(
+                state.copyWith(
+                  specialists: specialists,
+                ),
+              );
+
+              context.showErrorSnackBar(message: l.message);
+            },
+            (r) => null,
+          );
+        },
+      );
     } catch (e) {
       final List<User> specialists = state.specialists.toList();
       // Revert the change
@@ -112,7 +132,7 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
           specialists: specialists,
         ),
       );
-      context.showErrorSnackBar(message: LocaleKeys.error_happend.tr());
+      context.showErrorSnackBar(message: LocaleKeys.error_happened.tr());
     }
   }
 

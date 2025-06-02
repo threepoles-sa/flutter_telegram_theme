@@ -4,13 +4,13 @@ import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
-import 'package:salon_template/data/repositories/services_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 
 part 'services_package_editing_state.dart';
 
@@ -23,12 +23,14 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
     List<Service>? services,
     double? price,
     bool isActive = true,
+    ServicesPackage? originalPackage,
   }) : super(
           ServicesPackageEditingState(
             name: name,
             services: services,
             price: price,
             isActive: isActive,
+            originalPackage: originalPackage,
           ),
         );
 
@@ -38,6 +40,15 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
 
   void setServices(List<Service>? services) =>
       emit(state.copyWith(services: services));
+
+  void removeService(String serviceId) {
+    if (state.services != null) {
+      List<Service> updatedServices = state.services!
+          .where((Service service) => service.id != serviceId)
+          .toList();
+      emit(state.copyWith(services: updatedServices));
+    }
+  }
 
   void setPrice(double price) => emit(state.copyWith(price: price));
 
@@ -78,7 +89,7 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
     } catch (e) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
       logger.e('Error while creating new package: $e');
-      return Left<String, ServicesPackage>(LocaleKeys.error_happend.tr());
+      return Left<String, ServicesPackage>(LocaleKeys.error_happened.tr());
     }
   }
 
@@ -112,16 +123,23 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
                 return Left<String, ServicesPackage>(l.message);
               },
-              (void r) {
+              (ServicesPackage r) {
                 emit(state.copyWith(requestStatus: RequestStatus.success));
-                return Right<String, ServicesPackage>(servicesPackage);
+
+                return Right<String, ServicesPackage>(
+                  r.copyWith(
+                    orderCount: servicesPackage.orderCount,
+                    order: servicesPackage.order,
+                    services: state.services,
+                  ),
+                );
               },
             ),
           );
     } catch (e) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
       logger.e('Error while updating package: $e');
-      return Left<String, ServicesPackage>(LocaleKeys.error_happend.tr());
+      return Left<String, ServicesPackage>(LocaleKeys.error_happened.tr());
     }
   }
 }

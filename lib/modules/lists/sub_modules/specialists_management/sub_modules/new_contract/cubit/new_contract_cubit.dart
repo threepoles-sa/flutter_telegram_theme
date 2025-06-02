@@ -2,10 +2,11 @@ import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:sharik_app_core/data/models/contract.dart';
-import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:sharik_app_core/data/models/contract.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 part 'new_contract_state.dart';
@@ -21,6 +22,7 @@ class NewContractCubit extends Cubit<NewContractState> {
             contractType: currentContract?.type ?? ContractType.salary_only,
             salary: currentContract?.salary ?? 0,
             percentage: currentContract?.percentage ?? 0,
+            originalContract: currentContract,
           ),
         );
 
@@ -35,6 +37,10 @@ class NewContractCubit extends Cubit<NewContractState> {
   Future<Either<String, Contract>> confirm({
     required String specialistId,
   }) async {
+    if (!state.isThereAnyChanges) {
+      return left(AppStrings.noChanges);
+    }
+
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     try {
       return await _userRepository
@@ -62,7 +68,7 @@ class NewContractCubit extends Cubit<NewContractState> {
           );
     } catch (e) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
-      return left(LocaleKeys.error_happend.tr());
+      return left(LocaleKeys.error_happened.tr());
     }
   }
 }

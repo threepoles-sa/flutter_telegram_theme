@@ -13,7 +13,6 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -26,8 +25,10 @@ import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class ServiceEditingView extends StatefulWidget {
@@ -50,7 +51,7 @@ class ServiceEditingView extends StatefulWidget {
 class _ServiceEditingViewState extends State<ServiceEditingView> {
   late final bool isNewService = widget.isNewService;
   PlatformFile? serviceImage;
-  late final TextEditingController arNameController;
+  late final TextEditingController nameController;
   late final TextEditingController priceController;
   final AppServices appServices = GetIt.I<AppServices>();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
@@ -65,14 +66,14 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
   @override
   void initState() {
     super.initState();
-    arNameController = TextEditingController(text: widget.service?.name);
+    nameController = TextEditingController(text: widget.service?.name);
     priceController =
         TextEditingController(text: widget.service?.price.toString());
   }
 
   @override
   void dispose() {
-    arNameController.dispose();
+    nameController.dispose();
     priceController.dispose();
     priceFocusNode.dispose();
     super.dispose();
@@ -95,7 +96,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
         body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: MultiBlocProvider(
-            providers: [
+            providers: <BlocProvider<dynamic>>[
               BlocProvider<ServiceEditingCubit>(
                 create: (BuildContext context) => ServiceEditingCubit(
                   ServicesRepository(
@@ -106,6 +107,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                   serviceType: widget.service?.name,
                   price: widget.service?.price,
                   isActive: widget.service?.isActive ?? true,
+                  originalService: widget.service,
                 ),
               ),
               BlocProvider<UserSettingsCubit>.value(
@@ -128,39 +130,43 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                               ServiceEditingState previous,
                               ServiceEditingState current,
                             ) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
                                 previous.image != current.image,
                             builder: (
                               BuildContext context,
                               ServiceEditingState state,
                             ) =>
                                 GestureDetector(
-                              onTap: () async => DeviceHelper.pickImage().then(
-                                (
-                                  Either<String, FilePickerResult?> value,
-                                ) =>
-                                    value.fold(
-                                  (String l) => CustomSnackBar.error(
-                                    context,
-                                    message: l,
-                                  ),
-                                  (FilePickerResult? result) async {
-                                    final PlatformFile? pickedFile =
-                                        result?.files.first;
+                              onTap: () async => state.requestStatus.isLoading
+                                  ? null
+                                  : DeviceHelper.pickImage().then(
+                                      (
+                                        Either<String, FilePickerResult?> value,
+                                      ) =>
+                                          value.fold(
+                                        (String l) => CustomSnackBar.error(
+                                          context,
+                                          message: l,
+                                        ),
+                                        (FilePickerResult? result) async {
+                                          final PlatformFile? pickedFile =
+                                              result?.files.first;
 
-                                    if (pickedFile != null) {
-                                      serviceImage = pickedFile;
-                                      final MultipartFile image =
-                                          await pickedFile
-                                              .createMultipartFile();
-                                      if (context.mounted) {
-                                        context
-                                            .read<ServiceEditingCubit>()
-                                            .setImage(image);
-                                      }
-                                    }
-                                  },
-                                ),
-                              ),
+                                          if (pickedFile != null) {
+                                            serviceImage = pickedFile;
+                                            final MultipartFile image =
+                                                await pickedFile
+                                                    .createMultipartFile();
+                                            if (context.mounted) {
+                                              context
+                                                  .read<ServiceEditingCubit>()
+                                                  .setImage(image);
+                                            }
+                                          }
+                                        },
+                                      ),
+                                    ),
                               child: Stack(
                                 children: <Widget>[
                                   CircleAvatar(
@@ -222,14 +228,17 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                               ServiceEditingState previous,
                               ServiceEditingState current,
                             ) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
                                 previous.name != current.name,
                             builder: (
                               BuildContext context,
                               ServiceEditingState state,
                             ) =>
                                 BorderlessTextField(
-                              controller: arNameController,
+                              controller: nameController,
                               textInputAction: TextInputAction.next,
+                              enabled: !state.requestStatus.isLoading,
                               autofocus: true,
                               style: textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w400,
@@ -238,7 +247,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                 text: TextSpan(
                                   text: LocaleKeys.service_name.tr(),
                                   style: textTheme.bodyLarge?.copyWith(
-                                    color: kDarkWhiteColor400,
+                                    color: kBlackColor900,
                                   ),
                                   children: <TextSpan>[
                                     TextSpan(
@@ -252,14 +261,18 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                               ),
                               onChanged: (String value) => context
                                   .read<ServiceEditingCubit>()
-                                  .setServiceName(value),
+                                  .setServiceName(value.trim()),
                               onEditingComplete: () => FocusScope.of(context)
                                   .requestFocus(priceFocusNode),
                               suffixWidget: state.name.isBlank
                                   ? null
                                   : GestureDetector(
                                       onTap: () {
-                                        arNameController.clear();
+                                        if (state.requestStatus.isLoading) {
+                                          return;
+                                        }
+
+                                        nameController.clear();
                                         context
                                             .read<ServiceEditingCubit>()
                                             .setServiceName('');
@@ -289,6 +302,8 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                               ServiceEditingState previous,
                               ServiceEditingState current,
                             ) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
                                 previous.price != current.price,
                             builder: (
                               BuildContext context,
@@ -297,6 +312,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                 BorderlessTextField(
                               controller: priceController,
                               focusNode: priceFocusNode,
+                              enabled: !state.requestStatus.isLoading,
                               style: textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w400,
                               ),
@@ -304,7 +320,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                 text: TextSpan(
                                   text: LocaleKeys.price_including_tax.tr(),
                                   style: textTheme.bodyLarge?.copyWith(
-                                    color: kDarkWhiteColor400,
+                                    color: kBlackColor900,
                                   ),
                                   children: <TextSpan>[
                                     TextSpan(
@@ -325,13 +341,15 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                   end: 12.0,
                                 ),
                                 child: BlocSelector<UserSettingsCubit,
-                                    UserSettingsState, String>(
+                                    UserSettingsState, Currency?>(
                                   selector: (UserSettingsState state) =>
-                                      state.salonSettings?.currency ?? '',
-                                  builder:
-                                      (BuildContext context, String currency) =>
-                                          Text(
-                                    currency,
+                                      state.salonSettings?.currency,
+                                  builder: (
+                                    BuildContext context,
+                                    Currency? currency,
+                                  ) =>
+                                      Text(
+                                    currency?.symbol ?? currency?.code ?? '',
                                     style: textTheme.titleMedium?.copyWith(
                                       fontWeight: FontWeight.w400,
                                     ),
@@ -341,6 +359,10 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                               suffixWidget: priceController.text.isNotEmpty
                                   ? GestureDetector(
                                       onTap: () {
+                                        if (state.requestStatus.isLoading) {
+                                          return;
+                                        }
+
                                         priceController.clear();
                                         context
                                             .read<ServiceEditingCubit>()
@@ -418,9 +440,23 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                           ? LocaleKeys.create_new_service.tr()
                           : LocaleKeys.save_changes.tr(),
                       onPressed: () async {
+                        if (state.requestStatus.isLoading) {
+                          return;
+                        }
+
                         if (!isFunctionActionAccessible()) {
                           return;
                         }
+
+                        if (!widget.isNewService && !state.isThereAnyChanges) {
+                          CustomSnackBar.warning(
+                            context,
+                            message:
+                                LocaleKeys.there_are_no_changes_to_save.tr(),
+                          );
+                          return;
+                        }
+
                         if (formKey.currentState!.validate()) {
                           if (widget.isNewService) {
                             await context

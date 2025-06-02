@@ -2,10 +2,10 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:sharik_app_core/data/models/product.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/widgets/CustomListTile.dart';
-import 'package:three_poles_core_app/data/extensions/num_x.dart';
+import 'package:sharik_app_core/widgets/CustomListTile.dart';
+import 'package:sharik_app_core/data/models/product.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
 
 /// The [ProductCard] widget represents a product card of purchased products.
 class ProductCard extends StatelessWidget {
@@ -27,6 +27,8 @@ class ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme appTextTheme = context.textTheme;
+    final TextStyle? smallTitleStyle =
+        appTextTheme.titleSmall?.copyWith(color: kGrayColor);
 
     return CustomListTile(
       selectable: false,
@@ -41,9 +43,26 @@ class ProductCard extends StatelessWidget {
             product.name,
             style: appTextTheme.titleMedium,
           ),
-          Text(
-            '${LocaleKeys.price.tr()}: ${product.cost.toCurrency} $currency - ${LocaleKeys.quantity.tr()}: ${product.quantity}',
-            style: appTextTheme.titleSmall?.copyWith(color: kGrayColor),
+          Text.rich(
+            TextSpan(
+              children: <InlineSpan>[
+                TextSpan(
+                  text: '${LocaleKeys.price.tr()}: ',
+                  style: smallTitleStyle,
+                ),
+                WidgetSpan(
+                  child: MoneyText(
+                    currency: currency,
+                    value: product.cost,
+                    valueStyle: smallTitleStyle,
+                  ),
+                ),
+                TextSpan(
+                  text: ' - ${LocaleKeys.quantity.tr()}: ${product.quantity}',
+                  style: smallTitleStyle,
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -60,9 +79,10 @@ class ProductCard extends StatelessWidget {
                     color: kDarkWhiteColor400,
                   ),
           ),
-          Text(
-            '${product.totalCost.toCurrency} $currency',
-            style:
+          MoneyText(
+            currency: currency,
+            value: product.totalCost,
+            valueStyle:
                 appTextTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
         ],

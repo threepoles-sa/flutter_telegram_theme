@@ -11,12 +11,15 @@ class ServiceEditingState extends Equatable {
 
   final RequestStatus requestStatus;
 
+  final Service? originalService;
+
   const ServiceEditingState({
     this.image,
     this.price,
     this.isActive = true,
     this.name,
     this.requestStatus = RequestStatus.initial,
+    this.originalService,
   });
 
   ServiceEditingState copyWith({
@@ -25,6 +28,7 @@ class ServiceEditingState extends Equatable {
     double? price,
     bool? isActive,
     RequestStatus? requestStatus,
+    Service? originalService,
   }) =>
       ServiceEditingState(
         image: image ?? this.image,
@@ -32,7 +36,24 @@ class ServiceEditingState extends Equatable {
         price: price ?? this.price,
         isActive: isActive ?? this.isActive,
         requestStatus: requestStatus ?? this.requestStatus,
+        originalService: originalService ?? this.originalService,
       );
+
+  bool get isThereAnyChanges {
+    if (originalService == null) {
+      return name != null && name!.isNotEmpty && price != null && price! > 0;
+    }
+
+    bool hasNameChanged = name != originalService!.name;
+    bool hasPriceChanged = price != originalService!.price;
+    bool hasStatusChanged = isActive != originalService!.isActive;
+    bool hasImageChanged = image != null;
+
+    return hasNameChanged ||
+        hasPriceChanged ||
+        hasStatusChanged ||
+        hasImageChanged;
+  }
 
   @override
   List<Object?> get props => <Object?>[
@@ -41,5 +62,6 @@ class ServiceEditingState extends Equatable {
         price,
         isActive,
         requestStatus,
+        originalService,
       ];
 }

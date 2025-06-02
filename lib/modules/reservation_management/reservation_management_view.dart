@@ -42,6 +42,7 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
+import 'package:world_countries/world_countries.dart';
 
 part 'widgets/filter_section.dart';
 
@@ -162,20 +163,21 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
             ),
           ],
           child: BlocSelector<UserSettingsCubit, UserSettingsState,
-              Tuple2<UserPreferences, String>>(
+              Tuple2<UserPreferences, Currency?>>(
             selector: (UserSettingsState state) =>
-                Tuple2<UserPreferences, String>(
+                Tuple2<UserPreferences, Currency?>(
               state.userPreferences,
-              state.salonSettings?.currency ?? '',
+              state.salonSettings?.currency,
             ),
             builder: (
               BuildContext context,
-              Tuple2<UserPreferences, String> settings,
+              Tuple2<UserPreferences, Currency?> settings,
             ) {
               final UserPreferences userPreferences = settings.value1;
               final String timeFormat = userPreferences.timeFormat;
               final String dateFormat = userPreferences.dateFormat;
-              final String currency = settings.value2;
+              final String currency =
+                  settings.value2?.symbol ?? settings.value2?.code ?? '';
 
               return Column(
                 children: <Widget>[
@@ -204,6 +206,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         ReservationManagementState previous,
                         ReservationManagementState current,
                       ) =>
+                          previous.reservations != current.reservations ||
                           previous.dailyReservations !=
                               current.dailyReservations ||
                           previous.requestStatus != current.requestStatus,

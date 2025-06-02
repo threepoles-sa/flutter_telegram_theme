@@ -3,11 +3,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 part 'new_incentive_state.dart';
@@ -33,7 +33,7 @@ class NewIncentiveCubit extends Cubit<NewIncentiveState> {
   /// - void: If the operation is successful.
   Future<Either<String, void>> onInit({String? initialSpecialistId}) async {
     try {
-      return await _userRepository.getUsers(withoutAdmin: true).then(
+      return await _userRepository.getUsers(withoutAdmin: true, onlyActive: true).then(
             (Either<ApiException, List<User>> value) =>
                 value.fold((ApiException e) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
@@ -127,11 +127,11 @@ class NewIncentiveCubit extends Cubit<NewIncentiveState> {
       return errorMessage == null
           ? Right<String, List<Incentive>>(newIncentives)
           : Left<String, List<Incentive>>(
-              errorMessage ?? LocaleKeys.error_happend.tr(),
+              errorMessage ?? LocaleKeys.error_happened.tr(),
             );
     } catch (e) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
-      return Left<String, List<Incentive>>(LocaleKeys.error_happend.tr());
+      return Left<String, List<Incentive>>(LocaleKeys.error_happened.tr());
     }
   }
 }

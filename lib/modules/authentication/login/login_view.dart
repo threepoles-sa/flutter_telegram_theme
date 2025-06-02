@@ -5,13 +5,11 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/locale_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/auth_settings.dart';
-import 'package:sharik_app_core/data/models/user.dart';
-import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/auth_helper.dart';
@@ -21,14 +19,14 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
-import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
 @RoutePage()
@@ -50,7 +48,6 @@ class _LoginViewState extends State<LoginView> {
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
-    final Size size = context.mediaQuery.size;
     final StackRouter appRouter = context.appRouter;
 
     return Scaffold(
@@ -73,7 +70,7 @@ class _LoginViewState extends State<LoginView> {
             mainAxisSize: MainAxisSize.max,
             children: <Widget>[
               // Top space
-              SizedBox(height: size.height * 0.1),
+              const Spacer(),
 
               // Login title
               Text(
@@ -93,46 +90,17 @@ class _LoginViewState extends State<LoginView> {
                 ),
               ),
 
-              // Account type
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                child: BlocBuilder<LoginCubit, LoginState>(
-                  builder: (BuildContext context, LoginState state) =>
-                      ToggleButtons(
-                    onPressed: (int index) =>
-                        context.read<LoginCubit>().changeAccountType(
-                              index == 0 ? UserRole.specialist : UserRole.admin,
-                            ),
-                    isSelected: <bool>[
-                      state.userRole.isSpecialist,
-                      // state.userRole.isSupervisor,
-                      state.userRole.isAdmin,
-                    ],
-                    children: <Widget>[
-                      ToggleOption(
-                        title: LocaleKeys.specialist.tr(),
-                        minWidth: 100.0,
-                        isSelected: state.userRole.isSpecialist,
-                      ),
-                      // ToggleOption(
-                      //   title: LocaleKeys.supervisor.tr(),
-                      //   minWidth: 100.0,
-                      //   isSelected: state.userRole.isSupervisor,
-                      // ),
-                      ToggleOption(
-                        title: LocaleKeys.manager.tr(),
-                        minWidth: 100.0,
-                        isSelected: state.userRole.isAdmin,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
               // Phone number
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: BlocBuilder<LoginCubit, LoginState>(
+                  buildWhen: (
+                    LoginState previous,
+                    LoginState current,
+                  ) =>
+                      previous.loginStatus != current.loginStatus ||
+                      previous.selectedCountry != current.selectedCountry ||
+                      previous.phoneNumber != current.phoneNumber,
                   builder: (BuildContext context, LoginState state) {
                     final intl_countries.Country? selectedCountrySettings =
                         state.selectedCountry.intlCountry;
@@ -143,6 +111,7 @@ class _LoginViewState extends State<LoginView> {
                         key: formKey,
                         child: BorderlessTextField(
                           controller: _phoneNumberController,
+                          enabled: !state.loginStatus.isLoading,
                           keyboardType: TextInputType.phone,
                           maxLength: selectedCountrySettings?.maxLength ?? 0,
                           inputFormatters: kPhoneNumberFormatter,
@@ -160,7 +129,7 @@ class _LoginViewState extends State<LoginView> {
                               Text(
                                 LocaleKeys.phone_number.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
-                                  color: kGrayColor,
+                                  color: kBlackColor900,
                                 ),
                               ),
                             ],
@@ -245,12 +214,8 @@ class _LoginViewState extends State<LoginView> {
                     text: LocaleKeys.login_short.tr(),
                     onLoadingText: LocaleKeys.logging_in.tr(),
                     isLoading: state.loginStatus.isLoading,
-                    isEnabled: !state.loginStatus.isFailure &&
-                        !state.loginStatus.isInitializing,
                     onPressed: () async {
-                      if (!state.loginStatus.isLoading &&
-                          state.loginStatus.isReady &&
-                          !state.loginStatus.isFailure) {
+                      if (!state.loginStatus.isLoading) {
                         if (formKey.currentState?.validate() ?? false) {
                           context.read<LoginCubit>().startLoginProcess();
 
@@ -275,47 +240,54 @@ class _LoginViewState extends State<LoginView> {
                               context: context,
                               phoneNumber: _phoneNumberController.text,
                               isPasswordExist: isUserHasPassword ?? false,
-                              isUserOwner: state.userRole.isAdmin,
                               authSettings: authSettings,
                               onCancel: (_) => context.mounted &&
                                       !context.read<LoginCubit>().isClosed
                                   ? context.read<LoginCubit>().endLoginProcess()
                                   : null,
                               onMoveToOTP: () async {
-                                final String? otpCode = await context
-                                    .read<LoginCubit>()
-                                    .validateUserInfo(context: context);
+                                final Either<String, Map<String, dynamic>>
+                                    result =
+                                    await context.read<LoginCubit>().sendOtp();
+
                                 if (!context.mounted) {
-                                  return;
+                                  return false;
                                 }
 
-                                if (otpCode != null) {
-                                  // If validateUserInfo returns true, navigate to OTP screen.
-                                  context.appRouter
-                                      .push(
-                                        OtpRoute(
-                                          userRole: context
-                                              .read<LoginCubit>()
-                                              .state
-                                              .userRole,
-                                          verificationPurpose:
-                                              VerificationPurpose.login,
-                                          phoneNumber:
-                                              _phoneNumberController.text,
-                                          otp: otpCode,
-                                        ),
-                                      )
-                                      .whenComplete(
-                                        () => context.mounted &&
-                                                !context
-                                                    .read<LoginCubit>()
-                                                    .isClosed
-                                            ? context
-                                                .read<LoginCubit>()
-                                                .endLoginProcess()
-                                            : null,
-                                      );
-                                }
+                                return result.fold(
+                                  (String l) {
+                                    CustomSnackBar.error(context, message: l);
+                                    return false;
+                                  },
+                                  (Map<String, dynamic> data) {
+                                    context.appRouter
+                                        .push(
+                                          OtpRoute(
+                                            verificationPurpose:
+                                                VerificationPurpose.login,
+                                            dialCode:
+                                                state.selectedCountry.phoneCode,
+                                            phoneNumber:
+                                                _phoneNumberController.text,
+                                            otp: data['otp'] ??
+                                                data['code'] ??
+                                                '',
+                                            objectId: data['object_id'] ?? '',
+                                          ),
+                                        )
+                                        .whenComplete(
+                                          () => context.mounted &&
+                                                  !context
+                                                      .read<LoginCubit>()
+                                                      .isClosed
+                                              ? context
+                                                  .read<LoginCubit>()
+                                                  .endLoginProcess()
+                                              : null,
+                                        );
+                                    return true;
+                                  },
+                                );
                               },
                               onSubmitForm: (
                                 String? password,
@@ -370,7 +342,7 @@ class _LoginViewState extends State<LoginView> {
                     // Locale icon
                     Text(
                       Country.parse(
-                        currentLocale.reversedLocale.isArabic ? 'SA' : 'SA',
+                        currentLocale.reversedLocale.isArabic ? 'SA' : 'US',
                       ).flagEmoji,
                       style: const TextStyle(
                         fontSize: 20,
@@ -383,24 +355,33 @@ class _LoginViewState extends State<LoginView> {
               kVerticalSpace,
 
               // Register text button
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Text(
-                    '${LocaleKeys.you_dont_have_account.tr()} ',
-                    style: textTheme.bodyMedium,
-                  ),
-                  GestureDetector(
-                    onTap: () async => appRouter.push(RegisterRoute()),
-                    child: Text(
-                      LocaleKeys.create_new_account.tr(),
-                      style: textTheme.bodyMedium?.copyWith(
-                        decoration: TextDecoration.underline,
-                        fontWeight: FontWeight.bold,
+              BlocBuilder<LoginCubit, LoginState>(
+                buildWhen: (LoginState previous, LoginState current) =>
+                    previous.loginStatus != current.loginStatus,
+                builder: (BuildContext context, LoginState state) => Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Text(
+                      '${LocaleKeys.you_dont_have_account.tr()} ',
+                      style: textTheme.bodyLarge,
+                    ),
+                    GestureDetector(
+                      onTap: () async => state.loginStatus.isLoading
+                          ? null
+                          : appRouter.push(const RegisterRoute()),
+                      child: Text(
+                        LocaleKeys.create_new_salon_account.tr(),
+                        style: textTheme.bodyLarge?.copyWith(
+                          decoration: TextDecoration.underline,
+                          decorationThickness: 1.5,
+                          fontWeight: FontWeight.bold,
+                          color: kPrimaryColor,
+                          decorationColor: kPrimaryColor,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               kVerticalSpace,
               const Spacer(),

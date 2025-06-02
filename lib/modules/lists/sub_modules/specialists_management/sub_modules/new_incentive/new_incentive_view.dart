@@ -1,4 +1,5 @@
 import 'package:auto_route/annotations.dart';
+import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
@@ -10,7 +11,6 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -24,11 +24,16 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class NewIncentiveView extends StatefulWidget {
   final String specialistId;
-  final Function(Incentive)? onIncentiveAdded;
+
+  /// Callback when the incentive is added successfully.
+  /// It returns only the current user incentive.
+  final Function(Incentive?)? onIncentiveAdded;
 
   const NewIncentiveView({
     required this.specialistId,
@@ -51,6 +56,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
   final SizedBox verticalSpace = const SizedBox(height: 12);
   final FocusNode valueFocusNode = FocusNode();
   final FocusNode descriptionFocusNode = FocusNode();
+  final Color black04 = Colors.black.withValues(alpha: 0.04);
 
   @override
   void dispose() {
@@ -86,7 +92,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
     final TextTheme textTheme = context.textTheme;
     final TextStyle? textFiledLabelStyle =
         context.textTheme.labelLarge?.copyWith(
-      color: kDarkWhiteColor400,
+      color: kBlackColor900,
       fontWeight: FontWeight.w400,
       fontSize: 16,
     );
@@ -98,7 +104,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
           title: Text(LocaleKeys.new_incentive.tr()),
         ),
         body: MultiBlocProvider(
-          providers: [
+          providers: <BlocProvider<dynamic>>[
             BlocProvider<NewIncentiveCubit>(
               create: (BuildContext context) {
                 final NewIncentiveCubit cubit = NewIncentiveCubit(
@@ -123,21 +129,22 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
               value: GetIt.I<UserSettingsCubit>(),
             ),
           ],
-          child:BlocSelector<UserSettingsCubit, UserSettingsState,
-                        Tuple3<String, String, String>>(
-                      selector: (UserSettingsState state) =>
-                          Tuple3<String, String, String>(
-                        state.userPreferences.timeFormat,
-                        state.userPreferences.dateFormat,
-                        state.salonSettings?.currency ?? '',
-                      ),
-                      builder: (
-                        BuildContext context,
-                        Tuple3<String, String, String> settings,
-                      ) {
-                        final String timeFormat = settings.value1;
-                        final String dateFormat = settings.value2;
-                        final String currency = settings.value3;
+          child: BlocSelector<UserSettingsCubit, UserSettingsState,
+              Tuple3<String, String, Currency?>>(
+            selector: (UserSettingsState state) =>
+                Tuple3<String, String, Currency?>(
+              state.userPreferences.timeFormat,
+              state.userPreferences.dateFormat,
+              state.salonSettings?.currency,
+            ),
+            builder: (
+              BuildContext context,
+              Tuple3<String, String, Currency?> settings,
+            ) {
+              final String dateFormat = settings.value2;
+
+              final String currency =
+                  settings.value3?.symbol ?? settings.value3?.code ?? '';
 
               return Column(
                 mainAxisAlignment: MainAxisAlignment.start,
@@ -178,6 +185,10 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                               NewIncentiveState previous,
                               NewIncentiveState current,
                             ) =>
+                                previous.moduleStatus.isLoading !=
+                                    current.moduleStatus.isLoading ||
+                                previous.requestStatus.isLoading !=
+                                    current.requestStatus.isLoading ||
                                 previous.selectedSpecialistId !=
                                     current.selectedSpecialistId ||
                                 previous.allSpecialists !=
@@ -224,10 +235,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                                 height: 40,
                                                 decoration: BoxDecoration(
                                                   shape: BoxShape.circle,
-                                                  color:
-                                                      Colors.black.withOpacity(
-                                                    0.04,
-                                                  ),
+                                                  color: black04,
                                                 ),
                                               ),
                                             ),
@@ -236,7 +244,8 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                             Flexible(
                                               child: Padding(
                                                 padding: const EdgeInsets.only(
-                                                    top: 6),
+                                                  top: 6,
+                                                ),
                                                 child: Shimmer.fromColors(
                                                   baseColor: kBlackColor,
                                                   highlightColor: Colors.white,
@@ -244,10 +253,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                                     width: 80,
                                                     height: 16,
                                                     decoration: BoxDecoration(
-                                                      color: Colors.black
-                                                          .withOpacity(
-                                                        0.04,
-                                                      ),
+                                                      color: black04,
                                                       borderRadius:
                                                           const BorderRadius
                                                               .all(
@@ -273,11 +279,14 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                               .contains(
                                             specialist.id ?? '0',
                                           ),
-                                          onTap: () => context
-                                              .read<NewIncentiveCubit>()
-                                              .onSpecialistSelected(
-                                                specialist.id ?? '0',
-                                              ),
+                                          onTap: () =>
+                                              state.requestStatus.isLoading
+                                                  ? null
+                                                  : context
+                                                      .read<NewIncentiveCubit>()
+                                                      .onSpecialistSelected(
+                                                        specialist.id ?? '0',
+                                                      ),
                                         ),
                                       )
                                       .toList(),
@@ -299,8 +308,10 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                     NewIncentiveState previous,
                                     NewIncentiveState current,
                                   ) =>
+                                      previous.requestStatus !=
+                                          current.requestStatus ||
                                       previous.isIncentive !=
-                                      current.isIncentive,
+                                          current.isIncentive,
                                   builder: (
                                     BuildContext context,
                                     NewIncentiveState state,
@@ -313,6 +324,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                     mode: MiraiPopupMenuMode.dropDownMenu,
                                     showSelectedItemBackgroundColor: false,
                                     listThumbVisibility: false,
+                                    enable: !state.requestStatus.isLoading,
                                     valueNotifier: ValueNotifier<String>(
                                       state.isIncentive
                                           ? LocaleKeys.incentive.tr()
@@ -381,8 +393,10 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                     NewIncentiveState previous,
                                     NewIncentiveState current,
                                   ) =>
+                                      previous.requestStatus !=
+                                          current.requestStatus ||
                                       previous.incentiveValue !=
-                                      current.incentiveValue,
+                                          current.incentiveValue,
                                   builder: (
                                     BuildContext context,
                                     NewIncentiveState state,
@@ -390,6 +404,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                       BorderlessTextField(
                                     controller: valueController,
                                     focusNode: valueFocusNode,
+                                    enabled: !state.requestStatus.isLoading,
                                     keyboardType: TextInputType.number,
                                     textInputAction: TextInputAction.next,
                                     inputFormatters: <TextInputFormatter>[
@@ -408,14 +423,14 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                         style: textFiledLabelStyle,
                                         text: LocaleKeys.the_amount.tr(),
                                         children: const <TextSpan>[
-                                          kMandatoryField
+                                          kMandatoryField,
                                         ],
                                       ),
                                     ),
                                     suffixWidget: Text(
                                       currency,
                                       style: textTheme.titleMedium?.copyWith(
-                                        color: kDarkWhiteColor400,
+                                        color: kBlackColor900,
                                       ),
                                     ),
                                     onChanged: (String value) => context
@@ -423,12 +438,14 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                         .setIncentiveValue(
                                           double.tryParse(value) ?? 0,
                                         ),
-                                    validator: (String? value) {
-                                      if (value.isBlank) {
-                                        return LocaleKeys.enter_the_amount.tr();
-                                      }
-                                      return null;
-                                    },
+                                    validator: (String? value) => value.isBlank
+                                        ? LocaleKeys.enter_the_amount.tr()
+                                        : (double.tryParse(value ?? '') ?? 0) <
+                                                1
+                                            ? LocaleKeys
+                                                .add_value_greater_than_zero
+                                                .tr()
+                                            : null,
                                   ),
                                 ),
                                 verticalSpace,
@@ -440,8 +457,10 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                     NewIncentiveState previous,
                                     NewIncentiveState current,
                                   ) =>
+                                      previous.requestStatus !=
+                                          current.requestStatus ||
                                       previous.exchangeDate !=
-                                      current.exchangeDate,
+                                          current.exchangeDate,
                                   builder: (
                                     BuildContext context,
                                     NewIncentiveState state,
@@ -463,11 +482,14 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                       Icons.calendar_today_outlined,
                                       color: kBlackColor,
                                     ),
-                                    onTap: () async => onExchangeDateTap(
-                                      context: context,
-                                      exchangeDate: state.exchangeDate,
-                                      dateFormat: dateFormat,
-                                    ),
+                                    onTap: () async => state
+                                            .requestStatus.isLoading
+                                        ? null
+                                        : onExchangeDateTap(
+                                            context: context,
+                                            exchangeDate: state.exchangeDate,
+                                            dateFormat: dateFormat,
+                                          ),
                                     onEditingComplete: () =>
                                         FocusScope.of(context).requestFocus(
                                       descriptionFocusNode,
@@ -490,16 +512,21 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                     NewIncentiveState previous,
                                     NewIncentiveState current,
                                   ) =>
+                                      previous.requestStatus !=
+                                          current.requestStatus ||
                                       previous.description !=
-                                      current.description,
+                                          current.description,
                                   builder: (
                                     BuildContext context,
                                     NewIncentiveState state,
                                   ) =>
                                       BorderlessTextField(
                                     controller: descriptionController,
+                                    maxLength: 100,
                                     maxLines: 4,
+                                    enabled: !state.requestStatus.isLoading,
                                     keyboardType: TextInputType.multiline,
+                                    textInputAction: TextInputAction.done,
                                     labelWidget: Text(
                                       LocaleKeys.note.tr(),
                                     ),
@@ -526,6 +553,10 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                           (BuildContext context, NewIncentiveState state) =>
                               IndicatorButton(
                         onPressed: () {
+                          if (state.requestStatus.isLoading) {
+                            return;
+                          }
+
                           // Validate form
                           bool isThereError = false;
                           if (state.selectedSpecialistId.isEmpty) {
@@ -552,8 +583,17 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                       context.showErrorSnackBar(message: l),
                                   (List<Incentive> incentives) async {
                                     await context.appRouter.maybePop();
+
+                                    final Incentive? currentUserIncentive =
+                                        incentives.firstWhereOrNull(
+                                      (Incentive element) =>
+                                          element.specialistId ==
+                                          widget.specialistId,
+                                    );
+
                                     widget.onIncentiveAdded
-                                        ?.call(incentives.first);
+                                        ?.call(currentUserIncentive);
+
                                     if (context.mounted) {
                                       context.showSuccessSnackBar(
                                         message: state.isIncentive

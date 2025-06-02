@@ -9,16 +9,12 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/num_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/purchase_details/cubit/purchase_details_cubit.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:salon_template/widgets/info_card.dart';
 import 'package:salon_template/widgets/product_card.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -27,21 +23,22 @@ import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:url_launcher/url_launcher_string.dart';
+import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class PurchaseDetailsView extends StatefulWidget {
   final Purchase purchase;
   final bool isNewPurchase;
-  final User createdBy;
-  final List<User> beneficiaries;
   final void Function(Purchase updatedPurchase)? onPurchaseUpdated;
 
   const PurchaseDetailsView({
     required this.purchase,
-    required this.beneficiaries,
-    required this.createdBy,
     this.isNewPurchase = false,
     this.onPurchaseUpdated,
     super.key,
@@ -55,6 +52,8 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
   final AppServices appServices = GetIt.I.get<AppServices>();
   late User currentUser;
   late Salon salon;
+  late User beneficiary;
+  late User createdBy;
   final EdgeInsetsGeometry rowPadding =
       const EdgeInsets.symmetric(vertical: 8, horizontal: 12);
   final EdgeInsetsGeometry cardPadding =
@@ -70,6 +69,8 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
     super.initState();
     currentUser = appServices.user ?? kNullUser;
     salon = appServices.salon ?? kNullSalon;
+    beneficiary = widget.purchase.beneficiary ?? kNullUser;
+    createdBy = widget.purchase.createdBy ?? kNullUser;
     isCash = widget.purchase.paymentMethod.isCash;
     isCredit = widget.purchase.paymentMethod.isCredit;
     isCashCredit = widget.purchase.paymentMethod.isCashAndCredit;
@@ -96,7 +97,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
           title: Text(LocaleKeys.invoice_summary.tr()),
         ),
         body: MultiBlocProvider(
-          providers: [
+          providers: <BlocProvider<dynamic>>[
             BlocProvider<PurchaseDetailsCubit>(
               create: (BuildContext context) => PurchaseDetailsCubit(
                 purchase: widget.purchase,
@@ -107,24 +108,38 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
             ),
           ],
           child: BlocSelector<UserSettingsCubit, UserSettingsState,
-              Tuple3<String, String, String>>(
+              Tuple3<String, String, Currency?>>(
             selector: (UserSettingsState state) =>
-                Tuple3<String, String, String>(
+                Tuple3<String, String, Currency?>(
               state.userPreferences.timeFormat,
               state.userPreferences.dateFormat,
-              state.salonSettings?.currency ?? '',
+              state.salonSettings?.currency,
             ),
             builder: (
               BuildContext context,
-              Tuple3<String, String, String> settings,
+              Tuple3<String, String, Currency?> settings,
             ) {
               final String timeFormat = settings.value1;
               final String dateFormat = settings.value2;
-              final String currency = settings.value3;
+              final String currency =
+                  settings.value3?.symbol ?? settings.value3?.code ?? '';
 
               return BlocBuilder<PurchaseDetailsCubit, PurchaseDetailsState>(
                 builder: (BuildContext context, PurchaseDetailsState state) {
                   final Purchase purchase = state.purchase;
+
+                  // Beneficiary variables
+                  final String beneficiaryName =
+                      beneficiary.role.isAdmin ? salon.name : beneficiary.name;
+                  final String beneficiaryPhoneNumber =
+                      beneficiary.fullPhoneNumber.formatPhoneNumber;
+                  final dynamic beneficiaryImagePath = beneficiary.role.isAdmin
+                      ? salon.imagePath.isBlank
+                          ? kPersonPlaceholder.image
+                          : salon.imagePath ?? ''
+                      : beneficiary.imgUrl.isBlank
+                          ? kPersonPlaceholder.image
+                          : beneficiary.imgUrl ?? '';
 
                   // badge variables
                   Color badgeColor = kLightGreenColor;
@@ -136,268 +151,288 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                     badgeString = LocaleKeys.cancelled.tr();
                   }
 
-                  return ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 80),
+                  return Column(
                     children: <Widget>[
-                      // 1. User details
-                      InfoCard(
-                        margin: cardPadding,
-                        title: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      Expanded(
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(16, 20, 16, 80),
                           children: <Widget>[
-                            Text(
-                              LocaleKeys.user_data.tr(),
-                              style: textTheme.titleMedium,
-                            ),
-                            // Row(
-                            //   children: <Widget>[
-                            //     const Icon(
-                            //       Icons.edit_outlined,
-                            //       color: kDarkWhiteColor400,
-                            //     ),
-                            //     Text(
-                            //       LocaleKeys.edit.tr(),
-                            //       style: textTheme.bodyLarge?.copyWith(
-                            //         color: kDarkWhiteColor400,
-                            //       ),
-                            //     ),
-                            //   ],
-                            // ),
-                          ],
-                        ),
-                        body: Row(
-                          children: <Widget>[
-                            // User image
-                            Container(
-                              margin: const EdgeInsets.only(right: 16),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: kWhiteColor,
-                                  width: 2,
-                                ),
-                              ),
-                              child: CircleAvatar(
-                                radius: 34,
-                                backgroundColor: kWhiteColor200,
-                                backgroundImage: widget.createdBy.role.isAdmin
-                                    ? salon.imagePath.isBlank
-                                        ? kPersonPlaceholder.image
-                                        : CachedNetworkImageProvider(
-                                            salon.imagePath ?? '',
-                                          )
-                                    : currentUser.imgUrl == null
-                                        ? kPersonPlaceholder.image
-                                        : CachedNetworkImageProvider(
-                                            currentUser.imgUrl ?? '',
-                                          ),
-                              ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Padding(
-                                  padding: rowPadding,
-                                  child: Text(
-                                    widget.createdBy.name,
-                                    style: textTheme.titleMedium,
-                                  ),
-                                ),
-                                Padding(
-                                  padding: rowPadding,
-                                  child: Text(
-                                    widget.createdBy.phoneNumber
-                                            ?.formatPhoneNumber ??
-                                        '',
-                                    style: textTheme.bodyLarge,
-                                    textDirection: TextDirection.ltr,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      // 2. Purchase details
-                      InfoCard(
-                        bodyPadding: EdgeInsets.zero,
-                        margin: cardPadding,
-                        title: Text(
-                          LocaleKeys.invoice_details.tr(),
-                          style: textTheme.titleMedium,
-                        ),
-                        body: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            SimpleTableRow(
-                              title: LocaleKeys.created_by.tr(),
-                              value: widget.createdBy.name,
-                            ),
-                            // Reservation status
-                            SimpleTableRow(
-                              title: LocaleKeys.reservation_status.tr(),
-                              valueWidget: Row(
-                                mainAxisSize: MainAxisSize.min,
+                            // 1. User details
+                            InfoCard(
+                              margin: cardPadding,
+                              title: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: <Widget>[
-                                  // Status badge
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8.0,
-                                      vertical: 4.0,
-                                    ),
-                                    width: 12,
-                                    decoration: BoxDecoration(
-                                      color: badgeColor,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-
-                                  // Status text
-                                  Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      start: 6,
-                                    ),
-                                    child: Text(
-                                      badgeString,
-                                      style: textTheme.titleSmall,
-                                    ),
+                                  Text(
+                                    LocaleKeys.user_data.tr(),
+                                    style: textTheme.titleMedium,
                                   ),
                                 ],
                               ),
-                              isDark: true,
-                            ),
-                            SimpleTableRow(
-                              title: LocaleKeys.supplier_name.tr(),
-                              value: purchase.supplier?.name ?? '',
-                            ),
-                            SimpleTableRow(
-                              title: LocaleKeys.supplier_phone_number.tr(),
-                              valueWidget: InkWell(
-                                child: Text(
-                                  purchase.supplier?.phoneNumber
-                                          .formatPhoneNumber ??
-                                      '',
-                                  textDirection: TextDirection.ltr,
-                                  style: const TextStyle(
-                                    decoration: TextDecoration.underline,
+                              body: Row(
+                                children: <Widget>[
+                                  // User image
+                                  Container(
+                                    margin: const EdgeInsets.only(right: 16),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: kWhiteColor,
+                                        width: 2,
+                                      ),
+                                    ),
+                                    child: CircleAvatar(
+                                      radius: 34,
+                                      backgroundColor: kWhiteColor200,
+                                      backgroundImage:
+                                          beneficiaryImagePath is ImageProvider
+                                              ? beneficiaryImagePath
+                                              : CachedNetworkImageProvider(
+                                                  beneficiaryImagePath,
+                                                ),
+                                    ),
                                   ),
-                                ),
-                                onTap: () async {
-                                  String phoneNumber =
-                                      purchase.supplier?.phoneNumber ?? '';
-                                  if (phoneNumber.isNotEmpty) {
-                                    String url = 'tel:$phoneNumber';
-                                    if (await canLaunchUrlString(url)) {
-                                      await launchUrlString(url);
-                                    } else {}
-                                  }
-                                },
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Padding(
+                                        padding: rowPadding,
+                                        child: Text(
+                                          beneficiaryName,
+                                          style: textTheme.titleMedium,
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: rowPadding,
+                                        child: Text(
+                                          beneficiaryPhoneNumber,
+                                          style: textTheme.bodyLarge,
+                                          textDirection: TextDirection.ltr,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
-                              isDark: true,
                             ),
-                            SimpleTableRow(
-                              title: LocaleKeys.invoice_number.tr(),
-                              value: purchase.sourceInvoiceId ?? '',
-                            ),
-                            SimpleTableRow(
-                              title: LocaleKeys.invoice_category.tr(),
-                              value: purchase.category?.tr(),
-                              isDark: true,
-                            ),
-                            SimpleTableRow(
-                              title: LocaleKeys.created_at.tr(),
-                              value: purchase.createdAt
-                                  .formatDate(dateFormat: dateFormat),
-                            ),
-                            SimpleTableRow(
-                              title: LocaleKeys.bought_date.tr(),
-                              value:
-                                  '${purchase.boughtAt.formatDate(dateFormat: dateFormat)} - ${purchase.boughtAt.formatDateToTime(timeFormat: timeFormat)}',
-                              isDark: true,
-                            ),
-                          ],
-                        ),
-                      ),
 
-                      // 2. Payments
-                      InfoCard(
-                        bodyPadding: EdgeInsets.zero,
-                        margin: cardPadding,
-                        title: Text(
-                          LocaleKeys.payments.tr(),
-                          style: textTheme.titleMedium,
-                        ),
-                        body: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            SimpleTableRow(
-                              title: LocaleKeys.payment_method.tr(),
-                              value: purchase.paymentMethod.name.tr(),
-                            ),
-                            if (isCashCredit || isCredit)
-                              SimpleTableRow(
-                                title: LocaleKeys.credit.tr(),
-                                value:
-                                    '${purchase.totalPriceCredit.toCurrency} $currency',
-                                isDark: true,
+                            // 2. Purchase details
+                            InfoCard(
+                              bodyPadding: EdgeInsets.zero,
+                              margin: cardPadding,
+                              title: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  Text(
+                                    LocaleKeys.invoice_details.tr(),
+                                    style: textTheme.titleMedium,
+                                  ),
+                                  Text(
+                                    purchase.id != null
+                                        ? '#${purchase.id}'
+                                        : '',
+                                    style: textTheme.titleMedium,
+                                  ),
+                                ],
                               ),
-                            if (isCashCredit || isCash)
-                              SimpleTableRow(
-                                title: LocaleKeys.cash.tr(),
-                                value:
-                                    '${purchase.totalPriceCash.toCurrency} $currency',
-                                isDark: !(isCredit || isCashCredit),
-                              ),
-                            if (purchase.discount > 0) ...<Widget>[
-                              SimpleTableRow(
-                                title: LocaleKeys.actual_price.tr(),
-                                value:
-                                    '${purchase.actualPrice.toCurrency} $currency',
-                                isDark: isCashCredit,
-                              ),
-                              SimpleTableRow(
-                                title: LocaleKeys.discount.tr(),
-                                value:
-                                    '${purchase.discount.toCurrency} $currency',
-                                isDark: !isCashCredit,
-                              ),
-                            ],
-                            SimpleTableRow(
-                              title: LocaleKeys.total.tr(),
-                              value:
-                                  '${purchase.totalPrice.toCurrency} $currency',
-                              isDark: isCashCredit,
-                            ),
-                          ],
-                        ),
-                      ),
+                              body: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  SimpleTableRow(
+                                    title: LocaleKeys.created_by.tr(),
+                                    value: createdBy.name,
+                                  ),
+                                  // Reservation status
+                                  SimpleTableRow(
+                                    title: LocaleKeys.reservation_status.tr(),
+                                    valueWidget: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: <Widget>[
+                                        // Status badge
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8.0,
+                                            vertical: 4.0,
+                                          ),
+                                          width: 12,
+                                          decoration: BoxDecoration(
+                                            color: badgeColor,
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
 
-                      // 3. Products
-                      InfoCard(
-                        margin: cardPadding,
-                        title: Text(
-                          LocaleKeys.products.tr(),
-                          style: textTheme.titleMedium,
-                        ),
-                        body: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            for (final Product product in purchase.products)
-                              ProductCard(
-                                product: product,
-                                currency: currency,
+                                        // Status text
+                                        Padding(
+                                          padding:
+                                              const EdgeInsetsDirectional.only(
+                                            start: 6,
+                                          ),
+                                          child: Text(
+                                            badgeString,
+                                            style: textTheme.titleSmall,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    isDark: true,
+                                  ),
+                                  if ((purchase.supplier?.name.isNotEmpty ??
+                                          false) ||
+                                      (purchase.supplier?.phoneNumber
+                                              .isNotEmpty ??
+                                          false)) ...<Widget>[
+                                    SimpleTableRow(
+                                      title: LocaleKeys.supplier_name.tr(),
+                                      value: purchase.supplier?.name ?? '',
+                                    ),
+                                    SimpleTableRow(
+                                      title:
+                                          LocaleKeys.supplier_phone_number.tr(),
+                                      valueWidget: InkWell(
+                                        child: Text(
+                                          purchase.supplier?.fullPhoneNumber
+                                                  .formatPhoneNumber ??
+                                              '',
+                                          textDirection: TextDirection.ltr,
+                                          style: const TextStyle(
+                                            decoration:
+                                                TextDecoration.underline,
+                                          ),
+                                        ),
+                                        onTap: () async {
+                                          String phoneNumber = purchase
+                                                  .supplier?.fullPhoneNumber ??
+                                              '';
+                                          if (phoneNumber.isNotEmpty) {
+                                            String url = 'tel:+$phoneNumber';
+                                            if (await canLaunchUrlString(url)) {
+                                              await launchUrlString(url);
+                                            } else {}
+                                          }
+                                        },
+                                      ),
+                                      isDark: true,
+                                    ),
+                                  ],
+                                  SimpleTableRow(
+                                    title:
+                                        LocaleKeys.supplier_invoice_number.tr(),
+                                    value: purchase.sourceInvoiceId ?? '',
+                                  ),
+                                  SimpleTableRow(
+                                    title: LocaleKeys.invoice_category.tr(),
+                                    value: purchase.category?.tr(),
+                                    isDark: true,
+                                  ),
+                                  SimpleTableRow(
+                                    title: LocaleKeys.created_at.tr(),
+                                    value: purchase.createdAt
+                                        .formatDate(dateFormat: dateFormat),
+                                  ),
+                                  SimpleTableRow(
+                                    title: LocaleKeys.bought_date.tr(),
+                                    value:
+                                        '${purchase.boughtAt.formatDate(dateFormat: dateFormat)} - ${purchase.boughtAt.formatDateToTime(timeFormat: timeFormat)}',
+                                    isDark: true,
+                                  ),
+                                ],
                               ),
+                            ),
+
+                            // 2. Payments
+                            InfoCard(
+                              bodyPadding: EdgeInsets.zero,
+                              margin: cardPadding,
+                              title: Text(
+                                LocaleKeys.payments.tr(),
+                                style: textTheme.titleMedium,
+                              ),
+                              body: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  SimpleTableRow(
+                                    title: LocaleKeys.payment_method.tr(),
+                                    value: purchase.paymentMethod.name.tr(),
+                                  ),
+                                  if (isCashCredit || isCredit)
+                                    SimpleTableRow(
+                                      title: LocaleKeys.credit.tr(),
+                                      valueWidget: MoneyText(
+                                        currency: currency,
+                                        value: purchase.totalPriceCredit,
+                                      ),
+                                      isDark: true,
+                                    ),
+                                  if (isCashCredit || isCash)
+                                    SimpleTableRow(
+                                      title: LocaleKeys.cash.tr(),
+                                      valueWidget: MoneyText(
+                                        currency: currency,
+                                        value: purchase.totalPriceCash,
+                                      ),
+                                      isDark: !(isCredit || isCashCredit),
+                                    ),
+                                  if (purchase.discount > 0) ...<Widget>[
+                                    SimpleTableRow(
+                                      title: LocaleKeys.actual_price.tr(),
+                                      valueWidget: MoneyText(
+                                        currency: currency,
+                                        value: purchase.actualPrice,
+                                      ),
+                                      isDark: isCashCredit,
+                                    ),
+                                    SimpleTableRow(
+                                      title: LocaleKeys.discount.tr(),
+                                      valueWidget: MoneyText(
+                                        currency: currency,
+                                        value: purchase.discount,
+                                      ),
+                                      isDark: !isCashCredit,
+                                    ),
+                                  ],
+                                  SimpleTableRow(
+                                    title: LocaleKeys.total.tr(),
+                                    valueWidget: MoneyText(
+                                      currency: currency,
+                                      value: purchase.totalPrice,
+                                    ),
+                                    isDark: isCashCredit,
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // 3. Products
+                            InfoCard(
+                              margin: cardPadding,
+                              title: Text(
+                                LocaleKeys.products.tr(),
+                                style: textTheme.titleMedium,
+                              ),
+                              body: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  for (final Product product
+                                      in purchase.products)
+                                    ProductCard(
+                                      product: product,
+                                      currency: currency,
+                                    ),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                       ),
 
                       // Cancel button outline
                       // Shows only if the user is not a specialist and the purchase is active.
-                      if (currentUser.role.isNotSpecialist &&
-                          purchase.status.isCompleted)
+                      if (currentUser.role.isAdmin && purchase.status.isCompleted)
                         Padding(
-                          padding: const EdgeInsets.only(top: 60.0),
+                          padding: kScaffoldPadding,
                           child: ElevatedButton(
                             style: kRedElevatedOutlinedButtonTheme,
                             onPressed: () {
@@ -443,8 +478,10 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                       const Spacer(),
 
                                       StatefulBuilder(
-                                        builder: (BuildContext sheetContext,
-                                                setState) =>
+                                        builder: (
+                                          BuildContext sheetContext,
+                                          setState,
+                                        ) =>
                                             Row(
                                           children: <Widget>[
                                             Expanded(
@@ -454,8 +491,13 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                                     LocaleKeys.confirming.tr(),
                                                 isLoading: isLoading,
                                                 onPressed: () async {
+                                                  if (isLoading) {
+                                                    return;
+                                                  }
+
                                                   setState(
-                                                      () => isLoading = true);
+                                                    () => isLoading = true,
+                                                  );
 
                                                   try {
                                                     await purchasesRepository
@@ -468,9 +510,9 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                                                     void>
                                                                 value,
                                                           ) =>
-                                                              value.fold(
-                                                                  (ApiException
-                                                                      l) {
+                                                              value.fold((
+                                                            ApiException l,
+                                                          ) {
                                                             setState(
                                                               () => isLoading =
                                                                   false,
@@ -527,7 +569,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                                     CustomSnackBar.error(
                                                       context,
                                                       message: LocaleKeys
-                                                          .error_happend
+                                                          .error_happened
                                                           .tr(),
                                                     );
                                                   }

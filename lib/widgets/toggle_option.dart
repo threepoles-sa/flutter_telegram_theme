@@ -29,7 +29,7 @@ class ToggleOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedContainer(
         constraints: BoxConstraints(minWidth: minWidth ?? 0, minHeight: 20),
-        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
         duration: kThemeAnimationDuration,
         decoration: BoxDecoration(
           color: isSelected ? activeColor : inactiveColor,
@@ -41,6 +41,8 @@ class ToggleOption extends StatelessWidget {
         child: Center(
           child: Text(
             title,
+            softWrap: true,
+            textAlign: TextAlign.center,
             style: TextStyle(
               color: isSelected ? activeTextColor : inactiveTextColor,
               fontSize: 14,

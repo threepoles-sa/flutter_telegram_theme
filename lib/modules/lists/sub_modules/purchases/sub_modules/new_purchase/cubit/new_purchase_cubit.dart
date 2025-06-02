@@ -4,8 +4,9 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/products_list.dart';
-import 'package:salon_template/data/extensions/user_list.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/purchase_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
@@ -14,12 +15,8 @@ import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/supplier.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/repositories/purchase_repository.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/global.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
-import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:three_poles_core_app/global.dart';
 
 part 'new_purchase_state.dart';
 
@@ -32,22 +29,20 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
     this._purchasesRepository,
     this._userRepository, {
     required this.isDemoMode,
-    required User beneficiary,
+    User? selectedBeneficiary,
   }) : super(
           NewPurchaseState(
             activeIndex: 0,
             moduleStatus: RequestStatus.loading,
-            beneficiaries: <User>[beneficiary],
+            selectedBeneficiary: selectedBeneficiary,
             purchasedTime: DateTime.now(),
             purchasedDate: DateTime.now(),
-            selectedCountry: Country.parse(
-              DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA',
-            ),
+            selectedCountry: Country.parse('EG'),
           ),
         );
 
   /// Retrieve the list of suppliers & users
-  Future<bool> initModule({Function(List<Supplier>)? onSuppliersLoaded}) async {
+  Future<bool> initModule() async {
     if (isDemoMode) {
       emit(
         state.copyWith(
@@ -71,12 +66,11 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
                   },
                   (List<Supplier> value) {
                     suppliers = value;
-                    onSuppliersLoaded?.call(value);
                     return Right<ApiException, List<Object>>(value);
                   },
                 ),
               ),
-          _userRepository.getUsers().then(
+          _userRepository.getUsers(onlyActive: true).then(
                 (Either<ApiException, List<User>> value) => value.fold(
                   (ApiException error) {
                     emit(state.copyWith(moduleStatus: RequestStatus.failure));
@@ -111,8 +105,8 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
   void setSupplierName(String? name) => emit(
         state.copyWith(
           selectedSupplier: Supplier(
-            name: name ?? '',
-            dialCode: state.selectedCountry.countryCode,
+            name: (name ?? '').trim(),
+            dialCode: state.selectedCountry.phoneCode,
             phoneNumber: state.selectedSupplier?.phoneNumber ?? '',
           ),
         ),
@@ -122,8 +116,8 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
         state.copyWith(
           selectedSupplier: Supplier(
             name: state.selectedSupplier?.name ?? '',
-            dialCode: state.selectedCountry.countryCode,
-            phoneNumber: phoneNumber ?? '',
+            dialCode: state.selectedCountry.phoneCode,
+            phoneNumber: (phoneNumber ?? '').trim(),
           ),
         ),
       );
@@ -131,6 +125,11 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
   void setSupplierDialCode(Country country) => emit(
         state.copyWith(
           selectedCountry: country,
+          selectedSupplier: Supplier(
+            name: state.selectedSupplier?.name ?? '',
+            dialCode: country.phoneCode,
+            phoneNumber: state.selectedSupplier?.phoneNumber ?? '',
+          ),
         ),
       );
 
@@ -142,7 +141,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
 
   void setInvoiceNumber(String? invoiceNumber) => emit(
         state.copyWith(
-          invoiceNumber: invoiceNumber,
+          invoiceNumber: invoiceNumber?.trim(),
           clearInvoiceNumber: invoiceNumber == null,
         ),
       );
@@ -154,15 +153,11 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
         ),
       );
 
-  void onSelectUser(User user) {
-    final List<User> users = state.beneficiaries.toList();
-    if (users.contains(user)) {
-      users.remove(user);
-    } else {
-      users.add(user);
-    }
-    emit(state.copyWith(users: users));
-  }
+  void setSelectedBeneficiary(User? user) => emit(
+        state.copyWith(
+          selectedBeneficiary: user,
+        ),
+      );
 
   void setPurchasedTime(DateTime time) =>
       emit(state.copyWith(purchasedTime: time));
@@ -190,7 +185,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       ..removeAt(index)
       ..insert(index, product);
 
-    emit(state.copyWith(products: products));
+    emit(state.copyWith(products: products, cost: products.getTotalCost));
   }
 
   /// Change payment method.
@@ -209,8 +204,28 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     final DateTime purchasedDate = state.purchasedDate ?? DateTime.now();
     final DateTime purchasedTime = state.purchasedTime ?? DateTime.now();
+
+    Supplier? selectedSupplier = state.selectedSupplier;
+
+    // Supplier does not have ID, check if there is a supplier with the same name and phone number
+    if (selectedSupplier != null &&
+        selectedSupplier.id == null &&
+        state.suppliers.isNotEmpty) {
+      final List<Supplier> suppliers = state.suppliers
+          .where(
+            (Supplier element) =>
+                element.name == selectedSupplier?.name &&
+                element.fullPhoneNumber == selectedSupplier?.fullPhoneNumber,
+          )
+          .toList();
+      if (suppliers.isNotEmpty) {
+        selectedSupplier = suppliers.first;
+      }
+    }
+
     final Purchase newPurchase = Purchase(
       creatorId: userId,
+      beneficiary: state.selectedBeneficiary,
       boughtAt: DateTime(
         purchasedDate.year,
         purchasedDate.month,
@@ -220,7 +235,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
         purchasedTime.second,
       ),
       createdAt: DateTime.now(),
-      supplier: state.selectedSupplier,
+      supplier: selectedSupplier,
       sourceInvoiceId: state.invoiceNumber,
       products: state.products,
       paymentMethod: state.paymentMethod,
@@ -229,7 +244,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       discount: state.cost - (state.credit + state.cash),
       totalPrice: state.cash + state.credit,
       actualPrice: state.cost,
-      beneficiariesIds: state.beneficiaries.ids,
+      beneficiaryId: state.selectedBeneficiary?.id,
       category: state.purchaseCategory ?? '',
       status: ElementStatus.completed,
     );

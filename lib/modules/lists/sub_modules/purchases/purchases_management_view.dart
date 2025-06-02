@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:easy_refresh/easy_refresh.dart';
@@ -32,6 +33,7 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
+import 'package:world_countries/world_countries.dart';
 
 part 'widgets/filter_section.dart';
 
@@ -115,20 +117,21 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
             ),
           ],
           child: BlocSelector<UserSettingsCubit, UserSettingsState,
-              Tuple3<String, String, String>>(
+              Tuple3<String, String, Currency?>>(
             selector: (UserSettingsState state) =>
-                Tuple3<String, String, String>(
+                Tuple3<String, String, Currency?>(
               state.userPreferences.timeFormat,
               state.userPreferences.dateFormat,
-              state.salonSettings?.currency ?? '',
+              state.salonSettings?.currency,
             ),
             builder: (
               BuildContext context,
-              Tuple3<String, String, String> settings,
+              Tuple3<String, String, Currency?> settings,
             ) {
               final String timeFormat = settings.value1;
               final String dateFormat = settings.value2;
-              final String currency = settings.value3;
+              final String currency =
+                  settings.value3?.symbol ?? settings.value3?.code ?? '';
 
               return Column(
                 children: <Widget>[
@@ -151,6 +154,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                         PurchasesManagementState current,
                       ) =>
                           previous.requestStatus != current.requestStatus ||
+                          previous.specialists != current.specialists ||
                           previous.dailyPurchases != current.dailyPurchases,
                       builder: (
                         BuildContext context,
@@ -544,70 +548,53 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                 kVerticalGridMargin,
                                             horizontalGridMargin:
                                                 kHorizontalGridSpacingRGL,
-                                            children: List<Widget>.generate(
-                                              dailyPurchases[dayIndex]!.length,
-                                              (int i) {
-                                                final Purchase purchase =
-                                                    dailyPurchases[dayIndex]![
-                                                        i];
-                                                return PurchaseCard(
-                                                  currency: currency,
-                                                  purchase: purchase,
-                                                  timeFormat: timeFormat,
-                                                  user: state.specialists
-                                                          .where(
-                                                            (User element) =>
-                                                                purchase
-                                                                    .beneficiariesIds
-                                                                    .contains(
-                                                              element.id,
+                                            children: dailyPurchases[dayIndex]!
+                                                .asMap()
+                                                .entries
+                                                .map((
+                                              MapEntry<int, Purchase> entry,
+                                            ) {
+                                              final Purchase purchase =
+                                                  entry.value;
+                                              final User beneficiary = state
+                                                      .specialists
+                                                      .firstWhereOrNull(
+                                                    (User element) =>
+                                                        element.id ==
+                                                        purchase.beneficiaryId,
+                                                  ) ??
+                                                  kNullUser;
+
+                                              return PurchaseCard(
+                                                currency: currency,
+                                                purchase: purchase,
+                                                timeFormat: timeFormat,
+                                                user: beneficiary,
+                                                onTap: () =>
+                                                    isFunctionActionAccessible(
+                                                  action: FunctionAction
+                                                      .localAction,
+                                                )
+                                                        ? context.router.push(
+                                                            PurchaseDetailsRoute(
+                                                              purchase:
+                                                                  purchase,
+                                                              onPurchaseUpdated:
+                                                                  (
+                                                                Purchase
+                                                                    updatedPurchase,
+                                                              ) =>
+                                                                      context
+                                                                          .read<
+                                                                              PurchasesManagementCubit>()
+                                                                          .updatePurchase(
+                                                                            updatedPurchase,
+                                                                          ),
                                                             ),
                                                           )
-                                                          .firstOrNull ??
-                                                      state.specialists
-                                                          .firstOrNull ??
-                                                      kNullUser,
-                                                  onTap: () =>
-                                                      isFunctionActionAccessible(
-                                                    action: FunctionAction
-                                                        .localAction,
-                                                  )
-                                                          ? context.router.push(
-                                                              PurchaseDetailsRoute(
-                                                                purchase:
-                                                                    purchase,
-                                                                createdBy: state
-                                                                        .specialists
-                                                                        .where(
-                                                                          (User element) => purchase
-                                                                              .beneficiariesIds
-                                                                              .contains(
-                                                                            element.id,
-                                                                          ),
-                                                                        )
-                                                                        .firstOrNull ??
-                                                                    state
-                                                                        .specialists
-                                                                        .firstOrNull ??
-                                                                    kNullUser,
-                                                                beneficiaries: state
-                                                                    .specialists,
-                                                                onPurchaseUpdated:
-                                                                    (
-                                                                  Purchase
-                                                                      updatedPurchase,
-                                                                ) =>
-                                                                        context
-                                                                            .read<PurchasesManagementCubit>()
-                                                                            .updatePurchase(
-                                                                              updatedPurchase,
-                                                                            ),
-                                                              ),
-                                                            )
-                                                          : null,
-                                                );
-                                              },
-                                            ),
+                                                        : null,
+                                              );
+                                            }).toList(),
                                           ),
                                         ),
                                     ],
@@ -629,35 +616,30 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                       BuildContext context,
                       PurchasesManagementState state,
                     ) =>
-                        !state.requestStatus.isLoading &&
-                                state.purchases.data.isNotEmpty
-                            ? Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: ElevatedButton(
-                                  onPressed: () async =>
-                                      isFunctionActionAccessible(
-                                    action: FunctionAction.addPurchase,
-                                  )
-                                          ? appRouter.push(
-                                              NewPurchaseRoute(
-                                                onPurchaseAdded:
-                                                    (Purchase purchase) => context
-                                                      .read<
-                                                          PurchasesManagementCubit>()
-                                                      .updatePurchases(),
-                                              ),
-                                            )
-                                          : null,
-                                  child: Text(
-                                    LocaleKeys.adding_purchase.tr(),
-                                    style: textTheme.titleLarge?.copyWith(
-                                      color: kWhiteColor,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
+                        Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: ElevatedButton(
+                        onPressed: () async => isFunctionActionAccessible(
+                          action: FunctionAction.addPurchase,
+                        )
+                            ? appRouter.push(
+                                NewPurchaseRoute(
+                                  onPurchaseAdded: (Purchase purchase) =>
+                                      context
+                                          .read<PurchasesManagementCubit>()
+                                          .updatePurchases(),
                                 ),
                               )
-                            : kEmptyWidget,
+                            : null,
+                        child: Text(
+                          LocaleKeys.adding_purchase.tr(),
+                          style: textTheme.titleLarge?.copyWith(
+                            color: kWhiteColor,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               );

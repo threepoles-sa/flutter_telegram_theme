@@ -3,13 +3,13 @@ import 'package:flutter/cupertino.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:sharik_app_core/data/models/on_initialized.dart';
-import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:salon_template/global.dart';
-import 'package:salon_template/main.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/app_notification/src/notification_channels.dart';
+import 'package:sharik_app_core/data/models/on_initialized.dart';
+import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:three_poles_core_app/global.dart';
 
 final class NotificationController {
   /// Use this method to detect when a new notification or a schedule is created
@@ -56,8 +56,7 @@ final class NotificationController {
             reservationId: payload?[AppStrings.reservationIdKey] ?? '',
             onReservationCreated: (Reservation reservation) {
               if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
-                GetIt.I<ReservationManagementCubit>()
-                    .updateReservationGroup();
+                GetIt.I<ReservationManagementCubit>().updateReservationGroup();
               }
             },
           ),

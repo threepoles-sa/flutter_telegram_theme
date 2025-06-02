@@ -10,11 +10,11 @@ extension PurchasesInvoiceListX on List<Purchase> {
   /// This method responsible to return list separated based on their start time.
   /// Key => String of day
   /// Value => purchase starts in this day
-  Map<String, List<Purchase>> groupIntoDays(SortBy sortBy) {
+  Map<String, List<Purchase>> groupIntoDays({SortBy? sortBy}) {
     Map<String, List<Purchase>> daysGroups = <String, List<Purchase>>{};
 
     for (int index = 0; index < length; index++) {
-      final Purchase currentPurchase = this[(length - 1) - index];
+      final Purchase currentPurchase = this[index];
       final String currentDay =
           DateTimeUtils.formatDate(currentPurchase.boughtAt);
 
@@ -26,25 +26,28 @@ extension PurchasesInvoiceListX on List<Purchase> {
       }
     }
 
-    // Sort map values based on the [sortBy] type.
-    daysGroups = daysGroups
-      ..forEach(
-        (String key, List<Purchase> value) => value.sortPurchases(sortBy),
-      );
+    if (sortBy != null) {
+      // Sort map values based on the [sortBy] type.
+      daysGroups = daysGroups
+        ..forEach(
+          (String key, List<Purchase> value) => value.sortPurchases(sortBy),
+        );
 
-    // Sort map entries based on the [sortBy] type.
-    daysGroups = Map<String, List<Purchase>>.fromEntries(
-      daysGroups.entries.toList()
-        ..sort(
-          (
-            MapEntry<String, List<Purchase>> a,
-            MapEntry<String, List<Purchase>> b,
-          ) =>
-              sortBy.isNewest
-                  ? b.value.first.createdAt.compareTo(a.value.first.createdAt)
-                  : a.value.first.createdAt.compareTo(b.value.first.createdAt),
-        ),
-    );
+      // Sort map entries based on the [sortBy] type.
+      daysGroups = Map<String, List<Purchase>>.fromEntries(
+        daysGroups.entries.toList()
+          ..sort(
+            (
+              MapEntry<String, List<Purchase>> a,
+              MapEntry<String, List<Purchase>> b,
+            ) =>
+                sortBy.isNewest
+                    ? b.value.first.createdAt.compareTo(a.value.first.createdAt)
+                    : a.value.first.createdAt
+                        .compareTo(b.value.first.createdAt),
+          ),
+      );
+    }
 
     return daysGroups;
   }
@@ -57,7 +60,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
         (Purchase purchase) => paymentMethods
             .where(
               (PaymentMethod paymentMethod) =>
-                  paymentMethod.name == purchase.paymentMethod,
+                  paymentMethod.name == purchase.paymentMethod.name,
             )
             .isNotEmpty,
       ).toList();
@@ -69,9 +72,8 @@ extension PurchasesInvoiceListX on List<Purchase> {
   }) =>
       where(
         (Purchase purchase) =>
-            specialistsIds
-                .any((String id) => id == purchase.beneficiariesIds) ||
-            purchase.beneficiariesIds == salonId,
+            specialistsIds.any((String id) => id == purchase.beneficiaryId) ||
+            purchase.beneficiaryId == salonId,
       ).toList();
 
   /// Get details of total income of specialists
@@ -90,7 +92,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
               // Get the specialist of the purchase
               final dynamic user = specialistList.firstWhereOrNull(
                     (User specialist) =>
-                        specialist.id == purchase.beneficiariesIds,
+                        specialist.id == purchase.beneficiaryId,
                   ) ??
                   salon;
 
@@ -172,7 +174,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
                 filterData.paymentMethods.contains(purchase.paymentMethod)) &&
             (filterData.specialistsIds.isEmpty ||
                 filterData.specialistsIds.any(
-                  (String id) => purchase.beneficiariesIds.contains(id),
+                  (String id) => purchase.beneficiaryId == id,
                 )) &&
             (filterData.categories.isEmpty ||
                 filterData.categories.contains(purchase.category)) &&

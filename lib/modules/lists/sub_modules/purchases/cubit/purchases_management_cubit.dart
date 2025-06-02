@@ -4,20 +4,20 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/purchase_invoice_list_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:salon_template/data/repositories/purchase_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/purchase_data_filter.dart';
-import 'package:sharik_app_core/data/models/query_list.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/supplier.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/repositories/purchase_repository.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/global.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
 
 part 'purchases_management_state.dart';
 
@@ -36,14 +36,11 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
     this.currentUser, {
     required this.isDemoMode,
   }) : super(
-          PurchasesManagementState(
+          const PurchasesManagementState(
             requestStatus: RequestStatus.loading,
             filterData: PurchaseDataFilter(
-              statuses: const <ElementStatus>[],
+              statuses: <ElementStatus>[],
               sortBy: SortBy.newest,
-              specialistsIds: currentUser.role.isSpecialist
-                  ? <String>[currentUser.id ?? '']
-                  : <String>[],
             ),
           ),
         );
@@ -76,7 +73,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
               requestStatus: RequestStatus.success,
               purchases: QueryList<Purchase>(data: purchases),
               dailyPurchases: purchases.groupIntoDays(
-                state.filterData.sortBy ?? SortBy.newest,
+                sortBy: state.filterData.sortBy ?? SortBy.newest,
               ),
               specialists: specialists,
               filterData: state.filterData,
@@ -89,45 +86,63 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
             const QueryList<Purchase>(data: <Purchase>[]);
         String? errorMessage;
         await Future.wait(<Future<void>>[
-          _purchasesRepository.getPurchases(filterData: state.filterData).then(
+          _purchasesRepository
+              .getPurchases(
+                userId: currentUser.role.isSpecialist ? currentUser.id : null,
+                filterData: state.filterData,
+              )
+              .then(
                 (Either<ApiException, QueryList<Purchase>> value) => value.fold(
                   (ApiException error) => errorMessage = error.message,
                   (QueryList<Purchase> value) => purchases = value,
                 ),
               ),
-              
-          if (reloadAllData) ...<Future<void>>[
-            _purchasesRepository.getSuppliers().then(
-                  (Either<ApiException, List<Supplier>> value) => value.fold(
-                    (ApiException error) => errorMessage = error.message,
-                    (List<Supplier> value) => suppliers = value,
-                  ),
+          _purchasesRepository.getSuppliers().then(
+                (Either<ApiException, List<Supplier>> value) => value.fold(
+                  (ApiException error) => errorMessage = error.message,
+                  (List<Supplier> value) => suppliers = value,
                 ),
-            _userRepository.getUsers().then(
-                  (Either<ApiException, List<User>> value) => value.fold(
-                    (ApiException error) => errorMessage = error.message,
-                    (List<User> value) => specialists = value,
-                  ),
+              ),
+          _userRepository.getUsers().then(
+                (Either<ApiException, List<User>> value) => value.fold(
+                  (ApiException error) => errorMessage = error.message,
+                  (List<User> value) => specialists = value,
                 ),
-          ],
+              ),
         ]).then(
           (List<void> value) {
             // Attach suppliers to purchases.
             final List<Purchase> purchasesList = <Purchase>[];
-            for (Purchase purchase in purchases.data) {
-              // Skip if supplier is not found.
-              if (purchase.supplier == null) {
-                continue;
+            for (Purchase currentPurchase in purchases.data) {
+              Purchase purchase = currentPurchase;
+
+              // Assign the supplier to the purchase if it exists in the suppliers list.
+              if (purchase.supplier != null) {
+                final Supplier? supplier = suppliers.firstWhereOrNull(
+                  (Supplier element) => element.id == purchase.supplier?.id,
+                );
+                purchase = supplier != null
+                    ? purchase.copyWith(supplier: supplier)
+                    : purchase;
               }
 
-              final Supplier? supplier = suppliers.firstWhereOrNull(
-                (Supplier element) => element.id == purchase.supplier?.id,
+              // Assign creator and beneficiary to the purchase if they exist in the specialists list.
+              if (purchase.beneficiaryId != null) {
+                final User? beneficiary = specialists.firstWhereOrNull(
+                  (User element) => element.id == purchase.beneficiaryId,
+                );
+                purchase = beneficiary != null
+                    ? purchase.copyWith(beneficiary: beneficiary)
+                    : purchase;
+              }
+              final User? creator = specialists.firstWhereOrNull(
+                (User element) => element.id == purchase.creatorId,
               );
-              purchasesList.add(
-                supplier != null
-                    ? purchase.copyWith(supplier: supplier)
-                    : purchase,
-              );
+              purchase = creator != null
+                  ? purchase.copyWith(createdBy: creator)
+                  : purchase;
+
+              purchasesList.add(purchase);
             }
 
             purchases = purchases.copyWith(data: purchasesList);
@@ -137,9 +152,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
                 state.copyWith(
                   requestStatus: RequestStatus.success,
                   purchases: purchases,
-                  dailyPurchases: purchases.data.groupIntoDays(
-                    state.filterData.sortBy ?? SortBy.newest,
-                  ),
+                  dailyPurchases: purchases.data.groupIntoDays(),
                   specialists: specialists,
                   filterData: state.filterData,
                   suppliers: suppliers,
@@ -172,6 +185,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
 
       return await _purchasesRepository
           .getPurchases(
+            userId: currentUser.role.isSpecialist ? currentUser.id : null,
             filterData: state.filterData,
             oldQueryList: state.purchases,
           )
@@ -207,9 +221,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
                   emit(
                     state.copyWith(
                       purchases: purchases,
-                      dailyPurchases: purchases.data.groupIntoDays(
-                        state.filterData.sortBy ?? SortBy.newest,
-                      ),
+                      dailyPurchases: purchases.data.groupIntoDays(),
                     ),
                   );
                 }
@@ -224,23 +236,21 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
     }
   }
 
-  /// Resort the purchases.
-  void resortPurchases({SortBy? sortBy}) {
-    final List<Purchase> purchases = state.purchases.data.toList();
+  // /// Resort the purchases.
+  // void resortPurchases({SortBy? sortBy}) {
+  //   final List<Purchase> purchases = state.purchases.data.toList();
 
-    emit(
-      state.copyWith(
-        dailyPurchases: purchases.groupIntoDays(
-          sortBy ?? SortBy.newest,
-        ),
-        purchases: state.purchases.copyWith(data: purchases),
-        filterData: state.filterData.copyWith(
-          sortBy: sortBy,
-          removeSortBy: sortBy == null,
-        ),
-      ),
-    );
-  }
+  //   emit(
+  //     state.copyWith(
+  //       dailyPurchases: purchases.groupIntoDays(),
+  //       purchases: state.purchases.copyWith(data: purchases),
+  //       filterData: state.filterData.copyWith(
+  //         sortBy: sortBy,
+  //         removeSortBy: sortBy == null,
+  //       ),
+  //     ),
+  //   );
+  // }
 
   /// Update purchase.
   void updatePurchase(Purchase purchase) {
@@ -254,9 +264,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
     emit(
       state.copyWith(
         purchases: state.purchases.copyWith(data: purchases),
-        dailyPurchases: purchases.groupIntoDays(
-          state.filterData.sortBy ?? SortBy.newest,
-        ),
+        dailyPurchases: purchases.groupIntoDays(),
       ),
     );
   }

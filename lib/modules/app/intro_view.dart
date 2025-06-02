@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:auto_route/annotations.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -18,24 +18,24 @@ import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/routes/deep_links.dart';
+import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_token.dart';
-import 'package:salon_template/data/repositories/salon_repository.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
-import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:salon_template/modules/authentication/otp/otp_view.dart';
-import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
-import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 
 @RoutePage()
 class IntroView extends StatefulWidget {
@@ -147,50 +147,50 @@ class _IntroViewState extends State<IntroView> {
         SalonSettings? salonSettings;
 
         if (activeToken != null) {
-          // if token is expired, refresh the token
-          if (activeToken.isExpired) {
-            final Either<ApiException, String> refreshedToken =
-                await userRepository.refreshToken();
-            refreshedToken.fold(
-              (ApiException l) async {
-                logger.e(
-                  'Error occurred while refreshing the token: ${l.message}',
-                );
+          // // if token is expired, refresh the token
+          // if (activeToken.isExpired) {
+          //   final Either<ApiException, String> refreshedToken =
+          //       await userRepository.refreshToken();
+          //   refreshedToken.fold(
+          //     (ApiException l) async {
+          //       logger.e(
+          //         'Error occurred while refreshing the token: ${l.message}',
+          //       );
 
-                // Close old token
-                // Updating auth settings
-                if (authSettings != null) {
-                  authSettings
-                          ?.loggedUserData[authSettings?.activeUserId ?? ''] =
-                      activeToken.copyWith(
-                    isAbleToRefresh: false,
-                    lastUpdated: DateTime.now(),
-                  );
+          //       // Close old token
+          //       // Updating auth settings
+          //       if (authSettings != null) {
+          //         authSettings
+          //                 ?.loggedUserData[authSettings?.activeUserId ?? ''] =
+          //             activeToken.copyWith(
+          //           isAbleToRefresh: false,
+          //           lastUpdated: DateTime.now(),
+          //         );
 
-                  authSettings =
-                      authSettings?.copyWith(isSwitchUserEnable: false);
-                  await authCache
-                      .putAuthSettings(authSettings ?? AuthSettings());
-                }
-              },
-              (String r) async {
-                logger.i('Token refreshed successfully: $r');
-                // Update the token
-                apiBaseHelper.updateToken(AppStrings.tokenKey(r));
+          //         authSettings =
+          //             authSettings?.copyWith(isSwitchUserEnable: false);
+          //         await authCache
+          //             .putAuthSettings(authSettings ?? AuthSettings());
+          //       }
+          //     },
+          //     (String r) async {
+          //       logger.i('Token refreshed successfully: $r');
+          //       // Update the token
+          //       apiBaseHelper.updateToken(AppStrings.tokenKey(r));
 
-                // Update the active user token
-                authSettings?.loggedUserData[authSettings?.activeUserId ?? ''] =
-                    activeToken.copyWith(
-                  token: r,
-                  lastUpdated: DateTime.now(),
-                  isAbleToRefresh: true,
-                );
+          //       // Update the active user token
+          //       authSettings?.loggedUserData[authSettings?.activeUserId ?? ''] =
+          //           activeToken.copyWith(
+          //         token: r,
+          //         lastUpdated: DateTime.now(),
+          //         isAbleToRefresh: true,
+          //       );
 
-                // Update the auth settings
-                await authCache.putAuthSettings(authSettings!);
-              },
-            );
-          }
+          //       // Update the auth settings
+          //       await authCache.putAuthSettings(authSettings!);
+          //     },
+          //   );
+          // }
 
           // Get user data & salon data
           await Future.wait(<Future<bool>>[
@@ -282,8 +282,8 @@ class _IntroViewState extends State<IntroView> {
                       salonSettings = const SalonSettings();
                       return false;
                     },
-                    (SalonSettings r) {
-                      salonSettings = r.copyWith(currency: 'USD');
+                    (SalonSettings result) {
+                      salonSettings = result;
                       return true;
                     },
                   ),
@@ -293,7 +293,7 @@ class _IntroViewState extends State<IntroView> {
 
         appServices = AppServicesImplementation(
           cacheBase: cacheBase,
-          deviceId: await FlutterUdid.consistentUdid,
+          deviceId: kIsWeb ? null : await FlutterUdid.consistentUdid,
           authSettings: authSettings,
           user: user,
           salon: salon,
@@ -330,10 +330,14 @@ class _IntroViewState extends State<IntroView> {
         // if we have a salon but no user, we push the user to the switch account page.
         context.appRouter.replace(const SwitchAccountRoute());
       } else if (widget.routeTo != null) {
-        context.appRouter.replaceNamed(widget.routeTo!);
+        await routeToNextScreen(
+          routeToOnboarding: false,
+          isUserLoggedIn: appServices?.user != null,
+        );
       } else {
         final User? user = appServices?.user;
-        final AppSettings appSettings = GetIt.I<UserSettingsCubit>().state.appSettings;
+        final AppSettings appSettings =
+            GetIt.I<UserSettingsCubit>().state.appSettings;
 
         // Show password sheet if the user not have a password.
         if (!(user?.hasPassword ?? true) && !appSettings.isPasswordSheetShown) {
@@ -397,14 +401,14 @@ class _IntroViewState extends State<IntroView> {
                                             password.length < 8 ||
                                             password.contains(RegExp(r'\s'))
                                         ? LocaleKeys
-                                            .please_enter_a_password_that_is_not_less_than_6_characters
+                                            .please_enter_a_password_that_is_not_less_than_8_characters
                                             .tr()
                                         : null,
                                     labelWidget: RichText(
                                       text: TextSpan(
                                         text: LocaleKeys.new_password.tr(),
                                         style: textTheme.bodyMedium?.copyWith(
-                                          color: kDarkWhiteColor400,
+                                          color: kBlackColor900,
                                         ),
                                         children: <TextSpan>[
                                           TextSpan(
@@ -448,14 +452,14 @@ class _IntroViewState extends State<IntroView> {
                                                 password.length < 8 ||
                                                 password.contains(RegExp(r'\s'))
                                             ? LocaleKeys
-                                                .please_enter_a_password_that_is_not_less_than_6_characters
+                                                .please_enter_a_password_that_is_not_less_than_8_characters
                                                 .tr()
                                             : null,
                                     labelWidget: RichText(
                                       text: TextSpan(
                                         text: LocaleKeys.confirm_password.tr(),
                                         style: textTheme.bodyMedium?.copyWith(
-                                          color: kDarkWhiteColor400,
+                                          color: kBlackColor900,
                                         ),
                                         children: <TextSpan>[
                                           TextSpan(
@@ -503,11 +507,13 @@ class _IntroViewState extends State<IntroView> {
                                         // Confirm by OTP
                                         await userRepository
                                             .sendOtp(
+                                          dialCode: user.dialCode ?? '',
                                           phoneNumber: user.phoneNumber ?? '',
-                                          userRole: user.role,
                                         )
                                             .then((
-                                          Either<ApiException, String> value,
+                                          Either<ApiException,
+                                                  Map<String, dynamic>>
+                                              value,
                                         ) {
                                           value.fold(
                                             (ApiException l) {
@@ -516,13 +522,17 @@ class _IntroViewState extends State<IntroView> {
                                                 message: l.message,
                                               );
                                             },
-                                            (String otp) async =>
+                                            (Map<String, dynamic> data) async =>
                                                 context.appRouter.push(
                                               OtpRoute(
+                                                dialCode: user.dialCode ?? '',
                                                 phoneNumber:
                                                     user.phoneNumber ?? '',
-                                                otp: otp,
-                                                userRole: user.role,
+                                                otp: data['otp'] ??
+                                                    data['code'] ??
+                                                    '',
+                                                objectId:
+                                                    data['object_id'] ?? '',
                                                 verificationPurpose:
                                                     VerificationPurpose
                                                         .updatePassword,
@@ -596,6 +606,58 @@ class _IntroViewState extends State<IntroView> {
       }
     } catch (e, s) {
       logger.e('Error occurred while loading data', error: e, stackTrace: s);
+    }
+  }
+
+  Future<void> routeToNextScreen({
+    bool routeToOnboarding = false,
+    bool isUserLoggedIn = false,
+  }) async {
+    logger.i('Route to onboarding: ${widget.routeTo}');
+    if ((widget.routeTo?.length ?? 0) > 1) {
+      if (!widget.routeTo!.contains(DeepLinks.navigationBar)) {
+        logger.i('Navigating to the next screen: ${widget.routeTo}');
+        context.appRouter.replace(
+          NavigationBarRoute(
+            onInit: () {
+              logger.i('Navigating to the next screen: ${context.mounted}');
+              if (context.mounted) {
+                context.appRouter.pushNamed(
+                  widget.routeTo!.startsWith('/')
+                      ? widget.routeTo!.substring(1)
+                      : widget.routeTo!,
+                  includePrefixMatches: true,
+                );
+              }
+            },
+          ),
+        );
+      } else {
+        logger.i(
+          'Navigating to the next screen: ${widget.routeTo!.startsWith('/') ? widget.routeTo!.substring(1) : widget.routeTo!}',
+        );
+
+        context.appRouter.replaceNamed(
+          widget.routeTo!,
+          includePrefixMatches: true,
+          onFailure: (NavigationFailure failure) {
+            logger.e(
+              'Failed to navigate to the next screen: ${failure.toString()}',
+            );
+            context.appRouter.replace(
+              isUserLoggedIn
+                  ? NavigationBarRoute() as PageRouteInfo
+                  : const LoginRoute(),
+            );
+          },
+        );
+      }
+    } else {
+      context.appRouter.replace(
+        isUserLoggedIn
+            ? NavigationBarRoute() as PageRouteInfo
+            : const LoginRoute(),
+      );
     }
   }
 

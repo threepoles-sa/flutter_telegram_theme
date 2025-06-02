@@ -1,20 +1,33 @@
+import 'dart:convert';
+
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/reservation_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/invoice_helper.dart';
+import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/repositories/reservation_repository.dart';
-import 'package:salon_template/global.dart';
-import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
 
 part 'reservation_details_state.dart';
 
@@ -68,6 +81,79 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
     }
   }
 
+  Future<String?> generateInvoice({
+    required BuildContext context,
+    required AppServices appServices,
+    required String currency,
+    required Salon salon,
+  }) async {
+    emit(state.copyWith(generateInvoiceStatus: RequestStatus.loading));
+    try {
+      final InvoiceData invoiceData = InvoiceData(
+        salonName: appServices.salon?.name ?? '',
+        creatorName: state.specialist.name,
+        reservation: state.reservation,
+        user: appServices.user!,
+        currency: currency,
+      );
+
+      final InvoiceHelper invoiceHelper = await InvoiceHelper.init(
+        invoiceData: invoiceData,
+        salonImage: appServices.salon?.imagePath?.isNotBlank ?? false
+            ? NetworkImage(
+                appServices.salon!.imagePath!,
+              )
+            : null,
+      );
+
+      final String customTemplate = await rootBundle.loadString(
+        'assets/templates/invoice_template_2.json',
+      );
+      final Map<String, dynamic> customTemplateMap =
+          json.decode(customTemplate);
+
+      if (context.mounted) {
+        return invoiceHelper
+            .buildPdfReservationInvoice(
+          context,
+          invoiceData: invoiceData,
+          language: kArLocale.languageCode,
+          printDirectly: true,
+        )
+            // return invoiceHelper
+            //     .createCustomInvoice(
+            //   context: context,
+            //   invoiceData: invoiceData,
+            //   template: customTemplateMap,
+            //   // printDirectly: true,
+            // )
+            .then(
+          (value) {
+            safeEmit(
+              state.copyWith(
+                generateInvoiceStatus: RequestStatus.success,
+              ),
+            );
+            return null;
+          },
+        );
+      }
+
+      return null;
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error generating invoice: $error',
+        stackTrace: stackTrace,
+      );
+      safeEmit(
+        state.copyWith(
+          generateInvoiceStatus: RequestStatus.failure,
+        ),
+      );
+      return LocaleKeys.error_occurred_while_generating_invoice.tr();
+    }
+  }
+
   /// Update the reservation.
   /// Return the updated reservation if the request is successful.
   /// Return String if the request is failed.
@@ -96,12 +182,13 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
           reservation: reservation,
         )
         .then(
-          (Either<ApiException, Reservation> value) => value.fold(
+          (Either<ApiException, Tuple2<Reservation, Client?>> value) => value.fold(
             (ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               return Left<String, Reservation>(l.message);
             },
-            (Reservation r) async {
+            (Tuple2<Reservation, Client?> tuple) async {
+              final Reservation r = tuple.value1;
               // Check if the reservation is completed & there is a notification close it.
               if (r.status.isCompleted || r.status.isCanceled) {
                 await AppNotificationsServices.cancelNotification(
