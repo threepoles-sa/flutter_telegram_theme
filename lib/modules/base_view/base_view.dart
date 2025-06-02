@@ -88,6 +88,7 @@ class BaseView extends StatelessWidget {
           if (kDebugMode)
             Material(
               child: SafeArea(
+                bottom: false,
                 child: Container(
                   padding: const EdgeInsets.all(4.0),
                   color: flavor == Flavor.dev
