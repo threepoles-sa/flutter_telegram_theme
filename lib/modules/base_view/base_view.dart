@@ -28,17 +28,19 @@ class BaseView extends StatelessWidget {
           CustomBottomSheet.show(
             context,
             title: LocaleKeys.exit_app.tr(),
-            height: 200,
+            height: 250,
             widget: (BuildContext sheetContext) => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
                 Text(
                   LocaleKeys.do_want_really_exit.tr(),
                   style: textTheme.titleLarge,
                   maxLines: 3,
                 ),
-                const Spacer(),
-                Flexible(
+                
+                SafeArea(
+                  top: false,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: <Widget>[
@@ -54,7 +56,7 @@ class BaseView extends StatelessWidget {
                           ),
                           onPressed: () {
                             appRouter.maybePop();
-
+                  
                             SystemChannels.platform
                                 .invokeMethod('SystemNavigator.pop');
                           },
@@ -88,6 +90,7 @@ class BaseView extends StatelessWidget {
           if (kDebugMode)
             Material(
               child: SafeArea(
+                bottom: false,
                 child: Container(
                   padding: const EdgeInsets.all(4.0),
                   color: flavor == Flavor.dev

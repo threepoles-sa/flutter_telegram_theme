@@ -3,12 +3,14 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
@@ -66,6 +68,8 @@ class SpecialistDetailsView extends StatefulWidget {
 
 class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
   final AppServices appServices = GetIt.I<AppServices>();
+  final bool isDeactivateContractsEnabled = FirebaseRemoteConfig.instance
+      .getBool(RemoteConfigKeys.isDeactivateContractEnabled);
   late Salon salon;
   late User currentUser;
   bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
@@ -699,45 +703,45 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                   ),
 
                                   // Edit contract button
-
                                   if (latestContract != null &&
                                       latestContract.isActive)
                                     Row(
                                       spacing: 8,
                                       children: <Widget>[
                                         // New delete button
-                                        GestureDetector(
-                                          behavior: HitTestBehavior.opaque,
-                                          onTap: () =>
-                                              _showDeleteContractConfirmation(
-                                            context: context,
-                                            textTheme: textTheme,
-                                            elevatedButtonStyle:
-                                                elevatedButtonStyle,
-                                          ),
-                                          child: Row(
-                                            children: <Widget>[
-                                              const Icon(
-                                                Icons.delete_outline,
-                                                color: kRedColor,
-                                              ),
-                                              Padding(
-                                                padding:
-                                                    const EdgeInsetsDirectional
-                                                        .only(
-                                                  start: 6,
+                                        if (isDeactivateContractsEnabled)
+                                          GestureDetector(
+                                            behavior: HitTestBehavior.opaque,
+                                            onTap: () =>
+                                                _showDeleteContractConfirmation(
+                                              context: context,
+                                              textTheme: textTheme,
+                                              elevatedButtonStyle:
+                                                  elevatedButtonStyle,
+                                            ),
+                                            child: Row(
+                                              children: <Widget>[
+                                                const Icon(
+                                                  Icons.delete_outline,
+                                                  color: kRedColor,
                                                 ),
-                                                child: Text(
-                                                  LocaleKeys.cancel.tr(),
-                                                  style: textTheme.bodyLarge
-                                                      ?.copyWith(
-                                                    color: kRedColor,
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsetsDirectional
+                                                          .only(
+                                                    start: 6,
+                                                  ),
+                                                  child: Text(
+                                                    LocaleKeys.cancel.tr(),
+                                                    style: textTheme.bodyLarge
+                                                        ?.copyWith(
+                                                      color: kRedColor,
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
-                                            ],
+                                              ],
+                                            ),
                                           ),
-                                        ),
 
                                         // Existing edit button
                                         if (isActive)
