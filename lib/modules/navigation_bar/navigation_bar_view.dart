@@ -24,6 +24,7 @@ class NavigationBarView extends StatefulWidget {
 
 class _NavigationBarViewState extends State<NavigationBarView> {
   final AppServices appServices = GetIt.I<AppServices>();
+  bool _isInit = false;
 
   @override
   Widget build(BuildContext context) => BlocProvider<NavigationCubit>(
@@ -57,6 +58,11 @@ class _NavigationBarViewState extends State<NavigationBarView> {
           ) {
             final TabsRouter tabsRouter = AutoTabsRouter.of(context);
             final int index = tabsRouter.activeIndex;
+
+            if (!_isInit) {
+              _isInit = true;
+              GetIt.I.registerSingleton<TabsRouter>(tabsRouter);
+            }
 
             return PopScope(
               canPop: true,

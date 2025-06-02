@@ -15,8 +15,8 @@ part of 'app_router.dart';
 class AccountInformationRoute
     extends PageRouteInfo<AccountInformationRouteArgs> {
   AccountInformationRoute({
-    required Salon salon,
-    required User user,
+    Salon? salon,
+    User? user,
     dynamic Function(User?, Salon?)? onUpdated,
     Key? key,
     List<PageRouteInfo>? children,
@@ -36,7 +36,9 @@ class AccountInformationRoute
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<AccountInformationRouteArgs>();
+      final args = data.argsAs<AccountInformationRouteArgs>(
+        orElse: () => const AccountInformationRouteArgs(),
+      );
       return AccountInformationView(
         salon: args.salon,
         user: args.user,
@@ -49,15 +51,15 @@ class AccountInformationRoute
 
 class AccountInformationRouteArgs {
   const AccountInformationRouteArgs({
-    required this.salon,
-    required this.user,
+    this.salon,
+    this.user,
     this.onUpdated,
     this.key,
   });
 
-  final Salon salon;
+  final Salon? salon;
 
-  final User user;
+  final User? user;
 
   final dynamic Function(User?, Salon?)? onUpdated;
 

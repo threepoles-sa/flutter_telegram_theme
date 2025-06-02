@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:auto_route/annotations.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -330,22 +330,10 @@ class _IntroViewState extends State<IntroView> {
         // if we have a salon but no user, we push the user to the switch account page.
         context.appRouter.replace(const SwitchAccountRoute());
       } else if (widget.routeTo != null) {
-        if (widget.routeTo == DeepLinks.baseRoute) {
-          context.appRouter.replace(
-            NavigationBarRoute(
-              onInit: () {
-                if (appServices?.salon?.status.isDemo ?? false) {
-                  CustomBottomSheet.showDemoBottomSheet(context);
-                } else if (appServices?.salon?.status.isSubscriptionExpired ??
-                    false) {
-                  CustomBottomSheet.showSubscriptionBottomSheet(context);
-                }
-              },
-            ),
-          );
-        } else {
-          context.appRouter.replaceNamed(widget.routeTo!);
-        }
+        await routeToNextScreen(
+          routeToOnboarding: false,
+          isUserLoggedIn: appServices?.user != null,
+        );
       } else {
         final User? user = appServices?.user;
         final AppSettings appSettings =
@@ -618,6 +606,58 @@ class _IntroViewState extends State<IntroView> {
       }
     } catch (e, s) {
       logger.e('Error occurred while loading data', error: e, stackTrace: s);
+    }
+  }
+
+  Future<void> routeToNextScreen({
+    bool routeToOnboarding = false,
+    bool isUserLoggedIn = false,
+  }) async {
+    logger.i('Route to onboarding: ${widget.routeTo}');
+    if ((widget.routeTo?.length ?? 0) > 1) {
+      if (!widget.routeTo!.contains(DeepLinks.navigationBar)) {
+        logger.i('Navigating to the next screen: ${widget.routeTo}');
+        context.appRouter.replace(
+          NavigationBarRoute(
+            onInit: () {
+              logger.i('Navigating to the next screen: ${context.mounted}');
+              if (context.mounted) {
+                context.appRouter.pushNamed(
+                  widget.routeTo!.startsWith('/')
+                      ? widget.routeTo!.substring(1)
+                      : widget.routeTo!,
+                  includePrefixMatches: true,
+                );
+              }
+            },
+          ),
+        );
+      } else {
+        logger.i(
+          'Navigating to the next screen: ${widget.routeTo!.startsWith('/') ? widget.routeTo!.substring(1) : widget.routeTo!}',
+        );
+
+        context.appRouter.replaceNamed(
+          widget.routeTo!,
+          includePrefixMatches: true,
+          onFailure: (NavigationFailure failure) {
+            logger.e(
+              'Failed to navigate to the next screen: ${failure.toString()}',
+            );
+            context.appRouter.replace(
+              isUserLoggedIn
+                  ? NavigationBarRoute() as PageRouteInfo
+                  : const LoginRoute(),
+            );
+          },
+        );
+      }
+    } else {
+      context.appRouter.replace(
+        isUserLoggedIn
+            ? NavigationBarRoute() as PageRouteInfo
+            : const LoginRoute(),
+      );
     }
   }
 
