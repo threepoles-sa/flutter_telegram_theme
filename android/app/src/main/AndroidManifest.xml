@@ -19,7 +19,6 @@
 
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
-    <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
@@ -35,7 +34,7 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
 
     <application
-            android:label="@string/appName"
+            android:label="@string/app_name"
             android:name="${applicationName}"
             android:icon="@mipmap/ic_launcher"
             android:requestLegacyExternalStorage="true">
@@ -63,7 +62,7 @@
             </intent-filter>
 
             <meta-data android:name="flutter_deeplinking_enabled" android:value="true"/>
-            <intent-filter android:autoVerify="true">
+            <intent-filter android:autoVerify="true" android:label="httpDeepLink">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
@@ -77,6 +76,9 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="sharik"/>
                 <data android:host="salon"/>
+                <data android:scheme="http"/>
+                <data android:host="shariktech.com"/>
+                <data android:pathPrefix="/salon"/>
             </intent-filter>
 
         </activity>

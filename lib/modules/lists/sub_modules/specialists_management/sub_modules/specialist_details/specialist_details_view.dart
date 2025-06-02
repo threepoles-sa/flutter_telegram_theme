@@ -3,12 +3,14 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
@@ -18,7 +20,6 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/cubit/specialist_details_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
@@ -29,6 +30,7 @@ import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:sharik_app_core/widgets/contract_record.dart';
 import 'package:sharik_app_core/widgets/incentive_card.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
@@ -66,6 +68,8 @@ class SpecialistDetailsView extends StatefulWidget {
 
 class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
   final AppServices appServices = GetIt.I<AppServices>();
+  final bool isDeactivateContractsEnabled = FirebaseRemoteConfig.instance
+      .getBool(RemoteConfigKeys.isDeactivateContractEnabled);
   late Salon salon;
   late User currentUser;
   bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
@@ -252,7 +256,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                   Expanded(
                     child: IndicatorButton(
                       isLoading: isLoading,
-                      text: LocaleKeys.yes_delete.tr(),
+                      text: LocaleKeys.yes_cancel.tr(),
                       onLoadingText: LocaleKeys.deleting.tr(),
                       bgColor: kRedColor,
                       onPressed: () {
@@ -699,101 +703,106 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                   ),
 
                                   // Edit contract button
-                                  Row(
-                                    spacing: 8,
-                                    children: <Widget>[
-                                      // New delete button
-                                      GestureDetector(
-                                        behavior: HitTestBehavior.opaque,
-                                        onTap: () =>
-                                            _showDeleteContractConfirmation(
-                                          context: context,
-                                          textTheme: textTheme,
-                                          elevatedButtonStyle:
-                                              elevatedButtonStyle,
-                                        ),
-                                        child: Row(
-                                          children: <Widget>[
-                                            const Icon(
-                                              Icons.delete_outline,
-                                              color: kRedColor,
+                                  if (latestContract != null &&
+                                      latestContract.isActive)
+                                    Row(
+                                      spacing: 8,
+                                      children: <Widget>[
+                                        // New delete button
+                                        if (isDeactivateContractsEnabled)
+                                          GestureDetector(
+                                            behavior: HitTestBehavior.opaque,
+                                            onTap: () =>
+                                                _showDeleteContractConfirmation(
+                                              context: context,
+                                              textTheme: textTheme,
+                                              elevatedButtonStyle:
+                                                  elevatedButtonStyle,
                                             ),
-                                            Padding(
-                                              padding:
-                                                  const EdgeInsetsDirectional
-                                                      .only(
-                                                start: 6,
-                                              ),
-                                              child: Text(
-                                                LocaleKeys.delete.tr(),
-                                                style: textTheme.bodyLarge
-                                                    ?.copyWith(
+                                            child: Row(
+                                              children: <Widget>[
+                                                const Icon(
+                                                  Icons.delete_outline,
                                                   color: kRedColor,
                                                 ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-
-                                      // Existing edit button
-                                      if (isActive)
-                                        GestureDetector(
-                                          behavior: HitTestBehavior.opaque,
-                                          onTap: () async {
-                                            if (!isFunctionActionAccessible()) {
-                                              return;
-                                            }
-                                            await appRouter.push<Contract?>(
-                                              NewContractRoute(
-                                                specialistId:
-                                                    widget.specialist.id ?? '',
-
-                                                // Only active contract
-                                                latestContract: latestContract,
-                                                onContractAdded: (
-                                                  Contract contract,
-                                                ) {
-                                                  context
-                                                      .read<
-                                                          SpecialistDetailsCubit>()
-                                                      .addContract(
-                                                        contract,
-                                                      );
-                                                  context.showSuccessSnackBar(
-                                                    message: LocaleKeys
-                                                        .updated_successfully
-                                                        .tr(),
-                                                  );
-                                                },
-                                              ),
-                                            );
-                                          },
-                                          child: Row(
-                                            children: <Widget>[
-                                              const Icon(
-                                                Icons.edit_outlined,
-                                                color: kPrimaryColor,
-                                              ),
-                                              Padding(
-                                                padding:
-                                                    const EdgeInsetsDirectional
-                                                        .only(
-                                                  start: 6,
-                                                ),
-                                                child: Text(
-                                                  LocaleKeys.edit.tr(),
-                                                  style: textTheme.bodyLarge
-                                                      ?.copyWith(
-                                                    color: kPrimaryColor,
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsetsDirectional
+                                                          .only(
+                                                    start: 6,
+                                                  ),
+                                                  child: Text(
+                                                    LocaleKeys.cancel.tr(),
+                                                    style: textTheme.bodyLarge
+                                                        ?.copyWith(
+                                                      color: kRedColor,
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
-                                            ],
+                                              ],
+                                            ),
                                           ),
-                                        ),
-                                    ],
-                                  ),
+
+                                        // Existing edit button
+                                        if (isActive)
+                                          GestureDetector(
+                                            behavior: HitTestBehavior.opaque,
+                                            onTap: () async {
+                                              if (!isFunctionActionAccessible()) {
+                                                return;
+                                              }
+                                              await appRouter.push<Contract?>(
+                                                NewContractRoute(
+                                                  specialistId:
+                                                      widget.specialist.id ??
+                                                          '',
+
+                                                  // Only active contract
+                                                  latestContract:
+                                                      latestContract,
+                                                  onContractAdded: (
+                                                    Contract contract,
+                                                  ) {
+                                                    context
+                                                        .read<
+                                                            SpecialistDetailsCubit>()
+                                                        .addContract(
+                                                          contract,
+                                                        );
+                                                    context.showSuccessSnackBar(
+                                                      message: LocaleKeys
+                                                          .updated_successfully
+                                                          .tr(),
+                                                    );
+                                                  },
+                                                ),
+                                              );
+                                            },
+                                            child: Row(
+                                              children: <Widget>[
+                                                const Icon(
+                                                  Icons.edit_outlined,
+                                                  color: kPrimaryColor,
+                                                ),
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsetsDirectional
+                                                          .only(
+                                                    start: 6,
+                                                  ),
+                                                  child: Text(
+                                                    LocaleKeys.edit.tr(),
+                                                    style: textTheme.bodyLarge
+                                                        ?.copyWith(
+                                                      color: kPrimaryColor,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                      ],
+                                    ),
                                 ],
                               ),
                               bodyPadding: EdgeInsets.zero,

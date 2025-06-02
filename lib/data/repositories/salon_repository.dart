@@ -43,6 +43,7 @@ class SalonRepository extends AbstractRepository {
   /// Token if the registration is successful, otherwise an [ApiException].
   Future<Either<ApiException, User>> verifyRegister({
     required String otp,
+    required String objectId,
     required Map<String, dynamic> registrationBody,
   }) async {
     const String registerEndpoint = Endpoints.verifyRegistrationOtp;
@@ -51,6 +52,7 @@ class SalonRepository extends AbstractRepository {
         endpoint: registerEndpoint,
         body: FormData.fromMap(<String, dynamic>{
           'code': otp,
+          'object_id': objectId,
           ...registrationBody,
         }),
       );
@@ -93,7 +95,7 @@ class SalonRepository extends AbstractRepository {
   ///
   /// - [dialCode] is the dial code of the phone number.
   /// - [phoneNumber] is the phone number to send the OTP to.
-  Future<Either<ApiException, String>> sendRegistrationOtp({
+  Future<Either<ApiException, Map<String, dynamic>>> sendRegistrationOtp({
     required String dialCode,
     required String phoneNumber,
   }) async {
@@ -118,11 +120,11 @@ class SalonRepository extends AbstractRepository {
       //     ),
       //   );
       // }
-      return Right<ApiException, String>(response['code'] ?? '');
+      return Right<ApiException, Map<String, dynamic>>(response);
     } on ApiException catch (error) {
-      return Left<ApiException, String>(error);
+      return Left<ApiException, Map<String, dynamic>>(error);
     } catch (error) {
-      return Left<ApiException, String>(
+      return Left<ApiException, Map<String, dynamic>>(
         UnknownException(
           message: error.toString(),
           url: Endpoints.sendRegistrationOtp,

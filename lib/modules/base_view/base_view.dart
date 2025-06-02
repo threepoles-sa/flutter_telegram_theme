@@ -1,11 +1,14 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:three_poles_core_app/data/models/enums/flavor.dart';
 import 'package:three_poles_core_app/global.dart';
 
 @RoutePage()
@@ -25,17 +28,19 @@ class BaseView extends StatelessWidget {
           CustomBottomSheet.show(
             context,
             title: LocaleKeys.exit_app.tr(),
-            height: 200,
+            height: 250,
             widget: (BuildContext sheetContext) => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
                 Text(
                   LocaleKeys.do_want_really_exit.tr(),
                   style: textTheme.titleLarge,
                   maxLines: 3,
                 ),
-                const Spacer(),
-                Flexible(
+                
+                SafeArea(
+                  top: false,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: <Widget>[
@@ -51,7 +56,7 @@ class BaseView extends StatelessWidget {
                           ),
                           onPressed: () {
                             appRouter.maybePop();
-
+                  
                             SystemChannels.platform
                                 .invokeMethod('SystemNavigator.pop');
                           },
@@ -80,7 +85,34 @@ class BaseView extends StatelessWidget {
           );
         }
       },
-      child: const AutoRouter(),
+      child: Column(
+        children: <Widget>[
+          if (kDebugMode)
+            Material(
+              child: SafeArea(
+                bottom: false,
+                child: Container(
+                  padding: const EdgeInsets.all(4.0),
+                  color: flavor == Flavor.dev
+                      ? Colors.red
+                      : flavor == Flavor.staging
+                          ? Colors.blue
+                          : Colors.green,
+                  child: Center(
+                    child: Text(
+                      flavor.name.toUpperCase(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          const Expanded(child: AutoRouter()),
+        ],
+      ),
     );
   }
 }

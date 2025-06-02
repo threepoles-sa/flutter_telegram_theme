@@ -1,6 +1,22 @@
 # Changelog
 
 
+## 1.0.0 (2025-06-01)
+
+- Release version 1.0.0 with all features and improvements.
+
+
+## 0.0.65 (2025-06-1)
+
+- Feat: Deactivate specialist's contract.
+- Tiny Fixes.
+
+
+## 0.0.64 (2025-05-31)
+
+- Tiny Fixes.
+
+
 ## 0.0.63 (2025-05-29)
 
 - Fix: exchange date of bonus/deduction.

@@ -246,7 +246,8 @@ class _LoginViewState extends State<LoginView> {
                                   ? context.read<LoginCubit>().endLoginProcess()
                                   : null,
                               onMoveToOTP: () async {
-                                final Either<String, String> result =
+                                final Either<String, Map<String, dynamic>>
+                                    result =
                                     await context.read<LoginCubit>().sendOtp();
 
                                 if (!context.mounted) {
@@ -258,7 +259,7 @@ class _LoginViewState extends State<LoginView> {
                                     CustomSnackBar.error(context, message: l);
                                     return false;
                                   },
-                                  (String otp) {
+                                  (Map<String, dynamic> data) {
                                     context.appRouter
                                         .push(
                                           OtpRoute(
@@ -268,7 +269,10 @@ class _LoginViewState extends State<LoginView> {
                                                 state.selectedCountry.phoneCode,
                                             phoneNumber:
                                                 _phoneNumberController.text,
-                                            otp: otp,
+                                            otp: data['otp'] ??
+                                                data['code'] ??
+                                                '',
+                                            objectId: data['object_id'] ?? '',
                                           ),
                                         )
                                         .whenComplete(

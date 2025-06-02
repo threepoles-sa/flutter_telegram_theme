@@ -66,7 +66,8 @@ class UpdatePhoneNumberCubit extends Cubit<UpdatePhoneNumberState> {
                 verificationPurpose: VerificationPurpose.updateAccount,
                 dialCode: dialCode,
                 phoneNumber: phoneNumber,
-                otp: result['otp'],
+                otp: result['otp'] ?? '',
+                objectId: result['object_id'] ?? '',
                 onOtpValidated: () async {
                   if (GetIt.I.isRegistered<AppServices>()) {
                     final User? updatedUser =

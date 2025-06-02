@@ -32,11 +32,11 @@ class OtpView extends StatefulWidget {
   final String dialCode;
   final String phoneNumber;
   final String otp;
+  final String objectId;
 
   /// The request body for registration.
   /// This is used when the verification purpose is for registration.
   final Map<String, dynamic>? registrationRequestBody;
-
 
   /// The purpose of the verification. It can be used for login, register, update password, or switch account.
   /// It is used to show the correct message to the user.
@@ -50,6 +50,7 @@ class OtpView extends StatefulWidget {
     required this.phoneNumber,
     required this.otp,
     required this.verificationPurpose,
+    required this.objectId,
     this.registrationRequestBody,
     this.onOtpValidated,
     super.key,
@@ -199,10 +200,7 @@ class _OtpViewState extends State<OtpView> {
             final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
             final OtpCubit cubit = OtpCubit(
               SalonRepository(
-                apiBaseHelper: apiBaseHelper,
-                salonId: '0',
-                userId: ''
-              ),
+                  apiBaseHelper: apiBaseHelper, salonId: '0', userId: ''),
               UserRepository(
                 apiBaseHelper: apiBaseHelper,
                 userId: '0',
@@ -210,15 +208,16 @@ class _OtpViewState extends State<OtpView> {
               ),
               verificationPurpose: widget.verificationPurpose,
               otpCode: widget.otp,
+              objectId: widget.objectId,
             );
 
             // Send OTP code if otp is empty
-            if (widget.otp.isEmpty) {
-              cubit.resendOtp(
-                dialCode: widget.dialCode,
-                phoneNumber: widget.phoneNumber,
-              );
-            }
+            // if (widget.otp.isEmpty) {
+            //   cubit.resendOtp(
+            //     dialCode: widget.dialCode,
+            //     phoneNumber: widget.phoneNumber,
+            //   );
+            // }
 
             // Start resend OTP timer
             cubit.startTimer();
@@ -290,7 +289,7 @@ class _OtpViewState extends State<OtpView> {
                         current.isButtonEnabled != previous.isButtonEnabled ||
                         current.requestStatus != previous.requestStatus,
                     builder: (BuildContext context, OtpState state) => Pinput(
-                      length: 4,
+                      length: 6,
                       controller: otpController,
                       defaultPinTheme: kDefaultPinTheme,
                       onCompleted: (String value) => _submitForm(context),
@@ -304,7 +303,7 @@ class _OtpViewState extends State<OtpView> {
                       ),
                       onChanged: (String value) => context
                           .read<OtpCubit>()
-                          .changeButtonStatus(otpController.text.length == 4),
+                          .changeButtonStatus(otpController.text.length == 6),
                     ),
                   ),
                 ),
@@ -376,7 +375,7 @@ class _OtpViewState extends State<OtpView> {
                                           phoneNumber: widget.phoneNumber,
                                         )
                                         .then(
-                                          (Either<String, String> value) =>
+                                          (Either<String, void> value) =>
                                               value.fold(
                                             (String l) {
                                               CustomSnackBar.error(
@@ -384,13 +383,13 @@ class _OtpViewState extends State<OtpView> {
                                                 message: l,
                                               );
                                             },
-                                            (String r) {
-                                              flavor.isNotProduction
-                                                  ? CustomSnackBar.successful(
-                                                      context,
-                                                      message: r,
-                                                    )
-                                                  : null;
+                                            (_) {
+                                              CustomSnackBar.successful(
+                                                context,
+                                                message: LocaleKeys
+                                                    .otp_sent_successfully
+                                                    .tr(),
+                                              );
                                               _startListeningForUserConsent();
                                             },
                                           ),

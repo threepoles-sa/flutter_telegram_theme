@@ -85,7 +85,7 @@ class UserRepository extends AbstractRepository {
   ///
   /// returns:
   /// String containing the OTP code.
-  Future<Either<ApiException, String>> sendOtp({
+  Future<Either<ApiException, Map<String, dynamic>>> sendOtp({
     required String dialCode,
     required String phoneNumber,
   }) async {
@@ -101,22 +101,11 @@ class UserRepository extends AbstractRepository {
 
       final Map<String, dynamic> data = response.data ?? <String, dynamic>{};
 
-      final String? code = data['code'];
-
-      if (code != null) {
-        return Right<ApiException, String>(code);
-      } else {
-        return Left<ApiException, String>(
-          UnknownException(
-            message: response.statusMessage ?? LocaleKeys.error_happened.tr(),
-            url: sendOtpEndpoint,
-          ),
-        );
-      }
+      return Right<ApiException, Map<String, dynamic>>(data);
     } on ApiException catch (error) {
-      return Left<ApiException, String>(error);
+      return Left<ApiException, Map<String, dynamic>>(error);
     } catch (error) {
-      return Left<ApiException, String>(
+      return Left<ApiException, Map<String, dynamic>>(
         UnknownException(message: error.toString(), url: sendOtpEndpoint),
       );
     }
@@ -187,6 +176,7 @@ class UserRepository extends AbstractRepository {
     required String phoneNumber,
     required String verifyValue,
     required VerifyVia verifyVia,
+    required String objectId,
   }) async {
     const String verifyEndpoint = Endpoints.verifyOtp;
     try {
@@ -195,6 +185,7 @@ class UserRepository extends AbstractRepository {
         body: <String, dynamic>{
           'mobile_number': phoneNumber,
           'mobile_country_code': dialCode,
+          'object_id': objectId,
           'via': verifyVia.name,
           (verifyVia.isViaPhone
               ? 'code'
@@ -274,6 +265,7 @@ class UserRepository extends AbstractRepository {
     String dialCode,
     String phoneNumber,
     String code,
+    String objectId,
   ) async {
     const String endpoint = Endpoints.verifyNewPhoneNumber;
 
@@ -283,6 +275,7 @@ class UserRepository extends AbstractRepository {
         body: <String, String>{
           'mobile_number': phoneNumber,
           'mobile_country_code': dialCode,
+          'object_id': objectId,
           'otp': code,
         },
       );

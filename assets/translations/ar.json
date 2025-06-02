@@ -851,5 +851,7 @@
   "cancel_contract": "إلغاء العقد",
   "cancel_contract_confirmation": "هل أنت متأكد من إلغاء العقد؟",
   "contract_cancelled_successfully": "تم إلغاء العقد بنجاح",
-  "error_launching_email": "حدث خطأ أثناء فتح تطبيق البريد الإلكتروني"
+  "error_launching_email": "حدث خطأ أثناء فتح تطبيق البريد الإلكتروني",
+  "yes_cancel": "نعم, إلغاء",
+  "otp_sent_successfully": "تم إرسال كود التحقق بنجاح"
 }

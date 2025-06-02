@@ -63,7 +63,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.32.0
+          flutter-version: 3.32.1
           channel: stable
 
       - name: Fix Flutter permissions
@@ -111,7 +111,7 @@ jobs:
       - name: Build APK
         working-directory: main_project
         run: |
-          flutter build apk --release -t lib/main_staging.dart
+          flutter build apk --release --no-tree-shake-icons -t .\lib\main_staging.dart  --flavor staging
           
       # Extract latest release notes from CHANGELOG.md
       - name: Extract latest release notes
