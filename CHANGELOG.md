@@ -1,12 +1,13 @@
 # Changelog
 
 
-## 1.0.2+6 (2025-06-02)
+## 1.0.2+6 (2025-06-03)
 
 - Fix: Showing reservation confirmation button only when the reservation is active.
 - Fix: Flutter workflow now removes broken Flutter cache before setup to prevent missing shared.sh errors in CI/CD.
 - Chore: Prepare env.dart for multi-flavor support using runtime flavor selection and generated env files.
 - Minor code and UI improvements.
+
 
 ## 1.0.0 (2025-06-01)
 

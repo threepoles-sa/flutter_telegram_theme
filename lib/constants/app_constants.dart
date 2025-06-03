@@ -227,9 +227,9 @@ const AppBarTheme kAppBarTheme = AppBarTheme(
     fontFamily: kAppFont,
   ),
   systemOverlayStyle: SystemUiOverlayStyle(
-    statusBarColor: kPrimaryColor,
-    statusBarIconBrightness: Brightness.light,
     statusBarBrightness: Brightness.light,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarColor: kPrimaryColor,
   ),
   iconTheme: IconThemeData(
     color: Colors.black, //change your color here
