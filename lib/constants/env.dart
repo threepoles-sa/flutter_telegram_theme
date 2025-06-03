@@ -3,7 +3,6 @@ import 'package:salon_template/constants/env_prod.dart';
 import 'package:salon_template/constants/env_staging.dart';
 import 'package:salon_template/global.dart';
 import 'package:three_poles_core_app/data/models/enums/flavor.dart';
-import 'package:three_poles_core_app/global.dart';
 
 final class Env {
   Env._();

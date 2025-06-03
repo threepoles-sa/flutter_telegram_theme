@@ -38,7 +38,6 @@ class BaseView extends StatelessWidget {
                   style: textTheme.titleLarge,
                   maxLines: 3,
                 ),
-                
                 SafeArea(
                   top: false,
                   child: Row(
@@ -56,7 +55,7 @@ class BaseView extends StatelessWidget {
                           ),
                           onPressed: () {
                             appRouter.maybePop();
-                  
+
                             SystemChannels.platform
                                 .invokeMethod('SystemNavigator.pop');
                           },
@@ -85,33 +84,40 @@ class BaseView extends StatelessWidget {
           );
         }
       },
-      child: Column(
-        children: <Widget>[
-          if (kDebugMode)
-            Material(
-              child: SafeArea(
-                bottom: false,
-                child: Container(
-                  padding: const EdgeInsets.all(4.0),
-                  color: flavor == Flavor.dev
-                      ? Colors.red
-                      : flavor == Flavor.staging
-                          ? Colors.blue
-                          : Colors.green,
-                  child: Center(
-                    child: Text(
-                      flavor.name.toUpperCase(),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarBrightness: Brightness.light,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarColor: kPrimaryColor,
+        ),
+        child: Column(
+          children: <Widget>[
+            if (kDebugMode)
+              Material(
+                child: SafeArea(
+                  bottom: false,
+                  child: Container(
+                    padding: const EdgeInsets.all(4.0),
+                    color: flavor == Flavor.dev
+                        ? Colors.red
+                        : flavor == Flavor.staging
+                            ? Colors.blue
+                            : Colors.green,
+                    child: Center(
+                      child: Text(
+                        flavor.name.toUpperCase(),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          const Expanded(child: AutoRouter()),
-        ],
+            const Expanded(child: AutoRouter()),
+          ],
+        ),
       ),
     );
   }
