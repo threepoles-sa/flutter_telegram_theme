@@ -18,6 +18,8 @@ import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
@@ -49,19 +51,11 @@ import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class ReservationDetailsView extends StatefulWidget {
-  final Reservation reservation;
-  final List<Service> services;
-  final List<ServicesPackage> servicesPackages;
-  final User specialist;
-  final User createdBy;
+  final String id;
   final Function(Reservation reservation)? onReservationUpdated;
 
   const ReservationDetailsView({
-    required this.reservation,
-    required this.specialist,
-    required this.createdBy,
-    required this.services,
-    required this.servicesPackages,
+    @PathParam() required this.id,
     this.onReservationUpdated,
     super.key,
   });
@@ -197,7 +191,13 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     final String currency =
         salonSettings?.currency.symbol ?? salonSettings?.currency.code ?? '';
 
-    final Reservation reservation = state.reservation.copyWith();
+    final Reservation? reservation = state.reservation;
+    
+    // Early return if reservation is not loaded
+    if (reservation == null) {
+      context.showErrorSnackBar(message: 'Reservation data not available');
+      return;
+    }
 
     // Check if the reservation is already has services or services packages
     // If no, then the user should route to the edit reservation page to add the services
@@ -669,10 +669,17 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                 userId: appServices.user?.id,
                 apiBaseHelper: apiBaseHelper,
               ),
-              reservation: widget.reservation,
-              specialist: widget.specialist,
-              createdBy: widget.createdBy,
-            ),
+              UserRepository(
+                salonId: appServices.salon?.id,
+                userId: appServices.user?.id,
+                apiBaseHelper: apiBaseHelper,
+              ),
+              ServicesRepository(
+                salonId: appServices.salon?.id,
+                userId: appServices.user?.id,
+                apiBaseHelper: apiBaseHelper,
+              ),
+            )..init(id: widget.id),
           ),
           BlocProvider<UserSettingsCubit>.value(
             value: GetIt.I<UserSettingsCubit>(),
@@ -707,7 +714,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                       BuildContext context,
                       ReservationDetailsState state,
                     ) =>
-                        state.reservation.status.isActive
+                        state.reservation?.status.isActive == true
                             ? GestureDetector(
                                 behavior: HitTestBehavior.opaque,
                                 onTap: () => isFunctionActionAccessible()
@@ -763,7 +770,15 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                         BuildContext context,
                         ReservationDetailsState state,
                       ) {
-                        final Reservation reservation = state.reservation;
+                        final Reservation? reservation = state.reservation;
+                        
+                        // Show loading state if reservation is not loaded yet
+                        if (reservation == null) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                        
                         final Client? client = reservation.client;
                         final bool isCash = reservation.paymentMethod.isCash;
                         final bool isCredit =
@@ -861,47 +876,49 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                   ),
 
                                   // Created by
-                                  SimpleTableRow(
-                                    title: LocaleKeys.created_by.tr(),
-                                    value: state.createdBy.name,
-                                  ),
+                                  if (state.createdBy != null)
+                                    SimpleTableRow(
+                                      title: LocaleKeys.created_by.tr(),
+                                      value: state.createdBy!.name,
+                                    ),
                                 ],
                               ),
                             ),
                             kVerticalSpace,
 
                             // Specialist details
-                            InfoCard(
-                              bodyPadding: EdgeInsets.zero,
-                              title: Text(LocaleKeys.specialist_details.tr()),
-                              body: ListTile(
-                                leading: CircleAvatar(
-                                  radius: 24,
-                                  backgroundColor: kWhiteColor200,
-                                  backgroundImage:
-                                      state.specialist.imgUrl != null
-                                          ? CachedNetworkImageProvider(
-                                              state.specialist.imgUrl ?? '',
-                                            )
-                                          : kPersonPlaceholder.image,
-                                ),
-                                title: Text(
-                                  state.specialist.name,
-                                  style: textTheme.titleLarge!.copyWith(
-                                    color: kBlackColor,
+                            if (state.specialist != null)
+                              InfoCard(
+                                bodyPadding: EdgeInsets.zero,
+                                title: Text(LocaleKeys.specialist_details.tr()),
+                                body: ListTile(
+                                  leading: CircleAvatar(
+                                    radius: 24,
+                                    backgroundColor: kWhiteColor200,
+                                    backgroundImage:
+                                        state.specialist!.imgUrl != null
+                                            ? CachedNetworkImageProvider(
+                                                state.specialist!.imgUrl!,
+                                              )
+                                            : kPersonPlaceholder.image,
                                   ),
-                                ),
-                                subtitle: Text(
-                                  state.specialist.role.isSupervisor
-                                      ? LocaleKeys.supervisor.tr()
-                                      : LocaleKeys.specialist.tr(),
-                                  style: textTheme.titleMedium!.copyWith(
-                                    color: kDarkWhiteColor400,
-                                    fontWeight: FontWeight.w400,
+                                  title: Text(
+                                    state.specialist!.name,
+                                    style: textTheme.titleLarge!.copyWith(
+                                      color: kBlackColor,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    state.specialist!.role.isSupervisor
+                                        ? LocaleKeys.supervisor.tr()
+                                        : LocaleKeys.specialist.tr(),
+                                    style: textTheme.titleMedium!.copyWith(
+                                      color: kDarkWhiteColor400,
+                                      fontWeight: FontWeight.w400,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
                             kVerticalSpace,
 
                             // Clint details (if available)
@@ -1083,7 +1100,13 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                       BuildContext context,
                       ReservationDetailsState state,
                     ) {
-                      final Reservation reservation = state.reservation;
+                      final Reservation? reservation = state.reservation;
+                      
+                      // Don't show actions if reservation is not loaded yet
+                      if (reservation == null) {
+                        return const SizedBox.shrink();
+                      }
+                      
                       return Padding(
                         padding: kScaffoldPadding,
                         child: Row(
