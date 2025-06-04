@@ -618,16 +618,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                     state.specialists
                                                         .firstOrNull ??
                                                     kNullUser;
-                                                final User createdBy = state
-                                                        .specialists
-                                                        .firstWhereOrNull(
-                                                      (User element) =>
-                                                          element.id ==
-                                                          reservation.createdBy,
-                                                    ) ??
-                                                    state.specialists
-                                                        .firstOrNull ??
-                                                    kNullUser;
                                                 final List<Service> services =
                                                     reservation.services;
                                                 final List<ServicesPackage>
@@ -643,14 +633,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                       servicesPackages,
                                                   onPress: () => appRouter.push(
                                                     ReservationDetailsRoute(
-                                                      reservation:
-                                                          dailyReservations[
-                                                              dayIndex]![i],
-                                                      specialist: specialist,
-                                                      createdBy: createdBy,
-                                                      services: services,
-                                                      servicesPackages:
-                                                          servicesPackages,
+                                                      id: reservation.id,
                                                       onReservationUpdated: (
                                                         Reservation value,
                                                       ) =>
