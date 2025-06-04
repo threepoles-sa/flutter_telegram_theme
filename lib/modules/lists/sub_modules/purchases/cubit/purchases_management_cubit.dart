@@ -51,6 +51,13 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
         ),
       );
 
+  /// Initialize the cubit by loading initial data
+  Future<void> init() async {
+    // Only initialize if we don't have data yet
+    if (state.requestStatus == RequestStatus.loading && state.purchases.data.isEmpty) {
+      await updatePurchases(reloadAllData: true);
+    }
+  }
   Future<Either<String, void>> updatePurchases({
     bool reloadAllData = false,
   }) async {

@@ -719,19 +719,18 @@ class PlacePickerRouteArgs {
 /// [PurchaseDetailsView]
 class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
   PurchaseDetailsRoute({
-    required Purchase purchase,
-    bool isNewPurchase = false,
+    required String id,
     void Function(Purchase)? onPurchaseUpdated,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
          PurchaseDetailsRoute.name,
          args: PurchaseDetailsRouteArgs(
-           purchase: purchase,
-           isNewPurchase: isNewPurchase,
+           id: id,
            onPurchaseUpdated: onPurchaseUpdated,
            key: key,
          ),
+         rawPathParams: {'id': id},
          initialChildren: children,
        );
 
@@ -740,10 +739,12 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<PurchaseDetailsRouteArgs>();
+      final pathParams = data.inheritedPathParams;
+      final args = data.argsAs<PurchaseDetailsRouteArgs>(
+        orElse: () => PurchaseDetailsRouteArgs(id: pathParams.getString('id')),
+      );
       return PurchaseDetailsView(
-        purchase: args.purchase,
-        isNewPurchase: args.isNewPurchase,
+        id: args.id,
         onPurchaseUpdated: args.onPurchaseUpdated,
         key: args.key,
       );
@@ -753,15 +754,12 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
 
 class PurchaseDetailsRouteArgs {
   const PurchaseDetailsRouteArgs({
-    required this.purchase,
-    this.isNewPurchase = false,
+    required this.id,
     this.onPurchaseUpdated,
     this.key,
   });
 
-  final Purchase purchase;
-
-  final bool isNewPurchase;
+  final String id;
 
   final void Function(Purchase)? onPurchaseUpdated;
 
@@ -769,8 +767,24 @@ class PurchaseDetailsRouteArgs {
 
   @override
   String toString() {
-    return 'PurchaseDetailsRouteArgs{purchase: $purchase, isNewPurchase: $isNewPurchase, onPurchaseUpdated: $onPurchaseUpdated, key: $key}';
+    return 'PurchaseDetailsRouteArgs{id: $id, onPurchaseUpdated: $onPurchaseUpdated, key: $key}';
   }
+}
+
+/// generated route for
+/// [PurchasesManagementBaseView]
+class PurchasesManagementBaseRoute extends PageRouteInfo<void> {
+  const PurchasesManagementBaseRoute({List<PageRouteInfo>? children})
+    : super(PurchasesManagementBaseRoute.name, initialChildren: children);
+
+  static const String name = 'PurchasesManagementBaseRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const PurchasesManagementBaseView();
+    },
+  );
 }
 
 /// generated route for

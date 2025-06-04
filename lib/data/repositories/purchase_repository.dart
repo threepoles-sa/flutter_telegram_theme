@@ -361,6 +361,46 @@ class PurchasesRepository extends AbstractRepository {
     }
   }
 
+  /// Get purchase by id.
+  /// - [purchaseId] is the id of the purchase.
+  Future<Either<ApiException, Purchase>> getPurchase(
+    String purchaseId,
+  ) async {
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
+        endpoint: '$purchasesEndpoint/$purchaseId',
+      );
+
+      final Map<String, dynamic> responseData =
+          response.data is Map<String, dynamic>
+              ? response.data as Map<String, dynamic>
+              : <String, dynamic>{};
+
+      if (responseData['data'] != null) {
+        final Purchase purchase = Purchase.fromResponse(responseData['data']);
+        return Right<ApiException, Purchase>(purchase);
+      } else {
+        return Left<ApiException, Purchase>(
+          UnknownException(
+            message: responseData['message'] ?? 'Purchase not found',
+            url: '$purchasesEndpoint/$purchaseId',
+          ),
+        );
+      }
+    } on ApiException catch (error, stackTrace) {
+      logger.e('getPurchase error', error: error, stackTrace: stackTrace);
+      return Left<ApiException, Purchase>(error);
+    } catch (error, stackTrace) {
+      logger.e('getPurchase error', error: error, stackTrace: stackTrace);
+      return Left<ApiException, Purchase>(
+        UnknownException(
+          message: error.toString(),
+          url: '$purchasesEndpoint/$purchaseId',
+        ),
+      );
+    }
+  }
+
   /// Get all purchases categories.
   Future<Either<ApiException, List<PurchaseCategory>>>
       getPurchasesCategories() async {

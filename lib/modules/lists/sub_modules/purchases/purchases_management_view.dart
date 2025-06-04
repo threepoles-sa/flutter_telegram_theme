@@ -68,6 +68,8 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
   @override
   void dispose() {
     selectedYear.dispose();
+    easyRefreshController.dispose();
+    scrollController.dispose();
     super.dispose();
   }
 
@@ -92,25 +94,43 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.purchases.tr()),
+          automaticallyImplyLeading: true,
+          leading: BackButton(
+            onPressed: () {
+              // pops _this_ nested navigator (if possible),
+              // otherwise falls back to the root router
+              if (AutoRouter.of(context).canPop()) {
+                AutoRouter.of(context).maybePop();
+              } else {
+                context.router.maybePop();
+              }
+            },
+          ),
         ),
         body: MultiBlocProvider(
           providers: <BlocProvider>[
             BlocProvider<PurchasesManagementCubit>(
-              create: (BuildContext context) => PurchasesManagementCubit(
-                PurchasesRepository(
-                  apiBaseHelper: apiBaseHelper,
-                  salonId: salon.id ?? '0',
-                  userId: user.id ?? '0',
-                ),
-                UserRepository(
-                  apiBaseHelper: apiBaseHelper,
-                  salonId: salon.id ?? '0',
-                  userId: user.id ?? '0',
-                ),
-                appServices.appSettingsCache,
-                user,
-                isDemoMode: salon.status.isDemo,
-              ),
+              create: (BuildContext context) {
+                final cubit = PurchasesManagementCubit(
+                  PurchasesRepository(
+                    apiBaseHelper: apiBaseHelper,
+                    salonId: salon.id ?? '0',
+                    userId: user.id ?? '0',
+                  ),
+                  UserRepository(
+                    apiBaseHelper: apiBaseHelper,
+                    salonId: salon.id ?? '0',
+                    userId: user.id ?? '0',
+                  ),
+                  appServices.appSettingsCache,
+                  user,
+                  isDemoMode: salon.status.isDemo,
+                );
+
+                // Initialize the cubit with data when created
+                cubit.init();
+                return cubit;
+              },
             ),
             BlocProvider<UserSettingsCubit>.value(
               value: GetIt.I<UserSettingsCubit>(),
@@ -577,8 +597,8 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                 )
                                                         ? context.router.push(
                                                             PurchaseDetailsRoute(
-                                                              purchase:
-                                                                  purchase,
+                                                              id: purchase.id ??
+                                                                  '',
                                                               onPurchaseUpdated:
                                                                   (
                                                                 Purchase
