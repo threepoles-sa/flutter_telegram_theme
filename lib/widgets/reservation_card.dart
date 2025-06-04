@@ -21,6 +21,8 @@ class ReservationCard extends StatelessWidget {
   final User specialist;
   final String currency;
   final String timeFormat;
+  final String dateFormat;
+  final bool showDate;
   final Function()? onPress;
 
   const ReservationCard({
@@ -30,6 +32,8 @@ class ReservationCard extends StatelessWidget {
     required this.servicesPackages,
     required this.currency,
     required this.timeFormat,
+    required this.dateFormat,
+    this.showDate = false,
     super.key,
     this.onPress,
   });
@@ -94,33 +98,41 @@ class ReservationCard extends StatelessWidget {
                   color: kPrimaryColor100,
                   padding: const EdgeInsets.all(12),
                   child: Row(
+                    spacing: 8,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
                       // Reservation number and time
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          // Reservation number
-
-                          RichText(
-                            text: TextSpan(
-                              style: textTheme.titleLarge!,
-                              children: <InlineSpan>[
+                      Flexible(
+                        child: RichText(
+                          maxLines: 1,
+                          softWrap: true,
+                          overflow: TextOverflow.ellipsis,
+                          text: TextSpan(
+                            style: textTheme.titleLarge!,
+                            children: <InlineSpan>[
+                              TextSpan(
+                                text: reservation.id.toString(),
+                              ),
+                              const TextSpan(text: '#'),
+                              const TextSpan(text: '  -  '),
+                        
+                        
+                              if (showDate)
+                                // Reservation date
                                 TextSpan(
-                                  text: reservation.id.toString(),
+                                  text: '${reservation.startTime.formatDate(
+                                    dateFormat: dateFormat,
+                                  )} / ',
                                 ),
-                                const TextSpan(text: '#'),
-                                const TextSpan(text: '  -  '),
-                                TextSpan(
-                                  text: reservation.startTime
-                                      .formatDateToTime(timeFormat: timeFormat),
-                                ),
-                              ],
-                            ),
+                        
+                              // Reservation time
+                              TextSpan(
+                                text: reservation.startTime
+                                    .formatDateToTime(timeFormat: timeFormat),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
 
                       // Reservation status

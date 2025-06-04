@@ -37,7 +37,6 @@ class FilterSection extends StatelessWidget {
     final StackRouter appRouter = context.appRouter;
     final ButtonStyle? elevatedButtonStyle =
         context.appTheme.elevatedButtonTheme.style;
-
     return SizedBox(
       height: 60,
       child: Row(
@@ -137,7 +136,7 @@ class FilterSection extends StatelessWidget {
                     CustomBottomSheet.show(
                       context,
                       title: LocaleKeys.sort_by.tr(),
-                      height: 400,
+                      height: 450,
                       widget: (
                         BuildContext sheetContext,
                       ) =>
@@ -210,47 +209,50 @@ class FilterSection extends StatelessWidget {
                             ),
                             const Spacer(),
 
-                            Row(
-                              children: <Widget>[
-                                // Apply button
-                                Expanded(
-                                  flex: 4,
-                                  child: ElevatedButton(
-                                    onPressed: () {
-                                      updateFilter(
-                                        context,
-                                        filterData.copyWith(sortBy: sortBy),
-                                      );
-                                      appRouter.maybePop(true);
-                                    },
-                                    child: Text(
-                                      LocaleKeys.show_results.tr(),
+                            SafeArea(
+                              top: false,
+                              child: Row(
+                                children: <Widget>[
+                                  // Apply button
+                                  Expanded(
+                                    flex: 4,
+                                    child: ElevatedButton(
+                                      onPressed: () {
+                                        updateFilter(
+                                          context,
+                                          filterData.copyWith(sortBy: sortBy),
+                                        );
+                                        appRouter.maybePop(true);
+                                      },
+                                      child: Text(
+                                        LocaleKeys.show_results.tr(),
+                                      ),
                                     ),
                                   ),
-                                ),
-                                kHorizontalSpace,
+                                  kHorizontalSpace,
 
-                                // Reset button
-                                Expanded(
-                                  flex: 2,
-                                  child: ElevatedButton(
-                                    onPressed: () => setState(
-                                      () => sortBy = SortBy.newest,
-                                    ),
-                                    style: kElevatedOutlinedButtonTheme,
-                                    child: Text(
-                                      LocaleKeys.reset.tr(),
-                                      style: elevatedButtonStyle?.textStyle
-                                          ?.resolve(
-                                            WidgetState.values.toSet(),
-                                          )
-                                          ?.copyWith(
-                                            color: kDarkWhiteColor500,
-                                          ),
+                                  // Reset button
+                                  Expanded(
+                                    flex: 2,
+                                    child: ElevatedButton(
+                                      onPressed: () => setState(
+                                        () => sortBy = SortBy.newest,
+                                      ),
+                                      style: kElevatedOutlinedButtonTheme,
+                                      child: Text(
+                                        LocaleKeys.reset.tr(),
+                                        style: elevatedButtonStyle?.textStyle
+                                            ?.resolve(
+                                              WidgetState.values.toSet(),
+                                            )
+                                            ?.copyWith(
+                                              color: kDarkWhiteColor500,
+                                            ),
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -436,51 +438,54 @@ class FilterSection extends StatelessWidget {
                             ),
                             const Spacer(),
 
-                            Row(
-                              children: <Widget>[
-                                // Apply button
-                                Expanded(
-                                  flex: 4,
-                                  child: ElevatedButton(
-                                    child: Text(
-                                      LocaleKeys.show_results.tr(),
-                                    ),
-                                    onPressed: () {
-                                      appRouter.maybePop();
-                                      updateFilter(
-                                        context,
-                                        filterData.copyWith(
-                                          statuses: reservationStatus,
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                                kHorizontalSpace,
-
-                                // Reset button
-                                Expanded(
-                                  flex: 2,
-                                  child: ElevatedButton(
-                                    onPressed: () {
-                                      setState(() {
-                                        reservationStatus = <ElementStatus>[];
-                                      });
-                                    },
-                                    style: kElevatedOutlinedButtonTheme,
-                                    child: Text(
-                                      LocaleKeys.reset.tr(),
-                                      style: elevatedButtonStyle?.textStyle
-                                          ?.resolve(
-                                            WidgetState.values.toSet(),
-                                          )
-                                          ?.copyWith(
-                                            color: kDarkWhiteColor500,
+                            SafeArea(
+                              top: false,
+                              child: Row(
+                                children: <Widget>[
+                                  // Apply button
+                                  Expanded(
+                                    flex: 4,
+                                    child: ElevatedButton(
+                                      child: Text(
+                                        LocaleKeys.show_results.tr(),
+                                      ),
+                                      onPressed: () {
+                                        appRouter.maybePop();
+                                        updateFilter(
+                                          context,
+                                          filterData.copyWith(
+                                            statuses: reservationStatus,
                                           ),
+                                        );
+                                      },
                                     ),
                                   ),
-                                ),
-                              ],
+                                  kHorizontalSpace,
+
+                                  // Reset button
+                                  Expanded(
+                                    flex: 2,
+                                    child: ElevatedButton(
+                                      onPressed: () {
+                                        setState(() {
+                                          reservationStatus = <ElementStatus>[];
+                                        });
+                                      },
+                                      style: kElevatedOutlinedButtonTheme,
+                                      child: Text(
+                                        LocaleKeys.reset.tr(),
+                                        style: elevatedButtonStyle?.textStyle
+                                            ?.resolve(
+                                              WidgetState.values.toSet(),
+                                            )
+                                            ?.copyWith(
+                                              color: kDarkWhiteColor500,
+                                            ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -573,56 +578,57 @@ class FilterSection extends StatelessWidget {
                                   );
                                 },
                               ),
-                            ),
-
-                            // Buttons
-                            Row(
-                              children: <Widget>[
-                                // Apply button
-                                Expanded(
-                                  flex: 4,
-                                  child: ElevatedButton(
-                                    onPressed: () {
-                                      appRouter.maybePop();
-                                      updateFilter(
-                                        context,
-                                        filterData.copyWith(
-                                          paymentMethods:
-                                              selectedPaymentMethods,
-                                        ),
-                                      );
-                                    },
-                                    child: Text(
-                                      LocaleKeys.show_results.tr(),
-                                    ),
-                                  ),
-                                ),
-                                kHorizontalSpace,
-
-                                // Reset button
-                                Expanded(
-                                  flex: 2,
-                                  child: ElevatedButton(
-                                    onPressed: () {
-                                      setState(() {
-                                        selectedPaymentMethods =
-                                            <PaymentMethod>[];
-                                      });
-                                    },
-                                    style: kElevatedOutlinedButtonTheme,
-                                    child: Text(
-                                      LocaleKeys.reset.tr(),
-                                      style: elevatedButtonStyle?.textStyle
-                                          ?.resolve(
-                                            WidgetState.values.toSet(),
-                                          )
-                                          ?.copyWith(
-                                            color: kDarkWhiteColor500,
+                            ), // Buttons
+                            SafeArea(
+                              top: false,
+                              child: Row(
+                                children: <Widget>[
+                                  // Apply button
+                                  Expanded(
+                                    flex: 4,
+                                    child: ElevatedButton(
+                                      onPressed: () {
+                                        appRouter.maybePop();
+                                        updateFilter(
+                                          context,
+                                          filterData.copyWith(
+                                            paymentMethods:
+                                                selectedPaymentMethods,
                                           ),
+                                        );
+                                      },
+                                      child: Text(
+                                        LocaleKeys.show_results.tr(),
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                  kHorizontalSpace,
+
+                                  // Reset button
+                                  Expanded(
+                                    flex: 2,
+                                    child: ElevatedButton(
+                                      onPressed: () {
+                                        setState(() {
+                                          selectedPaymentMethods =
+                                              <PaymentMethod>[];
+                                        });
+                                      },
+                                      style: kElevatedOutlinedButtonTheme,
+                                      child: Text(
+                                        LocaleKeys.reset.tr(),
+                                        style: elevatedButtonStyle?.textStyle
+                                            ?.resolve(
+                                              WidgetState.values.toSet(),
+                                            )
+                                            ?.copyWith(
+                                              color: kDarkWhiteColor500,
+                                            ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -718,57 +724,58 @@ class FilterSection extends StatelessWidget {
                                     );
                                   },
                                 ),
-                              ),
+                              ), // Buttons
+                              SafeArea(
+                                top: false,
+                                child: Row(
+                                  children: <Widget>[
+                                    // Apply button
+                                    Expanded(
+                                      flex: 4,
+                                      child: ElevatedButton(
+                                        child: Text(
+                                          LocaleKeys.show_results.tr(),
+                                        ),
+                                        onPressed: () async {
+                                          appRouter.maybePop();
 
-                              // Buttons
-                              Row(
-                                children: <Widget>[
-                                  // Apply button
-                                  Expanded(
-                                    flex: 4,
-                                    child: ElevatedButton(
-                                      child: Text(
-                                        LocaleKeys.show_results.tr(),
-                                      ),
-                                      onPressed: () async {
-                                        appRouter.maybePop();
-
-                                        // First, update the local filter data.
-                                        updateFilter(
-                                          context,
-                                          filterData.copyWith(
-                                            specialistsIds:
-                                                selectedSpecialistsIds,
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                  kHorizontalSpace,
-
-                                  // Reset button
-                                  Expanded(
-                                    flex: 2,
-                                    child: ElevatedButton(
-                                      onPressed: () {
-                                        setState(() {
-                                          selectedSpecialistsIds = <String>[];
-                                        });
-                                      },
-                                      style: kElevatedOutlinedButtonTheme,
-                                      child: Text(
-                                        LocaleKeys.reset.tr(),
-                                        style: elevatedButtonStyle?.textStyle
-                                            ?.resolve(
-                                              WidgetState.values.toSet(),
-                                            )
-                                            ?.copyWith(
-                                              color: kDarkWhiteColor500,
+                                          // First, update the local filter data.
+                                          updateFilter(
+                                            context,
+                                            filterData.copyWith(
+                                              specialistsIds:
+                                                  selectedSpecialistsIds,
                                             ),
+                                          );
+                                        },
                                       ),
                                     ),
-                                  ),
-                                ],
+                                    kHorizontalSpace,
+
+                                    // Reset button
+                                    Expanded(
+                                      flex: 2,
+                                      child: ElevatedButton(
+                                        onPressed: () {
+                                          setState(() {
+                                            selectedSpecialistsIds = <String>[];
+                                          });
+                                        },
+                                        style: kElevatedOutlinedButtonTheme,
+                                        child: Text(
+                                          LocaleKeys.reset.tr(),
+                                          style: elevatedButtonStyle?.textStyle
+                                              ?.resolve(
+                                                WidgetState.values.toSet(),
+                                              )
+                                              ?.copyWith(
+                                                color: kDarkWhiteColor500,
+                                              ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
@@ -951,29 +958,30 @@ class FilterSection extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                              ),
-
-                              // Confirm button
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 18.0,
-                                ),
-                                child: ElevatedButton(
-                                  child: Text(
-                                    LocaleKeys.show_results.tr(),
+                              ), // Confirm button
+                              SafeArea(
+                                top: false,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 18.0,
                                   ),
-                                  onPressed: () {
-                                    appRouter.maybePop();
-                                    // First, update the local filter data.
-                                    updateFilter(
-                                      context,
-                                      filterData.copyWith(
-                                        servicesIds: selectedService,
-                                        servicesPackageIds:
-                                            selectedServicesPackages,
-                                      ),
-                                    );
-                                  },
+                                  child: ElevatedButton(
+                                    child: Text(
+                                      LocaleKeys.show_results.tr(),
+                                    ),
+                                    onPressed: () {
+                                      appRouter.maybePop();
+                                      // First, update the local filter data.
+                                      updateFilter(
+                                        context,
+                                        filterData.copyWith(
+                                          servicesIds: selectedService,
+                                          servicesPackageIds:
+                                              selectedServicesPackages,
+                                        ),
+                                      );
+                                    },
+                                  ),
                                 ),
                               ),
                             ],
