@@ -120,7 +120,6 @@ class _ServicesPackageEditingViewState
     required String currency,
     Function()? onCompleted,
   }) async {
-    final TextTheme textTheme = context.textTheme;
     final Size size = MediaQuery.of(context).size;
 
     final List<Service> selectedServices =
@@ -594,10 +593,16 @@ class _ServicesPackageEditingViewState
                                                           final ServicesPackageEditingCubit
                                                               cubit =
                                                               context.read<
-                                                                  ServicesPackageEditingCubit>();
-                                                          cubit.removeService(
-                                                            service.id,
-                                                          );
+                                                                  ServicesPackageEditingCubit>()..setServices(
+                                                                    state.services!
+                                                                        .where(
+                                                                          (Service s) =>
+                                                                              s.id != service.id,
+                                                                        )
+                                                                        .toList(),
+                                                                  );
+                                                                  
+
 
                                                           final double
                                                               maxPrice = cubit
@@ -905,6 +910,10 @@ class _ServicesPackageEditingViewState
                               ? LocaleKeys.creating_package.tr()
                               : LocaleKeys.saving_changes.tr(),
                           onPressed: () async {
+                            if(state.requestStatus.isLoading) {
+                              return;
+                            }
+
                             if (!isFunctionActionAccessible()) {
                               return;
                             }
@@ -957,14 +966,6 @@ class _ServicesPackageEditingViewState
                                 return context
                                     .read<ServicesPackageEditingCubit>()
                                     .updatePackage(
-                                      newServicesIds:
-                                          state.services?.ids.getDifference(
-                                        widget.oldServices ?? <String>[],
-                                      ),
-                                      removedServicesIds:
-                                          widget.oldServices?.getDifference(
-                                        state.services?.ids ?? <String>[],
-                                      ),
                                       servicesPackage:
                                           widget.servicesPackage!.copyWith(
                                         name: state.name,
