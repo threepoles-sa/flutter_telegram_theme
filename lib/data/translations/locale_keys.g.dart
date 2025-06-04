@@ -407,6 +407,7 @@ abstract class LocaleKeys {
   static const select_purchase_category = 'select_purchase_category';
   static const invoice_number_from_the_supplier =
       'invoice_number_from_the_supplier';
+  static const supplier_invoice_number = 'supplier_invoice_number';
   static const you_should_select_this_purchase_for_who =
       'you_should_select_this_purchase_for_who';
   static const purchase_invoice_summary = 'purchase_invoice_summary';
@@ -529,7 +530,7 @@ abstract class LocaleKeys {
   static const locale = 'locale';
   static const another_locale = 'another_locale';
   static const you_dont_have_account = 'you_dont_have_account';
-  static const create_new_account = 'create_new_account';
+  static const create_new_salon_account = 'create_new_salon_account';
   static const resend_otp = 'resend_otp';
   static const otp_code_sent = 'otp_code_sent';
   static const verifying_the_code = 'verifying_the_code';
@@ -542,6 +543,7 @@ abstract class LocaleKeys {
   static const join_to_more_than = 'join_to_more_than';
   static const trusted_salons_in_sharik = 'trusted_salons_in_sharik';
   static const salon_logo = 'salon_logo';
+  static const salon_owner_registration_notice = 'salon_owner_registration_notice';
   static const please_enter_your_salon_name = 'please_enter_your_salon_name';
   static const salon_location_on_map = 'salon_location_on_map';
   static const attach_the_commercial_register =
@@ -941,10 +943,23 @@ abstract class LocaleKeys {
       'specialist_name_should_be_at_least_3_characters';
   static const the_salon_name_must_be_at_least_3_characters =
       'the_salon_name_must_be_at_least_3_characters';
+  static const the_name_must_be_at_least_3_characters = 'the_name_must_be_at_least_3_characters';
   static const no_services_packages_found = 'no_services_packages_found';
   static const no_services_found = 'no_services_found';
   static const load_more_contract_changes = 'load_more_contract_changes';
   static const from_and_to_times_cannot_be_equal =
       'from_and_to_times_cannot_be_equal';
+  static const please_select_specialist = 'please_select_specialist';
+  static const please_enter_client_phone_number = 'please_enter_client_phone_number';
+  static const beneficiary_of_purchases = 'beneficiary_of_purchases';
+  static const select_beneficiary = 'select_beneficiary';
+  static const last_updated = 'last_updated';
+  static const bonuses_or_deductions = 'bonuses_or_deductions';
+  static const cancel_contract = 'cancel_contract';
+  static const cancel_contract_confirmation = 'cancel_contract_confirmation';
+  static const contract_cancelled_successfully = 'contract_cancelled_successfully';
+  static const error_launching_email = 'error_launching_email';
+  static const yes_cancel = 'yes_cancel';
+  static const otp_sent_successfully = 'otp_sent_successfully';
   static const offline_mode = 'offline_mode';
 }

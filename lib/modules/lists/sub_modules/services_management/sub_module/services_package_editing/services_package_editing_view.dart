@@ -24,6 +24,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_package_editing/cubit/services_package_editing_cubit.dart';
+import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -152,63 +153,16 @@ class _ServicesPackageEditingViewState
             children: widget.availableServices
                 .map(
                   (Service service) => Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 8.0,
-                    ),
-                    child: ListTile(
-                      title: Text(
-                        service.name,
-                        style: textTheme.titleMedium,
-                      ),
-                      subtitle: MoneyText(
-                        currency: currency,
-                        value: service.price,
-                        valueStyle: textTheme.titleMedium?.copyWith(
-                          color: kBlackColor900,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                      leading: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Checkbox(
-                            value: selectedServices.contains(
-                              service,
-                            ),
-                            onChanged: (
-                              bool? value,
-                            ) {
-                              setState(() {
-                                if (value == true) {
-                                  selectedServices.add(
-                                    service,
-                                  );
-                                } else {
-                                  selectedServices.remove(
-                                    service,
-                                  );
-                                }
-                              });
-                            },
-                          ),
-                          CircleAvatar(
-                            radius: 20,
-                            backgroundColor: kWhiteColor200,
-                            backgroundImage: service.imgUrl == null
-                                ? kServicePlaceholder.image
-                                : CachedNetworkImageProvider(
-                                    service.imgUrl!,
-                                  ),
-                          ),
-                        ],
-                      ),
+                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                    child: ServiceListTile(
+                      service: service,
+                      currency: currency,
+                      isSelected: selectedServices.contains(service),
                       onTap: () => setState(() {
-                        selectedServices.onSelect(
-                          service,
-                        );
+                        selectedServices.onSelect(service);
                       }),
                     ),
-                  ),
+                  )
                 )
                 .toList(),
           ),

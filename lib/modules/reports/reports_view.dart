@@ -88,13 +88,13 @@ class _ReportsViewState extends State<ReportsView>
     final int reportLength = report?.length ?? 0;
     final List<BarChartGroupData> barGroups = <BarChartGroupData>[];
 
-    if (reportLength > 27) {
+    if (reportLength > 18) {
       final List<DateTime> sortedKeys = report!.keys.toList()..sort();
       const int groupSize = 7;
       for (int i = 0; i < sortedKeys.length; i += groupSize) {
         final List<double> yValues = sortedKeys
             .sublist(i, (i + groupSize).clamp(0, sortedKeys.length))
-            .map((d) => report[d] ?? 0)
+            .map((DateTime d) => report[d] ?? 0)
             .toList();
         barGroups.add(
           (_ReportsViewState().generateGroupData)(
@@ -106,7 +106,7 @@ class _ReportsViewState extends State<ReportsView>
       }
     } else {
       (report ?? DummyData.financialReport.barChartData)?.forEach(
-        (key, value) {
+        (DateTime key, double value) {
           barGroups.add(
             (_ReportsViewState().generateGroupData)(
               x: (report?.keys.toList().indexOf(key) ?? 0) + 1,
@@ -119,6 +119,58 @@ class _ReportsViewState extends State<ReportsView>
       );
     }
     return barGroups;
+  }
+
+  /// Returns both the bar groups and a mapping from group.x to the list of dates it represents.
+  Tuple2<List<BarChartGroupData>, Map<int, List<DateTime>>>
+      buildBarGroupsWithDates({
+    required Map<DateTime, double>? report,
+    required int showingTooltip,
+  }) {
+    final int reportLength = report?.length ?? 0;
+    final List<BarChartGroupData> barGroups = <BarChartGroupData>[];
+    final Map<int, List<DateTime>> groupToDates = <int, List<DateTime>>{};
+
+    if (reportLength > 18) {
+      final List<DateTime> sortedKeys = report!.keys.toList()..sort();
+      const int groupSize = 7;
+      for (int i = 0; i < sortedKeys.length; i += groupSize) {
+        final List<DateTime> groupDates =
+            sortedKeys.sublist(i, (i + groupSize).clamp(0, sortedKeys.length));
+        final List<double> yValues =
+            groupDates.map((DateTime d) => report[d] ?? 0).toList();
+        final int x = (i ~/ groupSize) + 1;
+        barGroups.add(
+          generateGroupData(
+            x: x,
+            yValues: yValues,
+            currentShowingTooltip: showingTooltip,
+          ),
+        );
+        groupToDates[x] = groupDates;
+      }
+    } else {
+      final List<DateTime> keys =
+          (report ?? DummyData.financialReport.barChartData)?.keys.toList() ??
+              <DateTime>[];
+      for (int i = 0; i < keys.length; i++) {
+        final DateTime key = keys[i];
+        final double value = (report != null
+                ? report[key]
+                : DummyData.financialReport.barChartData?[key]) ??
+            0;
+        barGroups.add(
+          generateGroupData(
+            x: i + 1,
+            yValues: <double>[value],
+            currentShowingTooltip: showingTooltip,
+            barWidth: reportLength < 14 ? 28 : null,
+          ),
+        );
+        groupToDates[i + 1] = <DateTime>[key];
+      }
+    }
+    return Tuple2(barGroups, groupToDates);
   }
 
   Widget getItem({
@@ -181,6 +233,7 @@ class _ReportsViewState extends State<ReportsView>
     return TabBar(
       isScrollable: false,
       controller: tabController,
+      labelPadding: const EdgeInsets.symmetric(vertical: 8),
       indicatorSize: TabBarIndicatorSize.tab,
       splashFactory: NoSplash.splashFactory,
       overlayColor: WidgetStateProperty.all<Color>(kPrimaryColor100),
@@ -243,11 +296,13 @@ class _ReportsViewState extends State<ReportsView>
     required Map<DateTime, double>? report,
     required bool isGroupByDay,
   }) {
-    if (barGroups.isEmpty || barIndex < 0 || barIndex >= barGroups.length)
+    if (barGroups.isEmpty || barIndex < 0 || barIndex >= barGroups.length) {
       return '';
-    final group = barGroups[barIndex];
+    }
+
+    final BarChartGroupData group = barGroups[barIndex];
     if (group.barRods.length > 1 && report != null && report.isNotEmpty) {
-      final sortedKeys = report.keys.toList()..sort();
+      final List<DateTime> sortedKeys = report.keys.toList()..sort();
       final int groupSize = (sortedKeys.length / barGroups.length).ceil();
       final int startIdx = barIndex * groupSize;
       final int endIdx =
@@ -255,11 +310,12 @@ class _ReportsViewState extends State<ReportsView>
       if (startIdx < sortedKeys.length &&
           endIdx < sortedKeys.length &&
           startIdx <= endIdx) {
-        final s = sortedKeys[startIdx], e = sortedKeys[endIdx];
+        final DateTime s = sortedKeys[startIdx];
+        final DateTime e = sortedKeys[endIdx];
         return '${s.month}/${s.day} - ${e.month}/${e.day}';
       }
     } else if (report != null && barIndex < report.keys.length) {
-      final date = report.keys.elementAt(barIndex);
+      final DateTime date = report.keys.elementAt(barIndex);
       return isGroupByDay
           ? '${date.month}/${date.day}'
           : '${date.year}/${date.month}';
@@ -306,9 +362,10 @@ class _ReportsViewState extends State<ReportsView>
         child: Scaffold(
           appBar: AppBar(
             title: Text(LocaleKeys.the_reports.tr()),
-            bottom: PreferredSize(
-              preferredSize: tabBar(context, 0).preferredSize,
-              child: BlocBuilder<ReportsCubit, ReportsState>(
+          ),
+          body: Column(
+            children: <Widget>[
+              BlocBuilder<ReportsCubit, ReportsState>(
                 buildWhen: (
                   ReportsState previous,
                   ReportsState current,
@@ -323,58 +380,62 @@ class _ReportsViewState extends State<ReportsView>
                   child: tabBar(context, state.tabIndex),
                 ),
               ),
-            ),
-          ),
-          body: BlocSelector<UserSettingsCubit, UserSettingsState,
-              Tuple2<String, Currency?>>(
-            selector: (UserSettingsState state) => Tuple2<String, Currency?>(
-              state.userPreferences.dateFormat,
-              state.salonSettings?.currency,
-            ),
-            builder: (BuildContext context, Tuple2<String, Currency?> state) {
-              final String dateFormat = state.value1;
-              final String currency =
-                  state.value2?.symbol ?? state.value2?.code ?? '';
+              Expanded(
+                child: BlocSelector<UserSettingsCubit, UserSettingsState,
+                    Tuple2<String, Currency?>>(
+                  selector: (UserSettingsState state) =>
+                      Tuple2<String, Currency?>(
+                    state.userPreferences.dateFormat,
+                    state.salonSettings?.currency,
+                  ),
+                  builder:
+                      (BuildContext context, Tuple2<String, Currency?> state) {
+                    final String dateFormat = state.value1;
+                    final String currency =
+                        state.value2?.symbol ?? state.value2?.code ?? '';
 
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
-                child: TabBarView(
-                  controller: tabController,
-                  children: <Widget>[
-                    Padding(
-                      padding: horizontalPadding,
-                      child: GeneralReportsTab(
-                        isForSpecialist: isForSpecialist,
-                        dateFormat: dateFormat,
-                        currency: currency,
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
+                      child: TabBarView(
+                        controller: tabController,
+                        children: <Widget>[
+                          Padding(
+                            padding: horizontalPadding,
+                            child: GeneralReportsTab(
+                              isForSpecialist: isForSpecialist,
+                              dateFormat: dateFormat,
+                              currency: currency,
+                            ),
+                          ),
+                          Padding(
+                            padding: horizontalPadding,
+                            child: PurchasesTab(
+                              isForSpecialist: isForSpecialist,
+                              dateFormat: dateFormat,
+                              currency: currency,
+                              chartsTextStyle: chartsTextStyle,
+                              textDirection: textDirection,
+                              tabController: tabController,
+                            ),
+                          ),
+                          if (isForSpecialist == false)
+                            Padding(
+                              padding: horizontalPadding,
+                              child: FinancialManagementTab(
+                                dateFormat: dateFormat,
+                                currency: currency,
+                                chartsTextStyle: chartsTextStyle,
+                                textDirection: textDirection,
+                                tabController: tabController,
+                              ),
+                            ),
+                        ],
                       ),
-                    ),
-                    Padding(
-                      padding: horizontalPadding,
-                      child: PurchasesTab(
-                        isForSpecialist: isForSpecialist,
-                        dateFormat: dateFormat,
-                        currency: currency,
-                        chartsTextStyle: chartsTextStyle,
-                        textDirection: textDirection,
-                        tabController: tabController,
-                      ),
-                    ),
-                    if (isForSpecialist == false)
-                      Padding(
-                        padding: horizontalPadding,
-                        child: FinancialManagementTab(
-                          dateFormat: dateFormat,
-                          currency: currency,
-                          chartsTextStyle: chartsTextStyle,
-                          textDirection: textDirection,
-                          tabController: tabController,
-                        ),
-                      ),
-                  ],
+                    );
+                  },
                 ),
-              );
-            },
+              ),
+            ],
           ),
         ),
       ),

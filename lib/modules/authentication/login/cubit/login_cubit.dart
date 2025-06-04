@@ -58,7 +58,7 @@ class LoginCubit extends Cubit<LoginState> {
   /// Start the login process.
   /// return true if the login process is successful, otherwise return false.
   ///
-  Future<Either<String, String>> sendOtp() async {
+  Future<Either<String, Map<String, dynamic>>> sendOtp() async {
     try {
       // Login user.
       return _userRepository
@@ -67,20 +67,20 @@ class LoginCubit extends Cubit<LoginState> {
             phoneNumber: state.phoneNumber,
           )
           .then(
-            (Either<ApiException, String> value) =>
+            (Either<ApiException, Map<String, dynamic>> value) =>
                 value.fold((ApiException l) {
               emit(state.copyWith(loginStatus: RequestStatus.failure));
-              return Left<String, String>(l.message);
-            }, (String otp) {
+              return Left<String, Map<String, dynamic>>(l.message);
+            }, (Map<String, dynamic> data) {
               emit(state.copyWith(loginStatus: RequestStatus.success));
 
-              return Right<String, String>(otp);
+              return Right<String, Map<String, dynamic>>(data);
             }),
           );
     } catch (error) {
       emit(state.copyWith(loginStatus: RequestStatus.failure));
       logger.e(error);
-      return Left<String, String>(LocaleKeys.error_happened.tr());
+      return Left<String, Map<String, dynamic>>(LocaleKeys.error_happened.tr());
     }
   }
 

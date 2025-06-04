@@ -72,9 +72,8 @@ extension PurchasesInvoiceListX on List<Purchase> {
   }) =>
       where(
         (Purchase purchase) =>
-            specialistsIds
-                .any((String id) => id == purchase.beneficiariesIds) ||
-            purchase.beneficiariesIds == salonId,
+            specialistsIds.any((String id) => id == purchase.beneficiaryId) ||
+            purchase.beneficiaryId == salonId,
       ).toList();
 
   /// Get details of total income of specialists
@@ -93,7 +92,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
               // Get the specialist of the purchase
               final dynamic user = specialistList.firstWhereOrNull(
                     (User specialist) =>
-                        specialist.id == purchase.beneficiariesIds,
+                        specialist.id == purchase.beneficiaryId,
                   ) ??
                   salon;
 
@@ -175,7 +174,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
                 filterData.paymentMethods.contains(purchase.paymentMethod)) &&
             (filterData.specialistsIds.isEmpty ||
                 filterData.specialistsIds.any(
-                  (String id) => purchase.beneficiariesIds.contains(id),
+                  (String id) => purchase.beneficiaryId == id,
                 )) &&
             (filterData.categories.isEmpty ||
                 filterData.categories.contains(purchase.category)) &&

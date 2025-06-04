@@ -48,6 +48,7 @@ class UserRepository extends AbstractRepository {
   final String _incentiveEndpoint = Endpoints.incentive;
   final String _registerDeviceEndpoint = Endpoints.registerDevice;
   final String _checkPasswordEndpoint = Endpoints.checkPassword;
+  final String _deactivateContractEndpoint = Endpoints.deactivateContract;
   final LocalUserDataSource _localUserDataSource = LocalUserDataSource();
 
   UserRepository({
@@ -88,7 +89,7 @@ class UserRepository extends AbstractRepository {
   ///
   /// returns:
   /// String containing the OTP code.
-  Future<Either<ApiException, String>> sendOtp({
+  Future<Either<ApiException, Map<String, dynamic>>> sendOtp({
     required String dialCode,
     required String phoneNumber,
   }) async {
@@ -104,22 +105,11 @@ class UserRepository extends AbstractRepository {
 
       final Map<String, dynamic> data = response.data ?? <String, dynamic>{};
 
-      final String? code = data['code'];
-
-      if (code != null) {
-        return Right<ApiException, String>(code);
-      } else {
-        return Left<ApiException, String>(
-          UnknownException(
-            message: response.statusMessage ?? LocaleKeys.error_happened.tr(),
-            url: sendOtpEndpoint,
-          ),
-        );
-      }
+      return Right<ApiException, Map<String, dynamic>>(data);
     } on ApiException catch (error) {
-      return Left<ApiException, String>(error);
+      return Left<ApiException, Map<String, dynamic>>(error);
     } catch (error) {
-      return Left<ApiException, String>(
+      return Left<ApiException, Map<String, dynamic>>(
         UnknownException(message: error.toString(), url: sendOtpEndpoint),
       );
     }
@@ -190,6 +180,7 @@ class UserRepository extends AbstractRepository {
     required String phoneNumber,
     required String verifyValue,
     required VerifyVia verifyVia,
+    required String objectId,
   }) async {
     const String verifyEndpoint = Endpoints.verifyOtp;
     try {
@@ -198,6 +189,7 @@ class UserRepository extends AbstractRepository {
         body: <String, dynamic>{
           'mobile_number': phoneNumber,
           'mobile_country_code': dialCode,
+          'object_id': objectId,
           'via': verifyVia.name,
           (verifyVia.isViaPhone
               ? 'code'
@@ -277,6 +269,7 @@ class UserRepository extends AbstractRepository {
     String dialCode,
     String phoneNumber,
     String code,
+    String objectId,
   ) async {
     const String endpoint = Endpoints.verifyNewPhoneNumber;
 
@@ -286,6 +279,7 @@ class UserRepository extends AbstractRepository {
         body: <String, String>{
           'mobile_number': phoneNumber,
           'mobile_country_code': dialCode,
+          'object_id': objectId,
           'otp': code,
         },
       );
@@ -428,6 +422,7 @@ class UserRepository extends AbstractRepository {
   Future<Either<ApiException, List<User>>> getUsers({
     bool forSwitchAccount = false,
     bool withoutAdmin = false,
+    bool onlyActive = false,
   }) async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
@@ -466,15 +461,23 @@ class UserRepository extends AbstractRepository {
       }
 
       final List<User> users = <User>[];
-      final Map<String, dynamic> response = await apiBaseHelper
-          .get(endpoint: _usersEndpoint)
-          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
+      final Map<String, dynamic> response = await apiBaseHelper.get(
+        endpoint: _usersEndpoint,
+        queryParameters: <String, dynamic>{
+          AppStrings.perPage: 10000,
+        },
+      ).then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
           users.add(User.fromResponse(item));
         }
       }
+
+      if (onlyActive) {
+        users.removeWhere((User user) => user.isActivated == false);
+      }
+
       if (withoutAdmin) {
         users.removeWhere((User user) => user.role == UserRole.admin);
       }
@@ -894,6 +897,7 @@ class UserRepository extends AbstractRepository {
     QueryList<Contract>? oldQueryList,
     PickerDateRange? pickedDateRange,
   }) async {
+    final String endpoint = Endpoints.salonContracts;
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
@@ -925,16 +929,25 @@ class UserRepository extends AbstractRepository {
       QueryList<Contract> newQueryList =
           oldQueryList ?? const QueryList<Contract>();
 
-      final Map<String, dynamic> response = await apiBaseHelper.get(
-        endpoint: _contractEndpoint,
+      final Map<String, dynamic> response = await apiBaseHelper.post(
+        endpoint: endpoint,
         queryParameters: <String, dynamic>{
           if (oldQueryList?.isNotLastPage ?? false)
             AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
-          'specialist[0]': userId,
+        },
+        body: <String, dynamic>{
+          'user_id': userId,
           if (pickedDateRange?.startDate != null &&
-              pickedDateRange?.endDate != null)
-            'createAt':
-                '${pickedDateRange?.startDate?.toLocalServerDateOnlyFormat},${pickedDateRange?.endDate?.toLocalServerDateOnlyFormat}',
+              pickedDateRange?.endDate != null) ...<String, dynamic>{
+            'start':
+                pickedDateRange?.startDate?.toLocalServerDateOnlyFormat ?? '',
+            'end': pickedDateRange?.endDate?.toLocalServerDateOnlyFormat ?? '',
+          },
+          // 'specialist[0]': userId,
+          // if (pickedDateRange?.startDate != null &&
+          //     pickedDateRange?.endDate != null)
+          //   'createAt':
+          //       '${pickedDateRange?.startDate?.toLocalServerDateOnlyFormat},${pickedDateRange?.endDate?.toLocalServerDateOnlyFormat}',
         },
       ).then(
         (Response<dynamic> value) => value.data ?? <String, dynamic>{},
@@ -975,7 +988,7 @@ class UserRepository extends AbstractRepository {
         stackTrace: stackTrace,
       );
       return Left<ApiException, QueryList<Contract>>(
-        UnknownException(message: error.toString(), url: _contractEndpoint),
+        UnknownException(message: error.toString(), url: endpoint),
       );
     }
   }
@@ -987,6 +1000,7 @@ class UserRepository extends AbstractRepository {
     QueryList<Incentive>? oldQueryList,
     PickerDateRange? pickedDateRange,
   }) async {
+    final String endpoint = Endpoints.bonuses;
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
@@ -1017,16 +1031,20 @@ class UserRepository extends AbstractRepository {
       QueryList<Incentive> newQueryList =
           oldQueryList ?? const QueryList<Incentive>();
 
-      final Map<String, dynamic> response = await apiBaseHelper.get(
-        endpoint: _incentiveEndpoint,
+      final Map<String, dynamic> response = await apiBaseHelper.post(
+        endpoint: endpoint,
         queryParameters: <String, dynamic>{
           if (oldQueryList?.isNotLastPage ?? false)
             AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
-          'specialist[0]': userId,
+        },
+        body: <String, dynamic>{
+          'user_id': userId,
           if (pickedDateRange?.startDate != null &&
-              pickedDateRange?.endDate != null)
-            'createAt':
-                '${pickedDateRange?.startDate?.toLocalServerDateOnlyFormat},${pickedDateRange?.endDate?.toLocalServerDateOnlyFormat}',
+              pickedDateRange?.endDate != null) ...<String, dynamic>{
+            'start':
+                pickedDateRange?.startDate?.toLocalServerDateOnlyFormat ?? '',
+            'end': pickedDateRange?.endDate?.toLocalServerDateOnlyFormat ?? '',
+          },
         },
       ).then(
         (Response<dynamic> value) => value.data ?? <String, dynamic>{},
@@ -1057,7 +1075,7 @@ class UserRepository extends AbstractRepository {
     } catch (error, stackTrace) {
       logger.e('Error', error: error, stackTrace: stackTrace);
       return Left<ApiException, QueryList<Incentive>>(
-        UnknownException(message: error.toString(), url: _incentiveEndpoint),
+        UnknownException(message: error.toString(), url: endpoint),
       );
     }
   }
@@ -1079,7 +1097,7 @@ class UserRepository extends AbstractRepository {
                       'user_id': incentive.specialistId,
                       'bouns_amount': incentive.amount,
                       'bouns_date':
-                          incentive.exchangeDate.toServerDateTimeOnlyFormat,
+                          incentive.exchangeDate.toLocalServerDateOnlyFormat,
                       if (incentive.note.isNotBlank)
                         'bouns_reason': incentive.note,
                     }
@@ -1087,7 +1105,7 @@ class UserRepository extends AbstractRepository {
                       'user_id': incentive.specialistId,
                       'discount_amount': incentive.amount,
                       'discount_date':
-                          incentive.exchangeDate.toServerDateTimeOnlyFormat,
+                          incentive.exchangeDate.toLocalServerDateOnlyFormat,
                       if (incentive.note.isNotBlank)
                         'discount_reason': incentive.note,
                     },
@@ -1178,15 +1196,15 @@ class UserRepository extends AbstractRepository {
   }
 
   /// Cancel contract.
-  /// - [contractId] is the id of the contract to be cancelled.
+  /// - [contractIds] is the id of the contract to be cancelled.
   Future<Either<ApiException, void>> cancelContract(
-    String contractId,
+    List<String> contractIds,
   ) async {
     try {
-      await apiBaseHelper.delete(
-        endpoint: _contractEndpoint,
-        body: <String, dynamic>{
-          'contract_id': contractId,
+      await apiBaseHelper.post(
+        endpoint: _deactivateContractEndpoint,
+        body: <String, List<String>>{
+          'ids': contractIds,
         },
       );
 

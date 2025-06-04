@@ -109,7 +109,10 @@ final class NewReservationHelpers {
                           ),
                         ),
                       ),
-                      if (reservation.status.isCompleted)
+                      if (reservation.status.isCompleted &&
+                          FirebaseRemoteConfig.instance.getBool(
+                            RemoteConfigKeys.isInvoiceGenerationEnabled,
+                          ))
                         Expanded(
                           child: ElevatedButton(
                             onPressed: () async {
@@ -247,7 +250,6 @@ final class NewReservationHelpers {
     }) handleReservationCreated,
     Function(Reservation)? onReservationCreated,
   }) async {
-    // ...full function code from previous onConfirmReservation...
     final String currency =
         salonSettings.currency.symbol ?? salonSettings.currency.code;
     final StackRouter appRouter = context.appRouter;
@@ -288,11 +290,23 @@ final class NewReservationHelpers {
       return;
     }
 
-    if (isSpecialistNotSelected ||
-        isServiceRequiredButNotSelected ||
-        isClientPhoneMissing) {
+    if (isSpecialistNotSelected) {
       context.showWarningSnackBar(
-        message: LocaleKeys.please_fill_out_the_form.tr(),
+        message: LocaleKeys.please_select_specialist.tr(),
+      );
+      return;
+    }
+
+    if (isServiceRequiredButNotSelected) {
+      context.showWarningSnackBar(
+        message: LocaleKeys.you_should_select_service_or_package.tr(),
+      );
+      return;
+    }
+
+    if (isClientPhoneMissing) {
+      context.showWarningSnackBar(
+        message: LocaleKeys.please_enter_client_phone_number.tr(),
       );
       return;
     }

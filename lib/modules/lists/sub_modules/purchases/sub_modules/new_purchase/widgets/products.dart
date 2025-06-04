@@ -288,7 +288,7 @@ class _ProductsState extends State<Products> {
                             );
                           },
                           validator: (String? value) => value.isBlank
-                              ? LocaleKeys.enter_product_quantity.tr()
+                              ? LocaleKeys.enter_product_price.tr()
                               : null,
                         ),
                       ),
@@ -320,7 +320,7 @@ class _ProductsState extends State<Products> {
                             );
                           },
                           validator: (String? value) => value.isBlank
-                              ? LocaleKeys.enter_product_price.tr()
+                              ? LocaleKeys.enter_product_quantity.tr()
                               : null,
                         ),
                       ),
@@ -472,6 +472,7 @@ class _ProductsState extends State<Products> {
                         NewPurchaseState state,
                       ) =>
                           GestureDetector(
+                        behavior: HitTestBehavior.opaque,
                         onTap: () {
                           if (!state.requestStatus.isLoading) {
                             newProductSheet(context: context);
@@ -480,7 +481,7 @@ class _ProductsState extends State<Products> {
                         child: DottedBorder(
                           options: const RectDottedBorderOptions(
                             strokeWidth: 1,
-                            color: kWhiteColor300,
+                            color: kPrimaryColor,
                             dashPattern: <double>[
                               8,
                               10,
@@ -493,7 +494,7 @@ class _ProductsState extends State<Products> {
                               child: Text(
                                 LocaleKeys.add_new_product.tr(),
                                 style: textTheme.titleLarge?.copyWith(
-                                  color: kDarkWhiteColor500,
+                                  color: kPrimaryColor,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),

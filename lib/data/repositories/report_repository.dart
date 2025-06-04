@@ -63,9 +63,9 @@ class ReportRepository extends AbstractRepository {
                 : <String, dynamic>{};
 
         FinancialReport financialReport = FinancialReport(
-          totalPurchasesCount: dataList['purchases_count'] ?? 0,
-          totalPurchases: dataList['total_amount']?.toDouble() ?? 0,
-          totalPurchasesProductsCount: dataList['products_count'] ?? 0,
+          totalPurchasesCount: int.tryParse(dataList['purchases_count']?.toString() ?? '') ?? 0,
+          totalPurchases: double.tryParse(dataList['total_amount']?.toString() ?? '') ?? 0,
+          totalPurchasesProductsCount: int.tryParse(dataList['products_count']?.toString() ?? '') ?? 0,
           higherMonths: dataList['months_by_amount'] is List<dynamic>
               ? (dataList['months_by_amount'] as List<dynamic>)
                   .map(
@@ -155,7 +155,7 @@ class ReportRepository extends AbstractRepository {
                 : <String, dynamic>{};
 
         FinancialReport financialReport = FinancialReport(
-          totalIncome: double.tryParse(dataMap['total_income'].toString()) ?? 0,
+          totalIncome: double.tryParse(dataMap['salon_income'].toString()) ?? 0,
           totalPurchases:
               double.tryParse(dataMap['total_purchases'].toString()) ?? 0,
           totalIncentives:
@@ -538,7 +538,7 @@ class ReportRepository extends AbstractRepository {
                 id: dataMap['id']?.toString(),
                 name: dataMap['name']?.toString() ?? '',
                 imgUrl: dataMap['img']?.toString(),
-                role: UserRole.from(dataMap['current_role']?.toString() ?? ''),
+                role: UserRole.from(dataMap['role']?.toString() ?? ''),
               ),
               totalIncome:
                   double.tryParse(dataMap['salon_income'].toString()) ?? 0,

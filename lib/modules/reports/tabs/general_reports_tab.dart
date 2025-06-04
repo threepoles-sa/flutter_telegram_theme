@@ -33,7 +33,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
         final String? error =
             await context.read<ReportsCubit>().fetchGeneralReport();
 
-        if (error?.isNotBlank ?? false) {
+        if ((error?.isNotBlank ?? false) && context.mounted) {
           context.showErrorSnackBar(
             message: error ?? LocaleKeys.error_happened.tr(),
           );
@@ -270,7 +270,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                               valueWidget: (_ReportsViewState().getItem)(
                                 textTheme: textTheme,
                                 title: LocaleKeys.products_count.tr(),
-                                value: '${report.totalPurchasesCount}',
+                                value: '${report.totalPurchasesProductsCount}',
                               ),
                             ),
                           ],

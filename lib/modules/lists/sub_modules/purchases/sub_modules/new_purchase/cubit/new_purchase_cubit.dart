@@ -4,7 +4,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/products_list.dart';
-import 'package:salon_template/data/extensions/user_list.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -30,12 +29,12 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
     this._purchasesRepository,
     this._userRepository, {
     required this.isDemoMode,
-    required User beneficiary,
+    User? selectedBeneficiary,
   }) : super(
           NewPurchaseState(
             activeIndex: 0,
             moduleStatus: RequestStatus.loading,
-            beneficiaries: <User>[beneficiary],
+            selectedBeneficiary: selectedBeneficiary,
             purchasedTime: DateTime.now(),
             purchasedDate: DateTime.now(),
             selectedCountry: Country.parse('EG'),
@@ -43,7 +42,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
         );
 
   /// Retrieve the list of suppliers & users
-  Future<bool> initModule({Function(List<Supplier>)? onSuppliersLoaded}) async {
+  Future<bool> initModule() async {
     if (isDemoMode) {
       emit(
         state.copyWith(
@@ -67,12 +66,11 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
                   },
                   (List<Supplier> value) {
                     suppliers = value;
-                    onSuppliersLoaded?.call(value);
                     return Right<ApiException, List<Object>>(value);
                   },
                 ),
               ),
-          _userRepository.getUsers().then(
+          _userRepository.getUsers(onlyActive: true).then(
                 (Either<ApiException, List<User>> value) => value.fold(
                   (ApiException error) {
                     emit(state.copyWith(moduleStatus: RequestStatus.failure));
@@ -155,15 +153,11 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
         ),
       );
 
-  void onSelectUser(User user) {
-    final List<User> users = state.beneficiaries.toList();
-    if (users.contains(user)) {
-      users.remove(user);
-    } else {
-      users.add(user);
-    }
-    emit(state.copyWith(users: users));
-  }
+  void setSelectedBeneficiary(User? user) => emit(
+        state.copyWith(
+          selectedBeneficiary: user,
+        ),
+      );
 
   void setPurchasedTime(DateTime time) =>
       emit(state.copyWith(purchasedTime: time));
@@ -191,7 +185,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       ..removeAt(index)
       ..insert(index, product);
 
-    emit(state.copyWith(products: products));
+    emit(state.copyWith(products: products, cost: products.getTotalCost));
   }
 
   /// Change payment method.
@@ -231,6 +225,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
 
     final Purchase newPurchase = Purchase(
       creatorId: userId,
+      beneficiary: state.selectedBeneficiary,
       boughtAt: DateTime(
         purchasedDate.year,
         purchasedDate.month,
@@ -249,7 +244,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       discount: state.cost - (state.credit + state.cash),
       totalPrice: state.cash + state.credit,
       actualPrice: state.cost,
-      beneficiariesIds: state.beneficiaries.ids,
+      beneficiaryId: state.selectedBeneficiary?.id,
       category: state.purchaseCategory ?? '',
       status: ElementStatus.completed,
     );

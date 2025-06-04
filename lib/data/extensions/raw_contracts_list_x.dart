@@ -20,7 +20,6 @@ extension RawContractsListX on List<RawContract> {
             contract.createdTime.isAtSameMomentAs(rawContract.createdTime) &&
             contract.specialistId == rawContract.specialistId,
       );
-
       // If such a Contract exists
       if (contract != null) {
         // If the RawContract is of type salary and the existing Contract is of type percentage
@@ -31,7 +30,7 @@ extension RawContractsListX on List<RawContract> {
           contracts.add(
             Contract(
               salaryId: rawContract.id,
-              percentageId: contract.salaryId,
+              percentageId: contract.percentageId,
               specialistId: contract.specialistId,
               createdTime: contract.createdTime,
               type: ContractType.salary_percentage_of_income,
@@ -64,11 +63,13 @@ extension RawContractsListX on List<RawContract> {
           // Add a new Contract to the list
           contracts.add(
             Contract(
-              salaryId: rawContract.id,
+              salaryId: rawContract.type.isSalaryOnly ? rawContract.id : null,
+              percentageId: rawContract.type.isPercentageOnly ? rawContract.id : null,
               specialistId: rawContract.specialistId,
               createdTime: rawContract.createdTime,
               type: rawContract.type,
-              salary: rawContract.amount,
+              salary: rawContract.type.isSalaryOnly ? rawContract.amount : 0,
+              percentage: rawContract.type.isPercentageOnly ? rawContract.amount : 0,
               isActive: rawContract.isActive,
             ),
           );
@@ -79,7 +80,8 @@ extension RawContractsListX on List<RawContract> {
         // Add a new Contract to the list
         contracts.add(
           Contract(
-            salaryId: rawContract.id,
+            salaryId: rawContract.type.isSalaryOnly ? rawContract.id : null,
+            percentageId: rawContract.type.isPercentageOnly ? rawContract.id : null,
             specialistId: rawContract.specialistId,
             createdTime: rawContract.createdTime,
             type: rawContract.type,

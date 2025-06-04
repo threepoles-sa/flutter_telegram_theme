@@ -317,42 +317,68 @@ class OpeningHoursView extends StatelessWidget {
                                   Expanded(
                                     child: Padding(
                                       padding: const EdgeInsets.all(8.0),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: <Widget>[
-                                          Text(
-                                            weekDay.name.tr().capitalizeFirst,
-                                            style: textTheme.titleMedium,
-                                          ),
-                                          const SizedBox(
-                                            height: 8,
-                                          ),
-                                          weekDay.isOpen
-                                              ? Text(
-                                                  weekDay.periods
-                                                      .map(
-                                                        (Period e) =>
-                                                            '${e.from.formatDateToTime(timeFormat: timeFormat)} - ${e.to.formatDateToTime(timeFormat: timeFormat)}',
+                                      child: weekDay.isOpen &&
+                                              weekDay.periods.isEmpty
+                                          ? Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: <Widget>[
+                                                const SizedBox(
+                                                  height: 16,
+                                                ),
+                                                Text(
+                                                  weekDay.name
+                                                      .tr()
+                                                      .capitalizeFirst,
+                                                  style: textTheme.titleMedium,
+                                                ),
+                                                const SizedBox(
+                                                  height: 16,
+                                                ),
+                                              ],
+                                            )
+                                          : Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: <Widget>[
+                                                Text(
+                                                  weekDay.name
+                                                      .tr()
+                                                      .capitalizeFirst,
+                                                  style: textTheme.titleMedium,
+                                                ),
+                                                const SizedBox(
+                                                  height: 8,
+                                                ),
+                                                weekDay.isOpen
+                                                    ? Text(
+                                                        weekDay.periods
+                                                            .map(
+                                                              (Period e) =>
+                                                                  '${e.from.formatDateToTime(timeFormat: timeFormat)} - ${e.to.formatDateToTime(timeFormat: timeFormat)}',
+                                                            )
+                                                            .join(' . '),
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        style: textTheme
+                                                            .bodyLarge
+                                                            ?.copyWith(
+                                                          color:
+                                                              kDarkWhiteColor400,
+                                                        ),
                                                       )
-                                                      .join(' . '),
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: textTheme.bodyLarge
-                                                      ?.copyWith(
-                                                    color: kDarkWhiteColor400,
-                                                  ),
-                                                )
-                                              : Text(
-                                                  LocaleKeys.closed.tr(),
-                                                  style: textTheme.bodyLarge
-                                                      ?.copyWith(
-                                                    color: kRedColor,
-                                                  ),
-                                              ),
-
-                                        ],
-                                      ),
+                                                    : Text(
+                                                        LocaleKeys.closed.tr(),
+                                                        style: textTheme
+                                                            .bodyLarge
+                                                            ?.copyWith(
+                                                          color: kRedColor,
+                                                        ),
+                                                      ),
+                                              ],
+                                            ),
                                     ),
                                   ),
 
@@ -364,8 +390,10 @@ class OpeningHoursView extends StatelessWidget {
                                         OpeningHoursState previous,
                                         OpeningHoursState current,
                                       ) =>
+                                          previous.requestStatus !=
+                                              current.requestStatus ||
                                           previous.weekDays[weekDayIndex] !=
-                                          current.weekDays[weekDayIndex],
+                                              current.weekDays[weekDayIndex],
                                       builder: (
                                         BuildContext context,
                                         OpeningHoursState state,
@@ -373,10 +401,12 @@ class OpeningHoursView extends StatelessWidget {
                                           Switch(
                                         value:
                                             state.weekDays[weekDayIndex].isOpen,
-                                        onChanged: (bool? status) =>
-                                            isFunctionActionAccessible(
-                                          context,
-                                        )
+                                        onChanged: (bool? status) => state
+                                                .requestStatus.isLoading
+                                            ? null
+                                            : isFunctionActionAccessible(
+                                                context,
+                                              )
                                                 ? context
                                                     .read<OpeningHoursCubit>()
                                                     .changeStatus(
@@ -421,6 +451,11 @@ class OpeningHoursView extends StatelessWidget {
                                                 behavior:
                                                     HitTestBehavior.opaque,
                                                 onTap: () async {
+                                                  if (state.requestStatus
+                                                      .isLoading) {
+                                                    return;
+                                                  }
+
                                                   if (!isFunctionActionAccessible(
                                                     context,
                                                   )) {
@@ -471,6 +506,10 @@ class OpeningHoursView extends StatelessWidget {
                                                 behavior:
                                                     HitTestBehavior.opaque,
                                                 onTap: () async {
+                                                  if (state.requestStatus
+                                                      .isLoading) {
+                                                    return;
+                                                  }
                                                   if (!isFunctionActionAccessible(
                                                     context,
                                                   )) {
@@ -520,10 +559,12 @@ class OpeningHoursView extends StatelessWidget {
                                               GestureDetector(
                                                 behavior:
                                                     HitTestBehavior.opaque,
-                                                onTap: () =>
-                                                    isFunctionActionAccessible(
-                                                  context,
-                                                )
+                                                onTap: () => state
+                                                        .requestStatus.isLoading
+                                                    ? null
+                                                    : isFunctionActionAccessible(
+                                                        context,
+                                                      )
                                                         ? context
                                                             .read<
                                                                 OpeningHoursCubit>()
@@ -550,40 +591,43 @@ class OpeningHoursView extends StatelessWidget {
                                 if (isUserAdmin)
                                   GestureDetector(
                                     behavior: HitTestBehavior.opaque,
-                                    onTap: () => isFunctionActionAccessible(
-                                      context,
-                                    )
-                                        ? context
-                                            .read<OpeningHoursCubit>()
-                                            .addPeriod(
-                                              weekDayIndex,
-                                              weekDay.periods.isEmpty
-                                                  ? Period(
-                                                      from: DateTime.now(),
-                                                      to: DateTime.now().add(
-                                                        const Duration(
-                                                          hours: 1,
+                                    onTap: () => state.requestStatus.isLoading
+                                        ? null
+                                        : isFunctionActionAccessible(
+                                            context,
+                                          )
+                                            ? context
+                                                .read<OpeningHoursCubit>()
+                                                .addPeriod(
+                                                  weekDayIndex,
+                                                  weekDay.periods.isEmpty
+                                                      ? Period(
+                                                          from: DateTime.now(),
+                                                          to: DateTime.now()
+                                                              .add(
+                                                            const Duration(
+                                                              hours: 1,
+                                                            ),
+                                                          ),
+                                                        )
+                                                      : Period(
+                                                          from: weekDay
+                                                              .periods.last.to
+                                                              .add(
+                                                            const Duration(
+                                                              hours: 1,
+                                                            ),
+                                                          ),
+                                                          to: weekDay
+                                                              .periods.last.to
+                                                              .add(
+                                                            const Duration(
+                                                              hours: 2,
+                                                            ),
+                                                          ),
                                                         ),
-                                                      ),
-                                                    )
-                                                  : Period(
-                                                      from: weekDay
-                                                          .periods.last.to
-                                                          .add(
-                                                        const Duration(
-                                                          hours: 1,
-                                                        ),
-                                                      ),
-                                                      to: weekDay
-                                                          .periods.last.to
-                                                          .add(
-                                                        const Duration(
-                                                          hours: 2,
-                                                        ),
-                                                      ),
-                                                    ),
-                                            )
-                                        : null,
+                                                )
+                                            : null,
                                     child: Padding(
                                       padding: const EdgeInsets.only(bottom: 8),
                                       child: RichText(

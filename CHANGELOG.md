@@ -1,8 +1,138 @@
 # Changelog
 
+
+## 1.0.2+6 (2025-06-03)
+
+- Fix: Showing reservation confirmation button only when the reservation is active.
+- Fix: Flutter workflow now removes broken Flutter cache before setup to prevent missing shared.sh errors in CI/CD.
+- Chore: Prepare env.dart for multi-flavor support using runtime flavor selection and generated env files.
+- Minor code and UI improvements.
+
+
+## 1.0.0 (2025-06-01)
+
+- Release version 1.0.0 with all features and improvements.
+
+
+## 0.0.65 (2025-06-1)
+
+- Feat: Deactivate specialist's contract.
+- Tiny Fixes.
+
+
+## 0.0.64 (2025-05-31)
+
+- Tiny Fixes.
+
+
+## 0.0.63 (2025-05-29)
+
+- Fix: exchange date of bonus/deduction.
+
+
+
+## 0.0.62 (2025-05-29)
+
+- Restrict specialists management to the salon owner only.
+- Disable deleting purchases from specialist and supervisor accounts.
+
+
+
+## 0.0.61 (2025-05-28)
+
+- Fix: User cards in financial report page.
+
+
+
+## 0.0.60 (2025-05-28)
+
+- Lock editing while submitting bonus form.
+
+
+## 0.0.59 (2025-05-28)
+
+- Update terms and conditions.
+- Unfocus AutoCompleteTextField when clicking outside of it.
+- Fix: Hijri date format in the reservation & purchases module.
+- Fix: Adding a created client to the reservation.
+
+
+## 0.0.58 (2025-05-27)
+
+- Remove bonus/deduction card after deleting a bonus/deduction.
+- Fix: Show only active users in the new bonus/deduction module.
+- Fix: current month filter in the financial report page.
+- Fix: Disable actions on deactivated users. 
+
+
+## 0.0.57 (2025-05-27)
+
+- Fix: Show only active users in the new bonus/deduction module.
+- Fix: current month filter in the financial report page.
+- Fix: Disable actions on deactivated users. 
+
+
+## 0.0.56 (2025-05-27)
+
+- Fix: Show only active users in the new purchases module.
+
+
+## 0.0.55 (2025-05-26)
+
+- Fix: package name.
+
+
+## 0.0.54 (2025-05-26)
+
+- Fix: package name.
+
+
+## 0.0.53 (2025-05-26)
+
+- Fix: creating an account without verification.
+
+
+
+## 0.0.52 (2025-05-26)
+
+- Purchases beneficiary.
+- Show bonus note.
+- Fix: form validation issues in the purchase form.
+
+
+## 0.0.51 (2025-05-25)
+
+- Update contracts and incentives endpoints, to fix filtering issues.
+- Loading indicators while updating specialist availability status.
+
+
+## 0.0.50 (2025-05-25)
+
+- Refactor: Split financial history contracts and incentives pages into separate part files for better modularity.
+- Integrate Firebase Remote Config and initialize it in all main entry points (dev, staging, production).
+- Update supervisor permission hints in translations for improved clarity.
+
+
+
+## 0.0.49 (2025-05-24)
+
+- Update name validation in the account information page.
+
+
+## 0.0.48 (2025-05-22)
+
+- Enable the supervisor to manage services.
+- Enhance charts in the financial report page.
+- Hide inactive users in the switch account page.
+- Fix updating working hours during loading.
+
+
 ## 0.0.47 (2025-05-22)
 
 - Upgrade to Flutter 3.32.0.
+- Remove user role from login page.
+- Improve validation messages for new reservation module.
+- Terms and Conditions button in the list page.
 
 
 ## 0.0.46 (2025-05-21)

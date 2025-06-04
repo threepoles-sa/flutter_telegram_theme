@@ -18,7 +18,10 @@ final class Endpoints {
 
   static const String customers = '/customers';
   static const String contract = '/salon_contracts';
+  static const String salonContracts = '/salonContracts';
+  static const String deactivateContract = '$salonContracts/deactivate';
   static const String incentive = '/bouns';
+  static const String bonuses = '/bonuses';
   static const String users = '/users';
   static const String upgradeUser = '$users/upgrade';
   static const String subscriptionDiscount = '/subscription_discount';
@@ -28,6 +31,8 @@ final class Endpoints {
   static const String verifyNewPhoneNumber = '$users/mobileNumbers/verify';
 
   static const String authentication = '/auth';
+  static const String sendRegistrationOtp = '$authentication/register/send';
+  static const String verifyRegistrationOtp = '$authentication/register/verify';
   static const String sendOtp = '$authentication/send';
   static const String verifyOtp = '$authentication/verify';
   static const String resendOtp = '$authentication/resend';

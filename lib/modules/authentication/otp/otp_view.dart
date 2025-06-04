@@ -11,6 +11,7 @@ import 'package:pinput/pinput.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
@@ -19,7 +20,6 @@ import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -32,7 +32,11 @@ class OtpView extends StatefulWidget {
   final String dialCode;
   final String phoneNumber;
   final String otp;
+  final String objectId;
 
+  /// The request body for registration.
+  /// This is used when the verification purpose is for registration.
+  final Map<String, dynamic>? registrationRequestBody;
 
   /// The purpose of the verification. It can be used for login, register, update password, or switch account.
   /// It is used to show the correct message to the user.
@@ -46,6 +50,8 @@ class OtpView extends StatefulWidget {
     required this.phoneNumber,
     required this.otp,
     required this.verificationPurpose,
+    required this.objectId,
+    this.registrationRequestBody,
     this.onOtpValidated,
     super.key,
   });
@@ -115,6 +121,7 @@ class _OtpViewState extends State<OtpView> {
     final StackRouter appRouter = context.appRouter;
     final String errorMessage = await context.read<OtpCubit>().validateOtp(
           context: context,
+          registrationBody: widget.registrationRequestBody,
           otp: otpController.text,
           dialCode: widget.dialCode,
           phoneNumber: widget.phoneNumber,
@@ -190,23 +197,27 @@ class _OtpViewState extends State<OtpView> {
         ),
         body: BlocProvider<OtpCubit>(
           create: (BuildContext context) {
+            final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
             final OtpCubit cubit = OtpCubit(
+              SalonRepository(
+                  apiBaseHelper: apiBaseHelper, salonId: '0', userId: ''),
               UserRepository(
-                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                apiBaseHelper: apiBaseHelper,
                 userId: '0',
                 salonId: '0',
               ),
               verificationPurpose: widget.verificationPurpose,
               otpCode: widget.otp,
+              objectId: widget.objectId,
             );
 
             // Send OTP code if otp is empty
-            if (widget.otp.isEmpty) {
-              cubit.resendOtp(
-                dialCode: widget.dialCode,
-                phoneNumber: widget.phoneNumber,
-              );
-            }
+            // if (widget.otp.isEmpty) {
+            //   cubit.resendOtp(
+            //     dialCode: widget.dialCode,
+            //     phoneNumber: widget.phoneNumber,
+            //   );
+            // }
 
             // Start resend OTP timer
             cubit.startTimer();
@@ -278,7 +289,7 @@ class _OtpViewState extends State<OtpView> {
                         current.isButtonEnabled != previous.isButtonEnabled ||
                         current.requestStatus != previous.requestStatus,
                     builder: (BuildContext context, OtpState state) => Pinput(
-                      length: 4,
+                      length: 6,
                       controller: otpController,
                       defaultPinTheme: kDefaultPinTheme,
                       onCompleted: (String value) => _submitForm(context),
@@ -292,7 +303,7 @@ class _OtpViewState extends State<OtpView> {
                       ),
                       onChanged: (String value) => context
                           .read<OtpCubit>()
-                          .changeButtonStatus(otpController.text.length == 4),
+                          .changeButtonStatus(otpController.text.length == 6),
                     ),
                   ),
                 ),
@@ -364,7 +375,7 @@ class _OtpViewState extends State<OtpView> {
                                           phoneNumber: widget.phoneNumber,
                                         )
                                         .then(
-                                          (Either<String, String> value) =>
+                                          (Either<String, void> value) =>
                                               value.fold(
                                             (String l) {
                                               CustomSnackBar.error(
@@ -372,13 +383,13 @@ class _OtpViewState extends State<OtpView> {
                                                 message: l,
                                               );
                                             },
-                                            (String r) {
-                                              flavor.isNotProduction
-                                                  ? CustomSnackBar.successful(
-                                                      context,
-                                                      message: r,
-                                                    )
-                                                  : null;
+                                            (_) {
+                                              CustomSnackBar.successful(
+                                                context,
+                                                message: LocaleKeys
+                                                    .otp_sent_successfully
+                                                    .tr(),
+                                              );
                                               _startListeningForUserConsent();
                                             },
                                           ),

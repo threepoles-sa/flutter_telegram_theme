@@ -16,6 +16,7 @@ import 'package:sharik_app_core/data/models/product.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/purchase_category.dart';
 import 'package:sharik_app_core/data/models/purchase_data_filter.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:sharik_app_core/data/models/supplier.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
@@ -62,12 +63,14 @@ class PurchasesRepository extends AbstractRepository {
         endpoint: purchasesEndpoint,
         body: FormData.fromMap(<String, dynamic>{
           'name': 'purchase',
-          'user_id': newPurchase.creatorId,
+          'user_id': newPurchase.beneficiary?.id,
           'date': newPurchase.boughtAt.toServerDateTimeOnlyFormat,
-          'status': newPurchase.status.name,
+          'status':
+              newPurchase.status.isCompleted ? 'paid' : newPurchase.status,
           'supplier_id': newPurchase.supplier?.id,
           'invoice_type': newPurchase.category,
-          'source_invoice_id': newPurchase.sourceInvoiceId,
+          if (newPurchase.sourceInvoiceId.isNotBlank)
+            'source_invoice_id': newPurchase.sourceInvoiceId,
           'payment_method': newPurchase.paymentMethod.name,
           'CardPaymentTotal': newPurchase.totalPriceCredit,
           'CashPaymentTotal': newPurchase.totalPriceCash,

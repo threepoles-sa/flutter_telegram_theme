@@ -138,6 +138,22 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
                     : purchase;
               }
 
+              // Assign creator and beneficiary to the purchase if they exist in the specialists list.
+              if (purchase.beneficiaryId != null) {
+                final User? beneficiary = specialists.firstWhereOrNull(
+                  (User element) => element.id == purchase.beneficiaryId,
+                );
+                purchase = beneficiary != null
+                    ? purchase.copyWith(beneficiary: beneficiary)
+                    : purchase;
+              }
+              final User? creator = specialists.firstWhereOrNull(
+                (User element) => element.id == purchase.creatorId,
+              );
+              purchase = creator != null
+                  ? purchase.copyWith(createdBy: creator)
+                  : purchase;
+
               purchasesList.add(purchase);
             }
 

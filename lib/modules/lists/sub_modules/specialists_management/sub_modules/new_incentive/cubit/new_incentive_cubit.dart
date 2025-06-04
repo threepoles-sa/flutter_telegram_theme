@@ -33,7 +33,7 @@ class NewIncentiveCubit extends Cubit<NewIncentiveState> {
   /// - void: If the operation is successful.
   Future<Either<String, void>> onInit({String? initialSpecialistId}) async {
     try {
-      return await _userRepository.getUsers(withoutAdmin: true).then(
+      return await _userRepository.getUsers(withoutAdmin: true, onlyActive: true).then(
             (Either<ApiException, List<User>> value) =>
                 value.fold((ApiException e) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));

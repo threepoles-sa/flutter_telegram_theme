@@ -19,9 +19,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -50,7 +48,6 @@ class _LoginViewState extends State<LoginView> {
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
-    final Size size = context.mediaQuery.size;
     final StackRouter appRouter = context.appRouter;
 
     return Scaffold(
@@ -73,7 +70,7 @@ class _LoginViewState extends State<LoginView> {
             mainAxisSize: MainAxisSize.max,
             children: <Widget>[
               // Top space
-              SizedBox(height: size.height * 0.1),
+              const Spacer(),
 
               // Login title
               Text(
@@ -249,7 +246,8 @@ class _LoginViewState extends State<LoginView> {
                                   ? context.read<LoginCubit>().endLoginProcess()
                                   : null,
                               onMoveToOTP: () async {
-                                final Either<String, String> result =
+                                final Either<String, Map<String, dynamic>>
+                                    result =
                                     await context.read<LoginCubit>().sendOtp();
 
                                 if (!context.mounted) {
@@ -261,7 +259,7 @@ class _LoginViewState extends State<LoginView> {
                                     CustomSnackBar.error(context, message: l);
                                     return false;
                                   },
-                                  (String otp) {
+                                  (Map<String, dynamic> data) {
                                     context.appRouter
                                         .push(
                                           OtpRoute(
@@ -271,7 +269,10 @@ class _LoginViewState extends State<LoginView> {
                                                 state.selectedCountry.phoneCode,
                                             phoneNumber:
                                                 _phoneNumberController.text,
-                                            otp: otp,
+                                            otp: data['otp'] ??
+                                                data['code'] ??
+                                                '',
+                                            objectId: data['object_id'] ?? '',
                                           ),
                                         )
                                         .whenComplete(
@@ -369,7 +370,7 @@ class _LoginViewState extends State<LoginView> {
                           ? null
                           : appRouter.push(const RegisterRoute()),
                       child: Text(
-                        LocaleKeys.create_new_account.tr(),
+                        LocaleKeys.create_new_salon_account.tr(),
                         style: textTheme.bodyLarge?.copyWith(
                           decoration: TextDecoration.underline,
                           decorationThickness: 1.5,

@@ -7,6 +7,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -19,15 +20,21 @@ part 'otp_state.dart';
 
 class OtpCubit extends Cubit<OtpState> {
   final UserRepository _userRepository;
+  final SalonRepository _salonRepository;
   late Timer timer;
   final VerificationPurpose verificationPurpose;
 
   OtpCubit(
+    this._salonRepository,
     this._userRepository, {
     required this.verificationPurpose,
     required String otpCode,
+    required String objectId,
   }) : super(
-          OtpState(sentOtpCode: otpCode),
+          OtpState(
+            objectId: objectId,
+            sentOtpCode: otpCode,
+          ),
         );
 
   /// Changes the status of the button.
@@ -42,6 +49,7 @@ class OtpCubit extends Cubit<OtpState> {
     required String dialCode,
     required String phoneNumber,
     required BuildContext context,
+    Map<String, dynamic>? registrationBody,
     Future<void> Function()? onSuccess,
   }) async {
     String errorMessage = '';
@@ -51,9 +59,49 @@ class OtpCubit extends Cubit<OtpState> {
     emit(otpSate);
 
     try {
-      if (verificationPurpose.isUpdateAccount) {
+      if (verificationPurpose.isRegister) {
+        await _salonRepository
+            .verifyRegister(
+              otp: otp,
+              registrationBody: registrationBody ?? <String, dynamic>{},
+              objectId: state.objectId,
+            )
+            .then(
+              (Either<ApiException, User> value) =>
+                  value.fold((ApiException l) {
+                errorMessage = l.message;
+                emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+              }, (User user) async {
+                // Updating locale data
+                await GetIt.I<AppServices>().signIn(
+                  verificationPurpose: verificationPurpose,
+                  context: context,
+                  user: user,
+                );
+
+                try {
+                  await onSuccess?.call();
+                  emit(
+                    otpSate.copyWith(requestStatus: RequestStatus.success),
+                  );
+                } catch (exception) {
+                  if (exception is ApiException) {
+                    errorMessage = exception.message;
+                  } else {
+                    errorMessage = LocaleKeys.error_happened.tr();
+                  }
+                  emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+                }
+              }),
+            );
+      } else if (verificationPurpose.isUpdateAccount) {
         await _userRepository
-            .verifyNewPhoneNumber(dialCode, phoneNumber, otp)
+            .verifyNewPhoneNumber(
+              dialCode,
+              phoneNumber,
+              otp,
+              state.objectId,
+            )
             .then(
               (Either<ApiException, void> value) =>
                   value.fold((ApiException l) {
@@ -92,6 +140,7 @@ class OtpCubit extends Cubit<OtpState> {
               dialCode: dialCode,
               phoneNumber: phoneNumber,
               verifyValue: otp,
+              objectId: state.objectId,
               verifyVia: VerifyVia.phone,
             )
             .then(
@@ -141,7 +190,7 @@ class OtpCubit extends Cubit<OtpState> {
   }
 
   /// Resend the OTP code.
-  Future<Either<String, String>> resendOtp({
+  Future<Either<String, void>> resendOtp({
     required String dialCode,
     required String phoneNumber,
   }) async {
@@ -159,42 +208,78 @@ class OtpCubit extends Cubit<OtpState> {
               logger.e(l);
               return Left<String, String>(l.message);
             }, (Map<String, dynamic> r) {
+              final String objectId = r['object_id'];
+
               logger.i(r);
               // Update state with new OTP code
               emit(
-                state.copyWith(sentOtpCode: r['otp'] ?? r['code']),
+                state.copyWith(
+                  objectId: objectId,
+                  sentOtpCode: r['otp'] ?? r['code'],
+                ),
               );
 
               // Start timer again
               startTimer();
 
-              return Right<String, String>(r['otp'] ?? r['code']);
+              return const Right<String, void>(null);
             });
           },
         );
+      } else if (verificationPurpose.isRegister) {
+        return await _salonRepository
+            .sendRegistrationOtp(
+          dialCode: dialCode,
+          phoneNumber: phoneNumber,
+        )
+            .then((Either<ApiException, Map<String, dynamic>> value) {
+          emit(state.copyWith(newOtpStatus: RequestStatus.ready));
+
+          return value.fold((ApiException l) {
+            logger.e(l);
+            return Left<String, String>(l.message);
+          }, (Map<String, dynamic> r) {
+            logger.i(r);
+
+            // Update state with new OTP code
+            emit(
+              state.copyWith(
+                objectId: r['object_id'],
+                sentOtpCode: r['otp'] ?? r['code'],
+              ),
+            );
+
+            // Start timer again
+            startTimer();
+            return const Right<String, void>(null);
+          });
+        });
       } else {
         return await _userRepository
             .sendOtp(
           dialCode: dialCode,
           phoneNumber: phoneNumber,
         )
-            .then((Either<ApiException, String> value) {
+            .then((Either<ApiException, Map<String, dynamic>> value) {
           emit(state.copyWith(newOtpStatus: RequestStatus.ready));
 
           return value.fold((ApiException l) {
             logger.e(l);
             return Left<String, String>(l.message);
-          }, (String r) {
+          }, (Map<String, dynamic> r) {
             logger.i(r);
 
             // Update state with new OTP code
-            emit(state.copyWith(sentOtpCode: r));
+            emit(
+              state.copyWith(
+                objectId: r['object_id'],
+                sentOtpCode: r['otp'] ?? r['code'],
+              ),
+            );
 
             // Start timer again
             startTimer();
-
-            // TODO: Remove this line in production.
-            return Right<String, String>(r);
+            return const Right<String, void>(null);
           });
         });
       }

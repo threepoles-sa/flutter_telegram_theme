@@ -10,7 +10,6 @@ import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
-import 'package:salon_template/data/extensions/user_list.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
@@ -196,10 +195,10 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
       // Retrieve all the specialists
       if (currentSpecialistId == null)
-        _userRepository.getUsers(withoutAdmin: true).then(
+        _userRepository.getUsers(withoutAdmin: true, onlyActive: true).then(
               (Either<ApiException, List<User>> value) => value.fold(
                 (ApiException l) => logger.e('Get users error: ${l.message}'),
-                (List<User> r) => specialists.addAll(r.getActive()),
+                (List<User> r) => specialists.addAll(r),
               ),
             ),
 
@@ -486,6 +485,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       client: state.isClintDataEnabled ? state.client : null,
       clearClient: !state.isClintDataEnabled,
     );
+
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
     if (isDemoMode) {
@@ -500,10 +500,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       return _reservationRepository
           .createReservation(
             reservation: newReservation,
-            // If clint id is null, then create a new client.
-            client: state.isClintDataEnabled && state.client?.id == null
-                ? state.client
-                : null,
+            // Pass client if client data is enabled and client exists
+            client: state.isClintDataEnabled ? state.client : null,
           )
           .then(
             (Either<ApiException, Tuple2<Reservation, Client?>> value) =>
@@ -560,7 +558,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             client: state.isClintDataEnabled ? state.client : null,
             clearClient: !state.isClintDataEnabled,
           ),
-          // If clint id is null, then create a new client.
+          // Pass new client only if client data is enabled and client has no ID (new client)
           newClient: state.isClintDataEnabled && state.client?.id == null
               ? state.client
               : null,

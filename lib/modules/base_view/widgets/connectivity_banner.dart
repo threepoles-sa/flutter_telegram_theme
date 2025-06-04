@@ -21,13 +21,11 @@ class ConnectivityBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!isConnected &&
-        displayMode == ConnectivityDisplayMode.toast) {
+    if (!isConnected && displayMode == ConnectivityDisplayMode.toast) {
       return _buildOfflineToast(context);
     }
 
-    if (!isConnected &&
-        displayMode == ConnectivityDisplayMode.banner) {
+    if (!isConnected && displayMode == ConnectivityDisplayMode.banner) {
       return _buildOfflineBanner();
     }
 

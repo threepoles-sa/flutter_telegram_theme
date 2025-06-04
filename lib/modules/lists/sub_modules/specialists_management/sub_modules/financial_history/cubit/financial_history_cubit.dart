@@ -34,15 +34,22 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
   void toggleContract(bool isContractShown) =>
       emit(state.copyWith(isContractShown: isContractShown));
 
-  Future<String?> initData({
-    PickerDateRange? dateRange,
-  }) async {
+  void setDateRange(PickerDateRange? dateRange) => emit(
+      state.copyWith(
+        dateRange: dateRange,
+        clearDateRange: dateRange == null,
+      ),
+    );
+
+  Future<String?> initData() async {
     try {
       emit(
         state.copyWith(
           requestStatus: RequestStatus.loading,
         ),
       );
+      final PickerDateRange? dateRange = state.dateRange;
+
       QueryList<Contract>? queryContractsResult;
       QueryList<Incentive>? queryIncentivesResult;
       String? errorMessage;
@@ -183,14 +190,12 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
       return await _userRepository.cancelIncentive(incentive.id ?? '').then(
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) => Left<String, Incentive>(l.message),
-              (r) {
+              (_) {
                 final Incentive updatedIncentive =
                     incentive.copyWith(deletedAt: DateTime.now());
                 final List<Incentive> incentives =
                     state.queryIncentives?.data.toList() ?? <Incentive>[];
-                final int index = incentives
-                    .indexWhere((Incentive e) => e.id == incentive.id);
-                incentives[index] = updatedIncentive;
+                incentives.removeWhere((Incentive e) => e.id == incentive.id);
 
                 emit(
                   state.copyWith(

@@ -762,67 +762,70 @@ class CustomBottomSheet {
             ),
 
             // Buttons
-            Row(
-              children: <Widget>[
-                // Apply button
-                Expanded(
-                  flex: 4,
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      await context.appRouter.maybePop();
-                      if (onConfirm != null) {
-                        DateTime? startDate =
-                            dateRangeController.selectedRange?.startDate;
-                        DateTime? endDate =
-                            dateRangeController.selectedRange?.endDate;
-
-                        logger.i('Start date: $startDate\nEnd date: $endDate');
-
-                        // if (startDate == null && endDate != null) {
-                        //   startDate = endDate.add(const Duration(days: 1));
-                        // } else if (startDate != null && endDate == null) {
-                        //   endDate = startDate.subtract(const Duration(days: 1));
-                        // }
-
-                        onConfirm.call(
-                          startDate,
-                          endDate,
-                          currentIsDateFilterFixed ? currentPeriodFilter : null,
-                          currentIsDateFilterFixed,
-                          currentIsAllMonthsSelected,
-                        );
-                      }
-                    },
-                    child: Text(
-                      LocaleKeys.show_results.tr(),
+            SafeArea(
+              top: false ,
+              child: Row(
+                children: <Widget>[
+                  // Apply button
+                  Expanded(
+                    flex: 4,
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        await context.appRouter.maybePop();
+                        if (onConfirm != null) {
+                          DateTime? startDate =
+                              dateRangeController.selectedRange?.startDate;
+                          DateTime? endDate =
+                              dateRangeController.selectedRange?.endDate;
+              
+                          logger.i('Start date: $startDate\nEnd date: $endDate');
+              
+                          // if (startDate == null && endDate != null) {
+                          //   startDate = endDate.add(const Duration(days: 1));
+                          // } else if (startDate != null && endDate == null) {
+                          //   endDate = startDate.subtract(const Duration(days: 1));
+                          // }
+              
+                          onConfirm.call(
+                            startDate,
+                            endDate,
+                            currentIsDateFilterFixed ? currentPeriodFilter : null,
+                            currentIsDateFilterFixed,
+                            currentIsAllMonthsSelected,
+                          );
+                        }
+                      },
+                      child: Text(
+                        LocaleKeys.show_results.tr(),
+                      ),
                     ),
                   ),
-                ),
-                kHorizontalSpace,
-
-                // Reset button
-                Expanded(
-                  flex: 2,
-                  child: ElevatedButton(
-                    onPressed: () => setState(() {
-                      dateRange = null;
-                      dateRangeController.selectedRange = null;
-                    }),
-                    style: kElevatedOutlinedButtonTheme,
-                    child: Text(
-                      LocaleKeys.reset.tr(),
-                      style:
-                          context.appTheme.elevatedButtonTheme.style?.textStyle
-                              ?.resolve(
-                                WidgetState.values.toSet(),
-                              )
-                              ?.copyWith(
-                                color: kDarkWhiteColor500,
-                              ),
+                  kHorizontalSpace,
+              
+                  // Reset button
+                  Expanded(
+                    flex: 2,
+                    child: ElevatedButton(
+                      onPressed: () => setState(() {
+                        dateRange = null;
+                        dateRangeController.selectedRange = null;
+                      }),
+                      style: kElevatedOutlinedButtonTheme,
+                      child: Text(
+                        LocaleKeys.reset.tr(),
+                        style:
+                            context.appTheme.elevatedButtonTheme.style?.textStyle
+                                ?.resolve(
+                                  WidgetState.values.toSet(),
+                                )
+                                ?.copyWith(
+                                  color: kDarkWhiteColor500,
+                                ),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),

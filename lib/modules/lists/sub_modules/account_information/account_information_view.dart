@@ -41,67 +41,93 @@ import 'package:three_poles_core_app/widgets/custom_rect_tween.dart';
 
 @RoutePage()
 class AccountInformationView extends StatefulWidget {
-  final bool isUserSpecialist;
-
-  final Salon salon;
-  final User user;
+  final Salon? salon;
+  final User? user;
 
   /// Callback to be invoked when the view is finished.
   /// The callback will return `true` if the data has been changed, otherwise `false`.
   final Function(User?, Salon?)? onUpdated;
 
-  AccountInformationView({
-    required this.salon,
-    required this.user,
+  const AccountInformationView({
+    this.salon,
+    this.user,
     this.onUpdated,
     super.key,
-  }) : isUserSpecialist = !user.role.isAdmin;
+  });
 
   @override
   State<AccountInformationView> createState() => _AccountInformationViewState();
 }
 
 class _AccountInformationViewState extends State<AccountInformationView> {
-  late User user = widget.user;
-  late Salon salon = widget.salon;
-  late final bool isUserSpecialist = widget.isUserSpecialist;
-
-  late final TextEditingController nameController = TextEditingController(
-    text: widget.isUserSpecialist ? widget.user.name : widget.salon.name,
-  );
-
-  late final TextEditingController phoneController = TextEditingController(
-    text: widget.user.fullPhoneNumber.formatPhoneNumber,
-  );
-
-  late final TextEditingController emailController = TextEditingController(
-    text: widget.user.email,
-  );
-
-  final TextEditingController commercialRegisterNameController =
-      TextEditingController();
-
   final AppServices appServices = GetIt.I.get<AppServices>();
-
   final ApiBaseHelper apiHelper = GetIt.I.get<ApiBaseHelper>();
+  
+  User? user;
+  Salon? salon;
+  bool isUserSpecialist = false;
+  bool isLoading = true;
+
+  late final TextEditingController nameController = TextEditingController();
+  late final TextEditingController phoneController = TextEditingController();
+  late final TextEditingController emailController = TextEditingController();
+  final TextEditingController commercialRegisterNameController = TextEditingController();
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
   final FocusNode emailFocusNode = FocusNode();
-
   final FocusNode confirmFocusNode = FocusNode();
 
-  late final SalonRepository salonRepository = SalonRepository(
-    apiBaseHelper: apiHelper,
-    userId: widget.user.id,
-    salonId: widget.salon.id,
-  );
+  SalonRepository? salonRepository;
+  UserRepository? userRepository;
 
-  late final UserRepository userRepository = UserRepository(
-    apiBaseHelper: apiHelper,
-    userId: widget.user.id,
-    salonId: widget.salon.id,
-  );
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    try {
+      // Get data from parameters if provided, otherwise from AppServices
+      user = widget.user ?? appServices.user;
+      salon = widget.salon ?? appServices.salon;
+      
+      if (user != null && salon != null) {
+        isUserSpecialist = !user!.role.isAdmin;
+        
+        // Initialize repositories
+        salonRepository = SalonRepository(
+          apiBaseHelper: apiHelper,
+          userId: user!.id,
+          salonId: salon!.id,
+        );
+        
+        userRepository = UserRepository(
+          apiBaseHelper: apiHelper,
+          userId: user!.id,
+          salonId: salon!.id,
+        );
+        
+        // Initialize text controllers with data
+        nameController.text = isUserSpecialist ? (user?.name ?? '') : (salon?.name ?? '');
+        phoneController.text = user?.fullPhoneNumber.formatPhoneNumber ?? '';
+        emailController.text = user?.email ?? '';
+        
+        setState(() {
+          isLoading = false;
+        });
+      } else {
+        // Handle case where data is not available
+        setState(() {
+          isLoading = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -115,6 +141,8 @@ class _AccountInformationViewState extends State<AccountInformationView> {
   }
 
   Future<void> _updatePassword(BuildContext context) async {
+    if (user == null || userRepository == null) return;
+    
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
     final StackRouter appRouter = context.appRouter;
@@ -273,19 +301,22 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                               () => isLoading = true,
                             );
                             // Move to OTP screen
-                            await userRepository
+                            await userRepository!
                                 .sendOtp(
-                                  dialCode: user.dialCode ?? '',
-                                  phoneNumber: user.phoneNumber ?? '',
+                                  dialCode: user!.dialCode ?? '',
+                                  phoneNumber: user!.phoneNumber ?? '',
                                 )
                                 .then(
-                                  (Either<ApiException, String> value) =>
+                                  (
+                                    Either<ApiException, Map<String, dynamic>>
+                                        value,
+                                  ) =>
                                       value.fold(
                                     (ApiException l) => CustomSnackBar.error(
                                       context,
                                       message: l.message,
                                     ),
-                                    (String otp) async {
+                                    (Map<String, dynamic> data) async {
                                       // Unfocus the text fields
                                       FocusScope.of(sheetContext).unfocus();
 
@@ -296,9 +327,11 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                       await appRouter
                                           .push(
                                         OtpRoute(
-                                          dialCode: user.dialCode ?? '',
-                                          phoneNumber: user.phoneNumber ?? '',
-                                          otp: otp,
+                                          dialCode: user?.dialCode ?? '',
+                                          phoneNumber: user?.phoneNumber ?? '',
+                                          otp:
+                                              data['otp'] ?? data['code'] ?? '',
+                                          objectId: data['object_id'] ?? '',
                                           verificationPurpose:
                                               VerificationPurpose
                                                   .updatePassword,
@@ -416,14 +449,23 @@ class _AccountInformationViewState extends State<AccountInformationView> {
         appBar: AppBar(
           title: Text(LocaleKeys.account_data.tr()),
         ),
-        body: BlocProvider<AccountInformationCubit>(
+        body: isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : user == null || salon == null || salonRepository == null || userRepository == null
+                ? Center(
+                    child: Text(
+                      'Unable to load account data',
+                      style: textTheme.bodyLarge,
+                    ),
+                  )
+                : BlocProvider<AccountInformationCubit>(
           create: (BuildContext context) => AccountInformationCubit(
-            salonRepository,
-            userRepository,
-            salon.id ?? '',
-            user.id ?? '',
-            user: user,
-            salon: user.role.isSpecialist ? null : salon,
+            salonRepository!,
+            userRepository!,
+            salon!.id ?? '',
+            user!.id ?? '',
+            user: user!,
+            salon: user!.role.isSpecialist ? null : salon,
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
@@ -518,15 +560,15 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                         backgroundColor: kWhiteColor200,
                                         backgroundImage: state.image == null
                                             ? isUserSpecialist
-                                                ? user.imgUrl == null
+                                                ? user?.imgUrl == null
                                                     ? kPersonPlaceholder.image
                                                     : CachedNetworkImageProvider(
-                                                        user.imgUrl ?? '',
+                                                        user?.imgUrl ?? '',
                                                       )
-                                                : salon.imagePath.isBlank
+                                                : salon?.imagePath?.isBlank ?? true
                                                     ? kPersonPlaceholder.image
                                                     : CachedNetworkImageProvider(
-                                                        salon.imagePath ?? '',
+                                                        salon?.imagePath ?? '',
                                                       )
                                             : kIsWeb
                                                 ? MemoryImage(
@@ -622,11 +664,17 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                     .setName(value),
                                 validator: (String? value) =>
                                     FormValidator.required(
-                                  value,
-                                  isUserSpecialist
-                                      ? LocaleKeys.enter_your_name.tr()
-                                      : LocaleKeys.enter_your_salon_name.tr(),
-                                ),
+                                      value,
+                                      isUserSpecialist
+                                          ? LocaleKeys.enter_your_name.tr()
+                                          : LocaleKeys.enter_your_salon_name
+                                              .tr(),
+                                    ) ??
+                                    ((value?.length ?? 0) < 3
+                                        ? LocaleKeys
+                                            .the_name_must_be_at_least_3_characters
+                                            .tr()
+                                        : null),
                               ),
                             ),
                           ),
@@ -647,43 +695,64 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                     color: kBlackColor900,
                                   ),
                                 ),
-                                suffixWidget: InkWell(
-                                  onTap: () => appRouter.push(
-                                    UpdatePhoneNumberRoute(
-                                      onPhoneNumberUpdated: (
-                                        User updatedClient,
-                                      ) {
-                                        phoneController.text = updatedClient
-                                            .fullPhoneNumber.formatPhoneNumber;
+                                suffixWidget: BlocBuilder<
+                                    AccountInformationCubit,
+                                    AccountInformationState>(
+                                  buildWhen: (
+                                    AccountInformationState previous,
+                                    AccountInformationState current,
+                                  ) =>
+                                      previous.requestStatus !=
+                                      current.requestStatus,
+                                  builder: (BuildContext context,
+                                          AccountInformationState state) =>
+                                      InkWell(
+                                    onTap: () => state.requestStatus.isLoading
+                                        ? null
+                                        : isFunctionNotAccessible(context)
+                                            ? null
+                                            : appRouter.push(
+                                                UpdatePhoneNumberRoute(
+                                                  onPhoneNumberUpdated: (
+                                                    User updatedClient,
+                                                  ) {
+                                                    phoneController.text =
+                                                        updatedClient
+                                                            .fullPhoneNumber
+                                                            .formatPhoneNumber;
 
-                                        widget.onUpdated
-                                            ?.call(updatedClient, null);
-                                      },
-                                    ),
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12.0,
-                                    ),
-                                    child: Row(
-                                      spacing: 8,
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: <Widget>[
-                                        Text(
-                                          LocaleKeys.update.tr(),
-                                          textAlign: TextAlign.center,
-                                          style: textTheme.bodyLarge?.copyWith(
-                                            color: kPrimaryColor,
+                                                    widget.onUpdated?.call(
+                                                      updatedClient,
+                                                      null,
+                                                    );
+                                                  },
+                                                ),
+                                              ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 12.0,
+                                      ),
+                                      child: Row(
+                                        spacing: 8,
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: <Widget>[
+                                          Text(
+                                            LocaleKeys.update.tr(),
+                                            textAlign: TextAlign.center,
+                                            style:
+                                                textTheme.bodyLarge?.copyWith(
+                                              color: kPrimaryColor,
+                                            ),
                                           ),
-                                        ),
-                                        const Icon(
-                                          Icons.edit,
-                                          color: kPrimaryColor,
-                                          size: 24,
-                                        ),
-                                      ],
+                                          const Icon(
+                                            Icons.edit,
+                                            color: kPrimaryColor,
+                                            size: 24,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -1502,11 +1571,12 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                     appRouter.push(
                                                       OtpRoute(
                                                         dialCode:
-                                                            user.dialCode ?? '',
+                                                            user?.dialCode ?? '',
                                                         phoneNumber:
-                                                            user.phoneNumber ??
+                                                            user?.phoneNumber ??
                                                                 '',
                                                         otp: '',
+                                                        objectId: '',
                                                         verificationPurpose:
                                                             VerificationPurpose
                                                                 .deleteAccount,
@@ -1515,11 +1585,13 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                           final Either<
                                                                   ApiException,
                                                                   void> result =
-                                                              await salonRepository
+                                                              await salonRepository!
                                                                   .deleteSalon();
                                                           return result.fold(
-                                                            (ApiException
-                                                                error) {
+                                                            (
+                                                              ApiException
+                                                                  error,
+                                                            ) {
                                                               throw error;
                                                             },
                                                             (_) {
@@ -1596,6 +1668,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                             isLoading: requestStatus.isLoading,
                             onLoadingText: LocaleKeys.saving_changes.tr(),
                             onPressed: () async {
+                              if (requestStatus.isLoading) {
+                                return;
+                              }
+
                               if (isFunctionNotAccessible(context)) {
                                 return;
                               }
