@@ -1,13 +1,13 @@
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:sharik_app_core/data/models/purchase.dart';
-import 'package:sharik_app_core/data/models/supplier.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:sharik_app_core/data/models/supplier.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
 
 part 'purchase_details_state.dart';
@@ -34,7 +34,7 @@ class PurchaseDetailsCubit extends Cubit<PurchaseDetailsState> {
         _purchasesRepository
             .getPurchase(purchaseId)
             .then((Either<ApiException, Purchase> value) => value.fold(
-                  (ApiException l) => throw l,
+                  (ApiException l) => l,
                   (Purchase purchase) => purchase,
                 )),
 
@@ -56,6 +56,14 @@ class PurchaseDetailsCubit extends Cubit<PurchaseDetailsState> {
       ];
 
       final List<dynamic> results = await Future.wait(futures);
+      
+      
+      // Check if purchase loading failed
+      if (results[0] is ApiException) {
+        emit(state.copyWith(requestStatus: RequestStatus.failure));
+        return;
+      }
+      
       final Purchase rawPurchase = results[0] as Purchase;
       final List<Supplier> allSuppliers = results[1] as List<Supplier>;
       final List<User> allUsers = results[2] as List<User>;

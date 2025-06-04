@@ -60,7 +60,7 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
         _reservationRepository
             .getReservation(id)
             .then((Either<ApiException, Reservation> value) => value.fold(
-                  (ApiException l) => throw l,
+                  (ApiException l) => l,
                   (Reservation reservation) => reservation,
                 )),
 
@@ -83,6 +83,13 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
       ];
 
       final List<dynamic> results = await Future.wait(futures);
+      
+      // Check if reservation loading failed
+      if (results[0] is ApiException) {
+        emit(state.copyWith(requestStatus: RequestStatus.failure));
+        return;
+      }
+      
       final Reservation rawReservation = results[0] as Reservation;
       final List<Service> allServices = results[1] as List<Service>;
       final List<ServicesPackage> allServicesPackages =

@@ -34,6 +34,7 @@ import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -770,6 +771,16 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                         BuildContext context,
                         ReservationDetailsState state,
                       ) {
+                        // Handle error state
+                        if (state.requestStatus == RequestStatus.failure) {
+                          return Center(
+                            child: Text(
+                              'Failed to load reservation details',
+                              style: textTheme.bodyLarge,
+                            ),
+                          );
+                        }
+                        
                         final Reservation? reservation = state.reservation;
                         
                         // Show loading state if reservation is not loaded yet

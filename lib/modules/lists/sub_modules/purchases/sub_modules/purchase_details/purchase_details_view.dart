@@ -123,11 +123,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
 
               return BlocBuilder<PurchaseDetailsCubit, PurchaseDetailsState>(
                 builder: (BuildContext context, PurchaseDetailsState state) {
-                  // Handle loading state
-                  if (state.requestStatus == RequestStatus.loading || state.purchase == null) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-
+                  
                   // Handle error state
                   if (state.requestStatus == RequestStatus.failure) {
                     return Center(
@@ -136,6 +132,11 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                         style: textTheme.bodyLarge,
                       ),
                     );
+                  }
+
+                  // Handle loading state
+                  if (state.requestStatus == RequestStatus.loading) {
+                    return const Center(child: CircularProgressIndicator());
                   }
 
                   final Purchase purchase = state.purchase!;
