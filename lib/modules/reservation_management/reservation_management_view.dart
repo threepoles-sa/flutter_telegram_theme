@@ -154,6 +154,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                   GetIt.I.registerSingleton(cubit);
                   GetIt.I.allReady();
                 }
+                cubit.init();
 
                 return cubit;
               },
