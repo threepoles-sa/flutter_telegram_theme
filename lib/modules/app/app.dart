@@ -102,9 +102,7 @@ class _MyAppState extends State<MyApp> {
             // Check if the TabsRouter is registered to handle the deep link navigation
             if (GetIt.I.isRegistered<TabsRouter>()) {
               // Extract and clean the path from the deep link URI
-              String path = deepLink.uri.path
-                  .replaceFirst('/salon/', '')
-                  .replaceFirst('navigation_bar/', '');
+              String path = deepLink.uri.path;
 
               // Construct the full path including query parameters if present
               String fullPath = deepLink.uri.query.isNotEmpty
@@ -121,8 +119,7 @@ class _MyAppState extends State<MyApp> {
               // Return DeepLink.none to indicate no further deep link handling is needed
               return DeepLink.none;
             } else {
-              String path = deepLink.uri.path.replaceFirst('salon/', '');
-
+              String path = deepLink.uri.path;
               deepLink.uri.queryParameters.isNotBlank
                   ? path += '?${deepLink.uri.query}'
                   : null;
