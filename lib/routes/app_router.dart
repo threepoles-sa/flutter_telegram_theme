@@ -190,10 +190,12 @@ class AppRouter extends RootStackRouter {
                       path: DeepLinks.reservationConfirm,
                       guards: <AutoRouteGuard>[SubscriptionGuard()],
                     ),
-                    // Confirm Reservation
+                    // Reservation Details
                     AutoRoute(
+                      restorationId: (RouteMatch route) =>
+                          '${route.name}-${route.pathParams.get('id')}',
                       page: ReservationDetailsRoute.page,
-                      path: DeepLinks.reservationDetails,
+                      path: '${DeepLinks.reservationDetails}/:id',
                     ),
                   ],
                 ),

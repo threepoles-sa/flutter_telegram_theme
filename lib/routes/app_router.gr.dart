@@ -891,25 +891,18 @@ class ReservationConfirmRouteArgs {
 class ReservationDetailsRoute
     extends PageRouteInfo<ReservationDetailsRouteArgs> {
   ReservationDetailsRoute({
-    required Reservation reservation,
-    required User specialist,
-    required User createdBy,
-    required List<Service> services,
-    required List<ServicesPackage> servicesPackages,
+    required String id,
     dynamic Function(Reservation)? onReservationUpdated,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
          ReservationDetailsRoute.name,
          args: ReservationDetailsRouteArgs(
-           reservation: reservation,
-           specialist: specialist,
-           createdBy: createdBy,
-           services: services,
-           servicesPackages: servicesPackages,
+           id: id,
            onReservationUpdated: onReservationUpdated,
            key: key,
          ),
+         rawPathParams: {'id': id},
          initialChildren: children,
        );
 
@@ -918,13 +911,13 @@ class ReservationDetailsRoute
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<ReservationDetailsRouteArgs>();
+      final pathParams = data.inheritedPathParams;
+      final args = data.argsAs<ReservationDetailsRouteArgs>(
+        orElse: () =>
+            ReservationDetailsRouteArgs(id: pathParams.getString('id')),
+      );
       return ReservationDetailsView(
-        reservation: args.reservation,
-        specialist: args.specialist,
-        createdBy: args.createdBy,
-        services: args.services,
-        servicesPackages: args.servicesPackages,
+        id: args.id,
         onReservationUpdated: args.onReservationUpdated,
         key: args.key,
       );
@@ -934,24 +927,12 @@ class ReservationDetailsRoute
 
 class ReservationDetailsRouteArgs {
   const ReservationDetailsRouteArgs({
-    required this.reservation,
-    required this.specialist,
-    required this.createdBy,
-    required this.services,
-    required this.servicesPackages,
+    required this.id,
     this.onReservationUpdated,
     this.key,
   });
 
-  final Reservation reservation;
-
-  final User specialist;
-
-  final User createdBy;
-
-  final List<Service> services;
-
-  final List<ServicesPackage> servicesPackages;
+  final String id;
 
   final dynamic Function(Reservation)? onReservationUpdated;
 
@@ -959,7 +940,7 @@ class ReservationDetailsRouteArgs {
 
   @override
   String toString() {
-    return 'ReservationDetailsRouteArgs{reservation: $reservation, specialist: $specialist, createdBy: $createdBy, services: $services, servicesPackages: $servicesPackages, onReservationUpdated: $onReservationUpdated, key: $key}';
+    return 'ReservationDetailsRouteArgs{id: $id, onReservationUpdated: $onReservationUpdated, key: $key}';
   }
 }
 
