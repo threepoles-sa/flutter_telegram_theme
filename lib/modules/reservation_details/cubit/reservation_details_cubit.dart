@@ -1,16 +1,17 @@
-import 'dart:convert';
-
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/invoice_helper.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
@@ -24,6 +25,7 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -33,19 +35,129 @@ part 'reservation_details_state.dart';
 
 class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
   final ReservationRepository _reservationRepository;
+  final UserRepository _userRepository;
+  final ServicesRepository _servicesRepository;
 
   ReservationDetailsCubit(
-    this._reservationRepository, {
-    required Reservation reservation,
-    required User specialist,
-    required User createdBy,
-  }) : super(
-          ReservationDetailsState(
-            reservation: reservation,
-            specialist: specialist,
-            createdBy: createdBy,
-          ),
+    this._reservationRepository,
+    this._userRepository,
+    this._servicesRepository,
+  ) : super(
+          const ReservationDetailsState(),
         );
+
+  Future<void> init({required String id}) async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+    try {
+      // Get user preferences for services loading
+      final UserPreferences userPreferences =
+          GetIt.I<UserSettingsCubit>().state.userPreferences;
+
+      // Load all data in parallel
+      final List<Future<dynamic>> futures = [
+        // Load the reservation
+        _reservationRepository
+            .getReservation(id)
+            .then((Either<ApiException, Reservation> value) => value.fold(
+                  (ApiException l) => throw l,
+                  (Reservation reservation) => reservation,
+                )),
+
+        // Load all services
+        _servicesRepository
+            .getAllServices(userPreferences: userPreferences)
+            .then((Either<ApiException, List<Service>> value) => value.fold(
+                  (ApiException l) => <Service>[],
+                  (List<Service> services) => services,
+                )),
+
+        // Load all services packages
+        _servicesRepository
+            .getAllServicesPackages(userPreferences: userPreferences)
+            .then((Either<ApiException, List<ServicesPackage>> value) =>
+                value.fold(
+                  (ApiException l) => <ServicesPackage>[],
+                  (List<ServicesPackage> packages) => packages,
+                )),
+      ];
+
+      final List<dynamic> results = await Future.wait(futures);
+      final Reservation rawReservation = results[0] as Reservation;
+      final List<Service> allServices = results[1] as List<Service>;
+      final List<ServicesPackage> allServicesPackages =
+          results[2] as List<ServicesPackage>;
+
+      // Populate the reservation with full service data
+      final Reservation populatedReservation = rawReservation.copyWith(
+        services:
+            allServices.getServicesByOrderItems(rawReservation.orderItems),
+        servicesPackage: allServicesPackages
+            .getServicesPackagesByOrderItems(rawReservation.orderItems),
+      );
+
+      // Extract user IDs from the reservation
+      final String? specialistId = populatedReservation.specialistId;
+      final String? createdById = populatedReservation.createdBy;
+
+      // Load the specialist and createdBy users in parallel
+      final List<Future<User?>> userFutures = <Future<User?>>[];
+
+      if (specialistId != null && specialistId.isNotEmpty) {
+        userFutures.add(
+          _userRepository.getUserById(specialistId).then(
+                (Either<ApiException, User> value) => value.fold(
+                  (ApiException l) {
+                    return null;
+                  },
+                  (User user) {
+                    return user;
+                  },
+                ),
+              ),
+        );
+      } else {
+        userFutures.add(Future.value(null));
+      }
+
+      if (createdById != null && createdById.isNotEmpty) {
+        userFutures.add(
+          _userRepository.getUserById(createdById).then(
+                (Either<ApiException, User> value) => value.fold(
+                  (ApiException l) {
+                    return null;
+                  },
+                  (User user) {
+                    return user;
+                  },
+                ),
+              ),
+        );
+      } else {
+        userFutures.add(Future.value(null));
+      }
+
+      // Wait for all user data to load
+      final List<User?> users = await Future.wait(userFutures);
+      final User? specialist = users[0];
+      final User? createdBy = users[1];
+
+      // Update state with all loaded data
+      emit(
+        state.copyWith(
+          requestStatus: RequestStatus.success,
+          reservation: populatedReservation,
+          specialist: specialist,
+          createdBy: createdBy,
+          paymentMethod: populatedReservation.paymentMethod,
+          cashValue: populatedReservation.totalPriceCash,
+          creditValue: populatedReservation.totalPriceCredit,
+        ),
+      );
+    } catch (error) {
+      emit(state.copyWith(requestStatus: RequestStatus.failure));
+    }
+  }
 
   /// Updating current [Reservation] object.
   void setReservation(Reservation reservation) =>
@@ -87,12 +199,17 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
     required String currency,
     required Salon salon,
   }) async {
+    // Early return if required data is not available
+    if (state.reservation == null || state.specialist == null) {
+      return LocaleKeys.error_occurred_while_generating_invoice.tr();
+    }
+
     emit(state.copyWith(generateInvoiceStatus: RequestStatus.loading));
     try {
       final InvoiceData invoiceData = InvoiceData(
         salonName: appServices.salon?.name ?? '',
-        creatorName: state.specialist.name,
-        reservation: state.reservation,
+        creatorName: state.specialist!.name,
+        reservation: state.reservation!,
         user: appServices.user!,
         currency: currency,
       );
@@ -105,12 +222,6 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
               )
             : null,
       );
-
-      final String customTemplate = await rootBundle.loadString(
-        'assets/templates/invoice_template_2.json',
-      );
-      final Map<String, dynamic> customTemplateMap =
-          json.decode(customTemplate);
 
       if (context.mounted) {
         return invoiceHelper
@@ -158,16 +269,21 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
   /// Return the updated reservation if the request is successful.
   /// Return String if the request is failed.
   Future<Either<String, Reservation>> completeReservation() async {
+    // Early return if reservation is not available
+    if (state.reservation == null) {
+      return const Left('Reservation data not available');
+    }
+
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
-    final double actualPrice = state.reservation.services.getTotalPrice +
-        state.reservation.servicesPackage.getTotalPrice;
+    final double actualPrice = state.reservation!.services.getTotalPrice +
+        state.reservation!.servicesPackage.getTotalPrice;
 
     final double cash = state.cashValue;
     final double credit = state.creditValue;
     final double totalPaid = cash + credit;
 
-    final Reservation reservation = state.reservation.copyWith(
+    final Reservation reservation = state.reservation!.copyWith(
       status: ElementStatus.completed,
       paymentMethod: state.paymentMethod,
       totalPriceCash: state.cashValue,
@@ -182,7 +298,8 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
           reservation: reservation,
         )
         .then(
-          (Either<ApiException, Tuple2<Reservation, Client?>> value) => value.fold(
+          (Either<ApiException, Tuple2<Reservation, Client?>> value) =>
+              value.fold(
             (ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               return Left<String, Reservation>(l.message);
@@ -227,8 +344,13 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
   /// Cancel the reservation.
   ///
   Future<Either<String, Reservation>> cancelReservation() async {
+    // Early return if reservation is not available
+    if (state.reservation == null) {
+      return const Left('Reservation data not available');
+    }
+
     emit(state.copyWith(requestStatus: RequestStatus.loading));
-    final Reservation reservation = state.reservation;
+    final Reservation reservation = state.reservation!;
 
     return _reservationRepository.cancelReservation(reservation.id).then(
           (Either<ApiException, void> value) => value.fold((ApiException l) {
