@@ -61,7 +61,9 @@ class _NavigationBarViewState extends State<NavigationBarView> {
 
             if (!_isInit) {
               _isInit = true;
-              GetIt.I.registerSingleton<TabsRouter>(tabsRouter);
+              GetIt.I.isRegistered<TabsRouter>()
+                ? null
+                : GetIt.I.registerSingleton<TabsRouter>(tabsRouter);
             }
 
             return PopScope(
