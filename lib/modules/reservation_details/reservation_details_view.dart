@@ -27,6 +27,7 @@ import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/reservation_details/cubit/reservation_details_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
+import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/outline_radio_button.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
@@ -773,11 +774,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                       ) {
                         // Handle error state
                         if (state.requestStatus == RequestStatus.failure) {
-                          return Center(
-                            child: Text(
-                              'Failed to load reservation details',
-                              style: textTheme.bodyLarge,
-                            ),
+                          return ErrorStateWidget(
+                            onRetry: () => context
+                                .read<ReservationDetailsCubit>()
+                                .init(id: widget.id),
                           );
                         }
                         
