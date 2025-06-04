@@ -642,9 +642,37 @@ class UserRepository extends AbstractRepository {
       );
 
       if (response['data'] != null) {
-        return Right<ApiException, User>(
-          User.fromJson(response['data']),
-        );
+        // The API returns a list of users, so we need to find the specific user by ID
+        final List<dynamic> userList = response['data'] as List<dynamic>;
+        if (userList.isNotEmpty) {
+          // Find the user with the matching ID
+          final Map<String, dynamic>? userMap = userList
+              .cast<Map<String, dynamic>>()
+              .firstWhere(
+                (Map<String, dynamic> user) => user['id'].toString() == userId,
+                orElse: () => <String, dynamic>{},
+              );
+          
+          if (userMap != null && userMap.isNotEmpty) {
+            return Right<ApiException, User>(
+              User.fromResponse(userMap),
+            );
+          } else {
+            return Left<ApiException, User>(
+              UnknownException(
+                message: 'No user found with id $userId',
+                url: _usersEndpoint,
+              ),
+            );
+          }
+        } else {
+          return Left<ApiException, User>(
+            UnknownException(
+              message: 'No user found with id $userId',
+              url: _usersEndpoint,
+            ),
+          );
+        }
       } else {
         return Left<ApiException, User>(
           UnknownException(
