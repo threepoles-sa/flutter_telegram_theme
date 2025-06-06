@@ -4,7 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:in_app_update/in_app_update.dart';
+// import 'package:in_app_update/in_app_update.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
@@ -34,28 +34,28 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => _checkForUpdate(context));
+    // WidgetsBinding.instance
+    //     .addPostFrameCallback((_) => _checkForUpdate(context));
   }
 
-  Future<void> _checkForUpdate(BuildContext context) async {
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      try {
-        final AppUpdateInfo updateInfo = await InAppUpdate.checkForUpdate();
-        if (updateInfo.updateAvailability ==
-            UpdateAvailability.updateAvailable) {
-          // Immediate update
-          await InAppUpdate.performImmediateUpdate();
-        }
-      } catch (e, s) {
-        // Optionally handle error (e.g., show a snackbar)
-        await Sentry.captureException(
-          'Error checking for update\n$e',
-          stackTrace: s,
-        );
-      }
-    }
-  }
+  // Future<void> _checkForUpdate(BuildContext context) async {
+  //   if (defaultTargetPlatform == TargetPlatform.android) {
+  //     try {
+  //       final AppUpdateInfo updateInfo = await InAppUpdate.checkForUpdate();
+  //       if (updateInfo.updateAvailability ==
+  //           UpdateAvailability.updateAvailable) {
+  //         // Immediate update
+  //         await InAppUpdate.performImmediateUpdate();
+  //       }
+  //     } catch (e, s) {
+  //       // Optionally handle error (e.g., show a snackbar)
+  //       await Sentry.captureException(
+  //         'Error checking for update\n$e',
+  //         stackTrace: s,
+  //       );
+  //     }
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {

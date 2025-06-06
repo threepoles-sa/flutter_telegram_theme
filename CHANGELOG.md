@@ -1,12 +1,32 @@
 # Changelog
 
 
-## 1.0.2+6 (2025-06-02)
+
+
+## 1.0.4 (2025-06-06)
+
+- Fix: App name typo from "Sharik" to "Shareek" in Android string resources.
+- Enhancement: Update WhatsApp contact URL to use Firebase Remote Config for dynamic support number management.
+
+
+## 1.0.3 (2025-06-04)
+
+- Fix: Add/Remove services in packages.
+- Feat: Add `showDate` parameter to `PurchaseCard` widget for conditional date display in grouped views.
+- Feat: Add `ableToDateGroup` getter to `SortBy` enum for date-based grouping logic.
+- Enhancement: Refactor environment configuration system with consistent naming (`EnvDev`, `EnvStaging`, `EnvProd`) and generated files.
+- Enhancement: Add centralized `_get<T>` helper method to `Env` class to reduce code duplication.
+- Enhancement: Add `SafeArea` wrappers to all action buttons in filter sections for better device compatibility.
+- Chore: Remove error throwing for unknown flavors in environment configurations for better resilience.
+
+
+## 1.0.2+6 (2025-06-03)
 
 - Fix: Showing reservation confirmation button only when the reservation is active.
 - Fix: Flutter workflow now removes broken Flutter cache before setup to prevent missing shared.sh errors in CI/CD.
 - Chore: Prepare env.dart for multi-flavor support using runtime flavor selection and generated env files.
 - Minor code and UI improvements.
+
 
 ## 1.0.0 (2025-06-01)
 
