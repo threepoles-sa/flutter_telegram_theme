@@ -1,6 +1,14 @@
 # Changelog
 
 
+
+
+## 1.0.4 (2025-06-06)
+
+- Fix: App name typo from "Sharik" to "Shareek" in Android string resources.
+- Enhancement: Update WhatsApp contact URL to use Firebase Remote Config for dynamic support number management.
+
+
 ## 1.0.3 (2025-06-04)
 
 - Fix: Add/Remove services in packages.
