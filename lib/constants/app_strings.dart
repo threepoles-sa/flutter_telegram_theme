@@ -1,8 +1,18 @@
+import 'package:firebase_remote_config/firebase_remote_config.dart';
+import 'package:salon_template/constants/remote_config_keys.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+
 final class AppStrings {
   AppStrings._();
 
   static const String appId = 'com.threepoles.sharik';
-  static const String whatsappContactUrl = 'https://wa.me/966542585793';
+  static String get whatsappContactUrl {
+    final String supportNumber =
+        FirebaseRemoteConfig.instance.getString(RemoteConfigKeys.supportNumber);
+
+    return 'https://wa.me/${supportNumber.isNotBlank ? supportNumber : '201034065358'}';
+  }
+
   static const String sunday = 'Sunday';
   static const String monday = 'Monday';
   static const String tuesday = 'Tuesday';
