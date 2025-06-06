@@ -155,6 +155,8 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                       ) =>
                           previous.requestStatus != current.requestStatus ||
                           previous.specialists != current.specialists ||
+                          previous.filterData != current.filterData ||
+                          previous.purchases != current.purchases ||
                           previous.dailyPurchases != current.dailyPurchases,
                       builder: (
                         BuildContext context,
@@ -426,118 +428,186 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                               ),
                                             ),
                                     ]
-                                  : <Widget>[
-                                      for (String dayIndex
-                                          in dailyPurchases.keys)
-                                        SliverStickyHeader.builder(
-                                          builder: (
-                                            BuildContext context,
-                                            SliverStickyHeaderState state,
-                                          ) {
-                                            final Purchase firstPurchase =
-                                                dailyPurchases[dayIndex]!.first;
-                                            return Container(
-                                              width: size.width,
-                                              color: kPrimaryColor100,
-                                              padding: const EdgeInsets.all(
-                                                14.0,
-                                              ),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: <Widget>[
-                                                  // Date
-                                                  Column(
-                                                    mainAxisSize:
-                                                        MainAxisSize.min,
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: <Widget>[
-                                                      // Day name
-                                                      Text(
-                                                        firstPurchase.boughtAt
-                                                            .getDayName(
-                                                          languageCode,
-                                                        ),
-                                                        style: textTheme
-                                                            .titleMedium
-                                                            ?.copyWith(
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                        ),
-                                                      ),
-
-                                                      // Date
-                                                      RichText(
-                                                        text: TextSpan(
-                                                          style: textTheme
-                                                              .bodyLarge
-                                                              ?.copyWith(
-                                                            color:
-                                                                kGrayColor500,
+                                  : (state.filterData.sortBy?.ableToDateGroup ??
+                                          true)
+                                      ? dailyPurchases.keys.map(
+                                          (String dayIndex) =>
+                                              SliverStickyHeader.builder(
+                                            builder: (
+                                              BuildContext context,
+                                              SliverStickyHeaderState state,
+                                            ) {
+                                              final Purchase firstPurchase =
+                                                  dailyPurchases[dayIndex]!
+                                                      .first;
+                                              return Container(
+                                                width: size.width,
+                                                color: kPrimaryColor100,
+                                                padding: const EdgeInsets.all(
+                                                  14.0,
+                                                ),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: <Widget>[
+                                                    // Date
+                                                    Column(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .start,
+                                                      children: <Widget>[
+                                                        // Day name
+                                                        Text(
+                                                          firstPurchase.boughtAt
+                                                              .getDayName(
+                                                            languageCode,
                                                           ),
-                                                          children: <InlineSpan>[
-                                                            // Hijri date
-                                                            TextSpan(
-                                                              text:
-                                                                  '${firstPurchase.boughtAt.getHijriDate(
-                                                                dateFormat:
-                                                                    dateFormat,
-                                                                languageCode:
-                                                                    languageCode,
-                                                              )} ${LocaleKeys.hijri.tr()}',
-                                                            ),
+                                                          style: textTheme
+                                                              .titleMedium
+                                                              ?.copyWith(
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                          ),
+                                                        ),
 
-                                                            const TextSpan(
-                                                              text: ' - ',
+                                                        // Date
+                                                        RichText(
+                                                          text: TextSpan(
+                                                            style: textTheme
+                                                                .bodyLarge
+                                                                ?.copyWith(
+                                                              color:
+                                                                  kGrayColor500,
                                                             ),
-
-                                                            // Gregorian date
-                                                            WidgetSpan(
-                                                              child: Text(
-                                                                firstPurchase
-                                                                    .boughtAt
-                                                                    .formatDate(
+                                                            children: <InlineSpan>[
+                                                              // Hijri date
+                                                              TextSpan(
+                                                                text:
+                                                                    '${firstPurchase.boughtAt.getHijriDate(
                                                                   dateFormat:
                                                                       dateFormat,
-                                                                ),
-                                                                style: textTheme
-                                                                    .bodyLarge
-                                                                    ?.copyWith(
-                                                                  color:
-                                                                      kGrayColor500,
-                                                                ),
-                                                                textDirection:
-                                                                    TextDirection
-                                                                        .ltr,
+                                                                  languageCode:
+                                                                      languageCode,
+                                                                )} ${LocaleKeys.hijri.tr()}',
                                                               ),
-                                                            ),
-                                                            TextSpan(
-                                                              text:
-                                                                  ' ${LocaleKeys.gregorian.tr()}',
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
 
-                                                  // Numbers of purchases in this day
-                                                  Text(
-                                                    '(${dailyPurchases[dayIndex]!.length})',
-                                                    style: textTheme.titleMedium
-                                                        ?.copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w500,
+                                                              const TextSpan(
+                                                                text: ' - ',
+                                                              ),
+
+                                                              // Gregorian date
+                                                              WidgetSpan(
+                                                                child: Text(
+                                                                  firstPurchase
+                                                                      .boughtAt
+                                                                      .formatDate(
+                                                                    dateFormat:
+                                                                        dateFormat,
+                                                                  ),
+                                                                  style: textTheme
+                                                                      .bodyLarge
+                                                                      ?.copyWith(
+                                                                    color:
+                                                                        kGrayColor500,
+                                                                  ),
+                                                                  textDirection:
+                                                                      TextDirection
+                                                                          .ltr,
+                                                                ),
+                                                              ),
+                                                              TextSpan(
+                                                                text:
+                                                                    ' ${LocaleKeys.gregorian.tr()}',
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ],
                                                     ),
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                          },
-                                          sliver: ResponsiveSliverGridList(
+
+                                                    // Numbers of purchases in this day
+                                                    Text(
+                                                      '(${dailyPurchases[dayIndex]!.length})',
+                                                      style: textTheme
+                                                          .titleMedium
+                                                          ?.copyWith(
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            },
+                                            sliver: ResponsiveSliverGridList(
+                                              minItemWidth: kMinItemWidthRGL,
+                                              maxItemsPerRow:
+                                                  kMaxItemsPerRowRGL,
+                                              verticalGridSpacing:
+                                                  kVerticalGridSpacingRGL,
+                                              sliverChildBuilderDelegateOptions:
+                                                  kSliverChildBuilderDelegateOptionsRGL,
+                                              verticalGridMargin:
+                                                  kVerticalGridMargin,
+                                              horizontalGridMargin:
+                                                  kHorizontalGridSpacingRGL,
+                                              children:
+                                                  dailyPurchases[dayIndex]!
+                                                      .asMap()
+                                                      .entries
+                                                      .map((
+                                                MapEntry<int, Purchase> entry,
+                                              ) {
+                                                final Purchase purchase =
+                                                    entry.value;
+                                                final User beneficiary = state
+                                                        .specialists
+                                                        .firstWhereOrNull(
+                                                      (User element) =>
+                                                          element.id ==
+                                                          purchase
+                                                              .beneficiaryId,
+                                                    ) ??
+                                                    kNullUser;
+                                                return PurchaseCard(
+                                                  currency: currency,
+                                                  purchase: purchase,
+                                                  dateFormat: dateFormat,
+                                                  timeFormat: timeFormat,
+                                                  user: beneficiary,
+                                                  showDate: false,
+                                                  onTap: () =>
+                                                      isFunctionActionAccessible(
+                                                    action: FunctionAction
+                                                        .localAction,
+                                                  )
+                                                          ? context.router.push(
+                                                              PurchaseDetailsRoute(
+                                                                purchase:
+                                                                    purchase,
+                                                                onPurchaseUpdated:
+                                                                    (
+                                                                  Purchase
+                                                                      updatedPurchase,
+                                                                ) =>
+                                                                        context
+                                                                            .read<PurchasesManagementCubit>()
+                                                                            .updatePurchase(
+                                                                              updatedPurchase,
+                                                                            ),
+                                                              ),
+                                                            )
+                                                          : null,
+                                                );
+                                              }).toList(),
+                                            ),
+                                          ),
+                                        )
+                                      : <Widget>[
+                                          ResponsiveSliverGridList(
                                             minItemWidth: kMinItemWidthRGL,
                                             maxItemsPerRow: kMaxItemsPerRowRGL,
                                             verticalGridSpacing:
@@ -548,14 +618,8 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                 kVerticalGridMargin,
                                             horizontalGridMargin:
                                                 kHorizontalGridSpacingRGL,
-                                            children: dailyPurchases[dayIndex]!
-                                                .asMap()
-                                                .entries
-                                                .map((
-                                              MapEntry<int, Purchase> entry,
-                                            ) {
-                                              final Purchase purchase =
-                                                  entry.value;
+                                            children: state.purchases.data
+                                                .map((Purchase purchase) {
                                               final User beneficiary = state
                                                       .specialists
                                                       .firstWhereOrNull(
@@ -564,12 +628,13 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                         purchase.beneficiaryId,
                                                   ) ??
                                                   kNullUser;
-
                                               return PurchaseCard(
                                                 currency: currency,
                                                 purchase: purchase,
+                                                dateFormat: dateFormat,
                                                 timeFormat: timeFormat,
                                                 user: beneficiary,
+                                                showDate: true,
                                                 onTap: () =>
                                                     isFunctionActionAccessible(
                                                   action: FunctionAction
@@ -596,8 +661,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                               );
                                             }).toList(),
                                           ),
-                                        ),
-                                    ],
+                                        ],
                               if (dailyPurchases.isNotEmpty)
                                 const FooterLocator.sliver(
                                   clearExtent: false,
@@ -610,32 +674,35 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                   ),
 
                   // New purchase button
-                  BlocBuilder<PurchasesManagementCubit,
-                      PurchasesManagementState>(
-                    builder: (
-                      BuildContext context,
-                      PurchasesManagementState state,
-                    ) =>
-                        Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: ElevatedButton(
-                        onPressed: () async => isFunctionActionAccessible(
-                          action: FunctionAction.addPurchase,
-                        )
-                            ? appRouter.push(
-                                NewPurchaseRoute(
-                                  onPurchaseAdded: (Purchase purchase) =>
-                                      context
-                                          .read<PurchasesManagementCubit>()
-                                          .updatePurchases(),
-                                ),
-                              )
-                            : null,
-                        child: Text(
-                          LocaleKeys.adding_purchase.tr(),
-                          style: textTheme.titleLarge?.copyWith(
-                            color: kWhiteColor,
-                            fontWeight: FontWeight.w500,
+                  SafeArea(
+                    top: false,
+                    child: BlocBuilder<PurchasesManagementCubit,
+                        PurchasesManagementState>(
+                      builder: (
+                        BuildContext context,
+                        PurchasesManagementState state,
+                      ) =>
+                          Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: ElevatedButton(
+                          onPressed: () async => isFunctionActionAccessible(
+                            action: FunctionAction.addPurchase,
+                          )
+                              ? appRouter.push(
+                                  NewPurchaseRoute(
+                                    onPurchaseAdded: (Purchase purchase) =>
+                                        context
+                                            .read<PurchasesManagementCubit>()
+                                            .updatePurchases(),
+                                  ),
+                                )
+                              : null,
+                          child: Text(
+                            LocaleKeys.adding_purchase.tr(),
+                            style: textTheme.titleLarge?.copyWith(
+                              color: kWhiteColor,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                       ),
