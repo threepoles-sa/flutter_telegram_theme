@@ -2,8 +2,8 @@ name: Flutter Firebase Distribution
 
 on:
   push:
-    tags:
-      - "v*" # Trigger on tags starting with 'v'
+    branches:
+      - ahmed
 
 jobs:
   build-and-deploy:
@@ -17,7 +17,7 @@ jobs:
       - name: Checkout main project
         uses: https://github.com/actions/checkout@v4
         with:
-          fetch-depth: 0 # Needed for tag description
+          fetch-depth: 0 # Needed for build number comparison
           path: main_project
 
       - name: Checkout TP Flutter Packages
@@ -27,6 +27,30 @@ jobs:
           path: tp_flutter_packages
           ref: ahmed
           token: ${{ secrets.REPO_ACCESS }} # Required for private repos
+
+      # Check if build number has changed
+      - name: Check build number change
+        id: check_build_number
+        working-directory: main_project
+        run: |
+          # Get current build number from pubspec.yaml
+          CURRENT_BUILD_NUMBER=$(grep -E '^version:' pubspec.yaml | sed -E 's/.*\+([0-9]+)$/\1/')
+          echo "Current build number: $CURRENT_BUILD_NUMBER"
+
+          # Get previous build number from the last commit
+          PREVIOUS_BUILD_NUMBER=$(git show HEAD~1:pubspec.yaml | grep -E '^version:' | sed -E 's/.*\+([0-9]+)$/\1/' || echo "0")
+          echo "Previous build number: $PREVIOUS_BUILD_NUMBER"
+
+          # Compare build numbers
+          if [ "$CURRENT_BUILD_NUMBER" = "$PREVIOUS_BUILD_NUMBER" ]; then
+            echo "Build number has not changed. Stopping the workflow."
+            echo "BUILD_NUMBER_CHANGED=false" >> $GITEA_OUTPUT
+            exit 1
+          else
+            echo "Build number has changed from $PREVIOUS_BUILD_NUMBER to $CURRENT_BUILD_NUMBER. Continuing with deployment."
+            echo "BUILD_NUMBER_CHANGED=true" >> $GITEA_OUTPUT
+            echo "CURRENT_BUILD_NUMBER=$CURRENT_BUILD_NUMBER" >> $GITEA_OUTPUT
+          fi
 
       # Setup Java 17
       - name: Setup Java 17
@@ -44,7 +68,7 @@ jobs:
           # sdk version
           # see https://developer.android.com/studio/releases/platforms
           # It will always be installed.
-          sdk-version: 34
+          sdk-version: 35
 
           cmake-version: 3.22.1
 
@@ -63,13 +87,13 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.32.1
+          flutter-version: 3.32.2
           channel: stable
 
-      # - name: Fix Flutter permissions
-      #   run: |
-      #     sudo chown -R $(whoami) /opt/hostedtoolcache/flutter/
-      #     flutter --version
+      - name: Fix Flutter permissions
+        run: |
+          sudo chown -R $(whoami) /opt/hostedtoolcache/flutter/
+          flutter --version
 
       # Create secure files
       - name: Create .env file
@@ -112,7 +136,7 @@ jobs:
         working-directory: main_project
         run: |
           flutter build apk --release --no-tree-shake-icons -t .\lib\main_staging.dart  --flavor staging
-          
+
       # Extract latest release notes from CHANGELOG.md
       - name: Extract latest release notes
         id: extract_release_notes
@@ -136,7 +160,7 @@ jobs:
           # Escape newlines and quotes for Gitea output
           ESCAPED_RELEASE_NOTES=$(echo "$RELEASE_NOTES" | sed ':a;N;$!ba;s/\n/\\n/g' | sed 's/"/\\"/g')
           echo "RELEASE_NOTES=${ESCAPED_RELEASE_NOTES}" >> $GITEA_OUTPUT
-          
+
       # Decode Firebase token
       - name: Decode Firebase token
         id: decode_token
@@ -174,16 +198,16 @@ jobs:
       #     files: |-
       #       main_project/build/app/outputs/flutter-apk/app-release.apk
 
-
       # Gotify Notification
       - name: Gotify Notification
         uses: eikendev/gotify-action@master
         if: always()
         with:
-          gotify_api_base: '${{ secrets.GOTIFY_API_BASE }}'
-          gotify_app_token: '${{ secrets.GOTIFY_APP_TOKEN }}'
-          notification_title: ${{ job.status == 'success' && format('BP Client {0} has been deployed successfully', gitea.ref_name) || format('BP Client {0} deployment failed', gitea.ref_name) }}
+          gotify_api_base: "${{ secrets.GOTIFY_API_BASE }}"
+          gotify_app_token: "${{ secrets.GOTIFY_APP_TOKEN }}"
+          notification_title: ${{ job.status == 'success' && format('BP Client build {0} has been deployed successfully', steps.check_build_number.outputs.CURRENT_BUILD_NUMBER) || format('BP Client build {0} deployment failed', steps.check_build_number.outputs.CURRENT_BUILD_NUMBER) }}
           notification_message: |
             Version: ${{ gitea.ref_name }}
+            Build Number: ${{ steps.check_build_number.outputs.CURRENT_BUILD_NUMBER }}
             Project: BP Client
             Build: ${{ github.run_id }}
