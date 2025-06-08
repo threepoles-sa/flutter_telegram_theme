@@ -90,10 +90,10 @@ jobs:
           flutter-version: 3.32.2
           channel: stable
 
-      - name: Fix Flutter permissions
-        run: |
-          sudo chown -R $(whoami) /opt/hostedtoolcache/flutter/
-          flutter --version
+      # - name: Fix Flutter permissions
+      #   run: |
+      #     sudo chown -R $(whoami) /opt/hostedtoolcache/flutter/
+      #     flutter --version
 
       # Create secure files
       - name: Create .env file
