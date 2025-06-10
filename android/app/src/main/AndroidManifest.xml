@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-sdk android:maxSdkVersion="34" android:minSdkVersion="24"/>
+    <uses-sdk android:maxSdkVersion="35" android:minSdkVersion="24"/>
+
 
     <!-- Queries for external app launching -->
     <queries>

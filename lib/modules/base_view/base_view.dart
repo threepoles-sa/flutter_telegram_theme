@@ -213,13 +213,53 @@ class BaseView extends StatelessWidget {
                           ),
                         ),
                       ),
-                    );
-                  }
-                  return const SizedBox.shrink();
-                },
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        } catch (e, s) {
+          // Handle any exceptions that may occur
+          logger.e(
+            'Error showing exit confirmation dialog: $e',
+            stackTrace: s,
+          );
+        }
+      },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarBrightness: Brightness.light,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarColor: kPrimaryColor,
+        ),
+        child: Column(
+          children: <Widget>[
+            if (kDebugMode)
+              Material(
+                child: SafeArea(
+                  bottom: false,
+                  child: Container(
+                    padding: const EdgeInsets.all(4.0),
+                    color: flavor == Flavor.dev
+                        ? Colors.red
+                        : flavor == Flavor.staging
+                            ? Colors.blue
+                            : Colors.green,
+                    child: Center(
+                      child: Text(
+                        flavor.name.toUpperCase(),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ],
-          ),
+            const Expanded(child: AutoRouter()),
+          ],
         ),
       ),
     );

@@ -206,6 +206,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         ReservationManagementState previous,
                         ReservationManagementState current,
                       ) =>
+                          previous.filterData != current.filterData ||
                           previous.reservations != current.reservations ||
                           previous.dailyReservations !=
                               current.dailyReservations ||
@@ -484,188 +485,274 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                             ),
                                     ]
                                   : <Widget>[
-                                      for (String dayIndex
-                                          in dailyReservations.keys)
-                                        SliverStickyHeader.builder(
-                                          builder: (
-                                            BuildContext context,
-                                            SliverStickyHeaderState state,
-                                          ) {
-                                            final Reservation firstReservation =
-                                                dailyReservations[dayIndex]!
-                                                    .first;
-                                            return Container(
-                                              width: size.width,
-                                              color: kPrimaryColor100,
-                                              padding: const EdgeInsets.all(14),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: <Widget>[
-                                                  // Date
-                                                  Column(
-                                                    mainAxisSize:
-                                                        MainAxisSize.min,
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: <Widget>[
-                                                      // Day name
-                                                      Text(
-                                                        firstReservation
-                                                            .startTime
-                                                            .getDayName(
-                                                          languageCode,
-                                                        ),
-                                                        style: textTheme
-                                                            .titleMedium
-                                                            ?.copyWith(
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                        ),
-                                                      ),
-
-                                                      // Date
-                                                      RichText(
-                                                        text: TextSpan(
-                                                          style: textTheme
-                                                              .bodyLarge
-                                                              ?.copyWith(
-                                                            color:
-                                                                kGrayColor500,
+                                      if (state.filterData.sortBy
+                                              ?.ableToDateGroup ??
+                                          true)
+                                        ...dailyReservations.keys.map(
+                                          (String dayIndex) =>
+                                              SliverStickyHeader.builder(
+                                            builder: (
+                                              BuildContext context,
+                                              SliverStickyHeaderState state,
+                                            ) {
+                                              final Reservation
+                                                  firstReservation =
+                                                  dailyReservations[dayIndex]!
+                                                      .first;
+                                              return Container(
+                                                width: size.width,
+                                                color: kPrimaryColor100,
+                                                padding:
+                                                    const EdgeInsets.all(14),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: <Widget>[
+                                                    // Date
+                                                    Column(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .start,
+                                                      children: <Widget>[
+                                                        // Day name
+                                                        Text(
+                                                          firstReservation
+                                                              .startTime
+                                                              .getDayName(
+                                                            languageCode,
                                                           ),
-                                                          children: <InlineSpan>[
-                                                            // Hijri date
-                                                            TextSpan(
-                                                              text:
-                                                                  '${firstReservation.startTime.getHijriDate(dateFormat: dateFormat, languageCode: languageCode)} ${LocaleKeys.hijri.tr()}',
-                                                            ),
-
-                                                            const TextSpan(
-                                                              text: ' - ',
-                                                            ),
-
-                                                            // Gregorian date
-                                                            WidgetSpan(
-                                                              child: Text(
-                                                                firstReservation
-                                                                    .startTime
-                                                                    .formatDate(
-                                                                  dateFormat:
-                                                                      dateFormat,
-                                                                ),
-                                                                style: textTheme
-                                                                    .bodyLarge
-                                                                    ?.copyWith(
-                                                                  color:
-                                                                      kGrayColor500,
-                                                                ),
-                                                                textDirection:
-                                                                    TextDirection
-                                                                        .ltr,
-                                                              ),
-                                                            ),
-                                                            TextSpan(
-                                                              text:
-                                                                  ' ${LocaleKeys.gregorian.tr()}',
-                                                            ),
-                                                          ],
+                                                          style: textTheme
+                                                              .titleMedium
+                                                              ?.copyWith(
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                          ),
                                                         ),
-                                                      ),
-                                                    ],
-                                                  ),
 
-                                                  // Numbers of reservations in this day
-                                                  Text(
-                                                    '(${dailyReservations[dayIndex]!.length})',
-                                                    style: textTheme.titleMedium
-                                                        ?.copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                          },
-                                          sliver: ResponsiveSliverGridList(
-                                            minItemWidth: kMinItemWidthRGL,
-                                            maxItemsPerRow: kMaxItemsPerRowRGL,
-                                            verticalGridSpacing:
-                                                kVerticalGridSpacingRGL,
-                                            sliverChildBuilderDelegateOptions:
-                                                kSliverChildBuilderDelegateOptionsRGL,
-                                            verticalGridMargin:
-                                                kVerticalGridMargin,
-                                            horizontalGridMargin:
-                                                kHorizontalGridSpacingRGL,
-                                            children: List<Widget>.generate(
-                                              dailyReservations[dayIndex]!
-                                                  .length,
-                                              (int i) {
-                                                final Reservation reservation =
-                                                    dailyReservations[
-                                                        dayIndex]![i];
-                                                final User specialist = state
-                                                        .specialists
-                                                        .firstWhereOrNull(
-                                                      (User element) =>
-                                                          element.id ==
-                                                          reservation
-                                                              .specialistId,
-                                                    ) ??
-                                                    state.specialists
-                                                        .firstOrNull ??
-                                                    kNullUser;
-                                                final User createdBy = state
-                                                        .specialists
-                                                        .firstWhereOrNull(
-                                                      (User element) =>
-                                                          element.id ==
-                                                          reservation.createdBy,
-                                                    ) ??
-                                                    state.specialists
-                                                        .firstOrNull ??
-                                                    kNullUser;
-                                                final List<Service> services =
-                                                    reservation.services;
-                                                final List<ServicesPackage>
-                                                    servicesPackages =
-                                                    reservation.servicesPackage;
-                                                return ReservationCard(
-                                                  currency: currency,
-                                                  timeFormat: timeFormat,
-                                                  reservation: reservation,
-                                                  specialist: specialist,
-                                                  services: services,
-                                                  servicesPackages:
-                                                      servicesPackages,
-                                                  onPress: () => appRouter.push(
-                                                    ReservationDetailsRoute(
-                                                      reservation:
-                                                          dailyReservations[
-                                                              dayIndex]![i],
-                                                      specialist: specialist,
-                                                      createdBy: createdBy,
-                                                      services: services,
-                                                      servicesPackages:
-                                                          servicesPackages,
-                                                      onReservationUpdated: (
-                                                        Reservation value,
-                                                      ) =>
-                                                          context
-                                                              .read<
-                                                                  ReservationManagementCubit>()
-                                                              .updateReservation(
-                                                                value,
+                                                        // Date
+                                                        RichText(
+                                                          text: TextSpan(
+                                                            style: textTheme
+                                                                .bodyLarge
+                                                                ?.copyWith(
+                                                              color:
+                                                                  kGrayColor500,
+                                                            ),
+                                                            children: <InlineSpan>[
+                                                              // Hijri date
+                                                              TextSpan(
+                                                                text:
+                                                                    '${firstReservation.startTime.getHijriDate(dateFormat: dateFormat, languageCode: languageCode)} ${LocaleKeys.hijri.tr()}',
                                                               ),
+
+                                                              const TextSpan(
+                                                                text: ' - ',
+                                                              ),
+
+                                                              // Gregorian date
+                                                              WidgetSpan(
+                                                                child: Text(
+                                                                  firstReservation
+                                                                      .startTime
+                                                                      .formatDate(
+                                                                    dateFormat:
+                                                                        dateFormat,
+                                                                  ),
+                                                                  style: textTheme
+                                                                      .bodyLarge
+                                                                      ?.copyWith(
+                                                                    color:
+                                                                        kGrayColor500,
+                                                                  ),
+                                                                  textDirection:
+                                                                      TextDirection
+                                                                          .ltr,
+                                                                ),
+                                                              ),
+                                                              TextSpan(
+                                                                text:
+                                                                    ' ${LocaleKeys.gregorian.tr()}',
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ],
                                                     ),
-                                                  ),
-                                                );
-                                              },
+
+                                                    // Numbers of reservations in this day
+                                                    Text(
+                                                      '(${dailyReservations[dayIndex]!.length})',
+                                                      style: textTheme
+                                                          .titleMedium
+                                                          ?.copyWith(
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            },
+                                            sliver: ResponsiveSliverGridList(
+                                              minItemWidth: kMinItemWidthRGL,
+                                              maxItemsPerRow:
+                                                  kMaxItemsPerRowRGL,
+                                              verticalGridSpacing:
+                                                  kVerticalGridSpacingRGL,
+                                              sliverChildBuilderDelegateOptions:
+                                                  kSliverChildBuilderDelegateOptionsRGL,
+                                              verticalGridMargin:
+                                                  kVerticalGridMargin,
+                                              horizontalGridMargin:
+                                                  kHorizontalGridSpacingRGL,
+                                              children: List<Widget>.generate(
+                                                dailyReservations[dayIndex]!
+                                                    .length,
+                                                (int i) {
+                                                  final Reservation
+                                                      reservation =
+                                                      dailyReservations[
+                                                          dayIndex]![i];
+                                                  final User specialist = state
+                                                          .specialists
+                                                          .firstWhereOrNull(
+                                                        (User element) =>
+                                                            element.id ==
+                                                            reservation
+                                                                .specialistId,
+                                                      ) ??
+                                                      state.specialists
+                                                          .firstOrNull ??
+                                                      kNullUser;
+                                                  final User createdBy = state
+                                                          .specialists
+                                                          .firstWhereOrNull(
+                                                        (User element) =>
+                                                            element.id ==
+                                                            reservation
+                                                                .createdBy,
+                                                      ) ??
+                                                      state.specialists
+                                                          .firstOrNull ??
+                                                      kNullUser;
+                                                  final List<Service> services =
+                                                      reservation.services;
+                                                  final List<ServicesPackage>
+                                                      servicesPackages =
+                                                      reservation
+                                                          .servicesPackage;
+                                                  return ReservationCard(
+                                                    currency: currency,
+                                                    timeFormat: timeFormat,
+                                                    reservation: reservation,
+                                                    specialist: specialist,
+                                                    dateFormat:  dateFormat,
+                                                    services: services,
+                                                    servicesPackages:
+                                                        servicesPackages,
+                                                    onPress: () =>
+                                                        appRouter.push(
+                                                      ReservationDetailsRoute(
+                                                        reservation:
+                                                            dailyReservations[
+                                                                dayIndex]![i],
+                                                        specialist: specialist,
+                                                        createdBy: createdBy,
+                                                        services: services,
+                                                        servicesPackages:
+                                                            servicesPackages,
+                                                        onReservationUpdated: (
+                                                          Reservation value,
+                                                        ) =>
+                                                            context
+                                                                .read<
+                                                                    ReservationManagementCubit>()
+                                                                .updateReservation(
+                                                                  value,
+                                                                ),
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
+                                              ),
                                             ),
                                           ),
+                                        )
+                                      else
+                                        ResponsiveSliverGridList(
+                                          minItemWidth: kMinItemWidthRGL,
+                                          maxItemsPerRow: kMaxItemsPerRowRGL,
+                                          verticalGridSpacing:
+                                              kVerticalGridSpacingRGL,
+                                          sliverChildBuilderDelegateOptions:
+                                              kSliverChildBuilderDelegateOptionsRGL,
+                                          verticalGridMargin:
+                                              kVerticalGridMargin,
+                                          horizontalGridMargin:
+                                              kHorizontalGridSpacingRGL,
+                                          children: state.reservations.data.map(
+                                            (Reservation reservation) {
+                                              final User specialist = state
+                                                      .specialists
+                                                      .firstWhereOrNull(
+                                                    (User element) =>
+                                                        element.id ==
+                                                        reservation
+                                                            .specialistId,
+                                                  ) ??
+                                                  state.specialists
+                                                      .firstOrNull ??
+                                                  kNullUser;
+                                              final User createdBy = state
+                                                      .specialists
+                                                      .firstWhereOrNull(
+                                                    (User element) =>
+                                                        element.id ==
+                                                        reservation.createdBy,
+                                                  ) ??
+                                                  state.specialists
+                                                      .firstOrNull ??
+                                                  kNullUser;
+                                              final List<Service> services =
+                                                  reservation.services;
+                                              final List<ServicesPackage>
+                                                  servicesPackages =
+                                                  reservation.servicesPackage;
+                                              return ReservationCard(
+                                                currency: currency,
+                                                dateFormat: dateFormat,
+                                                timeFormat: timeFormat,
+                                                showDate: true,
+                                                reservation: reservation,
+                                                specialist: specialist,
+                                                services: services,
+                                                servicesPackages:
+                                                    servicesPackages,
+                                                onPress: () => appRouter.push(
+                                                  ReservationDetailsRoute(
+                                                    reservation: reservation,
+                                                    specialist: specialist,
+                                                    createdBy: createdBy,
+                                                    services: services,
+                                                    servicesPackages:
+                                                        servicesPackages,
+                                                    onReservationUpdated: (
+                                                      Reservation value,
+                                                    ) =>
+                                                        context
+                                                            .read<
+                                                                ReservationManagementCubit>()
+                                                            .updateReservation(
+                                                              value,
+                                                            ),
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                          ).toList(),
                                         ),
                                     ],
                               if (dailyReservations.isNotEmpty)

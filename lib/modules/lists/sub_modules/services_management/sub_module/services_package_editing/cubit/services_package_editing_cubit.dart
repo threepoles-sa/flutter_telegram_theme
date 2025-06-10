@@ -6,6 +6,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:sharik_app_core/data/extensions/list_extension.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
@@ -40,15 +41,6 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
 
   void setServices(List<Service>? services) =>
       emit(state.copyWith(services: services));
-
-  void removeService(String serviceId) {
-    if (state.services != null) {
-      List<Service> updatedServices = state.services!
-          .where((Service service) => service.id != serviceId)
-          .toList();
-      emit(state.copyWith(services: updatedServices));
-    }
-  }
 
   void setPrice(double price) => emit(state.copyWith(price: price));
 
@@ -95,8 +87,6 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
 
   Future<Either<String, ServicesPackage>> updatePackage({
     required ServicesPackage servicesPackage,
-    List<String>? newServicesIds,
-    List<String>? removedServicesIds,
   }) async {
     // Validate the form.
     if (state.services == null || state.services!.isEmpty) {
@@ -105,6 +95,20 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
       );
     }
 
+    List<String>? newServicesIds;
+    // Set newServicesIds based on the original package
+    // If there is no changes between the original package services and the current services,
+    // we can use the original package services ids to avoid unnecessary updates.
+    //
+    if (state.originalPackage != null &&
+        state.originalPackage!.services.isNotEmpty &&
+        state.originalPackage!.services
+            .getDifference(state.services ?? <Service>[])
+            .isNotEmpty) {
+      newServicesIds =
+          state.services!.map((Service service) => service.id).toList();
+    }
+    
     try {
       emit(state.copyWith(requestStatus: RequestStatus.loading));
       return await _servicesRepository
@@ -115,7 +119,6 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
             isActive: servicesPackage.isActive,
             image: state.image,
             newServicesIds: newServicesIds,
-            removedServicesIds: removedServicesIds,
           )
           .then(
             (Either<ApiException, ServicesPackage> value) => value.fold(

@@ -119,11 +119,14 @@ class CustomBottomSheet {
                 // */
                 // if (enableConfirmButton) const Spacer(),
                 if (onConfirm != null)
-                  Padding(
-                    padding: actionPadding,
-                    child: ElevatedButton(
-                      onPressed: () => onConfirm.call(context),
-                      child: Text(confirmText ?? LocaleKeys.confirm.tr()),
+                  SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: actionPadding,
+                      child: ElevatedButton(
+                        onPressed: () => onConfirm.call(context),
+                        child: Text(confirmText ?? LocaleKeys.confirm.tr()),
+                      ),
                     ),
                   ),
               ],

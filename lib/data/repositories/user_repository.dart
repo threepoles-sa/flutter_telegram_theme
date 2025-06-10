@@ -51,6 +51,7 @@ class UserRepository extends AbstractRepository {
   final String _deactivateContractEndpoint = Endpoints.deactivateContract;
   final LocalUserDataSource _localUserDataSource = LocalUserDataSource();
 
+
   UserRepository({
     required super.apiBaseHelper,
     required super.userId,

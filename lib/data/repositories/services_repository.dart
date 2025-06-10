@@ -6,6 +6,7 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/data_sources/local_services_data_source.dart';
 import 'package:salon_template/data/extensions/abstract_service_x.dart';
+
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
@@ -340,8 +341,9 @@ class ServicesRepository extends AbstractRepository {
     String? name,
     double? price,
     bool? isActive,
+    // List<String>? newServicesIds,
+    // List<String>? removedServicesIds,
     List<String>? newServicesIds,
-    List<String>? removedServicesIds,
     MultipartFile? image,
   }) async {
     try {
@@ -361,23 +363,9 @@ class ServicesRepository extends AbstractRepository {
       if (response['data'] != null) {
         // After updating the package, add the new services to the package.
         // If there are new services to be added.
-        if (newServicesIds.isNotBlank) {
+        if (newServicesIds != null && newServicesIds.isNotEmpty) {
           await addServicesToPackage(
-            servicesIds: newServicesIds ?? <String>[],
-            servicesPackageId: servicesPackageId,
-          ).then(
-            (Either<ApiException, void> value) => value.fold(
-              (ApiException l) => null,
-              (void r) => null,
-            ),
-          );
-        }
-
-        // After updating the package, remove the services from the package.
-        // If there are services to be removed.
-        if (removedServicesIds.isNotBlank) {
-          await removeServicesFromPackage(
-            servicesIds: removedServicesIds ?? <String>[],
+            servicesIds: newServicesIds,
             servicesPackageId: servicesPackageId,
           ).then(
             (Either<ApiException, void> value) => value.fold(
@@ -465,42 +453,6 @@ class ServicesRepository extends AbstractRepository {
     }
   }
 
-  /// Delete services package.
-  /// - [servicesPackageId] is the id of the services package to be deleted.
-  ///
-  Future<Either<ApiException, void>> deleteServicesPackage(
-    int servicesPackageId,
-  ) async {
-    try {
-      final Map<String, dynamic> response = await apiBaseHelper
-          .delete(
-            endpoint: '$packagesEndpoint/$servicesPackageId',
-          )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
-
-      if (response['data'] != null) {
-        return const Right<ApiException, void>(null);
-      } else {
-        return Left<ApiException, void>(
-          UnknownException(
-            message: response['message'],
-            url: '$packagesEndpoint/$servicesPackageId',
-          ),
-        );
-      }
-    } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
-    } catch (error) {
-      return Left<ApiException, void>(
-        UnknownException(
-          message: error.toString(),
-          url: '$packagesEndpoint/$servicesPackageId',
-        ),
-      );
-    }
-  }
 
   /// Get all available [ServiceType]s.
   ///
