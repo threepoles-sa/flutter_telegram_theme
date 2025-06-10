@@ -35,6 +35,7 @@ class ConnectivityBanner extends StatelessWidget {
   Widget _buildOfflineToast(BuildContext context) => Center(
         child: Dismissible(
           key: const Key('offline_toast'),
+          direction: DismissDirection.vertical,
           onDismissed: (_) => onToggleMode(),
           child: Material(
             elevation: 6,
