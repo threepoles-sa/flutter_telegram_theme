@@ -146,6 +146,7 @@ class ReportsCubit extends Cubit<ReportsState> {
         await _reportRepository.getGeneralReport(
       startDate: startDate,
       endDate: endDate,
+      periodFilter: filter.periodFilter,
     );
     emit(
       state.copyWith(
@@ -172,6 +173,7 @@ class ReportsCubit extends Cubit<ReportsState> {
         await _reportRepository.getGeneralPurchasesReport(
       startDate: startDate,
       endDate: endDate,
+      periodFilter: filter.periodFilter,
     );
     emit(
       state.copyWith(
@@ -204,6 +206,7 @@ class ReportsCubit extends Cubit<ReportsState> {
       startDate: startDate,
       endDate: endDate,
       groupBy: filter.groupBy ?? GroupBy.day,
+      periodFilter: filter.periodFilter,
     );
     emit(
       state.copyWith(
@@ -231,6 +234,7 @@ class ReportsCubit extends Cubit<ReportsState> {
         await _reportRepository.getUsersPurchases(
       startDate: startDate,
       endDate: endDate,
+      periodFilter: filter.periodFilter,
     );
     emit(
       state.copyWith(
@@ -259,6 +263,7 @@ class ReportsCubit extends Cubit<ReportsState> {
       groupBy: filter.groupBy ?? GroupBy.day,
       startDate: startDate,
       endDate: endDate,
+      periodFilter: filter.periodFilter,
     );
     emit(
       state.copyWith(
@@ -286,6 +291,7 @@ class ReportsCubit extends Cubit<ReportsState> {
         await _reportRepository.getUsersGeneralReports(
       startDate: startDate,
       endDate: endDate,
+      periodFilter: filter.periodFilter,
     );
     emit(
       state.copyWith(

@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/global.dart';
@@ -13,6 +17,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:sharik_app_core/hive/hive_registrar.g.dart';
 import 'package:three_poles_core_app/data/models/enums/flavor.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
@@ -48,6 +53,13 @@ void main() async {
   );
 
 
+  final Directory appDocDir = await getApplicationDocumentsDirectory();
+
+  Hive
+    ..init(appDocDir.path)
+    ..registerAdapters();
+
+
   /* Initializing OneSignal */
   if (!kIsWeb) {
     await OneSignalService.init();
@@ -59,7 +71,12 @@ void main() async {
   final AppRouter appRouter = globalAppRouter = AppRouter();
 
   SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(systemNavigationBarColor: Colors.white),
+    const SystemUiOverlayStyle(
+      systemNavigationBarColor: Colors.white,
+      statusBarBrightness: Brightness.light,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarColor: kPrimaryColor,
+    ),
   );
 
   void startApp() => runApp(

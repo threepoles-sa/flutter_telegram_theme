@@ -1,8 +1,6 @@
 # Changelog
 
 
-
-
 ## 1.0.4 (2025-06-06)
 
 - Fix: App name typo from "Sharik" to "Shareek" in Android string resources.

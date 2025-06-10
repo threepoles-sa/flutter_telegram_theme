@@ -1,9 +1,9 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -322,6 +322,9 @@ class AppServicesImplementation extends AppServices {
 
     // Remove old data
     await GetIt.I<CacheBase>().removeAllCacheData();
+
+    // Clear all Hive boxes data
+    await _clearAllHiveBoxes();
 
     // Remove token from ApiBaseHelper
     GetIt.I<ApiBaseHelper>().removeToken();
@@ -728,6 +731,49 @@ class AppServicesImplementation extends AppServices {
 
     // Update OneSignal user data
     OneSignalService.setUserData(phoneNumber: user.phoneNumber);
+  }
+
+  /// Clear all Hive boxes data during logout
+  Future<void> _clearAllHiveBoxes() async {
+    try {
+      final List<String> boxNames = <String>[
+        AppStrings.userBoxName,
+        AppStrings.salonBoxName,
+        AppStrings.salonSettingsBoxName,
+        AppStrings.reservationsBoxName,
+        AppStrings.clientsBoxName,
+        AppStrings.usersBoxName,
+        AppStrings.servicesBoxName,
+        AppStrings.servicesPackagesBoxName,
+        AppStrings.purchasesBoxName,
+        AppStrings.suppliersBoxName,
+        AppStrings.contractsBoxName,
+        AppStrings.incentivesBoxName,
+        AppStrings.financialReportBoxName,
+        AppStrings.usersPurchasesBoxName,
+        AppStrings.usersGeneralReportsBoxName,
+        AppStrings.workingHoursBoxName,
+      ];
+
+      for (final String boxName in boxNames) {
+        try {
+          await Hive.deleteBoxFromDisk(boxName);
+        } catch (e) {
+          try {
+            if (Hive.isBoxOpen(boxName)) {
+              final dynamic box = Hive.box(boxName);
+              if (box is BoxBase) {
+                await box.clear();
+              }
+            } else {
+              final Box<dynamic> box = await Hive.openBox<dynamic>(boxName);
+              await box.clear();
+              await box.close();
+            }
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
   }
 
   @override

@@ -842,6 +842,7 @@
   "no_services_found": "لا توجد خدمات",
   "load_more_contract_changes": "تحميل المزيد من التغييرات",
   "from_and_to_times_cannot_be_equal": "لا يمكن أن تكون أوقات الفتح والإغلاق متساوية",
+  "offline_mode": "وضع عدم الاتصال",
   "please_select_specialist": "يرجى اختيار أخصائي",
   "please_enter_client_phone_number": "يرجى إدخال رقم هاتف العميل",
   "beneficiary_of_purchases": "مستفيد من المشتريات",

@@ -135,7 +135,6 @@ class _MyAppState extends State<MyApp> {
                         element.name == OtpRoute.name ||
                         element.name == RegisterRoute.name,
                   );
-
               return ignorePath
                   ? DeepLink.none
                   : DeepLink.single(
