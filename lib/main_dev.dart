@@ -30,13 +30,18 @@ void main() async {
   flavor = Flavor.dev;
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
-
+  Directory? appDocDir;
 
   // Ensure that the necessary dependencies are initialized.
   await Future.wait(
     <Future<void>>[
       EasyLocalization.ensureInitialized(),
       AppNotificationsServices.init(),
+      getApplicationDocumentsDirectory().then(
+        (Directory directory) {
+          appDocDir = directory;
+        },
+      ),
       Firebase.initializeApp().then(
         (FirebaseApp value) async {
           final FirebaseRemoteConfig remoteConfig =
@@ -53,12 +58,11 @@ void main() async {
     ],
   );
 
-
-  final Directory appDocDir = await getApplicationDocumentsDirectory();
-
-  Hive
-    ..init(appDocDir.path)
-    ..registerAdapters();
+  if (appDocDir != null) {
+    Hive
+      ..init(appDocDir?.path)
+      ..registerAdapters();
+  }
 
   /* Initializing OneSignal */
   if (!kIsWeb) {

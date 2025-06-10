@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,8 +21,6 @@ import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/hive/hive_registrar.g.dart';
 import 'package:three_poles_core_app/data/models/enums/flavor.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_remote_config/firebase_remote_config.dart';
 
 /// The main entry point of the application.
 /// Initializes the necessary dependencies, sets up the app router,
@@ -30,12 +30,18 @@ void main() async {
   flavor = Flavor.staging;
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
-  
+  Directory? appDocDir;
+
   // Ensure that the necessary dependencies are initialized.
   await Future.wait(
     <Future<void>>[
       EasyLocalization.ensureInitialized(),
       AppNotificationsServices.init(),
+      getApplicationDocumentsDirectory().then(
+        (Directory directory) {
+          appDocDir = directory;
+        },
+      ),
       Firebase.initializeApp().then(
         (FirebaseApp value) async {
           final FirebaseRemoteConfig remoteConfig =
@@ -52,13 +58,11 @@ void main() async {
     ],
   );
 
-
-  final Directory appDocDir = await getApplicationDocumentsDirectory();
-
-  Hive
-    ..init(appDocDir.path)
-    ..registerAdapters();
-
+  if (appDocDir != null) {
+    Hive
+      ..init(appDocDir?.path)
+      ..registerAdapters();
+  }
 
   /* Initializing OneSignal */
   if (!kIsWeb) {
