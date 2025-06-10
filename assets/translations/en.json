@@ -845,7 +845,6 @@
   "load_more_contract_changes": "Load more contract changes",
   "beneficiary_of_purchases": "Beneficiary of purchases",
   "from_and_to_times_cannot_be_equal": "Opening and closing times cannot be equal",
-  "offline_mode": "Offline Mode",
   "please_select_specialist": "Please select a specialist",
   "please_enter_client_phone_number": "Please enter the client's phone number",
   "select_beneficiary": "Select beneficiary of purchases",
@@ -855,5 +854,6 @@
   "contract_cancelled_successfully": "Contract cancelled successfully",
   "error_launching_email": "Error occurred while launching email app",
   "yes_cancel": "Yes, cancel",
-  "otp_sent_successfully": "OTP sent successfully"
+  "otp_sent_successfully": "OTP sent successfully",
+  "no_internet_connection": "No internet"
 }

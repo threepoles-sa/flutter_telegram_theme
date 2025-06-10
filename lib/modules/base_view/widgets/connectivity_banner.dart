@@ -58,7 +58,7 @@ class ConnectivityBanner extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        LocaleKeys.offline_mode.tr(),
+                        LocaleKeys.no_internet_connection.tr(),
                         style: const TextStyle(
                           color: kWhiteColor,
                           fontWeight: FontWeight.bold,
@@ -93,7 +93,7 @@ class ConnectivityBanner extends StatelessWidget {
             const Icon(Icons.wifi_off, color: kWhiteColor, size: 16),
             const SizedBox(width: 8),
             Text(
-              LocaleKeys.offline_mode.tr(),
+              LocaleKeys.no_internet_connection.tr(),
               style: const TextStyle(
                 color: kWhiteColor,
                 fontWeight: FontWeight.bold,
