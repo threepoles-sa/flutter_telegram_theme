@@ -208,7 +208,7 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
   void updateService(Service service) {
     final int serviceIndex = state.selectedServices
         .indexWhere((Service element) => element.id == service.id);
-    
+
     if (serviceIndex == -1) {
       return;
     }
@@ -235,24 +235,77 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
     emit(state.copyWith(selectedServicePackages: newSelectedServicePackages));
   }
 
-  Future<bool> refreshAllData() async {
+  Future<bool> refreshPackages() async {
     try {
-      if (!isClosed) {
-        emit(state.copyWith(moduleStatus: RequestStatus.loading));
-      }
-      
-      final UserPreferences userPreferences = _userSettingsCubit.state.userPreferences;
-      await getAllServices(userPreferences);
+      final UserPreferences userPreferences =
+          _userSettingsCubit.state.userPreferences;
+      await _getPackages(userPreferences);
       return true;
     } catch (e) {
-      if (!isClosed) {
-        emit(state.copyWith(moduleStatus: RequestStatus.failure));
-      }
       return false;
     }
   }
 
-  Future<bool> updateServiceWithSync(Service service) async => refreshAllData();
+  Future<void> _getPackages(UserPreferences userPreferences) async {
+    if (isDemoMode) {
+      emit(
+        state.copyWith(
+          selectedServicePackages: DummyData.servicesPackages,
+        ),
+      );
+    } else {
+      List<ServicesPackage> servicesPackages = <ServicesPackage>[];
+
+      await _servicesRepository
+          .getAllServicesPackages(userPreferences: userPreferences)
+          .then(
+            (Either<ApiException, List<ServicesPackage>> value) => value.fold(
+              (ApiException l) => throw l,
+              (List<ServicesPackage> r) => servicesPackages = r,
+            ),
+          );
+
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            selectedServicePackages: servicesPackages,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<bool> updateServiceWithSync(Service service) async {
+    updateService(service);
+
+    final bool refreshSuccess = await refreshPackages();
+
+    if (!refreshSuccess) {
+      _updatePackagesLocally(service);
+    }
+
+    return refreshSuccess;
+  }
+
+  void _updatePackagesLocally(Service updatedService) {
+    final List<ServicesPackage> updatedPackages =
+        state.selectedServicePackages.map((ServicesPackage package) {
+      final int serviceIndex = package.services.indexWhere(
+        (Service service) => service.id == updatedService.id,
+      );
+
+      if (serviceIndex != -1) {
+        final List<Service> updatedServices =
+            List<Service>.from(package.services);
+        updatedServices[serviceIndex] = updatedService;
+
+        return package.copyWith(services: updatedServices);
+      }
+      return package;
+    }).toList();
+
+    emit(state.copyWith(selectedServicePackages: updatedPackages));
+  }
 
   @override
   Future<void> close() {
