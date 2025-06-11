@@ -429,7 +429,24 @@ class UserRepository extends AbstractRepository {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
 
       if (!isConnected) {
-        return await _localUserDataSource.getCachedUsers();
+        final Either<ApiException, List<User>> cachedResult = await _localUserDataSource.getCachedUsers();
+        
+        return cachedResult.fold(
+          (ApiException error) => Left<ApiException, List<User>>(error),
+          (List<User> users) {
+            List<User> filteredUsers = users;
+            
+            if (onlyActive) {
+              filteredUsers = filteredUsers.where((User user) => user.isActivated == true).toList();
+            }
+
+            if (withoutAdmin) {
+              filteredUsers = filteredUsers.where((User user) => user.role != UserRole.admin).toList();
+            }
+            
+            return Right<ApiException, List<User>>(filteredUsers);
+          },
+        );
       }
 
       // Check if the token is empty, if empty will get the token from the cache.
