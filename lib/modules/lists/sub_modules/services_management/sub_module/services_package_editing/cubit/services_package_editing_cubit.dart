@@ -102,9 +102,7 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
     //
     if (state.originalPackage != null &&
         state.originalPackage!.services.isNotEmpty &&
-        state.originalPackage!.services
-            .getDifference(state.services ?? <Service>[])
-            .isNotEmpty) {
+        !state.originalPackage!.services.deepEquals(state.services ?? <Service>[])) {
       newServicesIds =
           state.services!.map((Service service) => service.id).toList();
     }
