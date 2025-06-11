@@ -208,10 +208,13 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
   void updateService(Service service) {
     final int serviceIndex = state.selectedServices
         .indexWhere((Service element) => element.id == service.id);
+    
+    if (serviceIndex == -1) {
+      return;
+    }
+
     final List<Service> newSelectedServices = state.selectedServices.toList();
-    newSelectedServices
-      ..removeAt(serviceIndex)
-      ..insert(serviceIndex, service);
+    newSelectedServices[serviceIndex] = service;
 
     emit(state.copyWith(selectedServices: newSelectedServices));
   }
@@ -221,14 +224,35 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
       (ServicesPackage element) => element.id == servicePackage.id,
     );
 
+    if (servicePackageIndex == -1) {
+      return;
+    }
+
     final List<ServicesPackage> newSelectedServicePackages =
         state.selectedServicePackages.toList();
-    newSelectedServicePackages
-      ..removeAt(servicePackageIndex)
-      ..insert(servicePackageIndex, servicePackage);
+    newSelectedServicePackages[servicePackageIndex] = servicePackage;
 
     emit(state.copyWith(selectedServicePackages: newSelectedServicePackages));
   }
+
+  Future<bool> refreshAllData() async {
+    try {
+      if (!isClosed) {
+        emit(state.copyWith(moduleStatus: RequestStatus.loading));
+      }
+      
+      final UserPreferences userPreferences = _userSettingsCubit.state.userPreferences;
+      await getAllServices(userPreferences);
+      return true;
+    } catch (e) {
+      if (!isClosed) {
+        emit(state.copyWith(moduleStatus: RequestStatus.failure));
+      }
+      return false;
+    }
+  }
+
+  Future<bool> updateServiceWithSync(Service service) async => refreshAllData();
 
   @override
   Future<void> close() {
