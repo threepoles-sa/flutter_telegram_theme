@@ -244,6 +244,7 @@
   "fill_at_least_one_name_of_package": "يجب أن تملأ اسمًا واحدًا على الأقل للحزمة",
   "services_packages": "الباقات",
   "services_and_packages": "الخدمات والباقات",
+  "packages_negative_discount_warning": "الباقات ذات الأسعار البرتقالية تكلف أكثر من الخدمات الفردية. يرجى مراجعة وتعديل الأسعار.",
   "the_appointments": "المواعيد",
   "update": "تحديث",
   "the_services_updated_successfully": "تم تحديث باقة الخدمات بنجاح",

@@ -248,6 +248,7 @@ abstract class  LocaleKeys {
   static const fill_at_least_one_name_of_package = 'fill_at_least_one_name_of_package';
   static const services_packages = 'services_packages';
   static const services_and_packages = 'services_and_packages';
+  static const packages_negative_discount_warning = 'packages_negative_discount_warning';
   static const the_appointments = 'the_appointments';
   static const update = 'update';
   static const the_services_updated_successfully = 'the_services_updated_successfully';
