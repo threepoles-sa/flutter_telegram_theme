@@ -837,6 +837,8 @@ final class NewReservationHelpers {
               availableServices.search(searchQuery);
           final List<ServicesPackage> foundedServicesPackages =
               availableServicesPackages.search(searchQuery);
+          final bool hasPackagesWithNegativeDiscount = foundedServicesPackages
+              .any((ServicesPackage package) => package.hasNegativeDiscount);
 
           return Column(
             children: <Widget>[
@@ -913,6 +915,39 @@ final class NewReservationHelpers {
                         ),
                 ),
               ),
+
+              // Pricing warning info message
+              if (hasPackagesWithNegativeDiscount && pageIndex == 1)
+                Container(
+                  margin: const EdgeInsets.fromLTRB(0, 0, 0, 12),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.orange.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: Colors.orange.withOpacity(0.3),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      const Icon(
+                        Icons.info_outline,
+                        color: Colors.orange,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          LocaleKeys.packages_negative_discount_warning.tr(),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: Colors.orange.shade700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               Expanded(
                 child: Material(
                   elevation: 0,
@@ -948,15 +983,29 @@ final class NewReservationHelpers {
                         children: <Widget>[
                           for (ServicesPackage servicePackage
                               in foundedServicesPackages)
-                            ServiceListTile(
-                              currency: currency,
-                              service: servicePackage,
-                              isSelected: selectedServicesPackages.contains(
-                                servicePackage,
-                              ),
-                              onTap: () => setter(
-                                () => selectedServicesPackages.onSelect(
+                            Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: ServiceListTile(
+                                currency: currency,
+                                service: servicePackage,
+                                isSelected: selectedServicesPackages.contains(
                                   servicePackage,
+                                ),
+                                onTap: () => setter(
+                                  () => selectedServicesPackages.onSelect(
+                                    servicePackage,
+                                  ),
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  side: BorderSide(
+                                    color: servicePackage.hasNegativeDiscount
+                                        ? Colors.orange
+                                        : Colors.white,
+                                    width: servicePackage.hasNegativeDiscount
+                                        ? 1
+                                        : 0,
+                                  ),
                                 ),
                               ),
                             ),
