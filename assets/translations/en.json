@@ -244,7 +244,7 @@
   "fill_at_least_one_name_of_package": "You must fill in at least one name of the package",
   "services_packages": "Packages",
   "services_and_packages": "Services and packages",
-  "packages_negative_discount_warning": "Packages with orange prices cost more than individual services. Please review and adjust pricing.",
+  "packages_negative_discount_warning": "The packages marked in orange are priced higher than the value of their services. Please review the prices and adjust them to match their content.",
   "the_appointments": "The appointments",
   "update": "Update",
   "the_services_updated_successfully": "the services package updated successfully",
