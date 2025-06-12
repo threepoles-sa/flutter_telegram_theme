@@ -105,13 +105,28 @@ class ServicesPackagesTab extends StatelessWidget {
                                 ),
                                 subTitle1: Align(
                                   alignment: AlignmentDirectional.centerStart,
-                                  child: MoneyText(
-                                    currency: currency,
-                                    value: servicePackage.price,
-                                    valueStyle: textTheme.titleMedium?.copyWith(
-                                      color: kBlackColor900,
-                                      fontWeight: FontWeight.w400,
-                                    ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      MoneyText(
+                                        currency: currency,
+                                        value: servicePackage.price,
+                                        valueStyle: textTheme.titleMedium?.copyWith(
+                                          color: servicePackage.hasNegativeDiscount 
+                                            ? Colors.orange 
+                                            : kBlackColor900,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                      if (servicePackage.hasNegativeDiscount) ...<Widget>[
+                                        const SizedBox(width: 8),
+                                        Icon(
+                                          Icons.warning_rounded,
+                                          color: Colors.orange,
+                                          size: 16,
+                                        ),
+                                      ],
+                                    ],
                                   ),
                                 ),
                                 trailing: isUserSpecialist
