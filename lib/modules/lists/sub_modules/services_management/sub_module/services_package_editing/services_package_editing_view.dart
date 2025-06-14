@@ -441,7 +441,7 @@ class _ServicesPackageEditingViewState
                                           MainAxisAlignment.spaceBetween,
                                       children: <Widget>[
                                         Text(
-                                          LocaleKeys.the_services.tr(),
+                                          LocaleKeys.services.tr(),
                                           style: textTheme.titleLarge,
                                         ),
 
