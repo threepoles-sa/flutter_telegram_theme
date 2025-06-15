@@ -37,10 +37,12 @@ import 'package:world_countries/world_countries.dart';
 @RoutePage()
 class PurchaseDetailsView extends StatefulWidget {
   final String id;
+  final Purchase? purchase; // Optional purchase data for in-app navigation
   final void Function(Purchase updatedPurchase)? onPurchaseUpdated;
 
   const PurchaseDetailsView({
     @PathParam('id') required this.id,
+    this.purchase, // Optional - when provided, skips API call
     this.onPurchaseUpdated,
     super.key,
   });
@@ -99,7 +101,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
               create: (BuildContext context) => PurchaseDetailsCubit(
                 purchasesRepository: purchasesRepository,
                 userRepository: userRepository,
-              )..init(widget.id),
+              )..init(widget.id, initialPurchase: widget.purchase),
             ),
             BlocProvider<UserSettingsCubit>.value(
               value: GetIt.I<UserSettingsCubit>(),

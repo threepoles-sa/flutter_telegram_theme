@@ -46,33 +46,89 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
           const ReservationDetailsState(),
         );
 
-  Future<void> init({required String id}) async {
+  Future<void> init({
+    required String id,
+    Reservation? reservation,
+    User? specialist,
+    User? createdBy,
+  }) async {
+    if (reservation != null) {
+      _useProvidedDataImmediately(
+        reservation: reservation,
+        specialist: specialist,
+        createdBy: createdBy,
+      );
+
+      _loadMissingUsersInBackground(
+        reservation: reservation,
+        existingSpecialist: specialist,
+        existingCreatedBy: createdBy,
+      );
+    } else {
+      await _loadAllDataFromApi(id);
+    }
+  }
+
+  void _useProvidedDataImmediately({
+    required Reservation reservation,
+    User? specialist,
+    User? createdBy,
+  }) {
+    emit(
+      state.copyWith(
+        requestStatus: RequestStatus.success,
+        reservation: reservation,
+        specialist: specialist,
+        createdBy: createdBy,
+        paymentMethod: reservation.paymentMethod,
+        cashValue: reservation.totalPriceCash,
+        creditValue: reservation.totalPriceCredit,
+      ),
+    );
+  }
+
+  void _loadMissingUsersInBackground({
+    required Reservation reservation,
+    User? existingSpecialist,
+    User? existingCreatedBy,
+  }) {
+    final bool needsSpecialist = existingSpecialist == null &&
+        reservation.specialistId != null &&
+        reservation.specialistId!.isNotEmpty;
+
+    final bool needsCreatedBy =
+        existingCreatedBy == null && reservation.createdBy.isNotEmpty;
+
+    if (!needsSpecialist && !needsCreatedBy) {
+      return;
+    }
+
+    _loadMissingUsers(
+      specialistId: needsSpecialist ? reservation.specialistId : null,
+      createdById: needsCreatedBy ? reservation.createdBy : null,
+    );
+  }
+
+  Future<void> _loadAllDataFromApi(String id) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
     try {
-      // Get user preferences for services loading
       final UserPreferences userPreferences =
           GetIt.I<UserSettingsCubit>().state.userPreferences;
 
-      // Load all data in parallel
       final List<Future<dynamic>> futures = [
-        // Load the reservation
         _reservationRepository
             .getReservation(id)
             .then((Either<ApiException, Reservation> value) => value.fold(
                   (ApiException l) => l,
                   (Reservation reservation) => reservation,
                 )),
-
-        // Load all services
         _servicesRepository
             .getAllServices(userPreferences: userPreferences)
             .then((Either<ApiException, List<Service>> value) => value.fold(
                   (ApiException l) => <Service>[],
                   (List<Service> services) => services,
                 )),
-
-        // Load all services packages
         _servicesRepository
             .getAllServicesPackages(userPreferences: userPreferences)
             .then((Either<ApiException, List<ServicesPackage>> value) =>
@@ -83,19 +139,17 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
       ];
 
       final List<dynamic> results = await Future.wait(futures);
-      
-      // Check if reservation loading failed
+
       if (results[0] is ApiException) {
         emit(state.copyWith(requestStatus: RequestStatus.failure));
         return;
       }
-      
+
       final Reservation rawReservation = results[0] as Reservation;
       final List<Service> allServices = results[1] as List<Service>;
       final List<ServicesPackage> allServicesPackages =
           results[2] as List<ServicesPackage>;
 
-      // Populate the reservation with full service data
       final Reservation populatedReservation = rawReservation.copyWith(
         services:
             allServices.getServicesByOrderItems(rawReservation.orderItems),
@@ -103,67 +157,89 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
             .getServicesPackagesByOrderItems(rawReservation.orderItems),
       );
 
-      // Extract user IDs from the reservation
-      final String? specialistId = populatedReservation.specialistId;
-      final String? createdById = populatedReservation.createdBy;
+      await _loadUsersAndEmitFinalState(populatedReservation);
+    } catch (error) {
+      emit(state.copyWith(requestStatus: RequestStatus.failure));
+    }
+  }
 
-      // Load the specialist and createdBy users in parallel
-      final List<Future<User?>> userFutures = <Future<User?>>[];
+  Future<void> _loadMissingUsers({
+    String? specialistId,
+    String? createdById,
+  }) async {
+    try {
+      final List<Future<User?>> userFutures = [];
 
-      if (specialistId != null && specialistId.isNotEmpty) {
-        userFutures.add(
-          _userRepository.getUserById(specialistId).then(
-                (Either<ApiException, User> value) => value.fold(
-                  (ApiException l) {
-                    return null;
-                  },
-                  (User user) {
-                    return user;
-                  },
-                ),
-              ),
-        );
-      } else {
-        userFutures.add(Future.value(null));
+      if (specialistId != null) {
+        userFutures.add(_loadSingleUser(specialistId));
       }
 
-      if (createdById != null && createdById.isNotEmpty) {
-        userFutures.add(
-          _userRepository.getUserById(createdById).then(
-                (Either<ApiException, User> value) => value.fold(
-                  (ApiException l) {
-                    return null;
-                  },
-                  (User user) {
-                    return user;
-                  },
-                ),
-              ),
-        );
-      } else {
-        userFutures.add(Future.value(null));
+      if (createdById != null) {
+        userFutures.add(_loadSingleUser(createdById));
       }
 
-      // Wait for all user data to load
+      final List<User?> users = await Future.wait(userFutures);
+
+      if (!isClosed) {
+        User? newSpecialist = state.specialist;
+        User? newCreatedBy = state.createdBy;
+
+        int userIndex = 0;
+        if (specialistId != null) {
+          newSpecialist = users[userIndex++];
+        }
+        if (createdById != null) {
+          newCreatedBy = users[userIndex];
+        }
+
+        emit(
+          state.copyWith(
+            specialist: newSpecialist,
+            createdBy: newCreatedBy,
+          ),
+        );
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _loadUsersAndEmitFinalState(Reservation reservation) async {
+    try {
+      final List<Future<User?>> userFutures = [
+        reservation.specialistId?.isNotEmpty == true
+            ? _loadSingleUser(reservation.specialistId!)
+            : Future.value(null),
+        reservation.createdBy.isNotEmpty == true
+            ? _loadSingleUser(reservation.createdBy)
+            : Future.value(null),
+      ];
+
       final List<User?> users = await Future.wait(userFutures);
       final User? specialist = users[0];
       final User? createdBy = users[1];
 
-      // Update state with all loaded data
       emit(
         state.copyWith(
           requestStatus: RequestStatus.success,
-          reservation: populatedReservation,
+          reservation: reservation,
           specialist: specialist,
           createdBy: createdBy,
-          paymentMethod: populatedReservation.paymentMethod,
-          cashValue: populatedReservation.totalPriceCash,
-          creditValue: populatedReservation.totalPriceCredit,
+          paymentMethod: reservation.paymentMethod,
+          cashValue: reservation.totalPriceCash,
+          creditValue: reservation.totalPriceCredit,
         ),
       );
     } catch (error) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
     }
+  }
+
+  Future<User?> _loadSingleUser(String userId) async {
+    final Either<ApiException, User> result =
+        await _userRepository.getUserById(userId);
+    return result.fold(
+      (ApiException error) => null,
+      (User user) => user,
+    );
   }
 
   /// Updating current [Reservation] object.

@@ -54,10 +54,16 @@ import 'package:world_countries/world_countries.dart';
 @RoutePage()
 class ReservationDetailsView extends StatefulWidget {
   final String id;
+  final Reservation? reservation;
+  final User? specialist;
+  final User? createdBy;
   final Function(Reservation reservation)? onReservationUpdated;
 
   const ReservationDetailsView({
     @PathParam() required this.id,
+    this.reservation,
+    this.specialist,
+    this.createdBy,
     this.onReservationUpdated,
     super.key,
   });
@@ -681,7 +687,12 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                 userId: appServices.user?.id,
                 apiBaseHelper: apiBaseHelper,
               ),
-            )..init(id: widget.id),
+            )..init(
+              id: widget.id,
+              reservation: widget.reservation,
+              specialist: widget.specialist,
+              createdBy: widget.createdBy,
+            ),
           ),
           BlocProvider<UserSettingsCubit>.value(
             value: GetIt.I<UserSettingsCubit>(),

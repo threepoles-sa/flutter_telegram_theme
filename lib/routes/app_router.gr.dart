@@ -720,6 +720,7 @@ class PlacePickerRouteArgs {
 class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
   PurchaseDetailsRoute({
     required String id,
+    Purchase? purchase,
     void Function(Purchase)? onPurchaseUpdated,
     Key? key,
     List<PageRouteInfo>? children,
@@ -727,6 +728,7 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
          PurchaseDetailsRoute.name,
          args: PurchaseDetailsRouteArgs(
            id: id,
+           purchase: purchase,
            onPurchaseUpdated: onPurchaseUpdated,
            key: key,
          ),
@@ -745,6 +747,7 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
       );
       return PurchaseDetailsView(
         id: args.id,
+        purchase: args.purchase,
         onPurchaseUpdated: args.onPurchaseUpdated,
         key: args.key,
       );
@@ -755,11 +758,14 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
 class PurchaseDetailsRouteArgs {
   const PurchaseDetailsRouteArgs({
     required this.id,
+    this.purchase,
     this.onPurchaseUpdated,
     this.key,
   });
 
   final String id;
+
+  final Purchase? purchase;
 
   final void Function(Purchase)? onPurchaseUpdated;
 
@@ -767,7 +773,7 @@ class PurchaseDetailsRouteArgs {
 
   @override
   String toString() {
-    return 'PurchaseDetailsRouteArgs{id: $id, onPurchaseUpdated: $onPurchaseUpdated, key: $key}';
+    return 'PurchaseDetailsRouteArgs{id: $id, purchase: $purchase, onPurchaseUpdated: $onPurchaseUpdated, key: $key}';
   }
 }
 
@@ -906,6 +912,9 @@ class ReservationDetailsRoute
     extends PageRouteInfo<ReservationDetailsRouteArgs> {
   ReservationDetailsRoute({
     required String id,
+    Reservation? reservation,
+    User? specialist,
+    User? createdBy,
     dynamic Function(Reservation)? onReservationUpdated,
     Key? key,
     List<PageRouteInfo>? children,
@@ -913,6 +922,9 @@ class ReservationDetailsRoute
          ReservationDetailsRoute.name,
          args: ReservationDetailsRouteArgs(
            id: id,
+           reservation: reservation,
+           specialist: specialist,
+           createdBy: createdBy,
            onReservationUpdated: onReservationUpdated,
            key: key,
          ),
@@ -932,6 +944,9 @@ class ReservationDetailsRoute
       );
       return ReservationDetailsView(
         id: args.id,
+        reservation: args.reservation,
+        specialist: args.specialist,
+        createdBy: args.createdBy,
         onReservationUpdated: args.onReservationUpdated,
         key: args.key,
       );
@@ -942,11 +957,20 @@ class ReservationDetailsRoute
 class ReservationDetailsRouteArgs {
   const ReservationDetailsRouteArgs({
     required this.id,
+    this.reservation,
+    this.specialist,
+    this.createdBy,
     this.onReservationUpdated,
     this.key,
   });
 
   final String id;
+
+  final Reservation? reservation;
+
+  final User? specialist;
+
+  final User? createdBy;
 
   final dynamic Function(Reservation)? onReservationUpdated;
 
@@ -954,7 +978,7 @@ class ReservationDetailsRouteArgs {
 
   @override
   String toString() {
-    return 'ReservationDetailsRouteArgs{id: $id, onReservationUpdated: $onReservationUpdated, key: $key}';
+    return 'ReservationDetailsRouteArgs{id: $id, reservation: $reservation, specialist: $specialist, createdBy: $createdBy, onReservationUpdated: $onReservationUpdated, key: $key}';
   }
 }
 

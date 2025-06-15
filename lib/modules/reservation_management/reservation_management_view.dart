@@ -624,6 +624,17 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                 final List<ServicesPackage>
                                                     servicesPackages =
                                                     reservation.servicesPackage;
+                                                final User createdBy = state
+                                                        .specialists
+                                                        .firstWhereOrNull(
+                                                      (User element) =>
+                                                          element.id ==
+                                                          reservation.createdBy,
+                                                    ) ??
+                                                    state.specialists
+                                                        .firstOrNull ??
+                                                    kNullUser;
+
                                                 return ReservationCard(
                                                   currency: currency,
                                                   timeFormat: timeFormat,
@@ -635,6 +646,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                   onPress: () => appRouter.push(
                                                     ReservationDetailsRoute(
                                                       id: reservation.id,
+                                                      reservation: reservation,
+                                                      specialist: specialist,
+                                                      createdBy: createdBy,
                                                       onReservationUpdated: (
                                                         Reservation value,
                                                       ) =>
