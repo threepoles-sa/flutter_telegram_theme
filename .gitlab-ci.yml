@@ -52,10 +52,12 @@ cache:
       unzip -q /tmp/commandlinetools.zip -d "$ANDROID_SDK_ROOT/cmdline-tools"
       mv "$ANDROID_SDK_ROOT/cmdline-tools/cmdline-tools" "$ANDROID_SDK_ROOT/cmdline-tools/latest"
     fi
+  - export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH"
+  - export ANDROID_HOME="$ANDROID_SDK_ROOT"
 
   # Accept licenses
-  - yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses
-
+  - $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses || true
+  
   # Install NDK if not already in cache
   - |
     if [ ! -d "$ANDROID_SDK_ROOT/ndk/$NDK_VERSION" ]; then

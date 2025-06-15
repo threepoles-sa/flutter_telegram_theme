@@ -197,7 +197,7 @@ class FinancialHistoryContractsPage extends StatelessWidget {
                                 10,
                                 (int i) => ContractRecord(
                                   contract: DummyData.contracts.first,
-                                  previousContract: null,
+                                  // previousContract: null,
                                   margin: EdgeInsets.zero,
                                   contractTextPadding: contractTextPadding,
                                   currency: currency,
@@ -267,19 +267,19 @@ class FinancialHistoryContractsPage extends StatelessWidget {
                             return ContractRecord(
                               isActive: contract.isActive,
                               contract: contract,
-                              previousContract: previousContract,
+                              // previousContract: previousContract,
                               margin: EdgeInsets.zero,
                               dateFormat: dateFormat,
                               timeFormat: timeFormat,
                               contractTextPadding: contractTextPadding,
                               currency: currency,
                               isShimmer: false,
-                              showPreviousContractWidget:
-                                  (!hasMoreData && state.dateRange == null) ||
-                                      previousContract != null,
-                              noPreviousContractTitle: hasMoreData
-                                  ? LocaleKeys.load_more_contract_changes.tr()
-                                  : null,
+                              // showPreviousContractWidget:
+                              //     (!hasMoreData && state.dateRange == null) ||
+                              //         previousContract != null,
+                              // noPreviousContractTitle: hasMoreData
+                              //     ? LocaleKeys.load_more_contract_changes.tr()
+                              //     : null,
                             );
                           },
                         ).toList(),
