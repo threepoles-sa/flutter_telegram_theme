@@ -35,15 +35,18 @@ cache:
 
   
 .before_scripts: &common_before_script
+  - export ANDROID_SDK_ROOT=$CI_PROJECT_DIR/.android
+  - export ANDROID_HOME=$ANDROID_SDK_ROOT
+  - export ANDROID_CACHE_DIR=$CI_PROJECT_DIR/.android-cache
+  - export NDK_VERSION=27.2.12479018
+
   - flutter --version
   - java -version
 
-  # Prepare Android SDK cache structure
   - mkdir -p $ANDROID_CACHE_DIR/licenses
   - mkdir -p ~/sdks
   - ln -sfn $ANDROID_CACHE_DIR ~/sdks/android-sdk
 
-  # Download and install command-line tools if not already present
   - |
     if [ ! -f "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
       echo "→ Downloading Android command-line tools..."
@@ -53,25 +56,23 @@ cache:
       mv "$ANDROID_SDK_ROOT/cmdline-tools/cmdline-tools" "$ANDROID_SDK_ROOT/cmdline-tools/latest"
     fi
 
-  # Accept licenses
-  - $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses || true
-  
-  # Install NDK if not already in cache
+  - yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses || true
+
   - |
     if [ ! -d "$ANDROID_SDK_ROOT/ndk/$NDK_VERSION" ]; then
       echo "Installing NDK $NDK_VERSION..."
-      $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --sdk_root="$ANDROID_SDK_ROOT" "ndk;$NDK_VERSION"
+      yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --sdk_root="$ANDROID_SDK_ROOT" "ndk;$NDK_VERSION"
     else
       echo "Using cached NDK $NDK_VERSION"
     fi
 
-  # Generate local.properties
   - |
     cat <<EOF > android/local.properties
     sdk.dir=$ANDROID_HOME
     ndk.dir=$ANDROID_HOME/ndk/$NDK_VERSION
     EOF
-  
+
+
 .rules_release_only: &rules_release_only
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
@@ -128,7 +129,9 @@ deploy:
 
     - RELEASE_NOTES=$(awk '/^## [0-9]+\.[0-9]+\.[0-9]+/ { if (found) exit; found=1 } found && !/^###/ { print }' CHANGELOG.md || echo "No release notes.")
     - firebase appdistribution:distribute build/app/outputs/flutter-apk/app-staging-release.apk --app "$FIREBASE_APP_ID" --groups tp-company --release-notes "$RELEASE_NOTES" --token "$FIREBASE_TOKEN"
-  <<: *rules_release_only
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
+      when: on_success
 
 merge_request:
   stage: merge_request
