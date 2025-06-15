@@ -461,7 +461,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                       state.user == kNullUser) {
                     return Center(
                       child: Text(
-                        'Unable to load account data',
+                        state.errorMessage ?? 'Unable to load account data',
                         style: textTheme.bodyLarge,
                       ),
                     );

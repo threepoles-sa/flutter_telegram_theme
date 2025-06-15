@@ -49,7 +49,7 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
 
   /// Initialize the cubit by loading fresh data from API
   Future<void> init() async {
-    emit(state.copyWith(requestStatus: RequestStatus.loading));
+    emit(state.copyWith(requestStatus: RequestStatus.loading, clearErrorMessage: true));
     
     try {
       await _userRepository.getCurrentUser().then((result) {
@@ -57,6 +57,7 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
           (error) {
             emit(state.copyWith(
               requestStatus: RequestStatus.failure,
+              errorMessage: error.message,
             ));
           },
           (data) {
@@ -73,12 +74,16 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
               email: freshUser.email,
               placeGeometry: freshUser.role.isAdmin ? freshSalon?.placeGeometry : null,
               requestStatus: RequestStatus.initial,
+              clearErrorMessage: true,
             ));
           },
         );
       });
     } catch (e) {
-      emit(state.copyWith(requestStatus: RequestStatus.failure));
+      emit(state.copyWith(
+        requestStatus: RequestStatus.failure,
+        errorMessage: 'Failed to load account data: ${e.toString()}',
+      ));
     }
   }
 
