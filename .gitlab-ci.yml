@@ -127,7 +127,7 @@ deploy:
     - npm install -g firebase-tools
 
     - RELEASE_NOTES=$(awk '/^## [0-9]+\.[0-9]+\.[0-9]+/ { if (found) exit; found=1 } found && !/^###/ { print }' CHANGELOG.md || echo "No release notes.")
-    - firebase appdistribution:distribute build/app/outputs/flutter-apk/app-staging-release.apk --app "$FIREBASE_APP_ID" --testers ahmeddeve2@gmail.com --release-notes "$RELEASE_NOTES" --token "$FIREBASE_TOKEN"
+    - firebase appdistribution:distribute build/app/outputs/flutter-apk/app-staging-release.apk --app "$FIREBASE_APP_ID" --groups tp-company --release-notes "$RELEASE_NOTES" --token "$FIREBASE_TOKEN"
   <<: *rules_release_only
 
 merge_request:
