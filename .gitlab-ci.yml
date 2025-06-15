@@ -83,7 +83,7 @@ prepare:
   script:
     - echo "Cloning tp_flutter_packages..."
     - rm -rf ../tp_flutter_packages
-    - git clone https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_packages.git ../tp_flutter_packages
+    - git clone -b ahmed https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_packages.git ../tp_flutter_packages
     - flutter pub get
   <<: *rules_release_only
 
