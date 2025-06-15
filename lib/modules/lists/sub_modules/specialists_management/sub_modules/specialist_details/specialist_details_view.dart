@@ -1194,7 +1194,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                             index.toString(),
                                           ),
                                           contract: DummyData.contracts.first,
-                                          // previousContract: null,
+                                          previousContract: null,
                                           margin: const EdgeInsets.symmetric(
                                             vertical: 12,
                                             horizontal: 16,
@@ -1258,8 +1258,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                               return ContractRecord(
                                                 contract: contract,
                                                 dateFormat: dateFormat,
-                                                // previousContract:
-                                                //     previousContract,
+                                                previousContract:
+                                                    previousContract,
                                                 margin:
                                                     const EdgeInsets.symmetric(
                                                   vertical: 12,
@@ -1267,8 +1267,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                 ),
                                                 contractTextPadding:
                                                     contractTextPadding,
-                                                // showPreviousContractWidget:
-                                                    // !hasMoreData,
+                                                showPreviousContractWidget:
+                                                    !hasMoreData,
                                                 currency: currency,
                                               );
                                             }),
