@@ -40,8 +40,6 @@ class AccountInformationRoute
         orElse: () => const AccountInformationRouteArgs(),
       );
       return AccountInformationView(
-        salon: args.salon,
-        user: args.user,
         onUpdated: args.onUpdated,
         key: args.key,
       );

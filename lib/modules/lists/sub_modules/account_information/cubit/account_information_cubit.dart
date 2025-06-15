@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -27,28 +28,59 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
   final UserRepository _userRepository;
   final String _salonId;
   final String _userId;
-  User currentUser;
+  User? currentUser;
   Salon? currentSalon;
 
   AccountInformationCubit(
     this._salonRepository,
     this._userRepository,
     this._salonId,
-    this._userId, {
-    required User user,
-    Salon? salon,
-  })  : currentUser = user,
-        currentSalon = salon,
-        super(
+    this._userId,
+  ) : super(
           AccountInformationState(
-            user: user,
-            salon: salon,
-            name: user.role.isAdmin ? salon?.name ?? user.name : user.name,
-            email: user.email,
-            placeGeometry: user.role.isAdmin ? salon?.placeGeometry : null,
-            requestStatus: RequestStatus.initial,
+            user: kNullUser,
+            salon: null,
+            name: '',
+            email: '',
+            placeGeometry: null,
+            requestStatus: RequestStatus.loading,
           ),
         );
+
+  /// Initialize the cubit by loading fresh data from API
+  Future<void> init() async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+    
+    try {
+      await _userRepository.getCurrentUser().then((result) {
+        result.fold(
+          (error) {
+            emit(state.copyWith(
+              requestStatus: RequestStatus.failure,
+            ));
+          },
+          (data) {
+            final User freshUser = data['user'] as User;
+            final Salon? freshSalon = data['salon'] as Salon?;
+            
+            currentUser = freshUser;
+            currentSalon = freshSalon;
+            
+            emit(state.copyWith(
+              user: freshUser,
+              salon: freshSalon,
+              name: freshUser.role.isAdmin ? freshSalon?.name ?? freshUser.name : freshUser.name,
+              email: freshUser.email,
+              placeGeometry: freshUser.role.isAdmin ? freshSalon?.placeGeometry : null,
+              requestStatus: RequestStatus.initial,
+            ));
+          },
+        );
+      });
+    } catch (e) {
+      emit(state.copyWith(requestStatus: RequestStatus.failure));
+    }
+  }
 
   /// Update address
   ///
@@ -208,7 +240,7 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
                 (Either<ApiException, User> value) => value.fold(
                   (ApiException l) => errorMessage = l.message,
                   (User r) {
-                    updatedUser = currentUser = r;
+                    updatedUser = r;
 
                     // Updating local data
                     if (GetIt.I.isRegistered<AppServices>()) {
@@ -244,7 +276,7 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
           ),
         );
         return Right<String, Tuple2<Salon, User>>(
-          Tuple2<Salon, User>(updatedSalon!, currentUser),
+          Tuple2<Salon, User>(updatedSalon!, updatedUser!),
         );
       }
     } catch (e, s) {
