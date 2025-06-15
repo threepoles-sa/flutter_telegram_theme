@@ -54,8 +54,8 @@ cache:
     fi
 
   # Accept licenses
-  - $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses || true
-  
+  - yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses
+
   # Install NDK if not already in cache
   - |
     if [ ! -d "$ANDROID_SDK_ROOT/ndk/$NDK_VERSION" ]; then
