@@ -308,10 +308,10 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                             cardPadding: cardPadding,
                             servicesController: servicesController,
                             serviceGridKey: serviceGridKey,
-                            onServiceUpdated: (Service service) async {
-                              await context
+                            onServiceUpdated: (Service service)  {
+                               context
                                   .read<ServicesManagementCubit>()
-                                  .updateServiceWithSync(service);
+                                  .updateServiceInPackages(service);
                               
                               widget.onServicesChanged?.call();
                             },

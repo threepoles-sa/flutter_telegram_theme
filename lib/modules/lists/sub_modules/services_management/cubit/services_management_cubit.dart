@@ -275,16 +275,10 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
     }
   }
 
-  Future<bool> updateServiceWithSync(Service service) async {
+  void updateServiceInPackages(Service service) {
     updateService(service);
 
-    final bool refreshSuccess = await refreshPackages();
-
-    if (!refreshSuccess) {
-      _updatePackagesLocally(service);
-    }
-
-    return refreshSuccess;
+    _updatePackagesLocally(service);
   }
 
   void _updatePackagesLocally(Service updatedService) {
@@ -299,7 +293,7 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
             List<Service>.from(package.services);
         updatedServices[serviceIndex] = updatedService;
 
-        return package.copyWith(services: updatedServices);
+        return package.setNewServices(updatedServices);
       }
       return package;
     }).toList();

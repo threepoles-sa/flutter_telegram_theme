@@ -36,6 +36,7 @@ extension RawContractsListX on List<RawContract> {
               type: ContractType.salary_percentage_of_income,
               salary: rawContract.amount,
               percentage: contract.percentage,
+              deactivatedTime: rawContract.deactivatedTime,
               isActive: rawContract.isActive,
             ),
           );
@@ -54,6 +55,7 @@ extension RawContractsListX on List<RawContract> {
               type: ContractType.salary_percentage_of_income,
               salary: contract.salary,
               percentage: rawContract.amount,
+              deactivatedTime: rawContract.deactivatedTime,
               isActive: rawContract.isActive,
             ),
           );
@@ -64,12 +66,15 @@ extension RawContractsListX on List<RawContract> {
           contracts.add(
             Contract(
               salaryId: rawContract.type.isSalaryOnly ? rawContract.id : null,
-              percentageId: rawContract.type.isPercentageOnly ? rawContract.id : null,
+              percentageId:
+                  rawContract.type.isPercentageOnly ? rawContract.id : null,
               specialistId: rawContract.specialistId,
               createdTime: rawContract.createdTime,
               type: rawContract.type,
               salary: rawContract.type.isSalaryOnly ? rawContract.amount : 0,
-              percentage: rawContract.type.isPercentageOnly ? rawContract.amount : 0,
+              percentage:
+                  rawContract.type.isPercentageOnly ? rawContract.amount : 0,
+              deactivatedTime: rawContract.deactivatedTime,
               isActive: rawContract.isActive,
             ),
           );
@@ -81,13 +86,15 @@ extension RawContractsListX on List<RawContract> {
         contracts.add(
           Contract(
             salaryId: rawContract.type.isSalaryOnly ? rawContract.id : null,
-            percentageId: rawContract.type.isPercentageOnly ? rawContract.id : null,
+            percentageId:
+                rawContract.type.isPercentageOnly ? rawContract.id : null,
             specialistId: rawContract.specialistId,
             createdTime: rawContract.createdTime,
             type: rawContract.type,
             salary: rawContract.type.isSalaryOnly ? rawContract.amount : 0,
             percentage:
                 rawContract.type.isPercentageOnly ? rawContract.amount : 0,
+            deactivatedTime: rawContract.deactivatedTime,
             isActive: rawContract.isActive,
           ),
         );

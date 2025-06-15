@@ -52,7 +52,7 @@ class ServicesTab extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Text(
-                LocaleKeys.the_services.tr().capitalizeFirst,
+                LocaleKeys.services.tr(),
                 style: textTheme.titleMedium,
               ),
               Text(
