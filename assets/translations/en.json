@@ -856,5 +856,6 @@
   "error_launching_email": "Error occurred while launching email app",
   "yes_cancel": "Yes, cancel",
   "otp_sent_successfully": "OTP sent successfully",
-  "no_internet_connection": "No internet"
+  "no_internet_connection": "No internet",
+  "contract_deactivated_at": "Contract deactivated at"
 }

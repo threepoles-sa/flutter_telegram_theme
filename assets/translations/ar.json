@@ -855,5 +855,6 @@
   "error_launching_email": "حدث خطأ أثناء فتح تطبيق البريد الإلكتروني",
   "yes_cancel": "نعم, إلغاء",
   "otp_sent_successfully": "تم إرسال كود التحقق بنجاح",
-  "no_internet_connection": "لا يوجد اتصال"
+  "no_internet_connection": "لا يوجد اتصال",
+  "contract_deactivated_at": "تم إلغاء تفعيل العقد في"
 }

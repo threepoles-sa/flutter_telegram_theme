@@ -860,5 +860,6 @@ abstract class  LocaleKeys {
   static const yes_cancel = 'yes_cancel';
   static const otp_sent_successfully = 'otp_sent_successfully';
   static const no_internet_connection = 'no_internet_connection';
+  static const contract_deactivated_at = 'contract_deactivated_at';
 
 }
