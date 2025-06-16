@@ -856,6 +856,9 @@
   "error_launching_email": "Error occurred while launching email app",
   "yes_cancel": "Yes, cancel",
   "otp_sent_successfully": "OTP sent successfully",
+  "error_title": "Oops! Something went wrong",
+  "error_message": "We encountered an unexpected error. Please try again or contact support if the problem persists.",
+  "retry": "Try Again",
   "no_internet_connection": "No internet",
   "contract_deactivated_at": "Contract deactivated at"
 }

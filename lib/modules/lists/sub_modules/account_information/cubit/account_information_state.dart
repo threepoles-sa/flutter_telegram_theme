@@ -11,6 +11,7 @@ class AccountInformationState extends Equatable {
   /// Is the picked commercial register image or pdf
   final bool isPickedRegisterPhoto;
   final RequestStatus requestStatus;
+  final String? errorMessage;
 
   final Placemark? placemark;
   final PlaceGeometry? placeGeometry;
@@ -53,6 +54,7 @@ class AccountInformationState extends Equatable {
     this.email,
     this.salon,
     this.requestStatus = RequestStatus.initial,
+    this.errorMessage,
     this.image,
     this.commercialRegister,
     this.isPickedRegisterPhoto = false,
@@ -66,6 +68,7 @@ class AccountInformationState extends Equatable {
     User? user,
     Salon? salon,
     RequestStatus? requestStatus,
+    String? errorMessage,
     PlatformFile? image,
     PlatformFile? commercialRegister,
     bool? isPickedRegisterPhoto,
@@ -76,6 +79,7 @@ class AccountInformationState extends Equatable {
     bool clearImage = false,
     bool clearCommercialRegister = false,
     bool clearCurrentFocusNode = false,
+    bool clearErrorMessage = false,
     Uint8List? commercialRegisterByte,
     String? name,
     String? email,
@@ -84,6 +88,7 @@ class AccountInformationState extends Equatable {
         user: user ?? this.user,
         salon: salon ?? this.salon,
         requestStatus: requestStatus ?? this.requestStatus,
+        errorMessage: clearErrorMessage ? null : errorMessage ?? this.errorMessage,
         image: clearImage ? null : image ?? this.image,
         commercialRegister: clearCommercialRegister
             ? null
@@ -106,6 +111,7 @@ class AccountInformationState extends Equatable {
         salon,
         image,
         requestStatus,
+        errorMessage,
         commercialRegister,
         isPickedRegisterPhoto,
         placemark,

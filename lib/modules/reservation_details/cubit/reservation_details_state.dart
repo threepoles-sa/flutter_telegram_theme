@@ -2,18 +2,18 @@ part of 'reservation_details_cubit.dart';
 
 class ReservationDetailsState extends Equatable {
   final RequestStatus requestStatus;
-  final Reservation reservation;
-  final User specialist;
-  final User createdBy;
+  final Reservation? reservation;
+  final User? specialist;
+  final User? createdBy;
   final PaymentMethod paymentMethod;
   final double cashValue;
   final double creditValue;
   final RequestStatus generateInvoiceStatus;
 
   const ReservationDetailsState({
-    required this.reservation,
-    required this.specialist,
-    required this.createdBy,
+    this.reservation,
+    this.specialist,
+    this.createdBy,
     this.requestStatus = RequestStatus.initial,
     this.paymentMethod = PaymentMethod.credit,
     this.cashValue = 0,

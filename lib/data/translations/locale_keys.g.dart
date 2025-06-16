@@ -859,7 +859,9 @@ abstract class  LocaleKeys {
   static const error_launching_email = 'error_launching_email';
   static const yes_cancel = 'yes_cancel';
   static const otp_sent_successfully = 'otp_sent_successfully';
+  static const error_title = 'error_title';
+  static const error_message = 'error_message';
+  static const retry = 'retry';
   static const no_internet_connection = 'no_internet_connection';
   static const contract_deactivated_at = 'contract_deactivated_at';
-
 }

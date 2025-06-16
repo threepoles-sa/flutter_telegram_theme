@@ -7,6 +7,7 @@ import 'package:salon_template/data/extensions/reservation_list_x.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
@@ -56,6 +57,17 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         ),
       );
 
+  /// Initialize the cubit by loading initial data
+  Future<void> init() async {
+    // Only initialize if we don't have data yet
+    if (state.requestStatus == RequestStatus.loading && state.reservations.data.isEmpty) {
+      final UserPreferences userPreferences = GetIt.I<UserSettingsCubit>().state.userPreferences;
+      await updateReservationGroup(
+        userPreferences: userPreferences,
+        reloadAllData: true,
+      );
+    }
+  }
   /// Update the reservation group.
   ///
   /// Returns a [Future] of [bool] indicating the success of the operation.

@@ -11,15 +11,18 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/purchase_details/cubit/purchase_details_cubit.dart';
+import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/product_card.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/product.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
@@ -33,13 +36,13 @@ import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class PurchaseDetailsView extends StatefulWidget {
-  final Purchase purchase;
-  final bool isNewPurchase;
+  final String id;
+  final Purchase? purchase; // Optional purchase data for in-app navigation
   final void Function(Purchase updatedPurchase)? onPurchaseUpdated;
 
   const PurchaseDetailsView({
-    required this.purchase,
-    this.isNewPurchase = false,
+    @PathParam('id') required this.id,
+    this.purchase, // Optional - when provided, skips API call
     this.onPurchaseUpdated,
     super.key,
   });
@@ -52,29 +55,25 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
   final AppServices appServices = GetIt.I.get<AppServices>();
   late User currentUser;
   late Salon salon;
-  late User beneficiary;
-  late User createdBy;
   final EdgeInsetsGeometry rowPadding =
       const EdgeInsets.symmetric(vertical: 8, horizontal: 12);
   final EdgeInsetsGeometry cardPadding =
       const EdgeInsets.symmetric(vertical: 12);
-  late bool isCash;
-  late bool isCredit;
-  late bool isCashCredit;
 
   late PurchasesRepository purchasesRepository;
+  late UserRepository userRepository;
 
   @override
   void initState() {
     super.initState();
     currentUser = appServices.user ?? kNullUser;
     salon = appServices.salon ?? kNullSalon;
-    beneficiary = widget.purchase.beneficiary ?? kNullUser;
-    createdBy = widget.purchase.createdBy ?? kNullUser;
-    isCash = widget.purchase.paymentMethod.isCash;
-    isCredit = widget.purchase.paymentMethod.isCredit;
-    isCashCredit = widget.purchase.paymentMethod.isCashAndCredit;
     purchasesRepository = PurchasesRepository(
+      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+      userId: currentUser.id,
+      salonId: appServices.salon?.id ?? '',
+    );
+    userRepository = UserRepository(
       apiBaseHelper: GetIt.I<ApiBaseHelper>(),
       userId: currentUser.id,
       salonId: appServices.salon?.id ?? '',
@@ -100,8 +99,9 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
           providers: <BlocProvider<dynamic>>[
             BlocProvider<PurchaseDetailsCubit>(
               create: (BuildContext context) => PurchaseDetailsCubit(
-                purchase: widget.purchase,
-              ),
+                purchasesRepository: purchasesRepository,
+                userRepository: userRepository,
+              )..init(widget.id, initialPurchase: widget.purchase),
             ),
             BlocProvider<UserSettingsCubit>.value(
               value: GetIt.I<UserSettingsCubit>(),
@@ -126,7 +126,27 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
 
               return BlocBuilder<PurchaseDetailsCubit, PurchaseDetailsState>(
                 builder: (BuildContext context, PurchaseDetailsState state) {
-                  final Purchase purchase = state.purchase;
+                  
+                  // Handle error state
+                  if (state.requestStatus == RequestStatus.failure) {
+                    return ErrorStateWidget(
+                      onRetry: () => context
+                          .read<PurchaseDetailsCubit>()
+                          .init(widget.id),
+                    );
+                  }
+
+                  // Handle loading state
+                  if (state.requestStatus == RequestStatus.loading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  final Purchase purchase = state.purchase!;
+                  final User beneficiary = purchase.beneficiary ?? kNullUser;
+                  final User createdBy = purchase.createdBy ?? kNullUser;
+                  final bool isCash = purchase.paymentMethod.isCash;
+                  final bool isCredit = purchase.paymentMethod.isCredit;
+                  final bool isCashCredit = purchase.paymentMethod.isCashAndCredit;
 
                   // Beneficiary variables
                   final String beneficiaryName =

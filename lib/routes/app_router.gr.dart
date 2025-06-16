@@ -40,8 +40,6 @@ class AccountInformationRoute
         orElse: () => const AccountInformationRouteArgs(),
       );
       return AccountInformationView(
-        salon: args.salon,
-        user: args.user,
         onUpdated: args.onUpdated,
         key: args.key,
       );
@@ -719,19 +717,20 @@ class PlacePickerRouteArgs {
 /// [PurchaseDetailsView]
 class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
   PurchaseDetailsRoute({
-    required Purchase purchase,
-    bool isNewPurchase = false,
+    required String id,
+    Purchase? purchase,
     void Function(Purchase)? onPurchaseUpdated,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
          PurchaseDetailsRoute.name,
          args: PurchaseDetailsRouteArgs(
+           id: id,
            purchase: purchase,
-           isNewPurchase: isNewPurchase,
            onPurchaseUpdated: onPurchaseUpdated,
            key: key,
          ),
+         rawPathParams: {'id': id},
          initialChildren: children,
        );
 
@@ -740,10 +739,13 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<PurchaseDetailsRouteArgs>();
+      final pathParams = data.inheritedPathParams;
+      final args = data.argsAs<PurchaseDetailsRouteArgs>(
+        orElse: () => PurchaseDetailsRouteArgs(id: pathParams.getString('id')),
+      );
       return PurchaseDetailsView(
+        id: args.id,
         purchase: args.purchase,
-        isNewPurchase: args.isNewPurchase,
         onPurchaseUpdated: args.onPurchaseUpdated,
         key: args.key,
       );
@@ -753,15 +755,15 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
 
 class PurchaseDetailsRouteArgs {
   const PurchaseDetailsRouteArgs({
-    required this.purchase,
-    this.isNewPurchase = false,
+    required this.id,
+    this.purchase,
     this.onPurchaseUpdated,
     this.key,
   });
 
-  final Purchase purchase;
+  final String id;
 
-  final bool isNewPurchase;
+  final Purchase? purchase;
 
   final void Function(Purchase)? onPurchaseUpdated;
 
@@ -769,8 +771,24 @@ class PurchaseDetailsRouteArgs {
 
   @override
   String toString() {
-    return 'PurchaseDetailsRouteArgs{purchase: $purchase, isNewPurchase: $isNewPurchase, onPurchaseUpdated: $onPurchaseUpdated, key: $key}';
+    return 'PurchaseDetailsRouteArgs{id: $id, purchase: $purchase, onPurchaseUpdated: $onPurchaseUpdated, key: $key}';
   }
+}
+
+/// generated route for
+/// [PurchasesManagementBaseView]
+class PurchasesManagementBaseRoute extends PageRouteInfo<void> {
+  const PurchasesManagementBaseRoute({List<PageRouteInfo>? children})
+    : super(PurchasesManagementBaseRoute.name, initialChildren: children);
+
+  static const String name = 'PurchasesManagementBaseRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const PurchasesManagementBaseView();
+    },
+  );
 }
 
 /// generated route for
@@ -891,25 +909,24 @@ class ReservationConfirmRouteArgs {
 class ReservationDetailsRoute
     extends PageRouteInfo<ReservationDetailsRouteArgs> {
   ReservationDetailsRoute({
-    required Reservation reservation,
-    required User specialist,
-    required User createdBy,
-    required List<Service> services,
-    required List<ServicesPackage> servicesPackages,
+    required String id,
+    Reservation? reservation,
+    User? specialist,
+    User? createdBy,
     dynamic Function(Reservation)? onReservationUpdated,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
          ReservationDetailsRoute.name,
          args: ReservationDetailsRouteArgs(
+           id: id,
            reservation: reservation,
            specialist: specialist,
            createdBy: createdBy,
-           services: services,
-           servicesPackages: servicesPackages,
            onReservationUpdated: onReservationUpdated,
            key: key,
          ),
+         rawPathParams: {'id': id},
          initialChildren: children,
        );
 
@@ -918,13 +935,16 @@ class ReservationDetailsRoute
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<ReservationDetailsRouteArgs>();
+      final pathParams = data.inheritedPathParams;
+      final args = data.argsAs<ReservationDetailsRouteArgs>(
+        orElse: () =>
+            ReservationDetailsRouteArgs(id: pathParams.getString('id')),
+      );
       return ReservationDetailsView(
+        id: args.id,
         reservation: args.reservation,
         specialist: args.specialist,
         createdBy: args.createdBy,
-        services: args.services,
-        servicesPackages: args.servicesPackages,
         onReservationUpdated: args.onReservationUpdated,
         key: args.key,
       );
@@ -934,24 +954,21 @@ class ReservationDetailsRoute
 
 class ReservationDetailsRouteArgs {
   const ReservationDetailsRouteArgs({
-    required this.reservation,
-    required this.specialist,
-    required this.createdBy,
-    required this.services,
-    required this.servicesPackages,
+    required this.id,
+    this.reservation,
+    this.specialist,
+    this.createdBy,
     this.onReservationUpdated,
     this.key,
   });
 
-  final Reservation reservation;
+  final String id;
 
-  final User specialist;
+  final Reservation? reservation;
 
-  final User createdBy;
+  final User? specialist;
 
-  final List<Service> services;
-
-  final List<ServicesPackage> servicesPackages;
+  final User? createdBy;
 
   final dynamic Function(Reservation)? onReservationUpdated;
 
@@ -959,7 +976,7 @@ class ReservationDetailsRouteArgs {
 
   @override
   String toString() {
-    return 'ReservationDetailsRouteArgs{reservation: $reservation, specialist: $specialist, createdBy: $createdBy, services: $services, servicesPackages: $servicesPackages, onReservationUpdated: $onReservationUpdated, key: $key}';
+    return 'ReservationDetailsRouteArgs{id: $id, reservation: $reservation, specialist: $specialist, createdBy: $createdBy, onReservationUpdated: $onReservationUpdated, key: $key}';
   }
 }
 
