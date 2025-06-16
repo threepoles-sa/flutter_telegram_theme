@@ -15,19 +15,12 @@ part of 'app_router.dart';
 class AccountInformationRoute
     extends PageRouteInfo<AccountInformationRouteArgs> {
   AccountInformationRoute({
-    Salon? salon,
-    User? user,
     dynamic Function(User?, Salon?)? onUpdated,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
          AccountInformationRoute.name,
-         args: AccountInformationRouteArgs(
-           salon: salon,
-           user: user,
-           onUpdated: onUpdated,
-           key: key,
-         ),
+         args: AccountInformationRouteArgs(onUpdated: onUpdated, key: key),
          initialChildren: children,
        );
 
@@ -39,25 +32,13 @@ class AccountInformationRoute
       final args = data.argsAs<AccountInformationRouteArgs>(
         orElse: () => const AccountInformationRouteArgs(),
       );
-      return AccountInformationView(
-        onUpdated: args.onUpdated,
-        key: args.key,
-      );
+      return AccountInformationView(onUpdated: args.onUpdated, key: args.key);
     },
   );
 }
 
 class AccountInformationRouteArgs {
-  const AccountInformationRouteArgs({
-    this.salon,
-    this.user,
-    this.onUpdated,
-    this.key,
-  });
-
-  final Salon? salon;
-
-  final User? user;
+  const AccountInformationRouteArgs({this.onUpdated, this.key});
 
   final dynamic Function(User?, Salon?)? onUpdated;
 
@@ -65,7 +46,7 @@ class AccountInformationRouteArgs {
 
   @override
   String toString() {
-    return 'AccountInformationRouteArgs{salon: $salon, user: $user, onUpdated: $onUpdated, key: $key}';
+    return 'AccountInformationRouteArgs{onUpdated: $onUpdated, key: $key}';
   }
 }
 
