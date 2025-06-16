@@ -606,6 +606,9 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                   )
                                                           ? context.router.push(
                                                               PurchaseDetailsRoute(
+                                                                id: purchase
+                                                                        .id ??
+                                                                    '',
                                                                 purchase:
                                                                     purchase,
                                                                 onPurchaseUpdated:
@@ -664,7 +667,8 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                             PurchaseDetailsRoute(
                                                               id: purchase.id ??
                                                                   '',
-                                                              purchase: purchase, // Pass the purchase data for optimization
+                                                              purchase:
+                                                                  purchase, // Pass the purchase data for optimization
                                                               onPurchaseUpdated:
                                                                   (
                                                                 Purchase

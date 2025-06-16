@@ -593,79 +593,86 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                             FontWeight.w500,
                                                       ),
                                                     ),
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                          },
-                                          sliver: ResponsiveSliverGridList(
-                                            minItemWidth: kMinItemWidthRGL,
-                                            maxItemsPerRow: kMaxItemsPerRowRGL,
-                                            verticalGridSpacing:
-                                                kVerticalGridSpacingRGL,
-                                            sliverChildBuilderDelegateOptions:
-                                                kSliverChildBuilderDelegateOptionsRGL,
-                                            verticalGridMargin:
-                                                kVerticalGridMargin,
-                                            horizontalGridMargin:
-                                                kHorizontalGridSpacingRGL,
-                                            children: List<Widget>.generate(
-                                              dailyReservations[dayIndex]!
-                                                  .length,
-                                              (int i) {
-                                                final Reservation reservation =
-                                                    dailyReservations[
-                                                        dayIndex]![i];
-                                                final User specialist = state
-                                                        .specialists
-                                                        .firstWhereOrNull(
-                                                      (User element) =>
-                                                          element.id ==
-                                                          reservation
-                                                              .specialistId,
-                                                    ) ??
-                                                    state.specialists
-                                                        .firstOrNull ??
-                                                    kNullUser;
-                                                final List<Service> services =
-                                                    reservation.services;
-                                                final List<ServicesPackage>
-                                                    servicesPackages =
-                                                    reservation.servicesPackage;
-                                                final User createdBy = state
-                                                        .specialists
-                                                        .firstWhereOrNull(
-                                                      (User element) =>
-                                                          element.id ==
-                                                          reservation.createdBy,
-                                                    ) ??
-                                                    state.specialists
-                                                        .firstOrNull ??
-                                                    kNullUser;
+                                                  ],
+                                                ),
+                                              );
+                                            },
+                                            sliver: ResponsiveSliverGridList(
+                                              minItemWidth: kMinItemWidthRGL,
+                                              maxItemsPerRow:
+                                                  kMaxItemsPerRowRGL,
+                                              verticalGridSpacing:
+                                                  kVerticalGridSpacingRGL,
+                                              sliverChildBuilderDelegateOptions:
+                                                  kSliverChildBuilderDelegateOptionsRGL,
+                                              verticalGridMargin:
+                                                  kVerticalGridMargin,
+                                              horizontalGridMargin:
+                                                  kHorizontalGridSpacingRGL,
+                                              children: List<Widget>.generate(
+                                                dailyReservations[dayIndex]!
+                                                    .length,
+                                                (int i) {
+                                                  final Reservation
+                                                      reservation =
+                                                      dailyReservations[
+                                                          dayIndex]![i];
+                                                  final User specialist = state
+                                                          .specialists
+                                                          .firstWhereOrNull(
+                                                        (User element) =>
+                                                            element.id ==
+                                                            reservation
+                                                                .specialistId,
+                                                      ) ??
+                                                      state.specialists
+                                                          .firstOrNull ??
+                                                      kNullUser;
+                                                  final List<Service> services =
+                                                      reservation.services;
+                                                  final List<ServicesPackage>
+                                                      servicesPackages =
+                                                      reservation
+                                                          .servicesPackage;
+                                                  final User createdBy = state
+                                                          .specialists
+                                                          .firstWhereOrNull(
+                                                        (User element) =>
+                                                            element.id ==
+                                                            reservation
+                                                                .createdBy,
+                                                      ) ??
+                                                      state.specialists
+                                                          .firstOrNull ??
+                                                      kNullUser;
 
-                                                return ReservationCard(
-                                                  currency: currency,
-                                                  timeFormat: timeFormat,
-                                                  reservation: reservation,
-                                                  specialist: specialist,
-                                                  services: services,
-                                                  servicesPackages:
-                                                      servicesPackages,
-                                                  onPress: () => appRouter.push(
-                                                    ReservationDetailsRoute(
-                                                      id: reservation.id,
-                                                      reservation: reservation,
-                                                      specialist: specialist,
-                                                      createdBy: createdBy,
-                                                      onReservationUpdated: (
-                                                        Reservation value,
-                                                      ) =>
-                                                          context
-                                                              .read<
-                                                                  ReservationManagementCubit>()
-                                                              .updateReservation(
-                                                                value,
-                                                              ),
+                                                  return ReservationCard(
+                                                    currency: currency,
+                                                    timeFormat: timeFormat,
+                                                    dateFormat: dateFormat,
+                                                    reservation: reservation,
+                                                    specialist: specialist,
+                                                    services: services,
+                                                    servicesPackages:
+                                                        servicesPackages,
+                                                    onPress: () =>
+                                                        appRouter.push(
+                                                      ReservationDetailsRoute(
+                                                        id: reservation.id,
+                                                        reservation:
+                                                            reservation,
+                                                        specialist: specialist,
+                                                        createdBy: createdBy,
+                                                        onReservationUpdated: (
+                                                          Reservation value,
+                                                        ) =>
+                                                            context
+                                                                .read<
+                                                                    ReservationManagementCubit>()
+                                                                .updateReservation(
+                                                                  value,
+                                                                ),
+                                                      ),
                                                     ),
                                                   );
                                                 },
@@ -713,6 +720,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                               final List<ServicesPackage>
                                                   servicesPackages =
                                                   reservation.servicesPackage;
+
                                               return ReservationCard(
                                                 currency: currency,
                                                 dateFormat: dateFormat,
@@ -725,12 +733,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                     servicesPackages,
                                                 onPress: () => appRouter.push(
                                                   ReservationDetailsRoute(
+                                                    id: reservation.id,
                                                     reservation: reservation,
                                                     specialist: specialist,
                                                     createdBy: createdBy,
-                                                    services: services,
-                                                    servicesPackages:
-                                                        servicesPackages,
                                                     onReservationUpdated: (
                                                       Reservation value,
                                                     ) =>
