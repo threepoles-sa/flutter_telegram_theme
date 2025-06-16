@@ -1257,6 +1257,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
 
                                               return ContractRecord(
                                                 contract: contract,
+                                                dateFormat: dateFormat,
                                                 previousContract:
                                                     previousContract,
                                                 margin:

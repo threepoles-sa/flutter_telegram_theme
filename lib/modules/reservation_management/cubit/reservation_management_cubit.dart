@@ -4,8 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/reservation_list_x.dart';
-import 'package:salon_template/data/extensions/services_list_x.dart';
-import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -127,10 +125,13 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
             ],
           ]);
         }
-
         // Retrieve reservations.
         final bool result = await _reservationRepository
-            .getReservations(filterData: state.filterData)
+            .getReservations(
+              filterData: state.filterData,
+              services: services,
+              servicesPackages: servicesPackages,
+            )
             .then(
               (Either<ApiException, QueryList<Reservation>> value) =>
                   value.fold(
@@ -148,30 +149,14 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   return false;
                 },
                 (QueryList<Reservation> value) {
-                  final List<Reservation> newReservationList = <Reservation>[];
-                  // Assign services & packages to the reservations.
-                  for (final Reservation element in value.data) {
-                    newReservationList.add(
-                      element.copyWith(
-                        services: services
-                            .getServicesByOrderItems(element.orderItems),
-                        servicesPackage:
-                            servicesPackages.getServicesPackagesByOrderItems(
-                          element.orderItems,
-                        ),
-                      ),
-                    );
-                  }
-
-                  final QueryList<Reservation> newQueryList =
-                      value.copyWith(data: newReservationList);
+            
                   final Map<String, List<Reservation>> newDailyReservations =
-                      newReservationList.toList().groupIntoDays();
+                      value.data.toList().groupIntoDays();
 
                   if (!isClosed) {
                     emit(
                       state.copyWith(
-                        reservations: newQueryList,
+                        reservations: value,
                         dailyReservations: newDailyReservations,
                         allServicesPackages: servicesPackages,
                         allServices: services,
@@ -205,6 +190,8 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           .getReservations(
             filterData: state.filterData,
             oldQueryList: state.reservations,
+            services: state.allServices,
+            servicesPackages: state.allServicesPackages,
           )
           .then(
             (Either<ApiException, QueryList<Reservation>> value) => value.fold(
@@ -213,34 +200,14 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 return false;
               },
               (QueryList<Reservation> value) {
-                final List<Reservation> newReservationList = <Reservation>[];
-
-                // Assign services & packages to the reservations.
-                for (final Reservation element in value.data) {
-                  newReservationList.add(
-                    element.services.isEmpty && element.servicesPackage.isEmpty
-                        ? element.copyWith(
-                            services: state.allServices
-                                .getServicesByOrderItems(element.orderItems),
-                            servicesPackage: state.allServicesPackages
-                                .getServicesPackagesByOrderItems(
-                              element.orderItems,
-                            ),
-                          )
-                        : element,
-                  );
-                }
-
-                final QueryList<Reservation> newQueryList =
-                    value.copyWith(data: newReservationList);
-
+                
                 final Map<String, List<Reservation>> newDailyReservations =
-                    newQueryList.data.toList().groupIntoDays();
+                    value.data.toList().groupIntoDays();
 
                 if (!isClosed) {
                   emit(
                     state.copyWith(
-                      reservations: newQueryList,
+                      reservations: value,
                       dailyReservations: newDailyReservations,
                       requestStatus: RequestStatus.success,
                     ),

@@ -4,8 +4,11 @@ import 'package:dartz/dartz.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/endpoints.dart';
+import 'package:salon_template/data/data_sources/local_services_data_source.dart';
 import 'package:salon_template/data/extensions/abstract_service_x.dart';
+
 import 'package:salon_template/data/extensions/list_extension.dart';
+import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/service_type.dart';
@@ -18,6 +21,8 @@ class ServicesRepository extends AbstractRepository {
   final String servicesEndpoint = Endpoints.services;
   final String packagesEndpoint = Endpoints.packages;
   final String packageServicesEndpoint = Endpoints.packageServices;
+
+  final LocalServicesDataSource _localServicesDataSource = LocalServicesDataSource();
 
   ServicesRepository({
     required super.apiBaseHelper,
@@ -140,6 +145,12 @@ class ServicesRepository extends AbstractRepository {
     bool onlyActive = false,
   }) async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      
+      if (!isConnected) {
+        return await _localServicesDataSource.getCachedServices();
+      }
+
       List<Service> services = <Service>[];
 
       final Map<String, dynamic> response = await apiBaseHelper
@@ -170,6 +181,10 @@ class ServicesRepository extends AbstractRepository {
         services.removeWhere((Service element) => !element.isActive);
       }
 
+      // Cache the services data
+      await _localServicesDataSource.cacheServices(services);
+
+
       return Right<ApiException, List<Service>>(services);
     } on ApiException catch (error) {
       return Left<ApiException, List<Service>>(error);
@@ -189,6 +204,11 @@ class ServicesRepository extends AbstractRepository {
     bool onlyActive = false,
   }) async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      
+      if (!isConnected) {
+        return await _localServicesDataSource.getCachedServicesPackages();
+      }
       List<ServicesPackage> services = <ServicesPackage>[];
 
       final Map<String, dynamic> response = await apiBaseHelper
@@ -226,6 +246,9 @@ class ServicesRepository extends AbstractRepository {
       if (onlyActive) {
         services.removeWhere((ServicesPackage element) => !element.isActive);
       }
+
+      // Cache the services packages data
+      await _localServicesDataSource.cacheServicesPackages(services);
 
       return Right<ApiException, List<ServicesPackage>>(services);
     } on ApiException catch (error, stackTrace) {
@@ -318,8 +341,9 @@ class ServicesRepository extends AbstractRepository {
     String? name,
     double? price,
     bool? isActive,
+    // List<String>? newServicesIds,
+    // List<String>? removedServicesIds,
     List<String>? newServicesIds,
-    List<String>? removedServicesIds,
     MultipartFile? image,
   }) async {
     try {
@@ -339,23 +363,9 @@ class ServicesRepository extends AbstractRepository {
       if (response['data'] != null) {
         // After updating the package, add the new services to the package.
         // If there are new services to be added.
-        if (newServicesIds.isNotBlank) {
+        if (newServicesIds != null && newServicesIds.isNotEmpty) {
           await addServicesToPackage(
-            servicesIds: newServicesIds ?? <String>[],
-            servicesPackageId: servicesPackageId,
-          ).then(
-            (Either<ApiException, void> value) => value.fold(
-              (ApiException l) => null,
-              (void r) => null,
-            ),
-          );
-        }
-
-        // After updating the package, remove the services from the package.
-        // If there are services to be removed.
-        if (removedServicesIds.isNotBlank) {
-          await removeServicesFromPackage(
-            servicesIds: removedServicesIds ?? <String>[],
+            servicesIds: newServicesIds,
             servicesPackageId: servicesPackageId,
           ).then(
             (Either<ApiException, void> value) => value.fold(
@@ -443,42 +453,6 @@ class ServicesRepository extends AbstractRepository {
     }
   }
 
-  /// Delete services package.
-  /// - [servicesPackageId] is the id of the services package to be deleted.
-  ///
-  Future<Either<ApiException, void>> deleteServicesPackage(
-    int servicesPackageId,
-  ) async {
-    try {
-      final Map<String, dynamic> response = await apiBaseHelper
-          .delete(
-            endpoint: '$packagesEndpoint/$servicesPackageId',
-          )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
-
-      if (response['data'] != null) {
-        return const Right<ApiException, void>(null);
-      } else {
-        return Left<ApiException, void>(
-          UnknownException(
-            message: response['message'],
-            url: '$packagesEndpoint/$servicesPackageId',
-          ),
-        );
-      }
-    } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
-    } catch (error) {
-      return Left<ApiException, void>(
-        UnknownException(
-          message: error.toString(),
-          url: '$packagesEndpoint/$servicesPackageId',
-        ),
-      );
-    }
-  }
 
   /// Get all available [ServiceType]s.
   ///

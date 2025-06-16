@@ -133,7 +133,7 @@ class FilterSection extends StatelessWidget {
                       CustomBottomSheet.show(
                         context,
                         title: LocaleKeys.sort_by.tr(),
-                        height: 400,
+                        height: 450,
                         widget: (BuildContext sheetContext) => StatefulBuilder(
                           builder: (
                             BuildContext setStateContext,
@@ -204,51 +204,54 @@ class FilterSection extends StatelessWidget {
 
                               const Spacer(),
 
-                              Row(
-                                children: <Widget>[
-                                  // Apply button
-                                  Expanded(
-                                    flex: 4,
-                                    child: ElevatedButton(
-                                      onPressed: () {
-                                        appRouter.maybePop();
-                                        updateFilter(
-                                          context,
-                                          state.filterData.copyWith(
-                                            sortBy: sortBy,
-                                          ),
-                                        );
-                                      },
-                                      child: Text(
-                                        LocaleKeys.show_results.tr(),
-                                      ),
-                                    ),
-                                  ),
-                                  kHorizontalSpace,
-
-                                  // Reset button
-                                  Expanded(
-                                    flex: 2,
-                                    child: ElevatedButton(
-                                      onPressed: () {
-                                        setState(() {
-                                          sortBy = SortBy.newest;
-                                        });
-                                      },
-                                      style: kElevatedOutlinedButtonTheme,
-                                      child: Text(
-                                        LocaleKeys.reset.tr(),
-                                        style: elevatedButtonStyle?.textStyle
-                                            ?.resolve(
-                                              WidgetState.values.toSet(),
-                                            )
-                                            ?.copyWith(
-                                              color: kDarkWhiteColor500,
+                              SafeArea(
+                                top: false,
+                                child: Row(
+                                  children: <Widget>[
+                                    // Apply button
+                                    Expanded(
+                                      flex: 4,
+                                      child: ElevatedButton(
+                                        onPressed: () {
+                                          appRouter.maybePop();
+                                          updateFilter(
+                                            context,
+                                            state.filterData.copyWith(
+                                              sortBy: sortBy,
                                             ),
+                                          );
+                                        },
+                                        child: Text(
+                                          LocaleKeys.show_results.tr(),
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                    kHorizontalSpace,
+
+                                    // Reset button
+                                    Expanded(
+                                      flex: 2,
+                                      child: ElevatedButton(
+                                        onPressed: () {
+                                          setState(() {
+                                            sortBy = SortBy.newest;
+                                          });
+                                        },
+                                        style: kElevatedOutlinedButtonTheme,
+                                        child: Text(
+                                          LocaleKeys.reset.tr(),
+                                          style: elevatedButtonStyle?.textStyle
+                                              ?.resolve(
+                                                WidgetState.values.toSet(),
+                                              )
+                                              ?.copyWith(
+                                                color: kDarkWhiteColor500,
+                                              ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
@@ -363,52 +366,53 @@ class FilterSection extends StatelessWidget {
                                     );
                                   },
                                 ),
-                              ),
-
-                              // Buttons
-                              Row(
-                                children: <Widget>[
-                                  // Apply button
-                                  Expanded(
-                                    flex: 4,
-                                    child: ElevatedButton(
-                                      onPressed: () {
-                                        appRouter.maybePop();
-                                        updateFilter(
-                                          context,
-                                          state.filterData.copyWith(
-                                            categories: selectedCategories,
-                                          ),
-                                        );
-                                      },
-                                      child: Text(
-                                        LocaleKeys.show_results.tr(),
-                                      ),
-                                    ),
-                                  ),
-                                  kHorizontalSpace,
-
-                                  // Reset button
-                                  Expanded(
-                                    flex: 2,
-                                    child: ElevatedButton(
-                                      onPressed: () => setState(() {
-                                        selectedCategories = <String>[];
-                                      }),
-                                      style: kElevatedOutlinedButtonTheme,
-                                      child: Text(
-                                        LocaleKeys.reset.tr(),
-                                        style: elevatedButtonStyle?.textStyle
-                                            ?.resolve(
-                                              WidgetState.values.toSet(),
-                                            )
-                                            ?.copyWith(
-                                              color: kDarkWhiteColor500,
+                              ), // Buttons
+                              SafeArea(
+                                top: false,
+                                child: Row(
+                                  children: <Widget>[
+                                    // Apply button
+                                    Expanded(
+                                      flex: 4,
+                                      child: ElevatedButton(
+                                        onPressed: () {
+                                          appRouter.maybePop();
+                                          updateFilter(
+                                            context,
+                                            state.filterData.copyWith(
+                                              categories: selectedCategories,
                                             ),
+                                          );
+                                        },
+                                        child: Text(
+                                          LocaleKeys.show_results.tr(),
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                    kHorizontalSpace,
+
+                                    // Reset button
+                                    Expanded(
+                                      flex: 2,
+                                      child: ElevatedButton(
+                                        onPressed: () => setState(() {
+                                          selectedCategories = <String>[];
+                                        }),
+                                        style: kElevatedOutlinedButtonTheme,
+                                        child: Text(
+                                          LocaleKeys.reset.tr(),
+                                          style: elevatedButtonStyle?.textStyle
+                                              ?.resolve(
+                                                WidgetState.values.toSet(),
+                                              )
+                                              ?.copyWith(
+                                                color: kDarkWhiteColor500,
+                                              ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
@@ -487,54 +491,56 @@ class FilterSection extends StatelessWidget {
                                       );
                                     },
                                   ),
-                                ),
-
-                                // Buttons
-                                Row(
-                                  children: <Widget>[
-                                    // Apply button
-                                    Expanded(
-                                      flex: 4,
-                                      child: ElevatedButton(
-                                        onPressed: () {
-                                          appRouter.maybePop();
-                                          updateFilter(
-                                            context,
-                                            state.filterData.copyWith(
-                                              specialistsIds:
-                                                  selectedSpecialistsIds,
-                                            ),
-                                          );
-                                        },
-                                        child: Text(
-                                          LocaleKeys.show_results.tr(),
-                                        ),
-                                      ),
-                                    ),
-                                    kHorizontalSpace,
-
-                                    // Reset button
-                                    Expanded(
-                                      flex: 2,
-                                      child: ElevatedButton(
-                                        onPressed: () => setState(
-                                          () => selectedSpecialistsIds =
-                                              <String>[],
-                                        ),
-                                        style: kElevatedOutlinedButtonTheme,
-                                        child: Text(
-                                          LocaleKeys.reset.tr(),
-                                          style: elevatedButtonStyle?.textStyle
-                                              ?.resolve(
-                                                WidgetState.values.toSet(),
-                                              )
-                                              ?.copyWith(
-                                                color: kDarkWhiteColor500,
+                                ), // Buttons
+                                SafeArea(
+                                  top: false,
+                                  child: Row(
+                                    children: <Widget>[
+                                      // Apply button
+                                      Expanded(
+                                        flex: 4,
+                                        child: ElevatedButton(
+                                          onPressed: () {
+                                            appRouter.maybePop();
+                                            updateFilter(
+                                              context,
+                                              state.filterData.copyWith(
+                                                specialistsIds:
+                                                    selectedSpecialistsIds,
                                               ),
+                                            );
+                                          },
+                                          child: Text(
+                                            LocaleKeys.show_results.tr(),
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                      kHorizontalSpace,
+
+                                      // Reset button
+                                      Expanded(
+                                        flex: 2,
+                                        child: ElevatedButton(
+                                          onPressed: () => setState(
+                                            () => selectedSpecialistsIds =
+                                                <String>[],
+                                          ),
+                                          style: kElevatedOutlinedButtonTheme,
+                                          child: Text(
+                                            LocaleKeys.reset.tr(),
+                                            style: elevatedButtonStyle
+                                                ?.textStyle
+                                                ?.resolve(
+                                                  WidgetState.values.toSet(),
+                                                )
+                                                ?.copyWith(
+                                                  color: kDarkWhiteColor500,
+                                                ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
@@ -560,7 +566,7 @@ class FilterSection extends StatelessWidget {
                       CustomBottomSheet.show(
                         context,
                         title: LocaleKeys.payment_method.tr(),
-                        height: 300,
+                        height: 350,
                         widget: (BuildContext sheetContext) => StatefulBuilder(
                           builder: (
                             BuildContext setStateContext,
@@ -622,54 +628,55 @@ class FilterSection extends StatelessWidget {
                                     );
                                   },
                                 ),
-                              ),
-
-                              // Buttons
-                              Row(
-                                children: <Widget>[
-                                  // Apply button
-                                  Expanded(
-                                    flex: 4,
-                                    child: ElevatedButton(
-                                      onPressed: () {
-                                        appRouter.maybePop();
-                                        updateFilter(
-                                          context,
-                                          state.filterData.copyWith(
-                                            paymentMethods:
-                                                selectedPaymentMethods,
-                                          ),
-                                        );
-                                      },
-                                      child: Text(
-                                        LocaleKeys.show_results.tr(),
-                                      ),
-                                    ),
-                                  ),
-                                  kHorizontalSpace,
-
-                                  // Reset button
-                                  Expanded(
-                                    flex: 2,
-                                    child: ElevatedButton(
-                                      onPressed: () => setState(
-                                        () => selectedPaymentMethods =
-                                            <PaymentMethod>[],
-                                      ),
-                                      style: kElevatedOutlinedButtonTheme,
-                                      child: Text(
-                                        LocaleKeys.reset.tr(),
-                                        style: elevatedButtonStyle?.textStyle
-                                            ?.resolve(
-                                              WidgetState.values.toSet(),
-                                            )
-                                            ?.copyWith(
-                                              color: kDarkWhiteColor500,
+                              ), // Buttons
+                              SafeArea(
+                                top: false,
+                                child: Row(
+                                  children: <Widget>[
+                                    // Apply button
+                                    Expanded(
+                                      flex: 4,
+                                      child: ElevatedButton(
+                                        onPressed: () {
+                                          appRouter.maybePop();
+                                          updateFilter(
+                                            context,
+                                            state.filterData.copyWith(
+                                              paymentMethods:
+                                                  selectedPaymentMethods,
                                             ),
+                                          );
+                                        },
+                                        child: Text(
+                                          LocaleKeys.show_results.tr(),
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                    kHorizontalSpace,
+
+                                    // Reset button
+                                    Expanded(
+                                      flex: 2,
+                                      child: ElevatedButton(
+                                        onPressed: () => setState(
+                                          () => selectedPaymentMethods =
+                                              <PaymentMethod>[],
+                                        ),
+                                        style: kElevatedOutlinedButtonTheme,
+                                        child: Text(
+                                          LocaleKeys.reset.tr(),
+                                          style: elevatedButtonStyle?.textStyle
+                                              ?.resolve(
+                                                WidgetState.values.toSet(),
+                                              )
+                                              ?.copyWith(
+                                                color: kDarkWhiteColor500,
+                                              ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),

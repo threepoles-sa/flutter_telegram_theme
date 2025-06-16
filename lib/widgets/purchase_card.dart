@@ -18,6 +18,8 @@ class PurchaseCard extends StatelessWidget {
   final User user;
   final String currency;
   final String timeFormat;
+  final String dateFormat;
+  final bool showDate;
   final Function()? onTap;
 
   const PurchaseCard({
@@ -25,7 +27,9 @@ class PurchaseCard extends StatelessWidget {
     required this.user,
     required this.currency,
     required this.timeFormat,
+    required this.dateFormat,
     super.key,
+    this.showDate = false,
     this.onTap,
   });
 
@@ -38,6 +42,7 @@ class PurchaseCard extends StatelessWidget {
     final TextTheme textTheme = context.textTheme;
     final Size size = context.mediaQuery.size;
     const BorderRadius radius = BorderRadius.all(Radius.circular(kRadius));
+    final DateTime boughtAt = purchase.boughtAt;
 
     // badge variables
     Color badgeColor = kLightGreenColor;
@@ -76,30 +81,37 @@ class PurchaseCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
                       // Purchase number and time
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          // Purchase number
+                      Flexible(
+                        child: RichText(
+                          maxLines: 1,
+                          softWrap: true,
+                          overflow: TextOverflow.ellipsis,
+                          text: TextSpan(
+                            style: textTheme.titleLarge!,
+                            children: <InlineSpan>[
+                              TextSpan(
+                                text: purchase.id ?? '',
+                              ),
+                              const TextSpan(text: '#'),
+                              const TextSpan(text: '  -  '),
 
-                          RichText(
-                            text: TextSpan(
-                              style: textTheme.titleLarge!,
-                              children: <InlineSpan>[
+                              if (showDate)
+                                // Reservation date
                                 TextSpan(
-                                  text: purchase.id,
+                                  text: '${boughtAt.formatDate(
+                                    dateFormat: dateFormat,
+                                  )} / ',
                                 ),
-                                const TextSpan(text: '#'),
-                                const TextSpan(text: '  -  '),
-                                TextSpan(
-                                  text: purchase.boughtAt
-                                      .formatDateToTime(timeFormat: timeFormat),
+
+                              // Reservation time
+                              TextSpan(
+                                text: boughtAt.formatDateToTime(
+                                  timeFormat: timeFormat,
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
 
                       // Purchase status

@@ -244,6 +244,7 @@
   "fill_at_least_one_name_of_package": "يجب أن تملأ اسمًا واحدًا على الأقل للحزمة",
   "services_packages": "الباقات",
   "services_and_packages": "الخدمات والباقات",
+  "packages_negative_discount_warning": "الباقات المحددة باللون البرتقالي تتجاوز أسعارها قيمة خدماتها. يُرجى مراجعة الأسعار وتعديلها بما يتناسب مع محتواها.",
   "the_appointments": "المواعيد",
   "update": "تحديث",
   "the_services_updated_successfully": "تم تحديث باقة الخدمات بنجاح",
@@ -856,5 +857,7 @@
   "otp_sent_successfully": "تم إرسال كود التحقق بنجاح",
   "error_title": "عذراً! حدث خطأ ما",
   "error_message": "واجهنا خطأاً غير متوقع. يرجى المحاولة مرة أخرى أو التواصل مع الدعم الفني إذا استمرت المشكلة.",
-  "retry": "حاول مرة أخرى"
+  "retry": "حاول مرة أخرى",
+  "no_internet_connection": "لا يوجد اتصال",
+  "contract_deactivated_at": "تم إلغاء تفعيل العقد في"
 }

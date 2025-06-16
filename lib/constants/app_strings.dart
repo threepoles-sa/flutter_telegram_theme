@@ -1,8 +1,19 @@
+import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:firebase_remote_config/firebase_remote_config.dart';
+import 'package:salon_template/constants/remote_config_keys.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+
 final class AppStrings {
   AppStrings._();
 
   static const String appId = 'com.threepoles.sharik';
-  static const String whatsappContactUrl = 'https://wa.me/966542585793';
+  static String get whatsappContactUrl {
+    final String supportNumber =
+        FirebaseRemoteConfig.instance.getString(RemoteConfigKeys.supportNumber);
+
+    return 'https://wa.me/${supportNumber.isNotBlank ? supportNumber : '201034065358'}';
+  }
+
   static const String sunday = 'Sunday';
   static const String monday = 'Monday';
   static const String tuesday = 'Tuesday';
@@ -175,4 +186,79 @@ final class AppStrings {
   static String tokenKey(String token) => 'Bearer $token';
 
   static const String noChanges = 'no_changes';
+
+  // Hive boxes names
+  static const String userBoxName = 'userBox';
+  static const String salonBoxName = 'salonBox';
+  static const String salonSettingsBoxName = 'salonSettingsBox';
+  static const String reservationsBoxName = 'reservationsBox';
+  static const String clientsBoxName = 'clientsBox';
+  static const String usersBoxName = 'usersBox';
+  static const String servicesBoxName = 'servicesBox';
+  static const String servicesPackagesBoxName = 'servicesPackagesBox';
+  static const String purchasesBoxName = 'purchasesBox';
+  static const String suppliersBoxName = 'suppliersBox';
+  static const String contractsBoxName = 'contractsBox';
+  static const String incentivesBoxName = 'incentivesBox';
+  static const String financialReportBoxName = 'financialReportBoxName';
+  static const String usersPurchasesBoxName = 'usersPurchasesBoxName';
+  static const String usersGeneralReportsBoxName = 'usersGeneralReportsBoxName';
+  static const String workingHoursBoxName = 'workingHoursBoxName';
+
+
+  // Hive keys
+  static const String currentUserKey = 'currentUser';
+  static const String currentSalonKey = 'currentSalon';
+  static const String currentSalonSettingsKey = 'currentSalonSettings';
+  static const String currentReservationsKey = 'currentReservations';
+  static const String currentPurchasesKey = 'currentPurchases';
+  static String currentContractsKey(String userId) => '${userId}_currentContracts';
+  static String currentIncentivesKey(String userId) => '${userId}_currentIncentives';
+  static const String generalPurchasesReportKey = 'generalPurchasesReport';
+  static const String generalReportKey = 'generalReport';
+  static const String purchasesBarChartDataKey = 'purchasesBarChartData';
+  static const String revenueBarChartDataKey = 'revenueBarChartData';
+
+  // Period-aware cache key helpers
+  static String periodAwareGeneralReportKey(PeriodFilter? periodFilter) {
+    if (periodFilter == null) {
+      return '${generalReportKey}_custom';
+    }
+    return '${generalReportKey}_${periodFilter.name}';
+  }
+
+  static String periodAwareGeneralPurchasesReportKey(PeriodFilter? periodFilter) {
+    if (periodFilter == null) {
+      return '${generalPurchasesReportKey}_custom';
+    }
+    return '${generalPurchasesReportKey}_${periodFilter.name}';
+  }
+
+  static String periodAwarePurchasesBarChartDataKey(PeriodFilter? periodFilter) {
+    if (periodFilter == null) {
+      return '${purchasesBarChartDataKey}_custom';
+    }
+    return '${purchasesBarChartDataKey}_${periodFilter.name}';
+  }
+
+  static String periodAwareRevenueBarChartDataKey(PeriodFilter? periodFilter) {
+    if (periodFilter == null) {
+      return '${revenueBarChartDataKey}_custom';
+    }
+    return '${revenueBarChartDataKey}_${periodFilter.name}';
+  }
+
+  static String periodAwareUsersPurchasesKey(PeriodFilter? periodFilter) {
+    if (periodFilter == null) {
+      return 'usersPurchases_custom';
+    }
+    return 'usersPurchases_${periodFilter.name}';
+  }
+
+  static String periodAwareUsersGeneralReportsKey(PeriodFilter? periodFilter) {
+    if (periodFilter == null) {
+      return 'usersGeneralReports_custom';
+    }
+    return 'usersGeneralReports_${periodFilter.name}';
+  }
 }

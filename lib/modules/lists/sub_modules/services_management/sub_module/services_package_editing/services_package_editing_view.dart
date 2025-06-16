@@ -17,6 +17,7 @@ import 'package:salon_template/data/extensions/abstract_service_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
+import 'package:salon_template/data/extensions/services_package_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -120,7 +121,6 @@ class _ServicesPackageEditingViewState
     required String currency,
     Function()? onCompleted,
   }) async {
-    final TextTheme textTheme = context.textTheme;
     final Size size = MediaQuery.of(context).size;
 
     final List<Service> selectedServices =
@@ -441,7 +441,7 @@ class _ServicesPackageEditingViewState
                                           MainAxisAlignment.spaceBetween,
                                       children: <Widget>[
                                         Text(
-                                          LocaleKeys.the_services.tr(),
+                                          LocaleKeys.services.tr(),
                                           style: textTheme.titleLarge,
                                         ),
 
@@ -594,10 +594,16 @@ class _ServicesPackageEditingViewState
                                                           final ServicesPackageEditingCubit
                                                               cubit =
                                                               context.read<
-                                                                  ServicesPackageEditingCubit>();
-                                                          cubit.removeService(
-                                                            service.id,
-                                                          );
+                                                                  ServicesPackageEditingCubit>()..setServices(
+                                                                    state.services!
+                                                                        .where(
+                                                                          (Service s) =>
+                                                                              s.id != service.id,
+                                                                        )
+                                                                        .toList(),
+                                                                  );
+                                                                  
+
 
                                                           final double
                                                               maxPrice = cubit
@@ -653,8 +659,13 @@ class _ServicesPackageEditingViewState
                                 builder: (
                                   BuildContext context,
                                   ServicesPackageEditingState state,
-                                ) =>
-                                    Column(
+                                ) {
+                                    final bool hasNegativeDiscount = ServicesPackageX.hasNegativeDiscountFromValues(
+                                      services: state.services ?? <Service>[],
+                                      price: state.price ?? 0,
+                                    );
+                                    
+                                    return Column(
                                   children: <Widget>[
                                     Row(
                                       mainAxisAlignment:
@@ -677,17 +688,38 @@ class _ServicesPackageEditingViewState
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
                                       children: <Widget>[
-                                        Text(
-                                          LocaleKeys.discount.tr(),
-                                          style: tableBodyTextStyle,
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: <Widget>[
+                                            Text(
+                                              LocaleKeys.discount.tr(),
+                                              style: tableBodyTextStyle?.copyWith(
+                                                color: hasNegativeDiscount
+                                                  ? Colors.orange
+                                                  : null,
+                                              ) ?? tableBodyTextStyle,
+                                            ),
+                                            if (hasNegativeDiscount) ...<Widget>[
+                                              const SizedBox(width: 8),
+                                              Icon(
+                                                Icons.warning_rounded,
+                                                color: Colors.orange,
+                                                size: 16,
+                                              ),
+                                            ],
+                                          ],
                                         ),
                                         MoneyText(
                                           currency: currency,
-                                          value:
-                                              (state.services?.getTotalPrice ??
-                                                      0) -
-                                                  (state.price ?? 0),
-                                          valueStyle: tableBodyTextStyle,
+                                          value: ServicesPackageX.getDiscountAmountFromValues(
+                                            services: state.services ?? <Service>[],
+                                            price: state.price ?? 0,
+                                          ),
+                                          valueStyle: tableBodyTextStyle?.copyWith(
+                                            color: hasNegativeDiscount
+                                              ? Colors.orange
+                                              : null,
+                                          ) ?? tableBodyTextStyle,
                                         ),
                                       ],
                                     ),
@@ -724,7 +756,8 @@ class _ServicesPackageEditingViewState
                                       ],
                                     ),
                                   ],
-                                ),
+                                );
+                                },
                               ),
                             ),
 
@@ -905,6 +938,10 @@ class _ServicesPackageEditingViewState
                               ? LocaleKeys.creating_package.tr()
                               : LocaleKeys.saving_changes.tr(),
                           onPressed: () async {
+                            if(state.requestStatus.isLoading) {
+                              return;
+                            }
+
                             if (!isFunctionActionAccessible()) {
                               return;
                             }
@@ -957,14 +994,6 @@ class _ServicesPackageEditingViewState
                                 return context
                                     .read<ServicesPackageEditingCubit>()
                                     .updatePackage(
-                                      newServicesIds:
-                                          state.services?.ids.getDifference(
-                                        widget.oldServices ?? <String>[],
-                                      ),
-                                      removedServicesIds:
-                                          widget.oldServices?.getDifference(
-                                        state.services?.ids ?? <String>[],
-                                      ),
                                       servicesPackage:
                                           widget.servicesPackage!.copyWith(
                                         name: state.name,

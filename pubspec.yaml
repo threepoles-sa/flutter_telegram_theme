@@ -2,12 +2,13 @@ name: salon_template
 description: A new Flutter project.
 
 # Prevent accidental publishing to pub.dev.
-publish_to: 'none'
+publish_to: "none"
 
-version: 1.0.1+6
+
+version: 1.0.5+15
 
 environment:
-  sdk: '>=3.0.6 <4.0.0'
+  sdk: ">=3.0.6 <4.0.0"
 
 dependencies:
   flutter:
@@ -22,7 +23,7 @@ dependencies:
   json_annotation: ^4.9.0
   dartz: ^0.10.1
   get_it: ^8.0.3
-  freezed_annotation: ^2.4.1
+  freezed_annotation: ^3.0.0
   path_provider: ^2.1.3
   auto_route: ^9.3.0
   equatable: ^2.0.5
@@ -40,20 +41,23 @@ dependencies:
   awesome_notifications_core: ^0.10.0
   awesome_notifications: ^0.10.1
   file_picker: ^8.0.3
-#  image_picker: ^1.1.1
+  #  image_picker: ^1.1.1
   flutter_udid: ^4.0.0
   dart_geohash: ^2.1.0
   hijri: ^3.0.0
   url_launcher: ^6.3.0
   permission_handler: ^12.0.0
   flutter_secure_storage: ^9.2.2
-  in_app_update: ^4.2.3
+  connectivity_plus: ^6.1.4
+  # in_app_update: ^4.2.3
   world_countries: 
     git:
       url: https://github.com/AHED200/sealed_world.git
       path: packages/world_countries
       ref: efe3ba4
-    
+  upgrader: ^11.4.0
+
+
   # UI Libraries
   intl_phone_field: ^3.2.0
   pinput: ^5.0.1
@@ -64,7 +68,7 @@ dependencies:
   contained_tab_bar_view: ^0.8.0
   animations: ^2.0.11
   flutter_offline: ^5.0.0
-#  showcaseview: ^2.1.0
+  #  showcaseview: ^2.1.0
   responsive_framework: ^1.5.1
   flutter_native_splash: ^2.4.0
   flag: ^7.0.0
@@ -86,7 +90,10 @@ dependencies:
   app_settings: ^5.1.1
   flutter_svg: ^2.0.10+1
   loading_animation_widget: ^1.3.0
-  otp_autofill: ^4.1.0
+  otp_autofill:
+    git:
+      url: https://github.com/vithanichandresh/flutter-otp-autofill.git
+      ref: 4d3398dc91bfc8f4204f5d4011baafa292818dc1
   lottie: ^3.3.1
   skeletonizer: ^2.0.1
   gap: ^3.0.1
@@ -95,7 +102,6 @@ dependencies:
       url: https://github.com/AHED200/flutter_country_picker.git
       ref: fix/ar
 
-  
   # Networking Libraries
   dio: ^5.7.0
   dio_cache_interceptor: ^3.5.1
@@ -107,6 +113,7 @@ dependencies:
   google_maps_flutter: ^2.6.1
   place_picker_google: ^0.0.16
   google_maps_apis: ^3.0.1
+  hive_ce_flutter: ^2.3.1
   firebase_analytics: ^11.4.6
   firebase_remote_config: ^5.4.4
   firebase_core: ^3.13.1
@@ -128,28 +135,27 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  build_runner: ^2.4.11
-  flutter_lints: ^5.0.0
-  json_serializable: ^6.8.0
+  build_runner: ^2.4.13
+  flutter_lints: ^6.0.0
+  json_serializable: ^6.9.5
   auto_route_generator: ^9.0.0
-  freezed: ^2.5.2
-  envied_generator: ^1.1.1
+  freezed: ^3.0.6
+  envied_generator: ^1.0.0
   source_gen: ^2.0.0
-  logger: ^2.3.0
+  logger: ^2.5.0
   flutter_launcher_icons: ^0.14.3
 
 dependency_overrides:
   intl: ^0.19.0
   geolocator: ^13.0.2
   sealed_currencies: ^2.1.0
-  
-flutter_icons:
-    android: true
-    ios: true
-    image_path: "assets/images/light_logo.png"
-    adaptive_icon_background: "#ffffff"
-    adaptive_icon_foreground: "assets/images/light_logo.png"
 
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/light_logo.png"
+  adaptive_icon_background: "#ffffff"
+  adaptive_icon_foreground: "assets/images/light_logo.png"
 
 flutter:
   uses-material-design: true
@@ -161,8 +167,7 @@ flutter:
     - assets/translations/
     - assets/images/
     - assets/templates/
-    - .env
-
+    
   fonts:
     - family: Almarai
       fonts:
@@ -181,46 +186,3 @@ flutter:
           weight: 300
         - asset: assets/fonts/DinNext/DinNext-ULTRALIGHT.otf
           weight: 200
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

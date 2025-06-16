@@ -5,9 +5,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/endpoints.dart';
+import 'package:salon_template/data/data_sources/local_purchase_data_source.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/purchase_invoice_list_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/product.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
@@ -17,6 +20,7 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:sharik_app_core/data/models/supplier.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/global.dart';
 
 class PurchasesRepository extends AbstractRepository {
@@ -25,6 +29,8 @@ class PurchasesRepository extends AbstractRepository {
   final String productEndpoint = Endpoints.product;
   final String suppliersEndpoint = Endpoints.suppliers;
   final String purchasesCategoriesEndpoint = Endpoints.purchasesCategories;
+  final LocalPurchaseDataSource localPurchaseDataSource =
+      LocalPurchaseDataSource();
 
   PurchasesRepository({
     required super.apiBaseHelper,
@@ -174,6 +180,28 @@ class PurchasesRepository extends AbstractRepository {
     PurchaseDataFilter? filterData,
   }) async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+
+      if (!isConnected) {
+        final Either<ApiException, QueryList<Purchase>> cachedResult =
+            await localPurchaseDataSource.getCachedPurchases();
+
+        return cachedResult.fold(
+          (ApiException error) =>
+              Left<ApiException, QueryList<Purchase>>(error),
+          (QueryList<Purchase> cachedData) {
+            final List<Purchase> filteredPurchases = filterData != null
+                ? cachedData.data.filterBy(filterData: filterData)
+                : cachedData.data;
+
+            final QueryList<Purchase> filteredQueryList =
+                cachedData.copyWith(data: filteredPurchases);
+
+            return Right<ApiException, QueryList<Purchase>>(filteredQueryList);
+          },
+        );
+      }
+
       QueryList<Purchase> newQueryList =
           oldQueryList ?? const QueryList<Purchase>();
 
@@ -243,6 +271,10 @@ class PurchasesRepository extends AbstractRepository {
                 fromJson: (Map<String, dynamic> p0) =>
                     Purchase.fromResponse(p0),
               );
+        await localPurchaseDataSource.cachePurchases(
+          newQueryList,
+          isHaveFilter: filterData != null && filterData.isNotEmpty,
+        );
       }
       return Right<ApiException, QueryList<Purchase>>(newQueryList);
     } on ApiException catch (error, stackTrace) {
@@ -308,6 +340,10 @@ class PurchasesRepository extends AbstractRepository {
   /// Get all suppliers.
   Future<Either<ApiException, List<Supplier>>> getSuppliers() async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return await localPurchaseDataSource.getCachedSuppliers();
+      }
       QueryList<Supplier> suppliers = const QueryList<Supplier>();
       final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
         endpoint: suppliersEndpoint,
@@ -350,6 +386,7 @@ class PurchasesRepository extends AbstractRepository {
             );
           }
         }
+        await localPurchaseDataSource.cacheSuppliers(suppliers.data);
       }
       return Right<ApiException, List<Supplier>>(suppliers.data);
     } on ApiException catch (error) {

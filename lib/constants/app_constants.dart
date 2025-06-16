@@ -227,9 +227,9 @@ const AppBarTheme kAppBarTheme = AppBarTheme(
     fontFamily: kAppFont,
   ),
   systemOverlayStyle: SystemUiOverlayStyle(
-    statusBarColor: kPrimaryColor,
-    statusBarIconBrightness: Brightness.light,
     statusBarBrightness: Brightness.light,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarColor: kPrimaryColor,
   ),
   iconTheme: IconThemeData(
     color: Colors.black, //change your color here
@@ -686,13 +686,13 @@ const AxisTitles kEmptyAxisTitles = AxisTitles(
 const int kPerPage = 30;
 
 /// Null [User] object.
-const User kNullUser = User(
+User kNullUser = User(
   name: AppStrings.nullValue,
   phoneNumber: '+966000000000',
 );
 
 /// Null [Salon] object.
-const Salon kNullSalon = Salon(
+ Salon kNullSalon = Salon(
   name: AppStrings.nullValue,
   specialists: <String>[],
   services: <String>[],

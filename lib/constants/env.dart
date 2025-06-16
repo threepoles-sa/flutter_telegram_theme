@@ -1,29 +1,62 @@
-// lib/env/env.dart
-import 'package:envied/envied.dart';
+import 'package:salon_template/constants/env_dev.dart';
+import 'package:salon_template/constants/env_prod.dart';
+import 'package:salon_template/constants/env_staging.dart';
+import 'package:salon_template/global.dart';
+import 'package:three_poles_core_app/data/models/enums/flavor.dart';
 
-part 'env.g.dart';
-
-@Envied(obfuscate: true)
 final class Env {
   Env._();
 
-  @EnviedField(varName: 'SENTRY_URL')
-  static String sentryUrl = _Env.sentryUrl;
+  static T _get<T>({
+    required T Function() dev,
+    required T Function() staging,
+    required T Function() prod,
+  }) {
+    switch (flavor) {
+      case Flavor.dev:
+        return dev();
+      case Flavor.staging:
+        return staging();
+      case Flavor.production:
+        return prod();
+    }
+  }
 
-  @EnviedField(varName: 'API_URL')
-  static String apiUrl = _Env.apiUrl;
+  static String get sentryUrl => _get(
+        dev: () => EnvDev.sentryUrl,
+        staging: () => EnvStaging.sentryUrl,
+        prod: () => EnvProd.sentryUrl,
+      );
 
-  @EnviedField(varName: 'ONE_SIGNAL_KEY')
-  static String oneSignalKey = _Env.oneSignalKey;
+  static String get apiUrl => _get(
+        dev: () => EnvDev.apiUrl,
+        staging: () => EnvStaging.apiUrl,
+        prod: () => EnvProd.apiUrl,
+      );
 
-  @EnviedField(varName: 'GOOGLE_MAPS_API_KEY')
-  static String googleMapsApiKey = _Env.googleMapsApiKey;
+  static String get oneSignalKey => _get(
+        dev: () => EnvDev.oneSignalKey,
+        staging: () => EnvStaging.oneSignalKey,
+        prod: () => EnvProd.oneSignalKey,
+      );
 
-  @EnviedField(varName: 'GOOGLE_MAPS_PLACES_KEY_ANDROID')
-  static String googleMapsPlacesKeyAndroid = _Env.googleMapsPlacesKeyAndroid;
+  static String get googleMapsApiKey => _get(
+        dev: () => EnvDev.googleMapsApiKey,
+        staging: () => EnvStaging.googleMapsApiKey,
+        prod: () => EnvProd.googleMapsApiKey,
+      );
 
-  @EnviedField(varName: 'GOOGLE_MAPS_PLACES_KEY_WEB')
-  static String googleMapsPlacesKeyWeb = _Env.googleMapsPlacesKeyWeb;
+  static String get googleMapsPlacesKeyAndroid => _get(
+        dev: () => EnvDev.googleMapsPlacesKeyAndroid,
+        staging: () => EnvStaging.googleMapsPlacesKeyAndroid,
+        prod: () => EnvProd.googleMapsPlacesKeyAndroid,
+      );
+
+  static String get googleMapsPlacesKeyWeb => _get(
+        dev: () => EnvDev.googleMapsPlacesKeyWeb,
+        staging: () => EnvStaging.googleMapsPlacesKeyWeb,
+        prod: () => EnvProd.googleMapsPlacesKeyWeb,
+      );
   //
   // @EnviedField(varName: 'GEOCODING_KEY')
   // static String geocodingKey = _Env.geocodingKey;

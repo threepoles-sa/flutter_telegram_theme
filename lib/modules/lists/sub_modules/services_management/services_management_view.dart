@@ -13,6 +13,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/services_package_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -307,10 +308,11 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                             cardPadding: cardPadding,
                             servicesController: servicesController,
                             serviceGridKey: serviceGridKey,
-                            onServiceUpdated: (Service service) {
-                              context
+                            onServiceUpdated: (Service service)  {
+                               context
                                   .read<ServicesManagementCubit>()
-                                  .updateService(service);
+                                  .updateServiceInPackages(service);
+                              
                               widget.onServicesChanged?.call();
                             },
                             onServiceStatusChanged: (Service service) => context
