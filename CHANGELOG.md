@@ -1,6 +1,13 @@
 # Changelog
 
 
+
+## 1.0.5 (2025-06-16)
+
+- Feat: Deep link support.
+- Feat: Show contract deactivation date.
+
+
 ## 1.0.4 (2025-06-06)
 
 - Fix: App name typo from "Sharik" to "Shareek" in Android string resources.
