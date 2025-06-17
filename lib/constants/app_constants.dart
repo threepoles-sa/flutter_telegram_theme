@@ -686,13 +686,13 @@ const AxisTitles kEmptyAxisTitles = AxisTitles(
 const int kPerPage = 30;
 
 /// Null [User] object.
-const User kNullUser = User(
+User kNullUser = User(
   name: AppStrings.nullValue,
   phoneNumber: '+966000000000',
 );
 
 /// Null [Salon] object.
-const Salon kNullSalon = Salon(
+ Salon kNullSalon = Salon(
   name: AppStrings.nullValue,
   specialists: <String>[],
   services: <String>[],

@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:salon_template/data/data_sources/local_reports_data_source.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -9,6 +11,8 @@ import 'package:three_poles_core_app/data.dart';
 import 'package:three_poles_core_app/global.dart';
 
 class ReportRepository extends AbstractRepository {
+  final LocalReportsDataSource _localReportsDataSource =
+      LocalReportsDataSource();
   ReportRepository({
     required super.apiBaseHelper,
     required super.salonId,
@@ -21,11 +25,29 @@ class ReportRepository extends AbstractRepository {
   ///
   /// - startDate: The start date of the report
   /// - endDate: The end date of the report
+  /// - periodFilter: The period filter for cache key differentiation
   Future<Either<ApiException, FinancialReport>> getGeneralPurchasesReport({
     required DateTime startDate,
     required DateTime endDate,
+    PeriodFilter? periodFilter,
   }) async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        // Only use cache for predefined periods, not custom date ranges
+        if (periodFilter != null) {
+          return _localReportsDataSource
+              .getCachedGeneralPurchasesReport(periodFilter);
+        } else {
+          // For custom date ranges, return no internet error when offline
+          return Left<ApiException, FinancialReport>(
+            UnknownException(
+              url: Endpoints.generalPurchasesReport,
+              message: LocaleKeys.there_is_no_internet_connection.tr(),
+            ),
+          );
+        }
+      }
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: Endpoints.generalPurchasesReport,
         body: <String, dynamic>{
@@ -40,18 +62,25 @@ class ReportRepository extends AbstractRepository {
                 ? response.data['data'] as Map<String, dynamic>
                 : <String, dynamic>{};
 
+        FinancialReport financialReport = FinancialReport(
+          totalPurchasesCount: int.tryParse(dataList['purchases_count']?.toString() ?? '') ?? 0,
+          totalPurchases: double.tryParse(dataList['total_amount']?.toString() ?? '') ?? 0,
+          totalPurchasesProductsCount: int.tryParse(dataList['products_count']?.toString() ?? '') ?? 0,
+          higherMonths: dataList['months_by_amount'] is List<dynamic>
+              ? (dataList['months_by_amount'] as List<dynamic>)
+                  .map(
+                    (e) => DateTime.tryParse(e.toString()) ?? DateTime.now(),
+                  )
+                  .toList()
+              : <DateTime>[],
+        );
+        // Only cache data for predefined periods, not custom date ranges
+        if (periodFilter != null) {
+          await _localReportsDataSource.cacheGeneralPurchasesReport(
+              financialReport, periodFilter);
+        }
         return Right<ApiException, FinancialReport>(
-          FinancialReport(
-            totalPurchasesCount: int.tryParse(dataList['purchases_count']?.toString() ?? '') ?? 0,
-            totalPurchases: double.tryParse(dataList['total_amount']?.toString() ?? '') ?? 0,
-            totalPurchasesProductsCount: int.tryParse(dataList['products_count']?.toString() ?? '') ?? 0,
-            higherMonths: dataList['months_by_amount'] is List<dynamic>
-                ? (dataList['months_by_amount'] as List<dynamic>)
-                    .map((dynamic e) =>
-                        DateTime.tryParse(e.toString()) ?? DateTime.now())
-                    .toList()
-                : <DateTime>[],
-          ),
+          financialReport,
         );
       } else {
         return Left<ApiException, FinancialReport>(
@@ -89,11 +118,28 @@ class ReportRepository extends AbstractRepository {
   ///
   /// - startDate: The start date of the report
   /// - endDate: The end date of the report
+  /// - periodFilter: The period filter for cache key differentiation
   Future<Either<ApiException, FinancialReport>> getGeneralReport({
     required DateTime startDate,
     required DateTime endDate,
+    PeriodFilter? periodFilter,
   }) async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        // Only use cache for predefined periods, not custom date ranges
+        if (periodFilter != null) {
+          return _localReportsDataSource.getCachedGeneralReport(periodFilter);
+        } else {
+          // For custom date ranges, return no internet error when offline
+          return Left<ApiException, FinancialReport>(
+            UnknownException(
+              url: Endpoints.generalReport,
+              message: LocaleKeys.there_is_no_internet_connection.tr(),
+            ),
+          );
+        }
+      }
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: Endpoints.generalReport,
         body: <String, dynamic>{
@@ -108,22 +154,29 @@ class ReportRepository extends AbstractRepository {
                 ? response.data['data'] as Map<String, dynamic>
                 : <String, dynamic>{};
 
+        FinancialReport financialReport = FinancialReport(
+          totalIncome: double.tryParse(dataMap['salon_income'].toString()) ?? 0,
+          totalPurchases:
+              double.tryParse(dataMap['total_purchases'].toString()) ?? 0,
+          totalIncentives:
+              double.tryParse(dataMap['total_bonuses'].toString()) ?? 0,
+          totalDeductions:
+              double.tryParse(dataMap['total_discounts'].toString()) ?? 0,
+          totalSalaries:
+              double.tryParse(dataMap['total_salaries'].toString()) ?? 0,
+          totalPercentagesOfIncome:
+              double.tryParse(dataMap['total_percentages'].toString()) ?? 0,
+          netIncome: double.tryParse(dataMap['net_profit'].toString()) ?? 0,
+        );
+        // Only cache data for predefined periods, not custom date ranges
+        if (periodFilter != null) {
+          await _localReportsDataSource.cacheGeneralReport(
+            financialReport,
+            periodFilter,
+          );
+        }
         return Right<ApiException, FinancialReport>(
-          FinancialReport(
-            totalIncome:
-                double.tryParse(dataMap['salon_income'].toString()) ?? 0,
-            totalPurchases:
-                double.tryParse(dataMap['total_purchases'].toString()) ?? 0,
-            totalIncentives:
-                double.tryParse(dataMap['total_bonuses'].toString()) ?? 0,
-            totalDeductions:
-                double.tryParse(dataMap['total_discounts'].toString()) ?? 0,
-            totalSalaries:
-                double.tryParse(dataMap['total_salaries'].toString()) ?? 0,
-            totalPercentagesOfIncome:
-                double.tryParse(dataMap['total_percentages'].toString()) ?? 0,
-            netIncome: double.tryParse(dataMap['net_profit'].toString()) ?? 0,
-          ),
+          financialReport,
         );
       } else {
         return Left<ApiException, FinancialReport>(
@@ -161,13 +214,31 @@ class ReportRepository extends AbstractRepository {
   ///
   /// - startDate: The start date of the chart data
   /// - endDate: The end date of the chart data
+  /// - periodFilter: The period filter for cache key differentiation
   Future<Either<ApiException, FinancialReport>> getPurchasesBarChartData({
     required DateTime startDate,
     required DateTime endDate,
     required GroupBy groupBy,
+    PeriodFilter? periodFilter,
   }) async {
     final String endpoint = Endpoints.purchasesBarChartData;
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        // Only use cache for predefined periods, not custom date ranges
+        if (periodFilter != null) {
+          return _localReportsDataSource
+              .getCachedPurchasesBarChartData(periodFilter);
+        } else {
+          // For custom date ranges, return no internet error when offline
+          return Left<ApiException, FinancialReport>(
+            UnknownException(
+              url: endpoint,
+              message: LocaleKeys.there_is_no_internet_connection.tr(),
+            ),
+          );
+        }
+      }
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: endpoint,
         body: <String, dynamic>{
@@ -188,10 +259,18 @@ class ReportRepository extends AbstractRepository {
 
           barChartData[date] = dataMap['total_amount']?.toDouble() ?? 0;
         }
+        FinancialReport financialReport = FinancialReport(
+          barChartData: barChartData,
+        );
+        // Only cache data for predefined periods, not custom date ranges
+        if (periodFilter != null) {
+          await _localReportsDataSource.cachePurchasesBarChartData(
+            financialReport,
+            periodFilter,
+          );
+        }
         return Right<ApiException, FinancialReport>(
-          FinancialReport(
-            barChartData: barChartData,
-          ),
+          financialReport,
         );
       } else {
         return Left<ApiException, FinancialReport>(
@@ -229,13 +308,30 @@ class ReportRepository extends AbstractRepository {
   ///
   /// - startDate: The start date of the purchases
   /// - endDate: The end date of the purchases
+  /// - periodFilter: The period filter for cache key differentiation
   Future<Either<ApiException, List<FinancialReport>>> getUsersPurchases({
     required DateTime startDate,
     required DateTime endDate,
+    PeriodFilter? periodFilter,
   }) async {
     final String endpoint = Endpoints.usersPurchases;
 
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        // Only use cache for predefined periods, not custom date ranges
+        if (periodFilter != null) {
+          return _localReportsDataSource.getCachedUsersPurchases(periodFilter);
+        } else {
+          // For custom date ranges, return no internet error when offline
+          return Left<ApiException, List<FinancialReport>>(
+            UnknownException(
+              url: endpoint,
+              message: LocaleKeys.there_is_no_internet_connection.tr(),
+            ),
+          );
+        }
+      }
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: endpoint,
         body: <String, dynamic>{
@@ -261,6 +357,10 @@ class ReportRepository extends AbstractRepository {
                   double.tryParse(dataMap['total_amount'].toString()) ?? 0,
             ),
           );
+        }
+        // Only cache data for predefined periods, not custom date ranges
+        if (periodFilter != null) {
+          await _localReportsDataSource.cacheUsersPurchases(usersPurchases, periodFilter);
         }
         return Right<ApiException, List<FinancialReport>>(usersPurchases);
       } else {
@@ -299,12 +399,30 @@ class ReportRepository extends AbstractRepository {
   ///
   /// - startDate: The start date of the chart data
   /// - endDate: The end date of the chart data
+  /// - periodFilter: The period filter for cache key differentiation
   Future<Either<ApiException, FinancialReport>> getRevenueBarChartData({
     required DateTime startDate,
     required DateTime endDate,
     required GroupBy groupBy,
+    PeriodFilter? periodFilter,
   }) async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        // Only use cache for predefined periods, not custom date ranges
+        if (periodFilter != null) {
+          return _localReportsDataSource
+              .getCachedRevenueBarChartData(periodFilter);
+        } else {
+          // For custom date ranges, return no internet error when offline
+          return Left<ApiException, FinancialReport>(
+            UnknownException(
+              url: Endpoints.revenueBarChartData,
+              message: LocaleKeys.there_is_no_internet_connection.tr(),
+            ),
+          );
+        }
+      }
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: Endpoints.revenueBarChartData,
         body: <String, dynamic>{
@@ -330,10 +448,18 @@ class ReportRepository extends AbstractRepository {
               0;
           barChartData[date] = total;
         }
+        FinancialReport financialReport = FinancialReport(
+          barChartData: barChartData,
+        );
+        // Only cache data for predefined periods, not custom date ranges
+        if (periodFilter != null) {
+          await _localReportsDataSource.cacheRevenueBarChartData(
+            financialReport,
+            periodFilter,
+          );
+        }
         return Right<ApiException, FinancialReport>(
-          FinancialReport(
-            barChartData: barChartData,
-          ),
+          financialReport,
         );
       } else {
         return Left<ApiException, FinancialReport>(
@@ -371,11 +497,28 @@ class ReportRepository extends AbstractRepository {
   ///
   /// - startDate: The start date of the reports
   /// - endDate: The end date of the reports
+  /// - periodFilter: The period filter for cache key differentiation
   Future<Either<ApiException, List<FinancialReport>>> getUsersGeneralReports({
     required DateTime startDate,
     required DateTime endDate,
+    PeriodFilter? periodFilter,
   }) async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        // Only use cache for predefined periods, not custom date ranges
+        if (periodFilter != null) {
+          return _localReportsDataSource.getCachedUsersGeneralReports(periodFilter);
+        } else {
+          // For custom date ranges, return no internet error when offline
+          return Left<ApiException, List<FinancialReport>>(
+            UnknownException(
+              url: Endpoints.usersGeneralReports,
+              message: LocaleKeys.there_is_no_internet_connection.tr(),
+            ),
+          );
+        }
+      }
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: Endpoints.usersGeneralReports,
         body: <String, dynamic>{
@@ -412,6 +555,10 @@ class ReportRepository extends AbstractRepository {
               netIncome: double.tryParse(dataMap['net_profit'].toString()) ?? 0,
             ),
           );
+        }
+        // Only cache data for predefined periods, not custom date ranges
+        if (periodFilter != null) {
+          await _localReportsDataSource.cacheUsersGeneralReports(usersReports, periodFilter);
         }
         return Right<ApiException, List<FinancialReport>>(usersReports);
       } else {

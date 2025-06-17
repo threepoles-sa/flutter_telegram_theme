@@ -154,6 +154,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                   GetIt.I.registerSingleton(cubit);
                   GetIt.I.allReady();
                 }
+                cubit.init();
 
                 return cubit;
               },
@@ -627,6 +628,12 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                       state.specialists
                                                           .firstOrNull ??
                                                       kNullUser;
+                                                  final List<Service> services =
+                                                      reservation.services;
+                                                  final List<ServicesPackage>
+                                                      servicesPackages =
+                                                      reservation
+                                                          .servicesPackage;
                                                   final User createdBy = state
                                                           .specialists
                                                           .firstWhereOrNull(
@@ -638,32 +645,24 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                       state.specialists
                                                           .firstOrNull ??
                                                       kNullUser;
-                                                  final List<Service> services =
-                                                      reservation.services;
-                                                  final List<ServicesPackage>
-                                                      servicesPackages =
-                                                      reservation
-                                                          .servicesPackage;
+
                                                   return ReservationCard(
                                                     currency: currency,
                                                     timeFormat: timeFormat,
+                                                    dateFormat: dateFormat,
                                                     reservation: reservation,
                                                     specialist: specialist,
-                                                    dateFormat:  dateFormat,
                                                     services: services,
                                                     servicesPackages:
                                                         servicesPackages,
                                                     onPress: () =>
                                                         appRouter.push(
                                                       ReservationDetailsRoute(
+                                                        id: reservation.id,
                                                         reservation:
-                                                            dailyReservations[
-                                                                dayIndex]![i],
+                                                            reservation,
                                                         specialist: specialist,
                                                         createdBy: createdBy,
-                                                        services: services,
-                                                        servicesPackages:
-                                                            servicesPackages,
                                                         onReservationUpdated: (
                                                           Reservation value,
                                                         ) =>
@@ -721,6 +720,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                               final List<ServicesPackage>
                                                   servicesPackages =
                                                   reservation.servicesPackage;
+
                                               return ReservationCard(
                                                 currency: currency,
                                                 dateFormat: dateFormat,
@@ -733,12 +733,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                     servicesPackages,
                                                 onPress: () => appRouter.push(
                                                   ReservationDetailsRoute(
+                                                    id: reservation.id,
                                                     reservation: reservation,
                                                     specialist: specialist,
                                                     createdBy: createdBy,
-                                                    services: services,
-                                                    servicesPackages:
-                                                        servicesPackages,
                                                     onReservationUpdated: (
                                                       Reservation value,
                                                     ) =>

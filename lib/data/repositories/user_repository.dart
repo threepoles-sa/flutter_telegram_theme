@@ -4,12 +4,15 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/endpoints.dart';
+import 'package:salon_template/data/data_sources/local_user_data_source.dart';
 import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/incentives_x.dart';
 import 'package:salon_template/data/extensions/raw_contracts_list_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart'
@@ -46,6 +49,8 @@ class UserRepository extends AbstractRepository {
   final String _registerDeviceEndpoint = Endpoints.registerDevice;
   final String _checkPasswordEndpoint = Endpoints.checkPassword;
   final String _deactivateContractEndpoint = Endpoints.deactivateContract;
+  final LocalUserDataSource _localUserDataSource = LocalUserDataSource();
+
 
   UserRepository({
     required super.apiBaseHelper,
@@ -350,42 +355,54 @@ class UserRepository extends AbstractRepository {
   ///
   Future<Either<ApiException, Map<String, dynamic>>> getCurrentUser() async {
     try {
-      final Response<Map<String, dynamic>> result = await apiBaseHelper.get(
-        endpoint: Endpoints.me,
-      );
-      // .then(
-      //   (Response<Map<String, dynamic>> value) =>
-      //       value.data ?? <String, dynamic>{},
-      // );
-      final Map<String, dynamic> response = result.data ?? <String, dynamic>{};
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
 
-      if (response['data'] != null) {
-        /// Data is map containing the user data & salon data.
-        /// The user data is under the key 'included'.
-        /// The salon data is under the key 'data'.
-        ///
-        final String userId =
-            response['data']['attributes']['auth']['id'].toString();
-        final Map<String, dynamic> userData =
-            (response['included'] as List<dynamic>).firstWhereOrNull(
-                  (element) =>
-                      element is Map<String, dynamic> &&
-                      element['id'] == userId,
-                ) ??
-                <String, dynamic>{};
-        logger.i('User data: $userData');
-
-        return Right<ApiException, Map<String, dynamic>>(<String, dynamic>{
-          'user': User.fromResponse(userData),
-          'salon': Salon.fromResponse(response),
-        });
+      if (!isConnected) {
+        return await _localUserDataSource.getCachedUserData();
       } else {
-        return Left<ApiException, Map<String, dynamic>>(
-          UnknownException(
-            message: 'No user found with id $userId',
-            url: _usersEndpoint,
-          ),
+        final Response<Map<String, dynamic>> result = await apiBaseHelper.get(
+          endpoint: Endpoints.me,
         );
+
+        final Map<String, dynamic> response =
+            result.data ?? <String, dynamic>{};
+
+        if (response['data'] != null) {
+          /// Data is map containing the user data & salon data.
+          /// The user data is under the key 'included'.
+          /// The salon data is under the key 'data'.
+          ///
+          final String userId =
+              response['data']['attributes']['auth']['id'].toString();
+
+          final Map<String, dynamic> userData =
+              (response['included'] as List<dynamic>).firstWhereOrNull(
+                    (element) =>
+                        element is Map<String, dynamic> &&
+                        element['id'] == userId,
+                  ) ??
+                  <String, dynamic>{};
+
+          final User user = User.fromResponse(userData);
+          final Salon salon = Salon.fromResponse(response);
+
+          await _localUserDataSource.cacheUserData(
+            user: user,
+            salon: salon,
+          );
+
+          return Right<ApiException, Map<String, dynamic>>(<String, dynamic>{
+            'user': user,
+            'salon': salon,
+          });
+        } else {
+          return Left<ApiException, Map<String, dynamic>>(
+            UnknownException(
+              message: 'No user found with id $userId',
+              url: _usersEndpoint,
+            ),
+          );
+        }
       }
     } on ApiException catch (error) {
       logger.e('Error: $error');
@@ -409,6 +426,29 @@ class UserRepository extends AbstractRepository {
     bool onlyActive = false,
   }) async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+
+      if (!isConnected) {
+        final Either<ApiException, List<User>> cachedResult = await _localUserDataSource.getCachedUsers();
+        
+        return cachedResult.fold(
+          (ApiException error) => Left<ApiException, List<User>>(error),
+          (List<User> users) {
+            List<User> filteredUsers = users;
+            
+            if (onlyActive) {
+              filteredUsers = filteredUsers.where((User user) => user.isActivated == true).toList();
+            }
+
+            if (withoutAdmin) {
+              filteredUsers = filteredUsers.where((User user) => user.role != UserRole.admin).toList();
+            }
+            
+            return Right<ApiException, List<User>>(filteredUsers);
+          },
+        );
+      }
+
       // Check if the token is empty, if empty will get the token from the cache.
       if (forSwitchAccount) {
         final AppServices appServices = GetIt.I<AppServices>();
@@ -459,6 +499,9 @@ class UserRepository extends AbstractRepository {
       if (withoutAdmin) {
         users.removeWhere((User user) => user.role == UserRole.admin);
       }
+
+      // Cache the users data
+      await _localUserDataSource.cacheUsers(users);
 
       return Right<ApiException, List<User>>(users);
     } on ApiException catch (error, stackTrace) {
@@ -616,6 +659,7 @@ class UserRepository extends AbstractRepository {
           'user_id': userId,
         },
       );
+      await _localUserDataSource.clearCachedUserData();
       return const Right<ApiException, void>(null);
     } on ApiException catch (error) {
       return Left<ApiException, void>(error);
@@ -642,9 +686,37 @@ class UserRepository extends AbstractRepository {
       );
 
       if (response['data'] != null) {
-        return Right<ApiException, User>(
-          User.fromJson(response['data']),
-        );
+        // The API returns a list of users, so we need to find the specific user by ID
+        final List<dynamic> userList = response['data'] as List<dynamic>;
+        if (userList.isNotEmpty) {
+          // Find the user with the matching ID
+          final Map<String, dynamic>? userMap = userList
+              .cast<Map<String, dynamic>>()
+              .firstWhere(
+                (Map<String, dynamic> user) => user['id'].toString() == userId,
+                orElse: () => <String, dynamic>{},
+              );
+          
+          if (userMap != null && userMap.isNotEmpty) {
+            return Right<ApiException, User>(
+              User.fromResponse(userMap),
+            );
+          } else {
+            return Left<ApiException, User>(
+              UnknownException(
+                message: 'No user found with id $userId',
+                url: _usersEndpoint,
+              ),
+            );
+          }
+        } else {
+          return Left<ApiException, User>(
+            UnknownException(
+              message: 'No user found with id $userId',
+              url: _usersEndpoint,
+            ),
+          );
+        }
       } else {
         return Left<ApiException, User>(
           UnknownException(
@@ -873,6 +945,32 @@ class UserRepository extends AbstractRepository {
   }) async {
     final String endpoint = Endpoints.salonContracts;
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        final Either<ApiException, QueryList<Contract>> cachedResult =
+            await _localUserDataSource.getCachedContracts(userId: userId);
+
+        return cachedResult.fold(
+          (ApiException error) =>
+              Left<ApiException, QueryList<Contract>>(error),
+          (QueryList<Contract> contracts) {
+            if (pickedDateRange?.startDate != null &&
+                pickedDateRange?.endDate != null) {
+              final List<Contract> filteredContracts =
+                  contracts.data.filterByDate(
+                pickedDateRange?.startDate,
+                pickedDateRange?.endDate,
+              );
+              final QueryList<Contract> filteredQueryList =
+                  contracts.copyWith(data: filteredContracts);
+              return Right<ApiException, QueryList<Contract>>(
+                filteredQueryList,
+              );
+            }
+            return Right<ApiException, QueryList<Contract>>(contracts);
+          },
+        );
+      }
       final List<RawContract> rawContracts = <RawContract>[];
       QueryList<Contract> newQueryList =
           oldQueryList ?? const QueryList<Contract>();
@@ -918,6 +1016,12 @@ class UserRepository extends AbstractRepository {
                 json: response,
                 newData: rawContracts.toContracts,
               );
+        await _localUserDataSource.cacheContracts(
+          contracts: newQueryList,
+          userId: userId,
+          isHaveFilter: pickedDateRange?.startDate != null &&
+              pickedDateRange?.endDate != null,
+        );
       }
       return Right<ApiException, QueryList<Contract>>(newQueryList);
     } on ApiException catch (error, stackTrace) {
@@ -944,6 +1048,32 @@ class UserRepository extends AbstractRepository {
   }) async {
     final String endpoint = Endpoints.bonuses;
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        final Either<ApiException, QueryList<Incentive>> cachedResult =
+            await _localUserDataSource.getCachedIncentives(userId: userId);
+
+        return cachedResult.fold(
+          (ApiException error) =>
+              Left<ApiException, QueryList<Incentive>>(error),
+          (QueryList<Incentive> incentives) {
+            if (pickedDateRange?.startDate != null &&
+                pickedDateRange?.endDate != null) {
+              final List<Incentive> filteredIncentives =
+                  incentives.data.filterByDate(
+                pickedDateRange?.startDate,
+                pickedDateRange?.endDate,
+              );
+              final QueryList<Incentive> filteredQueryList =
+                  incentives.copyWith(data: filteredIncentives);
+              return Right<ApiException, QueryList<Incentive>>(
+                filteredQueryList,
+              );
+            }
+            return Right<ApiException, QueryList<Incentive>>(incentives);
+          },
+        );
+      }
       QueryList<Incentive> newQueryList =
           oldQueryList ?? const QueryList<Incentive>();
 
@@ -977,6 +1107,12 @@ class UserRepository extends AbstractRepository {
                 fromJson: (Map<String, dynamic> p0) =>
                     Incentive.fromResponse(p0),
               );
+        await _localUserDataSource.cacheIncentives(
+          incentives: newQueryList,
+          userId: userId,
+          isHaveFilter: pickedDateRange?.startDate != null &&
+              pickedDateRange?.endDate != null,
+        );
       }
       return Right<ApiException, QueryList<Incentive>>(newQueryList);
     } on ApiException catch (error, stackTrace) {

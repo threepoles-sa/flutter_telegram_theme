@@ -42,7 +42,10 @@ class ServicesPackagesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final bool hasPackagesWithNegativeDiscount = servicesPackages
+        .any((ServicesPackage package) => package.hasNegativeDiscount);
+
     return Column(
       children: <Widget>[
         // Services packages list title
@@ -63,6 +66,38 @@ class ServicesPackagesTab extends StatelessWidget {
             ],
           ),
         ),
+        // Pricing warning info message
+        if (hasPackagesWithNegativeDiscount)
+          Container(
+            margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.orange.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: Colors.orange.withOpacity(0.3),
+                width: 1,
+              ),
+            ),
+            child: Row(
+              children: <Widget>[
+                const Icon(
+                  Icons.info_outline,
+                  color: Colors.orange,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    LocaleKeys.packages_negative_discount_warning.tr(),
+                    style: textTheme.bodySmall?.copyWith(
+                      color: Colors.orange.shade700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         // Services packages list
         Flexible(
           child: state.moduleStatus.isLoading
@@ -92,6 +127,9 @@ class ServicesPackagesTab extends StatelessWidget {
                                 selectable: false,
                                 padding: cardPadding,
                                 elevation: 0,
+                                borderColor: servicePackage.hasNegativeDiscount
+                                    ? Colors.orange
+                                    : kCardBorderColor,
                                 title: ConstrainedBox(
                                   constraints: titleConstraints,
                                   child: Text(
@@ -105,13 +143,31 @@ class ServicesPackagesTab extends StatelessWidget {
                                 ),
                                 subTitle1: Align(
                                   alignment: AlignmentDirectional.centerStart,
-                                  child: MoneyText(
-                                    currency: currency,
-                                    value: servicePackage.price,
-                                    valueStyle: textTheme.titleMedium?.copyWith(
-                                      color: kBlackColor900,
-                                      fontWeight: FontWeight.w400,
-                                    ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      MoneyText(
+                                        currency: currency,
+                                        value: servicePackage.price,
+                                        valueStyle:
+                                            textTheme.titleMedium?.copyWith(
+                                          color:
+                                              servicePackage.hasNegativeDiscount
+                                                  ? Colors.orange
+                                                  : kBlackColor900,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                      if (servicePackage
+                                          .hasNegativeDiscount) ...<Widget>[
+                                        const SizedBox(width: 8),
+                                        const Icon(
+                                          Icons.warning_rounded,
+                                          color: Colors.orange,
+                                          size: 16,
+                                        ),
+                                      ],
+                                    ],
                                   ),
                                 ),
                                 trailing: isUserSpecialist

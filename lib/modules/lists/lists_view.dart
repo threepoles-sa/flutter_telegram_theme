@@ -751,8 +751,6 @@ class ListsView extends StatelessWidget {
                           getRowItem(
                             onTap: () async => appRouter.push(
                               AccountInformationRoute(
-                                salon: salon,
-                                user: user,
                                 onUpdated:
                                     (User? updatedUser, Salon? updatedSalon) {
                                   if (updatedUser != null) {

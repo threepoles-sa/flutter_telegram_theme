@@ -1,8 +1,10 @@
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/constants/endpoints.dart';
+import 'package:salon_template/data/data_sources/local_salon_data_source.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/period.dart';
@@ -20,6 +22,7 @@ import 'package:world_countries/world_countries.dart';
 
 class SalonRepository extends AbstractRepository {
   final String salonsEndpoint = Endpoints.salons;
+  final LocalSalonDataSource _localSalonDataSource = LocalSalonDataSource();
 
   SalonRepository({
     required super.apiBaseHelper,
@@ -363,6 +366,10 @@ class SalonRepository extends AbstractRepository {
   ///
   Future<Either<ApiException, List<WeekDay>>> getWorkingHours() async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return await _localSalonDataSource.getCachedWorkingHours();
+      }
       final Map<String, dynamic> response =
           await apiBaseHelper.get(endpoint: Endpoints.workingHours).then(
                 (Response<dynamic> value) => value.data ?? <String, dynamic>{},
@@ -402,7 +409,7 @@ class SalonRepository extends AbstractRepository {
 
             // Sort the list by index
             list.sort((WeekDay a, WeekDay b) => a.index.compareTo(b.index));
-
+            await _localSalonDataSource.cacheWorkingHours(list);
             return Right<ApiException, List<WeekDay>>(list);
           }
         }
@@ -436,66 +443,76 @@ class SalonRepository extends AbstractRepository {
   /// Get [SalonSettings] data.
   Future<Either<ApiException, SalonSettings>> getSalonSettings() async {
     try {
-      final Map<String, dynamic> response =
-          await apiBaseHelper.get(endpoint: Endpoints.settings).then(
-                (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-              );
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return await _localSalonDataSource.getCachedSalonSettings();
+      } else {
+        final Map<String, dynamic> response =
+            await apiBaseHelper.get(endpoint: Endpoints.settings).then(
+                  (Response<dynamic> value) =>
+                      value.data ?? <String, dynamic>{},
+                );
 
-      bool isAvailable = true;
-      bool enableBookWithoutService = false;
-      bool autoCheckTax = false;
-      Currency salonSettingsCurrency = const FiatUsd();
-      ServicesOrderOption servicesOrderOption = ServicesOrderOption.mostSelling;
-      double tax = 0;
+        bool isAvailable = true;
+        bool enableBookWithoutService = false;
+        bool autoCheckTax = false;
+        Currency salonSettingsCurrency = const FiatUsd();
+        ServicesOrderOption servicesOrderOption =
+            ServicesOrderOption.mostSelling;
+        double tax = 0;
 
-      if (response['settings'] != null) {
-        for (final dynamic element in (response['settings'] as List<dynamic>)) {
-          final Map<String, dynamic> map = (element as Map<String, dynamic>);
+        if (response['settings'] != null) {
+          for (final dynamic element
+              in (response['settings'] as List<dynamic>)) {
+            final Map<String, dynamic> map = (element as Map<String, dynamic>);
 
-          switch (map['name']) {
-            case 'is_available':
-              isAvailable = map['val'] == 'true';
-              break;
-            case 'booking_way':
-              enableBookWithoutService = map['val'] == 'true';
-              break;
-            case 'check_auto_tax':
-              autoCheckTax = map['val'] == 'true';
-              break;
-            case 'sort':
-              servicesOrderOption = map['val'] == 'most_popular'
-                  ? ServicesOrderOption.mostSelling
-                  : ServicesOrderOption.custom;
-              break;
-            case 'currency':
-              final String? currencyCode = map['val'] as String?;
-              if (currencyCode.isNotBlank) {
-                salonSettingsCurrency =
-                    FiatCurrency.fromCode(currencyCode ?? '');
-              }
-              break;
-            case 'tax':
-              tax = double.tryParse(map['val']) ?? 0.0;
-              break;
+            switch (map['name']) {
+              case 'is_available':
+                isAvailable = map['val'] == 'true';
+                break;
+              case 'booking_way':
+                enableBookWithoutService = map['val'] == 'true';
+                break;
+              case 'check_auto_tax':
+                autoCheckTax = map['val'] == 'true';
+                break;
+              case 'sort':
+                servicesOrderOption = map['val'] == 'most_popular'
+                    ? ServicesOrderOption.mostSelling
+                    : ServicesOrderOption.custom;
+                break;
+              case 'currency':
+                final String? currencyCode = map['val'] as String?;
+                if (currencyCode.isNotBlank) {
+                  salonSettingsCurrency =
+                      FiatCurrency.fromCode(currencyCode ?? '');
+                }
+                break;
+              case 'tax':
+                tax = double.tryParse(map['val']) ?? 0.0;
+                break;
+            }
           }
-        }
-        return Right<ApiException, SalonSettings>(
-          SalonSettings(
+          final SalonSettings salonSettings = SalonSettings(
             tax: tax,
             autoCheckTax: autoCheckTax,
             enableBookWithoutService: enableBookWithoutService,
             isAvailable: isAvailable,
             servicesOrderOption: servicesOrderOption,
             currency: salonSettingsCurrency,
-          ),
-        );
-      } else {
-        return Left<ApiException, SalonSettings>(
-          UnknownException(
-            message: response['message'],
-            url: Endpoints.settings,
-          ),
-        );
+          );
+
+          await _localSalonDataSource.cacheSalonSettings(salonSettings);
+
+          return Right<ApiException, SalonSettings>(salonSettings);
+        } else {
+          return Left<ApiException, SalonSettings>(
+            UnknownException(
+              message: response['message'] ?? LocaleKeys.error_happened.tr(),
+              url: Endpoints.settings,
+            ),
+          );
+        }
       }
     } on ApiException catch (error) {
       logger.e('ApiException: $error');
@@ -533,6 +550,9 @@ class SalonRepository extends AbstractRepository {
           'tax': salonSettings.tax.toString(),
         }),
       );
+
+      await _localSalonDataSource.cacheSalonSettings(salonSettings);
+
       return const Right<ApiException, void>(null);
     } on ApiException catch (error) {
       logger.e('ApiException: $error');
@@ -555,6 +575,9 @@ class SalonRepository extends AbstractRepository {
       await apiBaseHelper.post(
         endpoint: Endpoints.deactivateSalon,
       );
+
+      await _localSalonDataSource.clearCachedSalonSettings();
+
       return const Right<ApiException, void>(null);
     } on ApiException catch (error) {
       return Left<ApiException, void>(error);

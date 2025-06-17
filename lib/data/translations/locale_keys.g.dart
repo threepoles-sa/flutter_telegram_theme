@@ -248,6 +248,7 @@ abstract class  LocaleKeys {
   static const fill_at_least_one_name_of_package = 'fill_at_least_one_name_of_package';
   static const services_packages = 'services_packages';
   static const services_and_packages = 'services_and_packages';
+  static const packages_negative_discount_warning = 'packages_negative_discount_warning';
   static const the_appointments = 'the_appointments';
   static const update = 'update';
   static const the_services_updated_successfully = 'the_services_updated_successfully';
@@ -858,5 +859,9 @@ abstract class  LocaleKeys {
   static const error_launching_email = 'error_launching_email';
   static const yes_cancel = 'yes_cancel';
   static const otp_sent_successfully = 'otp_sent_successfully';
-
+  static const error_title = 'error_title';
+  static const error_message = 'error_message';
+  static const retry = 'retry';
+  static const no_internet_connection = 'no_internet_connection';
+  static const contract_deactivated_at = 'contract_deactivated_at';
 }

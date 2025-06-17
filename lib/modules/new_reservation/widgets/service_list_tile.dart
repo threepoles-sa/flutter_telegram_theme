@@ -2,7 +2,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/services_package_x.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 
@@ -87,11 +89,34 @@ class ServiceListTile extends StatelessWidget {
           padding: const EdgeInsetsDirectional.only(
             end: 8.0,
           ),
-          child: MoneyText(
-            currency: currency,
-            value: service.price,
-            valueStyle: textTheme.bodyLarge,
-          ),
+          child: service is ServicesPackage
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    MoneyText(
+                      currency: currency,
+                      value: service.price,
+                      valueStyle: textTheme.bodyLarge?.copyWith(
+                        color: (service as ServicesPackage).hasNegativeDiscount
+                            ? Colors.orange
+                            : null,
+                      ),
+                    ),
+                    if ((service as ServicesPackage).hasNegativeDiscount) ...<Widget>[
+                      const SizedBox(width: 8),
+                      const Icon(
+                        Icons.warning_rounded,
+                        color: Colors.orange,
+                        size: 16,
+                      ),
+                    ],
+                  ],
+                )
+              : MoneyText(
+                  currency: currency,
+                  value: service.price,
+                  valueStyle: textTheme.bodyLarge,
+                ),
         ),
       ),
     );

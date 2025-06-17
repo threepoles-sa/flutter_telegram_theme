@@ -2,12 +2,13 @@ name: salon_template
 description: A new Flutter project.
 
 # Prevent accidental publishing to pub.dev.
-publish_to: 'none'
+publish_to: "none"
 
-version: 1.0.4+13
+
+version: 1.0.5+16
 
 environment:
-  sdk: '>=3.0.6 <4.0.0'
+  sdk: ">=3.0.6 <4.0.0"
 
 dependencies:
   flutter:
@@ -40,13 +41,14 @@ dependencies:
   awesome_notifications_core: ^0.10.0
   awesome_notifications: ^0.10.1
   file_picker: ^8.0.3
-#  image_picker: ^1.1.1
+  #  image_picker: ^1.1.1
   flutter_udid: ^4.0.0
   dart_geohash: ^2.1.0
   hijri: ^3.0.0
   url_launcher: ^6.3.0
   permission_handler: ^12.0.0
   flutter_secure_storage: ^9.2.2
+  connectivity_plus: ^6.1.4
   # in_app_update: ^4.2.3
   world_countries: 
     git:
@@ -54,6 +56,7 @@ dependencies:
       path: packages/world_countries
       ref: efe3ba4
   upgrader: ^11.4.0
+
 
   # UI Libraries
   intl_phone_field: ^3.2.0
@@ -65,7 +68,7 @@ dependencies:
   contained_tab_bar_view: ^0.8.0
   animations: ^2.0.11
   flutter_offline: ^5.0.0
-#  showcaseview: ^2.1.0
+  #  showcaseview: ^2.1.0
   responsive_framework: ^1.5.1
   flutter_native_splash: ^2.4.0
   flag: ^7.0.0
@@ -99,7 +102,6 @@ dependencies:
       url: https://github.com/AHED200/flutter_country_picker.git
       ref: fix/ar
 
-  
   # Networking Libraries
   dio: ^5.7.0
   dio_cache_interceptor: ^3.5.1
@@ -111,6 +113,7 @@ dependencies:
   google_maps_flutter: ^2.6.1
   place_picker_google: ^0.0.16
   google_maps_apis: ^3.0.1
+  hive_ce_flutter: ^2.3.1
   firebase_analytics: ^11.4.6
   firebase_remote_config: ^5.4.4
   firebase_core: ^3.13.1
@@ -146,14 +149,13 @@ dependency_overrides:
   intl: ^0.19.0
   geolocator: ^13.0.2
   sealed_currencies: ^2.1.0
-  
-flutter_icons:
-    android: true
-    ios: true
-    image_path: "assets/images/light_logo.png"
-    adaptive_icon_background: "#ffffff"
-    adaptive_icon_foreground: "assets/images/light_logo.png"
 
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/light_logo.png"
+  adaptive_icon_background: "#ffffff"
+  adaptive_icon_foreground: "assets/images/light_logo.png"
 
 flutter:
   uses-material-design: true
@@ -184,49 +186,3 @@ flutter:
           weight: 300
         - asset: assets/fonts/DinNext/DinNext-ULTRALIGHT.otf
           weight: 200
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
