@@ -33,7 +33,6 @@ cache:
     - $ANDROID_CACHE_DIR
   policy: pull-push
 
-  
 .before_scripts: &common_before_script
   - flutter --version
   - java -version
@@ -57,7 +56,7 @@ cache:
 
   # Accept licenses
   - $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses || true
-  
+
   # Install NDK if not already in cache
   - |
     if [ ! -d "$ANDROID_SDK_ROOT/ndk/$NDK_VERSION" ]; then
@@ -73,8 +72,6 @@ cache:
     sdk.dir=$ANDROID_HOME
     ndk.dir=$ANDROID_HOME/ndk/$NDK_VERSION
     EOF
-
-
 
 .rules_release_only: &rules_release_only
   rules:
@@ -112,7 +109,7 @@ build:
       EOF
 
     - flutter pub get
-    - dart run build_runner build --delete-conflicting-outputs  
+    - dart run build_runner build --delete-conflicting-outputs
     - flutter build apk --no-tree-shake-icons -t lib/main_staging.dart --release --flavor staging
 
   artifacts:
@@ -141,8 +138,25 @@ merge_request:
   image: alpine:latest
   script:
     - apk add jq curl
+    - echo "Merge Request ID:" "$CI_MERGE_REQUEST_IID"
+    - echo "Project ID:" "$CI_PROJECT_ID"
     - |
-     curl --request PUT --url "https://gitlab.hser.xyz/api/v4/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_ID/merge" --header "PRIVATE-TOKEN: $REPO_ACCESS"
+      response=$(curl -s -w "%{http_code}" --request PUT \
+        --url "https://gitlab.hser.xyz/api/v4/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/merge" \
+        --header "PRIVATE-TOKEN: $REPO_ACCESS" \
+        --form "merge_when_pipeline_succeeds=true")
+
+      http_code="${response: -3}"
+      response_body="${response%???}"
+
+      echo "HTTP Code:" "$http_code"
+      echo "Response:" "$response_body"
+
+      if [ "$http_code" != "200" ]; then
+        echo "Failed to enable auto-merge. HTTP Code:" "$http_code"
+        echo "Response:" "$response_body"
+        exit 1
+      fi
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
       when: on_success
