@@ -39,7 +39,7 @@ class BaseView extends StatelessWidget {
               CustomBottomSheet.show(
                 context,
                 title: LocaleKeys.exit_app.tr(),
-                height: 250,
+                height: 220,
                 widget: (BuildContext sheetContext) => Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -47,7 +47,8 @@ class BaseView extends StatelessWidget {
                     Text(
                       LocaleKeys.do_want_really_exit.tr(),
                       style: textTheme.titleLarge,
-                      maxLines: 3,
+                      softWrap: true,
+                      maxLines: 4,
                     ),
                     SafeArea(
                       top: false,
@@ -78,7 +79,7 @@ class BaseView extends StatelessWidget {
                             child: ElevatedButton(
                               style: kElevatedOutlinedButtonTheme,
                               onPressed: () => appRouter.maybePop(),
-                              child: Text(LocaleKeys.back.tr()),
+                              child: Text(LocaleKeys.cancel.tr()),
                             ),
                           ),
                         ],
