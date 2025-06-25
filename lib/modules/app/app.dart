@@ -3,6 +3,7 @@ import 'package:country_picker/country_picker.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 // import 'package:in_app_update/in_app_update.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -58,6 +59,23 @@ class _MyAppState extends State<MyApp> {
   //   }
   // }
 
+  bool _defaultOnNavigationNotification(NavigationNotification _) {
+    switch (WidgetsBinding.instance.lifecycleState) {
+      case null:
+      case AppLifecycleState.detached:
+      case AppLifecycleState.inactive:
+        // Avoid updating the engine when the app isn't ready.
+        return true;
+      case AppLifecycleState.resumed:
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+        SystemNavigator.setFrameworkHandlesBack(true);
+
+        /// This must be `true` instead of `notification.canHandlePop`, otherwise application closes on back gesture.
+        return true;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final List<LocalizationsDelegate<dynamic>> localizationDelegate =
@@ -76,6 +94,8 @@ class _MyAppState extends State<MyApp> {
         supportedLocales: context.supportedLocales,
         locale: context.locale,
         debugShowCheckedModeBanner: false,
+        onNavigationNotification: _defaultOnNavigationNotification,
+
         // Use AppLocalizations to configure the correct application title
         // depending on the user's locale.
         //
