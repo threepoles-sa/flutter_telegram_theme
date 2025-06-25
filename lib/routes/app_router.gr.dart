@@ -19,10 +19,10 @@ class AccountInformationRoute
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-         AccountInformationRoute.name,
-         args: AccountInformationRouteArgs(onUpdated: onUpdated, key: key),
-         initialChildren: children,
-       );
+          AccountInformationRoute.name,
+          args: AccountInformationRouteArgs(onUpdated: onUpdated, key: key),
+          initialChildren: children,
+        );
 
   static const String name = 'AccountInformationRoute';
 
@@ -48,13 +48,23 @@ class AccountInformationRouteArgs {
   String toString() {
     return 'AccountInformationRouteArgs{onUpdated: $onUpdated, key: $key}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! AccountInformationRouteArgs) return false;
+    return key == other.key;
+  }
+
+  @override
+  int get hashCode => key.hashCode;
 }
 
 /// generated route for
 /// [AppSettingsView]
 class AppSettingsRoute extends PageRouteInfo<void> {
   const AppSettingsRoute({List<PageRouteInfo>? children})
-    : super(AppSettingsRoute.name, initialChildren: children);
+      : super(AppSettingsRoute.name, initialChildren: children);
 
   static const String name = 'AppSettingsRoute';
 
@@ -70,7 +80,7 @@ class AppSettingsRoute extends PageRouteInfo<void> {
 /// [BaseView]
 class BaseRoute extends PageRouteInfo<void> {
   const BaseRoute({List<PageRouteInfo>? children})
-    : super(BaseRoute.name, initialChildren: children);
+      : super(BaseRoute.name, initialChildren: children);
 
   static const String name = 'BaseRoute';
 
@@ -93,17 +103,17 @@ class FinancialHistoryRoute extends PageRouteInfo<FinancialHistoryRouteArgs> {
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-         FinancialHistoryRoute.name,
-         args: FinancialHistoryRouteArgs(
-           specialistId: specialistId,
-           initQueryContracts: initQueryContracts,
-           initQueryIncentives: initQueryIncentives,
-           onIncentiveUpdated: onIncentiveUpdated,
-           key: key,
-         ),
-         rawPathParams: {'id': specialistId},
-         initialChildren: children,
-       );
+          FinancialHistoryRoute.name,
+          args: FinancialHistoryRouteArgs(
+            specialistId: specialistId,
+            initQueryContracts: initQueryContracts,
+            initQueryIncentives: initQueryIncentives,
+            onIncentiveUpdated: onIncentiveUpdated,
+            key: key,
+          ),
+          rawPathParams: {'id': specialistId},
+          initialChildren: children,
+        );
 
   static const String name = 'FinancialHistoryRoute';
 
@@ -149,17 +159,34 @@ class FinancialHistoryRouteArgs {
   String toString() {
     return 'FinancialHistoryRouteArgs{specialistId: $specialistId, initQueryContracts: $initQueryContracts, initQueryIncentives: $initQueryIncentives, onIncentiveUpdated: $onIncentiveUpdated, key: $key}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! FinancialHistoryRouteArgs) return false;
+    return specialistId == other.specialistId &&
+        initQueryContracts == other.initQueryContracts &&
+        initQueryIncentives == other.initQueryIncentives &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode =>
+      specialistId.hashCode ^
+      initQueryContracts.hashCode ^
+      initQueryIncentives.hashCode ^
+      key.hashCode;
 }
 
 /// generated route for
 /// [IntroView]
 class IntroRoute extends PageRouteInfo<IntroRouteArgs> {
   IntroRoute({Key? key, String? routeTo, List<PageRouteInfo>? children})
-    : super(
-        IntroRoute.name,
-        args: IntroRouteArgs(key: key, routeTo: routeTo),
-        initialChildren: children,
-      );
+      : super(
+          IntroRoute.name,
+          args: IntroRouteArgs(key: key, routeTo: routeTo),
+          initialChildren: children,
+        );
 
   static const String name = 'IntroRoute';
 
@@ -185,17 +212,27 @@ class IntroRouteArgs {
   String toString() {
     return 'IntroRouteArgs{key: $key, routeTo: $routeTo}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! IntroRouteArgs) return false;
+    return key == other.key && routeTo == other.routeTo;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ routeTo.hashCode;
 }
 
 /// generated route for
 /// [ListsView]
 class ListsRoute extends PageRouteInfo<ListsRouteArgs> {
   ListsRoute({Key? key, List<PageRouteInfo>? children})
-    : super(
-        ListsRoute.name,
-        args: ListsRouteArgs(key: key),
-        initialChildren: children,
-      );
+      : super(
+          ListsRoute.name,
+          args: ListsRouteArgs(key: key),
+          initialChildren: children,
+        );
 
   static const String name = 'ListsRoute';
 
@@ -219,13 +256,23 @@ class ListsRouteArgs {
   String toString() {
     return 'ListsRouteArgs{key: $key}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ListsRouteArgs) return false;
+    return key == other.key;
+  }
+
+  @override
+  int get hashCode => key.hashCode;
 }
 
 /// generated route for
 /// [ListsViewBaseView]
 class ListsViewBaseRoute extends PageRouteInfo<void> {
   const ListsViewBaseRoute({List<PageRouteInfo>? children})
-    : super(ListsViewBaseRoute.name, initialChildren: children);
+      : super(ListsViewBaseRoute.name, initialChildren: children);
 
   static const String name = 'ListsViewBaseRoute';
 
@@ -241,7 +288,7 @@ class ListsViewBaseRoute extends PageRouteInfo<void> {
 /// [LoginView]
 class LoginRoute extends PageRouteInfo<void> {
   const LoginRoute({List<PageRouteInfo>? children})
-    : super(LoginRoute.name, initialChildren: children);
+      : super(LoginRoute.name, initialChildren: children);
 
   static const String name = 'LoginRoute';
 
@@ -261,10 +308,10 @@ class NavigationBarRoute extends PageRouteInfo<NavigationBarRouteArgs> {
     dynamic Function()? onInit,
     List<PageRouteInfo>? children,
   }) : super(
-         NavigationBarRoute.name,
-         args: NavigationBarRouteArgs(key: key, onInit: onInit),
-         initialChildren: children,
-       );
+          NavigationBarRoute.name,
+          args: NavigationBarRouteArgs(key: key, onInit: onInit),
+          initialChildren: children,
+        );
 
   static const String name = 'NavigationBarRoute';
 
@@ -290,6 +337,16 @@ class NavigationBarRouteArgs {
   String toString() {
     return 'NavigationBarRouteArgs{key: $key, onInit: $onInit}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! NavigationBarRouteArgs) return false;
+    return key == other.key;
+  }
+
+  @override
+  int get hashCode => key.hashCode;
 }
 
 /// generated route for
@@ -302,15 +359,15 @@ class NewContractRoute extends PageRouteInfo<NewContractRouteArgs> {
     void Function(Contract)? onContractAdded,
     List<PageRouteInfo>? children,
   }) : super(
-         NewContractRoute.name,
-         args: NewContractRouteArgs(
-           specialistId: specialistId,
-           latestContract: latestContract,
-           key: key,
-           onContractAdded: onContractAdded,
-         ),
-         initialChildren: children,
-       );
+          NewContractRoute.name,
+          args: NewContractRouteArgs(
+            specialistId: specialistId,
+            latestContract: latestContract,
+            key: key,
+            onContractAdded: onContractAdded,
+          ),
+          initialChildren: children,
+        );
 
   static const String name = 'NewContractRoute';
 
@@ -348,6 +405,19 @@ class NewContractRouteArgs {
   String toString() {
     return 'NewContractRouteArgs{specialistId: $specialistId, latestContract: $latestContract, key: $key, onContractAdded: $onContractAdded}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! NewContractRouteArgs) return false;
+    return specialistId == other.specialistId &&
+        latestContract == other.latestContract &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode =>
+      specialistId.hashCode ^ latestContract.hashCode ^ key.hashCode;
 }
 
 /// generated route for
@@ -359,14 +429,14 @@ class NewIncentiveRoute extends PageRouteInfo<NewIncentiveRouteArgs> {
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-         NewIncentiveRoute.name,
-         args: NewIncentiveRouteArgs(
-           specialistId: specialistId,
-           onIncentiveAdded: onIncentiveAdded,
-           key: key,
-         ),
-         initialChildren: children,
-       );
+          NewIncentiveRoute.name,
+          args: NewIncentiveRouteArgs(
+            specialistId: specialistId,
+            onIncentiveAdded: onIncentiveAdded,
+            key: key,
+          ),
+          initialChildren: children,
+        );
 
   static const String name = 'NewIncentiveRoute';
 
@@ -400,6 +470,16 @@ class NewIncentiveRouteArgs {
   String toString() {
     return 'NewIncentiveRouteArgs{specialistId: $specialistId, onIncentiveAdded: $onIncentiveAdded, key: $key}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! NewIncentiveRouteArgs) return false;
+    return specialistId == other.specialistId && key == other.key;
+  }
+
+  @override
+  int get hashCode => specialistId.hashCode ^ key.hashCode;
 }
 
 /// generated route for
@@ -410,10 +490,11 @@ class NewPurchaseRoute extends PageRouteInfo<NewPurchaseRouteArgs> {
     dynamic Function(Purchase)? onPurchaseAdded,
     List<PageRouteInfo>? children,
   }) : super(
-         NewPurchaseRoute.name,
-         args: NewPurchaseRouteArgs(key: key, onPurchaseAdded: onPurchaseAdded),
-         initialChildren: children,
-       );
+          NewPurchaseRoute.name,
+          args:
+              NewPurchaseRouteArgs(key: key, onPurchaseAdded: onPurchaseAdded),
+          initialChildren: children,
+        );
 
   static const String name = 'NewPurchaseRoute';
 
@@ -442,6 +523,16 @@ class NewPurchaseRouteArgs {
   String toString() {
     return 'NewPurchaseRouteArgs{key: $key, onPurchaseAdded: $onPurchaseAdded}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! NewPurchaseRouteArgs) return false;
+    return key == other.key;
+  }
+
+  @override
+  int get hashCode => key.hashCode;
 }
 
 /// generated route for
@@ -454,16 +545,16 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
     void Function(Reservation)? onReservationCreated,
     List<PageRouteInfo>? children,
   }) : super(
-         NewReservationRoute.name,
-         args: NewReservationRouteArgs(
-           key: key,
-           reservationId: reservationId,
-           initReservation: initReservation,
-           onReservationCreated: onReservationCreated,
-         ),
-         rawPathParams: {'id': reservationId},
-         initialChildren: children,
-       );
+          NewReservationRoute.name,
+          args: NewReservationRouteArgs(
+            key: key,
+            reservationId: reservationId,
+            initReservation: initReservation,
+            onReservationCreated: onReservationCreated,
+          ),
+          rawPathParams: {'id': reservationId},
+          initialChildren: children,
+        );
 
   static const String name = 'NewReservationRoute';
 
@@ -505,6 +596,19 @@ class NewReservationRouteArgs {
   String toString() {
     return 'NewReservationRouteArgs{key: $key, reservationId: $reservationId, initReservation: $initReservation, onReservationCreated: $onReservationCreated}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! NewReservationRouteArgs) return false;
+    return key == other.key &&
+        reservationId == other.reservationId &&
+        initReservation == other.initReservation;
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^ reservationId.hashCode ^ initReservation.hashCode;
 }
 
 /// generated route for
@@ -515,13 +619,13 @@ class OpeningHoursRoute extends PageRouteInfo<OpeningHoursRouteArgs> {
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-         OpeningHoursRoute.name,
-         args: OpeningHoursRouteArgs(
-           onWeekDaysChanged: onWeekDaysChanged,
-           key: key,
-         ),
-         initialChildren: children,
-       );
+          OpeningHoursRoute.name,
+          args: OpeningHoursRouteArgs(
+            onWeekDaysChanged: onWeekDaysChanged,
+            key: key,
+          ),
+          initialChildren: children,
+        );
 
   static const String name = 'OpeningHoursRoute';
 
@@ -550,6 +654,16 @@ class OpeningHoursRouteArgs {
   String toString() {
     return 'OpeningHoursRouteArgs{onWeekDaysChanged: $onWeekDaysChanged, key: $key}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! OpeningHoursRouteArgs) return false;
+    return key == other.key;
+  }
+
+  @override
+  int get hashCode => key.hashCode;
 }
 
 /// generated route for
@@ -566,19 +680,19 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-         OtpRoute.name,
-         args: OtpRouteArgs(
-           dialCode: dialCode,
-           phoneNumber: phoneNumber,
-           otp: otp,
-           verificationPurpose: verificationPurpose,
-           objectId: objectId,
-           registrationRequestBody: registrationRequestBody,
-           onOtpValidated: onOtpValidated,
-           key: key,
-         ),
-         initialChildren: children,
-       );
+          OtpRoute.name,
+          args: OtpRouteArgs(
+            dialCode: dialCode,
+            phoneNumber: phoneNumber,
+            otp: otp,
+            verificationPurpose: verificationPurpose,
+            objectId: objectId,
+            registrationRequestBody: registrationRequestBody,
+            onOtpValidated: onOtpValidated,
+            key: key,
+          ),
+          initialChildren: children,
+        );
 
   static const String name = 'OtpRoute';
 
@@ -632,6 +746,32 @@ class OtpRouteArgs {
   String toString() {
     return 'OtpRouteArgs{dialCode: $dialCode, phoneNumber: $phoneNumber, otp: $otp, verificationPurpose: $verificationPurpose, objectId: $objectId, registrationRequestBody: $registrationRequestBody, onOtpValidated: $onOtpValidated, key: $key}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! OtpRouteArgs) return false;
+    return dialCode == other.dialCode &&
+        phoneNumber == other.phoneNumber &&
+        otp == other.otp &&
+        verificationPurpose == other.verificationPurpose &&
+        objectId == other.objectId &&
+        const MapEquality().equals(
+          registrationRequestBody,
+          other.registrationRequestBody,
+        ) &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode =>
+      dialCode.hashCode ^
+      phoneNumber.hashCode ^
+      otp.hashCode ^
+      verificationPurpose.hashCode ^
+      objectId.hashCode ^
+      const MapEquality().hash(registrationRequestBody) ^
+      key.hashCode;
 }
 
 /// generated route for
@@ -644,15 +784,15 @@ class PlacePickerRoute extends PageRouteInfo<PlacePickerRouteArgs> {
     void Function(Map<String, dynamic>)? onPlacePicked,
     List<PageRouteInfo>? children,
   }) : super(
-         PlacePickerRoute.name,
-         args: PlacePickerRouteArgs(
-           key: key,
-           initialPosition: initialPosition,
-           isPickOpeningHours: isPickOpeningHours,
-           onPlacePicked: onPlacePicked,
-         ),
-         initialChildren: children,
-       );
+          PlacePickerRoute.name,
+          args: PlacePickerRouteArgs(
+            key: key,
+            initialPosition: initialPosition,
+            isPickOpeningHours: isPickOpeningHours,
+            onPlacePicked: onPlacePicked,
+          ),
+          initialChildren: children,
+        );
 
   static const String name = 'PlacePickerRoute';
 
@@ -692,6 +832,19 @@ class PlacePickerRouteArgs {
   String toString() {
     return 'PlacePickerRouteArgs{key: $key, initialPosition: $initialPosition, isPickOpeningHours: $isPickOpeningHours, onPlacePicked: $onPlacePicked}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PlacePickerRouteArgs) return false;
+    return key == other.key &&
+        initialPosition == other.initialPosition &&
+        isPickOpeningHours == other.isPickOpeningHours;
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^ initialPosition.hashCode ^ isPickOpeningHours.hashCode;
 }
 
 /// generated route for
@@ -704,16 +857,16 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-         PurchaseDetailsRoute.name,
-         args: PurchaseDetailsRouteArgs(
-           id: id,
-           purchase: purchase,
-           onPurchaseUpdated: onPurchaseUpdated,
-           key: key,
-         ),
-         rawPathParams: {'id': id},
-         initialChildren: children,
-       );
+          PurchaseDetailsRoute.name,
+          args: PurchaseDetailsRouteArgs(
+            id: id,
+            purchase: purchase,
+            onPurchaseUpdated: onPurchaseUpdated,
+            key: key,
+          ),
+          rawPathParams: {'id': id},
+          initialChildren: children,
+        );
 
   static const String name = 'PurchaseDetailsRoute';
 
@@ -754,13 +907,23 @@ class PurchaseDetailsRouteArgs {
   String toString() {
     return 'PurchaseDetailsRouteArgs{id: $id, purchase: $purchase, onPurchaseUpdated: $onPurchaseUpdated, key: $key}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PurchaseDetailsRouteArgs) return false;
+    return id == other.id && purchase == other.purchase && key == other.key;
+  }
+
+  @override
+  int get hashCode => id.hashCode ^ purchase.hashCode ^ key.hashCode;
 }
 
 /// generated route for
 /// [PurchasesManagementBaseView]
 class PurchasesManagementBaseRoute extends PageRouteInfo<void> {
   const PurchasesManagementBaseRoute({List<PageRouteInfo>? children})
-    : super(PurchasesManagementBaseRoute.name, initialChildren: children);
+      : super(PurchasesManagementBaseRoute.name, initialChildren: children);
 
   static const String name = 'PurchasesManagementBaseRoute';
 
@@ -776,7 +939,7 @@ class PurchasesManagementBaseRoute extends PageRouteInfo<void> {
 /// [PurchasesManagementView]
 class PurchasesManagementRoute extends PageRouteInfo<void> {
   const PurchasesManagementRoute({List<PageRouteInfo>? children})
-    : super(PurchasesManagementRoute.name, initialChildren: children);
+      : super(PurchasesManagementRoute.name, initialChildren: children);
 
   static const String name = 'PurchasesManagementRoute';
 
@@ -792,7 +955,7 @@ class PurchasesManagementRoute extends PageRouteInfo<void> {
 /// [RegisterView]
 class RegisterRoute extends PageRouteInfo<void> {
   const RegisterRoute({List<PageRouteInfo>? children})
-    : super(RegisterRoute.name, initialChildren: children);
+      : super(RegisterRoute.name, initialChildren: children);
 
   static const String name = 'RegisterRoute';
 
@@ -808,7 +971,7 @@ class RegisterRoute extends PageRouteInfo<void> {
 /// [ReportsView]
 class ReportsRoute extends PageRouteInfo<void> {
   const ReportsRoute({List<PageRouteInfo>? children})
-    : super(ReportsRoute.name, initialChildren: children);
+      : super(ReportsRoute.name, initialChildren: children);
 
   static const String name = 'ReportsRoute';
 
@@ -832,16 +995,16 @@ class ReservationConfirmRoute
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-         ReservationConfirmRoute.name,
-         args: ReservationConfirmRouteArgs(
-           reservation: reservation,
-           services: services,
-           servicesPackages: servicesPackages,
-           specialist: specialist,
-           key: key,
-         ),
-         initialChildren: children,
-       );
+          ReservationConfirmRoute.name,
+          args: ReservationConfirmRouteArgs(
+            reservation: reservation,
+            services: services,
+            servicesPackages: servicesPackages,
+            specialist: specialist,
+            key: key,
+          ),
+          initialChildren: children,
+        );
 
   static const String name = 'ReservationConfirmRoute';
 
@@ -883,6 +1046,25 @@ class ReservationConfirmRouteArgs {
   String toString() {
     return 'ReservationConfirmRouteArgs{reservation: $reservation, services: $services, servicesPackages: $servicesPackages, specialist: $specialist, key: $key}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ReservationConfirmRouteArgs) return false;
+    return reservation == other.reservation &&
+        const ListEquality().equals(services, other.services) &&
+        const ListEquality().equals(servicesPackages, other.servicesPackages) &&
+        specialist == other.specialist &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode =>
+      reservation.hashCode ^
+      const ListEquality().hash(services) ^
+      const ListEquality().hash(servicesPackages) ^
+      specialist.hashCode ^
+      key.hashCode;
 }
 
 /// generated route for
@@ -898,18 +1080,18 @@ class ReservationDetailsRoute
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-         ReservationDetailsRoute.name,
-         args: ReservationDetailsRouteArgs(
-           id: id,
-           reservation: reservation,
-           specialist: specialist,
-           createdBy: createdBy,
-           onReservationUpdated: onReservationUpdated,
-           key: key,
-         ),
-         rawPathParams: {'id': id},
-         initialChildren: children,
-       );
+          ReservationDetailsRoute.name,
+          args: ReservationDetailsRouteArgs(
+            id: id,
+            reservation: reservation,
+            specialist: specialist,
+            createdBy: createdBy,
+            onReservationUpdated: onReservationUpdated,
+            key: key,
+          ),
+          rawPathParams: {'id': id},
+          initialChildren: children,
+        );
 
   static const String name = 'ReservationDetailsRoute';
 
@@ -959,13 +1141,32 @@ class ReservationDetailsRouteArgs {
   String toString() {
     return 'ReservationDetailsRouteArgs{id: $id, reservation: $reservation, specialist: $specialist, createdBy: $createdBy, onReservationUpdated: $onReservationUpdated, key: $key}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ReservationDetailsRouteArgs) return false;
+    return id == other.id &&
+        reservation == other.reservation &&
+        specialist == other.specialist &&
+        createdBy == other.createdBy &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      reservation.hashCode ^
+      specialist.hashCode ^
+      createdBy.hashCode ^
+      key.hashCode;
 }
 
 /// generated route for
 /// [ReservationManagementBaseView]
 class ReservationManagementBaseRoute extends PageRouteInfo<void> {
   const ReservationManagementBaseRoute({List<PageRouteInfo>? children})
-    : super(ReservationManagementBaseRoute.name, initialChildren: children);
+      : super(ReservationManagementBaseRoute.name, initialChildren: children);
 
   static const String name = 'ReservationManagementBaseRoute';
 
@@ -981,7 +1182,7 @@ class ReservationManagementBaseRoute extends PageRouteInfo<void> {
 /// [ReservationManagementView]
 class ReservationManagementRoute extends PageRouteInfo<void> {
   const ReservationManagementRoute({List<PageRouteInfo>? children})
-    : super(ReservationManagementRoute.name, initialChildren: children);
+      : super(ReservationManagementRoute.name, initialChildren: children);
 
   static const String name = 'ReservationManagementRoute';
 
@@ -997,7 +1198,7 @@ class ReservationManagementRoute extends PageRouteInfo<void> {
 /// [SalonSettingsView]
 class SalonSettingsRoute extends PageRouteInfo<void> {
   const SalonSettingsRoute({List<PageRouteInfo>? children})
-    : super(SalonSettingsRoute.name, initialChildren: children);
+      : super(SalonSettingsRoute.name, initialChildren: children);
 
   static const String name = 'SalonSettingsRoute';
 
@@ -1019,15 +1220,15 @@ class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
     dynamic Function(Service)? onServiceUpdated,
     List<PageRouteInfo>? children,
   }) : super(
-         ServiceEditingRoute.name,
-         args: ServiceEditingRouteArgs(
-           key: key,
-           service: service,
-           onServiceCreated: onServiceCreated,
-           onServiceUpdated: onServiceUpdated,
-         ),
-         initialChildren: children,
-       );
+          ServiceEditingRoute.name,
+          args: ServiceEditingRouteArgs(
+            key: key,
+            service: service,
+            onServiceCreated: onServiceCreated,
+            onServiceUpdated: onServiceUpdated,
+          ),
+          initialChildren: children,
+        );
 
   static const String name = 'ServiceEditingRoute';
 
@@ -1067,6 +1268,16 @@ class ServiceEditingRouteArgs {
   String toString() {
     return 'ServiceEditingRouteArgs{key: $key, service: $service, onServiceCreated: $onServiceCreated, onServiceUpdated: $onServiceUpdated}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ServiceEditingRouteArgs) return false;
+    return key == other.key && service == other.service;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ service.hashCode;
 }
 
 /// generated route for
@@ -1078,13 +1289,13 @@ class ServicesManagementRoute
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-         ServicesManagementRoute.name,
-         args: ServicesManagementRouteArgs(
-           onServicesChanged: onServicesChanged,
-           key: key,
-         ),
-         initialChildren: children,
-       );
+          ServicesManagementRoute.name,
+          args: ServicesManagementRouteArgs(
+            onServicesChanged: onServicesChanged,
+            key: key,
+          ),
+          initialChildren: children,
+        );
 
   static const String name = 'ServicesManagementRoute';
 
@@ -1113,6 +1324,16 @@ class ServicesManagementRouteArgs {
   String toString() {
     return 'ServicesManagementRouteArgs{onServicesChanged: $onServicesChanged, key: $key}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ServicesManagementRouteArgs) return false;
+    return key == other.key;
+  }
+
+  @override
+  int get hashCode => key.hashCode;
 }
 
 /// generated route for
@@ -1127,16 +1348,16 @@ class ServicesPackageEditingRoute
     dynamic Function(ServicesPackage)? onPackageUpdated,
     List<PageRouteInfo>? children,
   }) : super(
-         ServicesPackageEditingRoute.name,
-         args: ServicesPackageEditingRouteArgs(
-           availableServices: availableServices,
-           key: key,
-           servicesPackage: servicesPackage,
-           onPackageCreated: onPackageCreated,
-           onPackageUpdated: onPackageUpdated,
-         ),
-         initialChildren: children,
-       );
+          ServicesPackageEditingRoute.name,
+          args: ServicesPackageEditingRouteArgs(
+            availableServices: availableServices,
+            key: key,
+            servicesPackage: servicesPackage,
+            onPackageCreated: onPackageCreated,
+            onPackageUpdated: onPackageUpdated,
+          ),
+          initialChildren: children,
+        );
 
   static const String name = 'ServicesPackageEditingRoute';
 
@@ -1178,6 +1399,24 @@ class ServicesPackageEditingRouteArgs {
   String toString() {
     return 'ServicesPackageEditingRouteArgs{availableServices: $availableServices, key: $key, servicesPackage: $servicesPackage, onPackageCreated: $onPackageCreated, onPackageUpdated: $onPackageUpdated}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ServicesPackageEditingRouteArgs) return false;
+    return const ListEquality().equals(
+          availableServices,
+          other.availableServices,
+        ) &&
+        key == other.key &&
+        servicesPackage == other.servicesPackage;
+  }
+
+  @override
+  int get hashCode =>
+      const ListEquality().hash(availableServices) ^
+      key.hashCode ^
+      servicesPackage.hashCode;
 }
 
 /// generated route for
@@ -1188,13 +1427,13 @@ class SetupSalonRoute extends PageRouteInfo<SetupSalonRouteArgs> {
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-         SetupSalonRoute.name,
-         args: SetupSalonRouteArgs(
-           onSetupCompleted: onSetupCompleted,
-           key: key,
-         ),
-         initialChildren: children,
-       );
+          SetupSalonRoute.name,
+          args: SetupSalonRouteArgs(
+            onSetupCompleted: onSetupCompleted,
+            key: key,
+          ),
+          initialChildren: children,
+        );
 
   static const String name = 'SetupSalonRoute';
 
@@ -1223,6 +1462,16 @@ class SetupSalonRouteArgs {
   String toString() {
     return 'SetupSalonRouteArgs{onSetupCompleted: $onSetupCompleted, key: $key}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! SetupSalonRouteArgs) return false;
+    return key == other.key;
+  }
+
+  @override
+  int get hashCode => key.hashCode;
 }
 
 /// generated route for
@@ -1238,18 +1487,18 @@ class SpecialistDetailsRoute extends PageRouteInfo<SpecialistDetailsRouteArgs> {
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-         SpecialistDetailsRoute.name,
-         args: SpecialistDetailsRouteArgs(
-           specialist: specialist,
-           userContracts: userContracts,
-           userIncentives: userIncentives,
-           onSpecialistUpdated: onSpecialistUpdated,
-           onContractAdded: onContractAdded,
-           onIncentiveAdded: onIncentiveAdded,
-           key: key,
-         ),
-         initialChildren: children,
-       );
+          SpecialistDetailsRoute.name,
+          args: SpecialistDetailsRouteArgs(
+            specialist: specialist,
+            userContracts: userContracts,
+            userIncentives: userIncentives,
+            onSpecialistUpdated: onSpecialistUpdated,
+            onContractAdded: onContractAdded,
+            onIncentiveAdded: onIncentiveAdded,
+            key: key,
+          ),
+          initialChildren: children,
+        );
 
   static const String name = 'SpecialistDetailsRoute';
 
@@ -1299,6 +1548,23 @@ class SpecialistDetailsRouteArgs {
   String toString() {
     return 'SpecialistDetailsRouteArgs{specialist: $specialist, userContracts: $userContracts, userIncentives: $userIncentives, onSpecialistUpdated: $onSpecialistUpdated, onContractAdded: $onContractAdded, onIncentiveAdded: $onIncentiveAdded, key: $key}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! SpecialistDetailsRouteArgs) return false;
+    return specialist == other.specialist &&
+        const ListEquality().equals(userContracts, other.userContracts) &&
+        const ListEquality().equals(userIncentives, other.userIncentives) &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode =>
+      specialist.hashCode ^
+      const ListEquality().hash(userContracts) ^
+      const ListEquality().hash(userIncentives) ^
+      key.hashCode;
 }
 
 /// generated route for
@@ -1311,15 +1577,15 @@ class SpecialistEditingRoute extends PageRouteInfo<SpecialistEditingRouteArgs> {
     void Function(User)? onSpecialistUpdated,
     List<PageRouteInfo>? children,
   }) : super(
-         SpecialistEditingRoute.name,
-         args: SpecialistEditingRouteArgs(
-           specialist: specialist,
-           key: key,
-           onSpecialistAdded: onSpecialistAdded,
-           onSpecialistUpdated: onSpecialistUpdated,
-         ),
-         initialChildren: children,
-       );
+          SpecialistEditingRoute.name,
+          args: SpecialistEditingRouteArgs(
+            specialist: specialist,
+            key: key,
+            onSpecialistAdded: onSpecialistAdded,
+            onSpecialistUpdated: onSpecialistUpdated,
+          ),
+          initialChildren: children,
+        );
 
   static const String name = 'SpecialistEditingRoute';
 
@@ -1359,6 +1625,16 @@ class SpecialistEditingRouteArgs {
   String toString() {
     return 'SpecialistEditingRouteArgs{specialist: $specialist, key: $key, onSpecialistAdded: $onSpecialistAdded, onSpecialistUpdated: $onSpecialistUpdated}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! SpecialistEditingRouteArgs) return false;
+    return specialist == other.specialist && key == other.key;
+  }
+
+  @override
+  int get hashCode => specialist.hashCode ^ key.hashCode;
 }
 
 /// generated route for
@@ -1371,14 +1647,14 @@ class SpecialistsManagementRoute
     dynamic Function()? onSpecialistAdded,
     List<PageRouteInfo>? children,
   }) : super(
-         SpecialistsManagementRoute.name,
-         args: SpecialistsManagementRouteArgs(
-           key: key,
-           isSetup: isSetup,
-           onSpecialistAdded: onSpecialistAdded,
-         ),
-         initialChildren: children,
-       );
+          SpecialistsManagementRoute.name,
+          args: SpecialistsManagementRouteArgs(
+            key: key,
+            isSetup: isSetup,
+            onSpecialistAdded: onSpecialistAdded,
+          ),
+          initialChildren: children,
+        );
 
   static const String name = 'SpecialistsManagementRoute';
 
@@ -1414,13 +1690,23 @@ class SpecialistsManagementRouteArgs {
   String toString() {
     return 'SpecialistsManagementRouteArgs{key: $key, isSetup: $isSetup, onSpecialistAdded: $onSpecialistAdded}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! SpecialistsManagementRouteArgs) return false;
+    return key == other.key && isSetup == other.isSetup;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ isSetup.hashCode;
 }
 
 /// generated route for
 /// [StoreView]
 class StoreRoute extends PageRouteInfo<void> {
   const StoreRoute({List<PageRouteInfo>? children})
-    : super(StoreRoute.name, initialChildren: children);
+      : super(StoreRoute.name, initialChildren: children);
 
   static const String name = 'StoreRoute';
 
@@ -1436,7 +1722,7 @@ class StoreRoute extends PageRouteInfo<void> {
 /// [SuspendedView]
 class SuspendedRoute extends PageRouteInfo<void> {
   const SuspendedRoute({List<PageRouteInfo>? children})
-    : super(SuspendedRoute.name, initialChildren: children);
+      : super(SuspendedRoute.name, initialChildren: children);
 
   static const String name = 'SuspendedRoute';
 
@@ -1452,7 +1738,7 @@ class SuspendedRoute extends PageRouteInfo<void> {
 /// [SwitchAccountView]
 class SwitchAccountRoute extends PageRouteInfo<void> {
   const SwitchAccountRoute({List<PageRouteInfo>? children})
-    : super(SwitchAccountRoute.name, initialChildren: children);
+      : super(SwitchAccountRoute.name, initialChildren: children);
 
   static const String name = 'SwitchAccountRoute';
 
@@ -1468,7 +1754,7 @@ class SwitchAccountRoute extends PageRouteInfo<void> {
 /// [TermsAndConditionsView]
 class TermsAndConditionsRoute extends PageRouteInfo<void> {
   const TermsAndConditionsRoute({List<PageRouteInfo>? children})
-    : super(TermsAndConditionsRoute.name, initialChildren: children);
+      : super(TermsAndConditionsRoute.name, initialChildren: children);
 
   static const String name = 'TermsAndConditionsRoute';
 
@@ -1488,13 +1774,13 @@ class UpdatePhoneNumberRoute extends PageRouteInfo<UpdatePhoneNumberRouteArgs> {
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-         UpdatePhoneNumberRoute.name,
-         args: UpdatePhoneNumberRouteArgs(
-           onPhoneNumberUpdated: onPhoneNumberUpdated,
-           key: key,
-         ),
-         initialChildren: children,
-       );
+          UpdatePhoneNumberRoute.name,
+          args: UpdatePhoneNumberRouteArgs(
+            onPhoneNumberUpdated: onPhoneNumberUpdated,
+            key: key,
+          ),
+          initialChildren: children,
+        );
 
   static const String name = 'UpdatePhoneNumberRoute';
 
@@ -1523,4 +1809,14 @@ class UpdatePhoneNumberRouteArgs {
   String toString() {
     return 'UpdatePhoneNumberRouteArgs{onPhoneNumberUpdated: $onPhoneNumberUpdated, key: $key}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! UpdatePhoneNumberRouteArgs) return false;
+    return key == other.key;
+  }
+
+  @override
+  int get hashCode => key.hashCode;
 }
