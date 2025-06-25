@@ -17,7 +17,7 @@ subprojects {
     afterEvaluate {
         if (project.hasProperty('android')) {
             android {
-                compileSdkVersion 34
+                compileSdkVersion 35
             }
         }
     }

@@ -544,48 +544,50 @@ class NewReservationMainLayout extends StatelessWidget {
         ),
 
         // Confirm button
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            14,
-            8,
-            14,
-            20,
-          ),
-          child: BlocBuilder<NewReservationCubit, NewReservationState>(
-            builder: (
-              BuildContext context,
-              NewReservationState state,
-            ) =>
-                IndicatorButton(
-              text: LocaleKeys.confirm.tr(),
-              isLoading: state.requestStatus.isLoading,
-              onLoadingText: isEdit
-                  ? LocaleKeys.saving_changes.tr()
-                  : LocaleKeys.confirming.tr(),
-              onPressed: () async {
-                if (state.requestStatus.isLoading) {
-                  return;
-                }
-
-                if (!isFunctionActionAccessible(
-                  context,
-                )) {
-                  return;
-                }
-
-                if (!state.requestStatus.isLoading) {
-                  // Check if the client data is enabled and validate the form
-                  if (state.isClintDataEnabled) {
-                    if (!clientFormKey.currentState!.validate()) {
-                      return;
-                    }
+        SafeArea(
+          top: false,
+          bottom: true,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: 8,
+              horizontal: 14,
+            ),
+            child: BlocBuilder<NewReservationCubit, NewReservationState>(
+              builder: (
+                BuildContext context,
+                NewReservationState state,
+              ) =>
+                  IndicatorButton(
+                text: LocaleKeys.confirm.tr(),
+                isLoading: state.requestStatus.isLoading,
+                onLoadingText: isEdit
+                    ? LocaleKeys.saving_changes.tr()
+                    : LocaleKeys.confirming.tr(),
+                onPressed: () async {
+                  if (state.requestStatus.isLoading) {
+                    return;
                   }
-                  onConfirmReservation(
+          
+                  if (!isFunctionActionAccessible(
                     context,
-                    salonSettings,
-                  );
-                }
-              },
+                  )) {
+                    return;
+                  }
+          
+                  if (!state.requestStatus.isLoading) {
+                    // Check if the client data is enabled and validate the form
+                    if (state.isClintDataEnabled) {
+                      if (!clientFormKey.currentState!.validate()) {
+                        return;
+                      }
+                    }
+                    onConfirmReservation(
+                      context,
+                      salonSettings,
+                    );
+                  }
+                },
+              ),
             ),
           ),
         ),

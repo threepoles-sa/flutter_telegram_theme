@@ -1,3 +1,4 @@
+    
 stages:
   - prepare
   - build
@@ -6,20 +7,13 @@ stages:
   - notify
 
 variables:
+  IMAGE: registry-gitlab.hser.xyz/ahed200/flutter-android-dev:latest
+  DEPLOY_IMAGE: registry-gitlab.hser.xyz/ahed200/firebase-deploy:latest
   FLUTTER_VERSION: "3.32.4"
-  ANDROID_SDK_VERSION: "35"
-  BUILD_TOOLS_VERSION: "34.0.0"
+  CACHE_KEY: "${CI_RUNNER_ID}-${CI_JOB_NAME}-${CI_COMMIT_REF_SLUG}"
+  ANDROID_HOME: /opt/android-sdk
+  ANDROID_SDK_ROOT: /opt/android-sdk
   NDK_VERSION: "27.2.12479018"
-  CMake_VERSION: "3.22.1"
-  JAVA_VERSION: "17"
-  IMAGE: "gmeligio/flutter-android:${FLUTTER_VERSION}"
-  # Add cache directory variable
-  ANDROID_CACHE_DIR: "/cache/android"
-  # Update cache key to include runner ID
-  CACHE_KEY: "${CI_RUNNER_ID}-${CI_JOB_NAME}-${CI_COMMIT_REF_SLUG}-${ANDROID_SDK_VERSION}"
-  # Add explicit ANDROID_HOME path
-  ANDROID_SDK_ROOT: "$ANDROID_CACHE_DIR"
-  ANDROID_HOME: "$ANDROID_CACHE_DIR"
 
 cache:
   key: "$CACHE_KEY"
@@ -29,49 +23,21 @@ cache:
     - android/.gradle/
     - ~/.gradle/
     - ~/.npm/
-    # Cache to shared runner volume
-    - $ANDROID_CACHE_DIR
   policy: pull-push
 
 .before_scripts: &common_before_script
   - flutter --version
   - java -version
-
-  # Prepare Android SDK cache structure
-  - mkdir -p $ANDROID_CACHE_DIR/licenses
-  - mkdir -p ~/sdks
-  - ln -sfn $ANDROID_CACHE_DIR ~/sdks/android-sdk
-
-  # Download and install command-line tools if not already present
-  - |
-    if [ ! -f "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
-      echo "→ Downloading Android command-line tools..."
-      mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools"
-      curl -o /tmp/commandlinetools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-      unzip -q /tmp/commandlinetools.zip -d "$ANDROID_SDK_ROOT/cmdline-tools"
-      mv "$ANDROID_SDK_ROOT/cmdline-tools/cmdline-tools" "$ANDROID_SDK_ROOT/cmdline-tools/latest"
-    fi
-  - export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH"
-  - export ANDROID_HOME="$ANDROID_SDK_ROOT"
-
-  # Accept licenses
-  - $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses || true
-
-  # Install NDK if not already in cache
-  - |
-    if [ ! -d "$ANDROID_SDK_ROOT/ndk/$NDK_VERSION" ]; then
-      echo "Installing NDK $NDK_VERSION..."
-      $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --sdk_root="$ANDROID_SDK_ROOT" "ndk;$NDK_VERSION"
-    else
-      echo "Using cached NDK $NDK_VERSION"
-    fi
-
-  # Generate local.properties
+  - echo "Verifying SDK and NDK paths"
+  - ls -la $ANDROID_SDK_ROOT
+  - flutter pub get
   - |
     cat <<EOF > android/local.properties
     sdk.dir=$ANDROID_HOME
     ndk.dir=$ANDROID_HOME/ndk/$NDK_VERSION
+    flutter.sdk=/opt/flutter
     EOF
+  - cat android/local.properties
 
 .rules_release_only: &rules_release_only
   rules:
@@ -110,7 +76,7 @@ build:
 
     - flutter pub get
     - dart run build_runner build --delete-conflicting-outputs
-    - flutter build apk --no-tree-shake-icons -t lib/main_staging.dart --release --flavor staging
+    - flutter build apk -t lib/main_staging.dart --release --flavor staging
 
   artifacts:
     paths:
@@ -120,13 +86,8 @@ build:
 
 deploy:
   stage: deploy
-  image: ubuntu:latest
+  image: $DEPLOY_IMAGE
   script:
-    - apt-get update && apt-get install -y curl git
-    - curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
-    - apt-get install -y nodejs
-    - npm install -g firebase-tools
-
     - RELEASE_NOTES=$(awk '/^## [0-9]+\.[0-9]+\.[0-9]+/ { if (found) exit; found=1 } found && !/^###/ { print }' CHANGELOG.md || echo "No release notes.")
     - firebase appdistribution:distribute build/app/outputs/flutter-apk/app-staging-release.apk --app "$FIREBASE_APP_ID" --groups tp-company --release-notes "$RELEASE_NOTES" --token "$FIREBASE_TOKEN"
   rules:
@@ -161,32 +122,26 @@ merge_request:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
       when: on_success
 
-notify-success:
+notify-build-success:
+  extends: .notify-gotify-template
   stage: notify
-  image: curlimages/curl:latest
-  script:
-    - export VERSION=$(grep -E '^version:' pubspec.yaml | sed 's/version://g')
-    - |
-      curl "$GOTIFY_API_BASE/message" \
-        -H "X-Gotify-Key: $GOTIFY_APP_TOKEN" \
-        -F "title=✅ ShareekMobile Build Success" \
-        -F "message=App version $VERSION (Build #$CI_PIPELINE_ID) succeeded" \
-        -F "priority=5"
+  variables:
+    NOTIFICATION_TITLE: "Shareek Deployment Success"
+    NOTIFICATION_PRIORITY: "5"
+    NOTIFICATION_ICON: "🚀"
+    EXTRACT_VERSION: true
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
       when: on_success
 
-notify-failure:
+notify-build-failure:
+  extends: .notify-gotify-template
   stage: notify
-  image: curlimages/curl:latest
-  script:
-    - export VERSION=$(grep -E '^version:' pubspec.yaml | sed 's/version://g')
-    - |
-      curl "$GOTIFY_API_BASE/message" \
-        -H "X-Gotify-Key: $GOTIFY_APP_TOKEN" \
-        -F "title=❌ ShareekMobile Build Failure" \
-        -F "message=Build failed for version $VERSION (Build #$CI_PIPELINE_ID)" \
-        -F "priority=8"
+  variables:
+    NOTIFICATION_TITLE: "Shareek Deployment Failure"
+    NOTIFICATION_PRIORITY: "8"
+    NOTIFICATION_ICON: "❌"
+    EXTRACT_VERSION: true
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
       when: on_failure
