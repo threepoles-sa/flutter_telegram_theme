@@ -78,7 +78,7 @@ final class NewReservationHelpers {
           )
         : CustomBottomSheet.show(
             context,
-            height: 350,
+            height: 380,
             widget: (BuildContext context) => StatefulBuilder(
               builder: (BuildContext context, setState) => Column(
                 children: <Widget>[
@@ -389,7 +389,7 @@ final class NewReservationHelpers {
       await CustomBottomSheet.show(
         context,
         title: LocaleKeys.payment_method.tr(),
-        height: 500,
+        height: 550,
         widget: (BuildContext sheetContext) => StatefulBuilder(
           builder: (
             BuildContext context,
@@ -671,19 +671,25 @@ final class NewReservationHelpers {
                       ),
               ),
               const Spacer(),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 16.0,
-                ),
-                child: ElevatedButton(
-                  onPressed: () {
-                    if (formKey.currentState!.validate()) {
-                      isSubmitReady = true;
-                      Navigator.pop(context);
-                    }
-                  },
-                  child: Text(
-                    LocaleKeys.confirm.tr(),
+
+              // Confirm button
+              SafeArea(
+                top: false,
+                bottom: true,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 16.0,
+                  ),
+                  child: ElevatedButton(
+                    onPressed: () {
+                      if (formKey.currentState!.validate()) {
+                        isSubmitReady = true;
+                        Navigator.pop(context);
+                      }
+                    },
+                    child: Text(
+                      LocaleKeys.confirm.tr(),
+                    ),
                   ),
                 ),
               ),
