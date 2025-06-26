@@ -196,7 +196,7 @@ class _IntroViewState extends State<IntroView> {
           await Future.wait(<Future<bool>>[
             // Get user data & salon data
             userRepository.getCurrentUser().then(
-                  (Either<ApiException, Map<String, dynamic>> value) => value
+                  (Either<ApiException, Tuple2<Salon, User>> value) => value
                       .fold(
                           (ApiException l) async => userRepository
                               .refreshToken()
@@ -245,7 +245,7 @@ class _IntroViewState extends State<IntroView> {
                                     return userRepository.getCurrentUser().then(
                                           (
                                             Either<ApiException,
-                                                    Map<String, dynamic>>
+                                                    Tuple2<Salon, User>>
                                                 value,
                                           ) =>
                                               value.fold(
@@ -255,19 +255,19 @@ class _IntroViewState extends State<IntroView> {
                                               );
                                               return false;
                                             },
-                                            (Map<String, dynamic> r) {
-                                              user = r['user'];
-                                              salon = r['salon'];
+                                            (Tuple2<Salon, User> r) {
+                                              salon = r.value1;
+                                              user = r.value2;
                                               return true;
                                             },
                                           ),
                                         );
                                   },
                                 ),
-                              ), (Map<String, dynamic> r) {
-                    logger.i('User: $r\nSalon: $r');
-                    user = r['user'];
-                    salon = r['salon'];
+                              ), (Tuple2<Salon, User> r) {
+                    logger.i('User: ${r.value2}\nSalon: ${r.value1}');
+                    salon = r.value1;
+                    user = r.value2;
                     return true;
                   }),
                 ),
