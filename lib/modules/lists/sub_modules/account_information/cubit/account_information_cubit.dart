@@ -49,41 +49,55 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
 
   /// Initialize the cubit by loading fresh data from API
   Future<void> init() async {
-    emit(state.copyWith(requestStatus: RequestStatus.loading, clearErrorMessage: true));
-    
+    emit(
+      state.copyWith(
+        requestStatus: RequestStatus.loading,
+        clearErrorMessage: true,
+      ),
+    );
+
     try {
-      await _userRepository.getCurrentUser().then((result) {
+      await _userRepository
+          .getCurrentUser()
+          .then((Either<ApiException, Tuple2<Salon, User>> result) {
         result.fold(
-          (error) {
-            emit(state.copyWith(
-              requestStatus: RequestStatus.failure,
-              errorMessage: error.message,
-            ));
+          (ApiException error) {
+            emit(
+              state.copyWith(
+                requestStatus: RequestStatus.failure,
+                errorMessage: error.message,
+              ),
+            );
           },
-          (data) {
-            final User freshUser = data['user'] as User;
-            final Salon? freshSalon = data['salon'] as Salon?;
-            
+          (Tuple2<Salon, User> data) {
+            final User freshUser = data.value2;
+            final Salon freshSalon = data.value1;
+
             currentUser = freshUser;
             currentSalon = freshSalon;
-            
-            emit(state.copyWith(
-              user: freshUser,
-              salon: freshSalon,
-              name: freshUser.role.isAdmin ? freshSalon?.name ?? freshUser.name : freshUser.name,
-              email: freshUser.email,
-              placeGeometry: freshUser.role.isAdmin ? freshSalon?.placeGeometry : null,
-              requestStatus: RequestStatus.initial,
-              clearErrorMessage: true,
-            ));
+
+            emit(
+              state.copyWith(
+                user: freshUser,
+                salon: freshSalon,
+                name: freshUser.role.isAdmin ? freshSalon.name : freshUser.name,
+                email: freshUser.email,
+                placeGeometry:
+                    freshUser.role.isAdmin ? freshSalon.placeGeometry : null,
+                requestStatus: RequestStatus.initial,
+                clearErrorMessage: true,
+              ),
+            );
           },
         );
       });
     } catch (e) {
-      emit(state.copyWith(
-        requestStatus: RequestStatus.failure,
-        errorMessage: 'Failed to load account data: ${e.toString()}',
-      ));
+      emit(
+        state.copyWith(
+          requestStatus: RequestStatus.failure,
+          errorMessage: 'Failed to load account data: ${e.toString()}',
+        ),
+      );
     }
   }
 
@@ -201,19 +215,16 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
           GetIt.I.isRegistered<NavigationCubit>()
               ? GetIt.I<NavigationCubit>()
               : null;
+      final AppServices? appServices =
+          GetIt.I.isRegistered<AppServices>() ? GetIt.I<AppServices>() : null;
 
       await Future.wait(<Future<void>>[
         // Updating salon information
-        if (salonName != null ||
-            salonLogo != null ||
-            commercialRegister != null ||
-            placeGeometry != null)
+        if (commercialRegister != null || placeGeometry != null)
           _salonRepository
               .updateSalon(
                 salonId: _salonId,
-                name: salonName,
                 placeGeometry: placeGeometry,
-                salonLogo: salonLogo,
                 commercialRegister: commercialRegister,
               )
               .then(
@@ -223,11 +234,7 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
                     updatedSalon = currentSalon = r;
 
                     // Updating local data
-                    GetIt.I<AppServices>().updateSalon(r);
-
-                    if (state.image != null && navigationCubit != null) {
-                      navigationCubit.setSalon(r);
-                    }
+                    appServices?.updateSalon(r);
                   },
                 ),
               ),
@@ -239,7 +246,7 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
                 userId: _userId,
                 name: salonName,
                 email: email,
-                userImage: salonLogo?.clone(),
+                userImage: salonLogo,
               )
               .then(
                 (Either<ApiException, User> value) => value.fold(
@@ -248,18 +255,31 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
                     updatedUser = r;
 
                     // Updating local data
-                    if (GetIt.I.isRegistered<AppServices>()) {
-                      GetIt.I<AppServices>().user = r;
-                    }
-
-                    // If image updated successfully, then update the image in NavigationCubit
-                    if (state.image != null && navigationCubit != null) {
-                      navigationCubit.setUser(r);
-                    }
+                    appServices?.setUser(r);
                   },
                 ),
               ),
-      ]);
+      ]).then(
+        (List<void> value) async => _userRepository.getCurrentUser().then(
+              (Either<ApiException, Tuple2<Salon, User>> value) => value.fold(
+                (ApiException l) {},
+                (Tuple2<Salon, User> r) {
+                  updatedUser = currentUser = r.value2;
+                  updatedSalon = currentSalon = r.value1;
+
+                  // Update controller data
+                  appServices?.setUser(currentUser!);
+                  appServices?.updateSalon(currentSalon!);
+
+                  // If image updated successfully, then update the image in NavigationCubit
+                  if (state.image != null && navigationCubit != null) {
+                    navigationCubit.setSalon(r.value1);
+                    navigationCubit.setUser(r.value2);
+                  }
+                },
+              ),
+            ),
+      );
 
       if (errorMessage != null) {
         emit(

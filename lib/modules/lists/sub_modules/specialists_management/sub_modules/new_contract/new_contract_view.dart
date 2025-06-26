@@ -19,6 +19,7 @@ import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/num_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -65,7 +66,7 @@ class _NewContractViewState extends State<NewContractView> {
       text: widget.latestContract?.percentage == null ||
               (widget.latestContract?.percentage ?? 0) <= 0
           ? null
-          : (widget.latestContract!.percentage * 100).toString(),
+          : (widget.latestContract!.percentage.decimalMultiply(100)).toString(),
     );
   }
 
@@ -81,7 +82,7 @@ class _NewContractViewState extends State<NewContractView> {
     final TextTheme textTheme = context.textTheme;
     final Size size = MediaQuery.of(context).size;
     final double width = size.width;
-    
+
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(

@@ -1,8 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'dart:io' show Platform;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
@@ -63,6 +63,10 @@ class OtpView extends StatefulWidget {
 class _OtpViewState extends State<OtpView> {
   late TextEditingController otpController;
   OTPInteractor? _otpInteractor;
+  final int otpLength = flavor.isProduction ? 6 : 4;
+
+  /// Check if the current platform is Android and not web
+  final bool _isAndroid = Platform.isAndroid;
 
   @override
   void initState() {
@@ -71,17 +75,17 @@ class _OtpViewState extends State<OtpView> {
   }
 
   void _init() {
-    if (kIsWeb) {
-      otpController = TextEditingController();
-    } else {
+    if (_isAndroid) {
       _initInteractor();
       _initController();
+    } else {
+      otpController = TextEditingController();
     }
   }
 
   void _initController() {
     otpController = OTPTextEditController(
-      codeLength: 4,
+      codeLength: otpLength,
       otpInteractor: _otpInteractor!,
       onTimeOutException: () {
         logger.e('Your Application receive code - TimeOutException');
@@ -91,13 +95,13 @@ class _OtpViewState extends State<OtpView> {
   }
 
   void _initInteractor() {
-    if (!kIsWeb) {
+    if (_isAndroid) {
       _otpInteractor = OTPInteractor();
     }
   }
 
   void _startListeningForUserConsent() {
-    if (!kIsWeb && otpController is OTPTextEditController) {
+    if (_isAndroid && otpController is OTPTextEditController) {
       (otpController as OTPTextEditController)
           .startListenUserConsent(_extractCode);
     }
@@ -110,7 +114,7 @@ class _OtpViewState extends State<OtpView> {
 
   @override
   Future<void> dispose() async {
-    if (!kIsWeb && otpController is OTPTextEditController) {
+    if (_isAndroid && otpController is OTPTextEditController) {
       await (otpController as OTPTextEditController).stopListen();
     }
     otpController.dispose();
@@ -289,7 +293,7 @@ class _OtpViewState extends State<OtpView> {
                         current.isButtonEnabled != previous.isButtonEnabled ||
                         current.requestStatus != previous.requestStatus,
                     builder: (BuildContext context, OtpState state) => Pinput(
-                      length: 6,
+                      length: otpLength,
                       controller: otpController,
                       defaultPinTheme: kDefaultPinTheme,
                       onCompleted: (String value) => _submitForm(context),
@@ -303,7 +307,8 @@ class _OtpViewState extends State<OtpView> {
                       ),
                       onChanged: (String value) => context
                           .read<OtpCubit>()
-                          .changeButtonStatus(otpController.text.length == 6),
+                          .changeButtonStatus(
+                              otpController.text.length == otpLength),
                     ),
                   ),
                 ),

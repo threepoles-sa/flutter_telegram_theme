@@ -51,7 +51,7 @@ class CurrentContractSummary extends StatelessWidget {
           if (showPercentage)
             SimpleTableRow(
               title: LocaleKeys.percentage_only.tr(),
-              value: '${(contract?.percentage ?? 0) * 100}%',
+              value: '${contract?.percentage.decimalMultiply(100) ?? 0}%',
               isDark: !showSalary,
             ),
 

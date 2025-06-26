@@ -1,3 +1,6 @@
+include:
+  - project: 'components/flutter-ci-cd-components'
+    file: '/templates/gotify-notify.yml'
     
 stages:
   - prepare

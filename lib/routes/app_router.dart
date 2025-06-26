@@ -1,5 +1,5 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:collection/equality.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:salon_template/modules/app/intro_view.dart';
@@ -50,7 +50,6 @@ import 'package:salon_template/widgets/place_picker_view.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
-import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -58,6 +57,7 @@ import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 
 part 'app_router.gr.dart';
 
@@ -119,7 +119,7 @@ class AppRouter extends RootStackRouter {
         // **************************
         AutoRoute(
           restorationId: (RouteMatch route) =>
-              '${route.name}-${route.pathParams.get('id')}',
+              '${route.name}-${route.params.get('id')}',
           page: NewReservationRoute.page,
           path: '/${DeepLinks.newReservation}/:id',
           guards: <AutoRouteGuard>[
@@ -140,7 +140,7 @@ class AppRouter extends RootStackRouter {
             // New Reservation
             AutoRoute(
               restorationId: (RouteMatch route) =>
-                  '${route.name}-${route.pathParams.get('id')}',
+                  '${route.name}-${route.params.get('id')}',
               page: NewReservationRoute.page,
               path: '${DeepLinks.newReservation}/:id',
               guards: <AutoRouteGuard>[
@@ -177,7 +177,7 @@ class AppRouter extends RootStackRouter {
                     // Reservation Details
                     AutoRoute(
                       restorationId: (RouteMatch route) =>
-                          '${route.name}-${route.pathParams.get('id')}',
+                          '${route.name}-${route.params.get('id')}',
                       page: ReservationDetailsRoute.page,
                       path: '${DeepLinks.reservationDetails}/:id',
                     ),
@@ -234,7 +234,7 @@ class AppRouter extends RootStackRouter {
                         ),
                         AutoRoute(
                           restorationId: (RouteMatch route) =>
-                              '${route.name}-${route.pathParams.get('id')}',
+                              '${route.name}-${route.params.get('id')}',
                           page: PurchaseDetailsRoute.page,
                           path: '${DeepLinks.purchaseDetails}/:id',
                           guards: <AutoRouteGuard>[
@@ -274,7 +274,7 @@ class AppRouter extends RootStackRouter {
                     ),
                     AutoRoute(
                       restorationId: (RouteMatch route) =>
-                          '${route.name}-${route.pathParams.get('id')}',
+                          '${route.name}-${route.params.get('id')}',
                       page: FinancialHistoryRoute.page,
                       path: '${DeepLinks.financialHistory}/:id',
                     ),
