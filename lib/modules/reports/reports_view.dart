@@ -312,7 +312,7 @@ class _ReportsViewState extends State<ReportsView>
           startIdx <= endIdx) {
         final DateTime s = sortedKeys[startIdx];
         final DateTime e = sortedKeys[endIdx];
-        return '${s.month}/${s.day} - ${e.month}/${e.day}';
+        return '${s.month}/${s.day}\n↓\n${e.month}/${e.day}';
       }
     } else if (report != null && barIndex < report.keys.length) {
       final DateTime date = report.keys.elementAt(barIndex);
