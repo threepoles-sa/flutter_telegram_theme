@@ -387,7 +387,7 @@ class _PurchasesBarChart extends StatelessWidget {
                     bottomTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
-                        reservedSize: 28,
+                        reservedSize: 100,
                         getTitlesWidget: (
                           double value,
                           TitleMeta meta,
@@ -401,11 +401,13 @@ class _PurchasesBarChart extends StatelessWidget {
                           );
                           return SideTitleWidget(
                             meta: meta,
-                            angle: -0.5,
+                            // angle: -0.5,
                             space: 14,
                             child: Text(
                               label,
                               style: chartsTextStyle,
+                              textAlign: TextAlign.center,
+                              maxLines: 4,
                               textDirection: TextDirection.ltr,
                             ),
                           );
