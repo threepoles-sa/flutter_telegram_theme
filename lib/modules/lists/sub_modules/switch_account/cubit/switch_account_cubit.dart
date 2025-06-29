@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
@@ -165,20 +166,23 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
               emit(state.copyWith(requestStatus: RequestStatus.success));
 
               if (context.mounted) {
-                await context.appRouter.pushAndPopUntil(
-                  NavigationBarRoute(
-                    onInit: () {
-                      final Salon salon =
-                          GetIt.I<AppServices>().salon ?? kNullSalon;
-                      if (salon.status.isDemo) {
-                        CustomBottomSheet.showDemoBottomSheet(context);
-                      } else if (salon.status.isSubscriptionExpired) {
-                        CustomBottomSheet.showSubscriptionBottomSheet(context);
-                      }
-                    },
-                  ),
-                  predicate: (Route<dynamic> route) =>
-                      route.settings.name == BaseRoute.name,
+                await context.appRouter.replaceAll(
+                  <PageRouteInfo<Object?>>[
+                    const BaseRoute(),
+                    NavigationBarRoute(
+                      onInit: () {
+                        final Salon salon =
+                            GetIt.I<AppServices>().salon ?? kNullSalon;
+                        if (salon.status.isDemo) {
+                          CustomBottomSheet.showDemoBottomSheet(context);
+                        } else if (salon.status.isSubscriptionExpired) {
+                          CustomBottomSheet.showSubscriptionBottomSheet(
+                            context,
+                          );
+                        }
+                      },
+                    ),
+                  ],
                 );
               }
             });

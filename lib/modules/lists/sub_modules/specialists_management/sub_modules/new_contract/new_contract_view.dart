@@ -315,6 +315,7 @@ class _NewContractViewState extends State<NewContractView> {
                                         inputFormatters: _inputFormatters,
                                         textAlign: TextAlign.start,
                                         textDirection: TextDirection.ltr,
+                                        maxLength: 7,
                                         autofocus: false,
                                         suffixWidget:
                                             percentageController.text.isEmpty
