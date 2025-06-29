@@ -72,4 +72,5 @@ class DefaultFirebaseOptions {
     storageBucket: 'salon-e532c.appspot.com',
     iosBundleId: 'com.threepoles.sharik',
   );
+
 }

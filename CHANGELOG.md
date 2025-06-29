@@ -4,6 +4,7 @@
 
 ## 1.0.6 (2025-06-26)
 
+- Feat: First iOS release.
 - Refactor: `getCurrentUser()` now returns `Tuple2<Salon, User>` for improved type safety and clarity in `intro_view.dart`.
 - Chore: Update usages and logic to use `Tuple2<Salon, User>` instead of `Map<String, dynamic>`.
 - Refactor: OTP handling to adapt code length based on environment and improve platform checks.
