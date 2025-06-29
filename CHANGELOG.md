@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 1.0.7
+
+- Enhancement: change contract commission length to 7 digits for better precision.
+
 
 ## 1.0.6 (2025-06-26)
 
