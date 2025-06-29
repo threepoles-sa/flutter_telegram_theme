@@ -61,16 +61,11 @@ class _NavigationBarViewState extends State<NavigationBarView> {
               final TabsRouter tabsRouter = AutoTabsRouter.of(context);
               final int index = tabsRouter.activeIndex;
 
-              if (GetIt.I.isRegistered<TabsRouter>()) {
-                // Unregister the previous instance
-                GetIt.I.unregister<TabsRouter>();
-              }
-
               if (!_isInit) {
                 _isInit = true;
-                GetIt.I.isRegistered<TabsRouter>()
-                    ? null
-                    : GetIt.I.registerSingleton<TabsRouter>(tabsRouter);
+                if (!GetIt.I.isRegistered<TabsRouter>()) {
+                  GetIt.I.registerSingleton<TabsRouter>(tabsRouter);
+                }
               }
 
               return PopScope(
