@@ -552,7 +552,6 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
             initReservation: initReservation,
             onReservationCreated: onReservationCreated,
           ),
-          rawPathParams: {'id': reservationId},
           initialChildren: children,
         );
 
@@ -561,10 +560,8 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final pathParams = data.inheritedPathParams;
       final args = data.argsAs<NewReservationRouteArgs>(
-        orElse: () =>
-            NewReservationRouteArgs(reservationId: pathParams.optString('id')),
+        orElse: () => const NewReservationRouteArgs(),
       );
       return NewReservationView(
         key: args.key,
