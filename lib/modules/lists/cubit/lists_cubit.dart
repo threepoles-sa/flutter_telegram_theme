@@ -58,10 +58,10 @@ class ListsCubit extends Cubit<ListsState> {
       );
 
   Future<void> refreshUserData() async => _userRepository.getCurrentUser().then(
-        (Either<ApiException, Map<String, dynamic>> value) =>
-            value.fold((ApiException l) async {}, (Map<String, dynamic> r) {
-          final User? user = r['user'] is User ? r['user'] : null;
-          final Salon? salon = r['salon'] is Salon ? r['salon'] : null;
+        (Either<ApiException, Tuple2<Salon, User>> value) =>
+            value.fold((ApiException l) async {}, (Tuple2<Salon, User> r) {
+          final Salon salon = r.value1;
+          final User user = r.value2;
 
           emit(
             state.copyWith(

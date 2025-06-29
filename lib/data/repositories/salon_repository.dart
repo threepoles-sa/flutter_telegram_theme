@@ -2,7 +2,6 @@ import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/data_sources/local_salon_data_source.dart';
-import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';

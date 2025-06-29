@@ -231,11 +231,11 @@ class AppServicesImplementation extends AppServices {
     await Future.wait(<Future<bool>>[
       // Get user data & salon data
       userRepository.getCurrentUser().then(
-            (Either<ApiException, Map<String, dynamic>> value) =>
-                value.fold((ApiException l) => false, (Map<String, dynamic> r) {
-              logger.i('User: $r\nSalon: $r');
-              this.user = r['user'];
-              _salon = r['salon'];
+            (Either<ApiException, Tuple2<Salon, User>> value) =>
+                value.fold((ApiException l) => false, (Tuple2<Salon, User> r) {
+              logger.i('User: ${r.value1}\nSalon: ${r.value2}');
+              this.user = r.value2;
+              _salon = r.value1;
               return true;
             }),
           ),

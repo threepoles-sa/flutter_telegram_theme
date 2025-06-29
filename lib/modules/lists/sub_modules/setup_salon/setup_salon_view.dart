@@ -131,142 +131,137 @@ class SetupSalonView extends StatelessWidget {
             builder: (BuildContext context, SetupSalonState state) {
               final double progressPercentage = state.progressPercentage;
 
-              return PopScope(
-                canPop: true,
-                onPopInvoked: (bool value) =>
-                    appRouter.maybePop(progressPercentage == 1),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    // Page description.
-                    Padding(
-                      padding: scaffoldPadding,
-                      child: Text(
-                        LocaleKeys.complete_your_data_to_improve_your_experience
-                            .tr(),
-                        maxLines: 3,
-                        style: textTheme.bodyLarge?.copyWith(
-                          color: kDarkWhiteColor500,
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  // Page description.
+                  Padding(
+                    padding: scaffoldPadding,
+                    child: Text(
+                      LocaleKeys.complete_your_data_to_improve_your_experience
+                          .tr(),
+                      maxLines: 3,
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: kDarkWhiteColor500,
+                      ),
+                    ),
+                  ),
+
+                  // Progress bar.
+                  Padding(
+                    padding: scaffoldPadding,
+                    child: Row(
+                      children: <Widget>[
+                        // Percentage text
+                        Text(
+                          '${(progressPercentage / 3 * 100).toStringAsFixed(0)}%',
+                          style: textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                      ),
+                        kHorizontalSpace,
+
+                        Expanded(
+                          child: LinearProgressIndicator(
+                            backgroundColor: kWhiteColor,
+                            valueColor: const AlwaysStoppedAnimation<Color>(
+                              kPrimaryColor,
+                            ),
+                            minHeight: 10,
+                            borderRadius: BorderRadius.circular(100),
+                            value: progressPercentage / 3,
+                          ),
+                        ),
+                      ],
                     ),
+                  ),
 
-                    // Progress bar.
-                    Padding(
-                      padding: scaffoldPadding,
-                      child: Row(
-                        children: <Widget>[
-                          // Percentage text
-                          Text(
-                            '${(progressPercentage / 3 * 100).toStringAsFixed(0)}%',
-                            style: textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          kHorizontalSpace,
-
-                          Expanded(
-                            child: LinearProgressIndicator(
-                              backgroundColor: kWhiteColor,
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                kPrimaryColor,
-                              ),
-                              minHeight: 10,
-                              borderRadius: BorderRadius.circular(100),
-                              value: progressPercentage / 3,
-                            ),
-                          ),
-                        ],
-                      ),
+                  // Lists of setup items.
+                  //  - Specialists
+                  //  - Services
+                  //  - Working hours
+                  Container(
+                    margin: const EdgeInsets.symmetric(
+                      vertical: 16,
                     ),
-
-                    // Lists of setup items.
-                    //  - Specialists
-                    //  - Services
-                    //  - Working hours
-                    Container(
-                      margin: const EdgeInsets.symmetric(
-                        vertical: 16,
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      decoration: const BoxDecoration(color: Colors.white),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: <Widget>[
-                          // Specialists management
-                          getRowItem(
-                            onTap: () async => appRouter.push(
-                              SpecialistsManagementRoute(
-                                isSetup: true,
-                                onSpecialistAdded: () {
-                                  context
-                                      .read<SetupSalonCubit>()
-                                      .changeSpecialistDone(true);
-                                  onSetupCompleted?.call(
-                                    true,
-                                    state.isServicesDone,
-                                    state.isWorkingHoursDone,
-                                  );
-                                },
-                              ),
-                            ),
-                            title: LocaleKeys.specialists.tr(),
-                            textStyle: titleStyle,
-                            isDone: state.isSpecialistDone,
-                          ),
-
-                          // Services management
-                          getRowItem(
-                            onTap: () async => appRouter.push(
-                              ServicesManagementRoute(
-                                onServicesChanged: () {
-                                  context
-                                      .read<SetupSalonCubit>()
-                                      .changeServicesDone(true);
-                                  onSetupCompleted?.call(
-                                    state.isSpecialistDone,
-                                    true,
-                                    state.isWorkingHoursDone,
-                                  );
-                                },
-                              ),
-                            ),
-                            title: LocaleKeys.services_and_packages.tr(),
-                            textStyle: titleStyle,
-                            isDone: state.isServicesDone,
-                          ),
-
-                          // Opening hours
-                          getRowItem(
-                            onTap: () async => appRouter.push(
-                              OpeningHoursRoute(
-                                onWeekDaysChanged: (List<WeekDay> weekDays) {
-                                  context
-                                      .read<SetupSalonCubit>()
-                                      .changeWorkingHoursDone(true);
-
-                                  onSetupCompleted?.call(
-                                    state.isSpecialistDone,
-                                    state.isServicesDone,
-                                    true,
-                                  );
-                                },
-                              ),
-                            ),
-                            title: LocaleKeys.opening_hours.tr(),
-                            textStyle: titleStyle,
-                            isDone: state.isWorkingHoursDone,
-                          ),
-                        ],
-                      ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
                     ),
-                  ],
-                ),
+                    decoration: const BoxDecoration(color: Colors.white),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: <Widget>[
+                        // Specialists management
+                        getRowItem(
+                          onTap: () async => appRouter.push(
+                            SpecialistsManagementRoute(
+                              isSetup: true,
+                              onSpecialistAdded: () {
+                                context
+                                    .read<SetupSalonCubit>()
+                                    .changeSpecialistDone(true);
+                                onSetupCompleted?.call(
+                                  true,
+                                  state.isServicesDone,
+                                  state.isWorkingHoursDone,
+                                );
+                              },
+                            ),
+                          ),
+                          title: LocaleKeys.specialists.tr(),
+                          textStyle: titleStyle,
+                          isDone: state.isSpecialistDone,
+                        ),
+
+                        // Services management
+                        getRowItem(
+                          onTap: () async => appRouter.push(
+                            ServicesManagementRoute(
+                              onServicesChanged: () {
+                                context
+                                    .read<SetupSalonCubit>()
+                                    .changeServicesDone(true);
+                                onSetupCompleted?.call(
+                                  state.isSpecialistDone,
+                                  true,
+                                  state.isWorkingHoursDone,
+                                );
+                              },
+                            ),
+                          ),
+                          title: LocaleKeys.services_and_packages.tr(),
+                          textStyle: titleStyle,
+                          isDone: state.isServicesDone,
+                        ),
+
+                        // Opening hours
+                        getRowItem(
+                          onTap: () async => appRouter.push(
+                            OpeningHoursRoute(
+                              onWeekDaysChanged: (List<WeekDay> weekDays) {
+                                context
+                                    .read<SetupSalonCubit>()
+                                    .changeWorkingHoursDone(true);
+
+                                onSetupCompleted?.call(
+                                  state.isSpecialistDone,
+                                  state.isServicesDone,
+                                  true,
+                                );
+                              },
+                            ),
+                          ),
+                          title: LocaleKeys.opening_hours.tr(),
+                          textStyle: titleStyle,
+                          isDone: state.isWorkingHoursDone,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               );
             },
           ),

@@ -2,21 +2,25 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        maven { url "https://maven.scijava.org/content/repositories/public/" }
     }
 }
 
 rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
+    
+    // Only call evaluationDependsOn for non-app projects to avoid circular dependency
+    if (project.name != "app") {
+        project.evaluationDependsOn(":app")
+    }
+    
     afterEvaluate {
-        android {
-            compileSdkVersion 35
+        if (project.hasProperty('android')) {
+            android {
+                compileSdkVersion 35
+            }
         }
     }
-}
-subprojects {
-    project.evaluationDependsOn(":app")
 }
 
 tasks.register("clean", Delete) {

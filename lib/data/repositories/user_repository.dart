@@ -353,7 +353,7 @@ class UserRepository extends AbstractRepository {
   ///
   /// Returns the current user & salon data.
   ///
-  Future<Either<ApiException, Map<String, dynamic>>> getCurrentUser() async {
+  Future<Either<ApiException, Tuple2<Salon, User>>> getCurrentUser() async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
 
@@ -391,12 +391,11 @@ class UserRepository extends AbstractRepository {
             salon: salon,
           );
 
-          return Right<ApiException, Map<String, dynamic>>(<String, dynamic>{
-            'user': user,
-            'salon': salon,
-          });
+          return Right<ApiException, Tuple2<Salon, User>>(
+            Tuple2<Salon, User>(salon, user),
+          );
         } else {
-          return Left<ApiException, Map<String, dynamic>>(
+          return Left<ApiException, Tuple2<Salon, User>>(
             UnknownException(
               message: 'No user found with id $userId',
               url: _usersEndpoint,
@@ -406,10 +405,10 @@ class UserRepository extends AbstractRepository {
       }
     } on ApiException catch (error) {
       logger.e('Error: $error');
-      return Left<ApiException, Map<String, dynamic>>(error);
+      return Left<ApiException, Tuple2<Salon, User>>(error);
     } catch (error, stackTrace) {
       logger.e('Error: $error', error: error, stackTrace: stackTrace);
-      return Left<ApiException, Map<String, dynamic>>(
+      return Left<ApiException, Tuple2<Salon, User>>(
         UnknownException(message: error.toString(), url: _usersEndpoint),
       );
     }

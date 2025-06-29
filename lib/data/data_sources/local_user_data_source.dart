@@ -11,7 +11,7 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data.dart';
 
 class LocalUserDataSource {
-  Future<Either<ApiException, Map<String, dynamic>>> getCachedUserData() async {
+  Future<Either<ApiException, Tuple2<Salon, User>>> getCachedUserData() async {
     try {
       final Box<User> userBox =
           await Hive.openBox<User>(AppStrings.userBoxName);
@@ -22,12 +22,11 @@ class LocalUserDataSource {
       final Salon? cachedSalon = salonBox.get(AppStrings.currentSalonKey);
 
       if (cachedUser != null && cachedSalon != null) {
-        return Right<ApiException, Map<String, dynamic>>(<String, dynamic>{
-          'user': cachedUser,
-          'salon': cachedSalon,
-        });
+        return Right<ApiException, Tuple2<Salon, User>>(
+          Tuple2<Salon, User>(cachedSalon, cachedUser),
+        );
       } else {
-        return Left<ApiException, Map<String, dynamic>>(
+        return Left<ApiException, Tuple2<Salon, User>>(
           UnknownException(
             message: LocaleKeys.there_is_no_internet_connection.tr(),
             url: Endpoints.users,
@@ -35,7 +34,7 @@ class LocalUserDataSource {
         );
       }
     } catch (error) {
-      return Left<ApiException, Map<String, dynamic>>(
+      return Left<ApiException, Tuple2<Salon, User>>(
         UnknownException(
           message: error.toString(),
           url: 'local_cache',

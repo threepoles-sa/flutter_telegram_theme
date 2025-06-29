@@ -2,6 +2,24 @@
 
 
 
+## 1.0.6 (2025-06-26)
+
+- Feat: First iOS release.
+- Refactor: `getCurrentUser()` now returns `Tuple2<Salon, User>` for improved type safety and clarity in `intro_view.dart`.
+- Chore: Update usages and logic to use `Tuple2<Salon, User>` instead of `Map<String, dynamic>`.
+- Refactor: OTP handling to adapt code length based on environment and improve platform checks.
+- Enhancement: Add Gotify notification template to CI configuration.
+- Enhancement: Add navigation notification handler to fix predictive back.
+- Enhancement: Update auto_route and auto_route_generator dependencies; add equality operators for route arguments.
+- Enhancement: Deep link handling improved with path prefix support and refactored navigation logic.
+- Fix: Contract percentage calculations to use decimal extension.
+- Fix: Reservation success sheet heights and wrap confirm buttons in SafeArea for better layout.
+- Chore: Update compileSdkVersion to 35.
+- Chore: Refactor CI configuration to streamline Android build process and improve notification handling.
+- Chore: Update CI configuration and Gradle build settings for improved merge request handling and SDK version consistency.
+
+
+
 ## 1.0.5 (2025-06-16)
 
 - Feat: Deep link support.
