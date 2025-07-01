@@ -9,6 +9,7 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/country_helper.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -37,7 +38,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
             name: specialist?.name,
             selectedCountry:
                 CountryParser.tryParsePhoneCode(specialist?.dialCode ?? '') ??
-                    Country.parse('EG'),
+                    CountryHelper.getCurrentUserCountry(),
           ),
         );
 

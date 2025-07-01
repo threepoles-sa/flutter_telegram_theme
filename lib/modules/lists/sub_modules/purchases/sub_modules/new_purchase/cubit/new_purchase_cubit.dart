@@ -7,6 +7,7 @@ import 'package:salon_template/data/extensions/products_list.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/helper/country_helper.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
@@ -37,7 +38,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
             selectedBeneficiary: selectedBeneficiary,
             purchasedTime: DateTime.now(),
             purchasedDate: DateTime.now(),
-            selectedCountry: Country.parse('EG'),
+            selectedCountry: CountryHelper.getCurrentUserCountry(),
           ),
         );
 

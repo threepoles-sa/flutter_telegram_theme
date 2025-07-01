@@ -14,6 +14,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -33,7 +34,7 @@ class RegisterCubit extends Cubit<RegisterState> {
   RegisterCubit(this._salonRepository, this._userRepository)
       : super(
           RegisterState(
-            selectedCountry: Country.parse('EG'),
+            selectedCountry: CountryHelper.getCurrentUserCountry(),
           ),
         );
 
@@ -162,7 +163,7 @@ class RegisterCubit extends Cubit<RegisterState> {
         requestStatus: RequestStatus.loading,
       ),
     );
-    
+
     try {
       // Start the registration process
       MultipartFile? salonLogo;
@@ -210,7 +211,8 @@ class RegisterCubit extends Cubit<RegisterState> {
             phoneNumber: state.phoneNumber ?? '',
           )
           .then(
-            (Either<ApiException, Map<String, dynamic>> value) => value.fold((ApiException l) {
+            (Either<ApiException, Map<String, dynamic>> value) =>
+                value.fold((ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               context.showErrorSnackBar(message: l.message);
               // ignore: always_specify_types
@@ -222,8 +224,8 @@ class RegisterCubit extends Cubit<RegisterState> {
                   dialCode: state.selectedCountry.phoneCode,
                   registrationRequestBody: requestBody,
                   phoneNumber: state.phoneNumber ?? '',
-                  otp:  data['otp'] ?? data['code']??'',
-                  objectId:  data['object_id'] ?? '',
+                  otp: data['otp'] ?? data['code'] ?? '',
+                  objectId: data['object_id'] ?? '',
                   onOtpValidated: () async {},
                 ),
               );

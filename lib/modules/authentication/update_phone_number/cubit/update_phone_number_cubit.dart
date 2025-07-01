@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
@@ -31,7 +32,7 @@ class UpdatePhoneNumberCubit extends Cubit<UpdatePhoneNumberState> {
         ),
         super(
           UpdatePhoneNumberState(
-            selectedCountry: Country.parse('EG'),
+            selectedCountry: CountryHelper.getCurrentUserCountry(),
           ),
         );
 
