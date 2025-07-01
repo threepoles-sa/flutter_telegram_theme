@@ -34,7 +34,7 @@ class RegisterCubit extends Cubit<RegisterState> {
   RegisterCubit(this._salonRepository, this._userRepository)
       : super(
           RegisterState(
-            selectedCountry: CountryHelper.getCurrentUserCountry(),
+            selectedCountry: CountryHelper.getInitialPhoneCountry(),
           ),
         );
 

@@ -32,7 +32,7 @@ class UpdatePhoneNumberCubit extends Cubit<UpdatePhoneNumberState> {
         ),
         super(
           UpdatePhoneNumberState(
-            selectedCountry: CountryHelper.getCurrentUserCountry(),
+            selectedCountry: CountryHelper.getInitialPhoneCountry(),
           ),
         );
 

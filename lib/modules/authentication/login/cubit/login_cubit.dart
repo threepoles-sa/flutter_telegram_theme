@@ -35,7 +35,7 @@ class LoginCubit extends Cubit<LoginState> {
   })  : _userRepository = userRepository,
         super(
           LoginState.empty(
-            selectedCountry: CountryHelper.getCurrentUserCountry(),
+            selectedCountry: CountryHelper.getInitialPhoneCountry(),
           ),
         );
 

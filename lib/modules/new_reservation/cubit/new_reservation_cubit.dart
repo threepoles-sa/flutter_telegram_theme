@@ -75,7 +75,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             availableUsers: availableUsers,
             selectedCountry:
                 CountryParser.tryParsePhoneCode(client?.dialCode ?? '') ??
-                    CountryHelper.getCurrentUserCountry(),
+                    CountryHelper.getInitialPhoneCountry(),
             originalReservation: reservation,
             originalSelectedTime: reservation?.startTime,
             originalSpecialistId: reservation?.specialistId,
@@ -667,7 +667,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               List<ServicesPackage>.from(state.availableServicesPackages),
           availableUsers: state.availableUsers,
           clients: state.clients,
-          selectedCountry: CountryHelper.getCurrentUserCountry(),
+          selectedCountry: CountryHelper.getInitialPhoneCountry(),
           originalReservation: null,
           originalSelectedTime: null,
           originalSpecialistId: null,

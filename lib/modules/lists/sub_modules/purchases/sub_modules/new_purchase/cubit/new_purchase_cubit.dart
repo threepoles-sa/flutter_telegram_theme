@@ -38,7 +38,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
             selectedBeneficiary: selectedBeneficiary,
             purchasedTime: DateTime.now(),
             purchasedDate: DateTime.now(),
-            selectedCountry: CountryHelper.getCurrentUserCountry(),
+            selectedCountry: CountryHelper.getInitialPhoneCountry(),
           ),
         );
 

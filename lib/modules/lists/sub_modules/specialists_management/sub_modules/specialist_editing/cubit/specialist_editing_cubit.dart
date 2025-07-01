@@ -38,7 +38,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
             name: specialist?.name,
             selectedCountry:
                 CountryParser.tryParsePhoneCode(specialist?.dialCode ?? '') ??
-                    CountryHelper.getCurrentUserCountry(),
+                    CountryHelper.getInitialPhoneCountry(),
           ),
         );
 
