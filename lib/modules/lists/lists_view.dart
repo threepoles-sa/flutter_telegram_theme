@@ -31,6 +31,7 @@ import 'package:sharik_app_core/helpers.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:share_plus/share_plus.dart';
 
 @RoutePage()
 class ListsView extends StatelessWidget {
@@ -42,9 +43,7 @@ class ListsView extends StatelessWidget {
   late final bool isSwitchUserEnable;
   late final bool isDemoMode;
 
-  ListsView({
-    super.key,
-  }) {
+  ListsView({super.key}) {
     user = appServices.user ?? kNullUser;
     salon = appServices.salon ?? kNullSalon;
     isUserSpecialist = user.role.isSpecialist;
@@ -75,8 +74,7 @@ class ListsView extends StatelessWidget {
             decoration: ShapeDecoration(
               color: Colors.white,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(4),
-              ),
+                  borderRadius: BorderRadius.circular(4)),
             ),
             width: double.infinity,
             child: Row(
@@ -86,25 +84,15 @@ class ListsView extends StatelessWidget {
               children: <Widget>[
                 Container(
                   clipBehavior: Clip.antiAlias,
-                  margin: const EdgeInsetsDirectional.only(
-                    end: 8,
-                  ),
+                  margin: const EdgeInsetsDirectional.only(end: 8),
                   padding: const EdgeInsets.all(6),
                   decoration: const BoxDecoration(
                     color: kWhiteColor100,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    icon,
-                    size: 20,
-                    color: kDarkWhiteColor500,
-                  ),
+                  child: Icon(icon, size: 20, color: kDarkWhiteColor500),
                 ),
-                Text(
-                  title,
-                  textAlign: TextAlign.right,
-                  style: textStyle,
-                ),
+                Text(title, textAlign: TextAlign.right, style: textStyle),
                 const Spacer(),
                 const Icon(
                   Icons.arrow_forward_ios,
@@ -130,11 +118,7 @@ class ListsView extends StatelessWidget {
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            LocaleKeys.the_list.tr(),
-          ),
-        ),
+        appBar: AppBar(title: Text(LocaleKeys.the_list.tr())),
         body: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
             BlocProvider<ListsCubit>(
@@ -176,10 +160,7 @@ class ListsView extends StatelessWidget {
           child: BlocSelector<UserSettingsCubit, UserSettingsState, String>(
             selector: (UserSettingsState state) =>
                 state.userPreferences.dateFormat,
-            builder: (
-              BuildContext context,
-              String dateFormat,
-            ) =>
+            builder: (BuildContext context, String dateFormat) =>
                 BlocBuilder<ListsCubit, ListsState>(
               builder: (BuildContext context, ListsState state) {
                 final User user = state.user;
@@ -208,9 +189,7 @@ class ListsView extends StatelessWidget {
                     // 2- User image
                     Center(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 6,
-                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 6),
                         child: CircleAvatar(
                           radius: 36,
                           backgroundColor: kWhiteColor200,
@@ -223,8 +202,7 @@ class ListsView extends StatelessWidget {
                               : user.imgUrl.isBlank
                                   ? kPersonPlaceholder.image
                                   : CachedNetworkImageProvider(
-                                      user.imgUrl ?? '',
-                                    ),
+                                      user.imgUrl ?? ''),
                         ),
                       ),
                     ),
@@ -232,9 +210,7 @@ class ListsView extends StatelessWidget {
                     // 3- User name
                     Center(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 2,
-                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 2),
                         child: Text(
                           isUserAdmin ? salon.name : user.name,
                           style: textTheme.headlineSmall?.copyWith(
@@ -247,9 +223,7 @@ class ListsView extends StatelessWidget {
                     // 4- Phone number
                     Center(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 2,
-                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 2),
                         child: Text(
                           ((user.dialCode ?? '966') +
                                   (user.phoneNumber ?? '000000000'))
@@ -297,16 +271,18 @@ class ListsView extends StatelessWidget {
                               // Start date
                               SimpleTableRow(
                                 title: LocaleKeys.start_date.tr(),
-                                value: subscriptionRecord.startDate
-                                    .formatDate(dateFormat: dateFormat),
+                                value: subscriptionRecord.startDate.formatDate(
+                                  dateFormat: dateFormat,
+                                ),
                                 isDark: true,
                               ),
 
                               // End date
                               SimpleTableRow(
                                 title: LocaleKeys.end_date.tr(),
-                                value: subscriptionRecord.endDate
-                                    .formatDate(dateFormat: dateFormat),
+                                value: subscriptionRecord.endDate.formatDate(
+                                  dateFormat: dateFormat,
+                                ),
                               ),
                             ],
                           ),
@@ -650,9 +626,8 @@ class ListsView extends StatelessWidget {
                                                           kWhiteColor,
                                                       valueColor:
                                                           const AlwaysStoppedAnimation<
-                                                              Color>(
-                                                        kPrimaryColor,
-                                                      ),
+                                                                  Color>(
+                                                              kPrimaryColor),
                                                       minHeight: 10,
                                                       borderRadius:
                                                           BorderRadius.circular(
@@ -754,14 +729,14 @@ class ListsView extends StatelessWidget {
                                 onUpdated:
                                     (User? updatedUser, Salon? updatedSalon) {
                                   if (updatedUser != null) {
-                                    context
-                                        .read<ListsCubit>()
-                                        .updateUser(updatedUser);
+                                    context.read<ListsCubit>().updateUser(
+                                          updatedUser,
+                                        );
                                   }
                                   if (updatedSalon != null) {
-                                    context
-                                        .read<ListsCubit>()
-                                        .updateSalon(updatedSalon);
+                                    context.read<ListsCubit>().updateSalon(
+                                          updatedSalon,
+                                        );
                                   }
                                 },
                               ),
@@ -773,8 +748,9 @@ class ListsView extends StatelessWidget {
 
                           // 6.2- Purchase
                           getRowItem(
-                            onTap: () => appRouter
-                                .push(const PurchasesManagementRoute()),
+                            onTap: () => appRouter.push(
+                              const PurchasesManagementRoute(),
+                            ),
                             title: LocaleKeys.purchases.tr(),
                             textStyle: titleStyle,
                             icon: Icons.shopping_cart_outlined,
@@ -847,7 +823,7 @@ class ListsView extends StatelessWidget {
                           ),
 
                           // 8.2- Specialists management (only for owner)
-                          if  (user.role.isAdmin)
+                          if (user.role.isAdmin)
                             getRowItem(
                               onTap: () => appRouter.push(
                                 SpecialistsManagementRoute(
@@ -926,77 +902,94 @@ class ListsView extends StatelessWidget {
                     ),
 
                     // 10- Other list
-                    //   10.1- Contact us
-                    //   10.2- Switch account
-                    //   10.3- Logout
+                    //   10.1- Share app
+                    //   10.2- Contact us
+                    //   10.3- Terms and conditions
+                    //   10.4- Switch account
+                    //   10.5- Logout
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
+                      horizontal: 16,
+                      vertical: 8,
                       ),
                       decoration: const BoxDecoration(color: Colors.white),
                       child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: <Widget>[
-                          // 10.1- Contact us
-                          getRowItem(
-                            onTap: () async => launchUrl(
-                              Uri.parse(AppStrings.whatsappContactUrl),
-                              mode: LaunchMode.externalApplication,
-                            ),
-                            title: LocaleKeys.contact_us.tr(),
-                            textStyle: titleStyle,
-                            icon: Icons.call_outlined,
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: <Widget>[
+                        // 10.1 - Share app
+                        getRowItem(
+                        onTap: () async {
+                          SharePlus.instance.share(
+                          ShareParams(
+                            title: LocaleKeys.share_app.tr(),
+                            uri: Uri.parse(AppStrings.invitationUrl),
                           ),
-                          getRowItem(
-                            onTap: () async => context
-                                .pushRoute(const TermsAndConditionsRoute()),
-                            title: LocaleKeys.terms_and_conditions.tr(),
-                            textStyle: titleStyle,
-                            icon: Icons.gavel,
-                          ),
-
-                          // 10.2- Switch account
-                          getRowItem(
-                            onTap: () => isFunctionAccessible(context)
-                                ? appRouter.push(const SwitchAccountRoute())
-                                : null,
-                            title: LocaleKeys.switch_account.tr(),
-                            textStyle: titleStyle,
-                            icon: Icons.swap_horiz_outlined,
-                          ),
-
-                          // 10.3- Logout
-                          getRowItem(
-                            onTap: () async {
-                              if (GetIt.I
-                                  .isRegistered<ReservationManagementCubit>()) {
-                                await GetIt.I
-                                    .unregister<ReservationManagementCubit>();
-                              }
-                              if (GetIt.I.isRegistered<OnInitialized>()) {
-                                await GetIt.I.unregister<OnInitialized>();
-                              }
-                              await appServices
-                                  .signOut(
-                                    isLogoutPermanently: !isSwitchUserEnable,
-                                  )
-                                  .then(
-                                    (value) async => isSwitchUserEnable
-                                        ? await appRouter.replaceNamed(
-                                            '/${DeepLinks.switchAccount}',
-                                          )
-                                        : await appRouter
-                                            .replace(const LoginRoute()),
-                                  );
-                            },
-                            title: LocaleKeys.sign_out.tr(),
-                            textStyle: titleStyle.copyWith(color: kRedColor),
-                            icon: Icons.logout_outlined,
-                          ),
-                        ],
+                          );
+                        },
+                        title: LocaleKeys.share_app.tr(),
+                        textStyle: titleStyle,
+                        icon: Icons.share_outlined,
+                        ),
+                        // 10.2- Contact us
+                        getRowItem(
+                        onTap: () async => launchUrl(
+                          Uri.parse(AppStrings.whatsappContactUrl),
+                          mode: LaunchMode.externalApplication,
+                        ),
+                        title: LocaleKeys.contact_us.tr(),
+                        textStyle: titleStyle,
+                        icon: Icons.call_outlined,
+                        ),
+                        // 10.3- Terms and conditions
+                        getRowItem(
+                        onTap: () async => context.pushRoute(
+                          const TermsAndConditionsRoute(),
+                        ),
+                        title: LocaleKeys.terms_and_conditions.tr(),
+                        textStyle: titleStyle,
+                        icon: Icons.gavel,
+                        ),
+                        // 10.4- Switch account
+                        getRowItem(
+                        onTap: () => isFunctionAccessible(context)
+                          ? appRouter.push(const SwitchAccountRoute())
+                          : null,
+                        title: LocaleKeys.switch_account.tr(),
+                        textStyle: titleStyle,
+                        icon: Icons.swap_horiz_outlined,
+                        ),
+                        // 10.5- Logout
+                        getRowItem(
+                        onTap: () async {
+                          if (GetIt.I
+                            .isRegistered<ReservationManagementCubit>()) {
+                          await GetIt.I
+                            .unregister<ReservationManagementCubit>();
+                          }
+                          if (GetIt.I.isRegistered<OnInitialized>()) {
+                          await GetIt.I.unregister<OnInitialized>();
+                          }
+                          await appServices
+                            .signOut(
+                            isLogoutPermanently: !isSwitchUserEnable,
+                            )
+                            .then(
+                            (value) async => isSwitchUserEnable
+                              ? await appRouter.replaceNamed(
+                                '/${DeepLinks.switchAccount}',
+                                )
+                              : await appRouter.replace(
+                                const LoginRoute(),
+                                ),
+                            );
+                        },
+                        title: LocaleKeys.sign_out.tr(),
+                        textStyle: titleStyle.copyWith(color: kRedColor),
+                        icon: Icons.logout_outlined,
+                        ),
+                      ],
                       ),
                     ),
 
@@ -1008,10 +1001,7 @@ class ListsView extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              Text(
-                                'User Data: ',
-                                style: textTheme.titleLarge,
-                              ),
+                              Text('User Data: ', style: textTheme.titleLarge),
                               kVerticalSpace,
                               SelectableText(
                                 user
@@ -1027,10 +1017,7 @@ class ListsView extends StatelessWidget {
                               ),
                               kVerticalSpace,
                               kVerticalSpace,
-                              Text(
-                                'Salon Data: ',
-                                style: textTheme.titleLarge,
-                              ),
+                              Text('Salon Data: ', style: textTheme.titleLarge),
                               kVerticalSpace,
                               SelectableText(
                                 salon

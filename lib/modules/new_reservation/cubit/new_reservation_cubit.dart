@@ -14,6 +14,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/referenceable_order_item.dart';
@@ -74,7 +75,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             availableUsers: availableUsers,
             selectedCountry:
                 CountryParser.tryParsePhoneCode(client?.dialCode ?? '') ??
-                    Country.parse('EG'),
+                    CountryHelper.getInitialPhoneCountry(),
             originalReservation: reservation,
             originalSelectedTime: reservation?.startTime,
             originalSpecialistId: reservation?.specialistId,
@@ -666,7 +667,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               List<ServicesPackage>.from(state.availableServicesPackages),
           availableUsers: state.availableUsers,
           clients: state.clients,
-          selectedCountry: Country.parse('EG'),
+          selectedCountry: CountryHelper.getInitialPhoneCountry(),
           originalReservation: null,
           originalSelectedTime: null,
           originalSpecialistId: null,

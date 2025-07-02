@@ -1,6 +1,14 @@
 # Changelog
 
 
+## 1.1.0
+
+- Feat: New button to share app with others.
+- Enhancement: Update default dial code based on the current SIM card's country code or user's dial code. 
+- Enhancement: Change contract commission length to 7 digits for better precision.
+- Fix: Showing exit sheet after switching account.
+- Fix: Scoped navigation issue when switching accounts to ensure proper route handling.
+
 
 ## 1.0.6 (2025-06-26)
 

@@ -83,7 +83,7 @@ class NewReservationView extends StatefulWidget {
 
   const NewReservationView({
     super.key,
-    @PathParam('id') this.reservationId,
+    this.reservationId,
     this.initReservation,
     this.onReservationCreated,
   }) : isEdit = initReservation != null || reservationId != null;

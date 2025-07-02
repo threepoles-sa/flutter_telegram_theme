@@ -118,18 +118,6 @@ class AppRouter extends RootStackRouter {
         // * App Routes             *
         // **************************
         AutoRoute(
-          restorationId: (RouteMatch route) =>
-              '${route.name}-${route.params.get('id')}',
-          page: NewReservationRoute.page,
-          path: '/${DeepLinks.newReservation}/:id',
-          guards: <AutoRouteGuard>[
-            CheckDataGuard(),
-            AuthRouteGuard(),
-            NewReservationGuard(),
-            SubscriptionGuard(),
-          ],
-        ),
-        AutoRoute(
           page: BaseRoute.page,
           path: '/',
           guards: <AutoRouteGuard>[
@@ -137,18 +125,6 @@ class AppRouter extends RootStackRouter {
             AuthRouteGuard(),
           ],
           children: <AutoRoute>[
-            // New Reservation
-            AutoRoute(
-              restorationId: (RouteMatch route) =>
-                  '${route.name}-${route.params.get('id')}',
-              page: NewReservationRoute.page,
-              path: '${DeepLinks.newReservation}/:id',
-              guards: <AutoRouteGuard>[
-                NewReservationGuard(),
-                SubscriptionGuard(),
-              ],
-            ),
-
             AutoRoute(
               page: NavigationBarRoute.page,
               path: DeepLinks.navigationBar,
@@ -166,6 +142,17 @@ class AppRouter extends RootStackRouter {
                     AutoRoute(
                       page: ReservationManagementRoute.page,
                       initial: true,
+                    ),
+
+                    // New Reservation
+                    AutoRoute(
+                      page: NewReservationRoute.page,
+                      path: DeepLinks.newReservation,
+                      restorationId: (RouteMatch route) => route.name,
+                      guards: <AutoRouteGuard>[
+                        NewReservationGuard(),
+                        SubscriptionGuard(),
+                      ],
                     ),
 
                     // Confirm Reservation

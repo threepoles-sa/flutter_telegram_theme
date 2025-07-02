@@ -1,6 +1,7 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
@@ -309,15 +310,26 @@ class AppServicesImplementation extends AppServices {
   Future<void> signOut({bool isLogoutPermanently = false}) async {
     // Update [authSettings]
     await updateAuthSettings(
-      authSettings == null || isLogoutPermanently
-          ? AuthSettings()
-          : authSettings?.customCopyWith(
-                removeActiveUserId: true,
-                removeActiveSalonId: isLogoutPermanently,
-                isSwitchUserEnable: !isLogoutPermanently &&
-                    (authSettings?.isSwitchUserEnable ?? false),
-              ) ??
-              AuthSettings(),
+      authSettings?.customCopyWith(
+            removeActiveUserId: true,
+            removeActiveSalonId: isLogoutPermanently,
+            isSwitchUserEnable: !isLogoutPermanently &&
+                (authSettings?.isSwitchUserEnable ?? false),
+          ) ??
+          AuthSettings(
+            quickLoginUserPhoneNumber: !kIsWeb
+                ? authSettings?.quickLoginUserPhoneNumber
+                : null,
+            isQuickLoginOwner: !kIsWeb
+                ? authSettings?.isQuickLoginOwner ?? false
+                : false,
+            loggedUserData:
+                authSettings?.loggedUserData ?? <String, UserToken>{},
+            isSwitchUserEnable: !isLogoutPermanently &&
+                (authSettings?.isSwitchUserEnable ?? false),
+            activeSalonId:
+                isLogoutPermanently ? null : authSettings?.activeSalonId,
+          ),
     );
 
     // Remove old data

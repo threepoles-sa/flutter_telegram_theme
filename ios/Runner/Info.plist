@@ -30,20 +30,13 @@
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
-			<key>CFBundleURLName</key>
-			<string>shariktech.com</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>https</string>
-				<string>http</string>
-			</array>
-		</dict>
-		<dict>
-			<key>CFBundleURLName</key>
-			<string>sharik.salon</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>sharik</string>
+				<string>com.googleusercontent.apps.152993722877-8hne260jaun9cfvf5cel9j5no1f9062s</string>
+				<string>shariktech.com</string>
+				<string>shariktech.com.app</string>
 			</array>
 		</dict>
 	</array>
@@ -100,5 +93,18 @@
 	<false/>
 	<key>io.flutter.embedded_views_preview</key>
 	<true/>
+	<key>FlutterDeepLinkingEnabled</key>
+	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>shariktech.com</key>
+			<dict>
+				<key>NSIncludesSubdomains</key>
+				<true/>
+			</dict>
+		</dict>
+	</dict>
 </dict>
 </plist>
