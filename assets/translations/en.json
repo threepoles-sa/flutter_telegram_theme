@@ -860,5 +860,6 @@
   "error_message": "We encountered an unexpected error. Please try again or contact support if the problem persists.",
   "retry": "Try Again",
   "no_internet_connection": "No internet",
-  "contract_deactivated_at": "Contract deactivated at"
+  "contract_deactivated_at": "Contract deactivated at",
+  "share_app": "Share app"
 }
