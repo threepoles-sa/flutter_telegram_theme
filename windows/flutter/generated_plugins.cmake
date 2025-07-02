@@ -6,6 +6,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   awesome_notifications
   awesome_notifications_core
   connectivity_plus
+  device_region
   firebase_core
   flutter_secure_storage_windows
   flutter_udid
