@@ -205,19 +205,22 @@ final class AppStrings {
   static const String usersGeneralReportsBoxName = 'usersGeneralReportsBoxName';
   static const String workingHoursBoxName = 'workingHoursBoxName';
 
-
   // Hive keys
   static const String currentUserKey = 'currentUser';
   static const String currentSalonKey = 'currentSalon';
   static const String currentSalonSettingsKey = 'currentSalonSettings';
   static const String currentReservationsKey = 'currentReservations';
   static const String currentPurchasesKey = 'currentPurchases';
-  static String currentContractsKey(String userId) => '${userId}_currentContracts';
-  static String currentIncentivesKey(String userId) => '${userId}_currentIncentives';
+  static String currentContractsKey(String userId) =>
+      '${userId}_currentContracts';
+  static String currentIncentivesKey(String userId) =>
+      '${userId}_currentIncentives';
   static const String generalPurchasesReportKey = 'generalPurchasesReport';
   static const String generalReportKey = 'generalReport';
   static const String purchasesBarChartDataKey = 'purchasesBarChartData';
   static const String revenueBarChartDataKey = 'revenueBarChartData';
+
+  static const String invitationUrl = 'https://onelink.to/a378a7';
 
   // Period-aware cache key helpers
   static String periodAwareGeneralReportKey(PeriodFilter? periodFilter) {
@@ -227,14 +230,16 @@ final class AppStrings {
     return '${generalReportKey}_${periodFilter.name}';
   }
 
-  static String periodAwareGeneralPurchasesReportKey(PeriodFilter? periodFilter) {
+  static String periodAwareGeneralPurchasesReportKey(
+      PeriodFilter? periodFilter) {
     if (periodFilter == null) {
       return '${generalPurchasesReportKey}_custom';
     }
     return '${generalPurchasesReportKey}_${periodFilter.name}';
   }
 
-  static String periodAwarePurchasesBarChartDataKey(PeriodFilter? periodFilter) {
+  static String periodAwarePurchasesBarChartDataKey(
+      PeriodFilter? periodFilter) {
     if (periodFilter == null) {
       return '${purchasesBarChartDataKey}_custom';
     }
