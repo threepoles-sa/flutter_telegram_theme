@@ -21,6 +21,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
@@ -76,6 +77,8 @@ class _IntroViewState extends State<IntroView> {
     AppServicesImplementation? appServices;
 
     try {
+      CountryHelper.getCountryCode();
+
       if (!(GetIt.I.isRegistered<AppServices>() &&
           GetIt.I.isRegistered<ApiBaseHelper>() &&
           GetIt.I.isRegistered<CacheBase>())) {
