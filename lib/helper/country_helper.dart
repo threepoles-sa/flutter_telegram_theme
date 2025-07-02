@@ -1,8 +1,8 @@
 import 'package:country_picker/country_picker.dart';
+import 'package:device_region/device_region.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class CountryHelper {
   CountryHelper._();
@@ -15,16 +15,16 @@ class CountryHelper {
         return countryCode;
       }
 
-      final Response response = await Dio().get('https://ipapi.co/country/');
-
-      if (response.statusCode == 200) {
-        countryCode = response.data.toString();
+      final String? code = await DeviceRegion.getSIMCountryCode();
+      if (code != null) {
+        countryCode = code;
         return countryCode;
       } else {
         return null;
       }
-    } catch (_) {}
-    return null;
+    } catch (_) {
+      return null;
+    }
   }
 
   static Country getInitialPhoneCountry({String fallbackCountryCode = 'EG'}) {
