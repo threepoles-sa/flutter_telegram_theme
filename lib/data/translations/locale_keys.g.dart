@@ -660,7 +660,10 @@ abstract class  LocaleKeys {
   static const the_auth_process_was_not_completed = 'the_auth_process_was_not_completed';
   static const quick_login_has_been_enabled_activated_by_another_account = 'quick_login_has_been_enabled_activated_by_another_account';
   static const use_fingerprint_or_face_id_to_login = 'use_fingerprint_or_face_id_to_login';
+  static const use_fingerprint_to_login = 'use_fingerprint_to_login';
+  static const use_face_id_to_login = 'use_face_id_to_login';
   static const using_fingerprint = 'using_fingerprint';
+  static const using_face_id = 'using_face_id';
   static const using_password = 'using_password';
   static const login_by_password = 'login_by_password';
   static const add_password_to_your_account = 'add_password_to_your_account';
