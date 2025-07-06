@@ -10,7 +10,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -19,6 +21,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
+import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
@@ -59,14 +62,17 @@ class RegisterCubit extends Cubit<RegisterState> {
   /// param:
   /// - [Placemark] address
   /// - [PlaceGeometry] placeGeometry
+  /// - [List<WeekDay>] weekDays (optional opening hours from place picker)
   void addressChanged({
     required Placemark address,
     required PlaceGeometry placeGeometry,
+    List<WeekDay>? weekDays,
   }) =>
       emit(
         state.copyWith(
           address: address,
           placeGeometry: placeGeometry,
+          weekDays: weekDays,
         ),
       );
 
@@ -226,7 +232,7 @@ class RegisterCubit extends Cubit<RegisterState> {
                   phoneNumber: state.phoneNumber ?? '',
                   otp: data['otp'] ?? data['code'] ?? '',
                   objectId: data['object_id'] ?? '',
-                  onOtpValidated: () async {},
+                  onOtpValidated: () async => _updateOpeningHoursAfterRegistration(),
                 ),
               );
 
@@ -239,6 +245,31 @@ class RegisterCubit extends Cubit<RegisterState> {
         context.showErrorSnackBar(message: LocaleKeys.error_happened.tr());
       }
       emit(state.copyWith(requestStatus: RequestStatus.failure));
+    }
+  }
+
+  Future<void> _updateOpeningHoursAfterRegistration() async {
+    if (state.weekDays != null && state.weekDays!.isNotEmpty) {
+      try {
+        final AppServices appServices = GetIt.I<AppServices>();
+        final String? actualUserId = appServices.user?.id;
+        final String? actualSalonId = appServices.salon?.id;
+        
+        if (actualUserId != null && actualSalonId != null) {
+          final SalonRepository salonRepository = SalonRepository(
+            userId: actualUserId,
+            salonId: actualSalonId,
+            apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+          );
+          
+          await salonRepository.updateOpeningHours(state.weekDays!);
+          logger.i('Opening hours updated successfully after registration');
+        } else {
+          logger.w('Cannot update opening hours: missing user ID or salon ID');
+        }
+      } catch (e) {
+        logger.e('Failed to update opening hours after registration: $e');
+      }
     }
   }
 }
