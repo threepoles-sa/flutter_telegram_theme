@@ -27,6 +27,7 @@ import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
+import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -558,6 +559,7 @@ class _RegisterViewState extends State<RegisterView> {
                               await appRouter.push(
                                 PlacePickerRoute(
                                   initialPosition: placeGeometry.getLatLng,
+                                  isPickOpeningHours: true,
                                   onPlacePicked:
                                       (Map<String, dynamic> result) async {
                                     context
@@ -567,6 +569,8 @@ class _RegisterViewState extends State<RegisterView> {
                                               result['placemark'] as Placemark,
                                           placeGeometry: result['placeGeometry']
                                               as PlaceGeometry,
+                                          weekDays: result['opening_hours'] 
+                                              as List<WeekDay>?,
                                         );
 
                                     // Save working hours if is it exist in cache

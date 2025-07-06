@@ -7,6 +7,7 @@ class RegisterState extends Equatable {
   final String? password;
   final Placemark? address;
   final PlaceGeometry? placeGeometry;
+  final List<WeekDay>? weekDays;
   final PlatformFile? salonLogo;
   final PlatformFile? commercialRegister;
   final bool isPasswordObscure;
@@ -34,6 +35,7 @@ class RegisterState extends Equatable {
     this.password,
     this.address,
     this.placeGeometry,
+    this.weekDays,
     this.salonLogo,
     this.commercialRegister,
     this.isSalonNameValid = false,
@@ -50,6 +52,7 @@ class RegisterState extends Equatable {
     String? password,
     Placemark? address,
     PlaceGeometry? placeGeometry,
+    List<WeekDay>? weekDays,
     PlatformFile? salonLogo,
     PlatformFile? commercialRegister,
     bool? isPasswordVisible,
@@ -69,6 +72,7 @@ class RegisterState extends Equatable {
         password: password ?? this.password,
         address: address ?? this.address,
         placeGeometry: placeGeometry ?? this.placeGeometry,
+        weekDays: weekDays ?? this.weekDays,
         salonLogo: salonLogo ?? this.salonLogo,
         isPasswordObscure: isPasswordVisible ?? isPasswordObscure,
         isSalonNameValid: isSalonNameValid ?? this.isSalonNameValid,
@@ -98,6 +102,7 @@ class RegisterState extends Equatable {
         password,
         address,
         placeGeometry,
+        weekDays,
         salonLogo,
         commercialRegister,
         isPasswordObscure,
