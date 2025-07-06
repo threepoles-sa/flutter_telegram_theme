@@ -185,6 +185,10 @@ final class AppStrings {
   * API
   * */
   static String tokenKey(String token) => 'Bearer $token';
+  static const String salonId = 'salon_id';
+  static const String userId = 'user_id';
+  static const String salonName = 'salon_name';
+  static const String userName = 'user_name';
 
   static const String noChanges = 'no_changes';
 

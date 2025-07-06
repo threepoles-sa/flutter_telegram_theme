@@ -1,9 +1,10 @@
 import 'dart:io';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:event_tracker/data/analytics_event.dart';
+import 'package:event_tracker/helper/event_sender.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -24,6 +25,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
@@ -42,6 +44,10 @@ class RegisterView extends StatefulWidget {
 }
 
 class _RegisterViewState extends State<RegisterView> {
+  final EventSender? eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+  final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
+
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   final TextEditingController _nameController = TextEditingController();
@@ -95,6 +101,7 @@ class _RegisterViewState extends State<RegisterView> {
               userId: '0',
               salonId: '0',
             ),
+            eventSender: eventSender,
           ),
           child: Padding(
             padding: kScaffoldPadding,
@@ -1051,11 +1058,24 @@ class _RegisterViewState extends State<RegisterView> {
                         builder: (BuildContext context, RegisterState state) =>
                             IndicatorButton(
                           onPressed: () {
-                            if (!state.requestStatus.isLoading &&
-                                _formKey.currentState!.validate()) {
+                            if (state.requestStatus.isLoading) {
+                              return;
+                            }
+
+                            if (_formKey.currentState!.validate()) {
                               context
                                   .read<RegisterCubit>()
                                   .registerSalon(context);
+                            } else {
+                              eventSender?.addEvent(
+                                AnalyticsEvent(
+                                  ShareekEventTags.instance.registrationAttempt,
+                                  properties: <String, dynamic>{
+                                    'status': 'failed',
+                                    'error': 'Form validation failed',
+                                  },
+                                ),
+                              );
                             }
                           },
                           text: LocaleKeys.send_verification_code.tr(),

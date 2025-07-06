@@ -57,6 +57,13 @@ final class Env {
         staging: () => EnvStaging.googleMapsPlacesKeyWeb,
         prod: () => EnvProd.googleMapsPlacesKeyWeb,
       );
+
+  static String get eventTrackerUrl => _get(
+        dev: () => EnvDev.eventTrackerUrl,
+        staging: () => EnvStaging.eventTrackerUrl,
+        prod: () => EnvProd.eventTrackerUrl,
+      );
+
   //
   // @EnviedField(varName: 'GEOCODING_KEY')
   // static String geocodingKey = _Env.geocodingKey;

@@ -1,7 +1,12 @@
 # Changelog
 
 
-## 1.1.0
+## 1.1.1
+
+- Feat: Replace fingerprint image with SVG and add face ID support for iOS.
+
+
+## 1.1.0 (2025-07-02)
 
 - Feat: New button to share app with others.
 - Enhancement: Update default dial code based on the current SIM card's country code or user's dial code. 
