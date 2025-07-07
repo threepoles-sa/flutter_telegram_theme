@@ -1,9 +1,10 @@
 # Changelog
 
 
-## 1.1.1
+## 1.2.0
 
 - Feat: Replace fingerprint image with SVG and add face ID support for iOS.
+- Fix: Update completion percentage calculation after reservation 
 
 
 ## 1.1.0 (2025-07-02)
