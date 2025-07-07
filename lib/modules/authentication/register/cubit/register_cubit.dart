@@ -264,6 +264,14 @@ class RegisterCubit extends Cubit<RegisterState> {
           
           await salonRepository.updateOpeningHours(state.weekDays!);
           logger.i('Opening hours updated successfully after registration');
+          
+          if (appServices.salon != null) {
+            await appServices.updateSalon(
+              appServices.salon!.copyWith(weekDays: state.weekDays!),
+              updateSettings: false,
+            );
+            logger.i('Salon object updated with new opening hours');
+          }
         } else {
           logger.w('Cannot update opening hours: missing user ID or salon ID');
         }
