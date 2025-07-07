@@ -2,7 +2,7 @@ import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
-import 'package:event_tracker/data/predefined_events.dart';
+
 import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';

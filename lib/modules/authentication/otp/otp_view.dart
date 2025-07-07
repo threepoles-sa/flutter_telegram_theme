@@ -372,7 +372,7 @@ class _OtpViewState extends State<OtpView> {
                 builder: (BuildContext context, OtpState state) =>
                     IndicatorButton(
                   onPressed: () async =>
-                      state.requestStatus.isLoading || state.isButtonEnabled
+                      state.isButtonEnabled && !state.requestStatus.isLoading
                           ? _submitForm(context)
                           : null,
                   isLoading: state.requestStatus.isLoading,
