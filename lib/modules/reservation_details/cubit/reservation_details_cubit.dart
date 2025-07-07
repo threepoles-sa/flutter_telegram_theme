@@ -1,6 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+import 'package:event_tracker/data/analytics_event.dart';
+import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -15,6 +17,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/invoice_helper.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
@@ -37,6 +40,9 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
   final ReservationRepository _reservationRepository;
   final UserRepository _userRepository;
   final ServicesRepository _servicesRepository;
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  final EventSender? _eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
 
   ReservationDetailsCubit(
     this._reservationRepository,
@@ -52,17 +58,31 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
     User? specialist,
     User? createdBy,
   }) async {
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        _eventTags.loadData,
+        properties: <String, dynamic>{
+          'type': 'reservation_details',
+          'reservation_id': reservation?.id ?? id,},
+      ),
+    );
+
     if (reservation != null) {
       _useProvidedDataImmediately(
         reservation: reservation,
         specialist: specialist,
         createdBy: createdBy,
       );
-
       _loadMissingUsersInBackground(
         reservation: reservation,
         existingSpecialist: specialist,
         existingCreatedBy: createdBy,
+      );
+      _eventSender?.addEvent(
+        AnalyticsEvent(
+          _eventTags.reservationListLoadSuccess,
+          properties: <String, dynamic>{'reservation_id': reservation.id},
+        ),
       );
     } else {
       await _loadAllDataFromApi(id);
@@ -111,37 +131,44 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
 
   Future<void> _loadAllDataFromApi(String id) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
-
     try {
       final UserPreferences userPreferences =
           GetIt.I<UserSettingsCubit>().state.userPreferences;
 
-      final List<Future<dynamic>> futures = [
-        _reservationRepository
-            .getReservation(id)
-            .then((Either<ApiException, Reservation> value) => value.fold(
-                  (ApiException l) => l,
-                  (Reservation reservation) => reservation,
-                )),
+      final List<Future<dynamic>> futures = <Future>[
+        _reservationRepository.getReservation(id).then(
+              (Either<ApiException, Reservation> value) => value.fold(
+                (ApiException l) => l,
+                (Reservation reservation) => reservation,
+              ),
+            ),
         _servicesRepository
             .getAllServices(userPreferences: userPreferences)
-            .then((Either<ApiException, List<Service>> value) => value.fold(
-                  (ApiException l) => <Service>[],
-                  (List<Service> services) => services,
-                )),
+            .then(
+              (Either<ApiException, List<Service>> value) => value.fold(
+                (ApiException l) => <Service>[],
+                (List<Service> services) => services,
+              ),
+            ),
         _servicesRepository
             .getAllServicesPackages(userPreferences: userPreferences)
-            .then((Either<ApiException, List<ServicesPackage>> value) =>
-                value.fold(
-                  (ApiException l) => <ServicesPackage>[],
-                  (List<ServicesPackage> packages) => packages,
-                )),
+            .then(
+              (Either<ApiException, List<ServicesPackage>> value) => value.fold(
+                (ApiException l) => <ServicesPackage>[],
+                (List<ServicesPackage> packages) => packages,
+              ),
+            ),
       ];
 
       final List<dynamic> results = await Future.wait(futures);
-
       if (results[0] is ApiException) {
         emit(state.copyWith(requestStatus: RequestStatus.failure));
+        _eventSender?.addEvent(
+          AnalyticsEvent(
+            _eventTags.reservationListLoadFailure,
+            properties: <String, dynamic>{'reservation_id': id},
+          ),
+        );
         return;
       }
 
@@ -158,8 +185,20 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
       );
 
       await _loadUsersAndEmitFinalState(populatedReservation);
+      _eventSender?.addEvent(
+        AnalyticsEvent(
+          _eventTags.reservationListLoadSuccess,
+          properties: <String, dynamic>{'reservation_id': rawReservation.id},
+        ),
+      );
     } catch (error) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
+      _eventSender?.addEvent(
+        AnalyticsEvent(
+          _eventTags.reservationListLoadFailure,
+          properties: <String, dynamic>{'reservation_id': id},
+        ),
+      );
     }
   }
 
@@ -168,7 +207,7 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
     String? createdById,
   }) async {
     try {
-      final List<Future<User?>> userFutures = [];
+      final List<Future<User?>> userFutures = <Future<User?>>[];
 
       if (specialistId != null) {
         userFutures.add(_loadSingleUser(specialistId));
@@ -204,7 +243,7 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
 
   Future<void> _loadUsersAndEmitFinalState(Reservation reservation) async {
     try {
-      final List<Future<User?>> userFutures = [
+      final List<Future<User?>> userFutures = <Future<User?>>[
         reservation.specialistId?.isNotEmpty == true
             ? _loadSingleUser(reservation.specialistId!)
             : Future.value(null),
@@ -356,8 +395,13 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
     if (state.reservation == null) {
       return const Left('Reservation data not available');
     }
-
     emit(state.copyWith(requestStatus: RequestStatus.loading));
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        _eventTags.reservationUpdateAttempt,
+        properties: <String, dynamic>{'reservation_id': state.reservation!.id},
+      ),
+    );
 
     final double actualPrice = state.reservation!.services.getTotalPrice +
         state.reservation!.servicesPackage.getTotalPrice;
@@ -385,6 +429,14 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
               value.fold(
             (ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
+              _eventSender?.addEvent(
+                AnalyticsEvent(
+                  _eventTags.reservationUpdateFailure,
+                  properties: <String, dynamic>{
+                    'reservation_id': state.reservation!.id,
+                  },
+                ),
+              );
               return Left<String, Reservation>(l.message);
             },
             (Tuple2<Reservation, Client?> tuple) async {
@@ -411,7 +463,15 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
                     );
 
               logger.i(
-                'Reservation completed successfully: ${newReservation.toJson()}',
+                'Reservation completed successfully: \\${newReservation.toJson()}\\',
+              );
+              _eventSender?.addEvent(
+                AnalyticsEvent(
+                  _eventTags.reservationUpdateSuccess,
+                  properties: <String, dynamic>{
+                    'reservation_id': newReservation.id,
+                  },
+                ),
               );
 
               logger.i(
@@ -431,14 +491,23 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
     if (state.reservation == null) {
       return const Left('Reservation data not available');
     }
-
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     final Reservation reservation = state.reservation!;
-
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        _eventTags.reservationUpdateAttempt,
+        properties: <String, dynamic>{'reservation_id': reservation.id},
+      ),
+    );
     return _reservationRepository.cancelReservation(reservation.id).then(
           (Either<ApiException, void> value) => value.fold((ApiException l) {
             safeEmit(state.copyWith(requestStatus: RequestStatus.failure));
-
+            _eventSender?.addEvent(
+              AnalyticsEvent(
+                _eventTags.reservationUpdateFailure,
+                properties: <String, dynamic>{'reservation_id': reservation.id},
+              ),
+            );
             return Left<String, Reservation>(l.message);
           }, (r) async {
             final Reservation updatedReservation = reservation.copyWith(
@@ -450,7 +519,14 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
                 reservation: updatedReservation,
               ),
             );
-
+            _eventSender?.addEvent(
+              AnalyticsEvent(
+                _eventTags.reservationUpdateSuccess,
+                properties: <String, dynamic>{
+                  'reservation_id': updatedReservation.id,
+                },
+              ),
+            );
             return Right<String, Reservation>(updatedReservation);
           }),
         );
