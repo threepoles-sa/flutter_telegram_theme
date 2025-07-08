@@ -3,6 +3,8 @@ import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:easy_refresh/easy_refresh.dart';
+import 'package:event_tracker/data/analytics_event.dart';
+import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
@@ -25,6 +27,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/purchase_card.dart';
 import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
@@ -50,6 +53,9 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
   final TextEditingController selectedYear = TextEditingController();
   final AppServices appServices = GetIt.I<AppServices>();
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  final EventSender? _eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
   late Salon salon;
   late User user;
 
@@ -57,6 +63,28 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
       const EdgeInsets.symmetric(horizontal: 4);
   final ScrollController scrollController = ScrollController();
   final EasyRefreshController easyRefreshController = EasyRefreshController();
+
+  // --- Analytics event helpers ---
+  void sendPurchaseCardClickEvent(String purchaseId) => _eventSender?.addEvent(
+        AnalyticsEvent(
+          _eventTags.itemClicked,
+          properties: <String, dynamic>{
+            'item_name': 'purchase_card',
+            'purchase_id': purchaseId,
+            'salon_id': salon.id,
+          },
+        ),
+      );
+
+  void sendAddPurchaseButtonClickEvent() => _eventSender?.addEvent(
+        AnalyticsEvent(
+          _eventTags.itemClicked,
+          properties: <String, dynamic>{
+            'item_name': 'add_purchase_button',
+            'salon_id': salon.id,
+          },
+        ),
+      );
 
   @override
   void initState() {
@@ -163,6 +191,8 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                     user: user,
                     isFunctionActionAccessible: isFunctionActionAccessible,
                     currency: currency,
+                    eventTags: _eventTags,
+                    eventSender: _eventSender,
                   ),
 
                   // List of purchases
@@ -414,21 +444,28 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                         vertical: 20.0,
                                                       ),
                                                       child: ElevatedButton(
-                                                        onPressed: () async =>
-                                                            isFunctionActionAccessible(
-                                                          action: FunctionAction
-                                                              .addPurchase,
-                                                        )
-                                                                ? appRouter
-                                                                    .push(
-                                                                    NewPurchaseRoute(
-                                                                      onPurchaseAdded: (Purchase purchase) => context
-                                                                          .read<
-                                                                              PurchasesManagementCubit>()
-                                                                          .updatePurchases(),
-                                                                    ),
-                                                                  )
-                                                                : null,
+                                                        onPressed: () async {
+                                                          sendAddPurchaseButtonClickEvent();
+                                                          if (isFunctionActionAccessible(
+                                                            action:
+                                                                FunctionAction
+                                                                    .addPurchase,
+                                                          )) {
+                                                            await appRouter
+                                                                .push(
+                                                              NewPurchaseRoute(
+                                                                onPurchaseAdded:
+                                                                    (
+                                                                  Purchase
+                                                                      purchase,
+                                                                ) =>
+                                                                        context
+                                                                            .read<PurchasesManagementCubit>()
+                                                                            .updatePurchases(),
+                                                              ),
+                                                            );
+                                                          }
+                                                        },
                                                         child: Text(
                                                           LocaleKeys
                                                               .adding_purchase
@@ -599,31 +636,32 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                   timeFormat: timeFormat,
                                                   user: beneficiary,
                                                   showDate: false,
-                                                  onTap: () =>
-                                                      isFunctionActionAccessible(
-                                                    action: FunctionAction
-                                                        .localAction,
-                                                  )
-                                                          ? context.router.push(
-                                                              PurchaseDetailsRoute(
-                                                                id: purchase
-                                                                        .id ??
-                                                                    '',
-                                                                purchase:
-                                                                    purchase,
-                                                                onPurchaseUpdated:
-                                                                    (
-                                                                  Purchase
-                                                                      updatedPurchase,
-                                                                ) =>
-                                                                        context
-                                                                            .read<PurchasesManagementCubit>()
-                                                                            .updatePurchase(
-                                                                              updatedPurchase,
-                                                                            ),
-                                                              ),
-                                                            )
-                                                          : null,
+                                                  onTap: () {
+                                                    sendPurchaseCardClickEvent(
+                                                      purchase.id ?? '',
+                                                    );
+                                                    if (isFunctionActionAccessible(
+                                                      action: FunctionAction
+                                                          .localAction,
+                                                    )) {
+                                                      context.router.push(
+                                                        PurchaseDetailsRoute(
+                                                          id: purchase.id ?? '',
+                                                          purchase: purchase,
+                                                          onPurchaseUpdated: (
+                                                            Purchase
+                                                                updatedPurchase,
+                                                          ) =>
+                                                              context
+                                                                  .read<
+                                                                      PurchasesManagementCubit>()
+                                                                  .updatePurchase(
+                                                                    updatedPurchase,
+                                                                  ),
+                                                        ),
+                                                      );
+                                                    }
+                                                  },
                                                 );
                                               }).toList(),
                                             ),
@@ -658,31 +696,33 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                 timeFormat: timeFormat,
                                                 user: beneficiary,
                                                 showDate: true,
-                                                onTap: () =>
-                                                    isFunctionActionAccessible(
-                                                  action: FunctionAction
-                                                      .localAction,
-                                                )
-                                                        ? context.router.push(
-                                                            PurchaseDetailsRoute(
-                                                              id: purchase.id ??
-                                                                  '',
-                                                              purchase:
-                                                                  purchase, // Pass the purchase data for optimization
-                                                              onPurchaseUpdated:
-                                                                  (
-                                                                Purchase
-                                                                    updatedPurchase,
-                                                              ) =>
-                                                                      context
-                                                                          .read<
-                                                                              PurchasesManagementCubit>()
-                                                                          .updatePurchase(
-                                                                            updatedPurchase,
-                                                                          ),
-                                                            ),
-                                                          )
-                                                        : null,
+                                                onTap: () {
+                                                  sendPurchaseCardClickEvent(
+                                                    purchase.id ?? '',
+                                                  );
+                                                  if (isFunctionActionAccessible(
+                                                    action: FunctionAction
+                                                        .localAction,
+                                                  )) {
+                                                    context.router.push(
+                                                      PurchaseDetailsRoute(
+                                                        id: purchase.id ?? '',
+                                                        purchase:
+                                                            purchase, // Pass the purchase data for optimization
+                                                        onPurchaseUpdated: (
+                                                          Purchase
+                                                              updatedPurchase,
+                                                        ) =>
+                                                            context
+                                                                .read<
+                                                                    PurchasesManagementCubit>()
+                                                                .updatePurchase(
+                                                                  updatedPurchase,
+                                                                ),
+                                                      ),
+                                                    );
+                                                  }
+                                                },
                                               );
                                             }).toList(),
                                           ),
@@ -710,18 +750,21 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                           Padding(
                         padding: const EdgeInsets.all(12),
                         child: ElevatedButton(
-                          onPressed: () async => isFunctionActionAccessible(
-                            action: FunctionAction.addPurchase,
-                          )
-                              ? appRouter.push(
-                                  NewPurchaseRoute(
-                                    onPurchaseAdded: (Purchase purchase) =>
-                                        context
-                                            .read<PurchasesManagementCubit>()
-                                            .updatePurchases(),
-                                  ),
-                                )
-                              : null,
+                          onPressed: () async {
+                            sendAddPurchaseButtonClickEvent();
+                            if (isFunctionActionAccessible(
+                              action: FunctionAction.addPurchase,
+                            )) {
+                              await appRouter.push(
+                                NewPurchaseRoute(
+                                  onPurchaseAdded: (Purchase purchase) =>
+                                      context
+                                          .read<PurchasesManagementCubit>()
+                                          .updatePurchases(),
+                                ),
+                              );
+                            }
+                          },
                           child: Text(
                             LocaleKeys.adding_purchase.tr(),
                             style: textTheme.titleLarge?.copyWith(

@@ -20,6 +20,8 @@ import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/service_editing/cubit/service_editing_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:event_tracker/event_tracking.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
@@ -56,6 +58,9 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
   final AppServices appServices = GetIt.I<AppServices>();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final FocusNode priceFocusNode = FocusNode();
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  final EventSender? _eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
 
   bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
         action: FunctionAction.other,
@@ -443,20 +448,40 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                         if (state.requestStatus.isLoading) {
                           return;
                         }
-
                         if (!isFunctionActionAccessible()) {
-                          return;
-                        }
-
-                        if (!widget.isNewService && !state.isThereAnyChanges) {
-                          CustomSnackBar.warning(
-                            context,
-                            message:
-                                LocaleKeys.there_are_no_changes_to_save.tr(),
+                          // Analytics: form validation failed (function not accessible)
+                          _eventSender?.addEvent(
+                            AnalyticsEvent(
+                              _eventTags.formFieldInvalid,
+                              properties: <String, dynamic>{
+                                'item_name': 'service_form',
+                                'result': 'validation_failed',
+                                'reason': 'function_not_accessible',
+                                'salon_id': appServices.salon?.id,
+                              },
+                            ),
                           );
                           return;
                         }
-
+                        if (!widget.isNewService && !state.isThereAnyChanges) {
+                          CustomSnackBar.warning(
+                            context,
+                            message: LocaleKeys.there_are_no_changes_to_save.tr(),
+                          );
+                          // Analytics: form validation failed (no changes to save)
+                          _eventSender?.addEvent(
+                            AnalyticsEvent(
+                              _eventTags.formFieldInvalid,
+                              properties: <String, dynamic>{
+                                'item_name': 'service_form',
+                                'result': 'validation_failed',
+                                'reason': 'no_changes_to_save',
+                                'salon_id': appServices.salon?.id,
+                              },
+                            ),
+                          );
+                          return;
+                        }
                         if (formKey.currentState!.validate()) {
                           if (widget.isNewService) {
                             await context
@@ -468,17 +493,39 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                   context.showErrorSnackBar(
                                     message: l,
                                   );
+                                  // Analytics: create failed
+                                  _eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      _eventTags.formFieldValidated,
+                                      properties: <String, dynamic>{
+                                        'item_name': 'service_form',
+                                        'result': 'create_failed',
+                                        'reason': l,
+                                        'salon_id': appServices.salon?.id,
+                                      },
+                                    ),
+                                  );
                                 },
                                 (Service r) async {
                                   widget.onServiceCreated?.call(r);
                                   await context.appRouter.maybePop();
                                   if (context.mounted) {
                                     context.showSuccessSnackBar(
-                                      message: LocaleKeys
-                                          .service_created_successfully
-                                          .tr(),
+                                      message: LocaleKeys.service_created_successfully.tr(),
                                     );
                                   }
+                                  // Analytics: create success
+                                  _eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      _eventTags.formFieldValidated,
+                                      properties: <String, dynamic>{
+                                        'item_name': 'service_form',
+                                        'result': 'create_success',
+                                        'service_id': r.id,
+                                        'salon_id': appServices.salon?.id,
+                                      },
+                                    ),
+                                  );
                                 },
                               );
                             });
@@ -494,21 +541,57 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                       context.showErrorSnackBar(
                                         message: l,
                                       );
+                                      // Analytics: update failed
+                                      _eventSender?.addEvent(
+                                        AnalyticsEvent(
+                                          _eventTags.formFieldValidated,
+                                          properties: <String, dynamic>{
+                                            'item_name': 'service_form',
+                                            'result': 'update_failed',
+                                            'reason': l,
+                                            'service_id': widget.service?.id,
+                                            'salon_id': appServices.salon?.id,
+                                          },
+                                        ),
+                                      );
                                     },
                                     (Service r) async {
                                       widget.onServiceUpdated?.call(r);
                                       await context.appRouter.maybePop();
                                       if (context.mounted) {
                                         context.showSuccessSnackBar(
-                                          message: LocaleKeys
-                                              .successfully_confirmed
-                                              .tr(),
+                                          message: LocaleKeys.successfully_confirmed.tr(),
                                         );
                                       }
+                                      // Analytics: update success
+                                      _eventSender?.addEvent(
+                                        AnalyticsEvent(
+                                          _eventTags.formFieldValidated,
+                                          properties: <String, dynamic>{
+                                            'item_name': 'service_form',
+                                            'result': 'update_success',
+                                            'service_id': r.id,
+                                            'salon_id': appServices.salon?.id,
+                                          },
+                                        ),
+                                      );
                                     },
                                   ),
                                 );
                           }
+                        } else {
+                          // Analytics: form validation failed (invalid fields)
+                          _eventSender?.addEvent(
+                            AnalyticsEvent(
+                              _eventTags.formFieldInvalid,
+                              properties: <String, dynamic>{
+                                'item_name': 'service_form',
+                                'result': 'validation_failed',
+                                'reason': 'invalid_fields',
+                                'salon_id': appServices.salon?.id,
+                              },
+                            ),
+                          );
                         }
                       },
                     ),

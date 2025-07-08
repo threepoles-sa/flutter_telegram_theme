@@ -116,7 +116,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
             'item_name': 'reservation_card',
             'reservation_id': reservationId,
             'salon_id': salon.id,
-            'user_id': user.id ?? '0',
           },
         ),
       );

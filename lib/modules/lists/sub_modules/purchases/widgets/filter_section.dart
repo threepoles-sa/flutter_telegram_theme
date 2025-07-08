@@ -7,6 +7,8 @@ class FilterSection extends StatelessWidget {
   final TextEditingController selectedYear;
   final User user;
   final bool Function({FunctionAction action}) isFunctionActionAccessible;
+  final ShareekEventTags eventTags;
+  final EventSender? eventSender;
 
   const FilterSection({
     required this.easyRefreshController,
@@ -15,10 +17,22 @@ class FilterSection extends StatelessWidget {
     required this.user,
     required this.isFunctionActionAccessible,
     required this.currency,
+    required this.eventTags,
+    this.eventSender,
     super.key,
   });
 
   void updateFilter(BuildContext context, PurchaseDataFilter filterData) {
+    eventSender?.addEvent(
+      AnalyticsEvent(
+        eventTags.itemClicked,
+        properties: <String, dynamic>{
+          'item_type': 'purchase_filter',
+          'action': 'update',
+          'filter': filterData.toJson(),
+        },
+      ),
+    );
     context.read<PurchasesManagementCubit>().setFilterData(filterData);
     easyRefreshController.callRefresh(
       force: true,
@@ -90,6 +104,15 @@ class FilterSection extends StatelessWidget {
                       ),
                       child: GestureDetector(
                         onTap: () {
+                          eventSender?.addEvent(
+                            AnalyticsEvent(
+                              eventTags.itemClicked,
+                              properties: <String, dynamic>{
+                                'item_type': 'purchase_filter',
+                                'action': 'clear_all',
+                              },
+                            ),
+                          );
                           updateFilter(
                             context,
                             PurchaseDataFilter(
@@ -123,6 +146,15 @@ class FilterSection extends StatelessWidget {
                     margin: filterBoxMargin,
                     isEnabled: state.filterData.sortBy != null,
                     onTap: () {
+                      eventSender?.addEvent(
+                        AnalyticsEvent(
+                          eventTags.itemClicked,
+                          properties: <String, dynamic>{
+                            'item_type': 'purchase_filter',
+                            'action': 'open_sort',
+                          },
+                        ),
+                      );
                       if (!isFunctionActionAccessible(
                         action: FunctionAction.localAction,
                       )) {
@@ -267,6 +299,15 @@ class FilterSection extends StatelessWidget {
                     isEnabled: state.filterData.startDate != null ||
                         state.filterData.endDate != null,
                     onTap: () {
+                      eventSender?.addEvent(
+                        AnalyticsEvent(
+                          eventTags.itemClicked,
+                          properties: <String, dynamic>{
+                            'item_type': 'purchase_filter',
+                            'action': 'open_date',
+                          },
+                        ),
+                      );
                       if (!isFunctionActionAccessible(
                         action: FunctionAction.localAction,
                       )) {
@@ -308,6 +349,15 @@ class FilterSection extends StatelessWidget {
                     appliedFiltersCount: state.filterData.categories.length,
                     margin: filterBoxMargin,
                     onTap: () {
+                      eventSender?.addEvent(
+                        AnalyticsEvent(
+                          eventTags.itemClicked,
+                          properties: <String, dynamic>{
+                            'item_type': 'purchase_filter',
+                            'action': 'open_category',
+                          },
+                        ),
+                      );
                       if (!isFunctionActionAccessible(
                         action: FunctionAction.localAction,
                       )) {
@@ -429,6 +479,15 @@ class FilterSection extends StatelessWidget {
                           state.filterData.specialistsIds.length,
                       margin: filterBoxMargin,
                       onTap: () {
+                        eventSender?.addEvent(
+                          AnalyticsEvent(
+                            eventTags.itemClicked,
+                            properties: <String, dynamic>{
+                              'item_type': 'purchase_filter',
+                              'action': 'open_specialist',
+                            },
+                          ),
+                        );
                         if (!isFunctionActionAccessible(
                           action: FunctionAction.localAction,
                         )) {
@@ -555,6 +614,15 @@ class FilterSection extends StatelessWidget {
                     margin: filterBoxMargin,
                     appliedFiltersCount: state.filterData.paymentMethods.length,
                     onTap: () {
+                      eventSender?.addEvent(
+                        AnalyticsEvent(
+                          eventTags.itemClicked,
+                          properties: <String, dynamic>{
+                            'item_type': 'purchase_filter',
+                            'action': 'open_payment_method',
+                          },
+                        ),
+                      );
                       if (!isFunctionActionAccessible(
                         action: FunctionAction.localAction,
                       )) {

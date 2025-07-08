@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:event_tracker/event_tracking.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -16,8 +16,8 @@ import 'package:salon_template/modules/lists/sub_modules/specialists_management/
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
-import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/num_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -29,12 +29,16 @@ class NewContractView extends StatefulWidget {
   final Contract? latestContract;
   final bool isEditing;
   final void Function(Contract)? onContractAdded;
+  final EventSender? eventSender;
+  final ShareekEventTags? eventTags;
 
   const NewContractView({
     required this.specialistId,
     this.latestContract,
     super.key,
     this.onContractAdded,
+    this.eventSender,
+    this.eventTags,
   }) : isEditing = latestContract == null;
 
   @override
@@ -52,6 +56,10 @@ class _NewContractViewState extends State<NewContractView> {
       RegExp(r'^\d*\.?\d*'),
     ),
   ];
+
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  final EventSender? _eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
 
   @override
   void initState() {
@@ -82,6 +90,8 @@ class _NewContractViewState extends State<NewContractView> {
     final TextTheme textTheme = context.textTheme;
     final Size size = MediaQuery.of(context).size;
     final double width = size.width;
+    final eventSender = widget.eventSender ?? _eventSender;
+    final eventTags = widget.eventTags ?? _eventTags;
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -146,6 +156,28 @@ class _NewContractViewState extends State<NewContractView> {
                                   if (!isEditingEnabled) {
                                     return;
                                   }
+                                  String contractType = '';
+                                  switch (index) {
+                                    case 0:
+                                      contractType = 'salary_only';
+                                      break;
+                                    case 1:
+                                      contractType = 'percentage_only';
+                                      break;
+                                    case 2:
+                                      contractType =
+                                          'salary_percentage_of_income';
+                                      break;
+                                  }
+                                  eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      eventTags.formFieldChanged,
+                                      properties: <String, dynamic>{
+                                        'item_name': 'contract_type',
+                                        'value': contractType,
+                                      },
+                                    ),
+                                  );
                                   switch (index) {
                                     case 0:
                                       context
@@ -436,37 +468,70 @@ class _NewContractViewState extends State<NewContractView> {
                     // Confirm button
                     IndicatorButton(
                       onPressed: () async {
-                        if (formKey.currentState?.validate() == true &&
-                            !state.requestStatus.isLoading) {
-                          await context
-                              .read<NewContractCubit>()
-                              .confirm(
-                                specialistId: widget.specialistId,
-                              )
-                              .then(
-                                (Either<String, Contract> value) => value.fold(
-                                  (String message) {
-                                    if (message == AppStrings.noChanges) {
-                                      CustomSnackBar.warning(
-                                        context,
-                                        message: LocaleKeys
-                                            .there_are_no_changes_to_save
-                                            .tr(),
-                                      );
-                                    } else {
-                                      context.showErrorSnackBar(
-                                          message: message);
-                                    }
-                                  },
-                                  (Contract newContract) async {
-                                    if (context.mounted) {
-                                      await context.appRouter.maybePop();
-                                    }
-                                    widget.onContractAdded?.call(newContract);
-                                  },
-                                ),
-                              );
+                        eventSender?.addEvent(
+                          AnalyticsEvent(
+                            eventTags.formSubmitted,
+                            properties: <String, dynamic>{
+                              'item_name': 'new_contract',
+                              'is_editing': widget.isEditing,
+                              'specialist_id': widget.specialistId,
+                            },
+                          ),
+                        );
+                        if (formKey.currentState?.validate() != true ||
+                            state.requestStatus.isLoading) {
+                          eventSender?.addEvent(
+                            AnalyticsEvent(
+                              eventTags.formFieldInvalid,
+                              properties: <String, dynamic>{
+                                'item_name': 'new_contract',
+                                'result': 'validation_failed',
+                                'reason': 'invalid_fields',
+                                'specialist_id': widget.specialistId,
+                              },
+                            ),
+                          );
+                          return;
                         }
+                        await context
+                            .read<NewContractCubit>()
+                            .confirm(
+                              specialistId: widget.specialistId,
+                            )
+                            .then(
+                          (Either<String, Contract> value) {
+                            value.fold(
+                              (String l) {
+                                context.showErrorSnackBar(message: l);
+                                eventSender?.addEvent(
+                                  AnalyticsEvent(
+                                    eventTags.formSubmissionFailed,
+                                    properties: <String, dynamic>{
+                                      'item_name': 'new_contract',
+                                      'result': 'create_failed',
+                                      'reason': l,
+                                      'specialist_id': widget.specialistId,
+                                    },
+                                  ),
+                                );
+                              },
+                              (Contract r) async {
+                                widget.onContractAdded?.call(r);
+                                await context.appRouter.maybePop();
+                                eventSender?.addEvent(
+                                  AnalyticsEvent(
+                                    eventTags.formSubmissionSuccess,
+                                    properties: <String, dynamic>{
+                                      'item_name': 'new_contract',
+                                      'result': 'create_success',
+                                      'specialist_id': widget.specialistId,
+                                    },
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        );
                       },
                       isLoading: state.requestStatus.isLoading,
                       text: LocaleKeys.confirm_adding.tr(),
