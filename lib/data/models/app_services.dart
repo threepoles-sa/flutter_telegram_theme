@@ -152,6 +152,9 @@ abstract class AppServices {
 class AppServicesImplementation extends AppServices {
   final AuthCache _authCache = const AuthCache();
   final UserSettingsCubit userSettingsCubit;
+  
+  /// Reference to the active setup completion toast
+  ToastificationItem? _activeSetupToast;
 
   AppServicesImplementation({
     required CacheBase cacheBase,
@@ -323,6 +326,12 @@ class AppServicesImplementation extends AppServices {
 
   @override
   Future<void> signOut({bool isLogoutPermanently = false}) async {
+    // Dismiss any active setup completion toast
+    if (_activeSetupToast != null) {
+      toastification.dismiss(_activeSetupToast!);
+      _activeSetupToast = null;
+    }
+
     // Update [authSettings]
     await updateAuthSettings(
       authSettings?.customCopyWith(
@@ -609,6 +618,12 @@ class AppServicesImplementation extends AppServices {
 
     final TextTheme textTheme = context.textTheme;
 
+    // Dismiss any existing setup completion toast before showing a new one
+    if (_activeSetupToast != null) {
+      toastification.dismiss(_activeSetupToast!);
+      _activeSetupToast = null;
+    }
+
     ToastificationItem? snackBar;
 
     snackBar = SnackBarHelper.show(
@@ -673,6 +688,7 @@ class AppServicesImplementation extends AppServices {
 
                   if (snackBar != null) {
                     toastification.dismiss(snackBar);
+                    _activeSetupToast = null;
                   }
                 },
                 child: RichText(
@@ -731,7 +747,8 @@ class AppServicesImplementation extends AppServices {
       ),
     );
 
-    // snackBar.
+    // Store reference to the active toast so it can be dismissed during logout
+    _activeSetupToast = snackBar;
   }
 
   @override
