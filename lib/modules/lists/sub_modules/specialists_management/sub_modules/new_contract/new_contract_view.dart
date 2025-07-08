@@ -29,16 +29,12 @@ class NewContractView extends StatefulWidget {
   final Contract? latestContract;
   final bool isEditing;
   final void Function(Contract)? onContractAdded;
-  final EventSender? eventSender;
-  final ShareekEventTags? eventTags;
 
   const NewContractView({
     required this.specialistId,
     this.latestContract,
     super.key,
     this.onContractAdded,
-    this.eventSender,
-    this.eventTags,
   }) : isEditing = latestContract == null;
 
   @override
@@ -90,8 +86,8 @@ class _NewContractViewState extends State<NewContractView> {
     final TextTheme textTheme = context.textTheme;
     final Size size = MediaQuery.of(context).size;
     final double width = size.width;
-    final eventSender = widget.eventSender ?? _eventSender;
-    final eventTags = widget.eventTags ?? _eventTags;
+
+
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -169,9 +165,9 @@ class _NewContractViewState extends State<NewContractView> {
                                           'salary_percentage_of_income';
                                       break;
                                   }
-                                  eventSender?.addEvent(
+                                  _eventSender?.addEvent(
                                     AnalyticsEvent(
-                                      eventTags.formFieldChanged,
+                                      _eventTags.formFieldChanged,
                                       properties: <String, dynamic>{
                                         'item_name': 'contract_type',
                                         'value': contractType,
@@ -468,9 +464,9 @@ class _NewContractViewState extends State<NewContractView> {
                     // Confirm button
                     IndicatorButton(
                       onPressed: () async {
-                        eventSender?.addEvent(
+                        _eventSender?.addEvent(
                           AnalyticsEvent(
-                            eventTags.formSubmitted,
+                            _eventTags.formSubmitted,
                             properties: <String, dynamic>{
                               'item_name': 'new_contract',
                               'is_editing': widget.isEditing,
@@ -480,9 +476,9 @@ class _NewContractViewState extends State<NewContractView> {
                         );
                         if (formKey.currentState?.validate() != true ||
                             state.requestStatus.isLoading) {
-                          eventSender?.addEvent(
+                          _eventSender?.addEvent(
                             AnalyticsEvent(
-                              eventTags.formFieldInvalid,
+                              _eventTags.formFieldInvalid,
                               properties: <String, dynamic>{
                                 'item_name': 'new_contract',
                                 'result': 'validation_failed',
@@ -503,9 +499,9 @@ class _NewContractViewState extends State<NewContractView> {
                             value.fold(
                               (String l) {
                                 context.showErrorSnackBar(message: l);
-                                eventSender?.addEvent(
+                                _eventSender?.addEvent(
                                   AnalyticsEvent(
-                                    eventTags.formSubmissionFailed,
+                                    _eventTags.formSubmissionFailed,
                                     properties: <String, dynamic>{
                                       'item_name': 'new_contract',
                                       'result': 'create_failed',
@@ -518,9 +514,9 @@ class _NewContractViewState extends State<NewContractView> {
                               (Contract r) async {
                                 widget.onContractAdded?.call(r);
                                 await context.appRouter.maybePop();
-                                eventSender?.addEvent(
+                                _eventSender?.addEvent(
                                   AnalyticsEvent(
-                                    eventTags.formSubmissionSuccess,
+                                    _eventTags.formSubmissionSuccess,
                                     properties: <String, dynamic>{
                                       'item_name': 'new_contract',
                                       'result': 'create_success',
