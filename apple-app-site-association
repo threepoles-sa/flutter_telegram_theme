@@ -1,0 +1,18 @@
+{
+    "applinks": {
+        "apps": [],
+        "details": [
+            {
+                "appID": "PLG92N89HP.com.threepoles.shareek",
+                "paths": [
+                    "/app/*"
+                ]
+            }
+        ]
+    },
+    "webcredentials": {
+        "apps": [
+            "PLG92N89HP.com.threepoles.shareek"
+        ]
+    }
+}
