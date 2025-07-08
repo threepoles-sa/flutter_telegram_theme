@@ -249,8 +249,9 @@ class _FinancialFilterHeader extends StatelessWidget {
                   final DateTime? endDateX =
                       periodFilter != null ? periodFilter.endDate : endDate;
 
-                  final int difference =
-                      endDateX!.difference(startDateX!).inDays;
+                  final int difference = (endDateX ?? DateTime.now())
+                      .difference(startDateX ?? DateTime.now())
+                      .inDays;
 
                   context.read<ReportsCubit>().setFinancialReportFilterData(
                         state.financialTabFilterData.copyWith(
