@@ -27,12 +27,18 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:world_countries/world_countries.dart';
+import 'package:event_tracker/data/analytics_event.dart';
+import 'package:event_tracker/helper/event_sender.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 
 part 'salon_settings_state.dart';
 
 class SalonSettingsCubit extends Cubit<SalonSettingsState> {
   final SalonRepository _salonRepository;
   final UserRepository _userRepository;
+  final EventSender? _eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
 
   SalonSettingsCubit({
     required AppSettings appSettings,
@@ -137,6 +143,26 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
         GetIt.I.get<UserSettingsCubit>();
     final UserSettingsState userSettingsState = userSettingsCubit.state;
 
+    // --- Analytics: log settings update attempt ---
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        _eventTags.itemClicked,
+        properties: <String, dynamic>{
+          'item_type': 'settings_update',
+          'action': 'attempt',
+          'old_settings': {
+            'appSettings': userSettingsState.appSettings.toString(),
+            'salonSettings': userSettingsState.salonSettings.toString(),
+            'userPreferences': userSettingsState.userPreferences.toString(),
+          },
+          'new_settings': {
+            'appSettings': state.appSettings.toString(),
+            'salonSettings': state.salonSettings.toString(),
+            'userPreferences': state.userPreferences.toString(),
+          },
+        },
+      ),
+    );
     try {
       emit(state.copyWith(requestStatus: RequestStatus.loading));
 
@@ -241,6 +267,28 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
         (List<String?> value) {
           if (value.any((String? element) => element != null)) {
             emit(state.copyWith(requestStatus: RequestStatus.failure));
+            // --- Analytics: log settings update failure ---
+            _eventSender?.addEvent(
+              AnalyticsEvent(
+                _eventTags.itemClicked,
+                properties: <String, dynamic>{
+                  'item_type': 'settings_update',
+                  'action': 'failure',
+                  'old_settings': {
+                    'appSettings': userSettingsState.appSettings.toString(),
+                    'salonSettings': userSettingsState.salonSettings.toString(),
+                    'userPreferences':
+                        userSettingsState.userPreferences.toString(),
+                  },
+                  'new_settings': {
+                    'appSettings': state.appSettings.toString(),
+                    'salonSettings': state.salonSettings.toString(),
+                    'userPreferences': state.userPreferences.toString(),
+                  },
+                  'error': jsonEncode(value),
+                },
+              ),
+            );
             CustomSnackBar.error(
               context,
               message: value.firstWhereOrNull(
@@ -250,6 +298,27 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
             );
           } else {
             emit(state.copyWith(requestStatus: RequestStatus.success));
+            // --- Analytics: log settings update success ---
+            _eventSender?.addEvent(
+              AnalyticsEvent(
+                _eventTags.itemClicked,
+                properties: <String, dynamic>{
+                  'item_type': 'settings_update',
+                  'action': 'success',
+                  'old_settings': {
+                    'appSettings': userSettingsState.appSettings.toString(),
+                    'salonSettings': userSettingsState.salonSettings.toString(),
+                    'userPreferences':
+                        userSettingsState.userPreferences.toString(),
+                  },
+                  'new_settings': {
+                    'appSettings': state.appSettings.toString(),
+                    'salonSettings': state.salonSettings.toString(),
+                    'userPreferences': state.userPreferences.toString(),
+                  },
+                },
+              ),
+            );
             CustomSnackBar.successful(
               context,
               message: LocaleKeys.saved_successfully.tr(),
@@ -260,6 +329,27 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
     } catch (e, s) {
       logger.e('Error while submitting the changes.', error: e, stackTrace: s);
       emit(state.copyWith(requestStatus: RequestStatus.failure));
+      // --- Analytics: log settings update error ---
+      _eventSender?.addEvent(
+        AnalyticsEvent(
+          _eventTags.itemClicked,
+          properties: <String, dynamic>{
+            'item_type': 'settings_update',
+            'action': 'error',
+            'old_settings': {
+              'appSettings': userSettingsState.appSettings.toString(),
+              'salonSettings': userSettingsState.salonSettings.toString(),
+              'userPreferences': userSettingsState.userPreferences.toString(),
+            },
+            'new_settings': {
+              'appSettings': state.appSettings.toString(),
+              'salonSettings': state.salonSettings.toString(),
+              'userPreferences': state.userPreferences.toString(),
+            },
+            'error': e.toString(),
+          },
+        ),
+      );
       CustomSnackBar.error(context, message: LocaleKeys.error_happened.tr());
     }
   }

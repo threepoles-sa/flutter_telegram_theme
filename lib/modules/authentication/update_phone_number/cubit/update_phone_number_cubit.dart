@@ -1,5 +1,7 @@
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
+import 'package:event_tracker/data/analytics_event.dart';
+import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -7,6 +9,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
@@ -20,11 +23,14 @@ part 'update_phone_number_state.dart';
 
 class UpdatePhoneNumberCubit extends Cubit<UpdatePhoneNumberState> {
   final UserRepository _userRepository;
+  final EventSender? eventSender;
+  final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
 
   UpdatePhoneNumberCubit({
     required User user,
     required String salonId,
     required ApiBaseHelper apiBaseHelper,
+    this.eventSender,
   })  : _userRepository = UserRepository(
           userId: user.id ?? '',
           salonId: salonId,
@@ -48,6 +54,15 @@ class UpdatePhoneNumberCubit extends Cubit<UpdatePhoneNumberState> {
     required String phoneNumber,
     Function(User user)? onOtpValidated,
   }) async {
+    eventSender?.addEvent(
+      AnalyticsEvent(
+        shareekEventTags.updatePhoneNumberAttempt,
+        properties: <String, dynamic>{
+          'phone': phoneNumber,
+          'country': state.selectedCountry.countryCode,
+        },
+      ),
+    );
     try {
       emit(state.copyWith(status: RequestStatus.loading));
       final String dialCode = state.selectedCountry.phoneCode;
@@ -59,39 +74,81 @@ class UpdatePhoneNumberCubit extends Cubit<UpdatePhoneNumberState> {
           emit(state.copyWith(status: RequestStatus.success));
           return value.fold(
             (ApiException error) {
+              eventSender?.addEvent(
+                AnalyticsEvent(
+                  shareekEventTags.updatePhoneNumberFailed,
+                  properties: <String, dynamic>{
+                    'phone': phoneNumber,
+                    'country': state.selectedCountry.countryCode,
+                    'error': error.message,
+                  },
+                ),
+              );
               emit(state.copyWith(status: RequestStatus.failure));
               CustomSnackBar.error(context, message: error.message);
             },
-            (Map<String, dynamic> result) => context.appRouter.push(
-              OtpRoute(
-                verificationPurpose: VerificationPurpose.updateAccount,
-                dialCode: dialCode,
-                phoneNumber: phoneNumber,
-                otp: result['otp'] ?? '',
-                objectId: result['object_id'] ?? '',
-                onOtpValidated: () async {
-                  if (GetIt.I.isRegistered<AppServices>()) {
-                    final User? updatedUser =
-                        GetIt.I<AppServices>().user?.copyWith(
-                              phoneNumber: phoneNumber,
-                              dialCode: dialCode,
-                            );
+            (Map<String, dynamic> result) {
+              eventSender?.addEvent(
+                AnalyticsEvent(
+                  shareekEventTags.updatePhoneNumberSuccess,
+                  properties: <String, dynamic>{
+                    'phone': phoneNumber,
+                    'country': state.selectedCountry.countryCode,
+                  },
+                ),
+              );
 
-                    if (updatedUser != null) {
-                      GetIt.I<AppServices>().setUser(updatedUser);
+              context.appRouter.push(
+                OtpRoute(
+                  verificationPurpose: VerificationPurpose.updateAccount,
+                  dialCode: dialCode,
+                  phoneNumber: phoneNumber,
+                  otp: result['otp'] ?? '',
+                  objectId: result['object_id'] ?? '',
+                  onOtpValidated: () async {
+                    if (GetIt.I.isRegistered<AppServices>()) {
+                      final User? updatedUser =
+                          GetIt.I<AppServices>().user?.copyWith(
+                                phoneNumber: phoneNumber,
+                                dialCode: dialCode,
+                              );
 
-                      onOtpValidated?.call(updatedUser);
+                      if (updatedUser != null) {
+                        GetIt.I<AppServices>().setUser(updatedUser);
+
+                        onOtpValidated?.call(updatedUser);
+                      }
                     }
-                  }
-                },
-              ),
-            ),
+                  },
+                ),
+              );
+            },
           );
         },
       );
     } on ApiException catch (e, s) {
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          shareekEventTags.updatePhoneNumberFailed,
+          properties: <String, dynamic>{
+            'phone': phoneNumber,
+            'country': state.selectedCountry.countryCode,
+            'error': e.toString(),
+          },
+        ),
+      );
       logger.e('ApiException: $e', stackTrace: s);
     } catch (e, s) {
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          shareekEventTags.updatePhoneNumberFailed,
+          properties: <String, dynamic>{
+            'phone': phoneNumber,
+            'country': state.selectedCountry.countryCode,
+            'error': e.toString(),
+          },
+        ),
+      );
       logger.e('Error in sendVerificationCode', error: e, stackTrace: s);
     }
 

@@ -4,6 +4,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_udid/flutter_udid.dart';
@@ -37,6 +38,7 @@ import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:uuid/uuid.dart';
 
 @RoutePage()
 class IntroView extends StatefulWidget {
@@ -59,6 +61,12 @@ class _IntroViewState extends State<IntroView> {
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final FocusNode confirmPasswordFocusNode = FocusNode();
+
+  EventSender eventSender = EventSender(
+    providerUrl: Env.eventTrackerUrl,
+    deviceId: const Uuid().v4(),
+  );
+
   @override
   void initState() {
     super.initState();
@@ -328,10 +336,28 @@ class _IntroViewState extends State<IntroView> {
 
         await GetIt.I.allReady();
       }
+      
+      eventSender
+        ..setUserId(appServices?.user?.id ?? '')
+        ..setDeviceId(appServices?.deviceId ?? '');
+
+      if (!GetIt.I.isRegistered<EventSender>()) {
+        // Register the event sender if not already registered.
+        GetIt.I.registerSingleton<EventSender>(eventSender);
+      }
 
       if (appServices?.salon != null && appServices?.user == null) {
         // if we have a salon but no user, we push the user to the switch account page.
-        context.appRouter.replace(const SwitchAccountRoute());
+        eventSender.addRouteToEvent(
+          SwitchAccountRoute.name,
+          properties: <String, dynamic>{
+            AppStrings.salonName: appServices?.salon?.id ?? '',
+            AppStrings.salonId: appServices?.salon?.id ?? '',
+          },
+        );
+        context.appRouter.replace(
+          const SwitchAccountRoute(),
+        );
       } else if (widget.routeTo != null) {
         await routeToNextScreen(
           routeToOnboarding: false,
@@ -350,6 +376,16 @@ class _IntroViewState extends State<IntroView> {
             ),
           );
         }
+
+        eventSender.addRouteToEvent(
+          NavigationBarRoute.name,
+          properties: <String, dynamic>{
+            AppStrings.userId: user?.id ?? '',
+            AppStrings.salonId: appServices?.salon?.id ?? '',
+            AppStrings.salonName: appServices?.salon?.name ?? '',
+            AppStrings.userName: user?.name ?? '',
+          },
+        );
         context.appRouter.replace(
           NavigationBarRoute(
             onInit: () {
@@ -617,6 +653,15 @@ class _IntroViewState extends State<IntroView> {
     bool isUserLoggedIn = false,
   }) async {
     logger.i('Route to onboarding: ${widget.routeTo}');
+    eventSender.addRouteToEvent(
+      widget.routeTo ?? '',
+      properties: <String, dynamic>{
+        AppStrings.salonId: GetIt.I<AppServices>().salon?.id ?? '',
+        AppStrings.userId: GetIt.I<AppServices>().user?.id ?? '',
+        AppStrings.salonName: GetIt.I<AppServices>().salon?.name ?? '',
+        AppStrings.userName: GetIt.I<AppServices>().user?.name ?? '',
+      },
+    );
     if ((widget.routeTo?.length ?? 0) > 1) {
       if (!widget.routeTo!.contains(DeepLinks.navigationBar)) {
         logger.i('Navigating to the next screen: ${widget.routeTo}');

@@ -20,10 +20,15 @@ final class EnvStaging {
   static String googleMapsApiKey = _EnvStaging.googleMapsApiKey;
 
   @EnviedField(varName: 'GOOGLE_MAPS_PLACES_KEY_ANDROID')
-  static String googleMapsPlacesKeyAndroid = _EnvStaging.googleMapsPlacesKeyAndroid;
+  static String googleMapsPlacesKeyAndroid =
+      _EnvStaging.googleMapsPlacesKeyAndroid;
 
   @EnviedField(varName: 'GOOGLE_MAPS_PLACES_KEY_WEB')
   static String googleMapsPlacesKeyWeb = _EnvStaging.googleMapsPlacesKeyWeb;
+
+  @EnviedField(varName: 'EVENT_TRACKER_URL')
+  static String eventTrackerUrl = _EnvStaging.eventTrackerUrl;
+
   //
   // @EnviedField(varName: 'GEOCODING_KEY')
   // static String geocodingKey = _Env.geocodingKey;

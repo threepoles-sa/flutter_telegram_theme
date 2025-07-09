@@ -54,6 +54,7 @@ class IndicatorButton extends StatelessWidget {
           stateWidgets: <ButtonState, Widget>{
             ButtonState.idle: Text(
               text,
+              textAlign: TextAlign.center,
               style: textStyle.copyWith(
                 color: kWhiteColor,
               ),
@@ -61,12 +62,14 @@ class IndicatorButton extends StatelessWidget {
             ButtonState.loading: const SizedBox(),
             ButtonState.fail: Text(
               text,
+              textAlign: TextAlign.center,
               style: textStyle.copyWith(
                 color: kGrayColor,
               ),
             ),
             ButtonState.success: Text(
               onLoadingText,
+              textAlign: TextAlign.center,
               style: textStyle,
             ),
           },

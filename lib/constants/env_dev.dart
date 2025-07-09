@@ -3,7 +3,7 @@ import 'package:envied/envied.dart';
 
 part 'env_dev.g.dart';
 
-@Envied(obfuscate: true, path: '.env.dev') 
+@Envied(obfuscate: true, path: '.env.dev')
 final class EnvDev {
   EnvDev._();
 
@@ -24,6 +24,10 @@ final class EnvDev {
 
   @EnviedField(varName: 'GOOGLE_MAPS_PLACES_KEY_WEB')
   static String googleMapsPlacesKeyWeb = _EnvDev.googleMapsPlacesKeyWeb;
+
+  @EnviedField(varName: 'EVENT_TRACKER_URL')
+  static String eventTrackerUrl = _EnvDev.eventTrackerUrl;
+
   //
   // @EnviedField(varName: 'GEOCODING_KEY')
   // static String geocodingKey = _Env.geocodingKey;

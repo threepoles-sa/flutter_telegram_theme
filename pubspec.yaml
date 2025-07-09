@@ -5,7 +5,7 @@ description: A new Flutter project.
 publish_to: "none"
 
 
-version: 1.1.1+25
+version: 1.2.0+27
 
 environment:
   sdk: ">=3.0.6 <4.0.0"
@@ -57,6 +57,8 @@ dependencies:
       ref: efe3ba4
   upgrader: ^11.4.0
   share_plus: ^11.0.0
+  event_tracker:
+    path: ../tp_flutter_packages/packages/event_tracker
 
 
   # UI Libraries

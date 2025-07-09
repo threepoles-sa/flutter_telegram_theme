@@ -4,11 +4,15 @@ class GeneralReportsTab extends StatefulWidget {
   final bool isForSpecialist;
   final String dateFormat;
   final String currency;
+  final ShareekEventTags eventTags;
+  final EventSender? eventSender;
 
   const GeneralReportsTab({
     required this.isForSpecialist,
     required this.dateFormat,
     required this.currency,
+    required this.eventTags,
+    this.eventSender,
     super.key,
   });
 
@@ -111,35 +115,60 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                   title: filter.periodFilter != null
                       ? filter.periodFilter!.title.tr()
                       : '${startDate.formatDate(dateFormat: dateFormat)} - ${endDate.formatDate(dateFormat: dateFormat)}',
-                  onTap: () => CustomBottomSheet.filterDatePicker(
-                    context: context,
-                    showPredefinedRanges: true,
-                    maxDate: DateTime.now(),
-                    isDateFilterFixed: filter.isDateFilterFixed,
-                    periodFilter: filter.periodFilter,
-                    startDate: filter.startDate,
-                    endDate: filter.endDate,
-                    onConfirm: (
-                      DateTime? startDate,
-                      DateTime? endDate,
-                      PeriodFilter? periodFilter,
-                      bool isDateFilterFixed,
-                      bool isAllMonthsSelected,
-                    ) {
-                      context.read<ReportsCubit>().setGeneralReportFilterData(
-                            filter.copyWith(
-                              startDate: startDate,
-                              endDate: endDate,
-                              isDateFilterFixed: isDateFilterFixed,
-                              isAllMonthsSelected: isAllMonthsSelected,
-                              periodFilter: periodFilter,
-                              clearPeriodFilter: periodFilter == null,
-                            ),
-                          );
-
-                      easyRefreshController.callRefresh();
-                    },
-                  ),
+                  onTap: () {
+                    widget.eventSender?.addEvent(
+                      AnalyticsEvent(
+                        widget.eventTags.itemClicked,
+                        properties: <String, dynamic>{
+                          'item_type': 'report_filter',
+                          'filter_type': 'general',
+                          'filter': filter.toString(),
+                        },
+                      ),
+                    );
+                    CustomBottomSheet.filterDatePicker(
+                      context: context,
+                      showPredefinedRanges: true,
+                      maxDate: DateTime.now(),
+                      isDateFilterFixed: filter.isDateFilterFixed,
+                      periodFilter: filter.periodFilter,
+                      startDate: filter.startDate,
+                      endDate: filter.endDate,
+                      onConfirm: (
+                        DateTime? startDate,
+                        DateTime? endDate,
+                        PeriodFilter? periodFilter,
+                        bool isDateFilterFixed,
+                        bool isAllMonthsSelected,
+                      ) {
+                        widget.eventSender?.addEvent(
+                          AnalyticsEvent(
+                            widget.eventTags.itemClicked,
+                            properties: <String, dynamic>{
+                              'item_type': 'report_filter',
+                              'filter_type': 'general',
+                              'action': 'confirm',
+                              'filter': filter.toString(),
+                              'start_date': startDate?.toIso8601String(),
+                              'end_date': endDate?.toIso8601String(),
+                              'period_filter': periodFilter?.toString(),
+                            },
+                          ),
+                        );
+                        context.read<ReportsCubit>().setGeneralReportFilterData(
+                              filter.copyWith(
+                                startDate: startDate,
+                                endDate: endDate,
+                                isDateFilterFixed: isDateFilterFixed,
+                                isAllMonthsSelected: isAllMonthsSelected,
+                                periodFilter: periodFilter,
+                                clearPeriodFilter: periodFilter == null,
+                              ),
+                            );
+                        easyRefreshController.callRefresh();
+                      },
+                    );
+                  },
                 ),
               ),
             );
@@ -157,9 +186,18 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
             scrollBehaviorBuilder: (ScrollPhysics? physics) =>
                 const BouncingScrollBehavior(),
             onRefresh: () async {
+              widget.eventSender?.addEvent(
+                AnalyticsEvent(
+                  widget.eventTags.itemClicked,
+                  properties: <String, dynamic>{
+                    'item_type': 'report_tab',
+                    'tab_type': 'general',
+                    'action': 'refresh',
+                  },
+                ),
+              );
               final String? error =
                   await context.read<ReportsCubit>().fetchGeneralReport();
-
               if (error?.isNotBlank ?? false) {
                 context.showErrorSnackBar(
                   message: error ?? LocaleKeys.error_happened.tr(),

@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -19,6 +20,7 @@ import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/product_card.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/product.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
@@ -53,6 +55,10 @@ class PurchaseDetailsView extends StatefulWidget {
 
 class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
   final AppServices appServices = GetIt.I.get<AppServices>();
+
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  final EventSender? _eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
   late User currentUser;
   late Salon salon;
   final EdgeInsetsGeometry rowPadding =
@@ -126,13 +132,11 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
 
               return BlocBuilder<PurchaseDetailsCubit, PurchaseDetailsState>(
                 builder: (BuildContext context, PurchaseDetailsState state) {
-                  
                   // Handle error state
                   if (state.requestStatus == RequestStatus.failure) {
                     return ErrorStateWidget(
-                      onRetry: () => context
-                          .read<PurchaseDetailsCubit>()
-                          .init(widget.id),
+                      onRetry: () =>
+                          context.read<PurchaseDetailsCubit>().init(widget.id),
                     );
                   }
 
@@ -146,7 +150,8 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                   final User createdBy = purchase.createdBy ?? kNullUser;
                   final bool isCash = purchase.paymentMethod.isCash;
                   final bool isCredit = purchase.paymentMethod.isCredit;
-                  final bool isCashCredit = purchase.paymentMethod.isCashAndCredit;
+                  final bool isCashCredit =
+                      purchase.paymentMethod.isCashAndCredit;
 
                   // Beneficiary variables
                   final String beneficiaryName =
@@ -327,6 +332,19 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                                   .supplier?.fullPhoneNumber ??
                                               '';
                                           if (phoneNumber.isNotEmpty) {
+                                            // Analytics: call supplier
+                                            _eventSender?.addEvent(
+                                              AnalyticsEvent(
+                                                _eventTags.itemClicked,
+                                                properties: <String, dynamic>{
+                                                  'item_name': 'supplier_phone',
+                                                  'action': 'call',
+                                                  'purchase_id': purchase.id,
+                                                  'supplier_id':
+                                                      purchase.supplier?.id,
+                                                },
+                                              ),
+                                            );
                                             String url = 'tel:+$phoneNumber';
                                             if (await canLaunchUrlString(url)) {
                                               await launchUrlString(url);
@@ -450,13 +468,25 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
 
                       // Cancel button outline
                       // Shows only if the user is not a specialist and the purchase is active.
-                      if (currentUser.role.isAdmin && purchase.status.isCompleted)
+                      if (currentUser.role.isAdmin &&
+                          purchase.status.isCompleted)
                         Padding(
                           padding: kScaffoldPadding,
                           child: ElevatedButton(
                             style: kRedElevatedOutlinedButtonTheme,
                             onPressed: () {
                               if (isFunctionActionAccessible()) {
+                                // Analytics: cancel button tap
+                                _eventSender?.addEvent(
+                                  AnalyticsEvent(
+                                    _eventTags.itemClicked,
+                                    properties: <String, dynamic>{
+                                      'item_name': 'cancel_invoice',
+                                      'action': 'open_sheet',
+                                      'purchase_id': purchase.id,
+                                    },
+                                  ),
+                                );
                                 bool isLoading = false;
                                 CustomBottomSheet.show(
                                   context,
@@ -514,11 +544,22 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                                   if (isLoading) {
                                                     return;
                                                   }
-
                                                   setState(
-                                                    () => isLoading = true,
+                                                      () => isLoading = true);
+                                                  // Analytics: confirm cancel
+                                                  _eventSender?.addEvent(
+                                                    AnalyticsEvent(
+                                                      _eventTags.itemClicked,
+                                                      properties: <String,
+                                                          dynamic>{
+                                                        'item_name':
+                                                            'cancel_invoice',
+                                                        'action': 'confirm',
+                                                        'purchase_id':
+                                                            purchase.id,
+                                                      },
+                                                    ),
                                                   );
-
                                                   try {
                                                     await purchasesRepository
                                                         .cancelPurchase(

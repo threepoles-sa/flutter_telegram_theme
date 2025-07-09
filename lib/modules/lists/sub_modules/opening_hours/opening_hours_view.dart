@@ -1,6 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:event_tracker/data/analytics_event.dart';
+import 'package:event_tracker/helper/event_sender.dart';
 import 'package:expansion_tile_group/expansion_tile_group.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +22,7 @@ import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/period.dart';
@@ -40,6 +43,9 @@ class OpeningHoursView extends StatelessWidget {
   final Function(List<WeekDay> weekDays)? onWeekDaysChanged;
 
   final AppServices appServices = GetIt.I<AppServices>();
+  final EventSender? _eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
   late final Salon salon;
   late final User user;
   late final bool isUserAdmin;
@@ -276,11 +282,24 @@ class OpeningHoursView extends StatelessWidget {
                       child: ExpansionTileGroup(
                         toggleType: ToggleType.expandOnlyCurrent,
                         spaceBetweenItem: 12,
-                        onItemChanged: (int index, bool isExpanded) => context
-                            .read<OpeningHoursCubit>()
-                            .changeFocusedDayIndex(
-                              isExpanded ? index : null,
+                        onItemChanged: (int index, bool isExpanded) {
+                          _eventSender?.addEvent(
+                            AnalyticsEvent(
+                              _eventTags.settingsChanged,
+                              properties: <String, dynamic>{
+                                'item_type': 'opening_hours',
+                                'action': 'expand_day',
+                                'day_index': index,
+                                'is_expanded': isExpanded,
+                              },
                             ),
+                          );
+                          context
+                              .read<OpeningHoursCubit>()
+                              .changeFocusedDayIndex(
+                                isExpanded ? index : null,
+                              );
+                        },
                         children: state.weekDays.map(
                           (WeekDay weekDay) {
                             final bool hasError =
@@ -401,22 +420,36 @@ class OpeningHoursView extends StatelessWidget {
                                           Switch(
                                         value:
                                             state.weekDays[weekDayIndex].isOpen,
-                                        onChanged: (bool? status) => state
-                                                .requestStatus.isLoading
-                                            ? null
-                                            : isFunctionActionAccessible(
-                                                context,
-                                              )
-                                                ? context
-                                                    .read<OpeningHoursCubit>()
-                                                    .changeStatus(
-                                                      weekDayIndex,
-                                                      !state
-                                                          .weekDays[
-                                                              weekDayIndex]
-                                                          .isOpen,
-                                                    )
-                                                : null,
+                                        onChanged: (bool? status) {
+                                          if (state.requestStatus.isLoading)
+                                            return;
+                                          if (!isFunctionActionAccessible(
+                                            context,
+                                          )) return;
+                                          _eventSender?.addEvent(
+                                            AnalyticsEvent(
+                                              _eventTags.settingsChanged,
+                                              properties: <String, dynamic>{
+                                                'item_type': 'opening_hours',
+                                                'action': 'toggle_day',
+                                                'day_index': weekDayIndex,
+                                                'old_value': state
+                                                    .weekDays[weekDayIndex]
+                                                    .isOpen,
+                                                'new_value': !state
+                                                    .weekDays[weekDayIndex]
+                                                    .isOpen,
+                                              },
+                                            ),
+                                          );
+                                          context
+                                              .read<OpeningHoursCubit>()
+                                              .changeStatus(
+                                                weekDayIndex,
+                                                !state.weekDays[weekDayIndex]
+                                                    .isOpen,
+                                              );
+                                        },
                                       ),
                                     ),
                                 ],
@@ -452,16 +485,33 @@ class OpeningHoursView extends StatelessWidget {
                                                     HitTestBehavior.opaque,
                                                 onTap: () async {
                                                   if (state.requestStatus
-                                                      .isLoading) {
-                                                    return;
-                                                  }
-
+                                                      .isLoading) return;
                                                   if (!isFunctionActionAccessible(
                                                     context,
-                                                  )) {
-                                                    return;
-                                                  }
+                                                  )) return;
                                                   if (isUserAdmin) {
+                                                    _eventSender?.addEvent(
+                                                      AnalyticsEvent(
+                                                        _eventTags
+                                                            .settingsChanged,
+                                                        properties: <String,
+                                                            dynamic>{
+                                                          'item_type':
+                                                              'opening_hours',
+                                                          'action': 'edit_from',
+                                                          'day_index':
+                                                              weekDayIndex,
+                                                          'period_index':
+                                                              periodIndex,
+                                                          'old_value': period
+                                                              .from
+                                                              .formatDateToTime(
+                                                            timeFormat:
+                                                                timeFormat,
+                                                          ),
+                                                        },
+                                                      ),
+                                                    );
                                                     final DateTime? pickedTime =
                                                         await DateTimeHelper
                                                             .timeDialogPicker(
@@ -507,15 +557,32 @@ class OpeningHoursView extends StatelessWidget {
                                                     HitTestBehavior.opaque,
                                                 onTap: () async {
                                                   if (state.requestStatus
-                                                      .isLoading) {
-                                                    return;
-                                                  }
+                                                      .isLoading) return;
                                                   if (!isFunctionActionAccessible(
                                                     context,
-                                                  )) {
-                                                    return;
-                                                  }
+                                                  )) return;
                                                   if (isUserAdmin) {
+                                                    _eventSender?.addEvent(
+                                                      AnalyticsEvent(
+                                                        _eventTags
+                                                            .settingsChanged,
+                                                        properties: <String,
+                                                            dynamic>{
+                                                          'item_type':
+                                                              'opening_hours',
+                                                          'action': 'edit_to',
+                                                          'day_index':
+                                                              weekDayIndex,
+                                                          'period_index':
+                                                              periodIndex,
+                                                          'old_value': period.to
+                                                              .formatDateToTime(
+                                                            timeFormat:
+                                                                timeFormat,
+                                                          ),
+                                                        },
+                                                      ),
+                                                    );
                                                     final DateTime? pickedTime =
                                                         await DateTimeHelper
                                                             .timeDialogPicker(
@@ -559,22 +626,38 @@ class OpeningHoursView extends StatelessWidget {
                                               GestureDetector(
                                                 behavior:
                                                     HitTestBehavior.opaque,
-                                                onTap: () => state
-                                                        .requestStatus.isLoading
-                                                    ? null
-                                                    : isFunctionActionAccessible(
-                                                        context,
-                                                      )
-                                                        ? context
-                                                            .read<
-                                                                OpeningHoursCubit>()
-                                                            .removePeriod(
-                                                              weekDayIndex:
-                                                                  weekDayIndex,
-                                                              periodIndex:
-                                                                  periodIndex,
-                                                            )
-                                                        : null,
+                                                onTap: () {
+                                                  if (state.requestStatus
+                                                      .isLoading) return;
+                                                  if (!isFunctionActionAccessible(
+                                                    context,
+                                                  )) return;
+                                                  _eventSender?.addEvent(
+                                                    AnalyticsEvent(
+                                                      _eventTags
+                                                          .settingsChanged,
+                                                      properties: <String,
+                                                          dynamic>{
+                                                        'item_type':
+                                                            'opening_hours',
+                                                        'action':
+                                                            'remove_period',
+                                                        'day_index':
+                                                            weekDayIndex,
+                                                        'period_index':
+                                                            periodIndex,
+                                                      },
+                                                    ),
+                                                  );
+                                                  context
+                                                      .read<OpeningHoursCubit>()
+                                                      .removePeriod(
+                                                        weekDayIndex:
+                                                            weekDayIndex,
+                                                        periodIndex:
+                                                            periodIndex,
+                                                      );
+                                                },
                                                 child: const Icon(
                                                   Icons.delete_outlined,
                                                   color: kRedColor,
@@ -591,43 +674,52 @@ class OpeningHoursView extends StatelessWidget {
                                 if (isUserAdmin)
                                   GestureDetector(
                                     behavior: HitTestBehavior.opaque,
-                                    onTap: () => state.requestStatus.isLoading
-                                        ? null
-                                        : isFunctionActionAccessible(
-                                            context,
-                                          )
-                                            ? context
-                                                .read<OpeningHoursCubit>()
-                                                .addPeriod(
-                                                  weekDayIndex,
-                                                  weekDay.periods.isEmpty
-                                                      ? Period(
-                                                          from: DateTime.now(),
-                                                          to: DateTime.now()
-                                                              .add(
-                                                            const Duration(
-                                                              hours: 1,
-                                                            ),
-                                                          ),
-                                                        )
-                                                      : Period(
-                                                          from: weekDay
-                                                              .periods.last.to
-                                                              .add(
-                                                            const Duration(
-                                                              hours: 1,
-                                                            ),
-                                                          ),
-                                                          to: weekDay
-                                                              .periods.last.to
-                                                              .add(
-                                                            const Duration(
-                                                              hours: 2,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                )
-                                            : null,
+                                    onTap: () {
+                                      if (state.requestStatus.isLoading) return;
+                                      if (!isFunctionActionAccessible(context))
+                                        return;
+                                      _eventSender?.addEvent(
+                                        AnalyticsEvent(
+                                          _eventTags.settingsChanged,
+                                          properties: <String, dynamic>{
+                                            'item_type': 'opening_hours',
+                                            'action': 'add_period',
+                                            'day_index': weekDayIndex,
+                                            'periods_count':
+                                                weekDay.periods.length,
+                                          },
+                                        ),
+                                      );
+                                      context
+                                          .read<OpeningHoursCubit>()
+                                          .addPeriod(
+                                            weekDayIndex,
+                                            weekDay.periods.isEmpty
+                                                ? Period(
+                                                    from: DateTime.now(),
+                                                    to: DateTime.now().add(
+                                                      const Duration(
+                                                        hours: 1,
+                                                      ),
+                                                    ),
+                                                  )
+                                                : Period(
+                                                    from: weekDay
+                                                        .periods.last.to
+                                                        .add(
+                                                      const Duration(
+                                                        hours: 1,
+                                                      ),
+                                                    ),
+                                                    to: weekDay.periods.last.to
+                                                        .add(
+                                                      const Duration(
+                                                        hours: 2,
+                                                      ),
+                                                    ),
+                                                  ),
+                                          );
+                                    },
                                     child: Padding(
                                       padding: const EdgeInsets.only(bottom: 8),
                                       child: RichText(
@@ -678,7 +770,18 @@ class OpeningHoursView extends StatelessWidget {
                               state.requestStatus.isLoading) {
                             return;
                           }
-
+                          _eventSender?.addEvent(
+                            AnalyticsEvent(
+                              _eventTags.settingsChanged,
+                              properties: <String, dynamic>{
+                                'item_type': 'opening_hours',
+                                'action': 'submit',
+                                'weekdays': state.weekDays
+                                    .map((WeekDay w) => w.toJson())
+                                    .toList(),
+                              },
+                            ),
+                          );
                           await context
                               .read<OpeningHoursCubit>()
                               .submitForm()

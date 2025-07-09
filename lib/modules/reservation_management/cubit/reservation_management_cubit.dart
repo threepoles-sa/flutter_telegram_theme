@@ -1,18 +1,20 @@
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
+import 'package:event_tracker/data/analytics_event.dart';
+import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/reservation_list_x.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
-import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -20,6 +22,7 @@ import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/global.dart';
 
 part 'reservation_management_state.dart';
@@ -31,6 +34,11 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   final AppSettingsCache _appSettingsCache;
   final User currentUser;
   final bool isDemoMode;
+
+  
+  final EventSender? eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+  final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
 
   ReservationManagementCubit(
     this._reservationRepository,
@@ -59,15 +67,27 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
   /// Initialize the cubit by loading initial data
   Future<void> init() async {
+    eventSender?.addEvent(
+      AnalyticsEvent(
+        shareekEventTags.reservationListLoadAttempt,
+        properties: <String, dynamic>{
+          'filter': state.filterData.toString(),
+          'action': 'refresh',
+        },
+      ),
+    );
     // Only initialize if we don't have data yet
-    if (state.requestStatus == RequestStatus.loading && state.reservations.data.isEmpty) {
-      final UserPreferences userPreferences = GetIt.I<UserSettingsCubit>().state.userPreferences;
+    if (state.requestStatus == RequestStatus.loading &&
+        state.reservations.data.isEmpty) {
+      final UserPreferences userPreferences =
+          GetIt.I<UserSettingsCubit>().state.userPreferences;
       await updateReservationGroup(
         userPreferences: userPreferences,
         reloadAllData: true,
       );
     }
   }
+
   /// Update the reservation group.
   ///
   /// Returns a [Future] of [bool] indicating the success of the operation.
@@ -76,6 +96,15 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     bool reloadAllData = false,
   }) async {
     try {
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          shareekEventTags.reservationListLoadAttempt,
+          properties: <String, dynamic>{
+            'filter': state.filterData.toString(),
+            'action': reloadAllData ? 'reload' : 'update',
+          },
+        ),
+      );
       List<User> specialists = List<User>.from(state.specialists);
       List<Service> services = List<Service>.from(state.allServices);
       List<ServicesPackage> servicesPackages =
@@ -136,6 +165,15 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
               (Either<ApiException, QueryList<Reservation>> value) =>
                   value.fold(
                 (ApiException error) {
+                  eventSender?.addEvent(
+                    AnalyticsEvent(
+                      shareekEventTags.reservationListLoadFailure,
+                      properties: <String, dynamic>{
+                        'error': error.message,
+                        'filter': state.filterData.toString(),
+                      },
+                    ),
+                  );
                   if (!isClosed) {
                     emit(
                       state.copyWith(
@@ -149,11 +187,19 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   return false;
                 },
                 (QueryList<Reservation> value) {
-            
                   final Map<String, List<Reservation>> newDailyReservations =
                       value.data.toList().groupIntoDays();
 
                   if (!isClosed) {
+                    eventSender?.addEvent(
+                      AnalyticsEvent(
+                        shareekEventTags.reservationListLoadSuccess,
+                        properties: <String, dynamic>{
+                          'count': value.data.length,
+                          'filter': state.filterData.toString(),
+                        },
+                      ),
+                    );
                     emit(
                       state.copyWith(
                         reservations: value,
@@ -174,6 +220,15 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         return result;
       }
     } catch (e, s) {
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          shareekEventTags.reservationListLoadFailure,
+          properties: <String, dynamic>{
+            'error': e.toString(),
+            'filter': state.filterData.toString(),
+          },
+        ),
+      );
       logger.e('Error on updateReservationGroup $e', error: e, stackTrace: s);
       if (!isClosed) emit(state.copyWith(requestStatus: RequestStatus.failure));
       return false;
@@ -182,6 +237,15 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
   Future<bool> loadMoreReservations() async {
     try {
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          shareekEventTags.reservationListLoadMoreAttempt,
+          properties: <String, dynamic>{
+            'filter': state.filterData.toString(),
+            'action': 'loadMore',
+          },
+        ),
+      );
       if (state.reservations.isLastPage) {
         return false;
       }
@@ -196,11 +260,29 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           .then(
             (Either<ApiException, QueryList<Reservation>> value) => value.fold(
               (ApiException error) {
+                eventSender?.addEvent(
+                  AnalyticsEvent(
+                    shareekEventTags.reservationListLoadMoreFailure,
+                    properties: <String, dynamic>{
+                      'error': error.message,
+                      'filter': state.filterData.toString(),
+                    },
+                  ),
+                );
                 logger.e('Load more reservations error: $error');
                 return false;
               },
               (QueryList<Reservation> value) {
-                
+                eventSender?.addEvent(
+                  AnalyticsEvent(
+                    shareekEventTags.reservationListLoadMoreSuccess,
+                    properties: <String, dynamic>{
+                      'count': value.data.length,
+                      'filter': state.filterData.toString(),
+                    },
+                  ),
+                );
+
                 final Map<String, List<Reservation>> newDailyReservations =
                     value.data.toList().groupIntoDays();
 
