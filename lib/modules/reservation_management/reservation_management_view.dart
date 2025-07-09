@@ -91,7 +91,11 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
 
       appServices.checkSetup(
         context: context,
-        onCompleteSetup: () => AutoTabsRouter.of(context).setActiveIndex(3),
+        onCompleteSetup: () {
+          if (mounted) {
+            AutoTabsRouter.of(context).setActiveIndex(3);
+          }
+        },
       );
     });
 
