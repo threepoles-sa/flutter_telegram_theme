@@ -18,6 +18,8 @@ class ServicesTab extends StatelessWidget {
   final Widget loadingWidget;
   final StackRouter appRouter;
   final Function()? onServicesChanged;
+  final EventSender? eventSender;
+  final ShareekEventTags? eventTags;
 
   const ServicesTab({
     required this.services,
@@ -37,6 +39,8 @@ class ServicesTab extends StatelessWidget {
     required this.loadingWidget,
     required this.appRouter,
     required this.onServicesChanged,
+    required this.eventSender,
+    required this.eventTags,
     super.key,
   });
 
@@ -90,7 +94,20 @@ class ServicesTab extends StatelessWidget {
                       shrinkWrap: true,
                       dragStartBehavior: DragStartBehavior.start,
                       buildDefaultDragHandles: false,
-                      onReorder: onReorderServices,
+                      onReorder: (int oldIndex, int newIndex) {
+                        eventSender?.addEvent(
+                          AnalyticsEvent(
+                            eventTags?.itemClicked ?? 'item_clicked',
+                            properties: <String, dynamic>{
+                              'item_name': 'service_reorder',
+                              'action': 'reorder',
+                              'old_index': oldIndex,
+                              'new_index': newIndex,
+                            },
+                          ),
+                        );
+                        onReorderServices(oldIndex, newIndex);
+                      },
                       proxyDecorator: proxyDecorator,
                       children: services
                           .map(
@@ -133,19 +150,41 @@ class ServicesTab extends StatelessWidget {
                                         ? null
                                         : Switch(
                                             value: service.isActive,
-                                            onChanged: (bool value) =>
-                                                onServiceStatusChanged(service),
+                                            onChanged: (bool value) {
+                                              eventSender?.addEvent(
+                                                AnalyticsEvent(
+                                                  eventTags?.itemClicked ??
+                                                      'item_clicked',
+                                                  properties: <String, dynamic>{
+                                                    'item_name': 'service_status',
+                                                    'action':
+                                                        value ? 'activate' : 'deactivate',
+                                                    'service_id': service.id,
+                                                  },
+                                                ),
+                                              );
+                                              onServiceStatusChanged(service);
+                                            },
                                           ),
                                     onPress: () async {
                                       if (!isUserSpecialist) {
+                                        eventSender?.addEvent(
+                                          AnalyticsEvent(
+                                            eventTags?.itemClicked ?? 'item_clicked',
+                                            properties: <String, dynamic>{
+                                              'item_name': 'edit_service',
+                                              'action': 'open',
+                                              'service_id': service.id,
+                                            },
+                                          ),
+                                        );
                                         await appRouter.push(
                                           ServiceEditingRoute(
                                             service: service,
                                             onServiceUpdated:
                                                 (Service? updatedService) {
                                               if (updatedService != null) {
-                                                onServiceUpdated(
-                                                    updatedService);
+                                                onServiceUpdated(updatedService);
                                               }
                                             },
                                           ),

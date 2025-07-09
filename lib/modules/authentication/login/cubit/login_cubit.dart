@@ -2,12 +2,15 @@ import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_udid/flutter_udid.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -15,6 +18,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -28,6 +32,7 @@ part 'login_state.dart';
 
 class LoginCubit extends Cubit<LoginState> {
   final UserRepository _userRepository;
+  final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
 
   LoginCubit({
     required UserRepository userRepository,
@@ -107,20 +112,6 @@ class LoginCubit extends Cubit<LoginState> {
     }
   }
 
-  Future<void> changeAccountType(UserRole userRole) async {
-    final int phoneNumberLength =
-        state.selectedCountry.intlCountry?.maxLength ?? 0;
-
-    final LoginState loginState = state.copyWith(
-      userRole: userRole,
-      loginStatus: state.phoneNumber.length == phoneNumberLength
-          ? RequestStatus.ready
-          : null,
-    );
-
-    emit(loginState);
-  }
-
   void startLoginProcess() =>
       emit(state.copyWith(loginStatus: RequestStatus.loading));
 
@@ -128,8 +119,21 @@ class LoginCubit extends Cubit<LoginState> {
     required BuildContext context,
     required String password,
     required bool isViaQuickLogin,
+    EventSender? eventSender,
   }) async {
     emit(state.copyWith(loginStatus: RequestStatus.loading));
+    final Map<String, dynamic> properties = <String, dynamic>{
+      'dial_code': state.selectedCountry.phoneCode,
+      'phone_number': state.phoneNumber,
+      'is_via_quick_login': isViaQuickLogin,
+    };
+
+    eventSender?.addEvent(
+      AnalyticsEvent(
+        shareekEventTags.loginAttempt,
+        properties: properties,
+      ),
+    );
     await _userRepository
         .login(
           dialCode: state.selectedCountry.phoneCode,
@@ -143,12 +147,28 @@ class LoginCubit extends Cubit<LoginState> {
         .then(
           (Either<ApiException, Map<String, dynamic>> value) =>
               value.fold((ApiException l) {
+            eventSender?.addEvent(
+              AnalyticsEvent(
+                shareekEventTags.loginFailed,
+                properties: properties,
+              ),
+            );
             CustomSnackBar.error(
               context,
               message: l.message,
             );
             emit(state.copyWith(loginStatus: RequestStatus.failure));
           }, (Map<String, dynamic> data) async {
+            eventSender?.addEvent(
+              AnalyticsEvent(
+                shareekEventTags.logIn,
+                properties: <String, dynamic>{
+                  AppStrings.userId:
+                      data['data']['attributes']['user_id'] ?? '',
+                  ...properties,
+                },
+              ),
+            );
             await GetIt.I<AppServices>()
                 .signIn(
               user: User(
@@ -162,6 +182,14 @@ class LoginCubit extends Cubit<LoginState> {
             )
                 .then((value) async {
               emit(state.copyWith(loginStatus: RequestStatus.success));
+              eventSender?.addRouteToEvent(
+                NavigationBarRoute.name,
+                properties: <String, dynamic>{
+                  AppStrings.userId:
+                      data['data']['attributes']['user_id'] ?? '',
+                  ...properties,
+                },
+              );
               await context.appRouter.pushAndPopUntil(
                 NavigationBarRoute(
                   onInit: () {

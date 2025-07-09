@@ -7,6 +7,8 @@ class PurchasesTab extends StatefulWidget {
   final TextStyle? chartsTextStyle;
   final TextDirection textDirection;
   final TabController tabController;
+  final ShareekEventTags eventTags;
+  final EventSender? eventSender;
 
   const PurchasesTab({
     required this.isForSpecialist,
@@ -15,6 +17,8 @@ class PurchasesTab extends StatefulWidget {
     required this.chartsTextStyle,
     required this.textDirection,
     required this.tabController,
+    required this.eventTags,
+    this.eventSender,
     super.key,
   });
 
@@ -83,6 +87,8 @@ class _PurchasesTabState extends State<PurchasesTab>
           chartsTextStyle: widget.chartsTextStyle,
           tabController: widget.tabController,
           easyRefreshController: easyRefreshController,
+          eventTags: widget.eventTags,
+          eventSender: widget.eventSender,
         ),
         Expanded(
           child: EasyRefresh.builder(
@@ -94,9 +100,18 @@ class _PurchasesTabState extends State<PurchasesTab>
             scrollBehaviorBuilder: (ScrollPhysics? physics) =>
                 const BouncingScrollBehavior(),
             onRefresh: () async {
+              widget.eventSender?.addEvent(
+                AnalyticsEvent(
+                  widget.eventTags.itemClicked,
+                  properties: <String, dynamic>{
+                    'item_type': 'report_tab',
+                    'tab_type': 'purchases',
+                    'action': 'refresh',
+                  },
+                ),
+              );
               final String? error =
                   await context.read<ReportsCubit>().fetchPurchasesReport();
-
               if (error?.isNotBlank ?? false) {
                 context.showErrorSnackBar(
                   message: error ?? LocaleKeys.error_happened.tr(),
@@ -186,6 +201,8 @@ class _PurchasesFilterHeader extends StatelessWidget {
   final TextStyle? chartsTextStyle;
   final TabController tabController;
   final EasyRefreshController easyRefreshController;
+  final ShareekEventTags eventTags;
+  final EventSender? eventSender;
 
   const _PurchasesFilterHeader({
     required this.isForSpecialist,
@@ -194,6 +211,8 @@ class _PurchasesFilterHeader extends StatelessWidget {
     required this.chartsTextStyle,
     required this.tabController,
     required this.easyRefreshController,
+    required this.eventTags,
+    this.eventSender,
     Key? key,
   }) : super(key: key);
 
@@ -239,47 +258,72 @@ class _PurchasesFilterHeader extends StatelessWidget {
               title: filter.periodFilter != null
                   ? filter.periodFilter!.title.tr()
                   : '${startDate.formatDate(dateFormat: dateFormat)} - ${endDate.formatDate(dateFormat: dateFormat)}',
-              onTap: () => CustomBottomSheet.filterDatePicker(
-                context: context,
-                showPredefinedRanges: true,
-                maxDate: DateTime.now(),
-                isDateFilterFixed: filter.isDateFilterFixed,
-                periodFilter: filter.periodFilter,
-                startDate: filter.startDate,
-                endDate: filter.endDate,
-                onConfirm: (
-                  DateTime? startDate,
-                  DateTime? endDate,
-                  PeriodFilter? periodFilter,
-                  bool isDateFilterFixed,
-                  bool isAllMonthsSelected,
-                ) {
-                  final DateTime? startDateX =
-                      periodFilter != null ? periodFilter.startDate : startDate;
-                  final DateTime endDateX =
-                      (periodFilter != null ? periodFilter.endDate : endDate) ??
-                          startDateX ??
-                          DateTime.now();
-
-                  final int difference =
-                      endDateX.difference(startDateX!).inDays;
-
-                  context.read<ReportsCubit>().setPurchasesReportFilterData(
-                        filter.copyWith(
-                          startDate: startDate,
-                          endDate: endDate,
-                          isDateFilterFixed: isDateFilterFixed,
-                          isAllMonthsSelected: isAllMonthsSelected,
-                          periodFilter: periodFilter,
-                          clearPeriodFilter: periodFilter == null,
-                          groupBy:
-                              difference > 30 ? GroupBy.month : GroupBy.day,
-                        ),
-                      );
-
-                  easyRefreshController.callRefresh();
-                },
-              ),
+              onTap: () {
+                eventSender?.addEvent(
+                  AnalyticsEvent(
+                    eventTags.itemClicked,
+                    properties: <String, dynamic>{
+                      'item_type': 'report_filter',
+                      'filter_type': 'purchases',
+                      'filter': filter.toString(),
+                    },
+                  ),
+                );
+                CustomBottomSheet.filterDatePicker(
+                  context: context,
+                  showPredefinedRanges: true,
+                  maxDate: DateTime.now(),
+                  isDateFilterFixed: filter.isDateFilterFixed,
+                  periodFilter: filter.periodFilter,
+                  startDate: filter.startDate,
+                  endDate: filter.endDate,
+                  onConfirm: (
+                    DateTime? startDate,
+                    DateTime? endDate,
+                    PeriodFilter? periodFilter,
+                    bool isDateFilterFixed,
+                    bool isAllMonthsSelected,
+                  ) {
+                    eventSender?.addEvent(
+                      AnalyticsEvent(
+                        eventTags.itemClicked,
+                        properties: <String, dynamic>{
+                          'item_type': 'report_filter',
+                          'filter_type': 'purchases',
+                          'action': 'confirm',
+                          'filter': filter.toString(),
+                          'start_date': startDate?.toIso8601String(),
+                          'end_date': endDate?.toIso8601String(),
+                          'period_filter': periodFilter?.toString(),
+                        },
+                      ),
+                    );
+                    final DateTime? startDateX = periodFilter != null
+                        ? periodFilter.startDate
+                        : startDate;
+                    final DateTime endDateX = (periodFilter != null
+                            ? periodFilter.endDate
+                            : endDate) ??
+                        startDateX ??
+                        DateTime.now();
+                    final int difference =
+                        endDateX.difference(startDateX!).inDays;
+                    context.read<ReportsCubit>().setPurchasesReportFilterData(
+                          filter.copyWith(
+                            startDate: startDate,
+                            endDate: endDate,
+                            isDateFilterFixed: isDateFilterFixed,
+                            isAllMonthsSelected: isAllMonthsSelected,
+                            periodFilter: periodFilter,
+                            clearPeriodFilter: periodFilter == null,
+                            groupBy:
+                                difference > 30 ? GroupBy.month : GroupBy.day,
+                          ),
+                        );
+                    easyRefreshController.callRefresh();
+                  },
+                );
+              },
             ),
           ),
         );

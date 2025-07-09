@@ -1,6 +1,7 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -8,6 +9,7 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
@@ -197,6 +199,19 @@ class AppServicesImplementation extends AppServices {
     required VerificationPurpose verificationPurpose,
     required BuildContext context,
   }) async {
+    // Update user Id in EventSender
+    if (GetIt.I.isRegistered<EventSender>()) {
+      GetIt.I<EventSender>().setUserId(user.id);
+    } else {
+      GetIt.I.registerSingleton<EventSender>(
+        EventSender(
+          providerUrl: Env.eventTrackerUrl,
+          userId: user.id,
+          deviceId: deviceId,
+        ),
+      );
+    }
+
     // Updating user id in cache object
     appSettingsCache = appSettingsCache.copyWith(userId: user.id ?? '0');
 
@@ -326,12 +341,10 @@ class AppServicesImplementation extends AppServices {
                 (authSettings?.isSwitchUserEnable ?? false),
           ) ??
           AuthSettings(
-            quickLoginUserPhoneNumber: !kIsWeb
-                ? authSettings?.quickLoginUserPhoneNumber
-                : null,
-            isQuickLoginOwner: !kIsWeb
-                ? authSettings?.isQuickLoginOwner ?? false
-                : false,
+            quickLoginUserPhoneNumber:
+                !kIsWeb ? authSettings?.quickLoginUserPhoneNumber : null,
+            isQuickLoginOwner:
+                !kIsWeb ? authSettings?.isQuickLoginOwner ?? false : false,
             loggedUserData:
                 authSettings?.loggedUserData ?? <String, UserToken>{},
             isSwitchUserEnable: !isLogoutPermanently &&

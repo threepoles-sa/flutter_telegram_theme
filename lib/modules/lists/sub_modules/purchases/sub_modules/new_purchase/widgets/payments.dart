@@ -7,6 +7,8 @@ class Payments extends StatelessWidget {
   final TextEditingController creditController;
   final FocusNode creditNode;
   final String currency;
+  final EventSender? eventSender;
+  final ShareekEventTags eventTags;
 
   const Payments({
     required this.costForm,
@@ -14,6 +16,8 @@ class Payments extends StatelessWidget {
     required this.creditController,
     required this.creditNode,
     required this.currency,
+    required this.eventSender,
+    required this.eventTags,
     this.onPurchaseAdded,
     super.key,
   });
@@ -73,9 +77,18 @@ class Payments extends StatelessWidget {
                               creditController.clear();
                               context
                                   .read<NewPurchaseCubit>()
-                                  .selectPaymentMethod(
-                                    paymentMethod,
-                                  );
+                                  .selectPaymentMethod(paymentMethod);
+                              // Analytics event for payment method selection
+                              eventSender?.addEvent(
+                                AnalyticsEvent(
+                                  eventTags.itemClicked,
+                                  properties: <String, dynamic>{
+                                    'item_name': 'payment_method',
+                                    'action': 'select',
+                                    'method': paymentMethod.name,
+                                  },
+                                ),
+                              );
                             }
                           },
                           child: Container(
@@ -376,8 +389,21 @@ class Payments extends StatelessWidget {
                   if (state.requestStatus.isLoading) {
                     return;
                   }
-
                   if (costForm.currentState?.validate() ?? false) {
+                    // Analytics event for confirm button
+                    eventSender?.addEvent(
+                      AnalyticsEvent(
+                        eventTags.purchaseCompleted,
+                        properties: <String, dynamic>{
+                          'item_name': 'purchase',
+                          'action': 'confirm',
+                          'payment_method': state.paymentMethod.name,
+                          'cash': state.cash,
+                          'credit': state.credit,
+                          'total': state.cost,
+                        },
+                      ),
+                    );
                     await context
                         .read<NewPurchaseCubit>()
                         .createPurchase(

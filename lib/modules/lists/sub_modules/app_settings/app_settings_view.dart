@@ -1,6 +1,8 @@
 import 'package:app_settings/app_settings.dart' as os_settings;
 import 'package:auto_route/annotations.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:event_tracker/data/analytics_event.dart';
+import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,6 +17,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
@@ -43,6 +46,10 @@ class AppSettingsView extends StatefulWidget {
 class _AppSettingsViewState extends State<AppSettingsView> {
   final AppServices appServices = GetIt.I.get<AppServices>();
   final UserSettingsCubit userSettingsCubit = GetIt.I.get<UserSettingsCubit>();
+
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  final EventSender? _eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
 
   late final UserPreferences userPreferences =
       userSettingsCubit.state.userPreferences;
@@ -105,11 +112,16 @@ class _AppSettingsViewState extends State<AppSettingsView> {
       );
 
   Future<void> _updateQuickLogin(BuildContext context, bool newValue) async {
+    final bool oldValue = context
+        .read<AppSettingsCubit>()
+        .state
+        .authSettings
+        .isQuickLoginEnabled(!kIsWeb ? user.phoneNumber ?? '' : '');
+
     // If the quick login is disabled, check if the device supports the bio.
     // If the quick login is enabled, directly update the status to. (no need to check the bio)
     if (newValue) {
       final bool isDeviceSupported = await bioAuth.isDeviceSupported;
-
       if (isDeviceSupported) {
         await bioAuth.isAuthorizedToLogin().then(
           (bool value) {
@@ -119,20 +131,48 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                     .read<AppSettingsCubit>()
                     .updateQuickLoginStatus(newValue)
                     .then(
-                      (String? value) => context.mounted
-                          ? value.isNotBlank
-                              ? CustomSnackBar.error(
-                                  context,
-                                  message: value ?? '',
-                                )
-                              : CustomSnackBar.successful(
-                                  context,
-                                  message: LocaleKeys
-                                      .quick_login_enabled_successfully
-                                      .tr(),
-                                )
-                          : null,
-                    );
+                  (String? value) {
+                    if (context.mounted) {
+                      if (value.isNotBlank) {
+                        // Failure event
+                        _eventSender?.addEvent(
+                          AnalyticsEvent(
+                            _eventTags.settingsChanged,
+                            properties: <String, dynamic>{
+                              'item_type': 'app_setting',
+                              'setting_type': 'quick_login',
+                              'old_value': oldValue,
+                              'new_value': newValue,
+                              'error': value,
+                            },
+                          ),
+                        );
+                        CustomSnackBar.error(
+                          context,
+                          message: value ?? '',
+                        );
+                      } else {
+                        // Success event
+                        _eventSender?.addEvent(
+                          AnalyticsEvent(
+                            _eventTags.settingsChanged,
+                            properties: <String, dynamic>{
+                              'item_type': 'app_setting',
+                              'setting_type': 'quick_login',
+                              'old_value': oldValue,
+                              'new_value': newValue,
+                            },
+                          ),
+                        );
+                        CustomSnackBar.successful(
+                          context,
+                          message:
+                              LocaleKeys.quick_login_enabled_successfully.tr(),
+                        );
+                      }
+                    }
+                  },
+                );
               } else {
                 context.showWarningSnackBar(
                   message: LocaleKeys.the_auth_process_was_not_completed.tr(),
@@ -145,8 +185,6 @@ class _AppSettingsViewState extends State<AppSettingsView> {
         if (!context.mounted) {
           return;
         }
-
-        // If the device doesn't support the bio, show the snackbar.
         CustomSnackBar.warning(
           context,
           message: LocaleKeys.your_device_not_enabled_locking_security.tr(),
@@ -159,22 +197,57 @@ class _AppSettingsViewState extends State<AppSettingsView> {
         );
       }
     } else {
-      // Directly update the status.
       context.read<AppSettingsCubit>().updateQuickLoginStatus(false).then(
-            (String? value) => context.mounted
-                ? value.isNotBlank
-                    ? CustomSnackBar.error(
-                        context,
-                        message: value ?? '',
-                      )
-                    : CustomSnackBar.successful(
-                        context,
-                        message:
-                            LocaleKeys.quick_login_disabled_successfully.tr(),
-                      )
-                : null,
-          );
+        (String? value) {
+          if (context.mounted) {
+            if (value.isNotBlank) {
+              // Failure event
+              _eventSender?.addEvent(
+                AnalyticsEvent(
+                  _eventTags.settingsChanged,
+                  properties: <String, dynamic>{
+                    'item_type': 'app_setting',
+                    'setting_type': 'quick_login',
+                    'old_value': oldValue,
+                    'new_value': newValue,
+                    'error': value,
+                  },
+                ),
+              );
+              CustomSnackBar.error(
+                context,
+                message: value ?? '',
+              );
+            } else {
+              CustomSnackBar.successful(
+                context,
+                message: LocaleKeys.quick_login_disabled_successfully.tr(),
+              );
+            }
+          }
+        },
+      );
     }
+  }
+
+  void _trackSettingChange({
+    required String settingType,
+    required dynamic oldValue,
+    required dynamic newValue,
+    required Future<void> Function() updateFn,
+  }) {
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        _eventTags.settingsChanged,
+        properties: <String, dynamic>{
+          'item_type': 'app_setting',
+          'setting_type': settingType,
+          'old_value': oldValue,
+          'new_value': newValue,
+        },
+      ),
+    );
+    updateFn();
   }
 
   @override
@@ -353,12 +426,20 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                                 trailing: ToggleButtons(
                                   constraints: toggleButtonConstraints,
                                   onPressed: (int index) {
-                                    context
-                                        .read<AppSettingsCubit>()
-                                        .updateLanguage(
-                                          context,
-                                          index == 0 ? 'ar' : 'en',
-                                        );
+                                    final String? oldValue =
+                                        state.userPreferences.language;
+                                    final String newValue =
+                                        index == 0 ? 'ar' : 'en';
+                                    _trackSettingChange(
+                                      settingType: 'language',
+                                      oldValue: oldValue,
+                                      newValue: newValue,
+                                      updateFn: () async {
+                                        context
+                                            .read<AppSettingsCubit>()
+                                            .updateLanguage(context, newValue);
+                                      },
+                                    );
                                   },
                                   isSelected: <bool>[
                                     state.userPreferences.language == 'ar',
@@ -383,47 +464,6 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                                 ),
                               ),
 
-                              // 2.5 Font size
-                              // getSettingItem(
-                              //   textTheme: textTheme,
-                              //   title: LocaleKeys.font_size.tr(),
-                              //   trailing: ToggleButtons(
-                              //     constraints: toggleButtonConstraints,
-                              //     splashColor: kTransparent,
-                              //     highlightColor: kTransparent,
-                              //     hoverColor: kTransparent,
-                              //     focusColor: kTransparent,
-                              //     onPressed: (int index) {
-                              //       context
-                              //           .read<AppSettingsCubit>()
-                              //           .updateFontSize(
-                              //             context,
-                              //             index == 0 ? 0 : 4,
-                              //           );
-                              //     },
-                              //     isSelected: <bool>[
-                              //       state.userPreferences.extraFontSize == 0,
-                              //       state.userPreferences.extraFontSize == 4,
-                              //     ],
-                              //     children: <Widget>[
-                              //       ToggleOption(
-                              //         title: LocaleKeys.regular.tr(),
-                              //         minWidth: 100.0,
-                              //         isSelected: state.userPreferences
-                              //                 .extraFontSize ==
-                              //             0,
-                              //       ),
-                              //       ToggleOption(
-                              //         title: LocaleKeys.large.tr(),
-                              //         minWidth: 100.0,
-                              //         isSelected: state.userPreferences
-                              //                 .extraFontSize ==
-                              //             4,
-                              //       ),
-                              //     ],
-                              //   ),
-                              // ),
-
                               // 2.6 Time format
                               getSettingItem(
                                 textTheme: textTheme,
@@ -434,12 +474,23 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                                 trailing: ToggleButtons(
                                   constraints: toggleButtonConstraints,
                                   onPressed: (int index) {
-                                    context
-                                        .read<AppSettingsCubit>()
-                                        .updateTimeFormat(
-                                          context,
-                                          index == 0 ? 'h:mm a' : 'HH:mm',
-                                        );
+                                    final String oldValue =
+                                        state.userPreferences.timeFormat;
+                                    final String newValue =
+                                        index == 0 ? 'h:mm a' : 'HH:mm';
+                                    _trackSettingChange(
+                                      settingType: 'time_format',
+                                      oldValue: oldValue,
+                                      newValue: newValue,
+                                      updateFn: () async {
+                                        context
+                                            .read<AppSettingsCubit>()
+                                            .updateTimeFormat(
+                                              context,
+                                              newValue,
+                                            );
+                                      },
+                                    );
                                   },
                                   isSelected: <bool>[
                                     state.userPreferences.timeFormat ==
@@ -498,13 +549,23 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                                         enabledBorder: dropDownDecoration,
                                       ),
                                       onChanged: (String? newValue) {
-                                        context
-                                            .read<AppSettingsCubit>()
-                                            .updateDateFormat(
-                                              context,
-                                              newValue ??
-                                                  kDefaultDateTimeFormat,
-                                            );
+                                        final String oldValue =
+                                            state.userPreferences.dateFormat;
+                                        final String actualNewValue =
+                                            newValue ?? kDefaultDateTimeFormat;
+                                        _trackSettingChange(
+                                          settingType: 'date_format',
+                                          oldValue: oldValue,
+                                          newValue: actualNewValue,
+                                          updateFn: () async {
+                                            context
+                                                .read<AppSettingsCubit>()
+                                                .updateDateFormat(
+                                                  context,
+                                                  actualNewValue,
+                                                );
+                                          },
+                                        );
                                       },
                                       items: kAvailableDateTimeFormats
                                           .map<DropdownMenuItem<String>>(

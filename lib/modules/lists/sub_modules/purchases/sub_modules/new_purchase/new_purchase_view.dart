@@ -5,6 +5,7 @@ import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,6 +32,7 @@ import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/outline_radio_button.dart';
 import 'package:salon_template/widgets/product_card.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/product.dart';
@@ -67,6 +69,10 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
 
   final AppServices appServices = GetIt.I<AppServices>();
+
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  final EventSender? _eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
 
   // App Data
   late final Salon salon = appServices.salon!;
@@ -120,10 +126,36 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
         ),
       );
 
-  void animatedJumpToPage(int page) => pageController.animateToPage(
-        page,
-        duration: kThemeAnimationDuration,
-        curve: Curves.easeInOut,
+  void animatedJumpToPage(int page) {
+    sendStepChangedEvent(page);
+    pageController.animateToPage(
+      page,
+      duration: kThemeAnimationDuration,
+      curve: Curves.easeInOut,
+    );
+  }
+
+  // --- Analytics event helpers ---
+  void sendStepChangedEvent(int step) => _eventSender?.addEvent(
+        AnalyticsEvent(
+          _eventTags.itemClicked,
+          properties: <String, dynamic>{
+            'item_name': 'new_purchase_step',
+            'step_index': step,
+            'salon_id': salon.id,
+          },
+        ),
+      );
+
+  void sendPurchaseCreatedEvent(Purchase purchase) => _eventSender?.addEvent(
+        AnalyticsEvent(
+          _eventTags.itemClicked,
+          properties: <String, dynamic>{
+            'item_name': 'purchase_created',
+            'purchase_id': purchase.id,
+            'salon_id': salon.id,
+          },
+        ),
       );
 
   @override
@@ -188,7 +220,6 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
             ) {
               final String timeFormat = settings.value1;
               final String dateFormat = settings.value2;
-
               final String currency =
                   settings.value3?.symbol ?? settings.value3?.code ?? '';
 
@@ -210,6 +241,7 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                           if (value) {
                             appRouter.maybePop();
                           } else {
+                            sendStepChangedEvent(state.activeIndex - 1);
                             context
                                 .read<NewPurchaseCubit>()
                                 .setActiveIndex(state.activeIndex - 1);
@@ -299,6 +331,7 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                               dateFormat: dateFormat,
                               timeFormat: timeFormat,
                               onNext: () {
+                                sendStepChangedEvent(1);
                                 context
                                     .read<NewPurchaseCubit>()
                                     .setActiveIndex(1);
@@ -311,6 +344,7 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                           Products(
                             currency: currency,
                             onNext: () {
+                              sendStepChangedEvent(2);
                               context
                                   .read<NewPurchaseCubit>()
                                   .setActiveIndex(2);
@@ -328,6 +362,8 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
 
                               animatedJumpToPage(2);
                             },
+                            eventSender: _eventSender,
+                            eventTags: _eventTags,
                           ),
 
                           // 2.3. The payments.
@@ -336,8 +372,15 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                             creditController: creditController,
                             creditNode: creditNode,
                             costForm: costForm,
-                            onPurchaseAdded: widget.onPurchaseAdded,
+                            onPurchaseAdded: (Purchase purchase) {
+                              sendPurchaseCreatedEvent(purchase);
+                              if (widget.onPurchaseAdded != null) {
+                                widget.onPurchaseAdded!(purchase);
+                              }
+                            },
                             currency: currency,
+                            eventSender: _eventSender,
+                            eventTags: _eventTags,
                           ),
                         ],
                       ),

@@ -3,8 +3,15 @@ part of '../new_purchase_view.dart';
 class Products extends StatefulWidget {
   final VoidCallback onNext;
   final String currency;
+  final EventSender? eventSender;
+  final ShareekEventTags eventTags;
 
-  const Products({required this.currency, required this.onNext, super.key});
+  const Products(
+      {required this.currency,
+      required this.onNext,
+      required this.eventSender,
+      required this.eventTags,
+      super.key});
 
   @override
   State<Products> createState() => _ProductsState();
@@ -74,7 +81,19 @@ class _ProductsState extends State<Products> {
             message: LocaleKeys.select_product_type.tr(),
           );
         }
-
+        // Event: add or edit product
+        widget.eventSender?.addEvent(
+          AnalyticsEvent(
+            widget.eventTags.itemClicked,
+            properties: <String, dynamic>{
+              'item_name': product == null ? 'add_product' : 'edit_product',
+              'product_name': productName,
+              'category': selectedCategory,
+              'price': price,
+              'quantity': quantity,
+            },
+          ),
+        );
         product == null
             ? context.read<NewPurchaseCubit>().addProduct(
                   selectedProduct?.copyWith(
@@ -153,7 +172,18 @@ class _ProductsState extends State<Products> {
                       final bool isSelected = category == selectedCategory;
                       return GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onTap: () => stater(() => selectedCategory = category),
+                        onTap: () {
+                          stater(() => selectedCategory = category);
+                          widget.eventSender?.addEvent(
+                            AnalyticsEvent(
+                              widget.eventTags.itemClicked,
+                              properties: <String, dynamic>{
+                                'item_name': 'select_product_category',
+                                'category': category,
+                              },
+                            ),
+                          );
+                        },
                         child: Container(
                           margin: const EdgeInsetsDirectional.only(
                             bottom: 12.0,
@@ -433,6 +463,15 @@ class _ProductsState extends State<Products> {
                                 currency: widget.currency,
                                 onRemove: () {
                                   if (!state.requestStatus.isLoading) {
+                                    widget.eventSender?.addEvent(
+                                      AnalyticsEvent(
+                                        widget.eventTags.itemClicked,
+                                        properties: <String, dynamic>{
+                                          'item_name': 'remove_product',
+                                          'product_name': product.name,
+                                        },
+                                      ),
+                                    );
                                     context
                                         .read<NewPurchaseCubit>()
                                         .removeProduct(product);
@@ -440,6 +479,15 @@ class _ProductsState extends State<Products> {
                                 },
                                 onPress: () {
                                   if (!state.requestStatus.isLoading) {
+                                    widget.eventSender?.addEvent(
+                                      AnalyticsEvent(
+                                        widget.eventTags.itemClicked,
+                                        properties: <String, dynamic>{
+                                          'item_name': 'edit_product',
+                                          'product_name': product.name,
+                                        },
+                                      ),
+                                    );
                                     newProductSheet(
                                       context: context,
                                       index: state.products.indexOf(product),
@@ -475,6 +523,14 @@ class _ProductsState extends State<Products> {
                         behavior: HitTestBehavior.opaque,
                         onTap: () {
                           if (!state.requestStatus.isLoading) {
+                            widget.eventSender?.addEvent(
+                              AnalyticsEvent(
+                                widget.eventTags.itemClicked,
+                                properties: <String, dynamic>{
+                                  'item_name': 'add_product_button',
+                                },
+                              ),
+                            );
                             newProductSheet(context: context);
                           }
                         },

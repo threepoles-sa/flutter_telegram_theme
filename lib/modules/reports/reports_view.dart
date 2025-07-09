@@ -4,6 +4,8 @@ import 'package:dartz/dartz.dart' hide State;
 import 'package:dashed_line/dashed_line.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:easy_refresh/easy_refresh.dart';
+import 'package:event_tracker/helper/event_sender.dart';
+import 'package:event_tracker/data/analytics_event.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,6 +23,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/reports/cubit/reports_cubit.dart';
 import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
@@ -50,6 +53,9 @@ class ReportsView extends StatefulWidget {
 class _ReportsViewState extends State<ReportsView>
     with TickerProviderStateMixin {
   final AppServices appServices = GetIt.I<AppServices>();
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  final EventSender? _eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
   late final bool isForSpecialist =
       appServices.user?.role.isSpecialist ?? false;
 
@@ -405,6 +411,8 @@ class _ReportsViewState extends State<ReportsView>
                               isForSpecialist: isForSpecialist,
                               dateFormat: dateFormat,
                               currency: currency,
+                              eventTags: _eventTags,
+                              eventSender: _eventSender,
                             ),
                           ),
                           Padding(
@@ -416,6 +424,8 @@ class _ReportsViewState extends State<ReportsView>
                               chartsTextStyle: chartsTextStyle,
                               textDirection: textDirection,
                               tabController: tabController,
+                              eventTags: _eventTags,
+                              eventSender: _eventSender,
                             ),
                           ),
                           if (isForSpecialist == false)
@@ -427,6 +437,8 @@ class _ReportsViewState extends State<ReportsView>
                                 chartsTextStyle: chartsTextStyle,
                                 textDirection: textDirection,
                                 tabController: tabController,
+                                eventTags: _eventTags,
+                                eventSender: _eventSender,
                               ),
                             ),
                         ],

@@ -4,6 +4,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,6 +20,7 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/cubit/services_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -56,6 +58,10 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
   final ScrollController servicesController = ScrollController();
   final AppServices appServices = GetIt.I<AppServices>();
 
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  final EventSender? _eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+
   late Salon salon;
   late User user;
   late bool isUserSpecialist;
@@ -70,6 +76,17 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     salon = appServices.salon ?? kNullSalon;
     user = appServices.user ?? kNullUser;
     isUserSpecialist = user.role.isSpecialist;
+    // Analytics: view event
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        _eventTags.screenView,
+        properties: <String, dynamic>{
+          'item_name': 'services_management',
+          'user_id': user.id,
+          'salon_id': salon.id,
+        },
+      ),
+    );
   }
 
   Widget reorderLines(int index) => ReorderableDragStartListener(
@@ -218,7 +235,25 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
 
               tabController.animation!.addListener(() {
                 if (tabController.animation != null) {
-                  cubit.onTabChanged((tabController.animation!.value).round());
+                  final int tabIndex =
+                      (tabController.animation!.value).round();
+                  cubit.onTabChanged(tabIndex);
+
+                  // Analytics: tab change
+                  _eventSender?.addEvent(
+                    AnalyticsEvent(
+                      _eventTags.contentViewed,
+                      properties: <String, dynamic>{
+                        'item_name': tabIndex == 0
+                            ? 'services_tab'
+                            : 'services_packages_tab',
+                        'action': 'tab_change',
+                        'tab_index': tabIndex,
+                        'user_id': user.id,
+                        'salon_id': salon.id,
+                      },
+                    ),
+                  );
                 }
               });
 
@@ -308,6 +343,8 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                             cardPadding: cardPadding,
                             servicesController: servicesController,
                             serviceGridKey: serviceGridKey,
+                            eventSender: _eventSender,
+                            eventTags: _eventTags,
                             onServiceUpdated: (Service service)  {
                                context
                                   .read<ServicesManagementCubit>()
@@ -315,9 +352,21 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                               
                               widget.onServicesChanged?.call();
                             },
-                            onServiceStatusChanged: (Service service) => context
-                                .read<ServicesManagementCubit>()
-                                .setServiceStatus(service, !service.isActive),
+                            onServiceStatusChanged: (Service service) {
+                              context.read<ServicesManagementCubit>().setServiceStatus(service, !service.isActive);
+                              _eventSender?.addEvent(
+                                AnalyticsEvent(
+                                  _eventTags.itemClicked,
+                                  properties: <String, dynamic>{
+                                    'item_name': 'service_status',
+                                    'action': !service.isActive ? 'activate' : 'deactivate',
+                                    'service_id': service.id,
+                                    'user_id': user.id,
+                                    'salon_id': salon.id,
+                                  },
+                                ),
+                              );
+                            },
                             onReorderServices: context
                                 .read<ServicesManagementCubit>()
                                 .onReorderServices,
@@ -355,19 +404,29 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                             cardPadding: cardPadding,
                             servicesGroupsController: servicesGroupsController,
                             serviceGroupGridKey: serviceGroupGridKey,
+                            eventSender: _eventSender,
+                            eventTags: _eventTags,
                             onPackageUpdated: (ServicesPackage package) {
                               context
                                   .read<ServicesManagementCubit>()
                                   .updateServicePackage(package);
                               widget.onServicesChanged?.call();
                             },
-                            onPackageStatusChanged: (ServicesPackage package) =>
-                                context
-                                    .read<ServicesManagementCubit>()
-                                    .setServicePackageStatus(
-                                      package,
-                                      !package.isActive,
-                                    ),
+                            onPackageStatusChanged: (ServicesPackage package) {
+                              context.read<ServicesManagementCubit>().setServicePackageStatus(package, !package.isActive);
+                              _eventSender?.addEvent(
+                                AnalyticsEvent(
+                                  _eventTags.itemClicked,
+                                  properties: <String, dynamic>{
+                                    'item_name': 'service_package_status',
+                                    'action': !package.isActive ? 'activate' : 'deactivate',
+                                    'package_id': package.id,
+                                    'user_id': user.id,
+                                    'salon_id': salon.id,
+                                  },
+                                ),
+                              );
+                            },
                             onReorderServicesPackages: context
                                 .read<ServicesManagementCubit>()
                                 .onReorderServicesPackages,
@@ -399,44 +458,46 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                           ) {
                             final bool isServicesTab = state.tabIndex == 0;
                             return ElevatedButton(
-                              onPressed: () async =>
-                                  isFunctionActionAccessible()
-                                      ? isServicesTab
-                                          ? appRouter.push(
-                                              ServiceEditingRoute(
-                                                onServiceCreated:
-                                                    (Service? service) {
-                                                  if (service != null) {
-                                                    context
-                                                        .read<
-                                                            ServicesManagementCubit>()
-                                                        .addNewService(service);
-                                                    widget.onServicesChanged
-                                                        ?.call();
-                                                  }
-                                                },
-                                              ),
-                                            )
-                                          : appRouter.push(
-                                              ServicesPackageEditingRoute(
-                                                availableServices:
-                                                    state.selectedServices,
-                                                onPackageCreated:
-                                                    (ServicesPackage? value) {
-                                                  if (value != null) {
-                                                    context
-                                                        .read<
-                                                            ServicesManagementCubit>()
-                                                        .addNewServicePackage(
-                                                          value,
-                                                        );
-                                                    widget.onServicesChanged
-                                                        ?.call();
-                                                  }
-                                                },
-                                              ),
-                                            )
-                                      : null,
+                              onPressed: () async {
+                                // Analytics: add button click
+                                _eventSender?.addEvent(
+                                  AnalyticsEvent(
+                                    _eventTags.itemClicked,
+                                    properties: <String, dynamic>{
+                                      'item_name': isServicesTab ? 'add_service' : 'add_service_package',
+                                      'action': 'click',
+                                      'user_id': user.id,
+                                      'salon_id': salon.id,
+                                    },
+                                  ),
+                                );
+                                if (isFunctionActionAccessible()) {
+                                  if (isServicesTab) {
+                                    await appRouter.push(
+                                      ServiceEditingRoute(
+                                        onServiceCreated: (Service? service) {
+                                          if (service != null) {
+                                            context.read<ServicesManagementCubit>().addNewService(service);
+                                            widget.onServicesChanged?.call();
+                                          }
+                                        },
+                                      ),
+                                    );
+                                  } else {
+                                    await appRouter.push(
+                                      ServicesPackageEditingRoute(
+                                        availableServices: state.selectedServices,
+                                        onPackageCreated: (ServicesPackage? value) {
+                                          if (value != null) {
+                                            context.read<ServicesManagementCubit>().addNewServicePackage(value);
+                                            widget.onServicesChanged?.call();
+                                          }
+                                        },
+                                      ),
+                                    );
+                                  }
+                                }
+                              },
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 12,

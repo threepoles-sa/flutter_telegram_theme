@@ -6,6 +6,8 @@ import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+import 'package:event_tracker/data/analytics_event.dart';
+import 'package:event_tracker/helper/event_sender.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,6 +20,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
@@ -33,9 +36,14 @@ part 'register_state.dart';
 class RegisterCubit extends Cubit<RegisterState> {
   final UserRepository _userRepository;
   final SalonRepository _salonRepository;
+  final EventSender? eventSender;
+  final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
 
-  RegisterCubit(this._salonRepository, this._userRepository)
-      : super(
+  RegisterCubit(
+    this._salonRepository,
+    this._userRepository, {
+    this.eventSender,
+  }) : super(
           RegisterState(
             selectedCountry: CountryHelper.getInitialPhoneCountry(),
           ),
@@ -164,6 +172,16 @@ class RegisterCubit extends Cubit<RegisterState> {
   /// - salonLogo [PlatformFile] is optional. Is used here to avoid 'The MultipartFile has already been finalized.'
   /// - commercialRegister [PlatformFile] is optional. Is used here to avoid 'The MultipartFile has already been finalized.'
   Future<void> registerSalon(BuildContext context) async {
+    eventSender?.addEvent(
+      AnalyticsEvent(
+        shareekEventTags.registrationAttempt,
+        properties: <String, dynamic>{
+          'phone': state.phoneNumber,
+          'dial_code': state.selectedCountry.phoneCode,
+          'country': state.selectedCountry.countryCode,
+        },
+      ),
+    );
     emit(
       state.copyWith(
         requestStatus: RequestStatus.loading,
@@ -219,10 +237,31 @@ class RegisterCubit extends Cubit<RegisterState> {
           .then(
             (Either<ApiException, Map<String, dynamic>> value) =>
                 value.fold((ApiException l) {
+              eventSender?.addEvent(
+                AnalyticsEvent(
+                  shareekEventTags.registrationFailed,
+                  properties: <String, dynamic>{
+                    'phone': state.phoneNumber,
+                    'dial_code': state.selectedCountry.phoneCode,
+                    'country': state.selectedCountry.countryCode,
+                    'error': l.message,
+                  },
+                ),
+              );
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               context.showErrorSnackBar(message: l.message);
               // ignore: always_specify_types
             }, (Map<String, dynamic> data) async {
+              eventSender?.addEvent(
+                AnalyticsEvent(
+                  shareekEventTags.registrationSuccess,
+                  properties: <String, dynamic>{
+                    'phone': state.phoneNumber,
+                    'dial_code': state.selectedCountry.phoneCode,
+                    'country': state.selectedCountry.countryCode,
+                  },
+                ),
+              );
               logger.i('Salon registered successfully');
               context.appRouter.push(
                 OtpRoute(
@@ -240,6 +279,17 @@ class RegisterCubit extends Cubit<RegisterState> {
             }),
           );
     } catch (e, s) {
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          shareekEventTags.registrationFailed,
+          properties: <String, dynamic>{
+            'phone': state.phoneNumber,
+            'dial_code': state.selectedCountry.phoneCode,
+            'country': state.selectedCountry.countryCode,
+            'error': e.toString(),
+          },
+        ),
+      );
       logger.e('Error while registering salon', error: e, stackTrace: s);
       if (context.mounted) {
         context.showErrorSnackBar(message: LocaleKeys.error_happened.tr());
