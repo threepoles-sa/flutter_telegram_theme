@@ -51,13 +51,15 @@ class BaseViewCubit extends Cubit<BaseViewState> {
       onConnectivityChanged?.call(results);
       if (isConnected && !previousConnectionStatus) {
         _toastToBannerTimer?.cancel();
-        emit(
-          state.copyWith(
-            isConnected: true,
-            showConnectivityBanner: true,
-            showOnlineToast: true,
-          ),
-        );
+        if (!isClosed) {
+          emit(
+            state.copyWith(
+              isConnected: true,
+              showConnectivityBanner: true,
+              showOnlineToast: true,
+            ),
+          );
+        }
 
         Future<void>.delayed(const Duration(seconds: 3), () {
           if (!isClosed && state.isConnected && state.showOnlineToast) {
@@ -70,14 +72,16 @@ class BaseViewCubit extends Cubit<BaseViewState> {
           }
         });
       } else if (!isConnected && previousConnectionStatus) {
-        emit(
-          state.copyWith(
-            isConnected: false,
-            showConnectivityBanner: true,
-            connectivityDisplayMode: ConnectivityDisplayMode.toast,
-            showOnlineToast: false,
-          ),
-        );
+        if (!isClosed) {
+          emit(
+            state.copyWith(
+              isConnected: false,
+              showConnectivityBanner: true,
+              connectivityDisplayMode: ConnectivityDisplayMode.toast,
+              showOnlineToast: false,
+            ),
+          );
+        }
         _startToastToBannerTimer();
       }
     } catch (e, s) {
@@ -86,7 +90,7 @@ class BaseViewCubit extends Cubit<BaseViewState> {
   }
 
   void toggleConnectivityDisplayMode() {
-    if (!state.isConnected) {
+    if (!state.isConnected && !isClosed) {
       _toastToBannerTimer?.cancel();
       if (state.connectivityDisplayMode == ConnectivityDisplayMode.toast) {
         emit(
