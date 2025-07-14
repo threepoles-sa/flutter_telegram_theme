@@ -75,16 +75,22 @@ class LoginCubit extends Cubit<LoginState> {
           .then(
             (Either<ApiException, Map<String, dynamic>> value) =>
                 value.fold((ApiException l) {
-              emit(state.copyWith(loginStatus: RequestStatus.failure));
+              if (!isClosed) {
+                emit(state.copyWith(loginStatus: RequestStatus.failure));
+              }
               return Left<String, Map<String, dynamic>>(l.message);
             }, (Map<String, dynamic> data) {
-              emit(state.copyWith(loginStatus: RequestStatus.success));
+              if (!isClosed) {
+                emit(state.copyWith(loginStatus: RequestStatus.success));
+              }
 
               return Right<String, Map<String, dynamic>>(data);
             }),
           );
     } catch (error) {
-      emit(state.copyWith(loginStatus: RequestStatus.failure));
+      if (!isClosed) {
+        emit(state.copyWith(loginStatus: RequestStatus.failure));
+      }
       logger.e(error);
       return Left<String, Map<String, dynamic>>(LocaleKeys.error_happened.tr());
     }
@@ -157,7 +163,9 @@ class LoginCubit extends Cubit<LoginState> {
               context,
               message: l.message,
             );
-            emit(state.copyWith(loginStatus: RequestStatus.failure));
+            if (!isClosed) {
+              emit(state.copyWith(loginStatus: RequestStatus.failure));
+            }
           }, (Map<String, dynamic> data) async {
             eventSender?.addEvent(
               AnalyticsEvent(
@@ -181,7 +189,9 @@ class LoginCubit extends Cubit<LoginState> {
               context: context,
             )
                 .then((value) async {
-              emit(state.copyWith(loginStatus: RequestStatus.success));
+              if (!isClosed) {
+                emit(state.copyWith(loginStatus: RequestStatus.success));
+              }
               eventSender?.addRouteToEvent(
                 NavigationBarRoute.name,
                 properties: <String, dynamic>{
@@ -209,12 +219,19 @@ class LoginCubit extends Cubit<LoginState> {
         );
   }
 
-  void endLoginProcess() =>
+  void endLoginProcess() {
+    if (!isClosed) {
       emit(state.copyWith(loginStatus: RequestStatus.ready));
+    }
+  }
 
-  void setSelectedCountry(Country? country) => emit(
+  void setSelectedCountry(Country? country) {
+    if (!isClosed) {
+      emit(
         state.copyWith(
           selectedCountry: country,
         ),
       );
+    }
+  }
 }

@@ -355,6 +355,9 @@ class _IntroViewState extends State<IntroView> {
             AppStrings.salonId: appServices?.salon?.id ?? '',
           },
         );
+        if (!context.mounted) {
+          return;
+        }
         context.appRouter.replace(
           const SwitchAccountRoute(),
         );
@@ -386,9 +389,16 @@ class _IntroViewState extends State<IntroView> {
             AppStrings.userName: user?.name ?? '',
           },
         );
+        if (!context.mounted) {
+          return;
+        }
         context.appRouter.replace(
           NavigationBarRoute(
             onInit: () {
+              if (!context.mounted) {
+                return;
+              }
+
               if (appServices?.salon?.status.isDemo ?? false) {
                 CustomBottomSheet.showDemoBottomSheet(context);
               } else if (appServices?.salon?.status.isSubscriptionExpired ??
@@ -410,6 +420,10 @@ class _IntroViewState extends State<IntroView> {
                   const EdgeInsets itemPadding =
                       EdgeInsets.symmetric(vertical: 8);
                   bool isLoading = false;
+
+                  if (!context.mounted) {
+                    return;
+                  }
 
                   CustomBottomSheet.show(
                     context,
@@ -556,67 +570,83 @@ class _IntroViewState extends State<IntroView> {
                                         ) {
                                           value.fold(
                                             (ApiException l) {
-                                              CustomSnackBar.error(
-                                                context,
-                                                message: l.message,
-                                              );
+                                              if (context.mounted) {
+                                                CustomSnackBar.error(
+                                                  context,
+                                                  message: l.message,
+                                                );
+                                              }
                                             },
-                                            (Map<String, dynamic> data) async =>
+                                            (Map<String, dynamic> data) async {
+                                              if (context.mounted) {
                                                 context.appRouter.push(
-                                              OtpRoute(
-                                                dialCode: user.dialCode ?? '',
-                                                phoneNumber:
-                                                    user.phoneNumber ?? '',
-                                                otp: data['otp'] ??
-                                                    data['code'] ??
-                                                    '',
-                                                objectId:
-                                                    data['object_id'] ?? '',
-                                                verificationPurpose:
-                                                    VerificationPurpose
-                                                        .updatePassword,
-                                                onOtpValidated: () async {
-                                                  // Update password
-                                                  await userRepository
-                                                      .updateUser(
-                                                    userId: user.id ?? '',
-                                                    password:
-                                                        newPasswordController
-                                                            .text,
-                                                  )
-                                                      .then(
-                                                    (
-                                                      Either<ApiException, User>
-                                                          value,
-                                                    ) {
-                                                      value.fold(
-                                                        (ApiException l) {
-                                                          CustomSnackBar.error(
-                                                            context,
-                                                            message: l.message,
+                                                  OtpRoute(
+                                                    dialCode:
+                                                        user.dialCode ?? '',
+                                                    phoneNumber:
+                                                        user.phoneNumber ?? '',
+                                                    otp: data['otp'] ??
+                                                        data['code'] ??
+                                                        '',
+                                                    objectId:
+                                                        data['object_id'] ?? '',
+                                                    verificationPurpose:
+                                                        VerificationPurpose
+                                                            .updatePassword,
+                                                    onOtpValidated: () async {
+                                                      // Update password
+                                                      await userRepository
+                                                          .updateUser(
+                                                        userId: user.id ?? '',
+                                                        password:
+                                                            newPasswordController
+                                                                .text,
+                                                      )
+                                                          .then(
+                                                        (
+                                                          Either<ApiException,
+                                                                  User>
+                                                              value,
+                                                        ) {
+                                                          value.fold(
+                                                            (ApiException l) {
+                                                              if (context
+                                                                  .mounted) {
+                                                                CustomSnackBar
+                                                                    .error(
+                                                                  context,
+                                                                  message:
+                                                                      l.message,
+                                                                );
+                                                              }
+                                                            },
+                                                            (User r) {
+                                                              if (context
+                                                                  .mounted) {
+                                                                CustomSnackBar
+                                                                    .successful(
+                                                                  context,
+                                                                  message:
+                                                                      LocaleKeys
+                                                                          .password_updated_successfully
+                                                                          .tr(),
+                                                                );
+                                                                Navigator.of(
+                                                                  context,
+                                                                ).pop();
+                                                              }
+                                                            },
                                                           );
-                                                        },
-                                                        (User r) {
-                                                          CustomSnackBar
-                                                              .successful(
-                                                            context,
-                                                            message: LocaleKeys
-                                                                .password_updated_successfully
-                                                                .tr(),
-                                                          );
-                                                          Navigator.of(
-                                                            context,
-                                                          ).pop();
                                                         },
                                                       );
+                                                      setState(
+                                                        () => isLoading = true,
+                                                      );
                                                     },
-                                                  );
-                                                  setState(
-                                                    () => isLoading = true,
-                                                  );
-                                                },
-                                              ),
-                                            ),
+                                                  ),
+                                                );
+                                              }
+                                            },
                                           );
                                         });
                                       }
@@ -662,45 +692,59 @@ class _IntroViewState extends State<IntroView> {
         AppStrings.userName: GetIt.I<AppServices>().user?.name ?? '',
       },
     );
-    if ((widget.routeTo?.length ?? 0) > 1) {
-      if (!widget.routeTo!.contains(DeepLinks.navigationBar)) {
-        logger.i('Navigating to the next screen: ${widget.routeTo}');
+
+    final String? routeTo = widget.routeTo;
+    if ((routeTo?.length ?? 0) > 1) {
+      if (routeTo != null && !routeTo.contains(DeepLinks.navigationBar)) {
+        logger.i('Navigating to the next screen: $routeTo');
+        if (!context.mounted) {
+          return;
+        }
+
         context.appRouter.replace(
           NavigationBarRoute(
             onInit: () {
               logger.i('Navigating to the next screen: ${context.mounted}');
-              if (context.mounted) {
+              if (context.mounted && routeTo.isNotEmpty) {
                 context.appRouter.pushNamed(
-                  widget.routeTo!.startsWith('/')
-                      ? widget.routeTo!.substring(1)
-                      : widget.routeTo!,
+                  routeTo.startsWith('/') ? routeTo.substring(1) : routeTo,
                   includePrefixMatches: true,
                 );
               }
             },
           ),
         );
-      } else {
+      } else if (routeTo != null) {
         logger.i(
-          'Navigating to the next screen: ${widget.routeTo!.startsWith('/') ? widget.routeTo!.substring(1) : widget.routeTo!}',
+          'Navigating to the next screen: ${routeTo.startsWith('/') ? routeTo.substring(1) : routeTo}',
         );
 
+        if (!context.mounted) {
+          return;
+        }
+
         context.appRouter.replaceNamed(
-          widget.routeTo!,
+          routeTo,
           includePrefixMatches: true,
           onFailure: (NavigationFailure failure) {
             logger.e(
               'Failed to navigate to the next screen: ${failure.toString()}',
             );
-            context.appRouter.replace(
-              isUserLoggedIn
-                  ? NavigationBarRoute() as PageRouteInfo
-                  : const LoginRoute(),
-            );
+            if (context.mounted) {
+              context.appRouter.replace(
+                isUserLoggedIn
+                    ? NavigationBarRoute() as PageRouteInfo
+                    : const LoginRoute(),
+              );
+            }
           },
         );
       }
     } else {
+      if (!context.mounted) {
+        return;
+      }
+
       context.appRouter.replace(
         isUserLoggedIn
             ? NavigationBarRoute() as PageRouteInfo
