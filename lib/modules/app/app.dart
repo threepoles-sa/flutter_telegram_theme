@@ -1,9 +1,12 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:event_tracker/event_tracking.dart';
+import 'package:event_tracker/helper/event_tracking_navigation_observer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get_it/get_it.dart';
 // import 'package:in_app_update/in_app_update.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -116,11 +119,16 @@ class _MyAppState extends State<MyApp> {
               // autoFinishAfter: const Duration(seconds: 5),
               setRouteNameAsTransaction: true,
             ),
+            if (GetIt.I.isRegistered<EventSender>())
+              EventTrackingNavigationObserver(
+                eventSender: GetIt.I<EventSender>(),
+              ),
           ],
           deepLinkBuilder: (PlatformDeepLink deepLink) =>
               DeeplinkHandler.handleDeeplink(deepLink),
         ),
-        builder: (BuildContext context, Widget? child) => ResponsiveBreakpoints.builder(
+        builder: (BuildContext context, Widget? child) =>
+            ResponsiveBreakpoints.builder(
           child: MaxWidthBox(
             maxWidth: 1920,
             child: Builder(

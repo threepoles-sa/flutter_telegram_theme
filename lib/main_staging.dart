@@ -128,6 +128,9 @@ void main() async {
         ..enableTracing = true
         ..enableAutoPerformanceTracing = true
         ..enableAutoSessionTracking = true
+        ..enableNativeCrashHandling = true
+        ..attachStacktrace = true
+        ..enableAppHangTracking = true
         ..tracesSampler = (SentrySamplingContext samplingContext) => 1,
       // Init App.
       appRunner: () => startApp(),
