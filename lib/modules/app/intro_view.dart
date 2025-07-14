@@ -688,13 +688,14 @@ class _IntroViewState extends State<IntroView> {
     bool isUserLoggedIn = false,
   }) async {
     logger.i('Route to onboarding: ${widget.routeTo}');
+    final String? routeTo = widget.routeTo;
     if (GetIt.I.isRegistered<EventSender>() &&
         GetIt.I.isRegistered<AppServices>()) {
       final EventSender eventSender = GetIt.I<EventSender>();
       final AppServices appServices = GetIt.I<AppServices>();
 
       eventSender.addRouteToEvent(
-        widget.routeTo ?? '',
+        routeTo ?? '',
         properties: <String, dynamic>{
           AppStrings.salonId: appServices.salon?.id ?? '',
           AppStrings.userId: appServices.user?.id ?? '',
@@ -704,14 +705,13 @@ class _IntroViewState extends State<IntroView> {
       );
     }
 
-    if ((widget.routeTo?.length ?? 0) > 1) {
-      if (!widget.routeTo!.contains(DeepLinks.navigationBar)) {
-        logger.i('Navigating to the next screen: ${widget.routeTo}');
-         if (!context.mounted) {
-            return;
-          }
+    if ((routeTo?.length ?? 0) > 1) {
+      if (!routeTo!.contains(DeepLinks.navigationBar)) {
+        logger.i('Navigating to the next screen: ${routeTo}');
+        if (!context.mounted) {
+          return;
+        }
 
-        
         context.appRouter.replace(
           NavigationBarRoute(
             onInit: () {
