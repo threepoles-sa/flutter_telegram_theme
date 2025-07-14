@@ -152,7 +152,7 @@ abstract class AppServices {
 class AppServicesImplementation extends AppServices {
   final AuthCache _authCache = const AuthCache();
   final UserSettingsCubit userSettingsCubit;
-  
+
   /// Reference to the active setup completion toast
   ToastificationItem? _activeSetupToast;
 
@@ -205,7 +205,8 @@ class AppServicesImplementation extends AppServices {
     } else {
       GetIt.I.registerSingleton<EventSender>(
         EventSender(
-          providerUrl: Env.eventTrackerUrl,
+          postHogApiKey: Env.postHogApiKey,
+          postHogHost: Env.postHogHost,
           userId: user.id,
           deviceId: deviceId,
         ),
@@ -362,6 +363,11 @@ class AppServicesImplementation extends AppServices {
 
     // Remove token from ApiBaseHelper
     GetIt.I<ApiBaseHelper>().removeToken();
+
+    // Clear EventSender user ID
+    if (GetIt.I.isRegistered<EventSender>()) {
+      GetIt.I<EventSender>().setUserId(null);
+    }
 
     // TODO: Send logout request to server.
     logger.i('authSettings: $authSettings');
