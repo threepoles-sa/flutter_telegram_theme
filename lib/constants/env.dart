@@ -58,10 +58,16 @@ final class Env {
         prod: () => EnvProd.googleMapsPlacesKeyWeb,
       );
 
-  static String get eventTrackerUrl => _get(
-        dev: () => EnvDev.eventTrackerUrl,
-        staging: () => EnvStaging.eventTrackerUrl,
-        prod: () => EnvProd.eventTrackerUrl,
+  static String get postHogApiKey => _get(
+        dev: () => EnvDev.postHogApiKey,
+        staging: () => EnvStaging.postHogApiKey,
+        prod: () => EnvProd.postHogApiKey,
+      );
+
+  static String get postHogHost => _get(
+        dev: () => EnvDev.postHogHost,
+        staging: () => EnvStaging.postHogHost,
+        prod: () => EnvProd.postHogHost,
       );
 
   //

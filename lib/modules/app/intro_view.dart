@@ -62,10 +62,10 @@ class _IntroViewState extends State<IntroView> {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final FocusNode confirmPasswordFocusNode = FocusNode();
 
-  EventSender eventSender = EventSender(
-    providerUrl: Env.eventTrackerUrl,
-    deviceId: const Uuid().v4(),
-  );
+  // EventSender eventSender = EventSender(
+  //   postHogApiKey: Env.postHogApiKey,
+  //   postHogHost: Env.postHogHost,
+  // );
 
   @override
   void initState() {
@@ -336,14 +336,19 @@ class _IntroViewState extends State<IntroView> {
 
         await GetIt.I.allReady();
       }
-      
-      eventSender
-        ..setUserId(appServices?.user?.id ?? '')
-        ..setDeviceId(appServices?.deviceId ?? '');
 
+      EventSender eventSender;
       if (!GetIt.I.isRegistered<EventSender>()) {
+        eventSender = EventSender(
+          postHogApiKey: Env.postHogApiKey,
+          postHogHost: Env.postHogHost,
+          deviceId: appServices?.deviceId ?? '',
+          userId: appServices?.user?.id ?? '',
+        );
         // Register the event sender if not already registered.
         GetIt.I.registerSingleton<EventSender>(eventSender);
+      } else {
+        eventSender = GetIt.I<EventSender>();
       }
 
       if (appServices?.salon != null && appServices?.user == null) {
@@ -683,20 +688,26 @@ class _IntroViewState extends State<IntroView> {
     bool isUserLoggedIn = false,
   }) async {
     logger.i('Route to onboarding: ${widget.routeTo}');
-    eventSender.addRouteToEvent(
-      widget.routeTo ?? '',
-      properties: <String, dynamic>{
-        AppStrings.salonId: GetIt.I<AppServices>().salon?.id ?? '',
-        AppStrings.userId: GetIt.I<AppServices>().user?.id ?? '',
-        AppStrings.salonName: GetIt.I<AppServices>().salon?.name ?? '',
-        AppStrings.userName: GetIt.I<AppServices>().user?.name ?? '',
-      },
-    );
-
     final String? routeTo = widget.routeTo;
+    if (GetIt.I.isRegistered<EventSender>() &&
+        GetIt.I.isRegistered<AppServices>()) {
+      final EventSender eventSender = GetIt.I<EventSender>();
+      final AppServices appServices = GetIt.I<AppServices>();
+
+      eventSender.addRouteToEvent(
+        routeTo ?? '',
+        properties: <String, dynamic>{
+          AppStrings.salonId: appServices.salon?.id ?? '',
+          AppStrings.userId: appServices.user?.id ?? '',
+          AppStrings.salonName: appServices.salon?.name ?? '',
+          AppStrings.userName: appServices.user?.name ?? '',
+        },
+      );
+    }
+
     if ((routeTo?.length ?? 0) > 1) {
-      if (routeTo != null && !routeTo.contains(DeepLinks.navigationBar)) {
-        logger.i('Navigating to the next screen: $routeTo');
+      if (!routeTo!.contains(DeepLinks.navigationBar)) {
+        logger.i('Navigating to the next screen: ${routeTo}');
         if (!context.mounted) {
           return;
         }
