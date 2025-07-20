@@ -702,7 +702,7 @@ class _IntroViewState extends State<IntroView> {
           AppStrings.salonName: appServices.salon?.name ?? '',
           AppStrings.userName: appServices.user?.name ?? '',
         },
-      );
+      ); 
     }
 
     if ((routeTo?.length ?? 0) > 1) {

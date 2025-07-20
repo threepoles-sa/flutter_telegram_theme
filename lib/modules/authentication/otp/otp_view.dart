@@ -118,9 +118,9 @@ class _OtpViewState extends State<OtpView> {
   }
 
   @override
-  Future<void> dispose() async {
+  void dispose() {
     if (_isAndroid && otpController is OTPTextEditController) {
-      await (otpController as OTPTextEditController).stopListen();
+      (otpController as OTPTextEditController).stopListen();
     }
     otpController.dispose();
     super.dispose();
@@ -174,8 +174,7 @@ class _OtpViewState extends State<OtpView> {
               const BaseRoute(),
               NavigationBarRoute(
                 onInit: () {
-                  final Salon salon =
-                      GetIt.I<AppServices>().salon ?? kNullSalon;
+                  final Salon salon = GetIt.I<AppServices>().salon ?? kNullSalon;
                   if (salon.status.isDemo) {
                     CustomBottomSheet.showDemoBottomSheet(context);
                   } else if (salon.status.isSubscriptionExpired) {
@@ -342,10 +341,15 @@ class _OtpViewState extends State<OtpView> {
                         current.isButtonEnabled != previous.isButtonEnabled ||
                         current.requestStatus != previous.requestStatus,
                     builder: (BuildContext context, OtpState state) => Pinput(
+                      enableEditingInMiddle: true,
+                      showCursor: true,
+                      autofocus: true,
                       length: otpLength,
                       controller: otpController,
+                      closeKeyboardWhenCompleted: false,
                       defaultPinTheme: kDefaultPinTheme,
-                      onCompleted: (String value) => _submitForm(context),
+                      focusedPinTheme: kFocusedPinTheme,
+                      // onCompleted: (String value) => _submitForm(context),
                       cursor: Container(
                         width: 2,
                         height: 20,

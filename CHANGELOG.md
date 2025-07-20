@@ -4,6 +4,7 @@
 ## 1.2.0
 
 - Feat: Replace fingerprint image with SVG and add face ID support for iOS.
+- Feat: Add logout request to clear user session and cached data.
 - Fix: Update completion percentage calculation after reservation 
 
 
