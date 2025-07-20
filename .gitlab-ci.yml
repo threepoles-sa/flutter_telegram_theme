@@ -62,7 +62,7 @@ build:
   image: $IMAGE
   before_script: *common_before_script
   script:
-    - echo "$ENV_FILE_CONTENTS" | base64 --decode > .env
+    - infisical export --env=staging --token=$INFISICAL_TOKEN --domain=$INFISICAL_URL --format=dotenv > .env
     - cp .env .env.dev
     - cp .env .env.staging
     - cp .env .env.prod
