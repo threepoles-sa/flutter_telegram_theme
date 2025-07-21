@@ -963,27 +963,57 @@ class ListsView extends StatelessWidget {
                           // 10.5- Logout
                           getRowItem(
                             onTap: () async {
-                              if (GetIt.I
-                                  .isRegistered<ReservationManagementCubit>()) {
-                                await GetIt.I
-                                    .unregister<ReservationManagementCubit>();
-                              }
-                              if (GetIt.I.isRegistered<OnInitialized>()) {
-                                await GetIt.I.unregister<OnInitialized>();
-                              }
-                              await appServices
-                                  .signOut(
-                                    isLogoutPermanently: !isSwitchUserEnable,
-                                  )
-                                  .then(
-                                    (value) async => isSwitchUserEnable
-                                        ? await appRouter.replaceNamed(
-                                            '/${DeepLinks.switchAccount}',
-                                          )
-                                        : await appRouter.replace(
-                                            const LoginRoute(),
-                                          ),
-                                  );
+                              await showAdaptiveDialog(
+                                context: context,
+                                builder: (BuildContext context) => AlertDialog(
+                                  title: Text(
+                                    LocaleKeys.logout_confirmation_title.tr(),
+                                  ),
+                                  content: Text(
+                                    LocaleKeys.logout_confirmation_message.tr(),
+                                  ),
+                                  actions: <Widget>[
+                                    TextButton(
+                                      child: Text(LocaleKeys.cancel.tr()),
+                                      onPressed: () {
+                                        context.pop();
+                                      },
+                                    ),
+                                    TextButton(
+                                      child: Text(LocaleKeys.sign_out.tr()),
+                                      onPressed: () async {
+                                        context.pop();
+                                        if (GetIt.I.isRegistered<
+                                            ReservationManagementCubit>()) {
+                                          await GetIt.I.unregister<
+                                              ReservationManagementCubit>();
+                                        }
+                                        if (GetIt.I
+                                            .isRegistered<OnInitialized>()) {
+                                          await GetIt.I
+                                              .unregister<OnInitialized>();
+                                        }
+                                        await appServices
+                                            .signOut(
+                                              isLogoutPermanently:
+                                                  !isSwitchUserEnable,
+                                            )
+                                            .then(
+                                              (value) async =>
+                                                  isSwitchUserEnable
+                                                      ? await appRouter
+                                                          .replaceNamed(
+                                                          '/${DeepLinks.switchAccount}',
+                                                        )
+                                                      : await appRouter.replace(
+                                                          const LoginRoute(),
+                                                        ),
+                                            );
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              );
                             },
                             title: LocaleKeys.sign_out.tr(),
                             textStyle: titleStyle.copyWith(color: kRedColor),
