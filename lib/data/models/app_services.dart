@@ -17,6 +17,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/services/one_signal_service.dart';
@@ -333,33 +334,62 @@ class AppServicesImplementation extends AppServices {
       _activeSetupToast = null;
     }
 
-    // Update [authSettings]
-    await updateAuthSettings(
-      authSettings?.customCopyWith(
-            removeActiveUserId: true,
-            removeActiveSalonId: isLogoutPermanently,
-            isSwitchUserEnable: !isLogoutPermanently &&
-                (authSettings?.isSwitchUserEnable ?? false),
-          ) ??
-          AuthSettings(
-            quickLoginUserPhoneNumber:
-                !kIsWeb ? authSettings?.quickLoginUserPhoneNumber : null,
-            isQuickLoginOwner:
-                !kIsWeb ? authSettings?.isQuickLoginOwner ?? false : false,
-            loggedUserData:
-                authSettings?.loggedUserData ?? <String, UserToken>{},
-            isSwitchUserEnable: !isLogoutPermanently &&
-                (authSettings?.isSwitchUserEnable ?? false),
-            activeSalonId:
-                isLogoutPermanently ? null : authSettings?.activeSalonId,
-          ),
+    await Future.wait(
+      <Future<void>>[
+        // Update [authSettings]
+        updateAuthSettings(
+          authSettings?.customCopyWith(
+                removeActiveUserId: true,
+                removeActiveSalonId: isLogoutPermanently,
+                isSwitchUserEnable: !isLogoutPermanently &&
+                    (authSettings?.isSwitchUserEnable ?? false),
+              ) ??
+              AuthSettings(
+                quickLoginUserPhoneNumber:
+                    !kIsWeb ? authSettings?.quickLoginUserPhoneNumber : null,
+                isQuickLoginOwner:
+                    !kIsWeb ? authSettings?.isQuickLoginOwner ?? false : false,
+                loggedUserData:
+                    authSettings?.loggedUserData ?? <String, UserToken>{},
+                isSwitchUserEnable: !isLogoutPermanently &&
+                    (authSettings?.isSwitchUserEnable ?? false),
+                activeSalonId:
+                    isLogoutPermanently ? null : authSettings?.activeSalonId,
+              ),
+        ),
+
+        // Remove old data
+        GetIt.I<CacheBase>().removeAllCacheData(),
+
+        // Clear all Hive boxes data
+        _clearAllHiveBoxes(),
+
+        // Send logout request to the server
+        UserRepository(
+          userId: user?.id ?? '',
+          apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+          salonId: _salon?.id ?? '',
+        ).logout().then(
+              (Either<ApiException, void> value) => flavor.isProduction
+                  ? null
+                  : value.fold(
+                      (ApiException l) {
+                        toastification.show(
+                          type: ToastificationType.error,
+                          title: Text(
+                              'Error occurred while logging out: ${l.message}'),
+                        );
+                      },
+                      (r) {
+                        toastification.show(
+                          type: ToastificationType.success,
+                          title: const Text('Logged out successfully'),
+                        );
+                      },
+                    ),
+            ),
+      ],
     );
-
-    // Remove old data
-    await GetIt.I<CacheBase>().removeAllCacheData();
-
-    // Clear all Hive boxes data
-    await _clearAllHiveBoxes();
 
     // Remove token from ApiBaseHelper
     GetIt.I<ApiBaseHelper>().removeToken();

@@ -170,6 +170,13 @@ final PinTheme kSubmittedPinTheme = kDefaultPinTheme.copyWith(
     borderRadius: BorderRadius.circular(12),
   ),
 );
+final PinTheme kFocusedPinTheme = kDefaultPinTheme.copyWith(
+  decoration: BoxDecoration(
+    border: Border.all(color: kPrimaryColor, width: 2),
+    color: kWhiteColor,
+    borderRadius: BorderRadius.circular(12),
+  ),
+);
 
 final TabBarProperties kTabBarProperties = TabBarProperties(
   indicatorColor: kPrimaryColor,
@@ -692,7 +699,7 @@ User kNullUser = User(
 );
 
 /// Null [Salon] object.
- Salon kNullSalon = Salon(
+Salon kNullSalon = Salon(
   name: AppStrings.nullValue,
   specialists: <String>[],
   services: <String>[],

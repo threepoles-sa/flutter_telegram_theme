@@ -51,7 +51,6 @@ class UserRepository extends AbstractRepository {
   final String _deactivateContractEndpoint = Endpoints.deactivateContract;
   final LocalUserDataSource _localUserDataSource = LocalUserDataSource();
 
-
   UserRepository({
     required super.apiBaseHelper,
     required super.userId,
@@ -109,6 +108,7 @@ class UserRepository extends AbstractRepository {
       return Right<ApiException, Map<String, dynamic>>(data);
     } on ApiException catch (error) {
       return Left<ApiException, Map<String, dynamic>>(error);
+      
     } catch (error) {
       return Left<ApiException, Map<String, dynamic>>(
         UnknownException(message: error.toString(), url: sendOtpEndpoint),
@@ -428,21 +428,26 @@ class UserRepository extends AbstractRepository {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
 
       if (!isConnected) {
-        final Either<ApiException, List<User>> cachedResult = await _localUserDataSource.getCachedUsers();
-        
+        final Either<ApiException, List<User>> cachedResult =
+            await _localUserDataSource.getCachedUsers();
+
         return cachedResult.fold(
           (ApiException error) => Left<ApiException, List<User>>(error),
           (List<User> users) {
             List<User> filteredUsers = users;
-            
+
             if (onlyActive) {
-              filteredUsers = filteredUsers.where((User user) => user.isActivated == true).toList();
+              filteredUsers = filteredUsers
+                  .where((User user) => user.isActivated == true)
+                  .toList();
             }
 
             if (withoutAdmin) {
-              filteredUsers = filteredUsers.where((User user) => user.role != UserRole.admin).toList();
+              filteredUsers = filteredUsers
+                  .where((User user) => user.role != UserRole.admin)
+                  .toList();
             }
-            
+
             return Right<ApiException, List<User>>(filteredUsers);
           },
         );
@@ -689,13 +694,13 @@ class UserRepository extends AbstractRepository {
         final List<dynamic> userList = response['data'] as List<dynamic>;
         if (userList.isNotEmpty) {
           // Find the user with the matching ID
-          final Map<String, dynamic>? userMap = userList
-              .cast<Map<String, dynamic>>()
-              .firstWhere(
-                (Map<String, dynamic> user) => user['id'].toString() == userId,
-                orElse: () => <String, dynamic>{},
-              );
-          
+          final Map<String, dynamic>? userMap =
+              userList.cast<Map<String, dynamic>>().firstWhere(
+                    (Map<String, dynamic> user) =>
+                        user['id'].toString() == userId,
+                    orElse: () => <String, dynamic>{},
+                  );
+
           if (userMap != null && userMap.isNotEmpty) {
             return Right<ApiException, User>(
               User.fromResponse(userMap),
@@ -1279,6 +1284,24 @@ class UserRepository extends AbstractRepository {
     } catch (error) {
       return Left<ApiException, void>(
         UnknownException(message: error.toString(), url: _incentiveEndpoint),
+      );
+    }
+  }
+
+  /// Logout user.
+  /// - Clears the user session and cached data.
+  Future<Either<ApiException, void>> logout() async {
+    try {
+      await apiBaseHelper.post(
+        endpoint: Endpoints.logout,
+      );
+      await _localUserDataSource.clearCachedUserData();
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: Endpoints.logout),
       );
     }
   }

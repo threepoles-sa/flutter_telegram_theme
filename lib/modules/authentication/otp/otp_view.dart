@@ -118,9 +118,9 @@ class _OtpViewState extends State<OtpView> {
   }
 
   @override
-  Future<void> dispose() async {
+  void dispose() {
     if (_isAndroid && otpController is OTPTextEditController) {
-      await (otpController as OTPTextEditController).stopListen();
+      (otpController as OTPTextEditController).stopListen();
     }
     otpController.dispose();
     super.dispose();
@@ -342,9 +342,15 @@ class _OtpViewState extends State<OtpView> {
                         current.isButtonEnabled != previous.isButtonEnabled ||
                         current.requestStatus != previous.requestStatus,
                     builder: (BuildContext context, OtpState state) => Pinput(
+                      closeKeyboardWhenCompleted: true,
+                      callOnCompletedOnlyOnUnfocus: true,
+                      enableEditingInMiddle: true,
+                      showCursor: true,
+                      autofocus: true,
                       length: otpLength,
                       controller: otpController,
                       defaultPinTheme: kDefaultPinTheme,
+                      focusedPinTheme: kFocusedPinTheme,
                       onCompleted: (String value) => _submitForm(context),
                       cursor: Container(
                         width: 2,
