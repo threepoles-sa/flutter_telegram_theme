@@ -174,7 +174,8 @@ class _OtpViewState extends State<OtpView> {
               const BaseRoute(),
               NavigationBarRoute(
                 onInit: () {
-                  final Salon salon = GetIt.I<AppServices>().salon ?? kNullSalon;
+                  final Salon salon =
+                      GetIt.I<AppServices>().salon ?? kNullSalon;
                   if (salon.status.isDemo) {
                     CustomBottomSheet.showDemoBottomSheet(context);
                   } else if (salon.status.isSubscriptionExpired) {
@@ -341,15 +342,16 @@ class _OtpViewState extends State<OtpView> {
                         current.isButtonEnabled != previous.isButtonEnabled ||
                         current.requestStatus != previous.requestStatus,
                     builder: (BuildContext context, OtpState state) => Pinput(
+                      closeKeyboardWhenCompleted: true,
+                      callOnCompletedOnlyOnUnfocus: true,
                       enableEditingInMiddle: true,
                       showCursor: true,
                       autofocus: true,
                       length: otpLength,
                       controller: otpController,
-                      closeKeyboardWhenCompleted: false,
                       defaultPinTheme: kDefaultPinTheme,
                       focusedPinTheme: kFocusedPinTheme,
-                      // onCompleted: (String value) => _submitForm(context),
+                      onCompleted: (String value) => _submitForm(context),
                       cursor: Container(
                         width: 2,
                         height: 20,
