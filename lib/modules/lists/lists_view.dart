@@ -976,7 +976,7 @@ class ListsView extends StatelessWidget {
                                     TextButton(
                                       child: Text(LocaleKeys.cancel.tr()),
                                       onPressed: () {
-                                        Navigator.of(context).pop();
+                                        context.pop();
                                       },
                                     ),
                                     TextButton(
