@@ -909,87 +909,117 @@ class ListsView extends StatelessWidget {
                     //   10.5- Logout
                     Container(
                       padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
+                        horizontal: 16,
+                        vertical: 8,
                       ),
                       decoration: const BoxDecoration(color: Colors.white),
                       child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: <Widget>[
-                        // 10.1 - Share app
-                        getRowItem(
-                        onTap: () async {
-                          SharePlus.instance.share(
-                          ShareParams(
-                            title: LocaleKeys.share_app.tr(),
-                            uri: Uri.parse(AppStrings.invitationUrl),
-                          ),
-                          );
-                        },
-                        title: LocaleKeys.share_app.tr(),
-                        textStyle: titleStyle,
-                        icon: Icons.share_outlined,
-                        ),
-                        // 10.2- Contact us
-                        getRowItem(
-                        onTap: () async => launchUrl(
-                          Uri.parse(AppStrings.whatsappContactUrl),
-                          mode: LaunchMode.externalApplication,
-                        ),
-                        title: LocaleKeys.contact_us.tr(),
-                        textStyle: titleStyle,
-                        icon: Icons.call_outlined,
-                        ),
-                        // 10.3- Terms and conditions
-                        getRowItem(
-                        onTap: () async => context.pushRoute(
-                          const TermsAndConditionsRoute(),
-                        ),
-                        title: LocaleKeys.terms_and_conditions.tr(),
-                        textStyle: titleStyle,
-                        icon: Icons.gavel,
-                        ),
-                        // 10.4- Switch account
-                        getRowItem(
-                        onTap: () => isFunctionAccessible(context)
-                          ? appRouter.push(const SwitchAccountRoute())
-                          : null,
-                        title: LocaleKeys.switch_account.tr(),
-                        textStyle: titleStyle,
-                        icon: Icons.swap_horiz_outlined,
-                        ),
-                        // 10.5- Logout
-                        getRowItem(
-                        onTap: () async {
-                          if (GetIt.I
-                            .isRegistered<ReservationManagementCubit>()) {
-                          await GetIt.I
-                            .unregister<ReservationManagementCubit>();
-                          }
-                          if (GetIt.I.isRegistered<OnInitialized>()) {
-                          await GetIt.I.unregister<OnInitialized>();
-                          }
-                          await appServices
-                            .signOut(
-                            isLogoutPermanently: !isSwitchUserEnable,
-                            )
-                            .then(
-                            (value) async => isSwitchUserEnable
-                              ? await appRouter.replaceNamed(
-                                '/${DeepLinks.switchAccount}',
-                                )
-                              : await appRouter.replace(
-                                const LoginRoute(),
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: <Widget>[
+                          // 10.1 - Share app
+                          getRowItem(
+                            onTap: () async {
+                              SharePlus.instance.share(
+                                ShareParams(
+                                  title: LocaleKeys.share_app.tr(),
+                                  uri: Uri.parse(AppStrings.invitationUrl),
                                 ),
-                            );
-                        },
-                        title: LocaleKeys.sign_out.tr(),
-                        textStyle: titleStyle.copyWith(color: kRedColor),
-                        icon: Icons.logout_outlined,
-                        ),
-                      ],
+                              );
+                            },
+                            title: LocaleKeys.share_app.tr(),
+                            textStyle: titleStyle,
+                            icon: Icons.share_outlined,
+                          ),
+                          // 10.2- Contact us
+                          getRowItem(
+                            onTap: () async => launchUrl(
+                              Uri.parse(AppStrings.whatsappContactUrl),
+                              mode: LaunchMode.externalApplication,
+                            ),
+                            title: LocaleKeys.contact_us.tr(),
+                            textStyle: titleStyle,
+                            icon: Icons.call_outlined,
+                          ),
+                          // 10.3- Terms and conditions
+                          getRowItem(
+                            onTap: () async => context.pushRoute(
+                              const TermsAndConditionsRoute(),
+                            ),
+                            title: LocaleKeys.terms_and_conditions.tr(),
+                            textStyle: titleStyle,
+                            icon: Icons.gavel,
+                          ),
+                          // 10.4- Switch account
+                          getRowItem(
+                            onTap: () => isFunctionAccessible(context)
+                                ? appRouter.push(const SwitchAccountRoute())
+                                : null,
+                            title: LocaleKeys.switch_account.tr(),
+                            textStyle: titleStyle,
+                            icon: Icons.swap_horiz_outlined,
+                          ),
+                          // 10.5- Logout
+                          getRowItem(
+                            onTap: () async {
+                              await showAdaptiveDialog(
+                                context: context,
+                                builder: (BuildContext context) => AlertDialog(
+                                  title: Text(
+                                    LocaleKeys.logout_confirmation_title.tr(),
+                                  ),
+                                  content: Text(
+                                    LocaleKeys.logout_confirmation_message.tr(),
+                                  ),
+                                  actions: <Widget>[
+                                    TextButton(
+                                      child: Text(LocaleKeys.cancel.tr()),
+                                      onPressed: () {
+                                        context.pop();
+                                      },
+                                    ),
+                                    TextButton(
+                                      child: Text(LocaleKeys.sign_out.tr()),
+                                      onPressed: () async {
+                                        context.pop();
+                                        if (GetIt.I.isRegistered<
+                                            ReservationManagementCubit>()) {
+                                          await GetIt.I.unregister<
+                                              ReservationManagementCubit>();
+                                        }
+                                        if (GetIt.I
+                                            .isRegistered<OnInitialized>()) {
+                                          await GetIt.I
+                                              .unregister<OnInitialized>();
+                                        }
+                                        await appServices
+                                            .signOut(
+                                              isLogoutPermanently:
+                                                  !isSwitchUserEnable,
+                                            )
+                                            .then(
+                                              (value) async =>
+                                                  isSwitchUserEnable
+                                                      ? await appRouter
+                                                          .replaceNamed(
+                                                          '/${DeepLinks.switchAccount}',
+                                                        )
+                                                      : await appRouter.replace(
+                                                          const LoginRoute(),
+                                                        ),
+                                            );
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                            title: LocaleKeys.sign_out.tr(),
+                            textStyle: titleStyle.copyWith(color: kRedColor),
+                            icon: Icons.logout_outlined,
+                          ),
+                        ],
                       ),
                     ),
 

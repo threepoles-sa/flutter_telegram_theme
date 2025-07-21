@@ -864,5 +864,7 @@
   "retry": "Try Again",
   "no_internet_connection": "No internet",
   "contract_deactivated_at": "Contract deactivated at",
-  "share_app": "Share app"
+  "share_app": "Share app",
+  "logout_confirmation_title": "Logout Confirmation",
+  "logout_confirmation_message": "Are you sure you want to logout?"
 }
