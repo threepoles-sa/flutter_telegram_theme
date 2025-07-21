@@ -982,7 +982,7 @@ class ListsView extends StatelessWidget {
                                     TextButton(
                                       child: Text(LocaleKeys.sign_out.tr()),
                                       onPressed: () async {
-                                        Navigator.of(context).pop();
+                                        context.pop();
                                         if (GetIt.I.isRegistered<
                                             ReservationManagementCubit>()) {
                                           await GetIt.I.unregister<
