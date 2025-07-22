@@ -369,25 +369,7 @@ class AppServicesImplementation extends AppServices {
           userId: user?.id ?? '',
           apiBaseHelper: GetIt.I<ApiBaseHelper>(),
           salonId: _salon?.id ?? '',
-        ).logout().then(
-              (Either<ApiException, void> value) => flavor.isProduction
-                  ? null
-                  : value.fold(
-                      (ApiException l) {
-                        toastification.show(
-                          type: ToastificationType.error,
-                          title: Text(
-                              'Error occurred while logging out: ${l.message}'),
-                        );
-                      },
-                      (r) {
-                        toastification.show(
-                          type: ToastificationType.success,
-                          title: const Text('Logged out successfully'),
-                        );
-                      },
-                    ),
-            ),
+        ).logout(),
       ],
     );
 
