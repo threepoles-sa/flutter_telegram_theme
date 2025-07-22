@@ -43,11 +43,13 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
   final ShareekEventTags _eventTags = ShareekEventTags.instance;
   final EventSender? _eventSender =
       GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+  final UserSettingsCubit _userSettingsCubit;
 
   ReservationDetailsCubit(
     this._reservationRepository,
     this._userRepository,
     this._servicesRepository,
+    this._userSettingsCubit,
   ) : super(
           const ReservationDetailsState(),
         );
@@ -63,7 +65,8 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
         _eventTags.loadData,
         properties: <String, dynamic>{
           'type': 'reservation_details',
-          'reservation_id': reservation?.id ?? id,},
+          'reservation_id': reservation?.id ?? id,
+        },
       ),
     );
 
@@ -418,6 +421,13 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
       totalPrice: actualPrice,
       paidPrice: totalPaid,
       discount: totalPaid < actualPrice ? actualPrice - totalPaid : 0,
+    );
+
+    // Update the default payment method
+    _userSettingsCubit.updateUserPreferences(
+      _userSettingsCubit.state.userPreferences.copyWith(
+        defaultPaymentMethod: reservation.paymentMethod,
+      ),
     );
 
     return _reservationRepository

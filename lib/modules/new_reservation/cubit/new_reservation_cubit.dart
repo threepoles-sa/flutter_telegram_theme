@@ -17,6 +17,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:sharik_app_core/data/models/client.dart';
+import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/referenceable_order_item.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -38,7 +39,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   final bool isDemoMode;
   final String? reservationId;
   final AppServices _appServices;
-  UserSettingsCubit _userSettingsCubit;
+  final UserSettingsCubit _userSettingsCubit;
   Timer? _timer;
 
   NewReservationCubit(
@@ -476,6 +477,23 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     );
   }
 
+  void _updateDefaultPaymentMethod(PaymentMethod method) {
+    final UserPreferences userPreferences =
+        _userSettingsCubit.state.userPreferences.copyWith(
+      defaultPaymentMethod: method,
+    );
+    _appServices.updateUserPreferences(userPreferences).then(
+      (value) {},
+      onError: (error, stackTrace) {
+        logger.e(
+          'Error while updating user preferences.',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      },
+    );
+  }
+
   /// Create a new reservation.
   /// Return the created reservation if the request is successful.
   /// Return String if the request is failed.
@@ -488,6 +506,17 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     );
 
     emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+    logger.i(
+      'Selected services: ${state.selectedServices.map((Service s) => s.id).join(', ')}',
+    );
+
+    // Update the default payment method
+    _updateDefaultPaymentMethod(newReservation.paymentMethod);
+
+    logger.i(
+      'Selected services: ${state.selectedServices.map((Service s) => s.id).join(', ')}',
+    );
 
     if (isDemoMode) {
       return GetIt.I<AppServices>()
@@ -552,6 +581,45 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     Reservation reservation,
   ) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+    final Reservation? originalReservation = state.originalReservation;
+    // Update the default payment method
+    if (reservation.status.isCompleted) {
+      _updateDefaultPaymentMethod(reservation.paymentMethod);
+    }
+
+    // Custom logic to detect new and removed services/packages
+    final List<Service> originalServices =
+        originalReservation?.services ?? <Service>[];
+    final List<Service> selectedServices = state.selectedServices;
+    final List<Service> newServices = selectedServices
+        .where(
+          (Service s) => !originalServices.any((Service o) => o.id == s.id),
+        )
+        .toList();
+    final List<Service> removedServices = originalServices
+        .where(
+          (Service o) => !selectedServices.any((Service s) => s.id == o.id),
+        )
+        .toList();
+
+    final List<ServicesPackage> originalPackages =
+        originalReservation?.servicesPackage ?? <ServicesPackage>[];
+    final List<ServicesPackage> selectedPackages =
+        state.selectedServicesPackages;
+    final List<ServicesPackage> newServicesPackages = selectedPackages
+        .where(
+          (ServicesPackage p) =>
+              !originalPackages.any((ServicesPackage o) => o.id == p.id),
+        )
+        .toList();
+    final List<ServicesPackage> removedServicesPackages = originalPackages
+        .where(
+          (ServicesPackage o) =>
+              !selectedPackages.any((ServicesPackage p) => p.id == o.id),
+        )
+        .toList();
+
     return _reservationRepository
         .updateReservation(
           clearClient: !state.isClintDataEnabled,
@@ -563,14 +631,10 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           newClient: state.isClintDataEnabled && state.client?.id == null
               ? state.client
               : null,
-          removedServices:
-              state.selectedServices.getDifference(reservation.services),
-          removedServicesPackages: state.selectedServicesPackages
-              .getDifference(reservation.servicesPackage),
-          newServices:
-              state.selectedServices.getDifference(reservation.services),
-          newServicesPackages: state.selectedServicesPackages
-              .getDifference(reservation.servicesPackage),
+          newServices: newServices,
+          removedServices: removedServices,
+          newServicesPackages: newServicesPackages,
+          removedServicesPackages: removedServicesPackages,
         )
         .then(
           (Either<ApiException, Tuple2<Reservation, Client?>> value) =>

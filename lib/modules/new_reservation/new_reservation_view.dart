@@ -308,6 +308,8 @@ class _NewReservationViewState extends State<NewReservationView> {
                               clientPhoneFocusNode: clientPhoneFocusNode,
                               clientFormKey: clientFormKey,
                               dateFieldController: dateFieldController,
+                              defaultPaymentMethod: userSettingsCubit
+                                  .state.userPreferences.defaultPaymentMethod,
                               handleReservationCreated: ({
                                 required BuildContext context,
                                 required StackRouter appRouter,

@@ -46,7 +46,7 @@ class AppSettingsCache {
       );
 
   UserPreferences getUserPreferences({String? userId}) =>
-      UserPreferences.fromMap(
+      UserPreferences.fromJson(
         _cacheBase.getMap('${userId ?? _userId}-user_preferences'),
       );
 
@@ -56,7 +56,7 @@ class AppSettingsCache {
   }) async =>
       _cacheBase.putMap(
         '${userId ?? _userId}-user_preferences',
-        userPreferences.toMap(),
+        userPreferences.toJson(),
       );
 
   Future<void> clearSwitchSettings() async =>

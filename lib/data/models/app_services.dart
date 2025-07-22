@@ -381,9 +381,6 @@ class AppServicesImplementation extends AppServices {
       GetIt.I<EventSender>().setUserId(null);
     }
 
-    // TODO: Send logout request to server.
-    logger.i('authSettings: $authSettings');
-
     // Clear user data
     user = null;
     // If logout permanently, clear salon data
