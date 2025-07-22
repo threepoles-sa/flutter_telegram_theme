@@ -169,23 +169,20 @@ class _OtpViewState extends State<OtpView> {
         case VerificationPurpose.login:
         case VerificationPurpose.register:
         case VerificationPurpose.switchAccount:
-          await context.appRouter.replaceAll(
-            <PageRouteInfo<Object?>>[
-              const BaseRoute(),
-              NavigationBarRoute(
-                onInit: () {
-                  final Salon salon =
-                      GetIt.I<AppServices>().salon ?? kNullSalon;
-                  if (salon.status.isDemo) {
-                    CustomBottomSheet.showDemoBottomSheet(context);
-                  } else if (salon.status.isSubscriptionExpired) {
-                    CustomBottomSheet.showSubscriptionBottomSheet(
-                      context,
-                    );
-                  }
-                },
-              ),
-            ],
+          await context.appRouter.pushAndPopUntil(
+            NavigationBarRoute(
+              onInit: () {
+                final Salon salon = GetIt.I<AppServices>().salon ?? kNullSalon;
+                if (salon.status.isDemo) {
+                  CustomBottomSheet.showDemoBottomSheet(context);
+                } else if (salon.status.isSubscriptionExpired) {
+                  CustomBottomSheet.showSubscriptionBottomSheet(
+                    context,
+                  );
+                }
+              },
+            ),
+            predicate: (Route<dynamic> route) => false,
           );
           break;
         case VerificationPurpose.updateAccount:

@@ -15,12 +15,14 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/subscription_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -31,7 +33,6 @@ import 'package:sharik_app_core/helpers.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:share_plus/share_plus.dart';
 
 @RoutePage()
 class ListsView extends StatelessWidget {
@@ -963,53 +964,82 @@ class ListsView extends StatelessWidget {
                           // 10.5- Logout
                           getRowItem(
                             onTap: () async {
-                              await showAdaptiveDialog(
-                                context: context,
-                                builder: (BuildContext context) => AlertDialog(
-                                  title: Text(
-                                    LocaleKeys.logout_confirmation_title.tr(),
-                                  ),
-                                  content: Text(
-                                    LocaleKeys.logout_confirmation_message.tr(),
-                                  ),
-                                  actions: <Widget>[
-                                    TextButton(
-                                      child: Text(LocaleKeys.cancel.tr()),
-                                      onPressed: () {
-                                        context.pop();
-                                      },
+                              final TextTheme textTheme =
+                                  Theme.of(context).textTheme;
+                              CustomBottomSheet.show(
+                                context.router.root.navigatorKey.currentContext?? context,
+                                title: LocaleKeys.logout_confirmation_title.tr(),
+                                height: 220,
+                                widget: (BuildContext sheetContext) => Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: <Widget>[
+                                    Text(
+                                      LocaleKeys.logout_confirmation_message
+                                          .tr(),
+                                      style: textTheme.titleLarge,
+                                      softWrap: true,
+                                      maxLines: 4,
                                     ),
-                                    TextButton(
-                                      child: Text(LocaleKeys.sign_out.tr()),
-                                      onPressed: () async {
-                                        context.pop();
-                                        if (GetIt.I.isRegistered<
-                                            ReservationManagementCubit>()) {
-                                          await GetIt.I.unregister<
-                                              ReservationManagementCubit>();
-                                        }
-                                        if (GetIt.I
-                                            .isRegistered<OnInitialized>()) {
-                                          await GetIt.I
-                                              .unregister<OnInitialized>();
-                                        }
-                                        await appServices
-                                            .signOut(
-                                              isLogoutPermanently:
-                                                  !isSwitchUserEnable,
-                                            )
-                                            .then(
-                                              (value) async =>
-                                                  isSwitchUserEnable
-                                                      ? await appRouter
-                                                          .replaceNamed(
-                                                          '/${DeepLinks.switchAccount}',
-                                                        )
-                                                      : await appRouter.replace(
-                                                          const LoginRoute(),
-                                                        ),
-                                            );
-                                      },
+                                    SafeArea(
+                                      top: false,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceEvenly,
+                                        children: <Widget>[
+                                          Expanded(
+                                            child: ElevatedButton(
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: kRedColor,
+                                                foregroundColor: kWhiteColor,
+                                              ),
+                                              onPressed: () async {
+                                                context.router.root.maybePop();
+                                                if (GetIt.I.isRegistered<
+                                                    ReservationManagementCubit>()) {
+                                                  await GetIt.I.unregister<
+                                                      ReservationManagementCubit>();
+                                                }
+                                                if (GetIt.I.isRegistered<
+                                                    OnInitialized>()) {
+                                                  await GetIt.I.unregister<
+                                                      OnInitialized>();
+                                                }
+                                                await appServices
+                                                    .signOut(
+                                                      isLogoutPermanently:
+                                                          !isSwitchUserEnable,
+                                                    )
+                                                    .then(
+                                                      (value) async =>
+                                                          isSwitchUserEnable
+                                                              ? await appRouter
+                                                                  .replaceNamed(
+                                                                  '/${DeepLinks.switchAccount}',
+                                                                )
+                                                              : await appRouter
+                                                                  .replace(
+                                                                  const LoginRoute(),
+                                                                ),
+                                                    );
+                                              },
+                                              child:
+                                                  Text(LocaleKeys.sign_out.tr()),
+                                            ),
+                                          ),
+                                          kHorizontalSpace,
+                                          Expanded(
+                                            child: ElevatedButton(
+                                              style:
+                                                  kElevatedOutlinedButtonTheme,
+                                              onPressed: () => context.router.root.maybePop(),
+                                              child:
+                                                  Text(LocaleKeys.cancel.tr()),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
