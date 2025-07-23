@@ -420,7 +420,7 @@ class _OtpViewState extends State<OtpView> {
                             size: 40,
                             color: context.appTheme.primaryColor,
                           )
-                        : state.counterSec == 0
+                        : state.counterSec < 1
                             ? GestureDetector(
                                 key: const ValueKey<int>(1),
                                 onTap: () async => state.newOtpStatus.isLoading

@@ -35,6 +35,7 @@ class OtpCubit extends Cubit<OtpState> {
     required this.verificationPurpose,
     required String otpCode,
     required String objectId,
+
   }) : super(
           OtpState(
             objectId: objectId,
@@ -323,12 +324,13 @@ class OtpCubit extends Cubit<OtpState> {
     }
   }
 
+  static const int otpTimerDuration = 60;
+
   void startTimer() {
     timer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
       if (!isClosed) {
-        if (timer.tick == 60) {
+        if (timer.tick < 1) {
           timer.cancel();
-          this.timer.cancel();
           emit(
             state.copyWith(
               counterSec: 0,
@@ -337,7 +339,7 @@ class OtpCubit extends Cubit<OtpState> {
         } else {
           emit(
             state.copyWith(
-              counterSec: 60 - timer.tick,
+              counterSec: otpTimerDuration - timer.tick,
             ),
           );
         }
