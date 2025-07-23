@@ -86,6 +86,8 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
   final EventSender? _eventSender =
       GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
 
+  final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
+
   @override
   void initState() {
     super.initState();
@@ -241,6 +243,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     );
     final FocusNode creditFocusNode = FocusNode();
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
+    // Update the default payment method
+    cubit.changePaymentMethod(userSettingsCubit
+        .state.userPreferences.defaultPaymentMethod);
 
     await CustomBottomSheet.show(
       context,
@@ -694,6 +700,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                 userId: appServices.user?.id,
                 apiBaseHelper: apiBaseHelper,
               ),
+              userSettingsCubit,
             )..init(
                 id: widget.id,
                 reservation: widget.reservation,
@@ -1212,24 +1219,26 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
 
                                             context
                                                 .read<ReservationDetailsCubit>()
-                                              ..generateInvoice(
-                                                context: context,
-                                                appServices: appServices,
-                                                currency: currency,
-                                                salon: appServices.salon ??
-                                                    kNullSalon,
-                                              ).then(
-                                                (String? message) => message
-                                                            .isNotBlank &&
-                                                        context.mounted
-                                                    ? context.showErrorSnackBar(
-                                                        message: message ??
-                                                            LocaleKeys
-                                                                .error_occurred_while_generating_invoice
-                                                                .tr(),
-                                                      )
-                                                    : null,
-                                              );
+                                                .generateInvoice(
+                                                  context: context,
+                                                  appServices: appServices,
+                                                  currency: currency,
+                                                  salon: appServices.salon ??
+                                                      kNullSalon,
+                                                )
+                                                .then(
+                                                  (String? message) => message
+                                                              .isNotBlank &&
+                                                          context.mounted
+                                                      ? context
+                                                          .showErrorSnackBar(
+                                                          message: message ??
+                                                              LocaleKeys
+                                                                  .error_occurred_while_generating_invoice
+                                                                  .tr(),
+                                                        )
+                                                      : null,
+                                                );
                                           },
                                           child: AnimatedSlidingSwitcher(
                                             child: state.generateInvoiceStatus

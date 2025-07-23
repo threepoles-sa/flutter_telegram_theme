@@ -14,6 +14,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
+import 'package:three_poles_core_app/global.dart';
 
 @RoutePage()
 class PlacePickerView extends StatelessWidget {
@@ -159,13 +160,43 @@ class PlacePickerView extends StatelessWidget {
                   ?.shortText;
 
               final String? city = details.body?.addressComponents
-                  ?.firstWhereOrNull(
-                    (new_places.AddressComponent element) =>
-                        element.types
-                            ?.contains(new_places.PlaceType.locality) ??
-                        false,
-                  )
-                  ?.shortText;
+                      ?.firstWhereOrNull(
+                        (new_places.AddressComponent element) =>
+                            element.types
+                                ?.contains(new_places.PlaceType.locality) ==
+                            true,
+                      )
+                      ?.shortText ??
+                  details.body?.addressComponents
+                      ?.firstWhereOrNull(
+                        (new_places.AddressComponent element) =>
+                            element.types?.contains(new_places
+                                .PlaceType.administrativeAreaLevel1) ==
+                            true,
+                      )
+                      ?.shortText ??
+                  details.body?.addressComponents
+                      ?.firstWhereOrNull(
+                        (new_places.AddressComponent element) =>
+                            element.types?.contains(new_places
+                                .PlaceType.administrativeAreaLevel2) ==
+                            true,
+                      )
+                      ?.shortText ??
+                  details.body?.addressComponents
+                      ?.firstWhereOrNull(
+                        (new_places.AddressComponent element) =>
+                            element.types
+                                ?.contains(new_places.PlaceType.postalTown) ==
+                            true,
+                      )
+                      ?.shortText ??
+                  details.body?.displayName?.text ??
+                  details.body?.formattedAddress;
+              logger.i('Extracted city: $city');
+
+              logger.i(
+                  'details.body?.addressComponents: ${details.body?.addressComponents}');
 
               onPlacePicked?.call(<String, dynamic>{
                 'opening_hours': pickedWeekDays,

@@ -275,6 +275,7 @@ final class NewReservationHelpers {
       Function(Reservation)? onReservationCreated,
     }) handleReservationCreated,
     Function(Reservation)? onReservationCreated,
+    PaymentMethod? defaultPaymentMethod,
   }) async {
     // Send reservation create/update attempt event
     _eventSender?.addEvent(
@@ -442,7 +443,8 @@ final class NewReservationHelpers {
       final double totalServicesPackagePrice =
           state.selectedServicesPackages.getTotalPrice;
       final double actualPrice = totalServicesPrice + totalServicesPackagePrice;
-      PaymentMethod selectedPaymentMethod = PaymentMethod.credit;
+      PaymentMethod selectedPaymentMethod =
+          defaultPaymentMethod ?? PaymentMethod.credit;
       final TextEditingController cashController = TextEditingController();
       final TextEditingController creditController = TextEditingController(
         text: actualPrice.toString(),
