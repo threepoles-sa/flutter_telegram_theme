@@ -28,6 +28,7 @@ class OtpCubit extends Cubit<OtpState> {
   final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
   final EventSender? eventSender =
       GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+  static const int otpTimerDuration = 60;
 
   OtpCubit(
     this._salonRepository,
@@ -35,7 +36,6 @@ class OtpCubit extends Cubit<OtpState> {
     required this.verificationPurpose,
     required String otpCode,
     required String objectId,
-
   }) : super(
           OtpState(
             objectId: objectId,
@@ -197,7 +197,6 @@ class OtpCubit extends Cubit<OtpState> {
 
       return errorMessage;
     } catch (error, stackTrace) {
-      
       eventSender?.addEvent(
         AnalyticsEvent(
           ShareekEventTags.instance.loginFailed,
@@ -249,6 +248,7 @@ class OtpCubit extends Cubit<OtpState> {
                 state.copyWith(
                   objectId: objectId,
                   sentOtpCode: r['otp'] ?? r['code'],
+                  counterSec: otpTimerDuration,
                 ),
               );
 
@@ -324,12 +324,10 @@ class OtpCubit extends Cubit<OtpState> {
     }
   }
 
-  static const int otpTimerDuration = 60;
-
   void startTimer() {
     timer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
       if (!isClosed) {
-        if (timer.tick < 1) {
+        if (timer.tick >= otpTimerDuration) {
           timer.cancel();
           emit(
             state.copyWith(

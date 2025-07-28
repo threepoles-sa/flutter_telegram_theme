@@ -1058,53 +1058,60 @@ final class NewReservationHelpers {
                     },
                     children: <Widget>[
                       ListView(
-                        children: <Widget>[
-                          for (Service service in foundedServices)
-                            ServiceListTile(
+                        children: foundedServices.map(
+                          (Service service) {
+                            final bool isSelected = selectedService.any(
+                              (Service s) => s.id == service.id,
+                            );
+                            return ServiceListTile(
                               currency: currency,
                               service: service,
-                              isSelected: selectedService.contains(
-                                service,
-                              ),
+                              isSelected: isSelected,
                               onTap: () => setter(
-                                () => selectedService.onSelect(
-                                  service,
-                                ),
+                                () => isSelected
+                                    ? selectedService.removeWhere(
+                                        (Service s) => s.id == service.id,
+                                      )
+                                    : selectedService.add(service),
                               ),
-                            ),
-                        ],
+                            );
+                          },
+                        ).toList(),
                       ),
                       ListView(
-                        children: <Widget>[
-                          for (ServicesPackage servicePackage
-                              in foundedServicesPackages)
-                            Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: ServiceListTile(
-                                currency: currency,
-                                service: servicePackage,
-                                isSelected: selectedServicesPackages.contains(
-                                  servicePackage,
-                                ),
-                                onTap: () => setter(
-                                  () => selectedServicesPackages.onSelect(
-                                    servicePackage,
-                                  ),
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  side: BorderSide(
-                                    color: servicePackage.hasNegativeDiscount
-                                        ? Colors.orange
-                                        : Colors.white,
-                                    width: servicePackage.hasNegativeDiscount
-                                        ? 1
-                                        : 0,
-                                  ),
+                        children: foundedServicesPackages.map(
+                          (ServicesPackage servicePackage) {
+                            final bool isSelected =
+                                selectedServicesPackages.any(
+                              (ServicesPackage s) => s.id == servicePackage.id,
+                            );
+                            return ServiceListTile(
+                              currency: currency,
+                              service: servicePackage,
+                              isSelected: isSelected,
+                              onTap: () => setter(
+                                () => isSelected
+                                    ? selectedServicesPackages.removeWhere(
+                                        (ServicesPackage s) =>
+                                            s.id == servicePackage.id,
+                                      )
+                                    : selectedServicesPackages
+                                        .add(servicePackage),
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                side: BorderSide(
+                                  color: servicePackage.hasNegativeDiscount
+                                      ? Colors.orange
+                                      : Colors.white,
+                                  width: servicePackage.hasNegativeDiscount
+                                      ? 1
+                                      : 0,
                                 ),
                               ),
-                            ),
-                        ],
+                            );
+                          },
+                        ).toList(),
                       ),
                     ],
                   ),

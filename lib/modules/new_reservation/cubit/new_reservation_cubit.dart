@@ -344,11 +344,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   void onSelectService(Service service) {
     final List<Service> selectedServices =
         List<Service>.from(state.selectedServices);
-    if (selectedServices.contains(service)) {
-      selectedServices.remove(service);
-    } else {
-      selectedServices.add(service);
-    }
+
+    // Toggle the service selection
+    // If the service is already selected, remove it; otherwise, add it
+    selectedServices.any((Service s) => s.id == service.id)
+        ? selectedServices.removeWhere((Service s) => s.id == service.id)
+        : selectedServices.add(service);
+
     validateForm(
       state.copyWith(
         selectedServices: selectedServices,
@@ -360,11 +362,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   void onSelectServicesPackage(ServicesPackage servicesPackage) {
     final List<ServicesPackage> selectedServicesPackages =
         List<ServicesPackage>.from(state.selectedServicesPackages);
-    if (selectedServicesPackages.contains(servicesPackage)) {
-      selectedServicesPackages.remove(servicesPackage);
-    } else {
-      selectedServicesPackages.add(servicesPackage);
-    }
+
+    selectedServicesPackages.any((ServicesPackage p) => p.id == servicesPackage.id)
+      ? selectedServicesPackages.removeWhere((ServicesPackage p) => p.id == servicesPackage.id)
+      : selectedServicesPackages.add(servicesPackage);
+
     validateForm(
       state.copyWith(
         selectedServicesPackages: selectedServicesPackages,
