@@ -52,7 +52,7 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
             final List<ServicesPackage> foundedServicesPackages =
                 state.foundedServicesPackages;
             final int servicesPageIndex = state.servicesPageIndex;
-            
+
             return Column(
               children: <Widget>[
                 // Services & packages toggle buttons
@@ -162,8 +162,9 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                                 itemBuilder: (BuildContext context, int index) {
                                   final Service service =
                                       foundedServices[index];
-                                  final bool isSelected =
-                                      selectedService.contains(service);
+
+                                  final bool isSelected = selectedService
+                                      .any((s) => s.id == service.id);
                                   return Padding(
                                     padding: const EdgeInsets.symmetric(
                                       vertical: 8.0,
@@ -201,8 +202,8 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                                   final ServicesPackage servicePackage =
                                       foundedServicesPackages[index];
                                   final bool isSelected =
-                                      selectedServicesPackages
-                                          .contains(servicePackage);
+                                      selectedServicesPackages.any(
+                                          (s) => s.id == servicePackage.id);
                                   return Padding(
                                     padding: const EdgeInsets.symmetric(
                                       vertical: 8.0,

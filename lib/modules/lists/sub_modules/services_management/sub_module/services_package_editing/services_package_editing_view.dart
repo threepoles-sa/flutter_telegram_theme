@@ -156,21 +156,28 @@ class _ServicesPackageEditingViewState
               bottom: 120,
             ),
             shrinkWrap: true,
-            children: widget.availableServices
-                .map(
-                  (Service service) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
-                    child: ServiceListTile(
-                      service: service,
-                      currency: currency,
-                      isSelected: selectedServices.contains(service),
-                      onTap: () => setState(() {
-                        selectedServices.onSelect(service);
-                      }),
+            children: widget.availableServices.map(
+              (Service service) {
+                final bool isSelected = selectedServices.any(
+                  (Service s) => s.id == service.id,
+                );
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: ServiceListTile(
+                    service: service,
+                    currency: currency,
+                    isSelected: isSelected,
+                    onTap: () => setState(
+                      () => isSelected
+                          ? selectedServices.removeWhere(
+                              (Service s) => s.id == service.id,
+                            )
+                          : selectedServices.add(service),
                     ),
                   ),
-                )
-                .toList(),
+                );
+              },
+            ).toList(),
           ),
         ),
       ),
