@@ -3,6 +3,10 @@ part of 'new_reservation_view.dart';
 final class NewReservationHelpers {
   NewReservationHelpers._();
 
+  static final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  static final EventSender? _eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+
   static Future<void> handleReservationCreated({
     required BuildContext context,
     required StackRouter appRouter,
@@ -17,7 +21,19 @@ final class NewReservationHelpers {
     required GlobalKey<FormState> clientFormKey,
     Function(Reservation)? onReservationCreated,
   }) async {
-    // ...full function code from previous handleReservationCreated...
+    // Send reservation create/update success event
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        isEdit
+            ? _eventTags.reservationUpdateSuccess
+            : _eventTags.reservationCreateSuccess,
+        properties: <String, dynamic>{
+          'reservation_id': reservation.id,
+          'specialist_id': specialist.id,
+        },
+      ),
+    );
+
     onReservationCreated?.call(reservation);
 
     final bool cashierMode =
@@ -115,7 +131,7 @@ final class NewReservationHelpers {
                             ),
                           ),
                         ),
-                    
+
                         // If the reservation is completed and invoice generation is enabled
                         // show the button to generate invoice
                         if (reservation.status.isCompleted &&
@@ -142,13 +158,13 @@ final class NewReservationHelpers {
                                   final InvoiceHelper invoiceHelper =
                                       await InvoiceHelper.init(
                                     invoiceData: invoiceData,
-                                    salonImage:
-                                        appServices.salon?.imagePath.isNotBlank ??
-                                                false
-                                            ? NetworkImage(
-                                                appServices.salon!.imagePath!,
-                                              )
-                                            : null,
+                                    salonImage: appServices
+                                                .salon?.imagePath.isNotBlank ??
+                                            false
+                                        ? NetworkImage(
+                                            appServices.salon!.imagePath!,
+                                          )
+                                        : null,
                                   );
                                   if (context.mounted) {
                                     await invoiceHelper
@@ -259,7 +275,18 @@ final class NewReservationHelpers {
       Function(Reservation)? onReservationCreated,
     }) handleReservationCreated,
     Function(Reservation)? onReservationCreated,
+    PaymentMethod? defaultPaymentMethod,
   }) async {
+    // Send reservation create/update attempt event
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        isEdit
+            ? _eventTags.reservationUpdateAttempt
+            : _eventTags.reservationCreateAttempt,
+        properties: <String, dynamic>{},
+      ),
+    );
+
     final String currency =
         salonSettings.currency.symbol ?? salonSettings.currency.code;
     final StackRouter appRouter = context.appRouter;
@@ -268,6 +295,17 @@ final class NewReservationHelpers {
     final NewReservationState state = cubit.state;
 
     if (isEdit && !state.isThereAnyChanges) {
+      // Send reservation create/update failure event (no changes)
+      _eventSender?.addEvent(
+        AnalyticsEvent(
+          isEdit
+              ? _eventTags.reservationUpdateFailure
+              : _eventTags.reservationCreateFailure,
+          properties: <String, dynamic>{
+            'reason': 'no_changes',
+          },
+        ),
+      );
       context.showWarningSnackBar(
         message: LocaleKeys.there_are_no_changes_to_save.tr(),
       );
@@ -294,6 +332,16 @@ final class NewReservationHelpers {
         state.isClintDataEnabled && clientPhoneController.text.isEmpty;
 
     if (isServiceSelectionInvalid) {
+      _eventSender?.addEvent(
+        AnalyticsEvent(
+          isEdit
+              ? _eventTags.reservationUpdateFailure
+              : _eventTags.reservationCreateFailure,
+          properties: <String, dynamic>{
+            'reason': 'service_selection_invalid',
+          },
+        ),
+      );
       context.showWarningSnackBar(
         message: LocaleKeys.you_should_select_service_or_package.tr(),
       );
@@ -301,6 +349,16 @@ final class NewReservationHelpers {
     }
 
     if (isSpecialistNotSelected) {
+      _eventSender?.addEvent(
+        AnalyticsEvent(
+          isEdit
+              ? _eventTags.reservationUpdateFailure
+              : _eventTags.reservationCreateFailure,
+          properties: <String, dynamic>{
+            'reason': 'specialist_not_selected',
+          },
+        ),
+      );
       context.showWarningSnackBar(
         message: LocaleKeys.please_select_specialist.tr(),
       );
@@ -308,6 +366,16 @@ final class NewReservationHelpers {
     }
 
     if (isServiceRequiredButNotSelected) {
+      _eventSender?.addEvent(
+        AnalyticsEvent(
+          isEdit
+              ? _eventTags.reservationUpdateFailure
+              : _eventTags.reservationCreateFailure,
+          properties: <String, dynamic>{
+            'reason': 'service_required_but_not_selected',
+          },
+        ),
+      );
       context.showWarningSnackBar(
         message: LocaleKeys.you_should_select_service_or_package.tr(),
       );
@@ -315,6 +383,16 @@ final class NewReservationHelpers {
     }
 
     if (isClientPhoneMissing) {
+      _eventSender?.addEvent(
+        AnalyticsEvent(
+          isEdit
+              ? _eventTags.reservationUpdateFailure
+              : _eventTags.reservationCreateFailure,
+          properties: <String, dynamic>{
+            'reason': 'client_phone_missing',
+          },
+        ),
+      );
       context.showWarningSnackBar(
         message: LocaleKeys.please_enter_client_phone_number.tr(),
       );
@@ -365,7 +443,8 @@ final class NewReservationHelpers {
       final double totalServicesPackagePrice =
           state.selectedServicesPackages.getTotalPrice;
       final double actualPrice = totalServicesPrice + totalServicesPackagePrice;
-      PaymentMethod selectedPaymentMethod = PaymentMethod.credit;
+      PaymentMethod selectedPaymentMethod =
+          defaultPaymentMethod ?? PaymentMethod.credit;
       final TextEditingController cashController = TextEditingController();
       final TextEditingController creditController = TextEditingController(
         text: actualPrice.toString(),
@@ -979,53 +1058,60 @@ final class NewReservationHelpers {
                     },
                     children: <Widget>[
                       ListView(
-                        children: <Widget>[
-                          for (Service service in foundedServices)
-                            ServiceListTile(
+                        children: foundedServices.map(
+                          (Service service) {
+                            final bool isSelected = selectedService.any(
+                              (Service s) => s.id == service.id,
+                            );
+                            return ServiceListTile(
                               currency: currency,
                               service: service,
-                              isSelected: selectedService.contains(
-                                service,
-                              ),
+                              isSelected: isSelected,
                               onTap: () => setter(
-                                () => selectedService.onSelect(
-                                  service,
-                                ),
+                                () => isSelected
+                                    ? selectedService.removeWhere(
+                                        (Service s) => s.id == service.id,
+                                      )
+                                    : selectedService.add(service),
                               ),
-                            ),
-                        ],
+                            );
+                          },
+                        ).toList(),
                       ),
                       ListView(
-                        children: <Widget>[
-                          for (ServicesPackage servicePackage
-                              in foundedServicesPackages)
-                            Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: ServiceListTile(
-                                currency: currency,
-                                service: servicePackage,
-                                isSelected: selectedServicesPackages.contains(
-                                  servicePackage,
-                                ),
-                                onTap: () => setter(
-                                  () => selectedServicesPackages.onSelect(
-                                    servicePackage,
-                                  ),
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  side: BorderSide(
-                                    color: servicePackage.hasNegativeDiscount
-                                        ? Colors.orange
-                                        : Colors.white,
-                                    width: servicePackage.hasNegativeDiscount
-                                        ? 1
-                                        : 0,
-                                  ),
+                        children: foundedServicesPackages.map(
+                          (ServicesPackage servicePackage) {
+                            final bool isSelected =
+                                selectedServicesPackages.any(
+                              (ServicesPackage s) => s.id == servicePackage.id,
+                            );
+                            return ServiceListTile(
+                              currency: currency,
+                              service: servicePackage,
+                              isSelected: isSelected,
+                              onTap: () => setter(
+                                () => isSelected
+                                    ? selectedServicesPackages.removeWhere(
+                                        (ServicesPackage s) =>
+                                            s.id == servicePackage.id,
+                                      )
+                                    : selectedServicesPackages
+                                        .add(servicePackage),
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                side: BorderSide(
+                                  color: servicePackage.hasNegativeDiscount
+                                      ? Colors.orange
+                                      : Colors.white,
+                                  width: servicePackage.hasNegativeDiscount
+                                      ? 1
+                                      : 0,
                                 ),
                               ),
-                            ),
-                        ],
+                            );
+                          },
+                        ).toList(),
                       ),
                     ],
                   ),

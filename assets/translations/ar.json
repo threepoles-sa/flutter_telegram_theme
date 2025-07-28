@@ -656,7 +656,10 @@
   "the_auth_process_was_not_completed": "لم تكتمل عملية المصادقة",
   "quick_login_has_been_enabled_activated_by_another_account": "تم تفعيل الدخول السريع باستخدام حساب اخر على نفس الجهاز",
   "use_fingerprint_or_face_id_to_login": "استخدم بصمة الإصبع أو بصمة الوجه لتسجيل الدخول",
-  "using_fingerprint": "إستخدام البصمة",
+  "use_fingerprint_to_login": "استخدم بصمة الإصبع لتسجيل الدخول",
+  "use_face_id_to_login": "استخدم بصمة الوجه لتسجيل الدخول",
+  "using_fingerprint": "إستخدام بصمة الإصبع",
+  "using_face_id": "إستخدام بصمة الوجه",
   "using_password": "إستخدام كلمة المرور",
   "login_by_password": "الدخول بكلمة المرور",
   "add_password_to_your_account": "أضف كلمة مرور لحسابك",
@@ -860,5 +863,7 @@
   "retry": "حاول مرة أخرى",
   "no_internet_connection": "لا يوجد اتصال",
   "contract_deactivated_at": "تم إلغاء تفعيل العقد في",
-  "share_app": "مشاركة التطبيق"
+  "share_app": "مشاركة التطبيق",
+  "logout_confirmation_title": "تأكيد تسجيل الخروج",
+  "logout_confirmation_message": "هل أنت متأكد أنك تريد تسجيل الخروج؟"
 }

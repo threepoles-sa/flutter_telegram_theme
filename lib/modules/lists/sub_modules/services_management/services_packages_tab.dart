@@ -18,6 +18,8 @@ class ServicesPackagesTab extends StatelessWidget {
   final Widget loadingWidget;
   final StackRouter appRouter;
   final Function()? onServicesChanged;
+  final EventSender? eventSender;
+  final ShareekEventTags eventTags;
 
   const ServicesPackagesTab({
     required this.servicesPackages,
@@ -37,6 +39,8 @@ class ServicesPackagesTab extends StatelessWidget {
     required this.loadingWidget,
     required this.appRouter,
     required this.onServicesChanged,
+    required this.eventSender,
+    required this.eventTags,
     super.key,
   });
 
@@ -111,7 +115,20 @@ class ServicesPackagesTab extends StatelessWidget {
                   dragStartBehavior: DragStartBehavior.start,
                   buildDefaultDragHandles: false,
                   proxyDecorator: proxyDecorator,
-                  onReorder: onReorderServicesPackages,
+                  onReorder: (int oldIndex, int newIndex) {
+                    eventSender?.addEvent(
+                      AnalyticsEvent(
+                        eventTags.itemClicked,
+                        properties: <String, dynamic>{
+                          'item_name': 'service_package_reorder',
+                          'action': 'reorder',
+                          'old_index': oldIndex,
+                          'new_index': newIndex,
+                        },
+                      ),
+                    );
+                    onReorderServicesPackages(oldIndex, newIndex);
+                  },
                   children: servicesPackages
                       .map(
                         (ServicesPackage servicePackage) => Row(
@@ -174,13 +191,36 @@ class ServicesPackagesTab extends StatelessWidget {
                                     ? null
                                     : Switch(
                                         value: servicePackage.isActive,
-                                        onChanged: (bool value) =>
-                                            onPackageStatusChanged(
-                                          servicePackage,
-                                        ),
+                                        onChanged: (bool value) {
+                                          eventSender?.addEvent(
+                                            AnalyticsEvent(
+                                              eventTags.itemClicked,
+                                              properties: <String, dynamic>{
+                                                'item_name':
+                                                    'service_package_status',
+                                                'action': value
+                                                    ? 'activate'
+                                                    : 'deactivate',
+                                                'package_id': servicePackage.id,
+                                              },
+                                            ),
+                                          );
+                                          onPackageStatusChanged(
+                                              servicePackage);
+                                        },
                                       ),
                                 onPress: () {
                                   if (!isUserSpecialist) {
+                                    eventSender?.addEvent(
+                                      AnalyticsEvent(
+                                        eventTags.itemClicked,
+                                        properties: <String, dynamic>{
+                                          'item_name': 'edit_service_package',
+                                          'action': 'open',
+                                          'package_id': servicePackage.id,
+                                        },
+                                      ),
+                                    );
                                     appRouter.push(
                                       ServicesPackageEditingRoute(
                                         availableServices:

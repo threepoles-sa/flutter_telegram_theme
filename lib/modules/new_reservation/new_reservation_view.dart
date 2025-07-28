@@ -66,6 +66,9 @@ import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
+import 'package:event_tracker/data/analytics_event.dart';
+import 'package:event_tracker/helper/event_sender.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 
 part 'new_reservation_helpers.dart';
 part 'widgets/client_form.dart';
@@ -143,6 +146,11 @@ class _NewReservationViewState extends State<NewReservationView> {
         showSheet: true,
         context: context,
       );
+
+  // Add this helper to get the event sender and tags
+  EventSender? get eventSender =>
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+  final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
 
   @override
   Widget build(BuildContext context) {
@@ -300,6 +308,8 @@ class _NewReservationViewState extends State<NewReservationView> {
                               clientPhoneFocusNode: clientPhoneFocusNode,
                               clientFormKey: clientFormKey,
                               dateFieldController: dateFieldController,
+                              defaultPaymentMethod: userSettingsCubit
+                                  .state.userPreferences.defaultPaymentMethod,
                               handleReservationCreated: ({
                                 required BuildContext context,
                                 required StackRouter appRouter,
@@ -332,7 +342,6 @@ class _NewReservationViewState extends State<NewReservationView> {
                                 clientFormKey: clientFormKey,
                               ),
                             ),
-                            // ...existing code...
                           ),
               );
             },

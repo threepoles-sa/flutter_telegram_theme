@@ -8,6 +8,8 @@ class FilterSection extends StatelessWidget {
   final ScrollController scrollController;
   final User user;
   final bool Function({FunctionAction action}) isFunctionActionAccessible;
+  final EventSender? eventSender;
+  final ShareekEventTags eventTag;
 
   FilterSection({
     required this.state,
@@ -16,6 +18,8 @@ class FilterSection extends StatelessWidget {
     required this.user,
     required this.isFunctionActionAccessible,
     required this.currency,
+    required this.eventTag,
+    this.eventSender,
     super.key,
   }) : filterData = state.filterData;
 
@@ -80,16 +84,15 @@ class FilterSection extends StatelessWidget {
                     ),
                     child: GestureDetector(
                       onTap: () {
-                        // localFilterData = FilterData(
-                        //   sortBy: SortBy.newest,
-                        //   specialistsIds: user.role.isSpecialist
-                        //       ? <String>[user.id ?? '']
-                        //       : <String>[],
-                        // );
-                        // easyRefreshController.callRefresh(
-                        //   force: true,
-                        //   scrollController: scrollController,
-                        // );
+                        eventSender?.addEvent(
+                          AnalyticsEvent(
+                            eventTag.itemClicked,
+                            properties: <String, dynamic>{
+                              'item_name': 'reservation_filter',
+                              'filter_type': 'clear_all_filters',
+                            },
+                          ),
+                        );
                         updateFilter(
                           context,
                           FilterData(
@@ -126,6 +129,15 @@ class FilterSection extends StatelessWidget {
                   isEnabled: filterData.sortBy != null,
                   margin: filterBoxMargin,
                   onTap: () {
+                    eventSender?.addEvent(
+                      AnalyticsEvent(
+                        eventTag.itemClicked,
+                        properties: <String, dynamic>{
+                          'item_name': 'reservation_filter',
+                          'filter_type': 'sort_by',
+                        },
+                      ),
+                    );
                     if (!isFunctionActionAccessible(
                       action: FunctionAction.localAction,
                     )) {
@@ -268,6 +280,15 @@ class FilterSection extends StatelessWidget {
                       filterData.endDate != null,
                   margin: filterBoxMargin,
                   onTap: () {
+                    eventSender?.addEvent(
+                      AnalyticsEvent(
+                        eventTag.itemClicked,
+                        properties: <String, dynamic>{
+                          'item_name': 'reservation_filter',
+                          'filter_type': 'date',
+                        },
+                      ),
+                    );
                     if (!isFunctionActionAccessible(
                       action: FunctionAction.localAction,
                     )) {
@@ -308,6 +329,15 @@ class FilterSection extends StatelessWidget {
                   appliedFiltersCount: filterData.statuses.length,
                   margin: filterBoxMargin,
                   onTap: () {
+                    eventSender?.addEvent(
+                      AnalyticsEvent(
+                        eventTag.itemClicked,
+                        properties: <String, dynamic>{
+                          'item_name': 'reservation_filter',
+                          'filter_type': 'reservation_status',
+                        },
+                      ),
+                    );
                     if (!isFunctionActionAccessible(
                       action: FunctionAction.localAction,
                     )) {
@@ -500,6 +530,15 @@ class FilterSection extends StatelessWidget {
                   appliedFiltersCount: filterData.paymentMethods.length,
                   margin: filterBoxMargin,
                   onTap: () {
+                    eventSender?.addEvent(
+                      AnalyticsEvent(
+                        eventTag.itemClicked,
+                        properties: <String, dynamic>{
+                          'item_name': 'reservation_filter',
+                          'filter_type': 'payment_method',
+                        },
+                      ),
+                    );
                     if (!isFunctionActionAccessible(
                       action: FunctionAction.localAction,
                     )) {
@@ -644,6 +683,15 @@ class FilterSection extends StatelessWidget {
                     appliedFiltersCount: filterData.specialistsIds.length,
                     margin: filterBoxMargin,
                     onTap: () {
+                      eventSender?.addEvent(
+                        AnalyticsEvent(
+                          eventTag.itemClicked,
+                          properties: <String, dynamic>{
+                            'item_name': 'reservation_filter',
+                            'filter_type': 'specialist',
+                          },
+                        ),
+                      );
                       if (!isFunctionActionAccessible(
                         action: FunctionAction.localAction,
                       )) {
@@ -791,6 +839,15 @@ class FilterSection extends StatelessWidget {
                       filterData.servicesPackageIds.length,
                   margin: filterBoxMargin,
                   onTap: () async {
+                    eventSender?.addEvent(
+                      AnalyticsEvent(
+                        eventTag.itemClicked,
+                        properties: <String, dynamic>{
+                          'item_name': 'reservation_filter',
+                          'filter_type': 'services_and_packages',
+                        },
+                      ),
+                    );
                     if (!isFunctionActionAccessible(
                       action: FunctionAction.localAction,
                     )) {

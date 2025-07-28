@@ -20,7 +20,6 @@ class LoginState extends Equatable {
 
   LoginState copyWith({
     RequestStatus? loginStatus,
-    UserRole? userRole,
     String? phoneNumber,
     Country? selectedCountry,
   }) =>

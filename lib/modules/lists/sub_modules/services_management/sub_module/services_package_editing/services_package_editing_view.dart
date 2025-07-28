@@ -28,6 +28,8 @@ import 'package:salon_template/modules/lists/sub_modules/services_management/sub
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:event_tracker/event_tracking.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -80,6 +82,10 @@ class _ServicesPackageEditingViewState
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final FocusNode nameFocusNode = FocusNode();
   final FocusNode priceFocusNode = FocusNode();
+
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  final EventSender? _eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
 
   bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
         action: FunctionAction.other,
@@ -150,21 +156,28 @@ class _ServicesPackageEditingViewState
               bottom: 120,
             ),
             shrinkWrap: true,
-            children: widget.availableServices
-                .map(
-                  (Service service) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
-                    child: ServiceListTile(
-                      service: service,
-                      currency: currency,
-                      isSelected: selectedServices.contains(service),
-                      onTap: () => setState(() {
-                        selectedServices.onSelect(service);
-                      }),
+            children: widget.availableServices.map(
+              (Service service) {
+                final bool isSelected = selectedServices.any(
+                  (Service s) => s.id == service.id,
+                );
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: ServiceListTile(
+                    service: service,
+                    currency: currency,
+                    isSelected: isSelected,
+                    onTap: () => setState(
+                      () => isSelected
+                          ? selectedServices.removeWhere(
+                              (Service s) => s.id == service.id,
+                            )
+                          : selectedServices.add(service),
                     ),
-                  )
-                )
-                .toList(),
+                  ),
+                );
+              },
+            ).toList(),
           ),
         ),
       ),
@@ -260,9 +273,9 @@ class _ServicesPackageEditingViewState
                                                         CustomSnackBar.error(
                                                           context,
                                                           message: l,
-                                                        ),
-                                                    (FilePickerResult?
-                                                        result) async {
+                                                        ), (
+                                              FilePickerResult? result,
+                                            ) async {
                                               final PlatformFile? pickedFile =
                                                   result?.files.first;
 
@@ -594,16 +607,20 @@ class _ServicesPackageEditingViewState
                                                           final ServicesPackageEditingCubit
                                                               cubit =
                                                               context.read<
-                                                                  ServicesPackageEditingCubit>()..setServices(
-                                                                    state.services!
-                                                                        .where(
-                                                                          (Service s) =>
-                                                                              s.id != service.id,
-                                                                        )
-                                                                        .toList(),
-                                                                  );
-                                                                  
-
+                                                                  ServicesPackageEditingCubit>()
+                                                                ..setServices(
+                                                                  state
+                                                                      .services!
+                                                                      .where(
+                                                                        (
+                                                                          Service
+                                                                              s,
+                                                                        ) =>
+                                                                            s.id !=
+                                                                            service.id,
+                                                                      )
+                                                                      .toList(),
+                                                                );
 
                                                           final double
                                                               maxPrice = cubit
@@ -660,103 +677,112 @@ class _ServicesPackageEditingViewState
                                   BuildContext context,
                                   ServicesPackageEditingState state,
                                 ) {
-                                    final bool hasNegativeDiscount = ServicesPackageX.hasNegativeDiscountFromValues(
-                                      services: state.services ?? <Service>[],
-                                      price: state.price ?? 0,
-                                    );
-                                    
-                                    return Column(
-                                  children: <Widget>[
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: <Widget>[
-                                        Text(
-                                          LocaleKeys.basic_service_cost.tr(),
-                                          style: tableBodyTextStyle,
-                                        ),
-                                        MoneyText(
-                                          currency: currency,
-                                          value:
-                                              state.services?.getTotalPrice ??
-                                                  0,
-                                          valueStyle: tableBodyTextStyle,
-                                        ),
-                                      ],
-                                    ),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: <Widget>[
-                                        Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: <Widget>[
-                                            Text(
-                                              LocaleKeys.discount.tr(),
-                                              style: tableBodyTextStyle?.copyWith(
-                                                color: hasNegativeDiscount
-                                                  ? Colors.orange
-                                                  : null,
-                                              ) ?? tableBodyTextStyle,
-                                            ),
-                                            if (hasNegativeDiscount) ...<Widget>[
-                                              const SizedBox(width: 8),
-                                              Icon(
-                                                Icons.warning_rounded,
-                                                color: Colors.orange,
-                                                size: 16,
+                                  final bool hasNegativeDiscount =
+                                      ServicesPackageX
+                                          .hasNegativeDiscountFromValues(
+                                    services: state.services ?? <Service>[],
+                                    price: state.price ?? 0,
+                                  );
+
+                                  return Column(
+                                    children: <Widget>[
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: <Widget>[
+                                          Text(
+                                            LocaleKeys.basic_service_cost.tr(),
+                                            style: tableBodyTextStyle,
+                                          ),
+                                          MoneyText(
+                                            currency: currency,
+                                            value:
+                                                state.services?.getTotalPrice ??
+                                                    0,
+                                            valueStyle: tableBodyTextStyle,
+                                          ),
+                                        ],
+                                      ),
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: <Widget>[
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              Text(
+                                                LocaleKeys.discount.tr(),
+                                                style: tableBodyTextStyle
+                                                        ?.copyWith(
+                                                      color: hasNegativeDiscount
+                                                          ? Colors.orange
+                                                          : null,
+                                                    ) ??
+                                                    tableBodyTextStyle,
                                               ),
+                                              if (hasNegativeDiscount) ...<Widget>[
+                                                const SizedBox(width: 8),
+                                                const Icon(
+                                                  Icons.warning_rounded,
+                                                  color: Colors.orange,
+                                                  size: 16,
+                                                ),
+                                              ],
                                             ],
-                                          ],
-                                        ),
-                                        MoneyText(
-                                          currency: currency,
-                                          value: ServicesPackageX.getDiscountAmountFromValues(
-                                            services: state.services ?? <Service>[],
-                                            price: state.price ?? 0,
                                           ),
-                                          valueStyle: tableBodyTextStyle?.copyWith(
-                                            color: hasNegativeDiscount
-                                              ? Colors.orange
-                                              : null,
-                                          ) ?? tableBodyTextStyle,
-                                        ),
-                                      ],
-                                    ),
-
-                                    // Horizontal divider dashed line
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 8.0,
+                                          MoneyText(
+                                            currency: currency,
+                                            value: ServicesPackageX
+                                                .getDiscountAmountFromValues(
+                                              services:
+                                                  state.services ?? <Service>[],
+                                              price: state.price ?? 0,
+                                            ),
+                                            valueStyle:
+                                                tableBodyTextStyle?.copyWith(
+                                                      color: hasNegativeDiscount
+                                                          ? Colors.orange
+                                                          : null,
+                                                    ) ??
+                                                    tableBodyTextStyle,
+                                          ),
+                                        ],
                                       ),
-                                      child: DashedLine(
-                                        path: Path()..lineTo(500, -1),
-                                        color: kWhiteColor200,
-                                      ),
-                                    ),
 
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: <Widget>[
-                                        Text(
-                                          LocaleKeys.total_value.tr(),
-                                          style: textTheme.titleLarge?.copyWith(
-                                            fontWeight: FontWeight.w500,
-                                          ),
+                                      // Horizontal divider dashed line
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 8.0,
                                         ),
-                                        MoneyText(
-                                          currency: currency,
-                                          value: state.price ?? 0,
-                                          valueStyle:
-                                              textTheme.titleLarge?.copyWith(
-                                            fontWeight: FontWeight.w500,
-                                          ),
+                                        child: DashedLine(
+                                          path: Path()..lineTo(500, -1),
+                                          color: kWhiteColor200,
                                         ),
-                                      ],
-                                    ),
-                                  ],
-                                );
+                                      ),
+
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: <Widget>[
+                                          Text(
+                                            LocaleKeys.total_value.tr(),
+                                            style:
+                                                textTheme.titleLarge?.copyWith(
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          MoneyText(
+                                            currency: currency,
+                                            value: state.price ?? 0,
+                                            valueStyle:
+                                                textTheme.titleLarge?.copyWith(
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  );
                                 },
                               ),
                             ),
@@ -938,14 +964,24 @@ class _ServicesPackageEditingViewState
                               ? LocaleKeys.creating_package.tr()
                               : LocaleKeys.saving_changes.tr(),
                           onPressed: () async {
-                            if(state.requestStatus.isLoading) {
+                            if (state.requestStatus.isLoading) {
                               return;
                             }
-
                             if (!isFunctionActionAccessible()) {
+                              // Analytics: form validation failed (function not accessible)
+                              _eventSender?.addEvent(
+                                AnalyticsEvent(
+                                  _eventTags.formFieldInvalid,
+                                  properties: <String, dynamic>{
+                                    'item_name': 'services_package_form',
+                                    'result': 'validation_failed',
+                                    'reason': 'function_not_accessible',
+                                    'salon_id': salon.id,
+                                  },
+                                ),
+                              );
                               return;
                             }
-
                             if (!isNewServicesPackage &&
                                 !state.isThereAnyChanges) {
                               CustomSnackBar.warning(
@@ -953,9 +989,20 @@ class _ServicesPackageEditingViewState
                                 message: LocaleKeys.there_are_no_changes_to_save
                                     .tr(),
                               );
+                              // Analytics: form validation failed (no changes to save)
+                              _eventSender?.addEvent(
+                                AnalyticsEvent(
+                                  _eventTags.formFieldInvalid,
+                                  properties: <String, dynamic>{
+                                    'item_name': 'services_package_form',
+                                    'result': 'validation_failed',
+                                    'reason': 'no_changes_to_save',
+                                    'salon_id': salon.id,
+                                  },
+                                ),
+                              );
                               return;
                             }
-
                             if (formKey.currentState!.validate()) {
                               if (state.services?.isEmpty ?? true) {
                                 CustomSnackBar.warning(
@@ -963,10 +1010,21 @@ class _ServicesPackageEditingViewState
                                   message:
                                       LocaleKeys.you_should_select_service.tr(),
                                 );
-
+                                // Analytics: form validation failed (no services selected)
+                                _eventSender?.addEvent(
+                                  AnalyticsEvent(
+                                    _eventTags.formFieldInvalid,
+                                    properties: <String, dynamic>{
+                                      'item_name': 'services_package_form',
+                                      'result': 'validation_failed',
+                                      'reason': 'no_services_selected',
+                                      'salon_id': salon.id,
+                                    },
+                                  ),
+                                );
                                 return null;
                               }
-
+                              // Success: create or update
                               if (isNewServicesPackage) {
                                 return context
                                     .read<ServicesPackageEditingCubit>()
@@ -981,12 +1039,38 @@ class _ServicesPackageEditingViewState
                                             context,
                                             message: l,
                                           );
+                                          // Analytics: create failed
+                                          _eventSender?.addEvent(
+                                            AnalyticsEvent(
+                                              _eventTags.formSubmissionFailed,
+                                              properties: <String, dynamic>{
+                                                'item_name':
+                                                    'services_package_form',
+                                                'result': 'create_failed',
+                                                'reason': l,
+                                                'salon_id': salon.id,
+                                              },
+                                            ),
+                                          );
                                         },
                                         (ServicesPackage r) {
                                           showSuccessfulSnackBar();
                                           isNewServicesPackage = false;
                                           widget.onPackageCreated?.call(r);
                                           context.appRouter.maybePop();
+                                          // Analytics: create success
+                                          _eventSender?.addEvent(
+                                            AnalyticsEvent(
+                                              _eventTags.formSubmissionSuccess,
+                                              properties: <String, dynamic>{
+                                                'item_name':
+                                                    'services_package_form',
+                                                'result': 'create_success',
+                                                'package_id': r.id,
+                                                'salon_id': salon.id,
+                                              },
+                                            ),
+                                          );
                                         },
                                       ),
                                     );
@@ -1012,15 +1096,56 @@ class _ServicesPackageEditingViewState
                                             context,
                                             message: l,
                                           );
+                                          // Analytics: update failed
+                                          _eventSender?.addEvent(
+                                            AnalyticsEvent(
+                                              _eventTags.formSubmissionFailed,
+                                              properties: <String, dynamic>{
+                                                'item_name':
+                                                    'services_package_form',
+                                                'result': 'update_failed',
+                                                'reason': l,
+                                                'package_id':
+                                                    widget.servicesPackage?.id,
+                                                'salon_id': salon.id,
+                                              },
+                                            ),
+                                          );
                                         },
                                         (ServicesPackage r) {
                                           showSuccessfulSnackBar();
                                           widget.onPackageUpdated?.call(r);
                                           context.appRouter.maybePop();
+                                          // Analytics: update success
+                                          _eventSender?.addEvent(
+                                            AnalyticsEvent(
+                                              _eventTags.formSubmissionSuccess,
+                                              properties: <String, dynamic>{
+                                                'item_name':
+                                                    'services_package_form',
+                                                'result': 'update_success',
+                                                'package_id': r.id,
+                                                'salon_id': salon.id,
+                                              },
+                                            ),
+                                          );
                                         },
                                       ),
                                     );
                               }
+                            } else {
+                              // Analytics: form validation failed (invalid fields)
+                              _eventSender?.addEvent(
+                                AnalyticsEvent(
+                                  _eventTags.formFieldInvalid,
+                                  properties: <String, dynamic>{
+                                    'item_name': 'services_package_form',
+                                    'result': 'validation_failed',
+                                    'reason': 'invalid_fields',
+                                    'salon_id': salon.id,
+                                  },
+                                ),
+                              );
                             }
                           },
                         ),

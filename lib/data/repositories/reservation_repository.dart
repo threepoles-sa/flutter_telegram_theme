@@ -276,7 +276,7 @@ class ReservationRepository extends AbstractRepository {
         }
       }
 
-      final dynamic response = await apiBaseHelper
+      final Map<String, dynamic> response = await apiBaseHelper
           .post(
         endpoint: ordersEndpoint,
         body: FormData.fromMap(
@@ -316,6 +316,7 @@ class ReservationRepository extends AbstractRepository {
             newReservation = Reservation.fromResponse(value.data?['data']);
             logger.i('Reservation created: $newReservation');
           }
+
           return value.data;
         },
       );
@@ -390,6 +391,11 @@ class ReservationRepository extends AbstractRepository {
       String? newClientId;
       Reservation? newReservation;
 
+      logger.i('Update reservation services:\nNew: $newServices\n'
+          'Removed: $removedServices\n'
+          'New Packages: $newServicesPackages\n'
+          'Removed Packages: $removedServicesPackages');
+
       // Create new client if it is exist & confirm reservation, if it's completed.
       await Future.wait(<Future<void>>[
         if (newClient != null)
@@ -414,7 +420,7 @@ class ReservationRepository extends AbstractRepository {
         // Remove services and packages from the reservation.
         if ((removedServices?.isNotEmpty ?? false) ||
             (removedServicesPackages?.isNotEmpty ?? false))
-          addServicesToReservation(
+          detachServicesFromReservation(
             reservationId: reservation.id,
             servicesIds: removedServices?.ids ?? <String>[],
             servicesPackagesIds: removedServicesPackages?.ids ?? <String>[],
@@ -499,12 +505,12 @@ class ReservationRepository extends AbstractRepository {
               ? GetIt.I<UserSettingsCubit>()
               : null;
 
-      final Map<String, int> serviceCounter =
+      final Map<String, int> serviceCounter = Map<String, int>.from(
           userSettingsCubit?.state.userPreferences.serviceCounter ??
-              <String, int>{};
-      final Map<String, int> servicePackageCounter =
+              <String, int>{});
+      final Map<String, int> servicePackageCounter = Map<String, int>.from(
           userSettingsCubit?.state.userPreferences.servicePackageCounter ??
-              <String, int>{};
+              <String, int>{});
 
       // Update services order count.
       for (final String serviceId in servicesIds) {
@@ -540,11 +546,64 @@ class ReservationRepository extends AbstractRepository {
       ]);
 
       return const Right<ApiException, void>(null);
-    } on ApiException catch (error) {
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Add services to reservation error',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, void>(error);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      logger.e(
+        'Add services to reservation error',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, void>(
         UnknownException(message: error.toString(), url: ordersAttach),
+      );
+    }
+  }
+
+  /// Detach services & packages from the reservation.
+  /// - [reservationId] is the id of the reservation.
+  /// Detach services & packages from the reservation.
+  /// - [reservationId] is the id of the reservation.
+  /// - [servicesIds] is the list of services ids to be detached from the reservation.
+  /// - [servicesPackagesIds] is the list of services packages ids to be detached from the reservation.
+  Future<Either<ApiException, void>> detachServicesFromReservation({
+    required String reservationId,
+    required List<String> servicesIds,
+    required List<String> servicesPackagesIds,
+  }) async {
+    try {
+      await apiBaseHelper.post(
+        endpoint: ordersDetach,
+        body: jsonEncode(
+          <String, dynamic>{
+            'order': reservationId,
+            'serviceIds': servicesIds,
+            'packageIds': servicesPackagesIds,
+          },
+        ),
+      );
+
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Detach services from reservation error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, void>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Detach services from reservation error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: ordersDetach),
       );
     }
   }

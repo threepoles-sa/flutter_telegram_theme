@@ -15,12 +15,14 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/subscription_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -31,7 +33,6 @@ import 'package:sharik_app_core/helpers.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:share_plus/share_plus.dart';
 
 @RoutePage()
 class ListsView extends StatelessWidget {
@@ -285,73 +286,6 @@ class ListsView extends StatelessWidget {
                                 ),
                               ),
                             ],
-                          ),
-                        ),
-                      ),
-
-                    if (flavor.isNotProduction)
-                      Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: StatefulBuilder(
-                          builder: (BuildContext context, setState) =>
-                              IndicatorButton(
-                            isLoading: isLoading,
-                            text: LocaleKeys.create_new_subscription.tr(),
-                            onLoadingText: LocaleKeys.confirming.tr(),
-                            onPressed: () async {
-                              // Send request to create new subscription record
-                              final SubscriptionRepository
-                                  subscriptionRepository =
-                                  SubscriptionRepository(
-                                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                                salonId: salon.id,
-                                userId: user.id,
-                              );
-
-                              setState(() => isLoading = true);
-
-                              await subscriptionRepository
-                                  .createSubscription(
-                                    SubscriptionRecord(
-                                      id: '1',
-                                      startDate: DateTime.now(),
-                                      endDate: DateTime.now().add(
-                                        const Duration(days: 7),
-                                      ),
-                                      isActive: true,
-                                      subscriptionType: 'basic',
-                                      duration: 7,
-                                    ),
-                                  )
-                                  .then(
-                                    (
-                                      Either<ApiException, SubscriptionRecord>
-                                          value,
-                                    ) =>
-                                        value.fold(
-                                      (ApiException error) {
-                                        CustomSnackBar.error(
-                                          context,
-                                          message: error.message,
-                                        );
-                                      },
-                                      (SubscriptionRecord subscriptionRecord) {
-                                        context
-                                            .read<ListsCubit>()
-                                            .refreshUserData();
-                                        CustomSnackBar.successful(
-                                          context,
-                                          message: LocaleKeys
-                                              .subscription_created_successfully
-                                              .tr(),
-                                        );
-                                      },
-                                    ),
-                                  )
-                                  .whenComplete(
-                                    () => setState(() => isLoading = false),
-                                  );
-                            },
                           ),
                         ),
                       ),
@@ -909,87 +843,146 @@ class ListsView extends StatelessWidget {
                     //   10.5- Logout
                     Container(
                       padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
+                        horizontal: 16,
+                        vertical: 8,
                       ),
                       decoration: const BoxDecoration(color: Colors.white),
                       child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: <Widget>[
-                        // 10.1 - Share app
-                        getRowItem(
-                        onTap: () async {
-                          SharePlus.instance.share(
-                          ShareParams(
-                            title: LocaleKeys.share_app.tr(),
-                            uri: Uri.parse(AppStrings.invitationUrl),
-                          ),
-                          );
-                        },
-                        title: LocaleKeys.share_app.tr(),
-                        textStyle: titleStyle,
-                        icon: Icons.share_outlined,
-                        ),
-                        // 10.2- Contact us
-                        getRowItem(
-                        onTap: () async => launchUrl(
-                          Uri.parse(AppStrings.whatsappContactUrl),
-                          mode: LaunchMode.externalApplication,
-                        ),
-                        title: LocaleKeys.contact_us.tr(),
-                        textStyle: titleStyle,
-                        icon: Icons.call_outlined,
-                        ),
-                        // 10.3- Terms and conditions
-                        getRowItem(
-                        onTap: () async => context.pushRoute(
-                          const TermsAndConditionsRoute(),
-                        ),
-                        title: LocaleKeys.terms_and_conditions.tr(),
-                        textStyle: titleStyle,
-                        icon: Icons.gavel,
-                        ),
-                        // 10.4- Switch account
-                        getRowItem(
-                        onTap: () => isFunctionAccessible(context)
-                          ? appRouter.push(const SwitchAccountRoute())
-                          : null,
-                        title: LocaleKeys.switch_account.tr(),
-                        textStyle: titleStyle,
-                        icon: Icons.swap_horiz_outlined,
-                        ),
-                        // 10.5- Logout
-                        getRowItem(
-                        onTap: () async {
-                          if (GetIt.I
-                            .isRegistered<ReservationManagementCubit>()) {
-                          await GetIt.I
-                            .unregister<ReservationManagementCubit>();
-                          }
-                          if (GetIt.I.isRegistered<OnInitialized>()) {
-                          await GetIt.I.unregister<OnInitialized>();
-                          }
-                          await appServices
-                            .signOut(
-                            isLogoutPermanently: !isSwitchUserEnable,
-                            )
-                            .then(
-                            (value) async => isSwitchUserEnable
-                              ? await appRouter.replaceNamed(
-                                '/${DeepLinks.switchAccount}',
-                                )
-                              : await appRouter.replace(
-                                const LoginRoute(),
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: <Widget>[
+                          // 10.1 - Share app
+                          getRowItem(
+                            onTap: () async {
+                              SharePlus.instance.share(
+                                ShareParams(
+                                  title: LocaleKeys.share_app.tr(),
+                                  uri: Uri.parse(AppStrings.invitationUrl),
                                 ),
-                            );
-                        },
-                        title: LocaleKeys.sign_out.tr(),
-                        textStyle: titleStyle.copyWith(color: kRedColor),
-                        icon: Icons.logout_outlined,
-                        ),
-                      ],
+                              );
+                            },
+                            title: LocaleKeys.share_app.tr(),
+                            textStyle: titleStyle,
+                            icon: Icons.share_outlined,
+                          ),
+                          // 10.2- Contact us
+                          getRowItem(
+                            onTap: () async => launchUrl(
+                              Uri.parse(AppStrings.whatsappContactUrl),
+                              mode: LaunchMode.externalApplication,
+                            ),
+                            title: LocaleKeys.contact_us.tr(),
+                            textStyle: titleStyle,
+                            icon: Icons.call_outlined,
+                          ),
+                          // 10.3- Terms and conditions
+                          getRowItem(
+                            onTap: () async => context.pushRoute(
+                              const TermsAndConditionsRoute(),
+                            ),
+                            title: LocaleKeys.terms_and_conditions.tr(),
+                            textStyle: titleStyle,
+                            icon: Icons.gavel,
+                          ),
+                          // 10.4- Switch account
+                          getRowItem(
+                            onTap: () => isFunctionAccessible(context)
+                                ? appRouter.push(const SwitchAccountRoute())
+                                : null,
+                            title: LocaleKeys.switch_account.tr(),
+                            textStyle: titleStyle,
+                            icon: Icons.swap_horiz_outlined,
+                          ),
+                          // 10.5- Logout
+                          getRowItem(
+                            onTap: () async {
+                              final TextTheme textTheme =
+                                  Theme.of(context).textTheme;
+                              CustomBottomSheet.show(
+                                context.router.root.navigatorKey.currentContext?? context,
+                                title: LocaleKeys.logout_confirmation_title.tr(),
+                                height: 220,
+                                widget: (BuildContext sheetContext) => Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: <Widget>[
+                                    Text(
+                                      LocaleKeys.logout_confirmation_message
+                                          .tr(),
+                                      style: textTheme.titleLarge,
+                                      softWrap: true,
+                                      maxLines: 4,
+                                    ),
+                                    SafeArea(
+                                      top: false,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceEvenly,
+                                        children: <Widget>[
+                                          Expanded(
+                                            child: ElevatedButton(
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: kRedColor,
+                                                foregroundColor: kWhiteColor,
+                                              ),
+                                              onPressed: () async {
+                                                context.router.root.maybePop();
+                                                if (GetIt.I.isRegistered<
+                                                    ReservationManagementCubit>()) {
+                                                  await GetIt.I.unregister<
+                                                      ReservationManagementCubit>();
+                                                }
+                                                if (GetIt.I.isRegistered<
+                                                    OnInitialized>()) {
+                                                  await GetIt.I.unregister<
+                                                      OnInitialized>();
+                                                }
+                                                await appServices
+                                                    .signOut(
+                                                      isLogoutPermanently:
+                                                          !isSwitchUserEnable,
+                                                    )
+                                                    .then(
+                                                      (value) async =>
+                                                          isSwitchUserEnable
+                                                              ? await appRouter
+                                                                  .replaceNamed(
+                                                                  '/${DeepLinks.switchAccount}',
+                                                                )
+                                                              : await appRouter
+                                                                  .replace(
+                                                                  const LoginRoute(),
+                                                                ),
+                                                    );
+                                              },
+                                              child:
+                                                  Text(LocaleKeys.sign_out.tr()),
+                                            ),
+                                          ),
+                                          kHorizontalSpace,
+                                          Expanded(
+                                            child: ElevatedButton(
+                                              style:
+                                                  kElevatedOutlinedButtonTheme,
+                                              onPressed: () => context.router.root.maybePop(),
+                                              child:
+                                                  Text(LocaleKeys.cancel.tr()),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                            title: LocaleKeys.sign_out.tr(),
+                            textStyle: titleStyle.copyWith(color: kRedColor),
+                            icon: Icons.logout_outlined,
+                          ),
+                        ],
                       ),
                     ),
 

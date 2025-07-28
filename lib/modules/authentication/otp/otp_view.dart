@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'dart:io' show Platform;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,6 +20,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
@@ -64,6 +66,9 @@ class _OtpViewState extends State<OtpView> {
   late TextEditingController otpController;
   OTPInteractor? _otpInteractor;
   final int otpLength = flavor.isProduction ? 6 : 4;
+  final ShareekEventTags eventTags = ShareekEventTags.instance;
+  final EventSender? eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
 
   /// Check if the current platform is Android and not web
   final bool _isAndroid = Platform.isAndroid;
@@ -113,9 +118,9 @@ class _OtpViewState extends State<OtpView> {
   }
 
   @override
-  Future<void> dispose() async {
+  void dispose() {
     if (_isAndroid && otpController is OTPTextEditController) {
-      await (otpController as OTPTextEditController).stopListen();
+      (otpController as OTPTextEditController).stopListen();
     }
     otpController.dispose();
     super.dispose();
@@ -123,6 +128,18 @@ class _OtpViewState extends State<OtpView> {
 
   Future<void> _submitForm(BuildContext context) async {
     final StackRouter appRouter = context.appRouter;
+    // Track OTP submit event
+    eventSender?.addEvent(
+      AnalyticsEvent(
+        eventTags.otpRequested,
+        properties: <String, dynamic>{
+          'dialCode': widget.dialCode,
+          'phoneNumber': widget.phoneNumber,
+          'verificationPurpose': widget.verificationPurpose.name,
+        },
+      ),
+    );
+
     final String errorMessage = await context.read<OtpCubit>().validateOtp(
           context: context,
           registrationBody: widget.registrationRequestBody,
@@ -136,27 +153,36 @@ class _OtpViewState extends State<OtpView> {
       return;
     }
     if (errorMessage.isEmpty) {
+      // Track OTP success event
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          eventTags.otpSent,
+          properties: <String, dynamic>{
+            'dialCode': widget.dialCode,
+            'phoneNumber': widget.phoneNumber,
+            'verificationPurpose': widget.verificationPurpose.name,
+          },
+        ),
+      );
+
       switch (widget.verificationPurpose) {
         case VerificationPurpose.login:
         case VerificationPurpose.register:
         case VerificationPurpose.switchAccount:
-          await context.appRouter.replaceAll(
-            <PageRouteInfo<Object?>>[
-              const BaseRoute(),
-              NavigationBarRoute(
-                onInit: () {
-                  final Salon salon =
-                      GetIt.I<AppServices>().salon ?? kNullSalon;
-                  if (salon.status.isDemo) {
-                    CustomBottomSheet.showDemoBottomSheet(context);
-                  } else if (salon.status.isSubscriptionExpired) {
-                    CustomBottomSheet.showSubscriptionBottomSheet(
-                      context,
-                    );
-                  }
-                },
-              ),
-            ],
+          await context.appRouter.pushAndPopUntil(
+            NavigationBarRoute(
+              onInit: () {
+                final Salon salon = GetIt.I<AppServices>().salon ?? kNullSalon;
+                if (salon.status.isDemo) {
+                  CustomBottomSheet.showDemoBottomSheet(context);
+                } else if (salon.status.isSubscriptionExpired) {
+                  CustomBottomSheet.showSubscriptionBottomSheet(
+                    context,
+                  );
+                }
+              },
+            ),
+            predicate: (Route<dynamic> route) => false,
           );
           break;
         case VerificationPurpose.updateAccount:
@@ -179,6 +205,18 @@ class _OtpViewState extends State<OtpView> {
           break;
       }
     } else {
+      // Track OTP failure event
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          eventTags.otpFailedToSend,
+          properties: <String, dynamic>{
+            'dialCode': widget.dialCode,
+            'phoneNumber': widget.phoneNumber,
+            'verificationPurpose': widget.verificationPurpose.name,
+            'errorMessage': errorMessage,
+          },
+        ),
+      );
       // Show error message.
       CustomSnackBar.error(
         context,
@@ -209,7 +247,10 @@ class _OtpViewState extends State<OtpView> {
             final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
             final OtpCubit cubit = OtpCubit(
               SalonRepository(
-                  apiBaseHelper: apiBaseHelper, salonId: '0', userId: ''),
+                apiBaseHelper: apiBaseHelper,
+                salonId: '0',
+                userId: '',
+              ),
               UserRepository(
                 apiBaseHelper: apiBaseHelper,
                 userId: '0',
@@ -298,9 +339,15 @@ class _OtpViewState extends State<OtpView> {
                         current.isButtonEnabled != previous.isButtonEnabled ||
                         current.requestStatus != previous.requestStatus,
                     builder: (BuildContext context, OtpState state) => Pinput(
+                      closeKeyboardWhenCompleted: true,
+                      callOnCompletedOnlyOnUnfocus: true,
+                      enableEditingInMiddle: true,
+                      showCursor: true,
+                      autofocus: true,
                       length: otpLength,
                       controller: otpController,
                       defaultPinTheme: kDefaultPinTheme,
+                      focusedPinTheme: kFocusedPinTheme,
                       onCompleted: (String value) => _submitForm(context),
                       cursor: Container(
                         width: 2,
@@ -310,10 +357,10 @@ class _OtpViewState extends State<OtpView> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      onChanged: (String value) => context
-                          .read<OtpCubit>()
-                          .changeButtonStatus(
-                              otpController.text.length == otpLength),
+                      onChanged: (String value) =>
+                          context.read<OtpCubit>().changeButtonStatus(
+                                otpController.text.length == otpLength,
+                              ),
                     ),
                   ),
                 ),
@@ -328,7 +375,7 @@ class _OtpViewState extends State<OtpView> {
                 builder: (BuildContext context, OtpState state) =>
                     IndicatorButton(
                   onPressed: () async =>
-                      state.requestStatus.isLoading || state.isButtonEnabled
+                      state.isButtonEnabled && !state.requestStatus.isLoading
                           ? _submitForm(context)
                           : null,
                   isLoading: state.requestStatus.isLoading,
@@ -373,7 +420,7 @@ class _OtpViewState extends State<OtpView> {
                             size: 40,
                             color: context.appTheme.primaryColor,
                           )
-                        : state.counterSec == 0
+                        : state.counterSec < 1
                             ? GestureDetector(
                                 key: const ValueKey<int>(1),
                                 onTap: () async => state.newOtpStatus.isLoading

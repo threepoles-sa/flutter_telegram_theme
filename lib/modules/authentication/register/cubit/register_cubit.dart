@@ -6,19 +6,25 @@ import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+import 'package:event_tracker/data/analytics_event.dart';
+import 'package:event_tracker/helper/event_sender.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
+import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
@@ -30,9 +36,14 @@ part 'register_state.dart';
 class RegisterCubit extends Cubit<RegisterState> {
   final UserRepository _userRepository;
   final SalonRepository _salonRepository;
+  final EventSender? eventSender;
+  final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
 
-  RegisterCubit(this._salonRepository, this._userRepository)
-      : super(
+  RegisterCubit(
+    this._salonRepository,
+    this._userRepository, {
+    this.eventSender,
+  }) : super(
           RegisterState(
             selectedCountry: CountryHelper.getInitialPhoneCountry(),
           ),
@@ -59,14 +70,17 @@ class RegisterCubit extends Cubit<RegisterState> {
   /// param:
   /// - [Placemark] address
   /// - [PlaceGeometry] placeGeometry
+  /// - [List<WeekDay>] weekDays (optional opening hours from place picker)
   void addressChanged({
     required Placemark address,
     required PlaceGeometry placeGeometry,
+    List<WeekDay>? weekDays,
   }) =>
       emit(
         state.copyWith(
           address: address,
           placeGeometry: placeGeometry,
+          weekDays: weekDays,
         ),
       );
 
@@ -158,6 +172,16 @@ class RegisterCubit extends Cubit<RegisterState> {
   /// - salonLogo [PlatformFile] is optional. Is used here to avoid 'The MultipartFile has already been finalized.'
   /// - commercialRegister [PlatformFile] is optional. Is used here to avoid 'The MultipartFile has already been finalized.'
   Future<void> registerSalon(BuildContext context) async {
+    eventSender?.addEvent(
+      AnalyticsEvent(
+        shareekEventTags.registrationAttempt,
+        properties: <String, dynamic>{
+          'phone': state.phoneNumber,
+          'dial_code': state.selectedCountry.phoneCode,
+          'country': state.selectedCountry.countryCode,
+        },
+      ),
+    );
     emit(
       state.copyWith(
         requestStatus: RequestStatus.loading,
@@ -213,10 +237,31 @@ class RegisterCubit extends Cubit<RegisterState> {
           .then(
             (Either<ApiException, Map<String, dynamic>> value) =>
                 value.fold((ApiException l) {
+              eventSender?.addEvent(
+                AnalyticsEvent(
+                  shareekEventTags.registrationFailed,
+                  properties: <String, dynamic>{
+                    'phone': state.phoneNumber,
+                    'dial_code': state.selectedCountry.phoneCode,
+                    'country': state.selectedCountry.countryCode,
+                    'error': l.message,
+                  },
+                ),
+              );
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               context.showErrorSnackBar(message: l.message);
               // ignore: always_specify_types
             }, (Map<String, dynamic> data) async {
+              eventSender?.addEvent(
+                AnalyticsEvent(
+                  shareekEventTags.registrationSuccess,
+                  properties: <String, dynamic>{
+                    'phone': state.phoneNumber,
+                    'dial_code': state.selectedCountry.phoneCode,
+                    'country': state.selectedCountry.countryCode,
+                  },
+                ),
+              );
               logger.i('Salon registered successfully');
               context.appRouter.push(
                 OtpRoute(
@@ -226,7 +271,7 @@ class RegisterCubit extends Cubit<RegisterState> {
                   phoneNumber: state.phoneNumber ?? '',
                   otp: data['otp'] ?? data['code'] ?? '',
                   objectId: data['object_id'] ?? '',
-                  onOtpValidated: () async {},
+                  onOtpValidated: () async => _updateOpeningHoursAfterRegistration(),
                 ),
               );
 
@@ -234,11 +279,55 @@ class RegisterCubit extends Cubit<RegisterState> {
             }),
           );
     } catch (e, s) {
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          shareekEventTags.registrationFailed,
+          properties: <String, dynamic>{
+            'phone': state.phoneNumber,
+            'dial_code': state.selectedCountry.phoneCode,
+            'country': state.selectedCountry.countryCode,
+            'error': e.toString(),
+          },
+        ),
+      );
       logger.e('Error while registering salon', error: e, stackTrace: s);
       if (context.mounted) {
         context.showErrorSnackBar(message: LocaleKeys.error_happened.tr());
       }
       emit(state.copyWith(requestStatus: RequestStatus.failure));
+    }
+  }
+
+  Future<void> _updateOpeningHoursAfterRegistration() async {
+    if (state.weekDays != null && state.weekDays!.isNotEmpty) {
+      try {
+        final AppServices appServices = GetIt.I<AppServices>();
+        final String? actualUserId = appServices.user?.id;
+        final String? actualSalonId = appServices.salon?.id;
+        
+        if (actualUserId != null && actualSalonId != null) {
+          final SalonRepository salonRepository = SalonRepository(
+            userId: actualUserId,
+            salonId: actualSalonId,
+            apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+          );
+          
+          await salonRepository.updateOpeningHours(state.weekDays!);
+          logger.i('Opening hours updated successfully after registration');
+          
+          if (appServices.salon != null) {
+            await appServices.updateSalon(
+              appServices.salon!.copyWith(weekDays: state.weekDays!),
+              updateSettings: false,
+            );
+            logger.i('Salon object updated with new opening hours');
+          }
+        } else {
+          logger.w('Cannot update opening hours: missing user ID or salon ID');
+        }
+      } catch (e) {
+        logger.e('Failed to update opening hours after registration: $e');
+      }
     }
   }
 }

@@ -2,6 +2,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:event_tracker/event_tracking.dart';
+import 'package:event_tracker/helper/event_sender.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -31,6 +33,7 @@ import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/outline_radio_button.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
@@ -78,6 +81,12 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
   late final User currentUser;
   final bool isInvoiceGenerationEnabled = FirebaseRemoteConfig.instance
       .getBool(RemoteConfigKeys.isInvoiceGenerationEnabled);
+
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  final EventSender? _eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+
+  final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
 
   @override
   void initState() {
@@ -200,7 +209,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
         salonSettings?.currency.symbol ?? salonSettings?.currency.code ?? '';
 
     final Reservation? reservation = state.reservation;
-    
+
     // Early return if reservation is not loaded
     if (reservation == null) {
       context.showErrorSnackBar(message: 'Reservation data not available');
@@ -234,6 +243,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     );
     final FocusNode creditFocusNode = FocusNode();
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
+    // Update the default payment method
+    cubit.changePaymentMethod(userSettingsCubit
+        .state.userPreferences.defaultPaymentMethod);
 
     await CustomBottomSheet.show(
       context,
@@ -687,12 +700,13 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                 userId: appServices.user?.id,
                 apiBaseHelper: apiBaseHelper,
               ),
+              userSettingsCubit,
             )..init(
-              id: widget.id,
-              reservation: widget.reservation,
-              specialist: widget.specialist,
-              createdBy: widget.createdBy,
-            ),
+                id: widget.id,
+                reservation: widget.reservation,
+                specialist: widget.specialist,
+                createdBy: widget.createdBy,
+              ),
           ),
           BlocProvider<UserSettingsCubit>.value(
             value: GetIt.I<UserSettingsCubit>(),
@@ -791,16 +805,16 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                 .init(id: widget.id),
                           );
                         }
-                        
+
                         final Reservation? reservation = state.reservation;
-                        
+
                         // Show loading state if reservation is not loaded yet
                         if (reservation == null) {
                           return const Center(
                             child: CircularProgressIndicator(),
                           );
                         }
-                        
+
                         final Client? client = reservation.client;
                         final bool isCash = reservation.paymentMethod.isCash;
                         final bool isCredit =
@@ -1123,12 +1137,12 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                       ReservationDetailsState state,
                     ) {
                       final Reservation? reservation = state.reservation;
-                      
+
                       // Don't show actions if reservation is not loaded yet
                       if (reservation == null) {
                         return const SizedBox.shrink();
                       }
-                      
+
                       return Padding(
                         padding: kScaffoldPadding,
                         child: Row(
@@ -1144,6 +1158,16 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                 child: ElevatedButton(
                                   style: kRedElevatedOutlinedButtonTheme,
                                   onPressed: () {
+                                    _eventSender?.addItemClickEvent(
+                                      properties: <String, dynamic>{
+                                        'item_type': 'reservation_action',
+                                        'action': 'cancel',
+                                        'reservation_id': reservation.id,
+                                        'specialist_id':
+                                            reservation.specialistId,
+                                      },
+                                    );
+
                                     if (isFunctionActionAccessible()) {
                                       onCancel(context);
                                     }
@@ -1164,122 +1188,150 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                     isInvoiceGenerationEnabled) ||
                                 reservation.status.isActive)
                               Expanded(
-                                  flex: 3,
-                                  child: reservation.status.isCompleted &&
-                                          isInvoiceGenerationEnabled
-                                      ? BlocBuilder<ReservationDetailsCubit,
-                                          ReservationDetailsState>(
-                                          buildWhen: (
-                                            ReservationDetailsState previous,
-                                            ReservationDetailsState current,
-                                          ) =>
-                                              previous.generateInvoiceStatus !=
-                                              current.generateInvoiceStatus,
-                                          builder: (
-                                            BuildContext context,
-                                            ReservationDetailsState state,
-                                          ) =>
-                                              ElevatedButton(
-                                            onPressed: () async => context
-                                                .read<ReservationDetailsCubit>()
-                                              ..generateInvoice(
-                                                context: context,
-                                                appServices: appServices,
-                                                currency: currency,
-                                                salon: appServices.salon ??
-                                                    kNullSalon,
-                                              ).then(
-                                                (String? message) => message
-                                                            .isNotBlank &&
-                                                        context.mounted
-                                                    ? context.showErrorSnackBar(
-                                                        message: message ??
-                                                            LocaleKeys
-                                                                .error_occurred_while_generating_invoice
-                                                                .tr(),
-                                                      )
-                                                    : null,
-                                              ),
-                                            child: AnimatedSlidingSwitcher(
-                                              child: state.generateInvoiceStatus
-                                                      .isLoading
-                                                  ? Row(
-                                                      key: const Key(
-                                                        'generate_invoice_loading',
-                                                      ),
-                                                      spacing: 10,
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .center,
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .center,
-                                                      children: <Widget>[
-                                                        const Icon(
-                                                          Icons.print_outlined,
-                                                          size: 24,
-                                                          color: kWhiteColor,
-                                                        ),
-                                                        LoadingAnimationWidget
-                                                            .discreteCircle(
-                                                          size: 24,
-                                                          color: kWhiteColor,
-                                                          secondRingColor:
-                                                              kBlueColor,
-                                                          thirdRingColor:
-                                                              kOrangeColor,
-                                                        ),
-                                                      ],
-                                                    )
-                                                  : Row(
-                                                      key: const Key(
-                                                        'generate_invoice',
-                                                      ),
-                                                      spacing: 8,
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .center,
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .center,
-                                                      children: <Widget>[
-                                                        const Icon(
-                                                          Icons.print_outlined,
-                                                          size: 24,
-                                                          color: kWhiteColor,
-                                                        ),
-                                                        Text(
-                                                          LocaleKeys
-                                                              .print_invoice
-                                                              .tr(),
-                                                          style: textTheme
-                                                              .titleMedium
-                                                              ?.copyWith(
-                                                            color: kWhiteColor,
-                                                            fontWeight:
-                                                                FontWeight.bold,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                            ),
-                                          ),
-                                        )
-                                      : reservation.status.isActive
-                                          ? IndicatorButton(
-                                              text: LocaleKeys.confirm.tr(),
-                                              onLoadingText:
-                                                  LocaleKeys.confirming.tr(),
-                                              isLoading: false,
-                                              onPressed: () {
-                                                if (isFunctionActionAccessible() &&
-                                                    !state.requestStatus
-                                                        .isLoading) {
-                                                  onConfirmReservation(context);
-                                                }
+                                flex: 3,
+                                child: reservation.status.isCompleted &&
+                                        isInvoiceGenerationEnabled
+                                    ? BlocBuilder<ReservationDetailsCubit,
+                                        ReservationDetailsState>(
+                                        buildWhen: (
+                                          ReservationDetailsState previous,
+                                          ReservationDetailsState current,
+                                        ) =>
+                                            previous.generateInvoiceStatus !=
+                                            current.generateInvoiceStatus,
+                                        builder: (
+                                          BuildContext context,
+                                          ReservationDetailsState state,
+                                        ) =>
+                                            ElevatedButton(
+                                          onPressed: () {
+                                            _eventSender?.addItemClickEvent(
+                                              properties: <String, dynamic>{
+                                                'item_type':
+                                                    'reservation_action',
+                                                'action': 'print_invoice',
+                                                'reservation_id':
+                                                    reservation.id,
+                                                'specialist_id':
+                                                    reservation.specialistId,
                                               },
-                                            )
-                                          : kEmptyWidget),
+                                            );
+
+                                            context
+                                                .read<ReservationDetailsCubit>()
+                                                .generateInvoice(
+                                                  context: context,
+                                                  appServices: appServices,
+                                                  currency: currency,
+                                                  salon: appServices.salon ??
+                                                      kNullSalon,
+                                                )
+                                                .then(
+                                                  (String? message) => message
+                                                              .isNotBlank &&
+                                                          context.mounted
+                                                      ? context
+                                                          .showErrorSnackBar(
+                                                          message: message ??
+                                                              LocaleKeys
+                                                                  .error_occurred_while_generating_invoice
+                                                                  .tr(),
+                                                        )
+                                                      : null,
+                                                );
+                                          },
+                                          child: AnimatedSlidingSwitcher(
+                                            child: state.generateInvoiceStatus
+                                                    .isLoading
+                                                ? Row(
+                                                    key: const Key(
+                                                      'generate_invoice_loading',
+                                                    ),
+                                                    spacing: 10,
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .center,
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .center,
+                                                    children: <Widget>[
+                                                      const Icon(
+                                                        Icons.print_outlined,
+                                                        size: 24,
+                                                        color: kWhiteColor,
+                                                      ),
+                                                      LoadingAnimationWidget
+                                                          .discreteCircle(
+                                                        size: 24,
+                                                        color: kWhiteColor,
+                                                        secondRingColor:
+                                                            kBlueColor,
+                                                        thirdRingColor:
+                                                            kOrangeColor,
+                                                      ),
+                                                    ],
+                                                  )
+                                                : Row(
+                                                    key: const Key(
+                                                      'generate_invoice',
+                                                    ),
+                                                    spacing: 8,
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .center,
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .center,
+                                                    children: <Widget>[
+                                                      const Icon(
+                                                        Icons.print_outlined,
+                                                        size: 24,
+                                                        color: kWhiteColor,
+                                                      ),
+                                                      Text(
+                                                        LocaleKeys.print_invoice
+                                                            .tr(),
+                                                        style: textTheme
+                                                            .titleMedium
+                                                            ?.copyWith(
+                                                          color: kWhiteColor,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                          ),
+                                        ),
+                                      )
+                                    : reservation.status.isActive
+                                        ? IndicatorButton(
+                                            text: LocaleKeys.confirm.tr(),
+                                            onLoadingText:
+                                                LocaleKeys.confirming.tr(),
+                                            isLoading: false,
+                                            onPressed: () {
+                                              _eventSender?.addItemClickEvent(
+                                                properties: <String, dynamic>{
+                                                  'item_type':
+                                                      'confirm_reservation',
+                                                  'action': 'confirm',
+                                                  'reservation_id':
+                                                      reservation.id,
+                                                  'specialist_id':
+                                                      reservation.specialistId,
+                                                },
+                                              );
+
+                                              if (isFunctionActionAccessible() &&
+                                                  !state.requestStatus
+                                                      .isLoading) {
+                                                onConfirmReservation(context);
+                                              }
+                                            },
+                                          )
+                                        : kEmptyWidget,
+                              ),
                           ],
                         ),
                       );

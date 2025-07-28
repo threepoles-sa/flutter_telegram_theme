@@ -43,6 +43,7 @@ final class Endpoints {
   static const String checkPassword = '$authentication/checkPassword';
   static const String subscription = '$authentication/subscription';
   static const String settings = '/Settings';
+  static const String logout = '$authentication/logout';
 
   static const String financialReport = '/financialReports';
   static const String generalReport = '$financialReport/generalReports/financialManagement';

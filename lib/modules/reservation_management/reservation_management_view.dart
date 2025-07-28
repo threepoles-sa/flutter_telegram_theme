@@ -3,6 +3,7 @@ import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:easy_refresh/easy_refresh.dart';
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
@@ -31,6 +32,7 @@ import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/reservation_card.dart';
 import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
@@ -60,6 +62,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
   late final Salon salon = appServices.salon ?? kNullSalon;
   late final User user = appServices.user ?? kNullUser;
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  final EventSender? _eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
 
   final EasyRefreshController easyRefreshController = EasyRefreshController();
   final ScrollController scrollController = ScrollController();
@@ -91,7 +96,11 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
 
       appServices.checkSetup(
         context: context,
-        onCompleteSetup: () => AutoTabsRouter.of(context).setActiveIndex(3),
+        onCompleteSetup: () {
+          if (mounted) {
+            AutoTabsRouter.of(context).setActiveIndex(3);
+          }
+        },
       );
     });
 
@@ -102,6 +111,18 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
       GetIt.I.unregister<OnInitialized>();
     }
   }
+
+  void sendReservationCardClickEvent(String reservationId) =>
+      _eventSender?.addEvent(
+        AnalyticsEvent(
+          _eventTags.itemClicked,
+          properties: <String, dynamic>{
+            'item_name': 'reservation_card',
+            'reservation_id': reservationId,
+            'salon_id': salon.id,
+          },
+        ),
+      );
 
   @override
   void dispose() {
@@ -196,6 +217,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                       user: user,
                       isFunctionActionAccessible: isFunctionActionAccessible,
                       currency: currency,
+                      eventTag: _eventTags,
+                      eventSender: _eventSender,
                     ),
                   ),
 
@@ -655,25 +678,31 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                     services: services,
                                                     servicesPackages:
                                                         servicesPackages,
-                                                    onPress: () =>
-                                                        appRouter.push(
-                                                      ReservationDetailsRoute(
-                                                        id: reservation.id,
-                                                        reservation:
-                                                            reservation,
-                                                        specialist: specialist,
-                                                        createdBy: createdBy,
-                                                        onReservationUpdated: (
-                                                          Reservation value,
-                                                        ) =>
-                                                            context
-                                                                .read<
-                                                                    ReservationManagementCubit>()
-                                                                .updateReservation(
-                                                                  value,
-                                                                ),
-                                                      ),
-                                                    ),
+                                                    onPress: () {
+                                                      sendReservationCardClickEvent(
+                                                        reservation.id,
+                                                      );
+                                                      return appRouter.push(
+                                                        ReservationDetailsRoute(
+                                                          id: reservation.id,
+                                                          reservation:
+                                                              reservation,
+                                                          specialist:
+                                                              specialist,
+                                                          createdBy: createdBy,
+                                                          onReservationUpdated:
+                                                              (
+                                                            Reservation value,
+                                                          ) =>
+                                                                  context
+                                                                      .read<
+                                                                          ReservationManagementCubit>()
+                                                                      .updateReservation(
+                                                                        value,
+                                                                      ),
+                                                        ),
+                                                      );
+                                                    },
                                                   );
                                                 },
                                               ),
@@ -731,23 +760,29 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                 services: services,
                                                 servicesPackages:
                                                     servicesPackages,
-                                                onPress: () => appRouter.push(
-                                                  ReservationDetailsRoute(
-                                                    id: reservation.id,
-                                                    reservation: reservation,
-                                                    specialist: specialist,
-                                                    createdBy: createdBy,
-                                                    onReservationUpdated: (
-                                                      Reservation value,
-                                                    ) =>
-                                                        context
-                                                            .read<
-                                                                ReservationManagementCubit>()
-                                                            .updateReservation(
-                                                              value,
-                                                            ),
-                                                  ),
-                                                ),
+                                                onPress: () {
+                                                  sendReservationCardClickEvent(
+                                                    reservation.id,
+                                                  );
+
+                                                  return appRouter.push(
+                                                    ReservationDetailsRoute(
+                                                      id: reservation.id,
+                                                      reservation: reservation,
+                                                      specialist: specialist,
+                                                      createdBy: createdBy,
+                                                      onReservationUpdated: (
+                                                        Reservation value,
+                                                      ) =>
+                                                          context
+                                                              .read<
+                                                                  ReservationManagementCubit>()
+                                                              .updateReservation(
+                                                                value,
+                                                              ),
+                                                    ),
+                                                  );
+                                                },
                                               );
                                             },
                                           ).toList(),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -10,6 +11,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
@@ -23,6 +25,10 @@ class OtpCubit extends Cubit<OtpState> {
   final SalonRepository _salonRepository;
   late Timer timer;
   final VerificationPurpose verificationPurpose;
+  final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
+  final EventSender? eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+  static const int otpTimerDuration = 60;
 
   OtpCubit(
     this._salonRepository,
@@ -57,6 +63,18 @@ class OtpCubit extends Cubit<OtpState> {
       requestStatus: RequestStatus.loading,
     );
     emit(otpSate);
+
+    // Track OTP validation attempt
+    eventSender?.addEvent(
+      AnalyticsEvent(
+        shareekEventTags.otpValidationAttempt,
+        properties: <String, dynamic>{
+          'dialCode': dialCode,
+          'phoneNumber': phoneNumber,
+          'verificationPurpose': verificationPurpose.name,
+        },
+      ),
+    );
 
     try {
       if (verificationPurpose.isRegister) {
@@ -108,19 +126,6 @@ class OtpCubit extends Cubit<OtpState> {
                 errorMessage = l.message;
                 emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
               }, (data) async {
-                // Updating locale data
-                // await GetIt.I<AppServices>().signIn(
-                //   verificationPurpose: verificationPurpose,
-                //   context: context,
-                //   user: User(
-                //     id: data['data']['id'] ?? '',
-                //     phoneNumber: phoneNumber,
-                //     role: userRole,
-                //     name: '',
-                //     token: data['data']['attributes']['jwt'] ?? '',
-                //   ),
-                // );
-
                 try {
                   await onSuccess?.call();
                   emit(otpSate.copyWith(requestStatus: RequestStatus.success));
@@ -149,7 +154,6 @@ class OtpCubit extends Cubit<OtpState> {
                 errorMessage = l.message;
                 emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
               }, (Map<String, dynamic> data) async {
-                // Updating locale data
                 await GetIt.I<AppServices>().signIn(
                   verificationPurpose: verificationPurpose,
                   context: context,
@@ -175,8 +179,36 @@ class OtpCubit extends Cubit<OtpState> {
               }),
             );
       }
+
+      // Track OTP validation result
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          errorMessage.isEmpty
+              ? ShareekEventTags.instance.otpValidationSuccess
+              : ShareekEventTags.instance.otpValidationSuccess,
+          properties: <String, dynamic>{
+            'dialCode': dialCode,
+            'phoneNumber': phoneNumber,
+            'verificationPurpose': verificationPurpose.name,
+            if (errorMessage.isNotEmpty) 'error': errorMessage,
+          },
+        ),
+      );
+
       return errorMessage;
     } catch (error, stackTrace) {
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          ShareekEventTags.instance.loginFailed,
+          properties: <String, dynamic>{
+            'dialCode': dialCode,
+            'phoneNumber': phoneNumber,
+            'verificationPurpose': verificationPurpose.name,
+            'error': error.toString(),
+          },
+        ),
+      );
+
       logger.e(
         'Error while validating OTP code',
         error: error,
@@ -216,6 +248,7 @@ class OtpCubit extends Cubit<OtpState> {
                 state.copyWith(
                   objectId: objectId,
                   sentOtpCode: r['otp'] ?? r['code'],
+                  counterSec: otpTimerDuration,
                 ),
               );
 
@@ -294,9 +327,8 @@ class OtpCubit extends Cubit<OtpState> {
   void startTimer() {
     timer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
       if (!isClosed) {
-        if (timer.tick == 60) {
+        if (timer.tick >= otpTimerDuration) {
           timer.cancel();
-          this.timer.cancel();
           emit(
             state.copyWith(
               counterSec: 0,
@@ -305,7 +337,7 @@ class OtpCubit extends Cubit<OtpState> {
         } else {
           emit(
             state.copyWith(
-              counterSec: 60 - timer.tick,
+              counterSec: otpTimerDuration - timer.tick,
             ),
           );
         }

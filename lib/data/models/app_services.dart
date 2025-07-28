@@ -1,6 +1,7 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -8,6 +9,7 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
@@ -15,6 +17,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/services/one_signal_service.dart';
@@ -151,6 +154,9 @@ class AppServicesImplementation extends AppServices {
   final AuthCache _authCache = const AuthCache();
   final UserSettingsCubit userSettingsCubit;
 
+  /// Reference to the active setup completion toast
+  ToastificationItem? _activeSetupToast;
+
   AppServicesImplementation({
     required CacheBase cacheBase,
     String? deviceId,
@@ -194,6 +200,20 @@ class AppServicesImplementation extends AppServices {
     required VerificationPurpose verificationPurpose,
     required BuildContext context,
   }) async {
+    // Update user Id in EventSender
+    if (GetIt.I.isRegistered<EventSender>()) {
+      GetIt.I<EventSender>().setUserId(user.id);
+    } else {
+      GetIt.I.registerSingleton<EventSender>(
+        EventSender(
+          postHogApiKey: Env.postHogApiKey,
+          postHogHost: Env.postHogHost,
+          userId: user.id,
+          deviceId: deviceId,
+        ),
+      );
+    }
+
     // Updating user id in cache object
     appSettingsCache = appSettingsCache.copyWith(userId: user.id ?? '0');
 
@@ -308,41 +328,58 @@ class AppServicesImplementation extends AppServices {
 
   @override
   Future<void> signOut({bool isLogoutPermanently = false}) async {
-    // Update [authSettings]
-    await updateAuthSettings(
-      authSettings?.customCopyWith(
-            removeActiveUserId: true,
-            removeActiveSalonId: isLogoutPermanently,
-            isSwitchUserEnable: !isLogoutPermanently &&
-                (authSettings?.isSwitchUserEnable ?? false),
-          ) ??
-          AuthSettings(
-            quickLoginUserPhoneNumber: !kIsWeb
-                ? authSettings?.quickLoginUserPhoneNumber
-                : null,
-            isQuickLoginOwner: !kIsWeb
-                ? authSettings?.isQuickLoginOwner ?? false
-                : false,
-            loggedUserData:
-                authSettings?.loggedUserData ?? <String, UserToken>{},
-            isSwitchUserEnable: !isLogoutPermanently &&
-                (authSettings?.isSwitchUserEnable ?? false),
-            activeSalonId:
-                isLogoutPermanently ? null : authSettings?.activeSalonId,
-          ),
+    // Dismiss any active setup completion toast
+    if (_activeSetupToast != null) {
+      toastification.dismiss(_activeSetupToast!);
+      _activeSetupToast = null;
+    }
+
+    await Future.wait(
+      <Future<void>>[
+        // Update [authSettings]
+        updateAuthSettings(
+          authSettings?.customCopyWith(
+                removeActiveUserId: true,
+                removeActiveSalonId: isLogoutPermanently,
+                isSwitchUserEnable: !isLogoutPermanently &&
+                    (authSettings?.isSwitchUserEnable ?? false),
+              ) ??
+              AuthSettings(
+                quickLoginUserPhoneNumber:
+                    !kIsWeb ? authSettings?.quickLoginUserPhoneNumber : null,
+                isQuickLoginOwner:
+                    !kIsWeb ? authSettings?.isQuickLoginOwner ?? false : false,
+                loggedUserData:
+                    authSettings?.loggedUserData ?? <String, UserToken>{},
+                isSwitchUserEnable: !isLogoutPermanently &&
+                    (authSettings?.isSwitchUserEnable ?? false),
+                activeSalonId:
+                    isLogoutPermanently ? null : authSettings?.activeSalonId,
+              ),
+        ),
+
+        // Remove old data
+        GetIt.I<CacheBase>().removeAllCacheData(),
+
+        // Clear all Hive boxes data
+        _clearAllHiveBoxes(),
+
+        // Send logout request to the server
+        UserRepository(
+          userId: user?.id ?? '',
+          apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+          salonId: _salon?.id ?? '',
+        ).logout(),
+      ],
     );
-
-    // Remove old data
-    await GetIt.I<CacheBase>().removeAllCacheData();
-
-    // Clear all Hive boxes data
-    await _clearAllHiveBoxes();
 
     // Remove token from ApiBaseHelper
     GetIt.I<ApiBaseHelper>().removeToken();
 
-    // TODO: Send logout request to server.
-    logger.i('authSettings: $authSettings');
+    // Clear EventSender user ID
+    if (GetIt.I.isRegistered<EventSender>()) {
+      GetIt.I<EventSender>().setUserId(null);
+    }
 
     // Clear user data
     user = null;
@@ -596,6 +633,12 @@ class AppServicesImplementation extends AppServices {
 
     final TextTheme textTheme = context.textTheme;
 
+    // Dismiss any existing setup completion toast before showing a new one
+    if (_activeSetupToast != null) {
+      toastification.dismiss(_activeSetupToast!);
+      _activeSetupToast = null;
+    }
+
     ToastificationItem? snackBar;
 
     snackBar = SnackBarHelper.show(
@@ -660,6 +703,7 @@ class AppServicesImplementation extends AppServices {
 
                   if (snackBar != null) {
                     toastification.dismiss(snackBar);
+                    _activeSetupToast = null;
                   }
                 },
                 child: RichText(
@@ -718,7 +762,8 @@ class AppServicesImplementation extends AppServices {
       ),
     );
 
-    // snackBar.
+    // Store reference to the active toast so it can be dismissed during logout
+    _activeSetupToast = snackBar;
   }
 
   @override

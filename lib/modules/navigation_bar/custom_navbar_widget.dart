@@ -44,6 +44,7 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
   final AppServices appServices = GetIt.I<AppServices>();
   late User user;
   late Salon salon;
+  late int _currentIndex;
 
   final Color inactiveColor = kDarkWhiteColor;
   final Color activeColor = kPrimaryColor;
@@ -57,6 +58,7 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
     super.initState();
     user = widget.user;
     salon = widget.salon;
+    _currentIndex = widget.currentIndex;
   }
 
   void _updateIndex(int index) {
@@ -72,6 +74,11 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
     }
     if (oldWidget.salon != widget.salon) {
       salon = widget.salon;
+    }
+    if (widget.currentIndex != oldWidget.currentIndex) {
+      setState(() {
+        _currentIndex = widget.currentIndex;
+      });
     }
   }
 
@@ -90,7 +97,7 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
             CustomAnimatedBottomBar(
               containerHeight: 64,
               backgroundColor: Colors.white,
-              selectedIndex: widget.currentIndex,
+              selectedIndex: _currentIndex,
               showElevation: false,
               decoration: kContainerDecoration.copyWith(
                 borderRadius: BorderRadius.zero,
@@ -127,7 +134,7 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
 
               // If the current index is the same as the selected index, then go back to the root if there is a child.
               onItemSelected: (int index) {
-                if (index == widget.currentIndex) {
+                if (index == _currentIndex) {
                   if (widget.pageController.canPop()) {
                     appRouter.maybePopTop();
                   }

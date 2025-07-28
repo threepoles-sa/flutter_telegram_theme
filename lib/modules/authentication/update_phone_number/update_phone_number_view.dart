@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,6 +32,8 @@ class UpdatePhoneNumberView extends StatelessWidget {
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
   final AppServices appServices = GetIt.I<AppServices>();
   late final User user = appServices.user ?? kNullUser;
+  final EventSender? eventSender =
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
 
   UpdatePhoneNumberView({this.onPhoneNumberUpdated, super.key});
 
@@ -53,6 +56,7 @@ class UpdatePhoneNumberView extends StatelessWidget {
             user: user,
             salonId: appServices.salon?.id ?? '',
             apiBaseHelper: apiBaseHelper,
+            eventSender: eventSender,
           ),
           child: Padding(
             padding: kScaffoldPadding.copyWith(
