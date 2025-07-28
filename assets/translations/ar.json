@@ -865,5 +865,14 @@
   "contract_deactivated_at": "تم إلغاء تفعيل العقد في",
   "share_app": "مشاركة التطبيق",
   "logout_confirmation_title": "تأكيد تسجيل الخروج",
-  "logout_confirmation_message": "هل أنت متأكد أنك تريد تسجيل الخروج؟"
+  "logout_confirmation_message": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
+  "your_services": "خدماتك",
+  "add_more_services": "أضف المزيد من الخدمات",
+  "tap_to_add_common_services": "اضغط لإضافة خدمات شائعة إلى صالونك",
+  "tap_to_set_price": "اضغط لتحديد السعر",
+  "import_from_contacts": "استيراد من جهات الاتصال",
+  "contacts_permission_permanently_denied": "تم رفض إذن الوصول إلى جهات الاتصال بشكل دائم",
+  "open_settings": "التوجه إلى الإعدادات",
+  "contacts_permission_required": "إذن الوصول إلى جهات الاتصال مطلوب",
+  "failed_to_import_contacts": "فشل في استيراد جهات الاتصال"
 }

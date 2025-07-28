@@ -866,5 +866,13 @@
   "contract_deactivated_at": "Contract deactivated at",
   "share_app": "Share app",
   "logout_confirmation_title": "Logout Confirmation",
-  "logout_confirmation_message": "Are you sure you want to logout?"
+  "logout_confirmation_message": "Are you sure you want to logout?",
+    "your_services": "Your Services",
+  "add_more_services": "Add More Services",
+  "tap_to_add_common_services": "Tap to add common services to your salon",
+  "tap_to_set_price": "Tap to set price",
+  "import_from_contacts": "Import from contacts",
+  "contacts_permission_permanently_denied": "Contacts permission permanently denied",
+  "contacts_permission_required": "Contacts permission required",
+  "failed_to_import_contacts": "Failed to import contacts"
 }

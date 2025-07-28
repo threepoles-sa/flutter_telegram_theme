@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:collection/collection.dart';
+import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
@@ -12,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
+import 'package:permission_handler/permission_handler.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -30,6 +33,8 @@ import 'package:sharik_app_core/widgets/custom_tooltip.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
+import 'package:three_poles_core_app/helper/app_permission_helper.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
@@ -103,6 +108,90 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
     serviceTimeFocusNode.dispose();
     emailFocusNode.dispose();
     super.dispose();
+  }
+
+  Future<void> importFromContacts(BuildContext context, int phoneLength) async {
+    try {
+      await AppPermissionHelper.requestPermission(
+        appPermission: AppPermission.contacts,
+        onDenied: () => CustomSnackBar.warning(
+          context,
+          message: LocaleKeys.contacts_permission_required.tr(),
+        ),
+        onPermanentlyDenied: () => CustomSnackBar.warning(
+          context,
+          message: LocaleKeys.contacts_permission_permanently_denied.tr(),
+          duration: const Duration(seconds: 30),
+          actionText: LocaleKeys.open_settings.tr(),
+          onPressed: () => openAppSettings(),
+          // clearOldSnack: true,
+        ),
+        onGranted: () async {
+          final Contact? contact = await FlutterContacts.openExternalPick();
+
+          if (contact != null) {
+            if (contact.displayName.isNotEmpty) {
+              nameController.text = contact.displayName;
+              if (context.mounted) {
+                context
+                    .read<SpecialistEditingCubit>()
+                    .setName(contact.displayName);
+              }
+            }
+            if (contact.phones.isNotEmpty) {
+              final String fullPhoneNumber = contact.phones.first.number
+                  .replaceAll(RegExp(r'[^\d+]'), '')
+                  .replaceAll('+', '');
+
+              String phone = fullPhoneNumber.toString();
+              // Truncate or extract last N digits if needed
+              if (phoneLength > 0 && phone.length > phoneLength) {
+                phone = phone.substring(phone.length - phoneLength);
+              }
+
+              final intl_countries.Country? selectedCountry =
+                  intl_countries.countries.firstWhereOrNull(
+                (intl_countries.Country country) =>
+                    fullPhoneNumber.startsWith(country.dialCode),
+              );
+
+              if (selectedCountry != null) {
+                final Country? parsedCountry = CountryParser.tryParsePhoneCode(
+                  selectedCountry.dialCode,
+                );
+
+                // Truncate or extract last N digits if needed
+                // Extract the phone length from the selected country
+                final int phoneLength =
+                    parsedCountry?.intlCountry?.maxLength ?? 0;
+                if (phoneLength > 0 && phone.length > phoneLength) {
+                  phone = phone.substring(phone.length - phoneLength);
+                }
+
+                if (parsedCountry != null) {
+                  context
+                      .read<SpecialistEditingCubit>()
+                      .setSelectedCountry(parsedCountry);
+                }
+              }
+
+              phoneController.text = phone;
+              if (context.mounted) {
+                context.read<SpecialistEditingCubit>().setPhoneNumber(phone);
+              }
+            }
+          }
+        },
+      );
+    } catch (e, s) {
+      logger.e('Failed to import contact', error: e, stackTrace: s);
+      if (context.mounted) {
+        CustomSnackBar.error(
+          context,
+          message: LocaleKeys.failed_to_import_contacts.tr(),
+        );
+      }
+    }
   }
 
   void openCountryPicker(BuildContext context) {
@@ -183,6 +272,44 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                     child: ListView(
                       padding: const EdgeInsets.only(bottom: 100),
                       children: <Widget>[
+                        // Import from contacts button
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 18.0),
+                          child: BlocBuilder<SpecialistEditingCubit,
+                              SpecialistEditingState>(
+                            buildWhen: (
+                              SpecialistEditingState previous,
+                              SpecialistEditingState current,
+                            ) =>
+                                previous.selectedCountry !=
+                                current.selectedCountry,
+                            builder: (
+                              BuildContext context,
+                              SpecialistEditingState state,
+                            ) {
+                              final intl_countries.Country?
+                                  selectedCountrySettings =
+                                  state.selectedCountry.intlCountry;
+                              return OutlinedButton(
+                                child: Row(
+                                  spacing: 8,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    const Icon(Icons.import_contacts),
+                                    Text(
+                                      LocaleKeys.import_from_contacts.tr(),
+                                    ),
+                                  ],
+                                ),
+                                onPressed: () async => importFromContacts(
+                                  context,
+                                  selectedCountrySettings?.maxLength ?? 0,
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+
                         // 1- Image
                         Center(
                           child: BlocBuilder<SpecialistEditingCubit,
