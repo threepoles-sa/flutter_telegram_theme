@@ -5,6 +5,7 @@
 
 - Feat: Replace fingerprint image with SVG and add face ID support for iOS.
 - Feat: Add logout request to clear user session and cached data.
+- Feat: New onboarding sheet for new salons. If a salon has no specialists and no services, owners are guided through a two-page setup (specialist and service creation) using a modern modal sheet.
 - Fix: Update completion percentage calculation after reservation 
 
 
