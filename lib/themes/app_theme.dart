@@ -188,7 +188,7 @@ final class AppTheme {
         shape: WidgetStateProperty.all<RoundedRectangleBorder>(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(kRadius),
-            side: const BorderSide(color: kTransparent),
+            side: const BorderSide(color: kPrimaryColor),
           ),
         ),
         backgroundColor: WidgetStateProperty.all<Color>(

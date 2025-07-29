@@ -874,10 +874,25 @@ abstract class  LocaleKeys {
   static const add_more_services = 'add_more_services';
   static const tap_to_add_common_services = 'tap_to_add_common_services';
   static const tap_to_set_price = 'tap_to_set_price';
-  static const import_from_contacts = 'import_from_contacts';
+  static const select_from_contacts = 'select_from_contacts';
   static const contacts_permission_permanently_denied = 'contacts_permission_permanently_denied';
   static const open_settings = 'open_settings';
   static const contacts_permission_required = 'contacts_permission_required';
   static const failed_to_import_contacts = 'failed_to_import_contacts';
+  static const setup_requirements = 'setup_requirements';
+  static const setup_description = 'setup_description';
+  static const requirement_specialists = 'requirement_specialists';
+  static const requirement_services = 'requirement_services';
+  static const start_setup = 'start_setup';
+  static const setup_your_salon = 'setup_your_salon';
+  static const setup_later = 'setup_later';
+  static const setup_complete = 'setup_complete';
+  static const setup_in_progress = 'setup_in_progress';
+  static const welcome_to_setup = 'welcome_to_setup';
+  static const setup_step_specialists = 'setup_step_specialists';
+  static const setup_step_services = 'setup_step_services';
+  static const setup_almost_complete = 'setup_almost_complete';
+  static const setup_complete_message = 'setup_complete_message';
+  static const specialist_added_successfully = 'specialist_added_successfully';
 
 }
