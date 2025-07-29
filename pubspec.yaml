@@ -58,6 +58,8 @@ dependencies:
   share_plus: ^11.0.0
   event_tracker:
     path: ../tp_flutter_packages/packages/event_tracker
+  dynamic_page:
+    path: ../tp_flutter_packages/packages/dynamic_page
 
   # UI Libraries
   intl_phone_field: ^3.2.0

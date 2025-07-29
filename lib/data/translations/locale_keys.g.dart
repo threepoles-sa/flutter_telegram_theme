@@ -978,4 +978,5 @@ abstract class LocaleKeys {
   static const share_app = 'share_app';
   static const logout_confirmation_title = 'logout_confirmation_title';
   static const logout_confirmation_message = 'logout_confirmation_message';
+  static const help_center = 'help_center';
 }

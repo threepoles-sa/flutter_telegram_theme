@@ -866,5 +866,6 @@
   "contract_deactivated_at": "Contract deactivated at",
   "share_app": "Share app",
   "logout_confirmation_title": "Logout Confirmation",
-  "logout_confirmation_message": "Are you sure you want to logout?"
+  "logout_confirmation_message": "Are you sure you want to logout?",
+  "help_center": "Help Center"
 }

@@ -179,6 +179,62 @@ class FinancialHistoryRouteArgs {
 }
 
 /// generated route for
+/// [HelpCenterView]
+class HelpCenterRoute extends PageRouteInfo<HelpCenterRouteArgs> {
+  HelpCenterRoute({
+    Key? key,
+    String? title,
+    String? query,
+    List<PageRouteInfo>? children,
+  }) : super(
+          HelpCenterRoute.name,
+          args: HelpCenterRouteArgs(key: key, title: title, query: query),
+          initialChildren: children,
+        );
+
+  static const String name = 'HelpCenterRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<HelpCenterRouteArgs>(
+        orElse: () => const HelpCenterRouteArgs(),
+      );
+      return HelpCenterView(
+        key: args.key,
+        title: args.title,
+        query: args.query,
+      );
+    },
+  );
+}
+
+class HelpCenterRouteArgs {
+  const HelpCenterRouteArgs({this.key, this.title, this.query});
+
+  final Key? key;
+
+  final String? title;
+
+  final String? query;
+
+  @override
+  String toString() {
+    return 'HelpCenterRouteArgs{key: $key, title: $title, query: $query}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! HelpCenterRouteArgs) return false;
+    return key == other.key && title == other.title && query == other.query;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ title.hashCode ^ query.hashCode;
+}
+
+/// generated route for
 /// [IntroView]
 class IntroRoute extends PageRouteInfo<IntroRouteArgs> {
   IntroRoute({Key? key, String? routeTo, List<PageRouteInfo>? children})

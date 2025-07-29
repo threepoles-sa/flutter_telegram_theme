@@ -1,7 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,7 +11,6 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/repositories/subscription_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
@@ -20,7 +18,6 @@ import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
-import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -29,7 +26,6 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
-import 'package:sharik_app_core/helpers.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -75,7 +71,8 @@ class ListsView extends StatelessWidget {
             decoration: ShapeDecoration(
               color: Colors.white,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4)),
+                borderRadius: BorderRadius.circular(4),
+              ),
             ),
             width: double.infinity,
             child: Row(
@@ -203,7 +200,8 @@ class ListsView extends StatelessWidget {
                               : user.imgUrl.isBlank
                                   ? kPersonPlaceholder.image
                                   : CachedNetworkImageProvider(
-                                      user.imgUrl ?? ''),
+                                      user.imgUrl ?? '',
+                                    ),
                         ),
                       ),
                     ),
@@ -560,8 +558,9 @@ class ListsView extends StatelessWidget {
                                                           kWhiteColor,
                                                       valueColor:
                                                           const AlwaysStoppedAnimation<
-                                                                  Color>(
-                                                              kPrimaryColor),
+                                                              Color>(
+                                                        kPrimaryColor,
+                                                      ),
                                                       minHeight: 10,
                                                       borderRadius:
                                                           BorderRadius.circular(
@@ -885,7 +884,16 @@ class ListsView extends StatelessWidget {
                             textStyle: titleStyle,
                             icon: Icons.gavel,
                           ),
-                          // 10.4- Switch account
+                          // 10.4- Help Center
+                          getRowItem(
+                            onTap: () async => context.pushRoute(
+                              HelpCenterRoute(),
+                            ),
+                            title: LocaleKeys.help_center.tr(),
+                            textStyle: titleStyle,
+                            icon: Icons.help_outline,
+                          ),
+                          // 10.5- Switch account
                           getRowItem(
                             onTap: () => isFunctionAccessible(context)
                                 ? appRouter.push(const SwitchAccountRoute())
@@ -894,14 +902,17 @@ class ListsView extends StatelessWidget {
                             textStyle: titleStyle,
                             icon: Icons.swap_horiz_outlined,
                           ),
-                          // 10.5- Logout
+                          // 10.6- Logout
                           getRowItem(
                             onTap: () async {
                               final TextTheme textTheme =
                                   Theme.of(context).textTheme;
                               CustomBottomSheet.show(
-                                context.router.root.navigatorKey.currentContext?? context,
-                                title: LocaleKeys.logout_confirmation_title.tr(),
+                                context.router.root.navigatorKey
+                                        .currentContext ??
+                                    context,
+                                title:
+                                    LocaleKeys.logout_confirmation_title.tr(),
                                 height: 220,
                                 widget: (BuildContext sheetContext) => Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -957,8 +968,8 @@ class ListsView extends StatelessWidget {
                                                                 ),
                                                     );
                                               },
-                                              child:
-                                                  Text(LocaleKeys.sign_out.tr()),
+                                              child: Text(
+                                                  LocaleKeys.sign_out.tr()),
                                             ),
                                           ),
                                           kHorizontalSpace,
@@ -966,7 +977,9 @@ class ListsView extends StatelessWidget {
                                             child: ElevatedButton(
                                               style:
                                                   kElevatedOutlinedButtonTheme,
-                                              onPressed: () => context.router.root.maybePop(),
+                                              onPressed: () => context
+                                                  .router.root
+                                                  .maybePop(),
                                               child:
                                                   Text(LocaleKeys.cancel.tr()),
                                             ),

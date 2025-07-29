@@ -865,5 +865,6 @@
   "contract_deactivated_at": "تم إلغاء تفعيل العقد في",
   "share_app": "مشاركة التطبيق",
   "logout_confirmation_title": "تأكيد تسجيل الخروج",
-  "logout_confirmation_message": "هل أنت متأكد أنك تريد تسجيل الخروج؟"
+  "logout_confirmation_message": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
+  "help_center": "مركز المساعدة"
 }
