@@ -188,7 +188,7 @@ final class AppTheme {
         shape: WidgetStateProperty.all<RoundedRectangleBorder>(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(kRadius),
-            side: const BorderSide(color: kTransparent),
+            side: const BorderSide(color: kPrimaryColor),
           ),
         ),
         backgroundColor: WidgetStateProperty.all<Color>(
@@ -208,6 +208,39 @@ final class AppTheme {
         foregroundColor: WidgetStateProperty.all<Color>(
           Colors.white,
         ), //text (and icon)
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: ButtonStyle(
+        shadowColor: WidgetStateProperty.all(kTransparent),
+        minimumSize: WidgetStateProperty.all<Size>(
+          const Size(double.infinity, kButtonHeight),
+        ),
+        shape: WidgetStateProperty.all<RoundedRectangleBorder>(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(kRadius),
+            side: const BorderSide(color: kPrimaryColor),
+          ),
+        ),
+        side: WidgetStateProperty.all<BorderSide>(
+          const BorderSide(
+            color: kPrimaryColor,
+            width: 1.0,
+          ),
+        ),
+        backgroundColor: WidgetStateProperty.all<Color>(kTransparent),
+        splashFactory: NoSplash.splashFactory,
+        overlayColor: WidgetStateProperty.all<Color>(kTransparent),
+        textStyle: WidgetStateProperty.all<TextStyle>(
+          const TextStyle(
+            fontFamily: _appFont,
+            fontSize: 17,
+            fontWeight: FontWeight.w500,
+            color: kPrimaryColor,
+          ),
+        ),
+        foregroundColor: WidgetStateProperty.all<Color>(kPrimaryColor),
+        elevation: WidgetStateProperty.all<double>(0),
       ),
     ),
     inputDecorationTheme: kInputDecorationTheme,

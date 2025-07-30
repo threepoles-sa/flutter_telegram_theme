@@ -4,7 +4,7 @@ description: A new Flutter project.
 # Prevent accidental publishing to pub.dev.
 publish_to: "none"
 
-version: 1.2.1+35
+version: 1.3.0+36
 
 environment:
   sdk: ">=3.0.6 <4.0.0"
@@ -58,6 +58,7 @@ dependencies:
   share_plus: ^11.0.0
   event_tracker:
     path: ../tp_flutter_packages/packages/event_tracker
+  flutter_contacts: ^1.1.9+2
 
   # UI Libraries
   intl_phone_field: ^3.2.0
