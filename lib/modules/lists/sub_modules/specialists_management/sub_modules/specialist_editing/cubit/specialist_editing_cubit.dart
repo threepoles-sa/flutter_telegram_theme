@@ -157,6 +157,12 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
   void onChangeNationality(String value) =>
       emit(state.copyWith(national: value, requestStatus: RequestStatus.ready));
 
+  void resetState() => emit(
+        SpecialistEditingState(
+          selectedCountry: state.selectedCountry,
+        ),
+      );
+
   Future<Either<ApiException, User>> updateSpecialist({
     required User specialist,
     PlatformFile? image,
