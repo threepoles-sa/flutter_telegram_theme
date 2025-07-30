@@ -491,6 +491,33 @@ final ButtonStyle kElevatedOutlinedButtonTheme = ButtonStyle(
   ), //text (and icon)
 );
 
+final ButtonStyle kDisabledElevatedButtonTheme = ButtonStyle(
+  shadowColor: WidgetStateProperty.all(kTransparent),
+  minimumSize: WidgetStateProperty.all<Size>(
+    const Size(double.infinity, kButtonHeight),
+  ),
+  shape: WidgetStateProperty.all<RoundedRectangleBorder>(
+    RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(kRadius),
+      side: const BorderSide(color: kLightGrayColor),
+    ),
+  ),
+  backgroundColor: WidgetStateProperty.all<Color>(
+    kLightGrayColor,
+  ),
+  textStyle: WidgetStateProperty.all<TextStyle>(
+    const TextStyle(
+      fontFamily: kAppFont,
+      fontSize: 17,
+      fontWeight: FontWeight.w500,
+      color: kGrayColor500,
+    ),
+  ),
+  foregroundColor: WidgetStateProperty.all<Color>(
+    kGrayColor500,
+  ),
+);
+
 final ButtonStyle kRedElevatedOutlinedButtonTheme = ButtonStyle(
   shadowColor: WidgetStateProperty.all(kTransparent),
   minimumSize: WidgetStateProperty.all<Size>(

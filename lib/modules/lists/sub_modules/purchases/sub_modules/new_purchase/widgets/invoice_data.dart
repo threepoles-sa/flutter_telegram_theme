@@ -62,11 +62,96 @@ class _InvoiceDataState extends State<InvoiceData>
   @override
   bool get wantKeepAlive => true;
 
+  Future<void> importFromContacts(BuildContext context, int phoneLength) async {
+    try {
+      await AppPermissionHelper.requestPermission(
+        appPermission: AppPermission.contacts,
+        onDenied: () => CustomSnackBar.warning(
+          context,
+          message: LocaleKeys.contacts_permission_required.tr(),
+        ),
+        onPermanentlyDenied: () => CustomSnackBar.warning(
+          context,
+          message: LocaleKeys.contacts_permission_permanently_denied.tr(),
+          duration: const Duration(seconds: 30),
+          actionText: LocaleKeys.open_settings.tr(),
+          onPressed: () => openAppSettings(),
+        ),
+        onGranted: () async {
+          final Contact? contact = await FlutterContacts.openExternalPick();
+
+          if (contact != null) {
+            if (contact.displayName.isNotEmpty) {
+              supplierNameController.text = contact.displayName;
+              if (context.mounted) {
+                context
+                    .read<NewPurchaseCubit>()
+                    .setSupplierName(contact.displayName);
+              }
+            }
+
+            if (contact.phones.isNotEmpty) {
+              final String fullPhoneNumber = contact.phones.first.number
+                  .replaceAll(RegExp(r'[^\d+]'), '')
+                  .replaceAll('+', '');
+
+              String phone = fullPhoneNumber.toString();
+              // Truncate or extract last N digits if needed
+              if (phoneLength > 0 && phone.length > phoneLength) {
+                phone = phone.substring(phone.length - phoneLength);
+              }
+
+              final intl_countries.Country? selectedCountry = intl_countries
+                  .countries
+                  .cast<intl_countries.Country?>()
+                  .firstWhere(
+                    (intl_countries.Country? country) =>
+                        country != null &&
+                        fullPhoneNumber.startsWith(country.dialCode),
+                    orElse: () => null,
+                  );
+
+              if (selectedCountry != null) {
+                final Country? parsedCountry = CountryParser.tryParsePhoneCode(
+                  selectedCountry.dialCode,
+                );
+
+                // Extract the phone length from the selected country
+                final int phoneLength =
+                    parsedCountry?.intlCountry?.maxLength ?? 0;
+                if (phoneLength > 0 && phone.length > phoneLength) {
+                  phone = phone.substring(phone.length - phoneLength);
+                }
+
+                if (parsedCountry != null && context.mounted) {
+                  context
+                      .read<NewPurchaseCubit>()
+                      .setSupplierDialCode(parsedCountry);
+                }
+              }
+
+              supplierPhoneController.text = phone;
+              if (context.mounted) {
+                context.read<NewPurchaseCubit>().setSupplierPhoneNumber(phone);
+              }
+            }
+          }
+        },
+      );
+    } catch (e, s) {
+      logger.e('Failed to import contact', error: e, stackTrace: s);
+      if (context.mounted) {
+        CustomSnackBar.error(
+          context,
+          message: LocaleKeys.failed_to_import_contacts.tr(),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    logger.i(
-        'Building InvoiceData widget\nname: \\${supplierNameController.text}');
     final EdgeInsets pagePadding = const EdgeInsets.symmetric(horizontal: 0.0);
     final EdgeInsets rowPadding =
         const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0);
@@ -111,7 +196,8 @@ class _InvoiceDataState extends State<InvoiceData>
                               child: BorderlessTextField(
                                 enabled: false,
                                 initialValue: state.purchasedDate?.formatDate(
-                                        dateFormat: widget.dateFormat) ??
+                                      dateFormat: widget.dateFormat,
+                                    ) ??
                                     '',
                                 onTap: () async {
                                   if (!state.requestStatus.isLoading) {
@@ -207,6 +293,116 @@ class _InvoiceDataState extends State<InvoiceData>
                       ),
                     ),
 
+                    // Invoice number.
+                    Padding(
+                      padding: rowPadding,
+                      child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
+                        buildWhen: (
+                          NewPurchaseState previous,
+                          NewPurchaseState current,
+                        ) =>
+                            previous.requestStatus != current.requestStatus ||
+                            previous.invoiceNumber != current.invoiceNumber,
+                        builder: (
+                          BuildContext context,
+                          NewPurchaseState state,
+                        ) =>
+                            BorderlessTextField(
+                          controller: invoiceNumberController,
+                          focusNode: widget.invoiceNumberFocusNode,
+                          enabled: !state.requestStatus.isLoading,
+                          labelWidget: RichText(
+                            text: TextSpan(
+                              text: LocaleKeys.invoice_number_from_the_supplier
+                                  .tr(),
+                              style: fieldLabelTextStyle,
+                            ),
+                          ),
+                          textInputAction: TextInputAction.next,
+                          onChanged: (String? value) =>
+                              context.read<NewPurchaseCubit>().setInvoiceNumber(
+                                    value,
+                                  ),
+                          onEditingComplete: () =>
+                              widget.supplierNameFocusNode.requestFocus(),
+                          suffixWidget: state.invoiceNumber.isBlank
+                              ? null
+                              : IconButton(
+                                  onPressed: () => context
+                                      .read<NewPurchaseCubit>()
+                                      .setInvoiceNumber(
+                                        null,
+                                      ),
+                                  icon: const Icon(
+                                    Icons.close,
+                                    color: kBlackColor900,
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ),
+
+                    // Supplier
+                    Padding(
+                      padding: rowPadding.copyWith(top: 16),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          RichText(
+                            text: TextSpan(
+                              text: LocaleKeys.the_supplier.tr(),
+                              style: textTheme.titleMedium,
+                              children: const <InlineSpan>[
+                                kMandatoryField,
+                              ],
+                            ),
+                          ),
+
+                          // Import from contacts button
+                          BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
+                            buildWhen: (
+                              NewPurchaseState previous,
+                              NewPurchaseState current,
+                            ) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
+                                previous.selectedCountry !=
+                                    current.selectedCountry,
+                            builder: (
+                              BuildContext context,
+                              NewPurchaseState state,
+                            ) =>
+                                InkWell(
+                              onTap: state.requestStatus.isLoading
+                                  ? null
+                                  : () => importFromContacts(
+                                        context,
+                                        state.selectedCountry.intlCountry
+                                                ?.maxLength ??
+                                            0,
+                                      ),
+                              child: Row(
+                                spacing: 8,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: <Widget>[
+                                  const Icon(
+                                    Icons.contact_phone,
+                                    size: 18,
+                                  ),
+                                  Text(
+                                    LocaleKeys.select_from_contacts.tr(),
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: kPrimaryColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
                     // Supplier name.
                     Padding(
                       padding: rowPadding,
@@ -227,7 +423,7 @@ class _InvoiceDataState extends State<InvoiceData>
                           focusNode: widget.supplierNameFocusNode,
                           controller: supplierNameController,
                           enabled: !state.requestStatus.isLoading,
-                          textInputAction: TextInputAction.next,
+                          textInputAction: TextInputAction.done,
                           keyboardType: TextInputType.name,
                           suggestions: state.suppliers,
                           textChanged: (String value) {
@@ -243,7 +439,7 @@ class _InvoiceDataState extends State<InvoiceData>
                             supplierPhoneController.text =
                                 value?.phoneNumber ?? '';
                             context.read<NewPurchaseCubit>().setSupplier(value);
-                            // supplierPhoneFocusNode.requestFocus();
+                            // widget.supplierPhoneFocusNode.requestFocus();
                             return value;
                           },
                           itemFilter: (Supplier? suggestion, String input) {
@@ -357,6 +553,7 @@ class _InvoiceDataState extends State<InvoiceData>
                                 state.selectedCountry.intlCountry;
                             return CustomAutoCompleteTextField<Supplier?>(
                               // autoCompleteFieldKey: autoCompleteFieldKey,
+
                               enabled: !state.requestStatus.isLoading,
                               maxLength:
                                   selectedCountrySettings?.maxLength ?? 0,
@@ -552,52 +749,6 @@ class _InvoiceDataState extends State<InvoiceData>
                       ),
                     ),
 
-                    // Invoice number.
-                    Padding(
-                      padding: rowPadding,
-                      child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
-                        buildWhen: (
-                          NewPurchaseState previous,
-                          NewPurchaseState current,
-                        ) =>
-                            previous.requestStatus != current.requestStatus ||
-                            previous.invoiceNumber != current.invoiceNumber,
-                        builder: (
-                          BuildContext context,
-                          NewPurchaseState state,
-                        ) =>
-                            BorderlessTextField(
-                          controller: invoiceNumberController,
-                          focusNode: widget.invoiceNumberFocusNode,
-                          enabled: !state.requestStatus.isLoading,
-                          labelWidget: RichText(
-                            text: TextSpan(
-                              text: LocaleKeys.invoice_number_from_the_supplier
-                                  .tr(),
-                              style: fieldLabelTextStyle,
-                            ),
-                          ),
-                          onChanged: (String? value) =>
-                              context.read<NewPurchaseCubit>().setInvoiceNumber(
-                                    value,
-                                  ),
-                          suffixWidget: state.invoiceNumber.isBlank
-                              ? null
-                              : IconButton(
-                                  onPressed: () => context
-                                      .read<NewPurchaseCubit>()
-                                      .setInvoiceNumber(
-                                        null,
-                                      ),
-                                  icon: const Icon(
-                                    Icons.close,
-                                    color: kBlackColor900,
-                                  ),
-                                ),
-                        ),
-                      ),
-                    ),
-
                     // Invoice category.
                     Padding(
                       padding: rowPadding.copyWith(top: 16),
@@ -762,7 +913,8 @@ class _InvoiceDataState extends State<InvoiceData>
                                                 : context
                                                     .read<NewPurchaseCubit>()
                                                     .setSelectedBeneficiary(
-                                                        user),
+                                                      user,
+                                                    ),
                                           ),
                                         )
                                         .toList() ??
@@ -770,7 +922,7 @@ class _InvoiceDataState extends State<InvoiceData>
                           ),
                         ),
                       ),
-                    ]
+                    ],
                   ],
                 ),
               ),
