@@ -26,8 +26,7 @@ class RemoteTermsDataSource {
       <Map<String, dynamic>>[
         <String, dynamic>{
           'type': 'header',
-          'title':
-              "آخر تحديث: ${DateFormat.yMMMMd('ar').format(DateTime.now())}",
+          'title': "آخر تحديث: ٣٠ يوليو ٢٠٢٥",
           'items': <Map<String, Object>>[
             <String, Object>{
               'style': 'info_card',
