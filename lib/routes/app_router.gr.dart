@@ -189,6 +189,7 @@ class HelpCenterRoute extends PageRouteInfo<HelpCenterRouteArgs> {
   }) : super(
           HelpCenterRoute.name,
           args: HelpCenterRouteArgs(key: key, title: title, query: query),
+          rawQueryParams: {'title': title, 'query': query},
           initialChildren: children,
         );
 
@@ -197,8 +198,12 @@ class HelpCenterRoute extends PageRouteInfo<HelpCenterRouteArgs> {
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
+      final queryParams = data.queryParams;
       final args = data.argsAs<HelpCenterRouteArgs>(
-        orElse: () => const HelpCenterRouteArgs(),
+        orElse: () => HelpCenterRouteArgs(
+          title: queryParams.optString('title'),
+          query: queryParams.optString('query'),
+        ),
       );
       return HelpCenterView(
         key: args.key,
