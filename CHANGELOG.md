@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 1.2.1
+
+- Chore: Upgrade Android compile SDK version to 36.
+
 ## 1.2.0
 
 - Feat: Replace fingerprint image with SVG and add face ID support for iOS.
