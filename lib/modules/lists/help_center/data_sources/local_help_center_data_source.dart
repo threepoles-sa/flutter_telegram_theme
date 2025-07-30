@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:dynamic_page/dynamic_page.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -6,14 +7,16 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class LocalHelpCenterDataSource {
-  Future<bool> cacheHelpCenterJson(List<Map<String, dynamic>> jsonData, String? query) async {
+  Future<bool> cacheHelpCenterWidgets(List<WidgetData> widgets, String? query) async {
     try {
-      final String boxName = query != null
-          ? '${AppStrings.helpCenterBoxName}_$query'
-          : AppStrings.helpCenterBoxName;
+      final String boxName = _getBoxName(query);
+      final Box<dynamic> widgetBox = await Hive.openBox<dynamic>(boxName);
       
-      final Box<List<dynamic>> jsonBox = await Hive.openBox<List<dynamic>>(boxName);
-      await jsonBox.put('help_center_json', jsonData);
+      // Clear existing data and store new widgets
+      await widgetBox.clear();
+      for (int i = 0; i < widgets.length; i++) {
+        await widgetBox.put(i, widgets[i]);
+      }
       
       return true;
     } catch (e) {
@@ -21,18 +24,15 @@ class LocalHelpCenterDataSource {
     }
   }
 
-  Future<Either<ApiException, List<Map<String, dynamic>>>> getCachedHelpCenterJson(
+  Future<Either<ApiException, List<WidgetData>>> getCachedHelpCenterWidgets(
     String? query,
   ) async {
     try {
-      final String boxName = query != null
-          ? '${AppStrings.helpCenterBoxName}_$query'
-          : AppStrings.helpCenterBoxName;
+      final String boxName = _getBoxName(query);
+      final Box<dynamic> widgetBox = await Hive.openBox<dynamic>(boxName);
       
-      final Box<List<dynamic>> jsonBox = await Hive.openBox<List<dynamic>>(boxName);
-      
-      if (!jsonBox.isOpen) {
-        return Left<ApiException, List<Map<String, dynamic>>>(
+      if (widgetBox.isEmpty) {
+        return Left<ApiException, List<WidgetData>>(
           UnknownException(
             message: LocaleKeys.there_is_no_internet_connection.tr(),
             url: 'local_cache',
@@ -40,24 +40,17 @@ class LocalHelpCenterDataSource {
         );
       }
 
-      final List<dynamic>? cachedData = jsonBox.get('help_center_json');
-      
-      if (cachedData == null || cachedData.isEmpty) {
-        return Left<ApiException, List<Map<String, dynamic>>>(
-          UnknownException(
-            message: LocaleKeys.there_is_no_internet_connection.tr(),
-            url: 'local_cache',
-          ),
-        );
-      }
-      
-      final List<Map<String, dynamic>> jsonList = cachedData
-          .map((item) => Map<String, dynamic>.from(item as Map))
+      // Retrieve all cached widgets and reconstruct their proper types
+      final List<WidgetData> cachedWidgets = widgetBox.values
+          .whereType<WidgetData>()
           .toList();
       
-      return Right<ApiException, List<Map<String, dynamic>>>(jsonList);
+      final List<WidgetData> reconstructedWidgets = 
+          DynamicWidgetHelper.fromCachedWidgetList(cachedWidgets);
+      
+      return Right<ApiException, List<WidgetData>>(reconstructedWidgets);
     } catch (e) {
-      return Left<ApiException, List<Map<String, dynamic>>>(
+      return Left<ApiException, List<WidgetData>>(
         UnknownException(
           message: e.toString(),
           url: 'local_cache',
@@ -65,4 +58,8 @@ class LocalHelpCenterDataSource {
       );
     }
   }
+
+  String _getBoxName(String? query) => query != null
+        ? '${AppStrings.helpCenterBoxName}_$query'
+        : AppStrings.helpCenterBoxName;
 }

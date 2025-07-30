@@ -1,17 +1,22 @@
 import 'package:dartz/dartz.dart';
+import 'package:dynamic_page/dynamic_page.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class RemoteHelpCenterDataSource {
-  Future<Either<ApiException, List<Map<String, dynamic>>>> getHelpCenterJson(
+  Future<Either<ApiException, List<WidgetData>>> getHelpCenterWidgets(
     String? query,
   ) async {
     try {
       await Future.delayed(const Duration(milliseconds: 1000));
 
-      final List<Map<String, dynamic>> result = _getHelpCenterData(query);
-      return Right<ApiException, List<Map<String, dynamic>>>(result);
+      final List<Map<String, dynamic>> jsonData = _getHelpCenterData(query);
+      final List<WidgetData> widgets = jsonData
+          .map((map) => DynamicWidgetHelper.fromMap(map))
+          .toList();
+      
+      return Right<ApiException, List<WidgetData>>(widgets);
     } catch (e) {
-      return Left<ApiException, List<Map<String, dynamic>>>(
+      return Left<ApiException, List<WidgetData>>(
         UnknownException(message: e.toString()),
       );
     }
