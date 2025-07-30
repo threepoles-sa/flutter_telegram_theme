@@ -184,6 +184,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                 // Extract the phone length from the selected country
                 final int phoneLength =
                     parsedCountry?.intlCountry?.maxLength ?? 0;
+                phone = fullPhoneNumber.toString();
                 if (phoneLength > 0 && phone.length > phoneLength) {
                   phone = phone.substring(phone.length - phoneLength);
                 }
@@ -1205,6 +1206,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                     );
                   },
                 ),
+      
               ],
             ),
           ),
