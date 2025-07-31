@@ -1,20 +1,38 @@
-import 'package:dartz/dartz.dart';
 import 'package:dynamic_page/dynamic_page.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 
-class RemoteHelpCenterDataSource {
+class RemoteHelpCenterDataSource extends AbstractRepository {
+  RemoteHelpCenterDataSource({
+    required super.apiBaseHelper,
+    required super.userId,
+    required super.salonId,
+  });
   Future<Either<ApiException, List<WidgetData>>> getHelpCenterWidgets(
     String? query,
   ) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 1000));
+      if (true) {
+        await Future.delayed(const Duration(milliseconds: 1000));
 
-      final List<Map<String, dynamic>> jsonData = _getHelpCenterData(query);
-      final List<WidgetData> widgets = jsonData
-          .map((map) => DynamicWidgetHelper.fromMap(map))
-          .toList();
-      
-      return Right<ApiException, List<WidgetData>>(widgets);
+        final List<Map<String, dynamic>> jsonData = _getHelpCenterData(query);
+        final List<WidgetData> widgets = jsonData
+            .map((Map<String, dynamic> map) => DynamicWidgetHelper.fromMap(map))
+            .toList();
+
+        return Right<ApiException, List<WidgetData>>(widgets);
+      } else {
+        final Response<dynamic> response = await apiBaseHelper.get(
+          endpoint: query ?? Endpoints.helpCenterPage,
+        );
+
+        final List<WidgetData> widgets = (response.data?['data'] as List)
+            .map((map) => DynamicWidgetHelper.fromMap(map))
+            .toList();
+
+        return Right<ApiException, List<WidgetData>>(
+          widgets,
+        );
+      }
     } catch (e) {
       return Left<ApiException, List<WidgetData>>(
         UnknownException(message: e.toString()),

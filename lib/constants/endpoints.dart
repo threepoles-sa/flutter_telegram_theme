@@ -52,4 +52,8 @@ final class Endpoints {
   static const String usersPurchases = '$financialReport/purchases/users';
   static const String revenueBarChartData = '$financialReport/financialManagement/orders/charts';
   static const String usersGeneralReports = '$financialReport/financialManagement/topSpecialists';
+
+
+  static const String termsPage = 'terms_page';
+  static const String helpCenterPage = 'help_center_page';
 }

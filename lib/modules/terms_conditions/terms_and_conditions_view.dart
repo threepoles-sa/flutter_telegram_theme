@@ -4,6 +4,7 @@ import 'package:dynamic_page/helpers/dynamic_action_handler.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/terms_conditions/cubit/terms_conditions_cubit.dart';
@@ -12,6 +13,7 @@ import 'package:salon_template/modules/terms_conditions/data_sources/remote_term
 import 'package:salon_template/modules/terms_conditions/repos/terms_repository.dart';
 import 'package:salon_template/widgets/loading_indicator.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
 class TermsAndConditionsView extends StatefulWidget {
@@ -44,7 +46,11 @@ class _TermsAndConditionsViewState extends State<TermsAndConditionsView> {
             create: (_) => TermsConditionsCubit(
               repository: TermsRepository(
                 localDataSource: LocalTermsDataSource(),
-                remoteDataSource: RemoteTermsDataSource(),
+                remoteDataSource: RemoteTermsDataSource(
+                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                  userId: null,
+                  salonId: null,
+                ),
               ),
             ),
             child: BlocBuilder<TermsConditionsCubit, TermsConditionsState>(

@@ -1,20 +1,38 @@
-import 'package:dartz/dartz.dart';
 import 'package:dynamic_page/dynamic_page.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 
-class RemoteTermsDataSource {
+class RemoteTermsDataSource extends AbstractRepository {
+  RemoteTermsDataSource({
+    required super.apiBaseHelper,
+    required super.userId,
+    required super.salonId,
+  });
+
   Future<Either<ApiException, List<WidgetData>>>
       getTermsAndConditionsWidgets() async {
     try {
-      await Future.delayed(const Duration(milliseconds: 500));
+      if (true) {
+        await Future.delayed(const Duration(milliseconds: 500));
 
-      final List<Map<String, dynamic>> jsonData = _getTermsAndConditionsData();
-      final List<WidgetData> widgets = jsonData
-          .map((Map<String, dynamic> map) => DynamicWidgetHelper.fromMap(map))
-          .toList();
+        final List<Map<String, dynamic>> jsonData =
+            _getTermsAndConditionsData();
+        final List<WidgetData> widgets = jsonData
+            .map((Map<String, dynamic> map) => DynamicWidgetHelper.fromMap(map))
+            .toList();
 
-      return Right<ApiException, List<WidgetData>>(widgets);
+        return Right<ApiException, List<WidgetData>>(widgets);
+      } else {
+        final Response<dynamic> response =
+            await apiBaseHelper.get(endpoint: Endpoints.termsPage);
+
+        final List<WidgetData> widgets = (response.data?['data'] as List)
+            .map((map) => DynamicWidgetHelper.fromMap(map))
+            .toList();
+
+        return Right<ApiException, List<WidgetData>>(
+          widgets,
+        );
+      }
     } catch (e) {
       return Left<ApiException, List<WidgetData>>(
         UnknownException(message: e.toString()),
@@ -26,13 +44,13 @@ class RemoteTermsDataSource {
       <Map<String, dynamic>>[
         <String, dynamic>{
           'type': 'header',
-          'title': "آخر تحديث: ٣٠ يوليو ٢٠٢٥",
+          'title': 'آخر تحديث: ٣٠ يوليو ٢٠٢٥',
           'items': <Map<String, Object>>[
             <String, Object>{
-              'style': 'info_card',
               'background_color': '#1959A096',
               'text_color': '#666666',
               'border_radius': 12,
+              'font_size': 14,
             }
           ],
         },
