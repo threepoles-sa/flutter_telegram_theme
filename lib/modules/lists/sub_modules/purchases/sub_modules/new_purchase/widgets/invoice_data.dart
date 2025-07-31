@@ -959,7 +959,7 @@ class _InvoiceDataState extends State<InvoiceData>
                     widget.onNext();
                   }
                 },
-                child: Text(LocaleKeys.adding_products.tr()),
+                child: Text(LocaleKeys.add_products.tr()),
               ),
             ),
           ),

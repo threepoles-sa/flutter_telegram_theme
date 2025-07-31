@@ -181,7 +181,7 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
       decoration: kLinearGradientDecoration,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(LocaleKeys.adding_purchase.tr()),
+          title: Text(LocaleKeys.add_purchase.tr()),
         ),
         body: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
