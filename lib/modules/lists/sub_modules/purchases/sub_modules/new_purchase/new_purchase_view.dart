@@ -175,7 +175,6 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final StackRouter appRouter = context.router;
 
     return Container(
       decoration: kLinearGradientDecoration,

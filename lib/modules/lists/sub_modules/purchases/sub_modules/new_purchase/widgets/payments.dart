@@ -265,21 +265,26 @@ class Payments extends StatelessWidget {
                                           creditNode.requestFocus(),
                                       onChanged: (String value) {
                                         if (!state.requestStatus.isLoading) {
-                                          final double cashValue =
+                                          final double? cashValue =
                                               double.tryParse(
-                                                    value,
-                                                  ) ??
-                                                  0;
+                                            value,
+                                          );
+                                          final double creditValue =
+                                              state.credit;
 
-                                          if ((cashValue + state.credit) >
+                                          if (cashValue == null) {
+                                            context
+                                                .read<NewPurchaseCubit>()
+                                                .updateCash(0);
+                                          } else if (cashValue + creditValue >
                                               actualPrice) {
                                             cashController.text =
-                                                (actualPrice - state.credit)
+                                                (actualPrice - creditValue)
                                                     .toString();
                                             context
                                                 .read<NewPurchaseCubit>()
                                                 .updateCash(
-                                                  actualPrice - state.credit,
+                                                  actualPrice - creditValue,
                                                 );
                                           } else {
                                             context
@@ -331,18 +336,22 @@ class Payments extends StatelessWidget {
                                         if (!state.requestStatus.isLoading) {
                                           final double? creditValue =
                                               double.tryParse(value);
-                                          // Accept "0" as valid and update state
+                                          final double cashValue = state.cash;
+
                                           if (creditValue == null) {
                                             context
                                                 .read<NewPurchaseCubit>()
                                                 .updateCredit(0);
-                                          } else if (creditValue >
+                                          } else if (creditValue + cashValue >
                                               actualPrice) {
                                             creditController.text =
-                                                actualPrice.toString();
+                                                (actualPrice - cashValue)
+                                                    .toString();
                                             context
                                                 .read<NewPurchaseCubit>()
-                                                .updateCredit(actualPrice);
+                                                .updateCredit(
+                                                  actualPrice - cashValue,
+                                                );
                                           } else {
                                             context
                                                 .read<NewPurchaseCubit>()
