@@ -175,13 +175,12 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final StackRouter appRouter = context.router;
 
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(LocaleKeys.adding_purchase.tr()),
+          title: Text(LocaleKeys.add_purchase.tr()),
         ),
         body: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[

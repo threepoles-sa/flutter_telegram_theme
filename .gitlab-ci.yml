@@ -1,7 +1,7 @@
 include:
-  - project: 'components/flutter-ci-cd-components'
-    file: '/templates/gotify-notify.yml'
-    
+  - project: "components/flutter-ci-cd-components"
+    file: "/templates/gotify-notify.yml"
+
 stages:
   - prepare
   - build
@@ -17,6 +17,9 @@ variables:
   ANDROID_HOME: /opt/android-sdk
   ANDROID_SDK_ROOT: /opt/android-sdk
   NDK_VERSION: "27.2.12479018"
+  # Gradle optimization flags
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.workers.max=3 -Dorg.gradle.parallel=true -Dorg.gradle.configureondemand=true"
+  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
 
 cache:
   key: "$CACHE_KEY"
@@ -26,6 +29,11 @@ cache:
     - android/.gradle/
     - ~/.gradle/
     - ~/.npm/
+    - $ANDROID_HOME/build-tools/
+    - $ANDROID_HOME/platforms/
+    - $ANDROID_HOME/platform-tools/
+    - $ANDROID_HOME/tools/
+    - $ANDROID_HOME/licenses/
   policy: pull-push
 
 .before_scripts: &common_before_script
@@ -33,6 +41,10 @@ cache:
   - java -version
   - echo "Verifying SDK and NDK paths"
   - ls -la $ANDROID_SDK_ROOT
+  # Pre-accept Android SDK licenses to avoid interactive prompts
+  - yes | sdkmanager --licenses || true
+  # Pre-install required SDK components if not already cached
+  - sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;27.2.12479018" || true
   - flutter pub get
   - |
     cat <<EOF > android/local.properties
@@ -55,11 +67,20 @@ prepare:
     - rm -rf ../tp_flutter_packages
     - git clone -b ahmed https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_packages.git ../tp_flutter_packages
     - flutter pub get
+    # Pre-warm SDK components for faster builds
+    - yes | sdkmanager --licenses || true
+    - sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;27.2.12479018" || true
+  artifacts:
+    paths:
+      - .pub-cache/
+    expire_in: 1 hour
   <<: *rules_release_only
 
 build:
   stage: build
   image: $IMAGE
+  dependencies:
+    - prepare
   before_script: *common_before_script
   script:
     - infisical export --env=staging --token=$INFISICAL_TOKEN --domain=$INFISICAL_URL --format=dotenv > .env
@@ -77,9 +98,21 @@ build:
       storeFile=upload-keystore.jks
       EOF
 
+    # Optimize Gradle performance (check and append only new properties)
+    - echo "" >> android/gradle.properties
+    - echo "# CI/CD Performance Optimizations" >> android/gradle.properties
+    - grep -q "org.gradle.parallel" android/gradle.properties || echo "org.gradle.parallel=true" >> android/gradle.properties
+    - grep -q "org.gradle.configureondemand" android/gradle.properties || echo "org.gradle.configureondemand=true" >> android/gradle.properties
+    - grep -q "org.gradle.daemon" android/gradle.properties || echo "org.gradle.daemon=false" >> android/gradle.properties
+    - grep -q "org.gradle.workers.max" android/gradle.properties || echo "org.gradle.workers.max=3" >> android/gradle.properties
+    - grep -q "org.gradle.caching" android/gradle.properties || echo "org.gradle.caching=true" >> android/gradle.properties
+    - echo "Final gradle.properties content:"
+    - cat android/gradle.properties
+
+    # Generate code and build with parallel execution
     - flutter pub get
     - dart run build_runner build --delete-conflicting-outputs
-    - flutter build apk -t lib/main_staging.dart --release --flavor staging
+    - flutter build apk -t lib/main_staging.dart --release --flavor staging --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true
 
   artifacts:
     paths:
@@ -92,7 +125,7 @@ deploy:
   image: $DEPLOY_IMAGE
   script:
     - RELEASE_NOTES=$(awk '/^## [0-9]+\.[0-9]+\.[0-9]+/ { if (found) exit; found=1 } found && !/^###/ { print }' CHANGELOG.md || echo "No release notes.")
-    - firebase appdistribution:distribute build/app/outputs/flutter-apk/app-staging-release.apk --app "$FIREBASE_APP_ID" --groups tp-company --release-notes "$RELEASE_NOTES" --token "$FIREBASE_TOKEN"
+    # - firebase appdistribution:distribute build/app/outputs/flutter-apk/app-staging-release.apk --app "$FIREBASE_APP_ID" --groups tp-company --release-notes "$RELEASE_NOTES" --token "$FIREBASE_TOKEN"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
       when: on_success

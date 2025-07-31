@@ -68,10 +68,12 @@ class _InvoiceDataState extends State<InvoiceData>
         appPermission: AppPermission.contacts,
         onDenied: () => CustomSnackBar.warning(
           context,
+          clearOldSnack: true,
           message: LocaleKeys.contacts_permission_required.tr(),
         ),
         onPermanentlyDenied: () => CustomSnackBar.warning(
           context,
+          clearOldSnack: true,
           message: LocaleKeys.contacts_permission_permanently_denied.tr(),
           duration: const Duration(seconds: 30),
           actionText: LocaleKeys.open_settings.tr(),
@@ -119,6 +121,7 @@ class _InvoiceDataState extends State<InvoiceData>
                 // Extract the phone length from the selected country
                 final int phoneLength =
                     parsedCountry?.intlCountry?.maxLength ?? 0;
+                phone = fullPhoneNumber.toString();
                 if (phoneLength > 0 && phone.length > phoneLength) {
                   phone = phone.substring(phone.length - phoneLength);
                 }
@@ -956,7 +959,7 @@ class _InvoiceDataState extends State<InvoiceData>
                     widget.onNext();
                   }
                 },
-                child: Text(LocaleKeys.adding_products.tr()),
+                child: Text(LocaleKeys.add_products.tr()),
               ),
             ),
           ),
