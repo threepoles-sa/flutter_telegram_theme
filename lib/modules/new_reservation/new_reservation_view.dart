@@ -21,7 +21,6 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_package_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
@@ -35,6 +34,7 @@ import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/helper/invoice_helper.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
+import 'package:salon_template/helper/salon_setup_helper.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -214,6 +214,14 @@ class _NewReservationViewState extends State<NewReservationView> {
                       (Either<String, Reservation?> value) => value.fold(
                         (String l) => CustomSnackBar.error(context, message: l),
                         (Reservation? r) {
+                          SalonSetupHelper.showSetupRequiredInfoSheet(
+                            context,
+                            // onSetupCompleted: () {
+                            //   // // Refresh salon data to check if setup is now complete
+                            //   // updateSalon(_salon!);
+                            //   // onCompleteSetup?.call();
+                            // },
+                          );
                           if (r != null) {
                             // Set client data, if it exists
                             dateFieldController.text = r.startTime.formatDate(
@@ -232,6 +240,13 @@ class _NewReservationViewState extends State<NewReservationView> {
                         },
                       ),
                     );
+
+                    // Register in GetIt for later use
+                    if (GetIt.I.isRegistered<NewReservationCubit>()) {
+                      GetIt.I.unregister<NewReservationCubit>();
+                    }
+                    GetIt.I.registerSingleton<NewReservationCubit>(cubit);
+
                 return cubit;
               },
             ),

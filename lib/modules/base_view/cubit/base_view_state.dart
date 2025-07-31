@@ -10,12 +10,18 @@ class BaseViewState extends Equatable {
   final bool showConnectivityBanner;
   final ConnectivityDisplayMode connectivityDisplayMode;
   final bool showOnlineToast;
+  final bool showSalonSetupBanner;
+  final bool showSetupSnackbar;
+  final double setupProgress;
 
   const BaseViewState({
     required this.isConnected,
     required this.showConnectivityBanner,
     required this.connectivityDisplayMode,
     required this.showOnlineToast,
+    required this.showSalonSetupBanner,
+    required this.showSetupSnackbar,
+    required this.setupProgress,
   });
 
   factory BaseViewState.initial() => const BaseViewState(
@@ -23,6 +29,9 @@ class BaseViewState extends Equatable {
         showConnectivityBanner: false,
         connectivityDisplayMode: ConnectivityDisplayMode.toast,
         showOnlineToast: false,
+        showSalonSetupBanner: false, // Will be controlled by salon setup status
+        showSetupSnackbar: false,
+        setupProgress: 0.0,
       );
 
   BaseViewState copyWith({
@@ -30,6 +39,9 @@ class BaseViewState extends Equatable {
     bool? showConnectivityBanner,
     ConnectivityDisplayMode? connectivityDisplayMode,
     bool? showOnlineToast,
+    bool? showSalonSetupBanner,
+    bool? showSetupSnackbar,
+    double? setupProgress,
   }) =>
       BaseViewState(
         isConnected: isConnected ?? this.isConnected,
@@ -38,6 +50,9 @@ class BaseViewState extends Equatable {
         connectivityDisplayMode:
             connectivityDisplayMode ?? this.connectivityDisplayMode,
         showOnlineToast: showOnlineToast ?? this.showOnlineToast,
+        showSalonSetupBanner: showSalonSetupBanner ?? this.showSalonSetupBanner,
+        showSetupSnackbar: showSetupSnackbar ?? this.showSetupSnackbar,
+        setupProgress: setupProgress ?? this.setupProgress,
       );
 
   @override
@@ -46,5 +61,8 @@ class BaseViewState extends Equatable {
         showConnectivityBanner,
         connectivityDisplayMode,
         showOnlineToast,
+        showSalonSetupBanner,
+        showSetupSnackbar,
+        setupProgress,
       ];
 }

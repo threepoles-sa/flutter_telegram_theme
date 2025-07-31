@@ -72,12 +72,13 @@ class CustomBottomSheet {
       isScrollControlled: isScrollControlled ?? true,
       routeSettings: settings,
       builder: (BuildContext context) => Container(
-        margin: EdgeInsets.fromLTRB(
-          0,
-          8,
-          0,
-          MediaQuery.of(context).viewInsets.bottom,
-        ),
+        margin: margin ??
+            EdgeInsets.fromLTRB(
+              0,
+              8,
+              0,
+              MediaQuery.of(context).viewInsets.bottom,
+            ),
         padding: sheetPadding,
         decoration: const BoxDecoration(
           color: Colors.white,
@@ -766,7 +767,7 @@ class CustomBottomSheet {
 
             // Buttons
             SafeArea(
-              top: false ,
+              top: false,
               child: Row(
                 children: <Widget>[
                   // Apply button
@@ -780,19 +781,22 @@ class CustomBottomSheet {
                               dateRangeController.selectedRange?.startDate;
                           DateTime? endDate =
                               dateRangeController.selectedRange?.endDate;
-              
-                          logger.i('Start date: $startDate\nEnd date: $endDate');
-              
+
+                          logger
+                              .i('Start date: $startDate\nEnd date: $endDate');
+
                           // if (startDate == null && endDate != null) {
                           //   startDate = endDate.add(const Duration(days: 1));
                           // } else if (startDate != null && endDate == null) {
                           //   endDate = startDate.subtract(const Duration(days: 1));
                           // }
-              
+
                           onConfirm.call(
                             startDate,
                             endDate,
-                            currentIsDateFilterFixed ? currentPeriodFilter : null,
+                            currentIsDateFilterFixed
+                                ? currentPeriodFilter
+                                : null,
                             currentIsDateFilterFixed,
                             currentIsAllMonthsSelected,
                           );
@@ -804,7 +808,7 @@ class CustomBottomSheet {
                     ),
                   ),
                   kHorizontalSpace,
-              
+
                   // Reset button
                   Expanded(
                     flex: 2,
@@ -816,14 +820,14 @@ class CustomBottomSheet {
                       style: kElevatedOutlinedButtonTheme,
                       child: Text(
                         LocaleKeys.reset.tr(),
-                        style:
-                            context.appTheme.elevatedButtonTheme.style?.textStyle
-                                ?.resolve(
-                                  WidgetState.values.toSet(),
-                                )
-                                ?.copyWith(
-                                  color: kDarkWhiteColor500,
-                                ),
+                        style: context
+                            .appTheme.elevatedButtonTheme.style?.textStyle
+                            ?.resolve(
+                              WidgetState.values.toSet(),
+                            )
+                            ?.copyWith(
+                              color: kDarkWhiteColor500,
+                            ),
                       ),
                     ),
                   ),

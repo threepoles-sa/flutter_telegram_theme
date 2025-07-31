@@ -7,6 +7,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -18,8 +19,10 @@ import 'package:salon_template/data/extensions/services_package_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/cubit/services_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -235,8 +238,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
 
               tabController.animation!.addListener(() {
                 if (tabController.animation != null) {
-                  final int tabIndex =
-                      (tabController.animation!.value).round();
+                  final int tabIndex = (tabController.animation!.value).round();
                   cubit.onTabChanged(tabIndex);
 
                   // Analytics: tab change
@@ -312,132 +314,143 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                     previous.moduleStatus != current.moduleStatus,
                 builder:
                     (BuildContext context, ServicesManagementState state) =>
-                        Stack(
+                        Column(
                   children: <Widget>[
-                    TabBarView(
-                      controller: tabController,
-                      children: <Widget>[
-                        // Services tab
-                        BlocBuilder<ServicesManagementCubit,
-                            ServicesManagementState>(
-                          buildWhen: (
-                            ServicesManagementState previous,
-                            ServicesManagementState current,
-                          ) =>
-                              previous.selectedServices !=
-                                  current.selectedServices ||
-                              previous.selectedServicePackages !=
-                                  current.selectedServicePackages ||
-                              previous.moduleStatus != current.moduleStatus,
-                          builder: (
-                            BuildContext context,
-                            ServicesManagementState state,
-                          ) =>
-                              ServicesTab(
-                            services: state.selectedServices,
-                            state: state,
-                            userPreferences: userPreferences,
-                            currency: currency,
-                            isUserSpecialist: isUserSpecialist,
-                            titleConstraints: titleConstraints,
-                            cardPadding: cardPadding,
-                            servicesController: servicesController,
-                            serviceGridKey: serviceGridKey,
-                            eventSender: _eventSender,
-                            eventTags: _eventTags,
-                            onServiceUpdated: (Service service)  {
-                               context
+                    Expanded(
+                      child: TabBarView(
+                        controller: tabController,
+                        children: <Widget>[
+                          // Services tab
+                          BlocBuilder<ServicesManagementCubit,
+                              ServicesManagementState>(
+                            buildWhen: (
+                              ServicesManagementState previous,
+                              ServicesManagementState current,
+                            ) =>
+                                previous.selectedServices !=
+                                    current.selectedServices ||
+                                previous.selectedServicePackages !=
+                                    current.selectedServicePackages ||
+                                previous.moduleStatus != current.moduleStatus,
+                            builder: (
+                              BuildContext context,
+                              ServicesManagementState state,
+                            ) =>
+                                ServicesTab(
+                              services: state.selectedServices,
+                              state: state,
+                              userPreferences: userPreferences,
+                              currency: currency,
+                              isUserSpecialist: isUserSpecialist,
+                              titleConstraints: titleConstraints,
+                              cardPadding: cardPadding,
+                              servicesController: servicesController,
+                              serviceGridKey: serviceGridKey,
+                              eventSender: _eventSender,
+                              eventTags: _eventTags,
+                              onServiceUpdated: (Service service) {
+                                context
+                                    .read<ServicesManagementCubit>()
+                                    .updateServiceInPackages(service);
+                      
+                                widget.onServicesChanged?.call();
+                              },
+                              onServiceStatusChanged: (Service service) {
+                                context
+                                    .read<ServicesManagementCubit>()
+                                    .setServiceStatus(service, !service.isActive);
+                                _eventSender?.addEvent(
+                                  AnalyticsEvent(
+                                    _eventTags.itemClicked,
+                                    properties: <String, dynamic>{
+                                      'item_name': 'service_status',
+                                      'action': !service.isActive
+                                          ? 'activate'
+                                          : 'deactivate',
+                                      'service_id': service.id,
+                                      'user_id': user.id,
+                                      'salon_id': salon.id,
+                                    },
+                                  ),
+                                );
+                              },
+                              onReorderServices: context
                                   .read<ServicesManagementCubit>()
-                                  .updateServiceInPackages(service);
-                              
-                              widget.onServicesChanged?.call();
-                            },
-                            onServiceStatusChanged: (Service service) {
-                              context.read<ServicesManagementCubit>().setServiceStatus(service, !service.isActive);
-                              _eventSender?.addEvent(
-                                AnalyticsEvent(
-                                  _eventTags.itemClicked,
-                                  properties: <String, dynamic>{
-                                    'item_name': 'service_status',
-                                    'action': !service.isActive ? 'activate' : 'deactivate',
-                                    'service_id': service.id,
-                                    'user_id': user.id,
-                                    'salon_id': salon.id,
-                                  },
-                                ),
-                              );
-                            },
-                            onReorderServices: context
-                                .read<ServicesManagementCubit>()
-                                .onReorderServices,
-                            reorderLines: reorderLines,
-                            proxyDecorator: proxyDecorator,
-                            loadingWidget: loadingWidget(),
-                            appRouter: appRouter,
-                            onServicesChanged: widget.onServicesChanged,
+                                  .onReorderServices,
+                              reorderLines: reorderLines,
+                              proxyDecorator: proxyDecorator,
+                              loadingWidget: loadingWidget(),
+                              appRouter: appRouter,
+                              onServicesChanged: widget.onServicesChanged,
+                            ),
                           ),
-                        ),
-
-                        // Services packages tab
-                        BlocBuilder<ServicesManagementCubit,
-                            ServicesManagementState>(
-                          buildWhen: (
-                            ServicesManagementState previous,
-                            ServicesManagementState current,
-                          ) =>
-                              previous.selectedServices !=
-                                  current.selectedServices ||
-                              previous.selectedServicePackages !=
-                                  current.selectedServicePackages ||
-                              previous.moduleStatus != current.moduleStatus,
-                          builder: (
-                            BuildContext context,
-                            ServicesManagementState state,
-                          ) =>
-                              ServicesPackagesTab(
-                            servicesPackages: state.selectedServicePackages,
-                            state: state,
-                            userPreferences: userPreferences,
-                            currency: currency,
-                            isUserSpecialist: isUserSpecialist,
-                            titleConstraints: titleConstraints,
-                            cardPadding: cardPadding,
-                            servicesGroupsController: servicesGroupsController,
-                            serviceGroupGridKey: serviceGroupGridKey,
-                            eventSender: _eventSender,
-                            eventTags: _eventTags,
-                            onPackageUpdated: (ServicesPackage package) {
-                              context
+                      
+                          // Services packages tab
+                          BlocBuilder<ServicesManagementCubit,
+                              ServicesManagementState>(
+                            buildWhen: (
+                              ServicesManagementState previous,
+                              ServicesManagementState current,
+                            ) =>
+                                previous.selectedServices !=
+                                    current.selectedServices ||
+                                previous.selectedServicePackages !=
+                                    current.selectedServicePackages ||
+                                previous.moduleStatus != current.moduleStatus,
+                            builder: (
+                              BuildContext context,
+                              ServicesManagementState state,
+                            ) =>
+                                ServicesPackagesTab(
+                              servicesPackages: state.selectedServicePackages,
+                              state: state,
+                              userPreferences: userPreferences,
+                              currency: currency,
+                              isUserSpecialist: isUserSpecialist,
+                              titleConstraints: titleConstraints,
+                              cardPadding: cardPadding,
+                              servicesGroupsController: servicesGroupsController,
+                              serviceGroupGridKey: serviceGroupGridKey,
+                              eventSender: _eventSender,
+                              eventTags: _eventTags,
+                              onPackageUpdated: (ServicesPackage package) {
+                                context
+                                    .read<ServicesManagementCubit>()
+                                    .updateServicePackage(package);
+                                widget.onServicesChanged?.call();
+                              },
+                              onPackageStatusChanged: (ServicesPackage package) {
+                                context
+                                    .read<ServicesManagementCubit>()
+                                    .setServicePackageStatus(
+                                        package, !package.isActive);
+                                _eventSender?.addEvent(
+                                  AnalyticsEvent(
+                                    _eventTags.itemClicked,
+                                    properties: <String, dynamic>{
+                                      'item_name': 'service_package_status',
+                                      'action': !package.isActive
+                                          ? 'activate'
+                                          : 'deactivate',
+                                      'package_id': package.id,
+                                      'user_id': user.id,
+                                      'salon_id': salon.id,
+                                    },
+                                  ),
+                                );
+                              },
+                              onReorderServicesPackages: context
                                   .read<ServicesManagementCubit>()
-                                  .updateServicePackage(package);
-                              widget.onServicesChanged?.call();
-                            },
-                            onPackageStatusChanged: (ServicesPackage package) {
-                              context.read<ServicesManagementCubit>().setServicePackageStatus(package, !package.isActive);
-                              _eventSender?.addEvent(
-                                AnalyticsEvent(
-                                  _eventTags.itemClicked,
-                                  properties: <String, dynamic>{
-                                    'item_name': 'service_package_status',
-                                    'action': !package.isActive ? 'activate' : 'deactivate',
-                                    'package_id': package.id,
-                                    'user_id': user.id,
-                                    'salon_id': salon.id,
-                                  },
-                                ),
-                              );
-                            },
-                            onReorderServicesPackages: context
-                                .read<ServicesManagementCubit>()
-                                .onReorderServicesPackages,
-                            reorderLines: reorderLines,
-                            proxyDecorator: proxyDecorator,
-                            loadingWidget: loadingWidget(),
-                            appRouter: appRouter,
-                            onServicesChanged: widget.onServicesChanged,
+                                  .onReorderServicesPackages,
+                              reorderLines: reorderLines,
+                              proxyDecorator: proxyDecorator,
+                              loadingWidget: loadingWidget(),
+                              appRouter: appRouter,
+                              onServicesChanged: widget.onServicesChanged,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
 
                     // Add service button
@@ -464,7 +477,9 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                   AnalyticsEvent(
                                     _eventTags.itemClicked,
                                     properties: <String, dynamic>{
-                                      'item_name': isServicesTab ? 'add_service' : 'add_service_package',
+                                      'item_name': isServicesTab
+                                          ? 'add_service'
+                                          : 'add_service_package',
                                       'action': 'click',
                                       'user_id': user.id,
                                       'salon_id': salon.id,
@@ -477,7 +492,9 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                       ServiceEditingRoute(
                                         onServiceCreated: (Service? service) {
                                           if (service != null) {
-                                            context.read<ServicesManagementCubit>().addNewService(service);
+                                            context
+                                                .read<ServicesManagementCubit>()
+                                                .addNewService(service);
                                             widget.onServicesChanged?.call();
                                           }
                                         },
@@ -486,10 +503,14 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                   } else {
                                     await appRouter.push(
                                       ServicesPackageEditingRoute(
-                                        availableServices: state.selectedServices,
-                                        onPackageCreated: (ServicesPackage? value) {
+                                        availableServices:
+                                            state.selectedServices,
+                                        onPackageCreated:
+                                            (ServicesPackage? value) {
                                           if (value != null) {
-                                            context.read<ServicesManagementCubit>().addNewServicePackage(value);
+                                            context
+                                                .read<ServicesManagementCubit>()
+                                                .addNewServicePackage(value);
                                             widget.onServicesChanged?.call();
                                           }
                                         },

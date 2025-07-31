@@ -112,7 +112,7 @@ class AppRouter extends RootStackRouter {
           page: SwitchAccountRoute.page,
           path: '/${DeepLinks.switchAccount}',
           guards: <AutoRouteGuard>[CheckDataGuard(), SwitchAccountGuard()],
-        ),
+        ), // New Reservation
 
         // **************************
         // * App Routes             *
@@ -125,6 +125,15 @@ class AppRouter extends RootStackRouter {
             AuthRouteGuard(),
           ],
           children: <AutoRoute>[
+            AutoRoute(
+              page: NewReservationRoute.page,
+              path: DeepLinks.newReservation,
+              restorationId: (RouteMatch route) => route.name,
+              guards: <AutoRouteGuard>[
+                NewReservationGuard(),
+                SubscriptionGuard(),
+              ],
+            ),
             AutoRoute(
               page: NavigationBarRoute.page,
               path: DeepLinks.navigationBar,
@@ -142,17 +151,6 @@ class AppRouter extends RootStackRouter {
                     AutoRoute(
                       page: ReservationManagementRoute.page,
                       initial: true,
-                    ),
-
-                    // New Reservation
-                    AutoRoute(
-                      page: NewReservationRoute.page,
-                      path: DeepLinks.newReservation,
-                      restorationId: (RouteMatch route) => route.name,
-                      guards: <AutoRouteGuard>[
-                        NewReservationGuard(),
-                        SubscriptionGuard(),
-                      ],
                     ),
 
                     // Confirm Reservation

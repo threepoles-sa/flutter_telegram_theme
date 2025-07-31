@@ -43,6 +43,18 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
   void setServiceStatus(bool isActive) =>
       emit(state.copyWith(isActive: isActive));
 
+  void resetState() {
+    emit(
+      const ServiceEditingState(
+        image: null,
+        price: null,
+        isActive: true,
+        name: '',
+        originalService: null,
+      ),
+    );
+  }
+
   Future<Either<String, Service>> createService() async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     Service newService = Service(

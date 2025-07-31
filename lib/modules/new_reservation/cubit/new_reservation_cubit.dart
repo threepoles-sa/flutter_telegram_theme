@@ -96,12 +96,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     }
   }
 
-  @override
-  Future<void> close() {
-    _timer?.cancel();
-    return super.close();
-  }
-
   void startSelectedTimeTimer() {
     _timer?.cancel();
 
@@ -363,9 +357,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     final List<ServicesPackage> selectedServicesPackages =
         List<ServicesPackage>.from(state.selectedServicesPackages);
 
-    selectedServicesPackages.any((ServicesPackage p) => p.id == servicesPackage.id)
-      ? selectedServicesPackages.removeWhere((ServicesPackage p) => p.id == servicesPackage.id)
-      : selectedServicesPackages.add(servicesPackage);
+    selectedServicesPackages
+            .any((ServicesPackage p) => p.id == servicesPackage.id)
+        ? selectedServicesPackages
+            .removeWhere((ServicesPackage p) => p.id == servicesPackage.id)
+        : selectedServicesPackages.add(servicesPackage);
 
     validateForm(
       state.copyWith(
@@ -763,5 +759,17 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         foundedServicesPackages: foundedServicesPackages,
       ),
     );
+  }
+
+  @override
+  Future<void> close() {
+    _timer?.cancel();
+
+    // Unregister the cubit from GetIt if it was registered
+    if (GetIt.I.isRegistered<NewReservationCubit>()) {
+      GetIt.I.unregister<NewReservationCubit>();
+    }
+
+    return super.close();
   }
 }

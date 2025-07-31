@@ -4,20 +4,48 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/salon_setup_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_state.dart';
 import 'package:salon_template/modules/base_view/widgets/connectivity_banner.dart';
+import 'package:salon_template/modules/base_view/widgets/salon_setup_banner.dart';
+import 'package:salon_template/modules/base_view/widgets/setup_snackbar.dart';
 import 'package:three_poles_core_app/data/models/enums/flavor.dart';
 import 'package:three_poles_core_app/global.dart';
 
 @RoutePage()
 class BaseView extends StatelessWidget {
   const BaseView({super.key});
+
+  void _showSalonSetupSheet(BuildContext context) {
+    // showModalBottomSheet<void>(
+    //   context: context,
+    //   isScrollControlled: true,
+    //   backgroundColor: Colors.transparent,
+    //   builder: (BuildContext context) => NewSalonSetupSheet(
+    //     onSetupCompleted: () {
+    //       Navigator.of(context).pop();
+    //       // Hide the banner after setup is completed
+    //       context.read<BaseViewCubit>().hideSalonSetupBanner();
+    //     },
+    //   ),
+    // );
+
+    SalonSetupHelper.showNewSalonSetupSheet(
+      context,
+      onSetupCompleted: () {
+        // Hide the banner after setup is completed
+        context.read<BaseViewCubit>().hideSalonSetupBanner();
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
@@ -31,7 +59,18 @@ class BaseView extends StatelessWidget {
         statusBarColor: kPrimaryColor,
       ),
       child: BlocProvider<BaseViewCubit>(
-        create: (_) => BaseViewCubit(),
+        create: (_) {
+          final BaseViewCubit cubit = BaseViewCubit();
+
+          // Register the cubit in GetIt for later use
+          if (GetIt.I.isRegistered<BaseViewCubit>()) {
+            GetIt.I.unregister<BaseViewCubit>();
+          }
+          GetIt.I.registerSingleton<BaseViewCubit>(cubit);
+
+          
+          return cubit;
+        },
         child: PopScope(
           canPop: false,
           onPopInvoked: (bool value) {
@@ -101,8 +140,10 @@ class BaseView extends StatelessWidget {
                 Column(
                   children: <Widget>[
                     BlocBuilder<BaseViewCubit, BaseViewState>(
-                      buildWhen: (BaseViewState previous,
-                              BaseViewState current) =>
+                      buildWhen: (
+                        BaseViewState previous,
+                        BaseViewState current,
+                      ) =>
                           previous.showConnectivityBanner !=
                               current.showConnectivityBanner ||
                           previous.isConnected != current.isConnected ||
@@ -152,6 +193,41 @@ class BaseView extends StatelessWidget {
                         );
                       },
                     ),
+
+                    
+                    // Salon Setup Banner
+                    BlocBuilder<BaseViewCubit, BaseViewState>(
+                      buildWhen:
+                          (BaseViewState previous, BaseViewState current) =>
+                              previous.showSalonSetupBanner !=
+                              current.showSalonSetupBanner,
+                      builder: (BuildContext context, BaseViewState state) =>
+                          AnnotatedRegion<SystemUiOverlayStyle>(
+                        value: const SystemUiOverlayStyle(
+                          statusBarBrightness: Brightness.light,
+                          statusBarIconBrightness: Brightness.dark,
+                          statusBarColor: kPrimaryColor,
+                        ),
+                        child: AnimatedSize(
+                          duration: const Duration(milliseconds: 400),
+                          curve: Curves.easeInOut,
+                          alignment: Alignment.topCenter,
+                          child: state.showSalonSetupBanner
+                              ? SalonSetupBanner(
+                                  onTap: () => _showSalonSetupSheet(context),
+                                  onDismiss: () => context
+                                      .read<BaseViewCubit>()
+                                      .hideSalonSetupBanner(),
+                                )
+                              : const SizedBox(
+                                  height: 0,
+                                  width: double.maxFinite,
+                                ),
+                        ),
+                      ),
+                    ),
+
+                    // Current environment banner
                     if (kDebugMode)
                       BlocBuilder<BaseViewCubit, BaseViewState>(
                         builder: (BuildContext context, BaseViewState state) =>
@@ -179,11 +255,15 @@ class BaseView extends StatelessWidget {
                           ),
                         ),
                       ),
+
+                    // Main content area
                     const Expanded(
                       child: AutoRouter(),
                     ),
                   ],
                 ),
+
+                // Connectivity Banner
                 BlocBuilder<BaseViewCubit, BaseViewState>(
                   buildWhen: (BaseViewState previous, BaseViewState current) =>
                       previous.showConnectivityBanner !=
@@ -209,7 +289,8 @@ class BaseView extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: ConnectivityBanner(
                               key: ValueKey<String>(
-                                  'toast_${state.isConnected}'),
+                                'toast_${state.isConnected}',
+                              ),
                               isConnected: state.isConnected,
                               displayMode: ConnectivityDisplayMode.toast,
                               showOnlineToast: state.showOnlineToast,
@@ -217,6 +298,40 @@ class BaseView extends StatelessWidget {
                                   .read<BaseViewCubit>()
                                   .toggleConnectivityDisplayMode(),
                             ),
+                          ),
+                        ),
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  },
+                ),
+
+                // Setup Snackbar
+                BlocBuilder<BaseViewCubit, BaseViewState>(
+                  buildWhen: (BaseViewState previous, BaseViewState current) =>
+                      previous.showSetupSnackbar != current.showSetupSnackbar ||
+                      previous.setupProgress != current.setupProgress,
+                  builder: (BuildContext context, BaseViewState state) {
+                    if (state.showSetupSnackbar) {
+                      return Positioned(
+                        top: MediaQuery.of(context).padding.top + 16,
+                        left: 0,
+                        right: 0,
+                        child: AnimatedOpacity(
+                          opacity: 1.0,
+                          duration: const Duration(milliseconds: 400),
+                          child: SetupSnackbar(
+                            progress: state.setupProgress,
+                            onCompleteSetup: () {
+                              // Navigate to setup flow
+                              _showSalonSetupSheet(context);
+                            },
+                            onDismiss: () {
+                              // Hide snackbar and show banner instead
+                              context
+                                  .read<BaseViewCubit>()
+                                  .hideSetupSnackbarShowBanner();
+                            },
                           ),
                         ),
                       );

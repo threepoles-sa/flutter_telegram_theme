@@ -1,13 +1,11 @@
-import 'package:auto_size_text/auto_size_text.dart';
 import 'package:dartz/dartz.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/base/cache_base.dart';
@@ -16,10 +14,9 @@ import 'package:salon_template/data/cache/auth_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/language_helper.dart';
+import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -34,7 +31,6 @@ import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
-import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 
 /// This file contains the abstract class `AppServices` and its implementation `AppServicesImplementation`.
 /// `AppServices` defines the methods and properties required for managing the application services.
@@ -132,14 +128,6 @@ abstract class AppServices {
   /// Refresh token.
   Future<void> refreshToken({String? token});
 
-  /// Check the setup status.
-  /// If the setup is not complete, a snackbar will be displayed to the user.
-  ///
-  /// - [context] the current context.
-  void checkSetup({
-    required BuildContext context,
-    Function()? onCompleteSetup,
-  });
 
   /// Sets the user and updates the cache and related settings.
   Future<void> setUser(User user);
@@ -153,9 +141,6 @@ abstract class AppServices {
 class AppServicesImplementation extends AppServices {
   final AuthCache _authCache = const AuthCache();
   final UserSettingsCubit userSettingsCubit;
-
-  /// Reference to the active setup completion toast
-  ToastificationItem? _activeSetupToast;
 
   AppServicesImplementation({
     required CacheBase cacheBase,
@@ -328,12 +313,6 @@ class AppServicesImplementation extends AppServices {
 
   @override
   Future<void> signOut({bool isLogoutPermanently = false}) async {
-    // Dismiss any active setup completion toast
-    if (_activeSetupToast != null) {
-      toastification.dismiss(_activeSetupToast!);
-      _activeSetupToast = null;
-    }
-
     await Future.wait(
       <Future<void>>[
         // Update [authSettings]
@@ -610,161 +589,6 @@ class AppServicesImplementation extends AppServices {
     }
   }
 
-  @override
-  void checkSetup({
-    required BuildContext context,
-    Function()? onCompleteSetup,
-  }) {
-    if (_salon == null) {
-      return;
-    }
-
-    // If all the setup is completed, return.
-    if (!isAbleToCompleteSetupProcess) {
-      return;
-    }
-
-    // final double progressPercentage = (isSpecialistsCompleted ? 1 : 0) +
-    //     (isServicesCompleted ? 1 : 0) +
-    //     (isWorkingHoursCompleted ? 1 : 0);
-    final double progressPercentage = (salon!.hasServices ? 1 : 0) +
-        (salon!.hasSpecialists ? 1 : 0) +
-        (salon!.hasWeekDays ? 1 : 0);
-
-    final TextTheme textTheme = context.textTheme;
-
-    // Dismiss any existing setup completion toast before showing a new one
-    if (_activeSetupToast != null) {
-      toastification.dismiss(_activeSetupToast!);
-      _activeSetupToast = null;
-    }
-
-    ToastificationItem? snackBar;
-
-    snackBar = SnackBarHelper.show(
-      context: context,
-      alignment: Alignment.topCenter,
-      backgroundColor: kWhiteColor100,
-      margin: const EdgeInsets.all(12),
-      padding: const EdgeInsets.all(16),
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(
-        color: kWhiteColor200,
-        width: 1,
-      ),
-      duration: const Duration(minutes: 2),
-      message: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    // Title
-                    Flexible(
-                      child: AutoSizeText(
-                        LocaleKeys.complete_your_data.tr(),
-                        maxLines: 3,
-                        style: textTheme.headlineSmall?.copyWith(
-                          color: kBlackColor,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-
-                    // Description
-                    Flexible(
-                      child: AutoSizeText(
-                        LocaleKeys.complete_your_data_to_improve_your_experience
-                            .tr(),
-                        maxLines: 3,
-                        style: textTheme.bodyLarge?.copyWith(
-                          color: kDarkWhiteColor500,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Completing data button
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {
-                  onCompleteSetup?.call();
-
-                  // startSpecialistSetup = !isSpecialistsCompleted;
-                  // startServicesSetup = !isServicesCompleted;
-                  // startOpeningHoursSetup = !isWorkingHoursCompleted;
-
-                  if (snackBar != null) {
-                    toastification.dismiss(snackBar);
-                    _activeSetupToast = null;
-                  }
-                },
-                child: RichText(
-                  text: TextSpan(
-                    children: <InlineSpan>[
-                      const WidgetSpan(
-                        child: Padding(
-                          padding: EdgeInsetsDirectional.only(end: 8),
-                          child: Icon(
-                            Icons.edit_outlined,
-                            color: kPrimaryColor,
-                          ),
-                        ),
-                      ),
-                      TextSpan(
-                        text: LocaleKeys.completing.tr(),
-                        style: textTheme.titleLarge?.copyWith(
-                          color: kPrimaryColor,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          kVerticalSpace,
-
-          // Progress bar
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              // Percentage text
-              Text(
-                '${(progressPercentage / 3 * 100).toStringAsFixed(0)}%',
-                style: textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              kHorizontalSpace,
-
-              Expanded(
-                child: LinearProgressIndicator(
-                  backgroundColor: kWhiteColor,
-                  valueColor:
-                      const AlwaysStoppedAnimation<Color>(kPrimaryColor),
-                  minHeight: 10,
-                  borderRadius: BorderRadius.circular(100),
-                  value: progressPercentage / 3,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-
-    // Store reference to the active toast so it can be dismissed during logout
-    _activeSetupToast = snackBar;
-  }
 
   @override
   Future<void> setUser(User user) async {

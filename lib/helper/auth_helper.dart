@@ -75,7 +75,6 @@ class AuthHelper {
         isDismissible: false,
         enableDrag: false,
         onCancel: onCancel,
-        margin: const EdgeInsets.only(top: 16),
         widget: (BuildContext sheetContext) => StatefulBuilder(
           builder: (BuildContext _, setState) => Column(
             crossAxisAlignment: CrossAxisAlignment.center,

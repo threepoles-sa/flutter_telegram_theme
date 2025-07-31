@@ -38,12 +38,14 @@ class ServiceEditingView extends StatefulWidget {
   final bool isNewService;
   final Function(Service)? onServiceCreated;
   final Function(Service)? onServiceUpdated;
+  final bool isSetupFlow;
 
   const ServiceEditingView({
     super.key,
     this.service,
     this.onServiceCreated,
     this.onServiceUpdated,
+    this.isSetupFlow = false,
   }) : isNewService = service == null;
 
   @override
@@ -52,6 +54,7 @@ class ServiceEditingView extends StatefulWidget {
 
 class _ServiceEditingViewState extends State<ServiceEditingView> {
   late final bool isNewService = widget.isNewService;
+  late final bool isSetupFlow = widget.isSetupFlow;
   PlatformFile? serviceImage;
   late final TextEditingController nameController;
   late final TextEditingController priceController;
@@ -67,6 +70,22 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
         showSheet: true,
         context: context,
       );
+
+  void _resetFormAndState(BuildContext context) {
+    formKey.currentState?.reset();
+    nameController.clear();
+    priceController.clear();
+    priceFocusNode.unfocus();
+    setState(() {
+      serviceImage = null;
+    });
+
+    
+    // Reset cubit state if needed
+    if (context.mounted) {
+      context.read<ServiceEditingCubit>().resetState();
+    }
+  }
 
   @override
   void initState() {
@@ -89,15 +108,19 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
     final TextTheme textTheme = context.textTheme;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: kLinearGradientDecoration.copyWith(
+        color: isSetupFlow ? kTransparent : null,
+      ),
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            widget.isNewService
-                ? LocaleKeys.adding_new_service.tr()
-                : LocaleKeys.edit_service.tr(),
-          ),
-        ),
+        appBar: isSetupFlow
+            ? null
+            : AppBar(
+                title: Text(
+                  widget.isNewService
+                      ? LocaleKeys.adding_new_service.tr()
+                      : LocaleKeys.edit_service.tr(),
+                ),
+              ),
         body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: MultiBlocProvider(
@@ -466,7 +489,8 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                         if (!widget.isNewService && !state.isThereAnyChanges) {
                           CustomSnackBar.warning(
                             context,
-                            message: LocaleKeys.there_are_no_changes_to_save.tr(),
+                            message:
+                                LocaleKeys.there_are_no_changes_to_save.tr(),
                           );
                           // Analytics: form validation failed (no changes to save)
                           _eventSender?.addEvent(
@@ -507,12 +531,27 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                   );
                                 },
                                 (Service r) async {
-                                  widget.onServiceCreated?.call(r);
-                                  await context.appRouter.maybePop();
-                                  if (context.mounted) {
+                                  if (isSetupFlow) {
+                                    // Show success message
                                     context.showSuccessSnackBar(
-                                      message: LocaleKeys.service_created_successfully.tr(),
+                                      message: LocaleKeys
+                                          .service_created_successfully
+                                          .tr(),
                                     );
+
+                                    // Reset form and state for setup flow
+                                    _resetFormAndState(context);
+                                    widget.onServiceCreated?.call(r);
+                                  } else {
+                                    widget.onServiceCreated?.call(r);
+                                    await context.appRouter.maybePop();
+                                    if (context.mounted) {
+                                      context.showSuccessSnackBar(
+                                        message: LocaleKeys
+                                            .service_created_successfully
+                                            .tr(),
+                                      );
+                                    }
                                   }
                                   // Analytics: create success
                                   _eventSender?.addEvent(
@@ -556,12 +595,27 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                       );
                                     },
                                     (Service r) async {
-                                      widget.onServiceUpdated?.call(r);
-                                      await context.appRouter.maybePop();
-                                      if (context.mounted) {
+                                      if (isSetupFlow) {
+                                        // Show success message
                                         context.showSuccessSnackBar(
-                                          message: LocaleKeys.successfully_confirmed.tr(),
+                                          message: LocaleKeys
+                                              .updated_successfully
+                                              .tr(),
                                         );
+
+                                        // Reset form and state for setup flow
+                                        _resetFormAndState(context);
+                                        widget.onServiceUpdated?.call(r);
+                                      } else {
+                                        widget.onServiceUpdated?.call(r);
+                                        await context.appRouter.maybePop();
+                                        if (context.mounted) {
+                                          context.showSuccessSnackBar(
+                                            message: LocaleKeys
+                                                .successfully_confirmed
+                                                .tr(),
+                                          );
+                                        }
                                       }
                                       // Analytics: update success
                                       _eventSender?.addEvent(
