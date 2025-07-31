@@ -119,15 +119,16 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
         appPermission: AppPermission.contacts,
         onDenied: () => CustomSnackBar.warning(
           context,
+          clearOldSnack: true,
           message: LocaleKeys.contacts_permission_required.tr(),
         ),
         onPermanentlyDenied: () => CustomSnackBar.warning(
           context,
+          clearOldSnack: true,
           message: LocaleKeys.contacts_permission_permanently_denied.tr(),
           duration: const Duration(seconds: 30),
           actionText: LocaleKeys.open_settings.tr(),
           onPressed: () => openAppSettings(),
-          // clearOldSnack: true,
         ),
         onGranted: () async {
           final Contact? contact = await FlutterContacts.openExternalPick();
