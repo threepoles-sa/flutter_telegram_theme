@@ -1,6 +1,6 @@
 # Changelog
 
-# 1.3.0
+## 1.3.0
 
 - Feat: Import specialist & supplier data from contacts.
 - Fix: Updated payment logic to strictly prevent users from entering cash and credit values whose sum exceeds the actual price in the purchase form. Both fields now automatically cap input to ensure the total never exceeds the allowed amount.
