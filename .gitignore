@@ -51,3 +51,6 @@ app.*.map.json
 *.env*
 *env*.g.dart
 assets/device_encryption_key.pem
+
+# Xcode related
+/ios/build/

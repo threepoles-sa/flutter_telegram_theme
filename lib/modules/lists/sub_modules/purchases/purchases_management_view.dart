@@ -436,50 +436,6 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                         ),
                                                       ),
                                                     ),
-
-                                                    // Button to move to [NewPurchaseView]
-                                                    Padding(
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                        vertical: 20.0,
-                                                      ),
-                                                      child: ElevatedButton(
-                                                        onPressed: () async {
-                                                          sendAddPurchaseButtonClickEvent();
-                                                          if (isFunctionActionAccessible(
-                                                            action:
-                                                                FunctionAction
-                                                                    .addPurchase,
-                                                          )) {
-                                                            await appRouter
-                                                                .push(
-                                                              NewPurchaseRoute(
-                                                                onPurchaseAdded:
-                                                                    (
-                                                                  Purchase
-                                                                      purchase,
-                                                                ) =>
-                                                                        context
-                                                                            .read<PurchasesManagementCubit>()
-                                                                            .updatePurchases(),
-                                                              ),
-                                                            );
-                                                          }
-                                                        },
-                                                        child: Text(
-                                                          LocaleKeys
-                                                              .adding_purchase
-                                                              .tr(),
-                                                          style: textTheme
-                                                              .titleLarge
-                                                              ?.copyWith(
-                                                            color: kWhiteColor,
-                                                            fontWeight:
-                                                                FontWeight.w500,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
                                                   ],
                                                 ),
                                               ),
@@ -766,7 +722,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                             }
                           },
                           child: Text(
-                            LocaleKeys.adding_purchase.tr(),
+                            LocaleKeys.add_purchase.tr(),
                             style: textTheme.titleLarge?.copyWith(
                               color: kWhiteColor,
                               fontWeight: FontWeight.w500,

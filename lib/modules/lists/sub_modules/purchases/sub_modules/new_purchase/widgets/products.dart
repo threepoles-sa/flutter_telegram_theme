@@ -65,7 +65,7 @@ class _ProductsState extends State<Products> {
 
     CustomBottomSheet.show(
       context,
-      title: LocaleKeys.adding_products.tr(),
+      title: LocaleKeys.add_products.tr(),
       height: 520,
       onConfirm: (BuildContext sheetContext) {
         formKey.currentState?.validate();
