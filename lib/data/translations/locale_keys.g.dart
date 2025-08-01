@@ -552,9 +552,9 @@ abstract class  LocaleKeys {
   static const please_enter_the_service_price = 'please_enter_the_service_price';
   static const enable_quick_login = 'enable_quick_login';
   static const there_no_purchases_currently = 'there_no_purchases_currently';
-  static const adding_purchase = 'adding_purchase';
+  static const add_purchase = 'add_purchase';
   static const invoice_data = 'invoice_data';
-  static const adding_products = 'adding_products';
+  static const add_products = 'add_products';
   static const confirming = 'confirming';
   static const invoice_category = 'invoice_category';
   static const add_new_product = 'add_new_product';

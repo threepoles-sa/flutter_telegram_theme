@@ -119,15 +119,16 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
         appPermission: AppPermission.contacts,
         onDenied: () => CustomSnackBar.warning(
           context,
+          clearOldSnack: true,
           message: LocaleKeys.contacts_permission_required.tr(),
         ),
         onPermanentlyDenied: () => CustomSnackBar.warning(
           context,
+          clearOldSnack: true,
           message: LocaleKeys.contacts_permission_permanently_denied.tr(),
           duration: const Duration(seconds: 30),
           actionText: LocaleKeys.open_settings.tr(),
           onPressed: () => openAppSettings(),
-          // clearOldSnack: true,
         ),
         onGranted: () async {
           final Contact? contact = await FlutterContacts.openExternalPick();
@@ -184,6 +185,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                 // Extract the phone length from the selected country
                 final int phoneLength =
                     parsedCountry?.intlCountry?.maxLength ?? 0;
+                phone = fullPhoneNumber.toString();
                 if (phoneLength > 0 && phone.length > phoneLength) {
                   phone = phone.substring(phone.length - phoneLength);
                 }
@@ -1205,6 +1207,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                     );
                   },
                 ),
+      
               ],
             ),
           ),
