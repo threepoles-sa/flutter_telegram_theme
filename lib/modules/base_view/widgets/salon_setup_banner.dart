@@ -68,7 +68,7 @@ class SalonSetupBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${LocaleKeys.add.tr()} ${LocaleKeys.specialists.tr()} & ${LocaleKeys.services.tr()}',
+                      '${LocaleKeys.add.tr()} ${LocaleKeys.specialists.tr()} & ${LocaleKeys.services.tr()} & ${LocaleKeys.working_hours.tr()}',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 14,

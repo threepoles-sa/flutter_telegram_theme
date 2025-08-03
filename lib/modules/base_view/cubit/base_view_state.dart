@@ -11,8 +11,7 @@ class BaseViewState extends Equatable {
   final ConnectivityDisplayMode connectivityDisplayMode;
   final bool showOnlineToast;
   final bool showSalonSetupBanner;
-  final bool showSetupSnackbar;
-  final double setupProgress;
+  final int setupProgress;
 
   const BaseViewState({
     required this.isConnected,
@@ -20,7 +19,6 @@ class BaseViewState extends Equatable {
     required this.connectivityDisplayMode,
     required this.showOnlineToast,
     required this.showSalonSetupBanner,
-    required this.showSetupSnackbar,
     required this.setupProgress,
   });
 
@@ -29,9 +27,8 @@ class BaseViewState extends Equatable {
         showConnectivityBanner: false,
         connectivityDisplayMode: ConnectivityDisplayMode.toast,
         showOnlineToast: false,
-        showSalonSetupBanner: false, // Will be controlled by salon setup status
-        showSetupSnackbar: false,
-        setupProgress: 0.0,
+        showSalonSetupBanner: false,
+        setupProgress: 0,
       );
 
   BaseViewState copyWith({
@@ -40,8 +37,7 @@ class BaseViewState extends Equatable {
     ConnectivityDisplayMode? connectivityDisplayMode,
     bool? showOnlineToast,
     bool? showSalonSetupBanner,
-    bool? showSetupSnackbar,
-    double? setupProgress,
+    int? setupProgress,
   }) =>
       BaseViewState(
         isConnected: isConnected ?? this.isConnected,
@@ -51,7 +47,6 @@ class BaseViewState extends Equatable {
             connectivityDisplayMode ?? this.connectivityDisplayMode,
         showOnlineToast: showOnlineToast ?? this.showOnlineToast,
         showSalonSetupBanner: showSalonSetupBanner ?? this.showSalonSetupBanner,
-        showSetupSnackbar: showSetupSnackbar ?? this.showSetupSnackbar,
         setupProgress: setupProgress ?? this.setupProgress,
       );
 
@@ -62,7 +57,6 @@ class BaseViewState extends Equatable {
         connectivityDisplayMode,
         showOnlineToast,
         showSalonSetupBanner,
-        showSetupSnackbar,
         setupProgress,
       ];
 }

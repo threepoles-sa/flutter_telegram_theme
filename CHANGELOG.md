@@ -1,5 +1,10 @@
 # Changelog
 
+
+## 1.4.0
+- Feat: New setup experience for new salons.
+
+
 ## 1.3.0
 
 - Feat: Import specialist & supplier data from contacts.

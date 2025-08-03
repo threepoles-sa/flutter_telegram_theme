@@ -4,13 +4,22 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/setup_salon/widgets/new_salon_setup_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/setup_salon/widgets/setup_required_info_sheet.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:three_poles_core_app/data/extensions/list_extension.dart';
 
 /// Helper class for showing the new salon setup sheet
-class SalonSetupHelper {
+final class SalonSetupHelper {
+  const SalonSetupHelper._();
+
+  /// On
+
   /// Shows the new salon setup sheet for guiding owners through initial salon setup
   static Future<void> showNewSalonSetupSheet(
     BuildContext context, {
     VoidCallback? onSetupCompleted,
+    List<User>? availableUsers,
+    List<Service>? availableServices,
   }) async =>
       CustomBottomSheet.show(
         context,
@@ -26,6 +35,8 @@ class SalonSetupHelper {
         title: LocaleKeys.setup_your_salon.tr(),
         widget: (BuildContext context) => NewSalonSetupSheet(
           onSetupCompleted: onSetupCompleted,
+          availableServices: availableServices,
+          availableUsers: availableUsers,
         ),
       );
 
@@ -35,6 +46,8 @@ class SalonSetupHelper {
     BuildContext context, {
     VoidCallback? onStartSetup,
     VoidCallback? onDismiss,
+    List<User>? availableUsers,
+    List<Service>? availableServices,
   }) async =>
       CustomBottomSheet.show(
         context,
@@ -44,11 +57,15 @@ class SalonSetupHelper {
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
         widget: (BuildContext context) => SetupRequiredInfoSheet(
+          isServiceSetupDone: availableServices.isNotBlank,
+          isSpecialistSetupDone: availableUsers.isNotBlank,
           onStartSetup: () {
             // Open the new salon setup sheet
             showNewSalonSetupSheet(
               context,
               onSetupCompleted: onStartSetup,
+              availableUsers: availableUsers,
+              availableServices: availableServices,
             );
 
             onStartSetup?.call();

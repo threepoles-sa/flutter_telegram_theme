@@ -2,7 +2,6 @@ import 'package:dartz/dartz.dart';
 import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -17,6 +16,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
+import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -29,6 +29,7 @@ import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:sharik_app_core/data/models/user_token.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 
@@ -51,6 +52,12 @@ abstract class AppServices {
   /// Check if the user able to complete setup process.
   ///
   bool get isAbleToCompleteSetupProcess;
+
+  void updateSetupProgress({
+    bool? isSpecialistsCompleted,
+    bool? isServicesCompleted,
+    bool? isWorkingHoursCompleted,
+  });
 
   /// Updates the application settings with the provided new settings.
   /// This method also updates the settings in the cache.
@@ -128,7 +135,6 @@ abstract class AppServices {
   /// Refresh token.
   Future<void> refreshToken({String? token});
 
-
   /// Sets the user and updates the cache and related settings.
   Future<void> setUser(User user);
 
@@ -178,6 +184,54 @@ class AppServicesImplementation extends AppServices {
       !isSalonComplete &&
       _salon?.status == SalonStatus.active &&
       user?.role.isAdmin == true;
+
+  @override
+  void updateSetupProgress({
+    bool? isSpecialistsCompleted,
+    bool? isServicesCompleted,
+    bool? isWorkingHoursCompleted,
+  }) {
+    if (isSpecialistsCompleted != null) {
+      updateSpecialistsSetupStatus(
+        isSpecialistsCompleted: isSpecialistsCompleted,
+        permanently: true,
+      );
+    }
+
+    if (isServicesCompleted != null) {
+      updateServicesSetupStatus(
+        isServicesCompleted: isServicesCompleted,
+        permanently: true,
+      );
+    }
+
+    if (isWorkingHoursCompleted != null) {
+      updateWorkingHoursSetupStatus(
+        isWorkingHoursCompleted: isWorkingHoursCompleted,
+        permanently: true,
+      );
+    }
+
+    if (GetIt.I.isRegistered<BaseViewCubit>()) {
+      final BaseViewCubit baseViewCubit = GetIt.I<BaseViewCubit>();
+
+      if (isSpecialistsCompleted ?? false) {
+        baseViewCubit.finishSpecialistSetup();
+      }
+      if (isServicesCompleted ?? false) {
+        baseViewCubit.finishServicesSetup();
+      }
+      if (isWorkingHoursCompleted ?? false) {
+        baseViewCubit.finishWorkingHoursSetup();
+      }
+    }
+
+    GetIt.I.getSafe<ListsCubit>()?.checkSalonSetupStatus(
+          isSpecialistsCompleted: isSpecialistsCompleted,
+          isServicesCompleted: isServicesCompleted,
+          isWorkingHoursCompleted: isWorkingHoursCompleted,
+        );
+  }
 
   @override
   Future<void> signIn({
@@ -588,7 +642,6 @@ class AppServicesImplementation extends AppServices {
       );
     }
   }
-
 
   @override
   Future<void> setUser(User user) async {

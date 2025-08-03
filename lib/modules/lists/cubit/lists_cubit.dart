@@ -1,6 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -12,6 +14,10 @@ part 'lists_state.dart';
 class ListsCubit extends Cubit<ListsState> {
   final UserRepository _userRepository;
   final SalonRepository _salonRepository;
+
+  final GlobalKey specialistsKey = GlobalKey();
+  final GlobalKey servicesKey = GlobalKey();
+  final GlobalKey workingHoursKey = GlobalKey();
 
   ListsCubit({
     required User user,
@@ -44,7 +50,7 @@ class ListsCubit extends Cubit<ListsState> {
   void updateSalon(Salon salon) => emit(state.copyWith(salon: salon));
 
   /// Update setup statuses for specialists, services and working hours
-  void updateSetupStatus({
+  void checkSalonSetupStatus({
     bool? isSpecialistsCompleted,
     bool? isServicesCompleted,
     bool? isWorkingHoursCompleted,
@@ -71,4 +77,36 @@ class ListsCubit extends Cubit<ListsState> {
           );
         }),
       );
+
+  void scrollToIncompleteSetup() {
+    if (!state.isSpecialistsCompleted) {
+      // Scroll to specialists setup
+      Scrollable.ensureVisible(
+        specialistsKey.currentContext!,
+        duration: const Duration(milliseconds: 300),
+      );
+    } else if (!state.isServicesCompleted) {
+      // Scroll to services setup
+      Scrollable.ensureVisible(
+        servicesKey.currentContext!,
+        duration: const Duration(milliseconds: 300),
+      );
+    } else if (!state.isWorkingHoursCompleted) {
+      // Scroll to working hours setup
+      Scrollable.ensureVisible(
+        workingHoursKey.currentContext!,
+        duration: const Duration(milliseconds: 300),
+      );
+    }
+  }
+
+  @override
+  Future<void> close() {
+    // Unregister the cubit from GetIt if it was registered
+    if (GetIt.I.isRegistered<ListsCubit>()) {
+      GetIt.I.unregister<ListsCubit>();
+    }
+
+    return super.close();
+  }
 }

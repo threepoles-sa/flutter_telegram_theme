@@ -890,5 +890,13 @@
   "setup_step_services": "Adding Services",
   "setup_almost_complete": "Setup Almost Complete",
   "setup_complete_message": "Congratulations! Your salon has been set up successfully",
-  "specialist_added_successfully": "Specialist added successfully"
+  "specialist_added_successfully": "Specialist added successfully",
+  "setup_required": "Setup Required",
+  "subscription_end_date": "Subscription End Date",
+  "subscription_remaining_days": {
+    "zero": "Subscription has expired",
+    "one": "1 day remaining",
+    "other": "{} days remaining"
+  },
+  "working_hours": "Working Hours"
 }

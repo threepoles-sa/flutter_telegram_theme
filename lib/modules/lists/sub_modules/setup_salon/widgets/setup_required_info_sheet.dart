@@ -14,9 +14,14 @@ class SetupRequiredInfoSheet extends StatelessWidget {
   /// Callback when user dismisses the sheet
   final VoidCallback? onDismiss;
 
+  final bool isSpecialistSetupDone;
+  final bool isServiceSetupDone;
+
   const SetupRequiredInfoSheet({
     this.onStartSetup,
     this.onDismiss,
+    this.isSpecialistSetupDone = false,
+    this.isServiceSetupDone = false,
     super.key,
   });
 
@@ -99,27 +104,36 @@ class SetupRequiredInfoSheet extends StatelessWidget {
                 ),
               ),
               child: Column(
+                spacing: 8,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
-                    LocaleKeys.complete_your_data.tr(),
-                    style: textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: kBlackColor900,
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      LocaleKeys.complete_your_data.tr(),
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: kBlackColor900,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  _buildRequirementItem(
-                    context,
-                    Icons.people_outline,
-                    LocaleKeys.specialists.tr(),
-                  ),
-                  const SizedBox(height: 8),
-                  _buildRequirementItem(
-                    context,
-                    Icons.content_cut_outlined,
-                    LocaleKeys.services.tr(),
-                  ),
+
+                  // List of requirements
+                  // If specialists setup is required
+                  if (isSpecialistSetupDone == false)
+                    _buildRequirementItem(
+                      context,
+                      Icons.people_outline,
+                      LocaleKeys.specialists.tr(),
+                    ),
+
+                  // If services setup is required
+                  if (isServiceSetupDone == false)
+                    _buildRequirementItem(
+                      context,
+                      Icons.content_cut_outlined,
+                      LocaleKeys.services.tr(),
+                    ),
                 ],
               ),
             ),
@@ -165,22 +179,23 @@ class SetupRequiredInfoSheet extends StatelessWidget {
     BuildContext context,
     IconData icon,
     String text,
-  ) => Row(
-      children: <Widget>[
-        Icon(
-          icon,
-          size: 20,
-          color: kPrimaryColor,
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            text,
-            style: context.textTheme.bodyMedium?.copyWith(
-              color: kBlackColor800,
+  ) =>
+      Row(
+        children: <Widget>[
+          Icon(
+            icon,
+            size: 20,
+            color: kPrimaryColor,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              text,
+              style: context.textTheme.bodyMedium?.copyWith(
+                color: kBlackColor800,
+              ),
             ),
           ),
-        ),
-      ],
-    );
+        ],
+      );
 }

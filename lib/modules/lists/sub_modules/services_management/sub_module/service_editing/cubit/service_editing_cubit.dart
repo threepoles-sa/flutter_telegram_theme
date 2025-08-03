@@ -92,9 +92,8 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
                       ],
                     ),
                   )
-                  ..updateServicesSetupStatus(
+                  ..updateSetupProgress(
                     isServicesCompleted: true,
-                    permanently: true,
                   );
               }
 
@@ -114,8 +113,6 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
       price: state.price ?? 0,
       isActive: state.isActive,
     );
-
-    logger.i('Service image before update: ${service.imgUrl}');
 
     return _servicesRepository
         .updateService(

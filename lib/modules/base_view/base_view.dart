@@ -8,42 +8,37 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:salon_template/helper/salon_setup_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_state.dart';
 import 'package:salon_template/modules/base_view/widgets/connectivity_banner.dart';
 import 'package:salon_template/modules/base_view/widgets/salon_setup_banner.dart';
-import 'package:salon_template/modules/base_view/widgets/setup_snackbar.dart';
-import 'package:three_poles_core_app/data/models/enums/flavor.dart';
+import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/global.dart';
 
 @RoutePage()
 class BaseView extends StatelessWidget {
   const BaseView({super.key});
 
-  void _showSalonSetupSheet(BuildContext context) {
-    // showModalBottomSheet<void>(
-    //   context: context,
-    //   isScrollControlled: true,
-    //   backgroundColor: Colors.transparent,
-    //   builder: (BuildContext context) => NewSalonSetupSheet(
-    //     onSetupCompleted: () {
-    //       Navigator.of(context).pop();
-    //       // Hide the banner after setup is completed
-    //       context.read<BaseViewCubit>().hideSalonSetupBanner();
-    //     },
-    //   ),
-    // );
+  void routeToListsView() {
+    // Navigate to the lists view
+    // This will be handled by the TabsRouter in the app
+    GetIt.I.getSafe<TabsRouter>()?.setActiveIndex(3);
 
-    SalonSetupHelper.showNewSalonSetupSheet(
-      context,
-      onSetupCompleted: () {
-        // Hide the banner after setup is completed
-        context.read<BaseViewCubit>().hideSalonSetupBanner();
-      },
-    );
+    // Request focus on the lists view
+    // This is necessary to ensure the view is focused when navigating
+    final ListsCubit? listsCubit = GetIt.I.getSafe<ListsCubit>();
+    if (listsCubit != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        listsCubit.scrollToIncompleteSetup();
+      });
+    }else{
+      Future<void>.delayed(
+        const Duration(milliseconds: 100),
+        () => GetIt.I.getSafe<ListsCubit>()?.scrollToIncompleteSetup(),
+      );
+    }
   }
 
   @override
@@ -55,7 +50,7 @@ class BaseView extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarBrightness: Brightness.light,
-        statusBarIconBrightness: Brightness.dark,
+        statusBarIconBrightness: Brightness.light,
         statusBarColor: kPrimaryColor,
       ),
       child: BlocProvider<BaseViewCubit>(
@@ -68,7 +63,6 @@ class BaseView extends StatelessWidget {
           }
           GetIt.I.registerSingleton<BaseViewCubit>(cubit);
 
-          
           return cubit;
         },
         child: PopScope(
@@ -139,6 +133,7 @@ class BaseView extends StatelessWidget {
               children: <Widget>[
                 Column(
                   children: <Widget>[
+                    // Connectivity Banner
                     BlocBuilder<BaseViewCubit, BaseViewState>(
                       buildWhen: (
                         BaseViewState previous,
@@ -194,7 +189,6 @@ class BaseView extends StatelessWidget {
                       },
                     ),
 
-                    
                     // Salon Setup Banner
                     BlocBuilder<BaseViewCubit, BaseViewState>(
                       buildWhen:
@@ -202,59 +196,52 @@ class BaseView extends StatelessWidget {
                               previous.showSalonSetupBanner !=
                               current.showSalonSetupBanner,
                       builder: (BuildContext context, BaseViewState state) =>
-                          AnnotatedRegion<SystemUiOverlayStyle>(
-                        value: const SystemUiOverlayStyle(
-                          statusBarBrightness: Brightness.light,
-                          statusBarIconBrightness: Brightness.dark,
-                          statusBarColor: kPrimaryColor,
-                        ),
-                        child: AnimatedSize(
-                          duration: const Duration(milliseconds: 400),
-                          curve: Curves.easeInOut,
-                          alignment: Alignment.topCenter,
-                          child: state.showSalonSetupBanner
-                              ? SalonSetupBanner(
-                                  onTap: () => _showSalonSetupSheet(context),
-                                  onDismiss: () => context
-                                      .read<BaseViewCubit>()
-                                      .hideSalonSetupBanner(),
-                                )
-                              : const SizedBox(
-                                  height: 0,
-                                  width: double.maxFinite,
-                                ),
-                        ),
+                          AnimatedSize(
+                        duration: const Duration(milliseconds: 400),
+                        curve: Curves.easeInOut,
+                        alignment: Alignment.topCenter,
+                        child: state.showSalonSetupBanner
+                            ? SalonSetupBanner(
+                                onTap: () => routeToListsView(),
+                                onDismiss: () => context
+                                    .read<BaseViewCubit>()
+                                    .hideSalonSetupBanner(),
+                              )
+                            : const SizedBox(
+                                height: 0,
+                                width: double.maxFinite,
+                              ),
                       ),
                     ),
 
-                    // Current environment banner
-                    if (kDebugMode)
-                      BlocBuilder<BaseViewCubit, BaseViewState>(
-                        builder: (BuildContext context, BaseViewState state) =>
-                            Material(
-                          child: SafeArea(
-                            bottom: false,
-                            top: state.isConnected,
-                            child: Container(
-                              padding: const EdgeInsets.all(4.0),
-                              color: flavor == Flavor.dev
-                                  ? Colors.red
-                                  : flavor == Flavor.staging
-                                      ? Colors.blue
-                                      : Colors.green,
-                              child: Center(
-                                child: Text(
-                                  flavor.name.toUpperCase(),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                    // // Environment banner
+                    // if (kDebugMode)
+                    //   BlocBuilder<BaseViewCubit, BaseViewState>(
+                    //     builder: (BuildContext context, BaseViewState state) =>
+                    //         Material(
+                    //       child: SafeArea(
+                    //         bottom: false,
+                    //         top: state.isConnected,
+                    //         child: Container(
+                    //           padding: const EdgeInsets.all(4.0),
+                    //           color: flavor == Flavor.dev
+                    //               ? Colors.red
+                    //               : flavor == Flavor.staging
+                    //                   ? Colors.blue
+                    //                   : Colors.green,
+                    //           child: Center(
+                    //             child: Text(
+                    //               flavor.name.toUpperCase(),
+                    //               style: const TextStyle(
+                    //                 color: Colors.white,
+                    //                 fontWeight: FontWeight.bold,
+                    //               ),
+                    //             ),
+                    //           ),
+                    //         ),
+                    //       ),
+                    //     ),
+                    //   ),
 
                     // Main content area
                     const Expanded(
@@ -298,40 +285,6 @@ class BaseView extends StatelessWidget {
                                   .read<BaseViewCubit>()
                                   .toggleConnectivityDisplayMode(),
                             ),
-                          ),
-                        ),
-                      );
-                    }
-                    return const SizedBox.shrink();
-                  },
-                ),
-
-                // Setup Snackbar
-                BlocBuilder<BaseViewCubit, BaseViewState>(
-                  buildWhen: (BaseViewState previous, BaseViewState current) =>
-                      previous.showSetupSnackbar != current.showSetupSnackbar ||
-                      previous.setupProgress != current.setupProgress,
-                  builder: (BuildContext context, BaseViewState state) {
-                    if (state.showSetupSnackbar) {
-                      return Positioned(
-                        top: MediaQuery.of(context).padding.top + 16,
-                        left: 0,
-                        right: 0,
-                        child: AnimatedOpacity(
-                          opacity: 1.0,
-                          duration: const Duration(milliseconds: 400),
-                          child: SetupSnackbar(
-                            progress: state.setupProgress,
-                            onCompleteSetup: () {
-                              // Navigate to setup flow
-                              _showSalonSetupSheet(context);
-                            },
-                            onDismiss: () {
-                              // Hide snackbar and show banner instead
-                              context
-                                  .read<BaseViewCubit>()
-                                  .hideSetupSnackbarShowBanner();
-                            },
                           ),
                         ),
                       );

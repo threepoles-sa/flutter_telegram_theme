@@ -2,9 +2,10 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_state.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:three_poles_core_app/global.dart';
 
 class BaseViewCubit extends Cubit<BaseViewState> {
@@ -34,11 +35,31 @@ class BaseViewCubit extends Cubit<BaseViewState> {
       _connectivitySubscription = ConnectivityHelper.instance.connectivityStream
           .listen(_onConnectivityChanged);
 
-      checkSalonSetupStatus(
-        hasSpecialists: false,
-        hasServices: false,
-        hasWeekDays: false,
-      );
+      if (GetIt.I.isRegistered<AppServices>()) {
+        final AppServices appServices = GetIt.I<AppServices>();
+        if (appServices.isAbleToCompleteSetupProcess) {
+          int setupProgress = 0;
+          
+          if (appServices.salon?.hasSpecialists ?? false) {
+            setupProgress++;
+          }
+
+          if (appServices.salon?.hasServices ?? false) {
+            setupProgress++;
+          }
+          
+          if (appServices.salon?.hasWeekDays ?? false) {
+            setupProgress++;
+          }
+
+          emit(
+            state.copyWith(
+              showSalonSetupBanner: setupProgress < 3,
+              setupProgress: setupProgress,
+            ),
+          );
+        }
+      }
     } catch (e, s) {
       logger.e(
         'Error initializing connectivity monitoring',
@@ -138,75 +159,129 @@ class BaseViewCubit extends Cubit<BaseViewState> {
 
   /// Hide salon setup banner
   void hideSalonSetupBanner() {
-    emit(state.copyWith(showSalonSetupBanner: false));
+    emit(
+      state.copyWith(
+        showSalonSetupBanner: false,
+      ),
+    );
   }
 
-  /// Check if salon setup is needed and show/hide banner accordingly
-  /// This could be called when user data is loaded to determine if setup is needed
-  void checkSalonSetupStatus({
-    required bool hasSpecialists,
-    required bool hasServices,
-    required bool hasWeekDays,
-  }) {
-    final bool needsSetup = !hasSpecialists || !hasServices;
-    final double progress = ((hasSpecialists ? 1 : 0) +
-            (hasServices ? 1 : 0) +
-            (hasWeekDays ? 1 : 0)) /
-        3.0;
+  void hideSetupWidgets() => emit(
+        state.copyWith(
+          showSalonSetupBanner: false,
+          setupProgress: 3,
+        ),
+      );
 
-    // If salon has no specialists and services, show banner instead of snackbar
-    if (!hasSpecialists && !hasServices) {
-      emit(state.copyWith(
-        showSalonSetupBanner: true,
-        showSetupSnackbar: false,
-        setupProgress: progress,
-      ));
-    } else if (needsSetup || !hasWeekDays) {
-      // Show snackbar for partial setup
-      emit(state.copyWith(
-        showSalonSetupBanner: false,
-        showSetupSnackbar: true,
-        setupProgress: progress,
-      ));
+  // /// Check if salon setup is needed and show/hide banner accordingly
+  // /// This could be called when user data is loaded to determine if setup is needed
+  // void checkSalonSetupStatus({
+  //   bool? isSpecialistsCompleted,
+  //   bool? isServicesCompleted,
+  //   bool? isWorkingHoursCompleted,
+  // }) {
+  //   final bool needsSetup = !hasSpecialists || !hasServices;
+  //   final double progress = ((hasSpecialists ? 1 : 0) +
+  //           (hasServices ? 1 : 0) +
+  //           (hasWeekDays ? 1 : 0)) /
+  //       3.0;
+
+  //   // If salon has no specialists and services, show banner instead of snackbar
+  //   if (!hasSpecialists && !hasServices) {
+  //     emit(
+  //       state.copyWith(
+  //         showSalonSetupBanner: true,
+  //         showSetupSnackbar: false,
+  //         setupProgress: progress,
+  //       ),
+  //     );
+  //   } else if (needsSetup || !hasWeekDays) {
+  //     // Show snackbar for partial setup
+  //     emit(
+  //       state.copyWith(
+  //         showSalonSetupBanner: false,
+  //         showSetupSnackbar: true,
+  //         setupProgress: progress,
+  //       ),
+  //     );
+  //   } else {
+  //     // Setup complete, hide both
+  //     emit(
+  //       state.copyWith(
+  //         showSalonSetupBanner: false,
+  //         showSetupSnackbar: false,
+  //         setupProgress: 1.0,
+  //       ),
+  //     );
+  //   }
+  // }
+
+  void finishServicesSetup() {
+    final int progress = state.setupProgress + 1;
+    final bool isSetupComplete = progress >= 3;
+    if (isSetupComplete) {
+      emit(
+        state.copyWith(
+          showSalonSetupBanner: false,
+          setupProgress: 3,
+        ),
+      );
     } else {
-      // Setup complete, hide both
-      emit(state.copyWith(
-        showSalonSetupBanner: false,
-        showSetupSnackbar: false,
-        setupProgress: 1.0,
-      ));
+      emit(
+        state.copyWith(
+          showSalonSetupBanner: true,
+          setupProgress: progress,
+        ),
+      );
     }
   }
 
-  /// Show setup snackbar
-  void showSetupSnackbar({required double progress}) {
-    emit(state.copyWith(
-      showSetupSnackbar: true,
-      setupProgress: progress,
-    ));
+  void finishSpecialistSetup() {
+    final int progress = state.setupProgress + 1;
+    final bool isSetupComplete = progress >= 3;
+    if (isSetupComplete) {
+      emit(
+        state.copyWith(
+          showSalonSetupBanner: false,
+          setupProgress: 3,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          showSalonSetupBanner: true,
+          setupProgress: progress,
+        ),
+      );
+    }
+  }
+
+  void finishWorkingHoursSetup() {
+    final int progress = state.setupProgress + 1;
+    final bool isSetupComplete = progress >= 3;
+    if (isSetupComplete) {
+      emit(
+        state.copyWith(
+          showSalonSetupBanner: false,
+          setupProgress: 3,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          showSalonSetupBanner: true,
+          setupProgress: progress,
+        ),
+      );
+    }
   }
 
   /// Hide setup snackbar and show banner instead
-  void hideSetupSnackbarShowBanner() {
-    emit(state.copyWith(
-      showSetupSnackbar: false,
-      showSalonSetupBanner: true,
-    ));
-  }
-
-  /// Hide setup snackbar without showing banner
-  void hideSetupSnackbar() {
-    emit(state.copyWith(showSetupSnackbar: false));
-  }
-
-  /// Check salon setup status from a Salon object
-  void checkSalonSetupFromSalon(Salon? salon) {
-    if (salon == null) return;
-
-    checkSalonSetupStatus(
-      hasSpecialists: salon.hasSpecialists,
-      hasServices: salon.hasServices,
-      hasWeekDays: salon.hasWeekDays,
+  void showSetupBanner() {
+    emit(
+      state.copyWith(
+        showSalonSetupBanner: true,
+      ),
     );
   }
 
@@ -214,6 +289,11 @@ class BaseViewCubit extends Cubit<BaseViewState> {
   Future<void> close() {
     _connectivitySubscription?.cancel();
     _toastToBannerTimer?.cancel();
+
+    if (GetIt.I.isRegistered<BaseViewCubit>()) {
+      GetIt.I.unregister<BaseViewCubit>();
+    }
+
     return super.close();
   }
 }

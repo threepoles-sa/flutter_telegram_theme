@@ -123,13 +123,6 @@ class _NewReservationViewState extends State<NewReservationView> {
 
   late bool isEdit = widget.isEdit;
 
-  // final GlobalKey<AutoCompleteTextFieldState<Client?>>
-  //     clientNameAutoCompleteKey =
-  //     GlobalKey<AutoCompleteTextFieldState<Client?>>();
-  // final GlobalKey<AutoCompleteTextFieldState<Client?>>
-  //     clientPhoneAutoCompleteKey =
-  //     GlobalKey<AutoCompleteTextFieldState<Client?>>();
-
   @override
   void dispose() {
     dateFieldController.dispose();
@@ -211,41 +204,44 @@ class _NewReservationViewState extends State<NewReservationView> {
                           user.role.isSpecialist ? user.id : null,
                     )
                     .then(
-                      (Either<String, Reservation?> value) => value.fold(
+                      (Either<String, NewReservationState> value) => value.fold(
                         (String l) => CustomSnackBar.error(context, message: l),
-                        (Reservation? r) {
-                          SalonSetupHelper.showSetupRequiredInfoSheet(
-                            context,
-                            // onSetupCompleted: () {
-                            //   // // Refresh salon data to check if setup is now complete
-                            //   // updateSalon(_salon!);
-                            //   // onCompleteSetup?.call();
-                            // },
-                          );
-                          if (r != null) {
+                        (NewReservationState state) {
+                          if (state.availableUsers.isEmpty ||
+                              state.availableServices.isEmpty) {
+                            SalonSetupHelper.showSetupRequiredInfoSheet(
+                              context,
+                              availableServices: state.availableServices,
+                              availableUsers: state.availableUsers,
+                            );
+                          }
+                          final Reservation? reservation = state.reservation;
+                          if (reservation != null) {
                             // Set client data, if it exists
-                            dateFieldController.text = r.startTime.formatDate(
+                            dateFieldController.text =
+                                reservation.startTime.formatDate(
                               dateFormat: context
                                   .read<UserSettingsCubit>()
                                   .state
                                   .userPreferences
                                   .dateFormat,
                             );
-                            if (r.client != null) {
-                              clientNameController.text = r.client?.name ?? '';
+                            if (reservation.client != null) {
+                              clientNameController.text =
+                                  reservation.client?.name ?? '';
                               clientPhoneController.text =
-                                  r.client?.phoneNumber ?? '';
+                                  reservation.client?.phoneNumber ?? '';
                             }
                           }
                         },
                       ),
                     );
 
-                    // Register in GetIt for later use
-                    if (GetIt.I.isRegistered<NewReservationCubit>()) {
-                      GetIt.I.unregister<NewReservationCubit>();
-                    }
-                    GetIt.I.registerSingleton<NewReservationCubit>(cubit);
+                // Register in GetIt for later use
+                if (GetIt.I.isRegistered<NewReservationCubit>()) {
+                  GetIt.I.unregister<NewReservationCubit>();
+                }
+                GetIt.I.registerSingleton<NewReservationCubit>(cubit);
 
                 return cubit;
               },

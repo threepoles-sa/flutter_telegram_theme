@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -151,12 +150,12 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   /// params:
   /// - [currentSpecialistId] the current specialist id. If it's null, then it will get all the specialists,
   /// otherwise, it will set the current specialist id as a selected specialist.
-  Future<Either<String, Reservation?>> insertSalonData({
+  Future<Either<String, NewReservationState>> insertSalonData({
     required UserPreferences userPreferences,
     String? currentSpecialistId,
   }) async {
     if (isDemoMode) {
-      return const Right<String, Reservation?>(null);
+      return Right<String, NewReservationState>(state);
     }
     final List<Service> services = <Service>[];
     final List<ServicesPackage> servicesPackages = <ServicesPackage>[];
@@ -283,7 +282,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               ),
       );
     }
-    return Right<String, Reservation?>(fetchedReservation);
+    return Right<String, NewReservationState>(state);
   }
 
   void updateReservationStatus(bool isDone) => validateForm(
@@ -348,6 +347,47 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     validateForm(
       state.copyWith(
         selectedServices: selectedServices,
+      ),
+    );
+  }
+
+  void addService(Service service) {
+    final List<Service> availableServices =
+        List<Service>.from(state.availableServices);
+
+    // Check if the service already exists in the available services
+    if (availableServices.any((Service s) => s.id == service.id)) {
+      // If it exists, do not add it again
+      return;
+    }
+
+    // If it does not exist, add the service to the available services
+    availableServices.add(service);
+
+    emit(
+      state.copyWith(
+        availableServices: availableServices,
+        // Update founded services to include the newly added service
+        foundedServices: availableServices.search(state.searchQuery),
+      ),
+    );
+  }
+
+  void addSpecialist(User specialist) {
+    final List<User> availableUsers = List<User>.from(state.availableUsers);
+
+    // Check if the specialist already exists in the available users
+    if (availableUsers.any((User u) => u.id == specialist.id)) {
+      // If it exists, do not add it again
+      return;
+    }
+
+    // If it does not exist, add the specialist to the available users
+    availableUsers.add(specialist);
+
+    emit(
+      state.copyWith(
+        availableUsers: availableUsers,
       ),
     );
   }

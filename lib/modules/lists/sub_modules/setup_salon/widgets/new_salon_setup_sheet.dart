@@ -1,12 +1,17 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/new_purchase/cubit/new_purchase_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/service_editing/service_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/specialist_editing_view.dart';
+import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 
 /// A setup sheet that guides new salon owners through creating specialists and services
 /// when their salon is new and doesn't have these components yet.
@@ -14,8 +19,13 @@ class NewSalonSetupSheet extends StatefulWidget {
   /// Callback when specialists or services are added
   final VoidCallback? onSetupCompleted;
 
+  final List<User>? availableUsers;
+  final List<Service>? availableServices;
+
   const NewSalonSetupSheet({
     this.onSetupCompleted,
+    this.availableUsers,
+    this.availableServices,
     super.key,
   });
 
@@ -30,8 +40,26 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
   bool _hasAddedService = false;
 
   // Lists to keep track of created specialists and services
-  final List<User> _createdSpecialists = <User>[];
-  final List<Service> _createdServices = <Service>[];
+  // final List<User> _createdSpecialists = <User>[];
+  // final List<Service> _createdServices = <Service>[];
+  late List<User> _createdSpecialists;
+  late List<Service> _createdServices;
+
+  @override
+  void initState() {
+    super.initState();
+    _createdSpecialists = List<User>.from(widget.availableUsers ?? <dynamic>[]);
+    _createdServices =
+        List<Service>.from(widget.availableServices ?? <dynamic>[]);
+
+    _hasAddedSpecialist = _createdSpecialists.isNotEmpty;
+    _hasAddedService = _createdServices.isNotEmpty;
+
+    if (_hasAddedSpecialist) {
+      // Navigate to the next page if a specialist has been added
+      _nextPage();
+    }
+  }
 
   @override
   void dispose() {
@@ -49,20 +77,72 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
     setState(() {
       _hasAddedSpecialist = true;
       // Only add if not already present (by id)
-      // if (!_createdSpecialists.any((u) => u.id == specialist.id)) {
-      _createdSpecialists.add(specialist);
-      // }
+      if (!_createdSpecialists.any((User u) => u.id == specialist.id)) {
+        _createdSpecialists.add(specialist);
+      }
     });
+
+    // Update public controllers
+    // Update setup status in `AppServices`
+    final AppServices? appServices = GetIt.I.getSafe<AppServices>();
+
+    if (appServices != null) {
+      appServices
+        ..updateSalon(
+          GetIt.I<AppServices>().salon!.copyWith(
+            specialists: <String>[
+              ...appServices.salon?.specialists ?? <String>[],
+              specialist.id ?? '',
+            ],
+          ),
+        )
+        ..updateSetupProgress(
+          isSpecialistsCompleted: true,
+        );
+    }
+
+    // New reservation cubit
+    GetIt.I.getSafe<NewReservationCubit>()?.addSpecialist(specialist);
+
+    // New purchase cubit
+    GetIt.I.getSafe<NewPurchaseCubit>()?.addUser(specialist);
   }
 
   void _onServiceAdded(Service service) {
     setState(() {
       _hasAddedService = true;
       // Only add if not already present (by id)
-      // if (!_createdServices.any((s) => s.id == service.id)) {
-      _createdServices.add(service);
-      // }
+      if (!_createdServices.any((Service s) => s.id == service.id)) {
+        _createdServices.add(service);
+      }
     });
+
+    // Update public controllers
+    // Update setup status in `AppServices`
+    final AppServices? appServices = GetIt.I.getSafe<AppServices>();
+    if (appServices != null &&
+        appServices.isAbleToCompleteSetupProcess &&
+        !(appServices.salon?.hasServices ?? false)) {
+      appServices
+        ..updateSalon(
+          GetIt.I<AppServices>().salon!.copyWith(
+            services: <String>[
+              ...appServices.salon?.services ?? <String>[],
+              service.id,
+            ],
+          ),
+        )
+        ..updateSetupProgress(
+          isServicesCompleted: true,
+        );
+    }
+
+    // New reservation cubit
+    final NewReservationCubit? newReservationCubit =
+        GetIt.I.getSafe<NewReservationCubit>();
+    if (newReservationCubit != null) {
+      newReservationCubit.addService(service);
+    }
   }
 
   void _nextPage() {
