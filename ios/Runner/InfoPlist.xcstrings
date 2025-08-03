@@ -37,7 +37,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "This app needs access to contacts to create a specialist from your contacts."
+            "value" : "This app needs access to contacts to create a specialist from your contacts"
           }
         }
       }
