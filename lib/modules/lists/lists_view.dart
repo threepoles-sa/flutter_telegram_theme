@@ -159,26 +159,6 @@ class ListsView extends StatelessWidget {
                 // Register the new instance
                 GetIt.I.registerSingleton<ListsCubit>(cubit);
 
-                // Check setup status
-                if (appServices.isAbleToCompleteSetupProcess) {
-                  appRouter.push(
-                    SetupSalonRoute(
-                      onSetupCompleted: (
-                        bool isSpecialistDone,
-                        bool isServicesDone,
-                        bool isOpeningHoursDone,
-                      ) {
-                        cubit.checkSalonSetupStatus(
-                          isSpecialistsCompleted: isSpecialistDone,
-                          isServicesCompleted: isServicesDone,
-                          isWorkingHoursCompleted: isOpeningHoursDone,
-                        );
-                        cubit.updateSalon(appServices.salon!);
-                      },
-                    ),
-                  );
-                }
-
                 return cubit;
               },
             ),
@@ -223,7 +203,7 @@ class ListsView extends StatelessWidget {
                       title: Expanded(
                         child: Row(
                           spacing: 8,
-                          crossAxisAlignment: CrossAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Expanded(
                               child: Text(
@@ -249,7 +229,9 @@ class ListsView extends StatelessWidget {
                                   width: 10,
                                 ),
                                 Text(
-                                  userRole.name.tr(),
+                                  userRole.isAdmin
+                                      ? LocaleKeys.owner.tr()
+                                      : userRole.name.tr(),
                                   style: textTheme.bodyMedium?.copyWith(
                                     fontWeight: FontWeight.w500,
                                     color: kDarkWhiteColor400,

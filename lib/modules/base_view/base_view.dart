@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -7,13 +8,22 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/salon_setup_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_state.dart';
 import 'package:salon_template/modules/base_view/widgets/connectivity_banner.dart';
 import 'package:salon_template/modules/base_view/widgets/salon_setup_banner.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/global.dart';
 
@@ -21,22 +31,65 @@ import 'package:three_poles_core_app/global.dart';
 class BaseView extends StatelessWidget {
   const BaseView({super.key});
 
-  void routeToListsView() {
+  Future<void> routeToListsView(BuildContext context) async {
     // Navigate to the lists view
     // This will be handled by the TabsRouter in the app
-    GetIt.I.getSafe<TabsRouter>()?.setActiveIndex(3);
+    final TabsRouter? tabsRouter = GetIt.I.getSafe<TabsRouter>();
+    tabsRouter?.globalRouterKey.currentContext?.appRouter.popUntilRoot();
 
-    // Request focus on the lists view
-    // This is necessary to ensure the view is focused when navigating
-    final ListsCubit? listsCubit = GetIt.I.getSafe<ListsCubit>();
-    if (listsCubit != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        listsCubit.scrollToIncompleteSetup();
-      });
-    }else{
-      Future<void>.delayed(
-        const Duration(milliseconds: 100),
-        () => GetIt.I.getSafe<ListsCubit>()?.scrollToIncompleteSetup(),
+    if (tabsRouter
+            ?.globalRouterKey.currentContext?.appRouter.currentChild?.name ==
+        NavigationBarRoute.name) {
+      tabsRouter?.setActiveIndex(3);
+
+      // Request focus on the lists view
+      // This is necessary to ensure the view is focused when navigating
+      final ListsCubit? listsCubit = GetIt.I.getSafe<ListsCubit>();
+      if (listsCubit != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          listsCubit.scrollToIncompleteSetup();
+        });
+      } else {
+        Future<void>.delayed(
+          const Duration(milliseconds: 100),
+          () => GetIt.I.getSafe<ListsCubit>()?.scrollToIncompleteSetup(),
+        );
+      }
+    } else {
+      final AppServices? appServices = GetIt.I.getSafe<AppServices>();
+      List<Service>? availableServices;
+      List<User>? availableUsers;
+      final ApiBaseHelper apiBaseHelper =
+          GetIt.I.getSafe<ApiBaseHelper>() ?? ApiBaseHelper.light(Dio());
+
+      final ServicesRepository servicesRepository = ServicesRepository(
+        salonId: appServices?.salon?.id ?? '',
+        userId: appServices?.user?.id ?? '',
+        apiBaseHelper: apiBaseHelper,
+      );
+      final UserRepository userRepository = UserRepository(
+        salonId: appServices?.salon?.id ?? '',
+        userId: appServices?.user?.id ?? '',
+        apiBaseHelper: apiBaseHelper,
+      );
+
+      await Future.wait(<Future<Null>>[
+        userRepository
+            .getUsers(withoutAdmin: true)
+            .then((Either<ApiException, List<User>> result) {
+          availableUsers = result.getOrElse(() => <User>[]);
+        }),
+        servicesRepository
+            .getAllServices(userPreferences: const UserPreferences())
+            .then((Either<ApiException, List<Service>> result) {
+          availableServices = result.getOrElse(() => <Service>[]);
+        }),
+      ]);
+
+      SalonSetupHelper.showSetupRequiredInfoSheet(
+        tabsRouter?.globalRouterKey.currentContext ?? context,
+        availableServices: availableServices,
+        availableUsers: availableUsers,
       );
     }
   }
@@ -202,7 +255,7 @@ class BaseView extends StatelessWidget {
                         alignment: Alignment.topCenter,
                         child: state.showSalonSetupBanner
                             ? SalonSetupBanner(
-                                onTap: () => routeToListsView(),
+                                onTap: () => routeToListsView(context),
                                 onDismiss: () => context
                                     .read<BaseViewCubit>()
                                     .hideSalonSetupBanner(),

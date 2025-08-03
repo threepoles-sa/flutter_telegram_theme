@@ -50,8 +50,6 @@ class ClientForm extends StatelessWidget {
                 state.selectedCountry.intlCountry;
             final bool isLoading = state.requestStatus.isLoading;
 
-            logger.i('All clients: ${state.clients.length}');
-
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[

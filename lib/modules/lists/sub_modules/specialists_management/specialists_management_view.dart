@@ -432,31 +432,39 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
               ),
 
               // Add new specialist button
-              BlocBuilder<SpecialistsManagementCubit,
-                  SpecialistsManagementState>(
-                builder:
-                    (BuildContext context, SpecialistsManagementState state) =>
-                        Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: ElevatedButton(
-                      onPressed: () async => isFunctionActionAccessible()
-                          ? await appRouter.push(
-                              SpecialistEditingRoute(
-                                onSpecialistAdded: (User? specialist) {
-                                  if (specialist != null) {
-                                    context
-                                        .read<SpecialistsManagementCubit>()
-                                        .addNewSpecialist(specialist);
-                                  }
-                                  widget.onSpecialistAdded?.call();
-                                },
-                              ),
-                            )
-                          : null,
-                      child: Text(
-                        LocaleKeys.add_new_specialist.tr(),
+              SafeArea(
+                top: false,
+                child: BlocBuilder<SpecialistsManagementCubit,
+                    SpecialistsManagementState>(
+                  builder: (
+                    BuildContext context,
+                    SpecialistsManagementState state,
+                  ) =>
+                      Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 8,
+                        horizontal: 12,
+                      ),
+                      child: ElevatedButton(
+                        onPressed: () async => isFunctionActionAccessible()
+                            ? await appRouter.push(
+                                SpecialistEditingRoute(
+                                  onSpecialistAdded: (User? specialist) {
+                                    if (specialist != null) {
+                                      context
+                                          .read<SpecialistsManagementCubit>()
+                                          .addNewSpecialist(specialist);
+                                    }
+                                    widget.onSpecialistAdded?.call();
+                                  },
+                                ),
+                              )
+                            : null,
+                        child: Text(
+                          LocaleKeys.add_new_specialist.tr(),
+                        ),
                       ),
                     ),
                   ),

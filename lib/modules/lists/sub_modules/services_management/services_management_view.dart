@@ -352,13 +352,14 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                 context
                                     .read<ServicesManagementCubit>()
                                     .updateServiceInPackages(service);
-                      
+
                                 widget.onServicesChanged?.call();
                               },
                               onServiceStatusChanged: (Service service) {
                                 context
                                     .read<ServicesManagementCubit>()
-                                    .setServiceStatus(service, !service.isActive);
+                                    .setServiceStatus(
+                                        service, !service.isActive);
                                 _eventSender?.addEvent(
                                   AnalyticsEvent(
                                     _eventTags.itemClicked,
@@ -384,7 +385,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                               onServicesChanged: widget.onServicesChanged,
                             ),
                           ),
-                      
+
                           // Services packages tab
                           BlocBuilder<ServicesManagementCubit,
                               ServicesManagementState>(
@@ -409,7 +410,8 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                               isUserSpecialist: isUserSpecialist,
                               titleConstraints: titleConstraints,
                               cardPadding: cardPadding,
-                              servicesGroupsController: servicesGroupsController,
+                              servicesGroupsController:
+                                  servicesGroupsController,
                               serviceGroupGridKey: serviceGroupGridKey,
                               eventSender: _eventSender,
                               eventTags: _eventTags,
@@ -419,7 +421,8 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                     .updateServicePackage(package);
                                 widget.onServicesChanged?.call();
                               },
-                              onPackageStatusChanged: (ServicesPackage package) {
+                              onPackageStatusChanged:
+                                  (ServicesPackage package) {
                                 context
                                     .read<ServicesManagementCubit>()
                                     .setServicePackageStatus(
@@ -455,87 +458,95 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
 
                     // Add service button
                     if (isUserSpecialist == false)
-                      Container(
-                        margin: const EdgeInsets.all(12),
-                        alignment: Alignment.bottomCenter,
-                        child: BlocBuilder<ServicesManagementCubit,
-                            ServicesManagementState>(
-                          buildWhen: (
-                            ServicesManagementState previous,
-                            ServicesManagementState current,
-                          ) =>
-                              previous.tabIndex != current.tabIndex,
-                          builder: (
-                            BuildContext context,
-                            ServicesManagementState state,
-                          ) {
-                            final bool isServicesTab = state.tabIndex == 0;
-                            return ElevatedButton(
-                              onPressed: () async {
-                                // Analytics: add button click
-                                _eventSender?.addEvent(
-                                  AnalyticsEvent(
-                                    _eventTags.itemClicked,
-                                    properties: <String, dynamic>{
-                                      'item_name': isServicesTab
-                                          ? 'add_service'
-                                          : 'add_service_package',
-                                      'action': 'click',
-                                      'user_id': user.id,
-                                      'salon_id': salon.id,
-                                    },
-                                  ),
-                                );
-                                if (isFunctionActionAccessible()) {
-                                  if (isServicesTab) {
-                                    await appRouter.push(
-                                      ServiceEditingRoute(
-                                        onServiceCreated: (Service? service) {
-                                          if (service != null) {
-                                            context
-                                                .read<ServicesManagementCubit>()
-                                                .addNewService(service);
-                                            widget.onServicesChanged?.call();
-                                          }
-                                        },
-                                      ),
-                                    );
-                                  } else {
-                                    await appRouter.push(
-                                      ServicesPackageEditingRoute(
-                                        availableServices:
-                                            state.selectedServices,
-                                        onPackageCreated:
-                                            (ServicesPackage? value) {
-                                          if (value != null) {
-                                            context
-                                                .read<ServicesManagementCubit>()
-                                                .addNewServicePackage(value);
-                                            widget.onServicesChanged?.call();
-                                          }
-                                        },
-                                      ),
-                                    );
+                      SafeArea(
+                        top: false,
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(
+                            vertical: 8,
+                            horizontal: 12,
+                          ),
+                          alignment: Alignment.bottomCenter,
+                          child: BlocBuilder<ServicesManagementCubit,
+                              ServicesManagementState>(
+                            buildWhen: (
+                              ServicesManagementState previous,
+                              ServicesManagementState current,
+                            ) =>
+                                previous.tabIndex != current.tabIndex,
+                            builder: (
+                              BuildContext context,
+                              ServicesManagementState state,
+                            ) {
+                              final bool isServicesTab = state.tabIndex == 0;
+                              return ElevatedButton(
+                                onPressed: () async {
+                                  // Analytics: add button click
+                                  _eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      _eventTags.itemClicked,
+                                      properties: <String, dynamic>{
+                                        'item_name': isServicesTab
+                                            ? 'add_service'
+                                            : 'add_service_package',
+                                        'action': 'click',
+                                        'user_id': user.id,
+                                        'salon_id': salon.id,
+                                      },
+                                    ),
+                                  );
+                                  if (isFunctionActionAccessible()) {
+                                    if (isServicesTab) {
+                                      await appRouter.push(
+                                        ServiceEditingRoute(
+                                          onServiceCreated: (Service? service) {
+                                            if (service != null) {
+                                              context
+                                                  .read<
+                                                      ServicesManagementCubit>()
+                                                  .addNewService(service);
+                                              widget.onServicesChanged?.call();
+                                            }
+                                          },
+                                        ),
+                                      );
+                                    } else {
+                                      await appRouter.push(
+                                        ServicesPackageEditingRoute(
+                                          availableServices:
+                                              state.selectedServices,
+                                          onPackageCreated:
+                                              (ServicesPackage? value) {
+                                            if (value != null) {
+                                              context
+                                                  .read<
+                                                      ServicesManagementCubit>()
+                                                  .addNewServicePackage(value);
+                                              widget.onServicesChanged?.call();
+                                            }
+                                          },
+                                        ),
+                                      );
+                                    }
                                   }
-                                }
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 8,
-                                ),
-                                child: Text(
-                                  isServicesTab
-                                      ? LocaleKeys.add_new_service.tr()
-                                      : LocaleKeys.add_new_services_package
-                                          .tr(),
-                                  style: textTheme.titleMedium?.copyWith(
-                                    color: kWhiteColor,
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
+                                  ),
+                                  child: Text(
+                                    isServicesTab
+                                        ? LocaleKeys.add_new_service.tr()
+                                        : LocaleKeys.add_new_services_package
+                                            .tr(),
+                                    style: textTheme.titleMedium?.copyWith(
+                                      color: kWhiteColor,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            );
-                          },
+                              );
+                            },
+                          ),
                         ),
                       ),
                   ],

@@ -29,6 +29,7 @@ final class SalonSetupHelper {
         height: double.maxFinite,
         backgroundColor: Colors.transparent,
         margin: EdgeInsets.zero,
+        useRootNavigator: true,
         // builder: (BuildContext context) => NewSalonSetupSheet(
         //   onSetupCompleted: onSetupCompleted,
         // ),
@@ -55,6 +56,7 @@ final class SalonSetupHelper {
         isDismissible: true,
         enableDrag: true,
         isScrollControlled: true,
+        useRootNavigator: true,
         backgroundColor: Colors.transparent,
         widget: (BuildContext context) => SetupRequiredInfoSheet(
           isServiceSetupDone: availableServices.isNotBlank,

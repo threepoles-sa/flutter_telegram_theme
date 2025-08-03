@@ -54,6 +54,7 @@ class CustomBottomSheet {
     bool enableDrag = true,
     double? height,
     EdgeInsetsGeometry? margin,
+    bool useRootNavigator = false,
   }) async {
     const EdgeInsets actionPadding = EdgeInsets.symmetric(
       horizontal: 0,
@@ -66,6 +67,7 @@ class CustomBottomSheet {
       isDismissible: isDismissible ?? true,
       backgroundColor: Colors.transparent,
       elevation: 0,
+      useRootNavigator: useRootNavigator,
       useSafeArea: true,
       context: context,
       enableDrag: enableDrag,

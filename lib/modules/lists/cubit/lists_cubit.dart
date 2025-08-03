@@ -79,6 +79,9 @@ class ListsCubit extends Cubit<ListsState> {
       );
 
   void scrollToIncompleteSetup() {
+    
+
+
     if (!state.isSpecialistsCompleted) {
       // Scroll to specialists setup
       Scrollable.ensureVisible(

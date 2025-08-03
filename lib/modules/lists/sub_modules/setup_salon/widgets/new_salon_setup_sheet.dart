@@ -6,7 +6,10 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/new_purchase/cubit/new_purchase_cubit.dart';
+import 'package:salon_template/modules/lists/sub_modules/services_management/cubit/services_management_cubit.dart';
+import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/service_editing/cubit/service_editing_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/service_editing/service_editing_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/specialists_management/cubit/specialists_management_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/specialist_editing_view.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -57,7 +60,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
 
     if (_hasAddedSpecialist) {
       // Navigate to the next page if a specialist has been added
-      _nextPage();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _nextPage());
     }
   }
 
@@ -104,6 +107,9 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
     // New reservation cubit
     GetIt.I.getSafe<NewReservationCubit>()?.addSpecialist(specialist);
 
+    // Specialists Management cubit
+    GetIt.I.getSafe<SpecialistsManagementCubit>()?.addNewSpecialist(specialist);
+
     // New purchase cubit
     GetIt.I.getSafe<NewPurchaseCubit>()?.addUser(specialist);
   }
@@ -136,6 +142,9 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
           isServicesCompleted: true,
         );
     }
+
+    // Services Management cubit
+    GetIt.I.getSafe<ServicesManagementCubit>()?.addNewService(service);
 
     // New reservation cubit
     final NewReservationCubit? newReservationCubit =
