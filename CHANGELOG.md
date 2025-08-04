@@ -3,6 +3,7 @@
 ## 1.4.0
 
 - Feat: Add app version display in `ListsView`.
+- Feat: Send login request by pressing confirm button on keyboard.
 
 
 ## 1.3.0
