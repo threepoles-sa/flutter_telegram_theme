@@ -112,9 +112,10 @@ class ListsView extends StatelessWidget {
     final TextStyle titleStyle = textTheme.titleMedium!.copyWith(
       fontWeight: FontWeight.w400,
     );
+    final TextStyle? versionTitleStyle = textTheme.bodyLarge?.copyWith(
+      color: kDarkWhiteColor500,
+    );
     final StackRouter appRouter = context.appRouter;
-
-    bool isLoading = false;
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -900,8 +901,11 @@ class ListsView extends StatelessWidget {
                               final TextTheme textTheme =
                                   Theme.of(context).textTheme;
                               CustomBottomSheet.show(
-                                context.router.root.navigatorKey.currentContext?? context,
-                                title: LocaleKeys.logout_confirmation_title.tr(),
+                                context.router.root.navigatorKey
+                                        .currentContext ??
+                                    context,
+                                title:
+                                    LocaleKeys.logout_confirmation_title.tr(),
                                 height: 220,
                                 widget: (BuildContext sheetContext) => Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -957,8 +961,8 @@ class ListsView extends StatelessWidget {
                                                                 ),
                                                     );
                                               },
-                                              child:
-                                                  Text(LocaleKeys.sign_out.tr()),
+                                              child: Text(
+                                                  LocaleKeys.sign_out.tr()),
                                             ),
                                           ),
                                           kHorizontalSpace,
@@ -966,7 +970,9 @@ class ListsView extends StatelessWidget {
                                             child: ElevatedButton(
                                               style:
                                                   kElevatedOutlinedButtonTheme,
-                                              onPressed: () => context.router.root.maybePop(),
+                                              onPressed: () => context
+                                                  .router.root
+                                                  .maybePop(),
                                               child:
                                                   Text(LocaleKeys.cancel.tr()),
                                             ),
@@ -983,6 +989,34 @@ class ListsView extends StatelessWidget {
                             icon: Icons.logout_outlined,
                           ),
                         ],
+                      ),
+                    ),
+
+                    // App version
+                    BlocBuilder<ListsCubit, ListsState>(
+                      buildWhen: (ListsState previous, ListsState current) =>
+                          previous.appVersion != current.appVersion,
+                      builder: (BuildContext context, ListsState state) =>
+                          Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: <Widget>[
+                            // App version title
+                            Text(
+                              LocaleKeys.app_version.tr(),
+                              style: versionTitleStyle,
+                            ),
+
+                            // App version from state
+                            if (state.appVersion != null)
+                              Text(
+                                state.appVersion ?? 'N/A',
+                                style: versionTitleStyle,
+                              ),
+                          ],
+                        ),
                       ),
                     ),
 

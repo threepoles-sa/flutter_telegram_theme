@@ -38,7 +38,6 @@ import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
-import 'package:uuid/uuid.dart';
 
 @RoutePage()
 class IntroView extends StatefulWidget {
