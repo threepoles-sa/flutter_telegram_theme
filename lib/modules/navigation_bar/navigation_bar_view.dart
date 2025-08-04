@@ -109,4 +109,12 @@ class _NavigationBarViewState extends State<NavigationBarView> {
       () => widget.onInit?.call(),
     );
   }
+
+  @override
+  void dispose() {
+    if (GetIt.I.isRegistered<TabsRouter>()) {
+      GetIt.I.unregister<TabsRouter>();
+    }
+    super.dispose();
+  }
 }
