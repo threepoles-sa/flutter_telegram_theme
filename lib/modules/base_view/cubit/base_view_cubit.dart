@@ -8,7 +8,10 @@ import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_state.dart';
 import 'package:three_poles_core_app/global.dart';
 
+enum SetupStep { services, specialist, workingHours }
+
 class BaseViewCubit extends Cubit<BaseViewState> {
+  static const int totalSetupSteps = 3;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   Timer? _toastToBannerTimer;
   final Function(List<ConnectivityResult>)? onConnectivityChanged;
@@ -39,7 +42,7 @@ class BaseViewCubit extends Cubit<BaseViewState> {
         final AppServices appServices = GetIt.I<AppServices>();
         if (appServices.isAbleToCompleteSetupProcess) {
           int setupProgress = 0;
-          
+
           if (appServices.salon?.hasSpecialists ?? false) {
             setupProgress++;
           }
@@ -47,14 +50,14 @@ class BaseViewCubit extends Cubit<BaseViewState> {
           if (appServices.salon?.hasServices ?? false) {
             setupProgress++;
           }
-          
+
           if (appServices.salon?.hasWeekDays ?? false) {
             setupProgress++;
           }
 
           emit(
             state.copyWith(
-              showSalonSetupBanner: setupProgress < 3,
+              showSalonSetupBanner: setupProgress < totalSetupSteps,
               setupProgress: setupProgress,
             ),
           );
@@ -166,64 +169,28 @@ class BaseViewCubit extends Cubit<BaseViewState> {
     );
   }
 
-  void hideSetupWidgets() => emit(
-        state.copyWith(
-          showSalonSetupBanner: false,
-          setupProgress: 3,
-        ),
-      );
+  /// Refactored method to finish a setup step by type
+  void finishSetupStep(SetupStep stepType) {
+    // Ensure the step is not already completed
+    if (state.setupProgress >= totalSetupSteps ||
+        state.completedSteps.contains(stepType)) {
+      // If the setup is already complete or the step is already done, do nothing
+      return;
+    }
 
-  // /// Check if salon setup is needed and show/hide banner accordingly
-  // /// This could be called when user data is loaded to determine if setup is needed
-  // void checkSalonSetupStatus({
-  //   bool? isSpecialistsCompleted,
-  //   bool? isServicesCompleted,
-  //   bool? isWorkingHoursCompleted,
-  // }) {
-  //   final bool needsSetup = !hasSpecialists || !hasServices;
-  //   final double progress = ((hasSpecialists ? 1 : 0) +
-  //           (hasServices ? 1 : 0) +
-  //           (hasWeekDays ? 1 : 0)) /
-  //       3.0;
-
-  //   // If salon has no specialists and services, show banner instead of snackbar
-  //   if (!hasSpecialists && !hasServices) {
-  //     emit(
-  //       state.copyWith(
-  //         showSalonSetupBanner: true,
-  //         showSetupSnackbar: false,
-  //         setupProgress: progress,
-  //       ),
-  //     );
-  //   } else if (needsSetup || !hasWeekDays) {
-  //     // Show snackbar for partial setup
-  //     emit(
-  //       state.copyWith(
-  //         showSalonSetupBanner: false,
-  //         showSetupSnackbar: true,
-  //         setupProgress: progress,
-  //       ),
-  //     );
-  //   } else {
-  //     // Setup complete, hide both
-  //     emit(
-  //       state.copyWith(
-  //         showSalonSetupBanner: false,
-  //         showSetupSnackbar: false,
-  //         setupProgress: 1.0,
-  //       ),
-  //     );
-  //   }
-  // }
-
-  void finishServicesSetup() {
     final int progress = state.setupProgress + 1;
-    final bool isSetupComplete = progress >= 3;
+    final bool isSetupComplete = progress >= totalSetupSteps;
+
+    // Mark the step as completed
+    final List<SetupStep> updatedCompletedSteps = List<SetupStep>.from(state.completedSteps)
+      ..add(stepType);
+
     if (isSetupComplete) {
       emit(
         state.copyWith(
           showSalonSetupBanner: false,
-          setupProgress: 3,
+          setupProgress: totalSetupSteps,
+          completedSteps: updatedCompletedSteps,
         ),
       );
     } else {
@@ -231,50 +198,16 @@ class BaseViewCubit extends Cubit<BaseViewState> {
         state.copyWith(
           showSalonSetupBanner: true,
           setupProgress: progress,
+          completedSteps: updatedCompletedSteps,
         ),
       );
     }
   }
 
-  void finishSpecialistSetup() {
-    final int progress = state.setupProgress + 1;
-    final bool isSetupComplete = progress >= 3;
-    if (isSetupComplete) {
-      emit(
-        state.copyWith(
-          showSalonSetupBanner: false,
-          setupProgress: 3,
-        ),
-      );
-    } else {
-      emit(
-        state.copyWith(
-          showSalonSetupBanner: true,
-          setupProgress: progress,
-        ),
-      );
-    }
-  }
-
-  void finishWorkingHoursSetup() {
-    final int progress = state.setupProgress + 1;
-    final bool isSetupComplete = progress >= 3;
-    if (isSetupComplete) {
-      emit(
-        state.copyWith(
-          showSalonSetupBanner: false,
-          setupProgress: 3,
-        ),
-      );
-    } else {
-      emit(
-        state.copyWith(
-          showSalonSetupBanner: true,
-          setupProgress: progress,
-        ),
-      );
-    }
-  }
+  // For backward compatibility, you can keep these methods as wrappers:
+  void finishServicesSetup() => finishSetupStep(SetupStep.services);
+  void finishSpecialistSetup() => finishSetupStep(SetupStep.specialist);
+  void finishWorkingHoursSetup() => finishSetupStep(SetupStep.workingHours);
 
   /// Hide setup snackbar and show banner instead
   void showSetupBanner() {

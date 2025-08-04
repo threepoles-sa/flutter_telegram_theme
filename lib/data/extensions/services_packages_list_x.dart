@@ -41,7 +41,7 @@ extension ServicesPackagesX on List<ServicesPackage> {
   /// Search services by name either in English or Arabic.
   List<ServicesPackage> search(String query) {
     if (query.isEmpty) {
-      return this;
+      return List<ServicesPackage>.from(this);
     }
 
     final List<ServicesPackage> output = <ServicesPackage>[];

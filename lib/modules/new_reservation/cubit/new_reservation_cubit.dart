@@ -358,12 +358,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     // Check if the service already exists in the available services
     if (availableServices.any((Service s) => s.id == service.id)) {
       // If it exists, do not add it again
+      
       return;
     }
 
     // If it does not exist, add the service to the available services
     availableServices.add(service);
-
+    
     emit(
       state.copyWith(
         availableServices: availableServices,

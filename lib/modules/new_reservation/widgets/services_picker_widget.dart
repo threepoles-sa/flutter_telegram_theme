@@ -48,9 +48,10 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                 state.selectedServices.toList();
             final List<ServicesPackage> selectedServicesPackages =
                 state.selectedServicesPackages.toList();
-            final List<Service> foundedServices = state.foundedServices;
+            final List<Service> foundedServices =
+                List<Service>.from(state.foundedServices);
             final List<ServicesPackage> foundedServicesPackages =
-                state.foundedServicesPackages;
+                List<ServicesPackage>.from(state.foundedServicesPackages);
             final int servicesPageIndex = state.servicesPageIndex;
 
             return Column(

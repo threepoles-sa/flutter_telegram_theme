@@ -423,6 +423,13 @@ class NewReservationMainLayout extends StatelessWidget {
                       NewReservationState previous,
                       NewReservationState current,
                     ) =>
+                        previous.foundedServices != current.foundedServices ||
+                        previous.foundedServicesPackages !=
+                            current.foundedServicesPackages ||
+                        previous.availableServices !=
+                            current.availableServices ||
+                        previous.availableServicesPackages !=
+                            current.availableServicesPackages ||
                         previous.selectedServicesPackages !=
                             current.selectedServicesPackages ||
                         previous.selectedServices != current.selectedServices,
