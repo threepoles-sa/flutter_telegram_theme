@@ -815,6 +815,7 @@ class ListsView extends StatelessWidget {
                                               style: ElevatedButton.styleFrom(
                                                 backgroundColor: kRedColor,
                                                 foregroundColor: kWhiteColor,
+                                                side: BorderSide.none,
                                               ),
                                               onPressed: () async {
                                                 context.router.root.maybePop();

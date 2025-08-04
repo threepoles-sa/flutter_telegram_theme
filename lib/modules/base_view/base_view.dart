@@ -143,14 +143,10 @@ class BaseView extends StatelessWidget {
                         children: <Widget>[
                           Expanded(
                             child: ElevatedButton(
-                              style:
-                                  appTheme.elevatedButtonTheme.style?.copyWith(
-                                backgroundColor: WidgetStateProperty.all<Color>(
-                                  kRedColor,
-                                ),
-                                foregroundColor: WidgetStateProperty.all<Color>(
-                                  kWhiteColor,
-                                ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: kRedColor,
+                                foregroundColor: kWhiteColor,
+                                side: BorderSide.none,
                               ),
                               onPressed: () {
                                 appRouter.maybePop();
