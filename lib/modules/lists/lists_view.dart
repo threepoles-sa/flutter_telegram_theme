@@ -136,6 +136,9 @@ class ListsView extends StatelessWidget {
     final TextStyle titleStyle = textTheme.titleMedium!.copyWith(
       fontWeight: FontWeight.w400,
     );
+    final TextStyle? versionTitleStyle = textTheme.bodyLarge?.copyWith(
+      color: kDarkWhiteColor500,
+    );
     final StackRouter appRouter = context.appRouter;
 
     return Container(
@@ -876,6 +879,34 @@ class ListsView extends StatelessWidget {
                             icon: Icons.logout_outlined,
                           ),
                         ],
+                      ),
+                    ),
+
+                    // App version
+                    BlocBuilder<ListsCubit, ListsState>(
+                      buildWhen: (ListsState previous, ListsState current) =>
+                          previous.appVersion != current.appVersion,
+                      builder: (BuildContext context, ListsState state) =>
+                          Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: <Widget>[
+                            // App version title
+                            Text(
+                              LocaleKeys.app_version.tr(),
+                              style: versionTitleStyle,
+                            ),
+
+                            // App version from state
+                            if (state.appVersion != null)
+                              Text(
+                                state.appVersion ?? 'N/A',
+                                style: versionTitleStyle,
+                              ),
+                          ],
+                        ),
                       ),
                     ),
 
