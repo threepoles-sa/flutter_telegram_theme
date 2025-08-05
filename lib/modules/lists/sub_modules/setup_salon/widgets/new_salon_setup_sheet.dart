@@ -284,7 +284,9 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
                               children: <Widget>[
                                 const Icon(Icons.arrow_back, size: 18),
                                 Text(
-                                  LocaleKeys.back.tr().capitalizeFirst,
+                                  _currentPage == 1
+                                      ? LocaleKeys.specialists.tr()
+                                      : LocaleKeys.back.tr().capitalizeFirst,
                                   style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -316,7 +318,8 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
                             transitionBuilder:
                                 (Widget child, Animation<double> animation) {
                               final bool isNavigatingForward =
-                                  _pageController.page != null &&
+                                  _pageController.hasClients &&
+                                      _pageController.page != null &&
                                       _pageController.page! < _currentPage;
                               return SlideTransition(
                                 position: Tween<Offset>(
@@ -384,9 +387,9 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
                               Text(
-                                _currentPage == 1
-                                    ? LocaleKeys.complete.tr().capitalizeFirst
-                                    : LocaleKeys.next.tr().capitalizeFirst,
+                                _currentPage == 0
+                                    ? LocaleKeys.services.tr()
+                                    : LocaleKeys.complete.tr().capitalizeFirst,
                                 style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
@@ -412,6 +415,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
                 child: PageView(
                   controller: _pageController,
                   onPageChanged: _onPageChanged,
+                  // physics: const NeverScrollableScrollPhysics(),
                   children: <Widget>[
                     // Page 1: Specialists
                     _buildSpecialistPage(_createdSpecialists),
