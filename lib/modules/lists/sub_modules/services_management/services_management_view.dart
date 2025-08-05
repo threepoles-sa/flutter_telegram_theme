@@ -23,6 +23,7 @@ import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/cubit/services_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -33,7 +34,9 @@ import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/helper/custom_bottom_sheet.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -79,6 +82,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     salon = appServices.salon ?? kNullSalon;
     user = appServices.user ?? kNullUser;
     isUserSpecialist = user.role.isSpecialist;
+
     // Analytics: view event
     _eventSender?.addEvent(
       AnalyticsEvent(
@@ -331,6 +335,8 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                     current.selectedServices ||
                                 previous.selectedServicePackages !=
                                     current.selectedServicePackages ||
+                                previous.commonServices !=
+                                    current.commonServices ||
                                 previous.moduleStatus != current.moduleStatus,
                             builder: (
                               BuildContext context,

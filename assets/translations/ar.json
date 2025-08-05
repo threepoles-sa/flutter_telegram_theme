@@ -868,6 +868,7 @@
   "logout_confirmation_message": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
   "your_services": "خدماتك",
   "add_more_services": "أضف المزيد من الخدمات",
+  "common_services": "خدمات شائعة",
   "tap_to_add_common_services": "اضغط لإضافة خدمات شائعة إلى صالونك",
   "tap_to_set_price": "اضغط لتحديد السعر",
   "select_from_contacts": "اختيار من جهات الاتصال",

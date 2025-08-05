@@ -872,6 +872,7 @@ abstract class  LocaleKeys {
   static const logout_confirmation_message = 'logout_confirmation_message';
   static const your_services = 'your_services';
   static const add_more_services = 'add_more_services';
+  static const common_services = 'common_services';
   static const tap_to_add_common_services = 'tap_to_add_common_services';
   static const tap_to_set_price = 'tap_to_set_price';
   static const select_from_contacts = 'select_from_contacts';

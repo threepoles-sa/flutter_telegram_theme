@@ -34,6 +34,19 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
         super(const ServicesManagementState());
 
   Future<void> init(UserPreferences userPreferences) async {
+    // Initialize commonServices
+    const List<String> defaultCommonServices = <String>[
+      'hair_cutting',
+      'beard_shaving',
+      'hair_dry',
+      'face_mask',
+      'full_beard_dye',
+      'mustache_dye',
+      'cheeks_wax',
+      'hair_cutting_with_machine',
+    ];
+
+    emit(state.copyWith(commonServices: defaultCommonServices));
     await getAllServices(userPreferences);
   }
 
@@ -80,6 +93,7 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
               moduleStatus: RequestStatus.success,
               selectedServices: services,
               selectedServicePackages: servicesPackages,
+              isNewSalon: services.isEmpty,
             ),
           );
         }
@@ -190,11 +204,46 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
     }
   }
 
-  void addNewService(Service service) {
+  void addNewService(Service service, {
+    String? serviceKey,
+  }) {
     final List<Service> newSelectedServices = state.selectedServices.toList();
     newSelectedServices.add(service);
 
+    // If serviceKey is provided, remove it from commonServices
+    if (serviceKey != null && state.commonServices.contains(serviceKey)) {
+      final List<String> updatedCommonServices =
+          state.commonServices.where((String key) => key != serviceKey).toList();
+      emit(state.copyWith(commonServices: updatedCommonServices));
+    }
+
     emit(state.copyWith(selectedServices: newSelectedServices));
+  }
+
+
+  Future<Either<String, Service>> createService(
+    Service service, {
+      String? serviceKey,
+    }
+  ) async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+    return _servicesRepository
+        .createService(service: service)
+        .then(
+          (Either<ApiException, Service> value) => value.fold(
+            (ApiException l) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+              return Left<String, Service>(l.message);
+            },
+            (Service r) {
+              emit(state.copyWith(requestStatus: RequestStatus.success));
+              // Add the new service to selectedServices
+              addNewService(r, serviceKey: serviceKey);
+              return Right<String, Service>(r);
+            },
+          ),
+        );
   }
 
   void addNewServicePackage(ServicesPackage servicePackage) {

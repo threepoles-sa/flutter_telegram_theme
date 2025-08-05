@@ -869,6 +869,7 @@
   "logout_confirmation_message": "Are you sure you want to logout?",
   "your_services": "Your Services",
   "add_more_services": "Add More Services",
+  "common_services": "Common Services",
   "tap_to_add_common_services": "Tap to add common services to your salon",
   "tap_to_set_price": "Tap to set price",
   "select_from_contacts": "Select from contacts",
