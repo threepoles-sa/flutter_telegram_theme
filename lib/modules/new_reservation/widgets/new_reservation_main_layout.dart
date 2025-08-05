@@ -843,32 +843,34 @@ class NewReservationMainLayout extends StatelessWidget {
               ? CachedNetworkImageProvider(service.imgUrl ?? '')
               : kServicePlaceholder.image,
         ),
-        title: Row(
-          spacing: 8,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            service is ServicesPackage
-                ? const Icon(
-                    Icons.redeem_rounded,
-                    color: kPrimaryColor,
-                    size: 24,
-                  )
-                : const Icon(
-                    Icons.content_cut_rounded,
-                    color: kBlueColor,
-                    size: 24,
-                  ),
-            Flexible(
-              child: Text(
-                service.name,
-                textAlign: TextAlign.start,
-                softWrap: true,
-                overflow: TextOverflow.ellipsis,
-                maxLines: 2,
-                style: textTheme.titleMedium,
+        title: Flexible(
+          child: Row(
+            spacing: 8,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              service is ServicesPackage
+                  ? const Icon(
+                      Icons.redeem_rounded,
+                      color: kPrimaryColor,
+                      size: 24,
+                    )
+                  : const Icon(
+                      Icons.content_cut_rounded,
+                      color: kBlueColor,
+                      size: 24,
+                    ),
+              Flexible(
+                child: Text(
+                  service.name,
+                  textAlign: TextAlign.start,
+                  softWrap: true,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
+                  style: textTheme.titleMedium,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         subTitle1: MoneyText(
           currency: currency,
