@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/helper/welcome_helper.dart';
 import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
 import 'package:salon_template/modules/navigation_bar/custom_navbar_widget.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -25,6 +26,8 @@ class NavigationBarView extends StatefulWidget {
 
 class _NavigationBarViewState extends State<NavigationBarView> {
   final AppServices appServices = GetIt.I<AppServices>();
+  late final bool isNewSalon =
+      (appServices.salon?.isComplete ?? false) == false;
   bool _isInit = false;
 
   @override
@@ -106,8 +109,42 @@ class _NavigationBarViewState extends State<NavigationBarView> {
     super.initState();
     Future<void>.delayed(
       const Duration(milliseconds: 100),
-      () => widget.onInit?.call(),
+      () {
+        widget.onInit?.call();
+
+        // Show welcome sheet for new users
+        _showWelcomeSheetIfNeeded();
+      },
     );
+  }
+
+  /// Shows welcome sheet for new users
+  void _showWelcomeSheetIfNeeded() {
+    final user = appServices.user;
+    final salon = appServices.salon;
+
+    // Check if we should show the welcome sheet
+    if (appServices.salon?.isComplete == true) {
+      // Delay to ensure the navigation is complete
+      Future<void>.delayed(
+        const Duration(milliseconds: 500),
+        () {
+          if (mounted) {
+            WelcomeHelper.showWelcomeSheet(
+              context,
+              user: user,
+              salon: salon,
+              onGetStarted: () {
+                // Optional: Navigate to a specific page or show additional setup
+              },
+              onDismiss: () {
+                // Optional: Mark welcome as seen in user preferences
+              },
+            );
+          }
+        },
+      );
+    }
   }
 
   @override

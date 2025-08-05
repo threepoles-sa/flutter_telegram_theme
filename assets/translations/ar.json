@@ -900,5 +900,18 @@
   },
   "working_hours": "ساعات العمل",
   "add_services": "إضافة خدمات",
-  "add_customer_information_description": "قم بإضافة معلومات العميل"
+  "add_customer_information_description": "قم بإضافة معلومات العميل",
+  "welcome_to_sharik": "مرحباً بك في شريك",
+  "we_are_glad_to_have_you": "يسعدنا انضمامك إلينا",
+  "welcome_user_greeting": "مرحباً {userName}، لنبدأ!",
+  "welcome_salon_greeting": "مرحباً بك في منصة {salonName}!",
+  "welcome_manage_reservations": "إدارة الحجوزات",
+  "welcome_manage_reservations_desc": "احجز وجدول وتتبع المواعيد لصالونك بسهولة. حافظ على تقويمك منظماً ولا تفوت أي حجز.",
+  "welcome_manage_specialists": "إدارة فريقك",
+  "welcome_manage_specialists_desc": "أضف المختصين وتتبع أداءهم وأدر جداولهم الزمنية في مكان واحد.",
+  "welcome_track_business": "تتبع عملك التجاري",
+  "welcome_track_business_desc": "راقب أداء صالونك بتقارير مفصلة وتحليلات ورؤى لتنمية عملك.",
+  "welcome_customize_salon": "خصص صالونك",
+  "welcome_customize_salon_desc": "اضبط خدماتك وساعات العمل والتفضيلات لتناسب احتياجات صالونك الفريدة.",
+  "welcome_get_started": "ابدأ الآن"
 }

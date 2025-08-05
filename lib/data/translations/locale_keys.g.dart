@@ -901,5 +901,17 @@ abstract class  LocaleKeys {
   static const working_hours = 'working_hours';
   static const add_services = 'add_services';
   static const add_customer_information_description = 'add_customer_information_description';
+  static const welcome_to_sharik = 'welcome_to_sharik';
+  static const welcome_user_greeting = 'welcome_user_greeting';
+  static const welcome_salon_greeting = 'welcome_salon_greeting';
+  static const welcome_manage_reservations = 'welcome_manage_reservations';
+  static const welcome_manage_reservations_desc = 'welcome_manage_reservations_desc';
+  static const welcome_manage_specialists = 'welcome_manage_specialists';
+  static const welcome_manage_specialists_desc = 'welcome_manage_specialists_desc';
+  static const welcome_track_business = 'welcome_track_business';
+  static const welcome_track_business_desc = 'welcome_track_business_desc';
+  static const welcome_customize_salon = 'welcome_customize_salon';
+  static const welcome_customize_salon_desc = 'welcome_customize_salon_desc';
+  static const welcome_get_started = 'welcome_get_started';
 
 }

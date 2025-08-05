@@ -102,6 +102,8 @@ dependencies:
     git:
       url: https://github.com/AHED200/flutter_country_picker.git
       ref: fix/ar
+  dots_indicator: ^4.0.1
+  page_view_dot_indicator: ^2.3.0
 
   # Networking Libraries
   dio: ^5.7.0

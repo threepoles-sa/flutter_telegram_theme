@@ -901,5 +901,18 @@
   },
   "working_hours": "Working Hours",
   "add_services": "Add Services",
-  "add_customer_information_description": "Add customer information"
+  "add_customer_information_description": "Add customer information",
+  "welcome_to_sharik": "Welcome to Sharik",
+  "welcome_user_greeting": "Hi {userName}, let's get started!",
+  "welcome_salon_greeting": "Welcome to {salonName}!",
+  "we_are_glad_to_have_you": "We are glad to have you",
+  "welcome_manage_reservations": "Manage Reservations",
+  "welcome_manage_reservations_desc": "Easily book, schedule, and track appointments for your salon. Keep your calendar organized and never miss a booking.",
+  "welcome_manage_specialists": "Manage Your Team",
+  "welcome_manage_specialists_desc": "Add specialists, track their performance, and manage their schedules all in one place.",
+  "welcome_track_business": "Track Your Business",
+  "welcome_track_business_desc": "Monitor your salon's performance with detailed reports, analytics, and insights to grow your business.",
+  "welcome_customize_salon": "Customize Your Salon",
+  "welcome_customize_salon_desc": "Set up your services, working hours, and preferences to match your salon's unique needs.",
+  "welcome_get_started": "Get Started"
 }
