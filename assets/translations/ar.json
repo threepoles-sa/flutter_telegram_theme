@@ -900,5 +900,6 @@
   },
   "working_hours": "ساعات العمل",
   "add_services": "إضافة خدمات",
-  "add_customer_information_description": "قم بإضافة معلومات العميل"
+  "add_customer_information_description": "قم بإضافة معلومات العميل",
+  "step_of": "خطوة {current} من {total}"
 }

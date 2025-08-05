@@ -901,5 +901,6 @@ abstract class  LocaleKeys {
   static const working_hours = 'working_hours';
   static const add_services = 'add_services';
   static const add_customer_information_description = 'add_customer_information_description';
+  static const step_of = 'step_of';
 
 }

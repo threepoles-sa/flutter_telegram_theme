@@ -1,13 +1,11 @@
 part of '../new_reservation_view.dart';
 
-class ClientForm extends StatelessWidget {
+class ClientForm extends StatefulWidget {
   const ClientForm({
     required this.clientFormKey,
     required this.clientNameController,
     required this.clientPhoneController,
     required this.clientPhoneFocusNode,
-    // required this.clientNameAutoCompleteKey,
-    // required this.clientPhoneAutoCompleteKey,
     super.key,
   });
 
@@ -15,10 +13,27 @@ class ClientForm extends StatelessWidget {
   final TextEditingController clientNameController;
   final TextEditingController clientPhoneController;
   final FocusNode clientPhoneFocusNode;
-  // final GlobalKey<AutoCompleteTextFieldState<Client?>>
-  //     clientNameAutoCompleteKey;
-  // final GlobalKey<AutoCompleteTextFieldState<Client?>>
-  //     clientPhoneAutoCompleteKey;
+
+  @override
+  State<ClientForm> createState() => _ClientFormState();
+}
+
+class _ClientFormState extends State<ClientForm> {
+  late NewReservationCubit _newReservationCubit;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _newReservationCubit = context.read<NewReservationCubit>();
+  }
+
+  @override
+  void dispose() {
+    // Use the saved reference instead of accessing context
+    _newReservationCubit.setClientName('');
+    _newReservationCubit.setClientPhoneNumber('');
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +41,7 @@ class ClientForm extends StatelessWidget {
         context.textTheme.bodyLarge?.copyWith(color: kBlackColor900);
 
     return Form(
-      key: clientFormKey,
+      key: widget.clientFormKey,
       child: BlocBuilder<NewReservationCubit, NewReservationState>(
         buildWhen: (
           NewReservationState previous,
@@ -57,18 +72,19 @@ class ClientForm extends StatelessWidget {
                 suggestions: state.clients,
                 keyboardType: TextInputType.text,
                 textInputAction: TextInputAction.done,
-                controller: clientNameController,
+                controller: widget.clientNameController,
                 textChanged: (String value) =>
-                    context.read<NewReservationCubit>().setClientName(value),
-                onEditingComplete: () => clientPhoneFocusNode.requestFocus(),
+                    _newReservationCubit.setClientName(value),
+                onEditingComplete: () =>
+                    widget.clientPhoneFocusNode.requestFocus(),
                 itemSorter: (Client? a, Client? b) => a?.name == b?.name
                     ? 0
                     : (a?.name?.length ?? 0) > (b?.name?.length ?? 0)
                         ? -1
                         : 1,
                 itemSubmitted: (Client? value) {
-                  clientNameController.text = value?.name ?? '';
-                  clientPhoneController.text = value?.phoneNumber ?? '';
+                  widget.clientNameController.text = value?.name ?? '';
+                  widget.clientPhoneController.text = value?.phoneNumber ?? '';
 
                   final Country? extractedCountry =
                       CountryParser.tryParsePhoneCode(
@@ -76,12 +92,12 @@ class ClientForm extends StatelessWidget {
                   );
 
                   if (extractedCountry != null) {
-                    context.read<NewReservationCubit>().setClientDialCode(
-                          extractedCountry,
-                        );
+                    _newReservationCubit.setClientDialCode(
+                      extractedCountry,
+                    );
                   }
 
-                  context.read<NewReservationCubit>().setClient(value);
+                  _newReservationCubit.setClient(value);
                   return value;
                 },
                 itemFilter: (Client? suggestion, String input) {
@@ -133,10 +149,8 @@ class ClientForm extends StatelessWidget {
                     ? GestureDetector(
                         onTap: () {
                           if (!state.requestStatus.isLoading) {
-                            clientNameController.clear();
-                            context
-                                .read<NewReservationCubit>()
-                                .setClientName('');
+                            widget.clientNameController.clear();
+                            _newReservationCubit.setClientName('');
                           }
                         },
                         child: const ClearWidget(),
@@ -152,13 +166,13 @@ class ClientForm extends StatelessWidget {
                   maxLength: selectedCountrySettings?.maxLength ?? 0,
                   errorText:
                       LocaleKeys.you_must_enter_the_phone_number_correctly.tr(),
-                  controller: clientPhoneController,
+                  controller: widget.clientPhoneController,
                   errorTextDirection: context.isRtl ? TextDirection.rtl : null,
                   suggestions: state.clients,
                   textChanged: (String value) => context
                       .read<NewReservationCubit>()
                       .setClientPhoneNumber(value),
-                  focusNode: clientPhoneFocusNode,
+                  focusNode: widget.clientPhoneFocusNode,
                   textInputAction: TextInputAction.done,
                   keyboardType: TextInputType.phone,
                   inputFormatters: <TextInputFormatter>[
@@ -166,7 +180,7 @@ class ClientForm extends StatelessWidget {
                   ],
                   validator: (String? value) => FormValidator.phoneNumber(
                     length: selectedCountrySettings?.maxLength ?? 0,
-                    value: clientPhoneController.text,
+                    value: widget.clientPhoneController.text,
                     message: LocaleKeys
                         .you_must_enter_the_phone_number_correctly
                         .tr(),
@@ -177,8 +191,9 @@ class ClientForm extends StatelessWidget {
                           ? -1
                           : 1,
                   itemSubmitted: (Client? value) {
-                    clientPhoneController.text = value?.phoneNumber ?? '';
-                    clientNameController.text = value?.name ?? '';
+                    widget.clientPhoneController.text =
+                        value?.phoneNumber ?? '';
+                    widget.clientNameController.text = value?.name ?? '';
 
                     final Country? extractedCountry =
                         CountryParser.tryParsePhoneCode(
@@ -288,7 +303,7 @@ class ClientForm extends StatelessWidget {
                       ? GestureDetector(
                           onTap: () {
                             if (!state.requestStatus.isLoading) {
-                              clientPhoneController.clear();
+                              widget.clientPhoneController.clear();
                               context
                                   .read<NewReservationCubit>()
                                   .setClientPhoneNumber('');

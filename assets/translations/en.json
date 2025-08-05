@@ -901,5 +901,6 @@
   },
   "working_hours": "Working Hours",
   "add_services": "Add Services",
-  "add_customer_information_description": "Add customer information"
+  "add_customer_information_description": "Add customer information",
+  "step_of": "Step {current} of {total}"
 }
