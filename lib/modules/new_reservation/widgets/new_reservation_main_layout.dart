@@ -74,28 +74,26 @@ class NewReservationMainLayout extends StatelessWidget {
                           .read<NewReservationCubit>()
                           .setCashierMode(!state.cashierMode),
                       child: InfoCard(
-                        title: Flexible(
-                          child: Row(
-                            spacing: 8,
-                            children: <Widget>[
-                              Checkbox(
-                                value: state.cashierMode,
-                                onChanged: (bool? value) {
-                                  context
-                                      .read<NewReservationCubit>()
-                                      .setCashierMode(
-                                        value ?? false,
-                                      );
-                                },
+                        title: Row(
+                          spacing: 8,
+                          children: <Widget>[
+                            Checkbox(
+                              value: state.cashierMode,
+                              onChanged: (bool? value) {
+                                context
+                                    .read<NewReservationCubit>()
+                                    .setCashierMode(
+                                      value ?? false,
+                                    );
+                              },
+                            ),
+                            Expanded(
+                              child: Text(
+                                LocaleKeys.cashier_mode.tr(),
+                                style: textTheme.titleMedium,
                               ),
-                              Expanded(
-                                child: Text(
-                                  LocaleKeys.cashier_mode.tr(),
-                                  style: textTheme.titleMedium,
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                         body: Row(
                           spacing: 12,
@@ -369,26 +367,24 @@ class NewReservationMainLayout extends StatelessWidget {
                         .read<NewReservationCubit>()
                         .updateClintAvailability(),
                     child: InfoCard(
-                      title: Flexible(
-                        child: Row(
-                          spacing: 8,
-                          children: <Widget>[
-                            Checkbox(
-                              value: state.isClintDataEnabled,
-                              onChanged: (bool? value) {
-                                context
-                                    .read<NewReservationCubit>()
-                                    .updateClintAvailability();
-                              },
+                      title: Row(
+                        spacing: 8,
+                        children: <Widget>[
+                          Checkbox(
+                            value: state.isClintDataEnabled,
+                            onChanged: (bool? value) {
+                              context
+                                  .read<NewReservationCubit>()
+                                  .updateClintAvailability();
+                            },
+                          ),
+                          Expanded(
+                            child: Text(
+                              LocaleKeys.customer_information.tr(),
+                              style: textTheme.titleMedium,
                             ),
-                            Expanded(
-                              child: Text(
-                                LocaleKeys.customer_information.tr(),
-                                style: textTheme.titleMedium,
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                       body: AnimatedSize(
                         duration: kFastAnimationDuration,
@@ -847,34 +843,32 @@ class NewReservationMainLayout extends StatelessWidget {
               ? CachedNetworkImageProvider(service.imgUrl ?? '')
               : kServicePlaceholder.image,
         ),
-        title: Flexible(
-          child: Row(
-            spacing: 8,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              service is ServicesPackage
-                  ? const Icon(
-                      Icons.redeem_rounded,
-                      color: kPrimaryColor,
-                      size: 24,
-                    )
-                  : const Icon(
-                      Icons.content_cut_rounded,
-                      color: kBlueColor,
-                      size: 24,
-                    ),
-              Flexible(
-                child: Text(
-                  service.name,
-                  textAlign: TextAlign.start,
-                  softWrap: true,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 2,
-                  style: textTheme.titleMedium,
-                ),
+        title: Row(
+          spacing: 8,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            service is ServicesPackage
+                ? const Icon(
+                    Icons.redeem_rounded,
+                    color: kPrimaryColor,
+                    size: 24,
+                  )
+                : const Icon(
+                    Icons.content_cut_rounded,
+                    color: kBlueColor,
+                    size: 24,
+                  ),
+            Flexible(
+              child: Text(
+                service.name,
+                textAlign: TextAlign.start,
+                softWrap: true,
+                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
+                style: textTheme.titleMedium,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
         subTitle1: MoneyText(
           currency: currency,
