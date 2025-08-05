@@ -5,7 +5,7 @@
 - Feat: Add app version display in `ListsView`.
 - Feat: Send login request by pressing confirm button on keyboard.
 - Enhancement: Improved services tags in `ReservationCard` with new user interface design.
-- 
+- Fix: Ensure correct user identification by adding type check in user retrieval logic.
 
 
 
