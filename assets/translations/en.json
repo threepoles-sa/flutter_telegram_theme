@@ -890,5 +890,7 @@
   "setup_step_services": "Adding Services",
   "setup_almost_complete": "Setup Almost Complete",
   "setup_complete_message": "Congratulations! Your salon has been set up successfully",
-  "specialist_added_successfully": "Specialist added successfully"
+  "specialist_added_successfully": "Specialist added successfully",
+  "add_services": "Add Services",
+  "add_customer_information_description": "Add customer information"
 }

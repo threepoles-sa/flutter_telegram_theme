@@ -894,5 +894,7 @@ abstract class  LocaleKeys {
   static const setup_almost_complete = 'setup_almost_complete';
   static const setup_complete_message = 'setup_complete_message';
   static const specialist_added_successfully = 'specialist_added_successfully';
+  static const add_services = 'add_services';
+  static const add_customer_information_description = 'add_customer_information_description';
 
 }

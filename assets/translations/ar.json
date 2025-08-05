@@ -889,5 +889,7 @@
   "setup_step_services": "إضافة الخدمات",
   "setup_almost_complete": "الإعداد يكاد يكتمل",
   "setup_complete_message": "تهانينا! تم إعداد صالونك بنجاح",
-  "specialist_added_successfully": "تم إضافة الأخصائي بنجاح"
+  "specialist_added_successfully": "تم إضافة الأخصائي بنجاح",
+  "add_services": "إضافة خدمات",
+  "add_customer_information_description": "قم بإضافة معلومات العميل"
 }
