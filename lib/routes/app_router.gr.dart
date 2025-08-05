@@ -1215,6 +1215,7 @@ class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
     Service? service,
     dynamic Function(Service)? onServiceCreated,
     dynamic Function(Service)? onServiceUpdated,
+    bool isSetupFlow = false,
     List<PageRouteInfo>? children,
   }) : super(
           ServiceEditingRoute.name,
@@ -1223,6 +1224,7 @@ class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
             service: service,
             onServiceCreated: onServiceCreated,
             onServiceUpdated: onServiceUpdated,
+            isSetupFlow: isSetupFlow,
           ),
           initialChildren: children,
         );
@@ -1240,6 +1242,7 @@ class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
         service: args.service,
         onServiceCreated: args.onServiceCreated,
         onServiceUpdated: args.onServiceUpdated,
+        isSetupFlow: args.isSetupFlow,
       );
     },
   );
@@ -1251,6 +1254,7 @@ class ServiceEditingRouteArgs {
     this.service,
     this.onServiceCreated,
     this.onServiceUpdated,
+    this.isSetupFlow = false,
   });
 
   final Key? key;
@@ -1261,20 +1265,24 @@ class ServiceEditingRouteArgs {
 
   final dynamic Function(Service)? onServiceUpdated;
 
+  final bool isSetupFlow;
+
   @override
   String toString() {
-    return 'ServiceEditingRouteArgs{key: $key, service: $service, onServiceCreated: $onServiceCreated, onServiceUpdated: $onServiceUpdated}';
+    return 'ServiceEditingRouteArgs{key: $key, service: $service, onServiceCreated: $onServiceCreated, onServiceUpdated: $onServiceUpdated, isSetupFlow: $isSetupFlow}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! ServiceEditingRouteArgs) return false;
-    return key == other.key && service == other.service;
+    return key == other.key &&
+        service == other.service &&
+        isSetupFlow == other.isSetupFlow;
   }
 
   @override
-  int get hashCode => key.hashCode ^ service.hashCode;
+  int get hashCode => key.hashCode ^ service.hashCode ^ isSetupFlow.hashCode;
 }
 
 /// generated route for
@@ -1572,6 +1580,7 @@ class SpecialistEditingRoute extends PageRouteInfo<SpecialistEditingRouteArgs> {
     Key? key,
     void Function(User)? onSpecialistAdded,
     void Function(User)? onSpecialistUpdated,
+    bool isSetupFlow = false,
     List<PageRouteInfo>? children,
   }) : super(
           SpecialistEditingRoute.name,
@@ -1580,6 +1589,7 @@ class SpecialistEditingRoute extends PageRouteInfo<SpecialistEditingRouteArgs> {
             key: key,
             onSpecialistAdded: onSpecialistAdded,
             onSpecialistUpdated: onSpecialistUpdated,
+            isSetupFlow: isSetupFlow,
           ),
           initialChildren: children,
         );
@@ -1597,6 +1607,7 @@ class SpecialistEditingRoute extends PageRouteInfo<SpecialistEditingRouteArgs> {
         key: args.key,
         onSpecialistAdded: args.onSpecialistAdded,
         onSpecialistUpdated: args.onSpecialistUpdated,
+        isSetupFlow: args.isSetupFlow,
       );
     },
   );
@@ -1608,6 +1619,7 @@ class SpecialistEditingRouteArgs {
     this.key,
     this.onSpecialistAdded,
     this.onSpecialistUpdated,
+    this.isSetupFlow = false,
   });
 
   final User? specialist;
@@ -1618,20 +1630,24 @@ class SpecialistEditingRouteArgs {
 
   final void Function(User)? onSpecialistUpdated;
 
+  final bool isSetupFlow;
+
   @override
   String toString() {
-    return 'SpecialistEditingRouteArgs{specialist: $specialist, key: $key, onSpecialistAdded: $onSpecialistAdded, onSpecialistUpdated: $onSpecialistUpdated}';
+    return 'SpecialistEditingRouteArgs{specialist: $specialist, key: $key, onSpecialistAdded: $onSpecialistAdded, onSpecialistUpdated: $onSpecialistUpdated, isSetupFlow: $isSetupFlow}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! SpecialistEditingRouteArgs) return false;
-    return specialist == other.specialist && key == other.key;
+    return specialist == other.specialist &&
+        key == other.key &&
+        isSetupFlow == other.isSetupFlow;
   }
 
   @override
-  int get hashCode => specialist.hashCode ^ key.hashCode;
+  int get hashCode => specialist.hashCode ^ key.hashCode ^ isSetupFlow.hashCode;
 }
 
 /// generated route for
