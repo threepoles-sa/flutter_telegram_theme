@@ -898,5 +898,7 @@ abstract class  LocaleKeys {
   static const subscription_end_date = 'subscription_end_date';
   static const subscription_remaining_days = 'subscription_remaining_days';
   static const working_hours = 'working_hours';
+  static const add_services = 'add_services';
+  static const add_customer_information_description = 'add_customer_information_description';
 
 }

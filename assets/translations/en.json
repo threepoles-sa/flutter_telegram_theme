@@ -898,5 +898,7 @@
     "one": "1 day remaining",
     "other": "{} days remaining"
   },
-  "working_hours": "Working Hours"
+  "working_hours": "Working Hours",
+  "add_services": "Add Services",
+  "add_customer_information_description": "Add customer information"
 }

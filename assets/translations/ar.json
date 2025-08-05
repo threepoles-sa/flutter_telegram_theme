@@ -897,5 +897,7 @@
     "one": "تبقى يوم واحد",
     "other": "{} أيام متبقية"
   },
-  "working_hours": "ساعات العمل"
+  "working_hours": "ساعات العمل",
+  "add_services": "إضافة خدمات",
+  "add_customer_information_description": "قم بإضافة معلومات العميل"
 }

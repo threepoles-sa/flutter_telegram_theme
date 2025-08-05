@@ -245,8 +245,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
     // Update the default payment method
-    cubit.changePaymentMethod(userSettingsCubit
-        .state.userPreferences.defaultPaymentMethod);
+    cubit.changePaymentMethod(
+      userSettingsCubit.state.userPreferences.defaultPaymentMethod,
+    );
 
     await CustomBottomSheet.show(
       context,
@@ -642,36 +643,60 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     AbstractService service,
     String currency,
   ) =>
-      CustomListTile(
-        selectable: false,
-        padding: EdgeInsets.zero,
-        elevation: 0,
-        leadingHeight: 80,
-        imageWidget: CircleAvatar(
-          radius: 24,
-          backgroundColor: kWhiteColor200,
-          backgroundImage: service.imgUrl != null
-              ? CachedNetworkImageProvider(service.imgUrl ?? '')
-              : kServicePlaceholder.image,
-        ),
-        title: Text(
-          service.name,
-          textAlign: TextAlign.start,
-          softWrap: true,
-          overflow: TextOverflow.ellipsis,
-          maxLines: 2,
-          style: textTheme.titleMedium,
-        ),
-        subTitle1: MoneyText(
-          currency: currency,
-          value: service.price,
-          valueStyle: textTheme.titleMedium?.copyWith(
-            color: kDarkWhiteColor400,
-            fontWeight: FontWeight.w400,
+      SizedBox(
+        width: 280,
+        child: CustomListTile(
+          selectable: false,
+          padding: EdgeInsets.zero,
+          elevation: 0,
+          leadingHeight: 80,
+          trailingMargin: 0,
+          imageWidget: CircleAvatar(
+            radius: 24,
+            backgroundColor: kWhiteColor200,
+            backgroundImage: service.imgUrl != null
+                ? CachedNetworkImageProvider(service.imgUrl ?? '')
+                : kServicePlaceholder.image,
+          ),
+          title: Flexible(
+            child: Row(
+              spacing: 8,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                service is ServicesPackage
+                    ? const Icon(
+                        Icons.redeem_rounded,
+                        color: kPrimaryColor,
+                        size: 24,
+                      )
+                    : const Icon(
+                        Icons.content_cut_rounded,
+                        color: kBlueColor,
+                        size: 24,
+                      ),
+                Flexible(
+                  child: Text(
+                    service.name,
+                    textAlign: TextAlign.start,
+                    softWrap: true,
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2,
+                    style: textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          subTitle1: MoneyText(
+            currency: currency,
+            value: service.price,
+            valueStyle: textTheme.titleMedium?.copyWith(
+              color: kDarkWhiteColor400,
+              fontWeight: FontWeight.w400,
+            ),
           ),
         ),
       );
-
   @override
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
@@ -1005,13 +1030,12 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                   : ResponsiveGridList(
                                       listViewBuilderOptions:
                                           kStaticListViewOptionsRGL,
-                                      minItemWidth: kMinItemWidthRGL,
-                                      maxItemsPerRow: kMaxItemsPerRowRGL,
-                                      verticalGridSpacing:
-                                          kVerticalGridSpacingRGL,
-                                      verticalGridMargin: kVerticalGridMargin,
-                                      horizontalGridMargin:
-                                          kHorizontalGridSpacingRGL,
+                                      minItemWidth: 120,
+                                      maxItemsPerRow: 2,
+                                      horizontalGridMargin: 12,
+                                      verticalGridMargin: 12,
+                                      verticalGridSpacing: 12,
+                                      horizontalGridSpacing: 12,
                                       children: <Widget>[
                                         ...reservation.servicesPackage.map(
                                           (ServicesPackage service) =>
