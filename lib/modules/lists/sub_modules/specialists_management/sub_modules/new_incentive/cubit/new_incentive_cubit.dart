@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -33,7 +34,10 @@ class NewIncentiveCubit extends Cubit<NewIncentiveState> {
   /// - void: If the operation is successful.
   Future<Either<String, void>> onInit({String? initialSpecialistId}) async {
     try {
-      return await _userRepository.getUsers(withoutAdmin: true, onlyActive: true).then(
+      return await _userRepository.getFilteredUsers(
+        statuses: <String>[ElementStatus.active.name],
+        roles: <String>[UserRole.specialist.value, UserRole.supervisor.value],
+      ).then(
             (Either<ApiException, List<User>> value) =>
                 value.fold((ApiException e) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));

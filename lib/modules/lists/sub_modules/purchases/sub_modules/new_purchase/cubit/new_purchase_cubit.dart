@@ -71,18 +71,21 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
                   },
                 ),
               ),
-          _userRepository.getUsers(onlyActive: true).then(
-                (Either<ApiException, List<User>> value) => value.fold(
-                  (ApiException error) {
-                    emit(state.copyWith(moduleStatus: RequestStatus.failure));
-                    return Left<ApiException, List<Object>>(error);
-                  },
-                  (List<User> value) {
-                    users = value;
-                    return Right<ApiException, List<Object>>(value);
-                  },
-                ),
-              ),
+          _userRepository.getFilteredUsers(
+            statuses: <String>[ElementStatus.active.name],
+            roles: <String>[],
+          ).then(
+            (Either<ApiException, List<User>> value) => value.fold(
+              (ApiException error) {
+                emit(state.copyWith(moduleStatus: RequestStatus.failure));
+                return Left<ApiException, List<Object>>(error);
+              },
+              (List<User> value) {
+                users = value;
+                return Right<ApiException, List<Object>>(value);
+              },
+            ),
+          ),
         ]);
 
         emit(
