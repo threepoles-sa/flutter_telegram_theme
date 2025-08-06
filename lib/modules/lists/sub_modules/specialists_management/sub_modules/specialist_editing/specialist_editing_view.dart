@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:permission_handler/permission_handler.dart';
@@ -832,8 +833,10 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 ListTile(
                               tileColor: kTransparent,
                               shape: InputBorder.none,
-                              leading: Image.asset(
+                              leading: SvgPicture.asset(
                                 AppStrings.crown,
+                                height: 30,
+                                width: 30,
                               ),
                               title: RichText(
                                 text: TextSpan(
