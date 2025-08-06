@@ -210,14 +210,18 @@ class _NewReservationViewState extends State<NewReservationView> {
                       (Either<String, NewReservationState> value) => value.fold(
                         (String l) => CustomSnackBar.error(context, message: l),
                         (NewReservationState state) {
-                          if (state.availableUsers.isEmpty ||
-                              state.availableServices.isEmpty) {
+                          // If the setup is not complete, show the setup required info sheet
+                          if (user.role.isAdmin &&
+                              (state.availableUsers.isEmpty ||
+                                  state.availableServices.isEmpty)) {
                             SalonSetupHelper.showSetupRequiredInfoSheet(
                               context,
                               availableServices: state.availableServices,
                               availableUsers: state.availableUsers,
                             );
                           }
+
+                          // If the reservation is being edited, set the initial data
                           final Reservation? reservation = state.reservation;
                           if (reservation != null) {
                             // Set client data, if it exists

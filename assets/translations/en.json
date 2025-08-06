@@ -902,7 +902,7 @@
   "working_hours": "Working Hours",
   "add_services": "Add Services",
   "add_customer_information_description": "Add customer information",
-  "welcome_to_sharik": "Welcome to Sharik",
+  "welcome_to_sharik": "Welcome, {salon_name}, to the Shareek platform!",
   "welcome_user_greeting": "Hi {userName}, let's get started!",
   "welcome_salon_greeting": "Welcome to {salonName}!",
   "we_are_glad_to_have_you": "We are glad to have you",
@@ -915,5 +915,14 @@
   "welcome_customize_salon": "Customize Your Salon",
   "welcome_customize_salon_desc": "Set up your services, working hours, and preferences to match your salon's unique needs.",
   "welcome_get_started": "Get Started",
-  "step_of": "Step {current} of {total}"
+  "step_of": "Step {current} of {total}",
+  "setup_your_salon_desc": "Just follow these simple steps to get your salon up and running and enjoy all the platform's features!",
+  "complete_salon_profile": "Complete Salon Profile",
+  "complete_salon_profile_desc": "Add your salon details and contact information",
+  "add_specialists": "Add Specialists",
+  "add_specialists_desc": "Create profiles for your team members",
+  "setup_services": "Setup Services",
+  "setup_services_desc": "Add services and packages for your salon",
+  "configure_working_hours": "Configure Working Hours",
+  "configure_working_hours_desc": "Set your salon operating hours and availability"
 }

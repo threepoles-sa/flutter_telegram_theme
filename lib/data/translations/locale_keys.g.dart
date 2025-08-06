@@ -886,6 +886,15 @@ abstract class  LocaleKeys {
   static const requirement_services = 'requirement_services';
   static const start_setup = 'start_setup';
   static const setup_your_salon = 'setup_your_salon';
+  static const setup_your_salon_desc = 'setup_your_salon_desc';
+  static const complete_salon_profile = 'complete_salon_profile';
+  static const complete_salon_profile_desc = 'complete_salon_profile_desc';
+  static const add_specialists = 'add_specialists';
+  static const add_specialists_desc = 'add_specialists_desc';
+  static const setup_services = 'setup_services';
+  static const setup_services_desc = 'setup_services_desc';
+  static const configure_working_hours = 'configure_working_hours';
+  static const configure_working_hours_desc = 'configure_working_hours_desc';
   static const setup_later = 'setup_later';
   static const setup_complete = 'setup_complete';
   static const setup_in_progress = 'setup_in_progress';

@@ -40,27 +40,30 @@ class BaseViewCubit extends Cubit<BaseViewState> {
 
       if (GetIt.I.isRegistered<AppServices>()) {
         final AppServices appServices = GetIt.I<AppServices>();
-        if (appServices.isAbleToCompleteSetupProcess) {
-          int setupProgress = 0;
+        if (appServices.user?.role.isAdmin ?? false) {
+          // Check if the salon setup is incomplete
+          if (appServices.isAbleToCompleteSetupProcess) {
+            int setupProgress = 0;
 
-          if (appServices.salon?.hasSpecialists ?? false) {
-            setupProgress++;
+            if (appServices.salon?.hasSpecialists ?? false) {
+              setupProgress++;
+            }
+
+            if (appServices.salon?.hasServices ?? false) {
+              setupProgress++;
+            }
+
+            if (appServices.salon?.hasWeekDays ?? false) {
+              setupProgress++;
+            }
+
+            emit(
+              state.copyWith(
+                showSalonSetupBanner: setupProgress < totalSetupSteps,
+                setupProgress: setupProgress,
+              ),
+            );
           }
-
-          if (appServices.salon?.hasServices ?? false) {
-            setupProgress++;
-          }
-
-          if (appServices.salon?.hasWeekDays ?? false) {
-            setupProgress++;
-          }
-
-          emit(
-            state.copyWith(
-              showSalonSetupBanner: setupProgress < totalSetupSteps,
-              setupProgress: setupProgress,
-            ),
-          );
         }
       }
     } catch (e, s) {
@@ -182,8 +185,8 @@ class BaseViewCubit extends Cubit<BaseViewState> {
     final bool isSetupComplete = progress >= totalSetupSteps;
 
     // Mark the step as completed
-    final List<SetupStep> updatedCompletedSteps = List<SetupStep>.from(state.completedSteps)
-      ..add(stepType);
+    final List<SetupStep> updatedCompletedSteps =
+        List<SetupStep>.from(state.completedSteps)..add(stepType);
 
     if (isSetupComplete) {
       emit(

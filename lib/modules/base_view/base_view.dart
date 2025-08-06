@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -14,12 +15,14 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/salon_setup_helper.dart';
+import 'package:salon_template/helper/welcome_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_state.dart';
 import 'package:salon_template/modules/base_view/widgets/connectivity_banner.dart';
 import 'package:salon_template/modules/base_view/widgets/salon_setup_banner.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
@@ -94,6 +97,60 @@ class BaseView extends StatelessWidget {
     }
   }
 
+  void _stopGreetingMessage(
+    AppServices appServices,
+    UserPreferences userPreferences,
+  ) =>
+      appServices.updateUserPreferences(
+        userPreferences.copyWith(showGreetingMessage: false),
+      );
+
+  /// Shows welcome sheet for new users
+  void _showWelcomeSheetIfNeeded(
+    BuildContext context,
+  ) {
+    final AppServices? appServices = GetIt.I.getSafe<AppServices>();
+    final UserSettingsCubit? userSettingsCubit =
+        GetIt.I.getSafe<UserSettingsCubit>();
+
+    if (appServices != null && userSettingsCubit != null) {
+      final User? user = appServices.user;
+      final Salon? salon = appServices.salon;
+
+      // Check if we should show the welcome sheet
+      if (user != null &&
+          user.role.isAdmin &&
+          appServices.salon?.isComplete == false &&
+          userSettingsCubit.state.userPreferences.showGreetingMessage) {
+        // Delay to ensure the navigation is complete
+        Future<void>.delayed(
+          const Duration(milliseconds: 500),
+          () {
+            if (context.mounted) {
+              WelcomeHelper.showWelcomeSheet(
+                context,
+                user: user,
+                salon: salon,
+                onGetStarted: () {
+                  // Navigate to the lists view after getting started
+                  routeToListsView(context);
+                  _stopGreetingMessage(
+                    appServices,
+                    userSettingsCubit.state.userPreferences,
+                  );
+                },
+                onDismiss: () => _stopGreetingMessage(
+                  appServices,
+                  userSettingsCubit.state.userPreferences,
+                ),
+              );
+            }
+          },
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
@@ -115,6 +172,9 @@ class BaseView extends StatelessWidget {
             GetIt.I.unregister<BaseViewCubit>();
           }
           GetIt.I.registerSingleton<BaseViewCubit>(cubit);
+          Future<void>.delayed(const Duration(milliseconds: 100), () {
+            _showWelcomeSheetIfNeeded(context);
+          });
 
           return cubit;
         },

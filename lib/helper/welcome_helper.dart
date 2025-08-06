@@ -23,7 +23,7 @@ final class WelcomeHelper {
         isDismissible: true,
         enableDrag: true,
         isScrollControlled: true,
-        height: 600,
+        height: 800,
         backgroundColor: Colors.transparent,
         useRootNavigator: true,
         widget: (BuildContext context) => WelcomeSheet(

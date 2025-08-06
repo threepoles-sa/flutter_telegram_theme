@@ -6,8 +6,9 @@
 - Feat: Add app version display in `ListsView`.
 - Feat: New setup experience for new salons.
 - Feat: Send login request by pressing confirm button on keyboard.
-- Enhancement: Improved services tags in `ReservationCard` with new user interface design.
 - Fix: Ensure correct user identification by adding type check in user retrieval logic.
+- Enhancement: Improved services tags in `ReservationCard` with new user interface design.
+- Feat: Enhance welcome experience with setup guidance.
 
 
 

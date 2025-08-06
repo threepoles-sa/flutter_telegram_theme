@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 import 'package:page_view_dot_indicator/page_view_dot_indicator.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -64,6 +65,12 @@ class _WelcomeSheetState extends State<WelcomeSheet>
       titleKey: LocaleKeys.welcome_customize_salon,
       descriptionKey: LocaleKeys.welcome_customize_salon_desc,
       color: kGreenColor,
+    ),
+    WelcomePageData(
+      icon: Icons.rocket_launch_outlined,
+      titleKey: LocaleKeys.setup_your_salon.tr(),
+      descriptionKey: LocaleKeys.setup_your_salon_desc.tr(),
+      color: kPrimaryColor,
     ),
   ];
 
@@ -133,10 +140,11 @@ class _WelcomeSheetState extends State<WelcomeSheet>
         ),
       ),
       child: Column(
+        spacing: 20,
         children: <Widget>[
           // Header with close button
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(vertical: 12),
             decoration: const BoxDecoration(
               border: Border(
                 bottom: BorderSide(
@@ -151,8 +159,8 @@ class _WelcomeSheetState extends State<WelcomeSheet>
                 // App logo
                 Image.asset(
                   AppStrings.appLogo,
-                  width: 32,
-                  height: 32,
+                  width: 40,
+                  height: 40,
                 ),
 
                 // Welcome title
@@ -162,36 +170,26 @@ class _WelcomeSheetState extends State<WelcomeSheet>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        LocaleKeys.welcome_to_sharik.tr(),
+                        LocaleKeys.welcome_to_sharik.tr(
+                          namedArgs: <String, String>{
+                            'salon_name': widget.salonName ?? '',
+                          },
+                        ),
                         style: textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: kBlackColor,
                         ),
                       ),
-                      if (widget.userName != null || widget.salonName != null)
-                        Text(
-                          widget.salonName != null
-                              ? LocaleKeys.welcome_salon_greeting.tr(
-                                  namedArgs: <String, String>{
-                                    'salonName': widget.salonName!,
-                                  },
-                                )
-                              : LocaleKeys.welcome_user_greeting.tr(
-                                  namedArgs: <String, String>{
-                                    'userName': widget.userName!,
-                                  },
-                                ),
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: kGrayColor500,
-                          ),
-                        ),
                     ],
                   ),
                 ),
 
                 // Close button
                 GestureDetector(
-                  onTap: () => Navigator.pop(context),
+                  onTap: () {
+                    Navigator.pop(context);
+                    widget.onDismiss?.call();
+                  },
                   child: Container(
                     padding: const EdgeInsets.all(4),
                     decoration: kContainerCircleDecoration.copyWith(
@@ -223,70 +221,76 @@ class _WelcomeSheetState extends State<WelcomeSheet>
                     child: PageViewDotIndicator(
                       currentItem: _currentPage,
                       count: _pages.length,
+                      duration: kAnimationDuration,
                       unselectedColor: kLightGrayColor,
                       selectedColor: kPrimaryColor,
                       size: const Size(24, 8),
                       unselectedSize: const Size(8, 8),
                       boxShape: BoxShape.rectangle,
                       borderRadius: BorderRadius.circular(4),
-                      // selectedSize: const Size(24, 8),
-
-                      duration: kAnimationDuration,
                     ),
                   ),
 
                   // PageView
-                  Expanded(
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxHeight: 550,
+                    ),
                     child: PageView.builder(
+                      physics: const NeverScrollableScrollPhysics(),
                       controller: _pageController,
                       onPageChanged: _onPageChanged,
                       itemCount: _pages.length,
                       itemBuilder: (BuildContext context, int index) {
                         final WelcomePageData page = _pages[index];
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 32),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              // Icon
-                              Container(
-                                width: 80,
-                                height: 80,
-                                decoration: BoxDecoration(
-                                  color: page.color.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(40),
-                                ),
-                                child: Icon(
-                                  page.icon,
-                                  size: 40,
-                                  color: page.color,
-                                ),
-                              ),
-                              const SizedBox(height: 32),
 
-                              // Title
-                              Text(
-                                page.titleKey.tr(),
-                                style: textTheme.headlineSmall?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: kBlackColor,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: 16),
+                        return index == _pages.length - 1
+                            ? _buildSetupStepsPage(page, textTheme)
+                            : Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 32),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    // Icon
+                                    Container(
+                                      width: 80,
+                                      height: 80,
+                                      decoration: BoxDecoration(
+                                        color: page.color.withAlpha(26),
+                                        borderRadius: BorderRadius.circular(40),
+                                      ),
+                                      child: Icon(
+                                        page.icon,
+                                        size: 40,
+                                        color: page.color,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 32),
 
-                              // Description
-                              Text(
-                                page.descriptionKey.tr(),
-                                style: textTheme.bodyLarge?.copyWith(
-                                  color: kGrayColor500,
-                                  height: 1.5,
+                                    // Title
+                                    Text(
+                                      page.titleKey.tr(),
+                                      style: textTheme.headlineSmall?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: kBlackColor,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 16),
+
+                                    // Description
+                                    Text(
+                                      page.descriptionKey.tr(),
+                                      style: textTheme.bodyLarge?.copyWith(
+                                        color: kGrayColor500,
+                                        height: 1.5,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
                                 ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          ),
-                        );
+                              );
                       },
                     ),
                   ),
@@ -301,6 +305,7 @@ class _WelcomeSheetState extends State<WelcomeSheet>
             child: Container(
               padding: const EdgeInsets.all(20),
               child: Row(
+                spacing: 16,
                 children: <Widget>[
                   // Previous button
                   if (_currentPage > 0)
@@ -327,20 +332,157 @@ class _WelcomeSheetState extends State<WelcomeSheet>
                       ),
                     ),
 
-                  if (_currentPage > 0) const SizedBox(width: 16),
-
                   // Next/Get Started button
                   Expanded(
-                    flex: _currentPage > 0 ? 1 : 2,
-                    child: IndicatorButton(
+                    child: ElevatedButton(
                       onPressed: _nextPage,
-                      isLoading: false,
-                      text: _currentPage == _pages.length - 1
-                          ? LocaleKeys.welcome_get_started.tr()
-                          : LocaleKeys.next.tr(),
+                      child: Text(
+                        _currentPage == _pages.length - 1
+                            ? LocaleKeys.welcome_get_started.tr()
+                            : LocaleKeys.next.tr(),
+                      ),
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSetupStepsPage(WelcomePageData page, TextTheme textTheme) {
+    final List<SetupStep> setupSteps = <SetupStep>[
+      SetupStep(
+        icon: Icons.people_outline,
+        title: LocaleKeys.add_specialists.tr(),
+        description: LocaleKeys.add_specialists_desc.tr(),
+      ),
+      SetupStep(
+        icon: Icons.content_cut,
+        title: LocaleKeys.setup_services.tr(),
+        description: LocaleKeys.setup_services_desc.tr(),
+      ),
+      SetupStep(
+        icon: Icons.schedule_outlined,
+        title: LocaleKeys.configure_working_hours.tr(),
+        description: LocaleKeys.configure_working_hours_desc.tr(),
+      ),
+    ];
+
+    final List<List<Color>> stepColors = <List<Color>>[
+      <Color>[kBlueColor, kBlueColor.withAlpha(40)],
+      <Color>[kOrangeColor, kOrangeColor.withAlpha(40)],
+      <Color>[kGreenColor, kGreenColor.withAlpha(40)],
+      <Color>[kPurpleColor, kPurpleColor.withAlpha(40)],
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[
+          // Icon and title
+          Container(
+            width: 80,
+            height: 80,
+            decoration: BoxDecoration(
+              color: page.color.withAlpha(26),
+              borderRadius: BorderRadius.circular(40),
+            ),
+            child: Icon(
+              page.icon,
+              size: 40,
+              color: page.color,
+            ),
+          ),
+          const Gap(24),
+
+          Text(
+            page.titleKey,
+            style: textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: kBlackColor,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const Gap(8),
+
+          Text(
+            page.descriptionKey,
+            style: textTheme.bodyMedium?.copyWith(
+              color: kGrayColor500,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const Gap(32),
+
+          // Setup steps list
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 400),
+              child: ListView.separated(
+                itemCount: setupSteps.length,
+                shrinkWrap: true,
+                physics: const BouncingScrollPhysics(),
+                separatorBuilder: (BuildContext context, int index) =>
+                    const Gap(16),
+                itemBuilder: (BuildContext context, int index) {
+                  final SetupStep step = setupSteps[index];
+                  final List<Color> colors =
+                      stepColors[index % stepColors.length];
+                  return Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: colors[1],
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        // Step icon
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: colors[0].withAlpha(90),
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          child: Icon(
+                            step.icon,
+                            color: colors[0],
+                            size: 24,
+                          ),
+                        ),
+                        const Gap(16),
+
+                        // Step content
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                step.title,
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: kBlackColor,
+                                ),
+                              ),
+                              const Gap(4),
+                              Text(
+                                step.description,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: kGrayColor500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
           ),
@@ -362,5 +504,18 @@ class WelcomePageData {
     required this.titleKey,
     required this.descriptionKey,
     required this.color,
+  });
+}
+
+/// Data model for setup steps
+class SetupStep {
+  final IconData icon;
+  final String title;
+  final String description;
+
+  const SetupStep({
+    required this.icon,
+    required this.title,
+    required this.description,
   });
 }
