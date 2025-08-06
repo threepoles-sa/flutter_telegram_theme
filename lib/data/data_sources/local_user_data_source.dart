@@ -78,12 +78,18 @@ class LocalUserDataSource {
     } catch (_) {}
   }
 
-  Future<bool> cacheUsers(List<User> users) async {
+  Future<bool> cacheFilteredUsers({
+    required List<User> users,
+    required List<String> statuses,
+    required List<String> roles,
+  }) async {
     try {
-      final Box<User> usersBox =
-          await Hive.openBox<User>(AppStrings.usersBoxName);
-      await usersBox.clear();
-      await usersBox.addAll(users);
+      final String cacheKey = _generateFilterCacheKey(statuses, roles);
+      final Box<List<dynamic>> filteredUsersBox =
+          await Hive.openBox<List<dynamic>>(
+              '${AppStrings.usersBoxName}_filtered');
+
+      await filteredUsersBox.put(cacheKey, users);
 
       return true;
     } catch (e) {
@@ -91,17 +97,18 @@ class LocalUserDataSource {
     }
   }
 
-  /// Get cached users list.
-  Future<Either<ApiException, List<User>>> getCachedUsers() async {
+  Future<Either<ApiException, List<User>>> getCachedFilteredUsers({
+    required List<String> statuses,
+    required List<String> roles,
+  }) async {
     try {
-      final Box<User> usersBox =
-          await Hive.openBox<User>(AppStrings.usersBoxName);
-      final List<User> usersData = usersBox.values
-          .whereType<User>()
-          .map((User element) => element)
-          .toList();
+      final String cacheKey = _generateFilterCacheKey(statuses, roles);
+      final Box<List<dynamic>> filteredUsersBox =
+          await Hive.openBox<List<dynamic>>(
+              '${AppStrings.usersBoxName}_filtered');
 
-      if (usersData.isEmpty) {
+      final List<dynamic>? cachedData = filteredUsersBox.get(cacheKey);
+      if (cachedData == null || cachedData.isEmpty) {
         return Left<ApiException, List<User>>(
           UnknownException(
             message: LocaleKeys.there_is_no_internet_connection.tr(),
@@ -109,6 +116,8 @@ class LocalUserDataSource {
           ),
         );
       }
+
+      final List<User> usersData = cachedData.cast<User>();
 
       return Right<ApiException, List<User>>(usersData);
     } catch (e) {
@@ -120,6 +129,18 @@ class LocalUserDataSource {
       );
     }
   }
+
+  String _generateFilterCacheKey(List<String> statuses, List<String> roles) {
+    final List<String> sortedStatuses = List<String>.from(statuses)..sort();
+    final List<String> sortedRoles = List<String>.from(roles)..sort();
+
+    final String statusKey =
+        sortedStatuses.isNotEmpty ? sortedStatuses.join('_') : 'all';
+    final String roleKey =
+        sortedRoles.isNotEmpty ? sortedRoles.join('_') : 'all';
+    return 'filtered_${statusKey}_$roleKey';
+  }
+
 
   Future<Either<ApiException, QueryList<Contract>>> getCachedContracts({
     required String userId,

@@ -14,6 +14,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -42,10 +43,11 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
   }) async {
     try {
       return await _userRepository
-          .getUsers(
-            forSwitchAccount: true,
-            onlyActive: true,
-          )
+          .getFilteredUsers(
+        statuses: <String>[ElementStatus.active.name],
+        roles: <String>[],
+        forSwitchAccount: true,
+      )
           .then(
             (Either<ApiException, List<User>> value) =>
                 value.fold((ApiException l) {

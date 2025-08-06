@@ -36,7 +36,7 @@ class PurchaseDetailsCubit extends Cubit<PurchaseDetailsState> {
         return;
       }
 
-      final List<Future<dynamic>> futures = [
+      final List<Future<dynamic>> futures = <Future>[
         _purchasesRepository.getPurchase(purchaseId).then(
               (Either<ApiException, Purchase> value) => value.fold(
                 (ApiException l) => l,
@@ -49,12 +49,15 @@ class PurchaseDetailsCubit extends Cubit<PurchaseDetailsState> {
                 (List<Supplier> suppliers) => suppliers,
               ),
             ),
-        _userRepository.getUsers().then(
-              (Either<ApiException, List<User>> value) => value.fold(
-                (ApiException l) => <User>[],
-                (List<User> users) => users,
-              ),
-            ),
+        _userRepository.getFilteredUsers(
+          statuses: <String>[],
+          roles: <String>[],
+        ).then(
+          (Either<ApiException, List<User>> value) => value.fold(
+            (ApiException l) => <User>[],
+            (List<User> users) => users,
+          ),
+        ),
       ];
 
       final List<dynamic> results = await Future.wait(futures);
