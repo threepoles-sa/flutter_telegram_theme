@@ -11,12 +11,12 @@ import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/purchase_data_filter.dart';
-import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/supplier.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/global.dart';
 
 part 'purchases_management_state.dart';
@@ -54,10 +54,12 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
   /// Initialize the cubit by loading initial data
   Future<void> init() async {
     // Only initialize if we don't have data yet
-    if (state.requestStatus == RequestStatus.loading && state.purchases.data.isEmpty) {
+    if (state.requestStatus == RequestStatus.loading &&
+        state.purchases.data.isEmpty) {
       await updatePurchases(reloadAllData: true);
     }
   }
+
   Future<Either<String, void>> updatePurchases({
     bool reloadAllData = false,
   }) async {
@@ -104,7 +106,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
                     errorMessage = error.message;
                   },
                   (QueryList<Purchase> value) {
-                     purchases = value;
+                    purchases = value;
                   },
                 ),
               ),
@@ -118,16 +120,19 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
                   },
                 ),
               ),
-          _userRepository.getUsers().then(
-                (Either<ApiException, List<User>> value) => value.fold(
-                  (ApiException error) {
-                    errorMessage = error.message;
-                  },
-                  (List<User> value) {
-                    specialists = value;
-                  },
-                ),
-              ),
+          _userRepository.getFilteredUsers(
+            statuses: <String>[],
+            roles: <String>[],
+          ).then(
+            (Either<ApiException, List<User>> value) => value.fold(
+              (ApiException error) {
+                errorMessage = error.message;
+              },
+              (List<User> value) {
+                specialists = value;
+              },
+            ),
+          ),
         ]).then(
           (List<void> value) {
             // Attach suppliers to purchases.

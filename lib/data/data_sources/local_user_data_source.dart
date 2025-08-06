@@ -78,19 +78,6 @@ class LocalUserDataSource {
     } catch (_) {}
   }
 
-  Future<bool> cacheUsers(List<User> users) async {
-    try {
-      final Box<User> usersBox =
-          await Hive.openBox<User>(AppStrings.usersBoxName);
-      await usersBox.clear();
-      await usersBox.addAll(users);
-
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
   Future<bool> cacheFilteredUsers({
     required List<User> users,
     required List<String> statuses,
@@ -154,35 +141,6 @@ class LocalUserDataSource {
     return 'filtered_${statusKey}_$roleKey';
   }
 
-  /// Get cached users list.
-  Future<Either<ApiException, List<User>>> getCachedUsers() async {
-    try {
-      final Box<User> usersBox =
-          await Hive.openBox<User>(AppStrings.usersBoxName);
-      final List<User> usersData = usersBox.values
-          .whereType<User>()
-          .map((User element) => element)
-          .toList();
-
-      if (usersData.isEmpty) {
-        return Left<ApiException, List<User>>(
-          UnknownException(
-            message: LocaleKeys.there_is_no_internet_connection.tr(),
-            url: 'local_cache',
-          ),
-        );
-      }
-
-      return Right<ApiException, List<User>>(usersData);
-    } catch (e) {
-      return Left<ApiException, List<User>>(
-        UnknownException(
-          message: e.toString(),
-          url: 'local_cache',
-        ),
-      );
-    }
-  }
 
   Future<Either<ApiException, QueryList<Contract>>> getCachedContracts({
     required String userId,

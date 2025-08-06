@@ -35,7 +35,6 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   final User currentUser;
   final bool isDemoMode;
 
-  
   final EventSender? eventSender =
       GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
   final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
@@ -307,7 +306,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   }
 
   /// Retrieve all salon specialists.
-  Future<List<User>?> getUsers() async => _userRepository.getUsers().then(
+  Future<List<User>?> getUsers() async => _userRepository.getFilteredUsers(
+        statuses: <String>[],
+        roles: <String>[],
+      ).then(
         (Either<ApiException, List<User>> value) => value.fold(
           (ApiException error) {
             logger.e('Get specialists error: $error');
