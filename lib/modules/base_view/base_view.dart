@@ -77,9 +77,10 @@ class BaseView extends StatelessWidget {
       );
 
       await Future.wait(<Future<Null>>[
-        userRepository
-            .getUsers(withoutAdmin: true)
-            .then((Either<ApiException, List<User>> result) {
+        userRepository.getFilteredUsers(
+          roles: <String>[UserRole.specialist.value, UserRole.supervisor.value],
+          statuses: <String>[],
+        ).then((Either<ApiException, List<User>> result) {
           availableUsers = result.getOrElse(() => <User>[]);
         }),
         servicesRepository
