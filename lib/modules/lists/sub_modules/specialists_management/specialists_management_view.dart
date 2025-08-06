@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -310,8 +311,10 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                                         color: Colors.white,
                                                         shape: BoxShape.circle,
                                                       ),
-                                                      child: Image.asset(
+                                                      child: SvgPicture.asset(
                                                         AppStrings.crown,
+                                                        height: 30,
+                                                        width: 30,
                                                       ),
                                                     )
                                                   : null,

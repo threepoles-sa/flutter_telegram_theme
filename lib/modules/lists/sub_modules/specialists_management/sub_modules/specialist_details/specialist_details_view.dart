@@ -6,6 +6,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -430,8 +431,10 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                   ListTile(
                                 tileColor: kTransparent,
                                 shape: InputBorder.none,
-                                leading: Image.asset(
+                                leading: SvgPicture.asset(
                                   AppStrings.crown,
+                                  height: 30,
+                                  width: 30,
                                 ),
                                 title: RichText(
                                   text: TextSpan(
