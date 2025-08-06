@@ -28,16 +28,12 @@ final class WelcomeHelper {
         useRootNavigator: true,
         widget: (BuildContext context) => WelcomeSheet(
           onGetStarted: () async {
-            Navigator.of(context).pop();
-
             // Mark welcome as seen
             await _markWelcomeAsSeen();
 
             onGetStarted?.call();
           },
           onDismiss: () async {
-            Navigator.of(context).pop();
-
             // Mark welcome as seen even when dismissed
             await _markWelcomeAsSeen();
 

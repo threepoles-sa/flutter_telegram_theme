@@ -108,6 +108,7 @@ class _WelcomeSheetState extends State<WelcomeSheet>
         curve: Curves.easeInOut,
       );
     } else {
+      Navigator.pop(context);
       widget.onGetStarted?.call();
     }
   }
