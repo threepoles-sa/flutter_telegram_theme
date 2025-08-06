@@ -42,10 +42,10 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
   }) async {
     try {
       return await _userRepository
-          .getUsers(
-            forSwitchAccount: true,
-            onlyActive: true,
-          )
+          .getFilteredUsers(
+        statuses: <String>['active'],
+        roles: <String>['specialist'],
+      )
           .then(
             (Either<ApiException, List<User>> value) =>
                 value.fold((ApiException l) {

@@ -197,7 +197,10 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
       // Retrieve all the specialists
       if (currentSpecialistId == null)
-        _userRepository.getUsers(withoutAdmin: true, onlyActive: true).then(
+        _userRepository.getFilteredUsers(
+          statuses: <String>['active'],
+          roles: <String>['specialist'],
+        ).then(
               (Either<ApiException, List<User>> value) => value.fold(
                 (ApiException l) => logger.e('Get users error: ${l.message}'),
                 (List<User> r) => specialists.addAll(r),

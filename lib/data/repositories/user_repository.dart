@@ -108,7 +108,6 @@ class UserRepository extends AbstractRepository {
       return Right<ApiException, Map<String, dynamic>>(data);
     } on ApiException catch (error) {
       return Left<ApiException, Map<String, dynamic>>(error);
-      
     } catch (error) {
       return Left<ApiException, Map<String, dynamic>>(
         UnknownException(message: error.toString(), url: sendOtpEndpoint),
@@ -496,6 +495,9 @@ class UserRepository extends AbstractRepository {
         }
       }
 
+      // Cache the users data
+      await _localUserDataSource.cacheUsers(users);
+
       if (onlyActive) {
         users.removeWhere((User user) => user.isActivated == false);
       }
@@ -503,9 +505,6 @@ class UserRepository extends AbstractRepository {
       if (withoutAdmin) {
         users.removeWhere((User user) => user.role == UserRole.admin);
       }
-
-      // Cache the users data
-      await _localUserDataSource.cacheUsers(users);
 
       return Right<ApiException, List<User>>(users);
     } on ApiException catch (error, stackTrace) {
@@ -516,6 +515,61 @@ class UserRepository extends AbstractRepository {
       logger.e('Error', error: error, stackTrace: stackTrace);
       return Left<ApiException, List<User>>(
         UnknownException(message: error.toString(), url: _usersEndpoint),
+      );
+    }
+  }
+
+  /// This method retrieves users from the backend with filtering by status and role.
+  /// params:
+  /// - [statuses] list of statuses to filter by: active, inactive, suspended
+  /// - [roles] list of roles to filter by: super-admin, admin, specialist
+  Future<Either<ApiException, List<User>>> getFilteredUsers({
+    required List<String> statuses,
+    required List<String> roles,
+  }) async {
+    try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+
+      if (!isConnected) {
+        return await _localUserDataSource.getCachedFilteredUsers(
+          statuses: statuses,
+          roles: roles,
+        );
+      }
+
+      final List<User> users = <User>[];
+
+      final Map<String, dynamic> response = await apiBaseHelper.post(
+        endpoint: Endpoints.filteredUsers,
+        body: <String, Object?>{
+          if (statuses.isNotEmpty) 'status': statuses,
+          if (roles.isNotEmpty) 'role': roles,
+          AppStrings.perPage: 10000,
+        },
+      ).then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
+
+      if (response['data'] != null) {
+        for (final Map<String, dynamic> item in response['data']) {
+          users.add(User.fromResponse(item));
+        }
+      }
+
+      // Cache the filtered users data with specific cache key
+      await _localUserDataSource.cacheFilteredUsers(
+        users: users,
+        statuses: statuses,
+        roles: roles,
+      );
+
+      return Right<ApiException, List<User>>(users);
+    } on ApiException catch (error, stackTrace) {
+      logger.e('Error ApiException', error: error, stackTrace: stackTrace);
+      return Left<ApiException, List<User>>(error);
+    } catch (error, stackTrace) {
+      logger.e('Error', error: error, stackTrace: stackTrace);
+      return Left<ApiException, List<User>>(
+        UnknownException(
+            message: error.toString(), url: Endpoints.filteredUsers),
       );
     }
   }
@@ -694,14 +748,14 @@ class UserRepository extends AbstractRepository {
         final List<dynamic> userList = response['data'] as List<dynamic>;
         if (userList.isNotEmpty) {
           // Find the user with the matching ID
-          final Map<String, dynamic>? userMap =
+          final Map<String, dynamic> userMap =
               userList.cast<Map<String, dynamic>>().firstWhere(
                     (Map<String, dynamic> user) =>
                         user['id'].toString() == userId,
                     orElse: () => <String, dynamic>{},
                   );
 
-          if (userMap != null && userMap.isNotEmpty) {
+          if (userMap.isNotEmpty) {
             return Right<ApiException, User>(
               User.fromResponse(userMap),
             );
