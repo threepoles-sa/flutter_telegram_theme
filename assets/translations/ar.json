@@ -913,5 +913,6 @@
   "welcome_track_business_desc": "راقب أداء صالونك بتقارير مفصلة وتحليلات ورؤى لتنمية عملك.",
   "welcome_customize_salon": "خصص صالونك",
   "welcome_customize_salon_desc": "اضبط خدماتك وساعات العمل والتفضيلات لتناسب احتياجات صالونك الفريدة.",
-  "welcome_get_started": "ابدأ الآن"
+  "welcome_get_started": "ابدأ الآن",
+  "step_of": "خطوة {current} من {total}"
 }

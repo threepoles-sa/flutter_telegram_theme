@@ -902,6 +902,7 @@ abstract class  LocaleKeys {
   static const add_services = 'add_services';
   static const add_customer_information_description = 'add_customer_information_description';
   static const welcome_to_sharik = 'welcome_to_sharik';
+  static const we_are_glad_to_have_you = 'we_are_glad_to_have_you';
   static const welcome_user_greeting = 'welcome_user_greeting';
   static const welcome_salon_greeting = 'welcome_salon_greeting';
   static const welcome_manage_reservations = 'welcome_manage_reservations';
@@ -913,5 +914,6 @@ abstract class  LocaleKeys {
   static const welcome_customize_salon = 'welcome_customize_salon';
   static const welcome_customize_salon_desc = 'welcome_customize_salon_desc';
   static const welcome_get_started = 'welcome_get_started';
+  static const step_of = 'step_of';
 
 }

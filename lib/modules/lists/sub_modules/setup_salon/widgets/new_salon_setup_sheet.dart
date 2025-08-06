@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:page_view_dot_indicator/page_view_dot_indicator.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -14,6 +15,7 @@ import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cub
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 /// A setup sheet that guides new salon owners through creating specialists and services
 /// when their salon is new and doesn't have these components yet.
@@ -37,6 +39,14 @@ class NewSalonSetupSheet extends StatefulWidget {
 
 class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
   final PageController _pageController = PageController();
+  final GlobalKey<AnimatedListState> _specialistListKey =
+      GlobalKey<AnimatedListState>();
+  final GlobalKey<AnimatedListState> _serviceListKey =
+      GlobalKey<AnimatedListState>();
+  final WidgetStatesController _backButtonStatesController =
+      WidgetStatesController();
+  final WidgetStatesController _nextButtonStatesController =
+      WidgetStatesController();
   int _currentPage = 0;
   bool _hasAddedSpecialist = false;
   bool _hasAddedService = false;
@@ -57,6 +67,9 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
     _hasAddedSpecialist = _createdSpecialists.isNotEmpty;
     _hasAddedService = _createdServices.isNotEmpty;
 
+    // Initialize button states
+    _updateButtonStates();
+
     if (_hasAddedSpecialist) {
       // Navigate to the next page if a specialist has been added
       WidgetsBinding.instance.addPostFrameCallback((_) => _nextPage());
@@ -66,13 +79,36 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
   @override
   void dispose() {
     _pageController.dispose();
+    _backButtonStatesController.dispose();
+    _nextButtonStatesController.dispose();
     super.dispose();
   }
 
   void _onPageChanged(int page) {
-    setState(() {
-      _currentPage = page;
-    });
+    setState(() => _currentPage = page);
+    _updateButtonStates();
+  }
+
+  void _updateButtonStates() {
+    // Update back button state
+    if (_currentPage > 0) {
+      _backButtonStatesController.update(WidgetState.selected, true);
+    } else {
+      _backButtonStatesController.update(WidgetState.selected, false);
+      _backButtonStatesController.update(WidgetState.disabled, true);
+    }
+
+    // Update next button state
+    final bool canProceed = (_currentPage < 1 && _hasAddedSpecialist) ||
+        (_currentPage == 1 && _hasAddedService);
+
+    if (canProceed) {
+      _nextButtonStatesController.update(WidgetState.selected, true);
+      _nextButtonStatesController.update(WidgetState.disabled, false);
+    } else {
+      _nextButtonStatesController.update(WidgetState.selected, false);
+      _nextButtonStatesController.update(WidgetState.disabled, true);
+    }
   }
 
   void _onSpecialistAdded(User specialist) {
@@ -81,8 +117,12 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
       // Only add if not already present (by id)
       if (!_createdSpecialists.any((User u) => u.id == specialist.id)) {
         _createdSpecialists.add(specialist);
+        final int index = _createdSpecialists.length - 1;
+        _specialistListKey.currentState?.insertItem(index);
       }
     });
+
+    _updateButtonStates();
 
     // Update public controllers
     // Update setup status in `AppServices`
@@ -119,8 +159,12 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
       // Only add if not already present (by id)
       if (!_createdServices.any((Service s) => s.id == service.id)) {
         _createdServices.add(service);
+        final int index = _createdServices.length - 1;
+        _serviceListKey.currentState?.insertItem(index);
       }
     });
+
+    _updateButtonStates();
 
     // Update public controllers
     // Update setup status in `AppServices`
@@ -156,16 +200,6 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
   void _nextPage() {
     if (_currentPage < 1) {
       _pageController.nextPage(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-      );
-    }
-  }
-
-  void _previousPage() {
-    if (_currentPage > 0) {
-      _pageController.animateToPage(
-        0,
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
       );
@@ -208,154 +242,172 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
             ),
           ),
           child: Column(
+            spacing: 16,
             children: <Widget>[
               // Header with progress indicator and navigation
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: const BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: kWhiteColor200,
-                      width: 1,
-                    ),
+              Column(
+                spacing: 8,
+                children: <Widget>[
+                  // Progress indicator
+                  PageViewDotIndicator(
+                    currentItem: _currentPage,
+                    count: 2,
+                    unselectedColor: kGrayColor.withAlpha(77),
+                    selectedColor: kPrimaryColor,
+                    duration: kAnimationDuration,
+                    boxShape: BoxShape.rectangle,
+                    borderRadius: BorderRadius.circular(8),
+                    size: const Size(22, 12),
+                    unselectedSize: const Size.square(12),
                   ),
-                ),
-                child: Column(
-                  children: <Widget>[
-                    // Page indicators
-                    Row(
-                      spacing: 8,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        GestureDetector(
-                          onTap: () => _pageController.animateToPage(
-                            0,
-                            duration: kTransitionDuration,
-                            curve: Curves.easeInOut,
-                          ),
-                          child: _buildPageIndicator(
-                              0, LocaleKeys.specialists.tr()),
-                        ),
-                        Icon(
-                          Icons.arrow_forward,
-                          size: 16,
-                          color: _currentPage > 0
-                              ? kPrimaryColor
-                              : kLightGrayColor,
-                        ),
-                        GestureDetector(
-                          onTap: () => _pageController.animateToPage(
-                            1,
-                            duration: kTransitionDuration,
-                            curve: Curves.easeInOut,
-                          ),
-                          child:
-                              _buildPageIndicator(1, LocaleKeys.services.tr()),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
 
-                    // Navigation buttons in small boxes
-                    Row(
-                      spacing: 12,
-                      children: <Widget>[
-                        // Back button
-                        if (_currentPage > 0)
-                          Expanded(
-                            child: SizedBox(
-                              height: 48,
-                              child: OutlinedButton(
-                                onPressed: _previousPage,
-                                style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(
-                                      color: kPrimaryColor, width: 1.5),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 8),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
+                  // Navigation buttons with page title in between as small elevated buttons
+                  Row(
+                    spacing: 12,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      // Back button
+                      Expanded(
+                        child: AnimatedContainer(
+                          duration: kAnimationDuration,
+                          child: ElevatedButton(
+                            statesController: _backButtonStatesController,
+                            onPressed: _currentPage == 1
+                                ? () => _pageController.previousPage(
+                                      duration: kAnimationDuration,
+                                      curve: Curves.easeInOut,
+                                    )
+                                : null,
+                            child: Row(
+                              spacing: 4,
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                const Icon(Icons.arrow_back, size: 18),
+                                Text(
+                                  _currentPage == 1
+                                      ? LocaleKeys.specialists.tr()
+                                      : LocaleKeys.back.tr().capitalizeFirst,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                child: Row(
-                                  spacing: 6,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    const Icon(
-                                      Icons.arrow_back,
-                                      size: 16,
-                                      color: kPrimaryColor,
-                                    ),
-                                    Text(
-                                      LocaleKeys.previous.tr(),
-                                      style: const TextStyle(
-                                        fontSize: 14,
-                                        color: kPrimaryColor,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              ],
                             ),
                           ),
+                        ),
+                      ),
 
-                        // Next/Complete button
-                        Expanded(
-                          child: SizedBox(
-                            height: 48,
-                            child: ElevatedButton(
-                              onPressed: (_currentPage == 0
-                                      ? _hasAddedSpecialist
-                                      : _hasAddedService)
-                                  ? (_currentPage == 0
-                                      ? _nextPage
-                                      : _completeSetup)
+                      // Page title
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: kPrimaryColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: kPrimaryColor.withAlpha(77), // 30% opacity
+                              width: 1,
+                            ),
+                          ),
+                          child: AnimatedSwitcher(
+                            duration: kAnimationDuration,
+                            transitionBuilder:
+                                (Widget child, Animation<double> animation) {
+                              final bool isNavigatingForward =
+                                  _pageController.hasClients &&
+                                      _pageController.page != null &&
+                                      _pageController.page! < _currentPage;
+                              return SlideTransition(
+                                position: Tween<Offset>(
+                                  begin: isNavigatingForward
+                                      ? const Offset(-0.8, 0.0)
+                                      : const Offset(0.8, 0.0),
+                                  end: Offset.zero,
+                                ).animate(animation),
+                                child: FadeTransition(
+                                  opacity: animation,
+                                  child: child,
+                                ),
+                              );
+                            },
+                            child: Column(
+                              key: ValueKey(_currentPage),
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Text(
+                                  _currentPage == 0
+                                      ? LocaleKeys.specialists.tr()
+                                      : LocaleKeys.services.tr(),
+                                  textAlign: TextAlign.center,
+                                  style: context.appTheme.textTheme.titleMedium
+                                      ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: kPrimaryColor,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  LocaleKeys.step_of.tr(
+                                    namedArgs: <String, String>{
+                                      'current': (_currentPage + 1).toString(),
+                                      'total': '2',
+                                    },
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  style: context.appTheme.textTheme.bodySmall
+                                      ?.copyWith(
+                                    color: kGrayColor500,
+                                    fontSize: 10,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      // Next/Complete button
+                      Expanded(
+                        child: ElevatedButton(
+                          statesController: _nextButtonStatesController,
+                          onPressed: _currentPage < 1 && _hasAddedSpecialist
+                              ? () => _pageController.nextPage(
+                                    duration: kAnimationDuration,
+                                    curve: Curves.easeInOut,
+                                  )
+                              : _currentPage == 1 && _hasAddedService
+                                  ? _completeSetup
                                   : null,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: (_currentPage == 0
-                                        ? _hasAddedSpecialist
-                                        : _hasAddedService)
-                                    ? kPrimaryColor
-                                    : kGrayColor500,
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 8),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                          child: Row(
+                            spacing: 4,
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Text(
+                                _currentPage == 0
+                                    ? LocaleKeys.services.tr()
+                                    : LocaleKeys.complete.tr().capitalizeFirst,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              child: Row(
-                                spacing: 6,
-                                mainAxisSize: MainAxisSize.min,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: <Widget>[
-                                  Text(
-                                    _currentPage == 0
-                                        ? LocaleKeys.next.tr()
-                                        : LocaleKeys.complete.tr(),
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                  Icon(
-                                    _currentPage == 0
-                                        ? Icons.arrow_forward
-                                        : Icons.check,
-                                    size: 16,
-                                    color: Colors.white,
-                                  ),
-                                ],
+                              Icon(
+                                _currentPage == 1
+                                    ? Icons.check_circle
+                                    : Icons.arrow_forward,
+                                size: 18,
                               ),
-                            ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
 
               // Page content
@@ -363,6 +415,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
                 child: PageView(
                   controller: _pageController,
                   onPageChanged: _onPageChanged,
+                  // physics: const NeverScrollableScrollPhysics(),
                   children: <Widget>[
                     // Page 1: Specialists
                     _buildSpecialistPage(_createdSpecialists),
@@ -398,112 +451,49 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
       ) ??
       false;
 
-  Widget _buildPageIndicator(int pageIndex, String label) {
-    final bool isActive = _currentPage >= pageIndex;
-    final bool isCompleted =
-        pageIndex == 0 ? _hasAddedSpecialist : _hasAddedService;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: isCompleted
-            ? kPrimaryColor
-            : isActive
-                ? kPrimaryColor.withValues(alpha: 0.1)
-                : kLightGrayColor.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: isActive || isCompleted ? kPrimaryColor : kGrayColor,
-          width: 1,
-        ),
-      ),
-      child: Row(
-        spacing: 6,
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: <Widget>[
-          Container(
-            width: 20,
-            height: 20,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isCompleted
-                  ? Colors.white
-                  : isActive
-                      ? kPrimaryColor
-                      : kGrayColor,
-            ),
-            child: Center(
-              child: isCompleted
-                  ? const Icon(
-                      Icons.check_rounded,
-                      size: 16,
-                      color: kPrimaryColor,
-                    )
-                  : Text(
-                      '${pageIndex + 1}',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: isActive ? Colors.white : kGrayColor500,
-                      ),
-                    ),
-            ),
-          ),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              color: isCompleted
-                  ? kWhiteColor
-                  : isActive
-                      ? kPrimaryColor
-                      : kGrayColor500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildSpecialistPage(List<User> createdSpecialists) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          // Page title
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              LocaleKeys.specialists.tr(),
-              style: context.appTheme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-
           // List of created specialists
           if (createdSpecialists.isNotEmpty)
             SizedBox(
               height: 30,
-              child: ListView.builder(
-                shrinkWrap: true,
+              child: AnimatedList(
+                key: _specialistListKey,
+                initialItemCount: createdSpecialists.length,
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: createdSpecialists.length,
-                itemBuilder: (BuildContext context, int index) {
+                itemBuilder: (
+                  BuildContext context,
+                  int index,
+                  Animation<double> animation,
+                ) {
                   final User specialist = createdSpecialists[index];
-                  return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: kPrimaryColor,
-                      borderRadius: BorderRadius.circular(50),
+                  return SlideTransition(
+                    position: animation.drive(
+                      Tween<Offset>(
+                        begin: const Offset(1, 0),
+                        end: Offset.zero,
+                      ).chain(CurveTween(curve: Curves.easeInOut)),
                     ),
-                    child: Center(
-                      child: Text(
-                        specialist.name,
-                        style: context.textTheme.labelLarge!
-                            .copyWith(color: kWhiteColor),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: kPrimaryColor.withAlpha(25),
+                        borderRadius: BorderRadius.circular(50),
+                        border: Border.all(
+                          color: kPrimaryColor.withAlpha(25),
+                          width: 1,
+                        ),
+                      ),
+                      child: Center(
+                        child: Text(
+                          specialist.name,
+                          style: context.textTheme.labelLarge!
+                              .copyWith(color: kPrimaryColor),
+                        ),
                       ),
                     ),
                   );
@@ -524,41 +514,46 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet> {
   Widget _buildServicePage(List<Service> createdServices) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          // Page title
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              LocaleKeys.the_services.tr(),
-              style: context.appTheme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-
           // List of created services
           if (createdServices.isNotEmpty)
             SizedBox(
               height: 30,
-              child: ListView.builder(
-                shrinkWrap: true,
+              child: AnimatedList(
+                key: _serviceListKey,
+                initialItemCount: createdServices.length,
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: createdServices.length,
-                itemBuilder: (BuildContext context, int index) {
+                itemBuilder: (
+                  BuildContext context,
+                  int index,
+                  Animation<double> animation,
+                ) {
                   final Service service = createdServices[index];
-                  return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: kPrimaryColor,
-                      borderRadius: BorderRadius.circular(50),
+                  return SlideTransition(
+                    position: animation.drive(
+                      Tween<Offset>(
+                        begin: const Offset(1, 0),
+                        end: Offset.zero,
+                      ).chain(CurveTween(curve: Curves.easeInOut)),
                     ),
-                    child: Center(
-                      child: Text(
-                        service.name,
-                        style: context.textTheme.labelLarge!
-                            .copyWith(color: kWhiteColor),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: kPrimaryColor.withAlpha(25),
+                        borderRadius: BorderRadius.circular(50),
+                        border: Border.all(
+                          color: kPrimaryColor.withAlpha(25),
+                          width: 1,
+                        ),
+                      ),
+                      child: Center(
+                        child: Text(
+                          service.name,
+                          style: context.textTheme.labelLarge!
+                              .copyWith(color: kPrimaryColor),
+                        ),
                       ),
                     ),
                   );

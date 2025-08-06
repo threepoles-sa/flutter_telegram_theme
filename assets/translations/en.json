@@ -914,5 +914,6 @@
   "welcome_track_business_desc": "Monitor your salon's performance with detailed reports, analytics, and insights to grow your business.",
   "welcome_customize_salon": "Customize Your Salon",
   "welcome_customize_salon_desc": "Set up your services, working hours, and preferences to match your salon's unique needs.",
-  "welcome_get_started": "Get Started"
+  "welcome_get_started": "Get Started",
+  "step_of": "Step {current} of {total}"
 }

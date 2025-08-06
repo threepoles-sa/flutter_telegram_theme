@@ -74,28 +74,26 @@ class NewReservationMainLayout extends StatelessWidget {
                           .read<NewReservationCubit>()
                           .setCashierMode(!state.cashierMode),
                       child: InfoCard(
-                        title: Flexible(
-                          child: Row(
-                            spacing: 8,
-                            children: <Widget>[
-                              Checkbox(
-                                value: state.cashierMode,
-                                onChanged: (bool? value) {
-                                  context
-                                      .read<NewReservationCubit>()
-                                      .setCashierMode(
-                                        value ?? false,
-                                      );
-                                },
+                        title: Row(
+                          spacing: 8,
+                          children: <Widget>[
+                            Checkbox(
+                              value: state.cashierMode,
+                              onChanged: (bool? value) {
+                                context
+                                    .read<NewReservationCubit>()
+                                    .setCashierMode(
+                                      value ?? false,
+                                    );
+                              },
+                            ),
+                            Expanded(
+                              child: Text(
+                                LocaleKeys.cashier_mode.tr(),
+                                style: textTheme.titleMedium,
                               ),
-                              Expanded(
-                                child: Text(
-                                  LocaleKeys.cashier_mode.tr(),
-                                  style: textTheme.titleMedium,
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                         body: Row(
                           spacing: 12,
@@ -369,26 +367,24 @@ class NewReservationMainLayout extends StatelessWidget {
                         .read<NewReservationCubit>()
                         .updateClintAvailability(),
                     child: InfoCard(
-                      title: Flexible(
-                        child: Row(
-                          spacing: 8,
-                          children: <Widget>[
-                            Checkbox(
-                              value: state.isClintDataEnabled,
-                              onChanged: (bool? value) {
-                                context
-                                    .read<NewReservationCubit>()
-                                    .updateClintAvailability();
-                              },
+                      title: Row(
+                        spacing: 8,
+                        children: <Widget>[
+                          Checkbox(
+                            value: state.isClintDataEnabled,
+                            onChanged: (bool? value) {
+                              context
+                                  .read<NewReservationCubit>()
+                                  .updateClintAvailability();
+                            },
+                          ),
+                          Expanded(
+                            child: Text(
+                              LocaleKeys.customer_information.tr(),
+                              style: textTheme.titleMedium,
                             ),
-                            Expanded(
-                              child: Text(
-                                LocaleKeys.customer_information.tr(),
-                                style: textTheme.titleMedium,
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                       body: AnimatedSize(
                         duration: kFastAnimationDuration,
