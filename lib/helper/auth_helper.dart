@@ -98,7 +98,9 @@ class AuthHelper {
                     shape: BoxShape.circle,
                   ),
                   child: SvgPicture.asset(
-                    isIos ? AppStrings.faceIdImage : AppStrings.fingerprintImage,
+                    isIos
+                        ? AppStrings.faceIdImage
+                        : AppStrings.fingerprintImage,
                     height: 60,
                     width: 60,
                   ),
@@ -236,7 +238,7 @@ class AuthHelper {
     CustomBottomSheet.show(
       context,
       title: LocaleKeys.login_by_password.tr(),
-      height: 300,
+      height: 320,
       isDismissible: false,
       enableDrag: false,
       onCancel: onCancel,
@@ -245,182 +247,161 @@ class AuthHelper {
           builder: (
             BuildContext _,
             setState,
-          ) =>
-              Form(
-            key: formKey,
-            child: Column(
-              children: <Widget>[
-                const Spacer(),
+          ) {
+            
+            Future<void> handleSubmit() async {
+              if (otpRequestStatus.isLoading || requestStatus.isLoading) {
+                return;
+              }
+              if (!(formKey.currentState?.validate() ?? false)) {
+                return;
+              }
+              setState(() => requestStatus = RequestStatus.loading);
+              try {
+                await onSubmitForm.call(passwordController.text, false);
+                if (context.mounted) {
+                  setState(() => requestStatus = RequestStatus.success);
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  setState(() => requestStatus = RequestStatus.initial);
+                  CustomSnackBar.error(
+                    context,
+                    message: LocaleKeys.the_auth_process_was_not_completed.tr(),
+                  );
+                }
+              }
+            }
 
-                // Password
-                Padding(
-                  padding: itemPadding,
-                  child: BorderlessTextField(
-                    autofocus: true,
-                    isTextObscure: !isPasswordVisible,
-                    textInputAction: TextInputAction.done,
-                    controller: passwordController,
-                    enabled:
-                        !(requestStatus.isLoading || otpRequestStatus.isLoading),
-                    labelWidget: RichText(
-                      text: TextSpan(
-                        text: LocaleKeys.password.tr(),
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: kBlackColor900,
-                        ),
-                        children: <TextSpan>[
-                          TextSpan(
-                            text: ' *',
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: kRedColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    suffixWidget: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          isPasswordVisible = !isPasswordVisible;
-                        });
-                      },
-                      child: Icon(
-                        isPasswordVisible
-                            ? Icons.visibility
-                            : Icons.visibility_off,
-                        color: kBlackColor,
-                      ),
-                    ),
-                    validator: (String? value) {
-                      if (value.isBlank) {
-                        return LocaleKeys.please_enter_account_password.tr();
-                      }
-                      return null;
-                    },
-                    onEditingComplete: () async {
-                      // Validate form
-                      if (otpRequestStatus.isLoading ||
-                          requestStatus.isLoading) {
-                        return;
-                      }
-                      if (formKey.currentState?.validate() ?? false) {
-                        // Verify password and switch account
-                        // Start loading
-                        setState(() => requestStatus = RequestStatus.loading);
-
-                        await onSubmitForm.call(
-                          passwordController.text,
-                          false,
-                        );
-
-                        // Stop loading
-                        if (context.mounted) {
-                          setState(() => requestStatus = RequestStatus.success);
-                        }
-                      }
-                    },
-                  ),
-                ),
-                const Spacer(),
-
-                // Confirm button
-                SafeArea(
-                  top: false,
-                  bottom: true,
-                  child: Padding(
+            return Form(
+              key: formKey,
+              child: Column(
+                children: <Widget>[
+                  const Spacer(),
+                  // Password
+                  Padding(
                     padding: itemPadding,
-                    child: IntrinsicHeight(
-                      child: Row(
-                        spacing: 20,
-                        children: <Widget>[
-                          Expanded(
-                            child: IndicatorButton(
-                              text: LocaleKeys.confirm.tr(),
-                              onLoadingText: LocaleKeys.confirming.tr(),
-                              isLoading: requestStatus.isLoading,
-                              onPressed: () async {
-                                if (otpRequestStatus.isLoading ||
-                                    requestStatus.isLoading) {
-                                  return;
-                                }
-
-                                // Validate form
-                                if (formKey.currentState?.validate() ?? false) {
-                                  // Verify password and switch account
-                                  // Start loading
-                                  setState(() {
-                                    requestStatus = RequestStatus.loading;
-                                  });
-
-                                  await onSubmitForm.call(
-                                    passwordController.text,
-                                    false,
-                                  );
-
-                                  // Stop loading
-                                  if (context.mounted) {
-                                    setState(() {
-                                      requestStatus = RequestStatus.success;
-                                    });
-                                  }
-                                }
-                              },
-                            ),
+                    child: BorderlessTextField(
+                      autofocus: true,
+                      isTextObscure: !isPasswordVisible,
+                      textInputAction: TextInputAction.done,
+                      controller: passwordController,
+                      enabled: !(requestStatus.isLoading ||
+                          otpRequestStatus.isLoading),
+                      labelWidget: RichText(
+                        text: TextSpan(
+                          text: LocaleKeys.password.tr(),
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: kBlackColor900,
                           ),
-
-                          // Confirm by OTP
-                          Expanded(
-                            child: ElevatedButton(
-                              style: kElevatedOutlinedButtonTheme,
-                              child: Text(
-                                otpRequestStatus.isLoading
-                                    ? LocaleKeys.sending_verification_code.tr()
-                                    : LocaleKeys.confirm_by_otp.tr(),
-                                textAlign: TextAlign.center,
+                          children: <TextSpan>[
+                            TextSpan(
+                              text: ' *',
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: kRedColor,
                               ),
-                              onPressed: () async {
-                                if (otpRequestStatus.isLoading ||
-                                    requestStatus.isLoading) {
-                                  return;
-                                }
-
-                                // Close the keyboard
-                                if (context.mounted) {
-                                  FocusScope.of(context).unfocus();
-                                }
-
-                                setState(
-                                  () =>
-                                      otpRequestStatus = RequestStatus.loading,
-                                );
-
-                                await onMoveToOTP.call().then(
-                                  (bool value) {
-                                    if (value) {
-                                      appRouter.maybePop();
-                                    }
-                                    return value;
-                                  },
-                                );
-
-                                // Stop loading
-                                if (sheetContext.mounted) {
-                                  setState(
-                                    () => otpRequestStatus =
-                                        RequestStatus.success,
-                                  );
-                                }
-                              },
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
+                      ),
+                      suffixWidget: GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            isPasswordVisible = !isPasswordVisible;
+                          });
+                        },
+                        child: Icon(
+                          isPasswordVisible
+                              ? Icons.visibility
+                              : Icons.visibility_off,
+                          color: kBlackColor,
+                        ),
+                      ),
+                      validator: (String? value) {
+                        if (value.isBlank) {
+                          return LocaleKeys.please_enter_account_password.tr();
+                        }
+                        return null;
+                      },
+                      onEditingComplete: handleSubmit,
+                    ),
+                  ),
+                  const Spacer(),
+                  
+                  // Confirm and Cancel buttons
+                  SafeArea(
+                    top: false,
+                    bottom: true,
+                    child: Padding(
+                      padding: itemPadding,
+                      child: IntrinsicHeight(
+                        child: Row(
+                          spacing: 12,
+                          children: <Widget>[
+                            Expanded(
+                              child: IndicatorButton(
+                                text: LocaleKeys.confirm.tr(),
+                                onLoadingText: LocaleKeys.confirming.tr(),
+                                isLoading: requestStatus.isLoading,
+                                onPressed: () {
+                                  if (requestStatus.isLoading ||
+                                      otpRequestStatus.isLoading) {
+                                    return;
+                                  }
+                                  if (passwordController.text.isEmpty) {
+                                    return;
+                                  }
+                                  handleSubmit();
+                                },
+                              ),
+                            ),
+                            Expanded(
+                              child: ElevatedButton(
+                                style: kElevatedOutlinedButtonTheme,
+                                onPressed: otpRequestStatus.isLoading ||
+                                        requestStatus.isLoading
+                                    ? null
+                                    : () async {
+                                        if (context.mounted) {
+                                          FocusScope.of(context).unfocus();
+                                        }
+                                        setState(
+                                          () => otpRequestStatus =
+                                              RequestStatus.loading,
+                                        );
+                                        await onMoveToOTP
+                                            .call()
+                                            .then((bool value) {
+                                          if (value) {
+                                            appRouter.maybePop();
+                                          }
+                                          return value;
+                                        });
+                                        if (sheetContext.mounted) {
+                                          setState(
+                                            () => otpRequestStatus =
+                                                RequestStatus.success,
+                                          );
+                                        }
+                                      },
+                                child: Text(
+                                  otpRequestStatus.isLoading
+                                      ? LocaleKeys.sending_verification_code
+                                          .tr()
+                                      : LocaleKeys.confirm_by_otp.tr(),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
