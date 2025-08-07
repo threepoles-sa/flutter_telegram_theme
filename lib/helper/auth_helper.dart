@@ -259,9 +259,10 @@ class AuthHelper {
                   child: BorderlessTextField(
                     autofocus: true,
                     isTextObscure: !isPasswordVisible,
+                    textInputAction: TextInputAction.done,
                     controller: passwordController,
                     enabled:
-                        !requestStatus.isLoading || !otpRequestStatus.isLoading,
+                        !(requestStatus.isLoading || otpRequestStatus.isLoading),
                     labelWidget: RichText(
                       text: TextSpan(
                         text: LocaleKeys.password.tr(),
@@ -299,6 +300,10 @@ class AuthHelper {
                     },
                     onEditingComplete: () async {
                       // Validate form
+                      if (otpRequestStatus.isLoading ||
+                          requestStatus.isLoading) {
+                        return;
+                      }
                       if (formKey.currentState?.validate() ?? false) {
                         // Verify password and switch account
                         // Start loading
