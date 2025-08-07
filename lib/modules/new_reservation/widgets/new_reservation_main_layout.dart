@@ -562,7 +562,8 @@ class NewReservationMainLayout extends StatelessWidget {
                             current.availableServicesPackages ||
                         previous.selectedServicesPackages !=
                             current.selectedServicesPackages ||
-                        previous.selectedServices != current.selectedServices,
+                        previous.selectedServices != current.selectedServices ||
+                        previous.requestStatus != current.requestStatus,
                     builder: (
                       BuildContext context,
                       NewReservationState state,
@@ -696,6 +697,7 @@ class NewReservationMainLayout extends StatelessWidget {
                                                   textTheme,
                                                   service,
                                                   currency,
+                                                  state.requestStatus.isLoading,
                                                 ),
                                               ),
                                             )
@@ -829,6 +831,7 @@ class NewReservationMainLayout extends StatelessWidget {
     TextTheme textTheme,
     AbstractService service,
     String currency,
+    bool readOnly,
   ) =>
       CustomListTile(
         selectable: false,
@@ -885,15 +888,15 @@ class NewReservationMainLayout extends StatelessWidget {
             Icons.remove_circle,
             color: kRedColor,
           ),
-          onPressed: () {
-            service is Service
-                ? context.read<NewReservationCubit>().onSelectService(service)
-                : service is ServicesPackage
-                    ? context
-                        .read<NewReservationCubit>()
-                        .onSelectServicesPackage(service)
-                    : null;
-          },
+          onPressed: () => readOnly
+              ? null
+              : service is Service
+                  ? context.read<NewReservationCubit>().onSelectService(service)
+                  : service is ServicesPackage
+                      ? context
+                          .read<NewReservationCubit>()
+                          .onSelectServicesPackage(service)
+                      : null,
         ),
       );
 }
