@@ -6,7 +6,6 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/widgets/indicator_button.dart';
 
 /// A welcome sheet for new users that introduces them to the app's main features
 class WelcomeSheet extends StatefulWidget {
@@ -233,10 +232,7 @@ class _WelcomeSheetState extends State<WelcomeSheet>
                   ),
 
                   // PageView
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxHeight: 550,
-                    ),
+                  Expanded(
                     child: PageView.builder(
                       physics: const NeverScrollableScrollPhysics(),
                       controller: _pageController,
@@ -267,7 +263,7 @@ class _WelcomeSheetState extends State<WelcomeSheet>
                                         color: page.color,
                                       ),
                                     ),
-                                    const SizedBox(height: 32),
+                                    const Gap(32),
 
                                     // Title
                                     Text(
@@ -278,7 +274,7 @@ class _WelcomeSheetState extends State<WelcomeSheet>
                                       ),
                                       textAlign: TextAlign.center,
                                     ),
-                                    const SizedBox(height: 16),
+                                    const Gap(16),
 
                                     // Description
                                     Text(
@@ -421,70 +417,67 @@ class _WelcomeSheetState extends State<WelcomeSheet>
           const Gap(32),
 
           // Setup steps list
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 400),
-              child: ListView.separated(
-                itemCount: setupSteps.length,
-                shrinkWrap: true,
-                physics: const BouncingScrollPhysics(),
-                separatorBuilder: (BuildContext context, int index) =>
-                    const Gap(16),
-                itemBuilder: (BuildContext context, int index) {
-                  final SetupStep step = setupSteps[index];
-                  final List<Color> colors =
-                      stepColors[index % stepColors.length];
-                  return Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: colors[1],
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      children: <Widget>[
-                        // Step icon
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: colors[0].withAlpha(90),
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          child: Icon(
-                            step.icon,
-                            color: colors[0],
-                            size: 24,
-                          ),
+          Flexible(
+            child: ListView.separated(
+              itemCount: setupSteps.length,
+              shrinkWrap: true,
+              physics: const BouncingScrollPhysics(),
+              separatorBuilder: (BuildContext context, int index) =>
+                  const Gap(16),
+              itemBuilder: (BuildContext context, int index) {
+                final SetupStep step = setupSteps[index];
+                final List<Color> colors =
+                    stepColors[index % stepColors.length];
+                return Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: colors[1],
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      // Step icon
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: colors[0].withAlpha(90),
+                          borderRadius: BorderRadius.circular(24),
                         ),
-                        const Gap(16),
-
-                        // Step content
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(
-                                step.title,
-                                style: textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: kBlackColor,
-                                ),
-                              ),
-                              const Gap(4),
-                              Text(
-                                step.description,
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: kGrayColor500,
-                                ),
-                              ),
-                            ],
-                          ),
+                        child: Icon(
+                          step.icon,
+                          color: colors[0],
+                          size: 24,
                         ),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                      ),
+                      const Gap(16),
+            
+                      // Step content
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              step.title,
+                              style: textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: kBlackColor,
+                              ),
+                            ),
+                            const Gap(4),
+                            Text(
+                              step.description,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: kGrayColor500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
           ),
         ],
