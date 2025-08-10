@@ -61,6 +61,8 @@
 	<string>This app needs access to location when open.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Access to photos to pick user images or salons logos</string>
+	<key>NSContactsUsageDescription</key>
+	<string>This app needs access to contacts to create a specialist from your contacts</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UIBackgroundModes</key>

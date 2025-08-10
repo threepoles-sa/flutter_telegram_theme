@@ -1,10 +1,21 @@
 # Changelog
 
+## 1.3.0
+
+- Feat: Import specialist & supplier data from contacts.
+- Fix: Updated payment logic to strictly prevent users from entering cash and credit values whose sum exceeds the actual price in the purchase form. Both fields now automatically cap input to ensure the total never exceeds the allowed amount.
+- Fix: Cash & Credit fields in the purchase form now correctly handle values, ensuring accurate calculations and preventing overflow errors.
+
+
+## 1.2.1
+
+- Chore: Upgrade Android compile SDK version to 36.
 
 ## 1.2.0
 
 - Feat: Replace fingerprint image with SVG and add face ID support for iOS.
 - Feat: Add logout request to clear user session and cached data.
+- Feat: New onboarding sheet for new salons. If a salon has no specialists and no services, owners are guided through a two-page setup (specialist and service creation) using a modern modal sheet.
 - Fix: Update completion percentage calculation after reservation 
 
 

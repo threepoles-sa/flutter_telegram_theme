@@ -5,6 +5,8 @@ import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:flutter_contacts/flutter_contacts.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -46,6 +48,7 @@ import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/helper/app_permission_helper.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart' hide Country;
@@ -172,13 +175,12 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final StackRouter appRouter = context.router;
 
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(LocaleKeys.adding_purchase.tr()),
+          title: Text(LocaleKeys.add_purchase.tr()),
         ),
         body: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
@@ -239,7 +241,6 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                         canPop: state.activeIndex == 0,
                         onPopInvoked: (bool value) {
                           if (value) {
-                            appRouter.maybePop();
                           } else {
                             sendStepChangedEvent(state.activeIndex - 1);
                             context

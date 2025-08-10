@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -16,6 +15,7 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/referenceable_order_item.dart';
@@ -197,7 +197,10 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
       // Retrieve all the specialists
       if (currentSpecialistId == null)
-        _userRepository.getUsers(withoutAdmin: true, onlyActive: true).then(
+        _userRepository.getFilteredUsers(
+          statuses: <String>[ElementStatus.active.name],
+          roles: <String>[UserRole.specialist.value, UserRole.supervisor.value],
+        ).then(
               (Either<ApiException, List<User>> value) => value.fold(
                 (ApiException l) => logger.e('Get users error: ${l.message}'),
                 (List<User> r) => specialists.addAll(r),
