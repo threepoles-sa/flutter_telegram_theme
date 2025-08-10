@@ -399,10 +399,12 @@ class NewReservationMainLayout extends StatelessWidget {
                               position: Tween<Offset>(
                                 begin: const Offset(0, -0.3),
                                 end: Offset.zero,
-                              ).animate(CurvedAnimation(
-                                parent: animation,
-                                curve: Curves.easeInOut,
-                              )),
+                              ).animate(
+                                CurvedAnimation(
+                                  parent: animation,
+                                  curve: Curves.easeInOut,
+                                ),
+                              ),
                               child: child,
                             ),
                           ),
@@ -483,10 +485,7 @@ class NewReservationMainLayout extends StatelessWidget {
                         ],
                       ),
                     ),
-                    bodyPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
-                    ),
+                    bodyPadding: const EdgeInsets.all(12),
                     body: BlocBuilder<NewReservationCubit, NewReservationState>(
                       buildWhen: (
                         NewReservationState previous,
@@ -499,18 +498,56 @@ class NewReservationMainLayout extends StatelessWidget {
                         BuildContext context,
                         NewReservationState state,
                       ) =>
-                          state.availableUsers.isEmpty
-                              ? Center(
-                                  child: Text(
-                                    LocaleKeys
-                                        .you_dont_have_specialists_in_your_salon
-                                        .tr(),
-                                    softWrap: true,
-                                    maxLines: 3,
-                                    textAlign: TextAlign.center,
-                                    style: textTheme.titleMedium?.copyWith(
-                                      color: kGrayColor500,
-                                    ),
+                          state.availableUsers.isBlank
+                              ? Padding(
+                                  padding: const EdgeInsets.all(8),
+                                  child: Column(
+                                    spacing: 16,
+                                    children: <Widget>[
+                                      Text(
+                                        LocaleKeys
+                                            .you_dont_have_specialists_in_your_salon
+                                            .tr(),
+                                        softWrap: true,
+                                        maxLines: 3,
+                                        textAlign: TextAlign.center,
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: kGrayColor500,
+                                        ),
+                                      ),
+
+                                      // Show specialists setup sheet
+                                      BlocBuilder<NewReservationCubit,
+                                          NewReservationState>(
+                                        buildWhen: (
+                                          NewReservationState previous,
+                                          NewReservationState current,
+                                        ) =>
+                                            previous.availableUsers !=
+                                                current.availableUsers ||
+                                            previous.availableServices !=
+                                                current.availableServices,
+                                        builder: (
+                                          BuildContext context,
+                                          NewReservationState state,
+                                        ) =>
+                                            ElevatedButton.icon(
+                                          onPressed: () => SalonSetupHelper
+                                              .showNewSalonSetupSheet(
+                                            context,
+                                            availableServices:
+                                                state.availableServices,
+                                            availableUsers: <User>[],
+                                          ),
+                                          icon: const Icon(
+                                            Icons.person_add_alt_1_outlined,
+                                          ),
+                                          label: Text(
+                                            LocaleKeys.add_specialists.tr(),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 )
                               : ResponsiveGridList(
@@ -521,18 +558,20 @@ class NewReservationMainLayout extends StatelessWidget {
                                   verticalGridSpacing: 12,
                                   horizontalGridSpacing: 12,
                                   children: state.availableUsers
-                                      .map((User specialist) =>
-                                          SmallSpecialistCard(
-                                            specialist: specialist,
-                                            isSelected:
-                                                state.selectedSpecialistId ==
-                                                    specialist.id,
-                                            onTap: () => context
-                                                .read<NewReservationCubit>()
-                                                .onSelectSpecialist(
-                                                  specialist.id ?? '0',
-                                                ),
-                                          ))
+                                      .map(
+                                        (User specialist) =>
+                                            SmallSpecialistCard(
+                                          specialist: specialist,
+                                          isSelected:
+                                              state.selectedSpecialistId ==
+                                                  specialist.id,
+                                          onTap: () => context
+                                              .read<NewReservationCubit>()
+                                              .onSelectSpecialist(
+                                                specialist.id ?? '0',
+                                              ),
+                                        ),
+                                      )
                                       .toList(),
                                 ),
                     ),
@@ -620,14 +659,12 @@ class NewReservationMainLayout extends StatelessWidget {
                                   ),
                               ],
                             ),
-                            body: selectedServices.isEmpty
+                            body: state.availableServices.isBlank &&
+                                    state.availableServicesPackages.isBlank
                                 ? Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 20,
-                                    ),
+                                    padding: const EdgeInsets.all(20),
                                     child: Column(
-                                      spacing: 20,
+                                      spacing: 16,
                                       children: <Widget>[
                                         Text(
                                           LocaleKeys.there_are_no_services.tr(),
@@ -637,109 +674,166 @@ class NewReservationMainLayout extends StatelessWidget {
                                             color: kDarkWhiteColor500,
                                           ),
                                         ),
-                                        GestureDetector(
-                                          onTap: () => pickServices(
-                                            context: context,
-                                            state: state,
-                                            currency: currency,
-                                          ),
-                                          child: RichText(
-                                            text: TextSpan(
-                                              children: <InlineSpan>[
-                                                const WidgetSpan(
-                                                  child: Padding(
-                                                    padding:
-                                                        EdgeInsetsDirectional
-                                                            .only(end: 8),
-                                                    child: Icon(
-                                                      Icons.add_circle_outline,
-                                                      color: kPrimaryColor,
-                                                    ),
-                                                  ),
-                                                ),
-                                                TextSpan(
-                                                  text: LocaleKeys.add_services
-                                                      .tr(),
-                                                  style: textTheme.titleMedium
-                                                      ?.copyWith(
-                                                    color: kPrimaryColor,
-                                                  ),
-                                                ),
-                                              ],
+                                        BlocBuilder<NewReservationCubit,
+                                            NewReservationState>(
+                                          buildWhen: (
+                                            NewReservationState previous,
+                                            NewReservationState current,
+                                          ) =>
+                                              previous.availableUsers !=
+                                                  current.availableUsers ||
+                                              previous.availableServices !=
+                                                  current.availableServices,
+                                          builder: (
+                                            BuildContext context,
+                                            NewReservationState state,
+                                          ) =>
+                                              ElevatedButton.icon(
+                                            onPressed: () => SalonSetupHelper
+                                                .showNewSalonSetupSheet(
+                                              context,
+                                              availableServices:
+                                                  state.availableServices,
+                                              availableUsers: <User>[],
+                                            ),
+                                            icon: const Icon(
+                                              Icons.content_cut_rounded,
+                                            ),
+                                            label: Text(
+                                              LocaleKeys.add_services.tr(),
                                             ),
                                           ),
                                         ),
                                       ],
                                     ),
                                   )
-                                : Column(
-                                    children: <Widget>[
-                                      ResponsiveGridList(
-                                        listViewBuilderOptions:
-                                            kStaticListViewOptionsRGL,
-                                        minItemWidth: 120,
-                                        maxItemsPerRow: 2,
-                                        horizontalGridMargin: 12,
-                                        verticalGridMargin: 12,
-                                        verticalGridSpacing: 12,
-                                        horizontalGridSpacing: 12,
-                                        children: selectedServices
-                                            .map(
-                                              (AbstractService service) =>
-                                                  ConstrainedBox(
-                                                constraints:
-                                                    const BoxConstraints(
-                                                  maxWidth: 280,
-                                                  minWidth: 120,
-                                                ),
-                                                child: getServiceCard(
-                                                  context,
-                                                  textTheme,
-                                                  service,
-                                                  currency,
-                                                  state.requestStatus.isLoading,
-                                                ),
-                                              ),
-                                            )
-                                            .toList(),
-                                      ),
-
-                                      // Total price
-                                      Container(
-                                        padding: const EdgeInsets.all(14),
-                                        color: kPrimaryColor200,
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
+                                : selectedServices.isEmpty
+                                    ? Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 20,
+                                        ),
+                                        child: Column(
+                                          spacing: 20,
                                           children: <Widget>[
                                             Text(
-                                              LocaleKeys.total.tr(),
+                                              LocaleKeys.there_are_no_services
+                                                  .tr(),
+                                              softWrap: true,
                                               style: textTheme.titleMedium
                                                   ?.copyWith(
-                                                fontWeight: FontWeight.bold,
+                                                color: kDarkWhiteColor500,
                                               ),
                                             ),
-                                            MoneyText(
-                                              currency: currency,
-                                              value:
-                                                  selectedServices.fold<double>(
-                                                0,
-                                                (
-                                                  double sum,
-                                                  AbstractService service,
-                                                ) =>
-                                                    sum + service.price,
+                                            GestureDetector(
+                                              onTap: () => pickServices(
+                                                context: context,
+                                                state: state,
+                                                currency: currency,
                                               ),
-                                              valueStyle: textTheme.titleMedium
-                                                  ?.copyWith(
-                                                fontWeight: FontWeight.bold,
+                                              child: RichText(
+                                                text: TextSpan(
+                                                  children: <InlineSpan>[
+                                                    const WidgetSpan(
+                                                      child: Padding(
+                                                        padding:
+                                                            EdgeInsetsDirectional
+                                                                .only(end: 8),
+                                                        child: Icon(
+                                                          Icons
+                                                              .add_circle_outline,
+                                                          color: kPrimaryColor,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    TextSpan(
+                                                      text: LocaleKeys
+                                                          .add_services
+                                                          .tr(),
+                                                      style: textTheme
+                                                          .titleMedium
+                                                          ?.copyWith(
+                                                        color: kPrimaryColor,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
                                               ),
                                             ),
                                           ],
                                         ),
+                                      )
+                                    : Column(
+                                        children: <Widget>[
+                                          ResponsiveGridList(
+                                            listViewBuilderOptions:
+                                                kStaticListViewOptionsRGL,
+                                            minItemWidth: 120,
+                                            maxItemsPerRow: 2,
+                                            horizontalGridMargin: 12,
+                                            verticalGridMargin: 12,
+                                            verticalGridSpacing: 12,
+                                            horizontalGridSpacing: 12,
+                                            children: selectedServices
+                                                .map(
+                                                  (AbstractService service) =>
+                                                      ConstrainedBox(
+                                                    constraints:
+                                                        const BoxConstraints(
+                                                      maxWidth: 280,
+                                                      minWidth: 120,
+                                                    ),
+                                                    child: getServiceCard(
+                                                      context,
+                                                      textTheme,
+                                                      service,
+                                                      currency,
+                                                      state.requestStatus
+                                                          .isLoading,
+                                                    ),
+                                                  ),
+                                                )
+                                                .toList(),
+                                          ),
+
+                                          // Total price
+                                          Container(
+                                            padding: const EdgeInsets.all(14),
+                                            color: kPrimaryColor200,
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: <Widget>[
+                                                Text(
+                                                  LocaleKeys.total.tr(),
+                                                  style: textTheme.titleMedium
+                                                      ?.copyWith(
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                                MoneyText(
+                                                  currency: currency,
+                                                  value: selectedServices
+                                                      .fold<double>(
+                                                    0,
+                                                    (
+                                                      double sum,
+                                                      AbstractService service,
+                                                    ) =>
+                                                        sum + service.price,
+                                                  ),
+                                                  valueStyle: textTheme
+                                                      .titleMedium
+                                                      ?.copyWith(
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
-                                  ),
                           ),
                         ],
                       );
