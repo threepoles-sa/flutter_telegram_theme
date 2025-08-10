@@ -607,6 +607,7 @@ class NewReservationMainLayout extends StatelessWidget {
                       BuildContext context,
                       NewReservationState state,
                     ) {
+                      final bool isLoading = state.requestStatus.isLoading;
                       final List<AbstractService> selectedServices =
                           <AbstractService>[
                         ...state.selectedServicesPackages,
@@ -626,11 +627,15 @@ class NewReservationMainLayout extends StatelessWidget {
                                 if (selectedServices.isNotEmpty)
                                   GestureDetector(
                                     behavior: HitTestBehavior.opaque,
-                                    onTap: () => pickServices(
-                                      context: context,
-                                      state: state,
-                                      currency: currency,
-                                    ),
+                                    onTap: isLoading
+                                        ? null
+                                        : () async {
+                                            await pickServices(
+                                              context: context,
+                                              state: state,
+                                              currency: currency,
+                                            );
+                                          },
                                     child: RichText(
                                       text: TextSpan(
                                         children: <InlineSpan>[
@@ -689,13 +694,15 @@ class NewReservationMainLayout extends StatelessWidget {
                                             NewReservationState state,
                                           ) =>
                                               ElevatedButton.icon(
-                                            onPressed: () => SalonSetupHelper
-                                                .showNewSalonSetupSheet(
-                                              context,
-                                              availableServices:
-                                                  state.availableServices,
-                                              availableUsers: <User>[],
-                                            ),
+                                            onPressed: () => isLoading
+                                                ? null
+                                                : SalonSetupHelper
+                                                    .showNewSalonSetupSheet(
+                                                    context,
+                                                    availableServices:
+                                                        state.availableServices,
+                                                    availableUsers: <User>[],
+                                                  ),
                                             icon: const Icon(
                                               Icons.content_cut_rounded,
                                             ),
@@ -726,11 +733,13 @@ class NewReservationMainLayout extends StatelessWidget {
                                               ),
                                             ),
                                             GestureDetector(
-                                              onTap: () => pickServices(
-                                                context: context,
-                                                state: state,
-                                                currency: currency,
-                                              ),
+                                              onTap: () => isLoading
+                                                  ? null
+                                                  : pickServices(
+                                                      context: context,
+                                                      state: state,
+                                                      currency: currency,
+                                                    ),
                                               child: RichText(
                                                 text: TextSpan(
                                                   children: <InlineSpan>[
