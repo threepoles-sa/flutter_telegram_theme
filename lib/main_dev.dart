@@ -23,6 +23,7 @@ import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/hive/hive_registrar.g.dart';
 import 'package:three_poles_core_app/data/models/enums/flavor.dart';
+import 'package:three_poles_core_app/widgets/language_resolver_initializer.dart';
 
 /// The main entry point of the application.
 /// Initializes the necessary dependencies, sets up the app router,
@@ -101,8 +102,10 @@ void main() async {
             supportedLocales: const <Locale>[kArLocale, kEnLocale],
             fallbackLocale: kEnLocale,
             path: 'assets/translations',
-            child: MyApp(
-              appRouter: appRouter,
+            child: LanguageResolverInitializer(
+              child: MyApp(
+                appRouter: appRouter,
+              ),
             ),
           ),
         ),
