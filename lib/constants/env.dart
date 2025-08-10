@@ -58,6 +58,12 @@ final class Env {
         prod: () => EnvProd.googleMapsPlacesKeyWeb,
       );
 
+  static int get googleCloudProjectNumber => _get(
+        dev: () => EnvDev.googleCloudProjectNumber,
+        staging: () => EnvStaging.googleCloudProjectNumber,
+        prod: () => EnvProd.googleCloudProjectNumber,
+      );
+
   static String get postHogApiKey => _get(
         dev: () => EnvDev.postHogApiKey,
         staging: () => EnvStaging.postHogApiKey,

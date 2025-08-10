@@ -121,6 +121,8 @@ dependencies:
   firebase_remote_config: ^5.4.4
   firebase_core: ^3.13.1
   device_region: ^1.4.0
+  flutter_terminal_sdk:
+    path: ../flutter_terminal_sdk 
 
   # Core
   three_poles_core_app:
