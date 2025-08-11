@@ -554,6 +554,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.1"
+  dynamic_page:
+    dependency: "direct main"
+    description:
+      path: "../tp_flutter_packages/packages/dynamic_page"
+      relative: true
+    source: path
+    version: "0.0.1"
   easy_localization:
     dependency: "direct main"
     description:
@@ -1226,10 +1233,10 @@ packages:
     dependency: transitive
     description:
       name: hive_ce
-      sha256: "192b7334299e3672efa1f85d544fef0091c5c592be5caada61417e37723addc6"
+      sha256: "708bb39050998707c5d422752159f91944d3c81ab42d80e1bd0ee37d8e130658"
       url: "https://pub.dev"
     source: hosted
-    version: "2.11.2"
+    version: "2.11.3"
   hive_ce_flutter:
     dependency: "direct main"
     description:
