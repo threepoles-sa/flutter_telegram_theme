@@ -7,6 +7,7 @@ class ListsState extends Equatable {
   final bool isSpecialistsCompleted;
   final bool isServicesCompleted;
   final bool isWorkingHoursCompleted;
+  final String? appVersion;
 
   const ListsState({
     required this.salon,
@@ -14,6 +15,7 @@ class ListsState extends Equatable {
     this.isSpecialistsCompleted = false,
     this.isServicesCompleted = false,
     this.isWorkingHoursCompleted = false,
+    this.appVersion,
   });
 
   bool get isSalonSetupDone =>
@@ -25,6 +27,7 @@ class ListsState extends Equatable {
     bool? isSpecialistsCompleted,
     bool? isServicesCompleted,
     bool? isWorkingHoursCompleted,
+    String? appVersion,
   }) =>
       ListsState(
         salon: salon ?? this.salon,
@@ -34,15 +37,17 @@ class ListsState extends Equatable {
         isServicesCompleted: isServicesCompleted ?? this.isServicesCompleted,
         isWorkingHoursCompleted:
             isWorkingHoursCompleted ?? this.isWorkingHoursCompleted,
+        appVersion: appVersion ?? this.appVersion,
       );
 
   @override
-  List<Object> get props => <Object>[
+  List<Object?> get props => <Object?>[
         salon,
         user,
         isSalonSetupDone,
         isSpecialistsCompleted,
         isServicesCompleted,
         isWorkingHoursCompleted,
+        appVersion ,
       ];
 }

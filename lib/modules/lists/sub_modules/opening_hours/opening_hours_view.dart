@@ -753,64 +753,67 @@ class OpeningHoursView extends StatelessWidget {
 
                 // Submit button
                 if (isUserAdmin)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 20.0,
-                      horizontal: 8,
-                    ),
-                    child: BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
-                      builder:
-                          (BuildContext context, OpeningHoursState state) =>
-                              IndicatorButton(
-                        isLoading: state.requestStatus.isLoading,
-                        text: LocaleKeys.save_changes.tr(),
-                        onLoadingText: LocaleKeys.saving_changes.tr(),
-                        onPressed: () async {
-                          if (!isFunctionActionAccessible(context) ||
-                              state.requestStatus.isLoading) {
-                            return;
-                          }
-                          _eventSender?.addEvent(
-                            AnalyticsEvent(
-                              _eventTags.settingsChanged,
-                              properties: <String, dynamic>{
-                                'item_type': 'opening_hours',
-                                'action': 'submit',
-                                'weekdays': state.weekDays
-                                    .map((WeekDay w) => w.toJson())
-                                    .toList(),
-                              },
-                            ),
-                          );
-                          await context
-                              .read<OpeningHoursCubit>()
-                              .submitForm()
-                              .then(
-                                (Either<String, void> value) => value.fold(
-                                  (String message) {
-                                    if (message == AppStrings.noChanges) {
-                                      CustomSnackBar.warning(
-                                        context,
-                                        message: LocaleKeys
-                                            .there_are_no_changes_to_save
-                                            .tr(),
+                  SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 8,
+                        horizontal: 12,
+                      ),
+                      child: BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
+                        builder:
+                            (BuildContext context, OpeningHoursState state) =>
+                                IndicatorButton(
+                          isLoading: state.requestStatus.isLoading,
+                          text: LocaleKeys.save_changes.tr(),
+                          onLoadingText: LocaleKeys.saving_changes.tr(),
+                          onPressed: () async {
+                            if (!isFunctionActionAccessible(context) ||
+                                state.requestStatus.isLoading) {
+                              return;
+                            }
+                            _eventSender?.addEvent(
+                              AnalyticsEvent(
+                                _eventTags.settingsChanged,
+                                properties: <String, dynamic>{
+                                  'item_type': 'opening_hours',
+                                  'action': 'submit',
+                                  'weekdays': state.weekDays
+                                      .map((WeekDay w) => w.toJson())
+                                      .toList(),
+                                },
+                              ),
+                            );
+                            await context
+                                .read<OpeningHoursCubit>()
+                                .submitForm()
+                                .then(
+                                  (Either<String, void> value) => value.fold(
+                                    (String message) {
+                                      if (message == AppStrings.noChanges) {
+                                        CustomSnackBar.warning(
+                                          context,
+                                          message: LocaleKeys
+                                              .there_are_no_changes_to_save
+                                              .tr(),
+                                        );
+                                      } else {
+                                        context.showErrorSnackBar(
+                                          message: message,
+                                        );
+                                      }
+                                    },
+                                    (r) {
+                                      context.showSuccessSnackBar(
+                                        message: LocaleKeys.changes_saved.tr(),
                                       );
-                                    } else {
-                                      context.showErrorSnackBar(
-                                        message: message,
-                                      );
-                                    }
-                                  },
-                                  (r) {
-                                    context.showSuccessSnackBar(
-                                      message: LocaleKeys.changes_saved.tr(),
-                                    );
 
-                                    onWeekDaysChanged?.call(state.weekDays);
-                                  },
-                                ),
-                              );
-                        },
+                                      onWeekDaysChanged?.call(state.weekDays);
+                                    },
+                                  ),
+                                );
+                          },
+                        ),
                       ),
                     ),
                   ),

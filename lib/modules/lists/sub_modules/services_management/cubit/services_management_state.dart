@@ -5,6 +5,8 @@ class ServicesManagementState extends Equatable {
 
   final List<Service> selectedServices;
   final List<ServicesPackage> selectedServicePackages;
+  final bool isNewSalon;
+  final List<String> commonServices;
 
   final RequestStatus moduleStatus;
   final RequestStatus requestStatus;
@@ -14,15 +16,19 @@ class ServicesManagementState extends Equatable {
     this.selectedServicePackages = const <ServicesPackage>[],
     this.requestStatus = RequestStatus.initial,
     this.moduleStatus = RequestStatus.initial,
+    this.isNewSalon = false,
     this.tabIndex = 0,
+    this.commonServices = const <String>[],
   });
 
   ServicesManagementState copyWith({
     int? tabIndex,
     List<Service>? selectedServices,
     List<ServicesPackage>? selectedServicePackages,
+    bool? isNewSalon,
     RequestStatus? requestStatus,
     RequestStatus? moduleStatus,
+    List<String>? commonServices,
   }) =>
       ServicesManagementState(
         tabIndex: tabIndex ?? this.tabIndex,
@@ -31,14 +37,18 @@ class ServicesManagementState extends Equatable {
             selectedServicePackages ?? this.selectedServicePackages,
         requestStatus: requestStatus ?? this.requestStatus,
         moduleStatus: moduleStatus ?? this.moduleStatus,
+        isNewSalon: isNewSalon ?? this.isNewSalon,
+        commonServices: commonServices ?? this.commonServices,
       );
 
   @override
   List<Object> get props => <Object>[
         tabIndex,
+        isNewSalon,
         selectedServices,
         selectedServicePackages,
         requestStatus,
         moduleStatus,
+        commonServices,
       ];
 }

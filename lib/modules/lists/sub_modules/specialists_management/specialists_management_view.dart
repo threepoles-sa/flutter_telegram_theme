@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -310,8 +311,10 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                                         color: Colors.white,
                                                         shape: BoxShape.circle,
                                                       ),
-                                                      child: Image.asset(
+                                                      child: SvgPicture.asset(
                                                         AppStrings.crown,
+                                                        height: 30,
+                                                        width: 30,
                                                       ),
                                                     )
                                                   : null,
@@ -432,31 +435,39 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
               ),
 
               // Add new specialist button
-              BlocBuilder<SpecialistsManagementCubit,
-                  SpecialistsManagementState>(
-                builder:
-                    (BuildContext context, SpecialistsManagementState state) =>
-                        Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: ElevatedButton(
-                      onPressed: () async => isFunctionActionAccessible()
-                          ? await appRouter.push(
-                              SpecialistEditingRoute(
-                                onSpecialistAdded: (User? specialist) {
-                                  if (specialist != null) {
-                                    context
-                                        .read<SpecialistsManagementCubit>()
-                                        .addNewSpecialist(specialist);
-                                  }
-                                  widget.onSpecialistAdded?.call();
-                                },
-                              ),
-                            )
-                          : null,
-                      child: Text(
-                        LocaleKeys.add_new_specialist.tr(),
+              SafeArea(
+                top: false,
+                child: BlocBuilder<SpecialistsManagementCubit,
+                    SpecialistsManagementState>(
+                  builder: (
+                    BuildContext context,
+                    SpecialistsManagementState state,
+                  ) =>
+                      Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 8,
+                        horizontal: 12,
+                      ),
+                      child: ElevatedButton(
+                        onPressed: () async => isFunctionActionAccessible()
+                            ? await appRouter.push(
+                                SpecialistEditingRoute(
+                                  onSpecialistAdded: (User? specialist) {
+                                    if (specialist != null) {
+                                      context
+                                          .read<SpecialistsManagementCubit>()
+                                          .addNewSpecialist(specialist);
+                                    }
+                                    widget.onSpecialistAdded?.call();
+                                  },
+                                ),
+                              )
+                            : null,
+                        child: Text(
+                          LocaleKeys.add_new_specialist.tr(),
+                        ),
                       ),
                     ),
                   ),

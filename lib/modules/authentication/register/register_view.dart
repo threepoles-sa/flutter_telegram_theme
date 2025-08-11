@@ -973,7 +973,7 @@ class _RegisterViewState extends State<RegisterView> {
                           focusNode: _passwordFocusNode,
                           controller: _passwordController,
                           enabled: !state.requestStatus.isLoading,
-                          textInputAction: TextInputAction.next,
+                          textInputAction: TextInputAction.done,
                           keyboardType: TextInputType.visiblePassword,
                           isTextObscure: state.isPasswordObscure,
                           isFocused: state.currentFocusNode == 'password',

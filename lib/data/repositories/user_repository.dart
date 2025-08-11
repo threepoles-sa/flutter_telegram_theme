@@ -378,6 +378,7 @@ class UserRepository extends AbstractRepository {
               (response['included'] as List<dynamic>).firstWhereOrNull(
                     (element) =>
                         element is Map<String, dynamic> &&
+                        element['type'] == 'users' &&
                         element['id'] == userId,
                   ) ??
                   <String, dynamic>{};

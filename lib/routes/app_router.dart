@@ -113,7 +113,7 @@ class AppRouter extends RootStackRouter {
           page: SwitchAccountRoute.page,
           path: '/${DeepLinks.switchAccount}',
           guards: <AutoRouteGuard>[CheckDataGuard(), SwitchAccountGuard()],
-        ),
+        ), // New Reservation
 
         // **************************
         // * App Routes             *
@@ -126,6 +126,15 @@ class AppRouter extends RootStackRouter {
             AuthRouteGuard(),
           ],
           children: <AutoRoute>[
+            AutoRoute(
+              page: NewReservationRoute.page,
+              path: DeepLinks.newReservation,
+              restorationId: (RouteMatch route) => route.name,
+              guards: <AutoRouteGuard>[
+                NewReservationGuard(),
+                SubscriptionGuard(),
+              ],
+            ),
             AutoRoute(
               page: NavigationBarRoute.page,
               path: DeepLinks.navigationBar,
@@ -145,23 +154,13 @@ class AppRouter extends RootStackRouter {
                       initial: true,
                     ),
 
-                    // New Reservation
-                    AutoRoute(
-                      page: NewReservationRoute.page,
-                      path: DeepLinks.newReservation,
-                      restorationId: (RouteMatch route) => route.name,
-                      guards: <AutoRouteGuard>[
-                        NewReservationGuard(),
-                        SubscriptionGuard(),
-                      ],
-                    ),
-
                     // Confirm Reservation
                     AutoRoute(
                       page: ReservationConfirmRoute.page,
                       path: DeepLinks.reservationConfirm,
                       guards: <AutoRouteGuard>[SubscriptionGuard()],
                     ),
+
                     // Reservation Details
                     AutoRoute(
                       restorationId: (RouteMatch route) =>
@@ -194,121 +193,117 @@ class AppRouter extends RootStackRouter {
                       page: ListsRoute.page,
                       initial: true,
                     ),
-
-                    // Account Information
-                    AutoRoute(
-                      page: AccountInformationRoute.page,
-                      path: DeepLinks.accountInformation,
-                      guards: <AutoRouteGuard>[
-                        CheckDataGuard(),
-                        AuthRouteGuard(),
-                      ],
-                    ),
-
-                    // Purchases Management
-                    AutoRoute(
-                      page: PurchasesManagementBaseRoute.page,
-                      path: DeepLinks.purchasesManagement,
-                      children: <AutoRoute>[
-                        // Main Purchases Management View
-                        AutoRoute(
-                          page: PurchasesManagementRoute.page,
-                          initial: true,
-                        ),
-                        AutoRoute(
-                          page: NewPurchaseRoute.page,
-                          path: DeepLinks.newPurchase,
-                          guards: <AutoRouteGuard>[SubscriptionGuard()],
-                        ),
-                        AutoRoute(
-                          restorationId: (RouteMatch route) =>
-                              '${route.name}-${route.params.get('id')}',
-                          page: PurchaseDetailsRoute.page,
-                          path: '${DeepLinks.purchaseDetails}/:id',
-                          guards: <AutoRouteGuard>[
-                            CheckDataGuard(),
-                          ],
-                        ),
-                      ],
-                    ),
-
-                    AutoRoute(
-                      page: SetupSalonRoute.page,
-                      path: DeepLinks.setupSalon,
-                    ),
-                    AutoRoute(
-                      page: AppSettingsRoute.page,
-                      path: DeepLinks.appSettings,
-                    ),
-                    AutoRoute(
-                      page: SalonSettingsRoute.page,
-                      path: DeepLinks.appSettings,
-                    ),
-                    AutoRoute(
-                      page: SpecialistsManagementRoute.page,
-                      path: DeepLinks.specialistsManagement,
-                    ),
-                    AutoRoute(
-                      page: SpecialistEditingRoute.page,
-                      path: DeepLinks.specialistEditing,
-                      guards: <AutoRouteGuard>[SubscriptionGuard()],
-                    ),
-                    AutoRoute(
-                      page: SpecialistDetailsRoute.page,
-                      path: DeepLinks.specialistDetails,
-                      guards: <AutoRouteGuard>[
-                        CheckDataGuard(),
-                      ],
-                    ),
-                    AutoRoute(
-                      restorationId: (RouteMatch route) =>
-                          '${route.name}-${route.params.get('id')}',
-                      page: FinancialHistoryRoute.page,
-                      path: '${DeepLinks.financialHistory}/:id',
-                    ),
-                    AutoRoute(
-                      page: NewContractRoute.page,
-                      path: DeepLinks.newContract,
-                      guards: <AutoRouteGuard>[SubscriptionGuard()],
-                    ),
-                    AutoRoute(
-                      page: NewIncentiveRoute.page,
-                      path: DeepLinks.newIncentive,
-                      guards: <AutoRouteGuard>[SubscriptionGuard()],
-                    ),
-                    AutoRoute(
-                      page: ServicesManagementRoute.page,
-                      path: DeepLinks.servicesManagement,
-                    ),
-                    AutoRoute(
-                      page: ServiceEditingRoute.page,
-                      path: DeepLinks.serviceEditing,
-                      guards: <AutoRouteGuard>[SubscriptionGuard()],
-                    ),
-                    AutoRoute(
-                      page: ServicesPackageEditingRoute.page,
-                      path: DeepLinks.servicesPackageEditing,
-                      guards: <AutoRouteGuard>[SubscriptionGuard()],
-                    ),
-                    AutoRoute(
-                      page: OpeningHoursRoute.page,
-                      path: DeepLinks.openingHours,
-                    ),
-                    AutoRoute(
-                      page: TermsAndConditionsRoute.page,
-                      path: DeepLinks.termsAndConditions,
-                    ),
-                    AutoRoute(
-                      page: HelpCenterRoute.page,
-                      path: DeepLinks.helpCenter,
-                    ),
-                    AutoRoute(
-                      page: SwitchAccountRoute.page,
-                      path: DeepLinks.switchAccount,
-                    ),
                   ],
                 ),
               ],
+            ),
+
+            // Account Information
+            AutoRoute(
+              page: AccountInformationRoute.page,
+              path: DeepLinks.accountInformation,
+              guards: <AutoRouteGuard>[
+                CheckDataGuard(),
+                AuthRouteGuard(),
+              ],
+            ),
+
+            // Main Purchases Management View
+            AutoRoute(
+              page: PurchasesManagementRoute.page,
+              path: DeepLinks.purchasesManagement,
+              initial: true,
+            ),
+            
+            AutoRoute(
+              page: NewPurchaseRoute.page,
+              path: DeepLinks.newPurchase,
+              guards: <AutoRouteGuard>[SubscriptionGuard()],
+            ),
+
+            AutoRoute(
+              restorationId: (RouteMatch route) =>
+                  '${route.name}-${route.params.get('id')}',
+              page: PurchaseDetailsRoute.page,
+              path: '${DeepLinks.purchaseDetails}/:id',
+              guards: <AutoRouteGuard>[
+                CheckDataGuard(),
+              ],
+            ),
+
+            AutoRoute(
+              page: SetupSalonRoute.page,
+              path: DeepLinks.setupSalon,
+            ),
+            AutoRoute(
+              page: AppSettingsRoute.page,
+              path: DeepLinks.appSettings,
+            ),
+            AutoRoute(
+              page: SalonSettingsRoute.page,
+              path: DeepLinks.appSettings,
+            ),
+            AutoRoute(
+              page: SpecialistsManagementRoute.page,
+              path: DeepLinks.specialistsManagement,
+            ),
+            AutoRoute(
+              page: SpecialistEditingRoute.page,
+              path: DeepLinks.specialistEditing,
+              guards: <AutoRouteGuard>[SubscriptionGuard()],
+            ),
+            AutoRoute(
+              page: SpecialistDetailsRoute.page,
+              path: DeepLinks.specialistDetails,
+              guards: <AutoRouteGuard>[
+                CheckDataGuard(),
+              ],
+            ),
+            AutoRoute(
+              restorationId: (RouteMatch route) =>
+                  '${route.name}-${route.params.get('id')}',
+              page: FinancialHistoryRoute.page,
+              path: '${DeepLinks.financialHistory}/:id',
+            ),
+            AutoRoute(
+              page: NewContractRoute.page,
+              path: DeepLinks.newContract,
+              guards: <AutoRouteGuard>[SubscriptionGuard()],
+            ),
+            AutoRoute(
+              page: NewIncentiveRoute.page,
+              path: DeepLinks.newIncentive,
+              guards: <AutoRouteGuard>[SubscriptionGuard()],
+            ),
+            AutoRoute(
+              page: ServicesManagementRoute.page,
+              path: DeepLinks.servicesManagement,
+            ),
+            AutoRoute(
+              page: ServiceEditingRoute.page,
+              path: DeepLinks.serviceEditing,
+              guards: <AutoRouteGuard>[SubscriptionGuard()],
+            ),
+            AutoRoute(
+              page: ServicesPackageEditingRoute.page,
+              path: DeepLinks.servicesPackageEditing,
+              guards: <AutoRouteGuard>[SubscriptionGuard()],
+            ),
+            AutoRoute(
+              page: OpeningHoursRoute.page,
+              path: DeepLinks.openingHours,
+            ),
+            AutoRoute(
+              page: TermsAndConditionsRoute.page,
+              path: DeepLinks.termsAndConditions,
+            ),
+            AutoRoute(
+              page: HelpCenterRoute.page,
+              path: DeepLinks.helpCenter,
+            ),
+            AutoRoute(
+              page: SwitchAccountRoute.page,
+              path: DeepLinks.switchAccount,
             ),
           ],
         ),

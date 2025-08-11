@@ -41,7 +41,7 @@ final class AppStrings {
   static const String calenderImage = 'assets/images/calender.png';
   static const String onlineShop = 'assets/images/online_shop.png';
   static const String offlineShop = 'assets/images/offline_shop.png';
-  static const String crown = 'assets/images/crown.png';
+  static const String crown = 'assets/images/crown.svg';
   static const String errorImage = 'assets/images/error.png';
   static const String warningImage = 'assets/images/warning.png';
   static const String warningSignImage = 'assets/images/warning-sign.png';

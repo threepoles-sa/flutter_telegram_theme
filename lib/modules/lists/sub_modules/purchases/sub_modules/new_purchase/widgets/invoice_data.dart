@@ -937,29 +937,32 @@ class _InvoiceDataState extends State<InvoiceData>
             padding: rowPadding,
             child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
               builder: (BuildContext context, NewPurchaseState state) =>
-                  ElevatedButton(
-                onPressed: () {
-                  if (state.purchaseCategory.isBlank) {
-                    CustomSnackBar.warning(
-                      context,
-                      message: LocaleKeys.select_purchase_category.tr(),
-                    );
-                    return;
-                  }
+                  SafeArea(
+                top: false,
+                child: ElevatedButton(
+                  onPressed: () {
+                    if (state.purchaseCategory.isBlank) {
+                      CustomSnackBar.warning(
+                        context,
+                        message: LocaleKeys.select_purchase_category.tr(),
+                      );
+                      return;
+                    }
 
-                  if (state.selectedBeneficiary == null) {
-                    CustomSnackBar.warning(
-                      context,
-                      message: LocaleKeys.select_beneficiary.tr(),
-                    );
-                    return;
-                  }
+                    if (state.selectedBeneficiary == null) {
+                      CustomSnackBar.warning(
+                        context,
+                        message: LocaleKeys.select_beneficiary.tr(),
+                      );
+                      return;
+                    }
 
-                  if (widget.invoiceFrom.currentState?.validate() ?? false) {
-                    widget.onNext();
-                  }
-                },
-                child: Text(LocaleKeys.add_products.tr()),
+                    if (widget.invoiceFrom.currentState?.validate() ?? false) {
+                      widget.onNext();
+                    }
+                  },
+                  child: Text(LocaleKeys.add_products.tr()),
+                ),
               ),
             ),
           ),

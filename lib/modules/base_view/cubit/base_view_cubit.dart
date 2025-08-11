@@ -2,11 +2,16 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_state.dart';
 import 'package:three_poles_core_app/global.dart';
 
+enum SetupStep { services, specialist, workingHours }
+
 class BaseViewCubit extends Cubit<BaseViewState> {
+  static const int totalSetupSteps = 3;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   Timer? _toastToBannerTimer;
   final Function(List<ConnectivityResult>)? onConnectivityChanged;
@@ -30,8 +35,37 @@ class BaseViewCubit extends Cubit<BaseViewState> {
         _startToastToBannerTimer();
       }
 
-      _connectivitySubscription =
-          ConnectivityHelper.instance.connectivityStream.listen(_onConnectivityChanged);
+      _connectivitySubscription = ConnectivityHelper.instance.connectivityStream
+          .listen(_onConnectivityChanged);
+
+      if (GetIt.I.isRegistered<AppServices>()) {
+        final AppServices appServices = GetIt.I<AppServices>();
+        if (appServices.user?.role.isAdmin ?? false) {
+          // Check if the salon setup is incomplete
+          if (appServices.isAbleToCompleteSetupProcess) {
+            int setupProgress = 0;
+
+            if (appServices.salon?.hasSpecialists ?? false) {
+              setupProgress++;
+            }
+
+            if (appServices.salon?.hasServices ?? false) {
+              setupProgress++;
+            }
+
+            if (appServices.salon?.hasWeekDays ?? false) {
+              setupProgress++;
+            }
+
+            emit(
+              state.copyWith(
+                showSalonSetupBanner: setupProgress < totalSetupSteps,
+                setupProgress: setupProgress,
+              ),
+            );
+          }
+        }
+      }
     } catch (e, s) {
       logger.e(
         'Error initializing connectivity monitoring',
@@ -124,10 +158,78 @@ class BaseViewCubit extends Cubit<BaseViewState> {
     });
   }
 
+  /// Show salon setup banner
+  void showSalonSetupBanner() {
+    emit(state.copyWith(showSalonSetupBanner: true));
+  }
+
+  /// Hide salon setup banner
+  void hideSalonSetupBanner() {
+    emit(
+      state.copyWith(
+        showSalonSetupBanner: false,
+      ),
+    );
+  }
+
+  /// Refactored method to finish a setup step by type
+  void finishSetupStep(SetupStep stepType) {
+    // Ensure the step is not already completed
+    if (state.setupProgress >= totalSetupSteps ||
+        state.completedSteps.contains(stepType)) {
+      // If the setup is already complete or the step is already done, do nothing
+      return;
+    }
+
+    final int progress = state.setupProgress + 1;
+    final bool isSetupComplete = progress >= totalSetupSteps;
+
+    // Mark the step as completed
+    final List<SetupStep> updatedCompletedSteps =
+        List<SetupStep>.from(state.completedSteps)..add(stepType);
+
+    if (isSetupComplete) {
+      emit(
+        state.copyWith(
+          showSalonSetupBanner: false,
+          setupProgress: totalSetupSteps,
+          completedSteps: updatedCompletedSteps,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          showSalonSetupBanner: true,
+          setupProgress: progress,
+          completedSteps: updatedCompletedSteps,
+        ),
+      );
+    }
+  }
+
+  // For backward compatibility, you can keep these methods as wrappers:
+  void finishServicesSetup() => finishSetupStep(SetupStep.services);
+  void finishSpecialistSetup() => finishSetupStep(SetupStep.specialist);
+  void finishWorkingHoursSetup() => finishSetupStep(SetupStep.workingHours);
+
+  /// Hide setup snackbar and show banner instead
+  void showSetupBanner() {
+    emit(
+      state.copyWith(
+        showSalonSetupBanner: true,
+      ),
+    );
+  }
+
   @override
   Future<void> close() {
     _connectivitySubscription?.cancel();
     _toastToBannerTimer?.cancel();
+
+    if (GetIt.I.isRegistered<BaseViewCubit>()) {
+      GetIt.I.unregister<BaseViewCubit>();
+    }
+
     return super.close();
   }
 }

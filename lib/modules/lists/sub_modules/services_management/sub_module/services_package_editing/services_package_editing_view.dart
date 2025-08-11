@@ -946,208 +946,218 @@ class _ServicesPackageEditingViewState
                     ),
 
                     // 7- Save button
-                    BlocBuilder<ServicesPackageEditingCubit,
-                        ServicesPackageEditingState>(
-                      builder: (
-                        BuildContext context,
-                        ServicesPackageEditingState state,
-                      ) =>
-                          Padding(
-                        padding: const EdgeInsets.only(bottom: 16.0),
-                        child: IndicatorButton(
-                          alignment: Alignment.bottomCenter,
-                          isLoading: state.requestStatus.isLoading,
-                          text: isNewServicesPackage
-                              ? LocaleKeys.create_new_package.tr()
-                              : LocaleKeys.save_changes.tr(),
-                          onLoadingText: isNewServicesPackage
-                              ? LocaleKeys.creating_package.tr()
-                              : LocaleKeys.saving_changes.tr(),
-                          onPressed: () async {
-                            if (state.requestStatus.isLoading) {
-                              return;
-                            }
-                            if (!isFunctionActionAccessible()) {
-                              // Analytics: form validation failed (function not accessible)
-                              _eventSender?.addEvent(
-                                AnalyticsEvent(
-                                  _eventTags.formFieldInvalid,
-                                  properties: <String, dynamic>{
-                                    'item_name': 'services_package_form',
-                                    'result': 'validation_failed',
-                                    'reason': 'function_not_accessible',
-                                    'salon_id': salon.id,
-                                  },
-                                ),
-                              );
-                              return;
-                            }
-                            if (!isNewServicesPackage &&
-                                !state.isThereAnyChanges) {
-                              CustomSnackBar.warning(
-                                context,
-                                message: LocaleKeys.there_are_no_changes_to_save
-                                    .tr(),
-                              );
-                              // Analytics: form validation failed (no changes to save)
-                              _eventSender?.addEvent(
-                                AnalyticsEvent(
-                                  _eventTags.formFieldInvalid,
-                                  properties: <String, dynamic>{
-                                    'item_name': 'services_package_form',
-                                    'result': 'validation_failed',
-                                    'reason': 'no_changes_to_save',
-                                    'salon_id': salon.id,
-                                  },
-                                ),
-                              );
-                              return;
-                            }
-                            if (formKey.currentState!.validate()) {
-                              if (state.services?.isEmpty ?? true) {
-                                CustomSnackBar.warning(
-                                  context,
-                                  message:
-                                      LocaleKeys.you_should_select_service.tr(),
-                                );
-                                // Analytics: form validation failed (no services selected)
+                    SafeArea(
+                      top: false,
+                      child: BlocBuilder<ServicesPackageEditingCubit,
+                          ServicesPackageEditingState>(
+                        builder: (
+                          BuildContext context,
+                          ServicesPackageEditingState state,
+                        ) =>
+                            Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 8,
+                            horizontal: 12,
+                          ),
+                          child: IndicatorButton(
+                            alignment: Alignment.bottomCenter,
+                            isLoading: state.requestStatus.isLoading,
+                            text: isNewServicesPackage
+                                ? LocaleKeys.create_new_package.tr()
+                                : LocaleKeys.save_changes.tr(),
+                            onLoadingText: isNewServicesPackage
+                                ? LocaleKeys.creating_package.tr()
+                                : LocaleKeys.saving_changes.tr(),
+                            onPressed: () async {
+                              if (state.requestStatus.isLoading) {
+                                return;
+                              }
+                              if (!isFunctionActionAccessible()) {
+                                // Analytics: form validation failed (function not accessible)
                                 _eventSender?.addEvent(
                                   AnalyticsEvent(
                                     _eventTags.formFieldInvalid,
                                     properties: <String, dynamic>{
                                       'item_name': 'services_package_form',
                                       'result': 'validation_failed',
-                                      'reason': 'no_services_selected',
+                                      'reason': 'function_not_accessible',
                                       'salon_id': salon.id,
                                     },
                                   ),
                                 );
-                                return null;
+                                return;
                               }
-                              // Success: create or update
-                              if (isNewServicesPackage) {
-                                return context
-                                    .read<ServicesPackageEditingCubit>()
-                                    .createNewPackage()
-                                    .then(
-                                      (
-                                        Either<String, ServicesPackage> value,
-                                      ) =>
-                                          value.fold(
-                                        (String l) {
-                                          CustomSnackBar.error(
-                                            context,
-                                            message: l,
-                                          );
-                                          // Analytics: create failed
-                                          _eventSender?.addEvent(
-                                            AnalyticsEvent(
-                                              _eventTags.formSubmissionFailed,
-                                              properties: <String, dynamic>{
-                                                'item_name':
-                                                    'services_package_form',
-                                                'result': 'create_failed',
-                                                'reason': l,
-                                                'salon_id': salon.id,
-                                              },
-                                            ),
-                                          );
-                                        },
-                                        (ServicesPackage r) {
-                                          showSuccessfulSnackBar();
-                                          isNewServicesPackage = false;
-                                          widget.onPackageCreated?.call(r);
-                                          context.appRouter.maybePop();
-                                          // Analytics: create success
-                                          _eventSender?.addEvent(
-                                            AnalyticsEvent(
-                                              _eventTags.formSubmissionSuccess,
-                                              properties: <String, dynamic>{
-                                                'item_name':
-                                                    'services_package_form',
-                                                'result': 'create_success',
-                                                'package_id': r.id,
-                                                'salon_id': salon.id,
-                                              },
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                    );
+                              if (!isNewServicesPackage &&
+                                  !state.isThereAnyChanges) {
+                                CustomSnackBar.warning(
+                                  context,
+                                  message: LocaleKeys
+                                      .there_are_no_changes_to_save
+                                      .tr(),
+                                );
+                                // Analytics: form validation failed (no changes to save)
+                                _eventSender?.addEvent(
+                                  AnalyticsEvent(
+                                    _eventTags.formFieldInvalid,
+                                    properties: <String, dynamic>{
+                                      'item_name': 'services_package_form',
+                                      'result': 'validation_failed',
+                                      'reason': 'no_changes_to_save',
+                                      'salon_id': salon.id,
+                                    },
+                                  ),
+                                );
+                                return;
+                              }
+                              if (formKey.currentState!.validate()) {
+                                if (state.services?.isEmpty ?? true) {
+                                  CustomSnackBar.warning(
+                                    context,
+                                    message: LocaleKeys
+                                        .you_should_select_service
+                                        .tr(),
+                                  );
+                                  // Analytics: form validation failed (no services selected)
+                                  _eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      _eventTags.formFieldInvalid,
+                                      properties: <String, dynamic>{
+                                        'item_name': 'services_package_form',
+                                        'result': 'validation_failed',
+                                        'reason': 'no_services_selected',
+                                        'salon_id': salon.id,
+                                      },
+                                    ),
+                                  );
+                                  return null;
+                                }
+                                // Success: create or update
+                                if (isNewServicesPackage) {
+                                  return context
+                                      .read<ServicesPackageEditingCubit>()
+                                      .createNewPackage()
+                                      .then(
+                                        (
+                                          Either<String, ServicesPackage> value,
+                                        ) =>
+                                            value.fold(
+                                          (String l) {
+                                            CustomSnackBar.error(
+                                              context,
+                                              message: l,
+                                            );
+                                            // Analytics: create failed
+                                            _eventSender?.addEvent(
+                                              AnalyticsEvent(
+                                                _eventTags.formSubmissionFailed,
+                                                properties: <String, dynamic>{
+                                                  'item_name':
+                                                      'services_package_form',
+                                                  'result': 'create_failed',
+                                                  'reason': l,
+                                                  'salon_id': salon.id,
+                                                },
+                                              ),
+                                            );
+                                          },
+                                          (ServicesPackage r) {
+                                            showSuccessfulSnackBar();
+                                            isNewServicesPackage = false;
+                                            widget.onPackageCreated?.call(r);
+                                            context.appRouter.maybePop();
+                                            // Analytics: create success
+                                            _eventSender?.addEvent(
+                                              AnalyticsEvent(
+                                                _eventTags
+                                                    .formSubmissionSuccess,
+                                                properties: <String, dynamic>{
+                                                  'item_name':
+                                                      'services_package_form',
+                                                  'result': 'create_success',
+                                                  'package_id': r.id,
+                                                  'salon_id': salon.id,
+                                                },
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      );
+                                } else {
+                                  return context
+                                      .read<ServicesPackageEditingCubit>()
+                                      .updatePackage(
+                                        servicesPackage:
+                                            widget.servicesPackage!.copyWith(
+                                          name: state.name,
+                                          price: state.price,
+                                          services: state.services,
+                                          isActive: state.isActive,
+                                        ),
+                                      )
+                                      .then(
+                                        (
+                                          Either<String, ServicesPackage> value,
+                                        ) =>
+                                            value.fold(
+                                          (String l) {
+                                            CustomSnackBar.error(
+                                              context,
+                                              message: l,
+                                            );
+                                            // Analytics: update failed
+                                            _eventSender?.addEvent(
+                                              AnalyticsEvent(
+                                                _eventTags.formSubmissionFailed,
+                                                properties: <String, dynamic>{
+                                                  'item_name':
+                                                      'services_package_form',
+                                                  'result': 'update_failed',
+                                                  'reason': l,
+                                                  'package_id': widget
+                                                      .servicesPackage?.id,
+                                                  'salon_id': salon.id,
+                                                },
+                                              ),
+                                            );
+                                          },
+                                          (ServicesPackage r) {
+                                            showSuccessfulSnackBar();
+                                            widget.onPackageUpdated?.call(r);
+                                            context.appRouter.maybePop();
+                                            // Analytics: update success
+                                            _eventSender?.addEvent(
+                                              AnalyticsEvent(
+                                                _eventTags
+                                                    .formSubmissionSuccess,
+                                                properties: <String, dynamic>{
+                                                  'item_name':
+                                                      'services_package_form',
+                                                  'result': 'update_success',
+                                                  'package_id': r.id,
+                                                  'salon_id': salon.id,
+                                                },
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      );
+                                }
                               } else {
-                                return context
-                                    .read<ServicesPackageEditingCubit>()
-                                    .updatePackage(
-                                      servicesPackage:
-                                          widget.servicesPackage!.copyWith(
-                                        name: state.name,
-                                        price: state.price,
-                                        services: state.services,
-                                        isActive: state.isActive,
-                                      ),
-                                    )
-                                    .then(
-                                      (
-                                        Either<String, ServicesPackage> value,
-                                      ) =>
-                                          value.fold(
-                                        (String l) {
-                                          CustomSnackBar.error(
-                                            context,
-                                            message: l,
-                                          );
-                                          // Analytics: update failed
-                                          _eventSender?.addEvent(
-                                            AnalyticsEvent(
-                                              _eventTags.formSubmissionFailed,
-                                              properties: <String, dynamic>{
-                                                'item_name':
-                                                    'services_package_form',
-                                                'result': 'update_failed',
-                                                'reason': l,
-                                                'package_id':
-                                                    widget.servicesPackage?.id,
-                                                'salon_id': salon.id,
-                                              },
-                                            ),
-                                          );
-                                        },
-                                        (ServicesPackage r) {
-                                          showSuccessfulSnackBar();
-                                          widget.onPackageUpdated?.call(r);
-                                          context.appRouter.maybePop();
-                                          // Analytics: update success
-                                          _eventSender?.addEvent(
-                                            AnalyticsEvent(
-                                              _eventTags.formSubmissionSuccess,
-                                              properties: <String, dynamic>{
-                                                'item_name':
-                                                    'services_package_form',
-                                                'result': 'update_success',
-                                                'package_id': r.id,
-                                                'salon_id': salon.id,
-                                              },
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                    );
+                                // Analytics: form validation failed (invalid fields)
+                                _eventSender?.addEvent(
+                                  AnalyticsEvent(
+                                    _eventTags.formFieldInvalid,
+                                    properties: <String, dynamic>{
+                                      'item_name': 'services_package_form',
+                                      'result': 'validation_failed',
+                                      'reason': 'invalid_fields',
+                                      'salon_id': salon.id,
+                                    },
+                                  ),
+                                );
                               }
-                            } else {
-                              // Analytics: form validation failed (invalid fields)
-                              _eventSender?.addEvent(
-                                AnalyticsEvent(
-                                  _eventTags.formFieldInvalid,
-                                  properties: <String, dynamic>{
-                                    'item_name': 'services_package_form',
-                                    'result': 'validation_failed',
-                                    'reason': 'invalid_fields',
-                                    'salon_id': salon.id,
-                                  },
-                                ),
-                              );
-                            }
-                          },
+                            },
+                          ),
                         ),
                       ),
                     ),

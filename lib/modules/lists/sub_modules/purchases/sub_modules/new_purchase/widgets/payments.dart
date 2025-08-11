@@ -389,58 +389,61 @@ class Payments extends StatelessWidget {
                 previous.requestStatus != current.requestStatus,
             builder: (BuildContext context, NewPurchaseState state) => Padding(
               padding: rowPadding,
-              child: IndicatorButton(
-                isLoading: state.requestStatus.isLoading,
-                alignment: Alignment.bottomCenter,
-                text: LocaleKeys.confirm.tr(),
-                onLoadingText: LocaleKeys.confirming.tr(),
-                onPressed: () async {
-                  if (state.requestStatus.isLoading) {
-                    return;
-                  }
-                  if (costForm.currentState?.validate() ?? false) {
-                    // Analytics event for confirm button
-                    eventSender?.addEvent(
-                      AnalyticsEvent(
-                        eventTags.purchaseCompleted,
-                        properties: <String, dynamic>{
-                          'item_name': 'purchase',
-                          'action': 'confirm',
-                          'payment_method': state.paymentMethod.name,
-                          'cash': state.cash,
-                          'credit': state.credit,
-                          'total': state.cost,
-                        },
-                      ),
-                    );
-                    await context
-                        .read<NewPurchaseCubit>()
-                        .createPurchase(
-                          userId: GetIt.I<AppServices>().user!.id ?? '',
-                          salonId: GetIt.I<AppServices>().salon!.id ?? '',
-                        )
-                        .then(
-                          (Either<ApiException, Purchase> value) => value.fold(
-                            (ApiException l) => CustomSnackBar.error(
-                              context,
-                              message: l.message,
-                            ),
-                            (Purchase r) {
-                              onPurchaseAdded?.call(r);
-                              CustomSnackBar.successful(
+              child: SafeArea(
+                top: false,
+                child: IndicatorButton(
+                  isLoading: state.requestStatus.isLoading,
+                  alignment: Alignment.bottomCenter,
+                  text: LocaleKeys.confirm.tr(),
+                  onLoadingText: LocaleKeys.confirming.tr(),
+                  onPressed: () async {
+                    if (state.requestStatus.isLoading) {
+                      return;
+                    }
+                    if (costForm.currentState?.validate() ?? false) {
+                      // Analytics event for confirm button
+                      eventSender?.addEvent(
+                        AnalyticsEvent(
+                          eventTags.purchaseCompleted,
+                          properties: <String, dynamic>{
+                            'item_name': 'purchase',
+                            'action': 'confirm',
+                            'payment_method': state.paymentMethod.name,
+                            'cash': state.cash,
+                            'credit': state.credit,
+                            'total': state.cost,
+                          },
+                        ),
+                      );
+                      await context
+                          .read<NewPurchaseCubit>()
+                          .createPurchase(
+                            userId: GetIt.I<AppServices>().user!.id ?? '',
+                            salonId: GetIt.I<AppServices>().salon!.id ?? '',
+                          )
+                          .then(
+                            (Either<ApiException, Purchase> value) => value.fold(
+                              (ApiException l) => CustomSnackBar.error(
                                 context,
-                                message: LocaleKeys
-                                    .the_new_purchase_invoice_successfully_saved
-                                    .tr(),
-                              );
-                              context.router.popUntilRouteWithName(
-                                PurchasesManagementRoute.name,
-                              );
-                            },
-                          ),
-                        );
-                  }
-                },
+                                message: l.message,
+                              ),
+                              (Purchase r) {
+                                onPurchaseAdded?.call(r);
+                                CustomSnackBar.successful(
+                                  context,
+                                  message: LocaleKeys
+                                      .the_new_purchase_invoice_successfully_saved
+                                      .tr(),
+                                );
+                                context.router.popUntilRouteWithName(
+                                  PurchasesManagementRoute.name,
+                                );
+                              },
+                            ),
+                          );
+                    }
+                  },
+                ),
               ),
             ),
           ),

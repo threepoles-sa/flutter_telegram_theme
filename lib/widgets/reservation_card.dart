@@ -6,6 +6,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -77,234 +78,300 @@ class ReservationCard extends StatelessWidget {
     return GestureDetector(
       onTap: onPress ?? () {},
       child: Material(
-        // color: kItemBackgroundColor,
         elevation: 0,
         shape: const RoundedRectangleBorder(
           borderRadius: radius,
           side: BorderSide(color: kCardBorderColor, width: 1),
         ),
-        child: Container(
-          constraints: BoxConstraints(
-            minHeight: kMinCardHeight,
-            maxHeight: kMinCardHeight,
-            maxWidth: size.width - 16,
-          ),
-          child: Column(
-            children: <Widget>[
-              // Header
-              Expanded(
-                flex: 2,
-                child: Container(
-                  color: kPrimaryColor100,
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    spacing: 8,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      // Reservation number and time
-                      Flexible(
-                        child: RichText(
-                          maxLines: 1,
-                          softWrap: true,
-                          overflow: TextOverflow.ellipsis,
-                          text: TextSpan(
-                            style: textTheme.titleLarge!,
-                            children: <InlineSpan>[
-                              TextSpan(
-                                text: reservation.id.toString(),
-                              ),
-                              const TextSpan(text: '#'),
-                              const TextSpan(text: '  -  '),
-                        
-                        
-                              if (showDate)
-                                // Reservation date
-                                TextSpan(
-                                  text: '${reservation.startTime.formatDate(
-                                    dateFormat: dateFormat,
-                                  )} / ',
-                                ),
-                        
-                              // Reservation time
-                              TextSpan(
-                                text: reservation.startTime
-                                    .formatDateToTime(timeFormat: timeFormat),
-                              ),
-                            ],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            // Header
+            Container(
+              color: kPrimaryColor100,
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                spacing: 8,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  // Reservation number and time
+                  Flexible(
+                    child: RichText(
+                      maxLines: 1,
+                      softWrap: true,
+                      overflow: TextOverflow.ellipsis,
+                      text: TextSpan(
+                        style: textTheme.titleLarge!,
+                        children: <InlineSpan>[
+                          TextSpan(
+                            text: reservation.id.toString(),
                           ),
+                          const TextSpan(text: '#'),
+                          const TextSpan(text: '  -  '),
+
+                          if (showDate)
+                            // Reservation date
+                            TextSpan(
+                              text: '${reservation.startTime.formatDate(
+                                dateFormat: dateFormat,
+                              )} / ',
+                            ),
+
+                          // Reservation time
+                          TextSpan(
+                            text: reservation.startTime
+                                .formatDateToTime(timeFormat: timeFormat),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // Reservation status
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      // Status badge
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8.0,
+                          vertical: 4.0,
+                        ),
+                        width: 12,
+                        decoration: BoxDecoration(
+                          color: badgeColor,
+                          shape: BoxShape.circle,
                         ),
                       ),
 
-                      // Reservation status
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
+                      // Status text
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 6),
+                        child: Text(
+                          badgeString,
+                          style: textTheme.titleSmall!,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            // Body
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12.0, 8, 12, 8.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: <Widget>[
+                  // Services section
+                  if (servicesPackages.isNotEmpty || services.isNotEmpty)
+                    Container(
+                      width: size.width * 0.7,
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Column(
+                        spacing: 8,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          // Status badge
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8.0,
-                              vertical: 4.0,
-                            ),
-                            width: 12,
-                            decoration: BoxDecoration(
-                              color: badgeColor,
-                              shape: BoxShape.circle,
-                            ),
+                          // Services label with icon
+                          Row(
+                            spacing: 6,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              const Icon(
+                                Icons.content_cut_rounded,
+                                size: 16,
+                                color: kPrimaryColor,
+                              ),
+                              Text(
+                                LocaleKeys.services.tr(),
+                                style: textTheme.labelMedium?.copyWith(
+                                  color: kPrimaryColor,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
                           ),
 
-                          // Status text
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(start: 6),
-                            child: Text(
-                              badgeString,
-                              style: textTheme.titleSmall!,
+                          // Services tags with enhanced design
+                          SizedBox(
+                            height: 30,
+                            child: OverflowView.flexible(
+                              spacing: 8,
+                              direction: Axis.horizontal,
+                              children: <AbstractService>[
+                                ...servicesPackages,
+                                ...services,
+                              ].map((AbstractService service) {
+                                final bool isPackage =
+                                    service is ServicesPackage;
+
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isPackage
+                                        ? kPrimaryColor.withAlpha(25)
+                                        : kBlueColor.withAlpha(25),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color: isPackage
+                                          ? kPrimaryColor.withAlpha(25)
+                                          : kBlueColor.withAlpha(51),
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    spacing: 4,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      isPackage
+                                          ? const Icon(
+                                              Icons.redeem_rounded,
+                                              size: 14,
+                                              color: kPrimaryColor,
+                                            )
+                                          : const Icon(
+                                              Icons.content_cut_rounded,
+                                              size: 14,
+                                              color: kBlueColor,
+                                            ),
+                                      Text(
+                                        service.name,
+                                        style: textTheme.labelMedium?.copyWith(
+                                          color: isPackage
+                                              ? kPrimaryColor
+                                              : kBlueColor,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }).toList(),
+                              builder: (
+                                BuildContext context,
+                                int remainingItemCount,
+                              ) =>
+                                  AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: <Color>[
+                                      kGrayColor500.withAlpha(25),
+                                      kGrayColor500.withAlpha(13),
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: kGrayColor500.withAlpha(77),
+                                    width: 1,
+                                  ),
+                                  boxShadow: <BoxShadow>[
+                                    BoxShadow(
+                                      color: kGrayColor500.withAlpha(20),
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    const Icon(
+                                      Icons.more_horiz,
+                                      size: 14,
+                                      color: kGrayColor500,
+                                    ),
+                                    const SizedBox(width: 2),
+                                    Text(
+                                      '+$remainingItemCount',
+                                      style: textTheme.labelMedium?.copyWith(
+                                        color: kGrayColor500,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                ),
-              ),
+                    ),
 
-              // Body
-              Expanded(
-                flex: 4,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12.0, 0, 12.0, 8.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: <Widget>[
-                      // Services title
-                      SizedBox(
-                        width: size.width * 0.7,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
+                  // Specialist name
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4.0),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: <Widget>[
+                        // Specialist image
+                        Padding(
+                          padding: horizontalPadding,
+                          child: CircleAvatar(
+                            radius: 20,
+                            backgroundColor: kWhiteColor100,
+                            backgroundImage: specialist.imgUrl.isBlank
+                                ? kPersonPlaceholder.image
+                                : CachedNetworkImageProvider(
+                                    specialist.imgUrl!,
+                                  ),
+                          ),
+                        ),
+
+                        // Specialist data
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Flexible(
-                              child: OverflowView.flexible(
-                                spacing: 6,
-                                direction: Axis.horizontal,
-                                children: <Widget>[
-                                  for (ServicesPackage service
-                                      in servicesPackages)
-                                    Container(
-                                      padding: const EdgeInsets.all(4),
-                                      decoration: BoxDecoration(
-                                        color: kWhiteColor50,
-                                        borderRadius: BorderRadius.circular(50),
-                                      ),
-                                      child: Text(
-                                        service.name,
-                                        style: textTheme.labelLarge!
-                                            .copyWith(color: kGrayColor500),
-                                      ),
-                                    ),
-                                  for (Service service in services)
-                                    Container(
-                                      padding: const EdgeInsets.all(4),
-                                      decoration: BoxDecoration(
-                                        color: kWhiteColor50,
-                                        borderRadius: BorderRadius.circular(50),
-                                      ),
-                                      child: Text(
-                                        service.name,
-                                        style: textTheme.labelLarge!
-                                            .copyWith(color: kGrayColor500),
-                                      ),
-                                    ),
-                                ],
-                                builder: (
-                                  BuildContext context,
-                                  int remainingItemCount,
-                                ) =>
-                                    Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: BoxDecoration(
-                                    color: kWhiteColor,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: kCardBorderColor,
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    '+$remainingItemCount',
-                                    style: textTheme.labelLarge!
-                                        .copyWith(color: kGrayColor500),
-                                  ),
-                                ),
+                            Text(
+                              specialist.name,
+                              style: textTheme.bodyLarge,
+                            ),
+
+                            // Specialist position
+                            Text(
+                              specialist.role.isSupervisor
+                                  ? LocaleKeys.supervisor.tr()
+                                  : LocaleKeys.specialist.tr(),
+                              style: textTheme.bodyLarge?.copyWith(
+                                color: kGrayColor500,
+                                fontWeight: FontWeight.w300,
                               ),
                             ),
                           ],
                         ),
-                      ),
+                        const Spacer(),
 
-                      // Specialist name
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4.0),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: <Widget>[
-                            // Specialist image
-                            Padding(
-                              padding: horizontalPadding,
-                              child: CircleAvatar(
-                                radius: 20,
-                                backgroundColor: kWhiteColor100,
-                                backgroundImage: specialist.imgUrl.isBlank
-                                    ? kPersonPlaceholder.image
-                                    : CachedNetworkImageProvider(
-                                        specialist.imgUrl!,
-                                      ),
-                              ),
+                        // Total price
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: MoneyText(
+                            currency: currency,
+                            value: reservation.totalPrice,
+                            valueStyle: textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
                             ),
-
-                            // Specialist data
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  specialist.name,
-                                  style: textTheme.bodyLarge,
-                                ),
-
-                                // Specialist position
-                                Text(
-                                  specialist.role.isSupervisor
-                                      ? LocaleKeys.supervisor.tr()
-                                      : LocaleKeys.specialist.tr(),
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    color: kGrayColor500,
-                                    fontWeight: FontWeight.w300,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const Spacer(),
-
-                            // Total price
-                            Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: MoneyText(
-                                currency: currency,
-                                value: reservation.totalPrice,
-                                valueStyle: textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

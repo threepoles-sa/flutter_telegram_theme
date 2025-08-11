@@ -280,4 +280,34 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
           );
     }
   }
+
+  void addUser(User user) {
+    final List<User> availableUsers =
+        state.users != null ? List<User>.from(state.users!) : <User>[];
+
+    // Check if the specialist already exists in the available users
+    if (availableUsers.any((User u) => u.id == user.id)) {
+      // If it exists, do not add it again
+      return;
+    }
+
+    // If it does not exist, add the specialist to the available users
+    availableUsers.add(user);
+
+    emit(
+      state.copyWith(
+        users: availableUsers,
+      ),
+    );
+  }
+
+
+  @override
+  Future<void> close() {
+    if(GetIt.I.isRegistered<NewPurchaseCubit>()) {
+      GetIt.I.unregister<NewPurchaseCubit>();
+    }
+    
+    return super.close();
+  }
 }

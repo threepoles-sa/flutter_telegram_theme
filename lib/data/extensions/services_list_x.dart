@@ -45,7 +45,7 @@ extension ServicesListX on List<Service> {
 
   /// Search services by name either in English or Arabic.
   List<Service> search(String query) => query.isEmpty
-      ? this
+      ? List<Service>.from(this)
       : where((Service service) {
           final String name = service.name.toLowerCase();
           final String queryLower = query.toLowerCase();

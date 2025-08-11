@@ -273,7 +273,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                 if (appServices != null &&
                     appServices.isAbleToCompleteSetupProcess &&
                     !(appServices.salon?.hasSpecialists ?? false)) {
-                  GetIt.I<AppServices>()
+                  appServices
                     ..updateSalon(
                       GetIt.I<AppServices>().salon!.copyWith(
                         specialists: <String>[
@@ -282,9 +282,8 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                         ],
                       ),
                     )
-                    ..updateSpecialistsSetupStatus(
+                    ..updateSetupProgress(
                       isSpecialistsCompleted: true,
-                      permanently: true,
                     );
                 }
 

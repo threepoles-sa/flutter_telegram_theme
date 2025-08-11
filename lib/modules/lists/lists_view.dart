@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -25,6 +26,7 @@ import 'package:sharik_app_core/data/models/on_initialized.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -61,8 +63,11 @@ class ListsView extends StatelessWidget {
     required String title,
     required TextStyle textStyle,
     required IconData icon,
+    bool showIndicator = false,
+    Key? key,
   }) =>
       Padding(
+        key: key,
         padding: const EdgeInsets.symmetric(vertical: 8.0),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -76,13 +81,13 @@ class ListsView extends StatelessWidget {
             ),
             width: double.infinity,
             child: Row(
+              spacing: 8,
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.end,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
                 Container(
                   clipBehavior: Clip.antiAlias,
-                  margin: const EdgeInsetsDirectional.only(end: 8),
                   padding: const EdgeInsets.all(6),
                   decoration: const BoxDecoration(
                     color: kWhiteColor100,
@@ -90,8 +95,32 @@ class ListsView extends StatelessWidget {
                   ),
                   child: Icon(icon, size: 20, color: kDarkWhiteColor500),
                 ),
-                Text(title, textAlign: TextAlign.right, style: textStyle),
-                const Spacer(),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: textStyle,
+                  ),
+                ),
+                if (showIndicator)
+                  Row(
+                    spacing: 6,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: <Widget>[
+                      LoadingAnimationWidget.beat(
+                        color: kYellow,
+                        size: 16,
+                      ),
+                      Text(
+                        LocaleKeys.setup_required.tr(),
+                        style: const TextStyle(
+                          color: kYellow,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
                 const Icon(
                   Icons.arrow_forward_ios,
                   color: kDarkWhiteColor400,
@@ -109,9 +138,10 @@ class ListsView extends StatelessWidget {
     final TextStyle titleStyle = textTheme.titleMedium!.copyWith(
       fontWeight: FontWeight.w400,
     );
+    final TextStyle? versionTitleStyle = textTheme.bodyLarge?.copyWith(
+      color: kDarkWhiteColor500,
+    );
     final StackRouter appRouter = context.appRouter;
-
-    bool isLoading = false;
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -127,26 +157,12 @@ class ListsView extends StatelessWidget {
                   apiBaseHelper: GetIt.I<ApiBaseHelper>(),
                 );
 
-                // Check setup status
-                if (appServices.isAbleToCompleteSetupProcess) {
-                  appRouter.push(
-                    SetupSalonRoute(
-                      onSetupCompleted: (
-                        bool isSpecialistDone,
-                        bool isServicesDone,
-                        bool isOpeningHoursDone,
-                      ) {
-                        cubit
-                          ..updateSetupStatus(
-                            isSpecialistsCompleted: isSpecialistDone,
-                            isServicesCompleted: isServicesDone,
-                            isWorkingHoursCompleted: isOpeningHoursDone,
-                          )
-                          ..updateSalon(appServices.salon!);
-                      },
-                    ),
-                  );
+                if (GetIt.I.isRegistered<ListsCubit>()) {
+                  // Unregister the previous instance
+                  GetIt.I.unregister<ListsCubit>();
                 }
+                // Register the new instance
+                GetIt.I.registerSingleton<ListsCubit>(cubit);
 
                 return cubit;
               },
@@ -163,130 +179,90 @@ class ListsView extends StatelessWidget {
               builder: (BuildContext context, ListsState state) {
                 final User user = state.user;
                 final Salon salon = state.salon;
+                final UserRole userRole = user.role;
                 final SubscriptionRecord? subscriptionRecord =
                     salon.subscription;
 
                 return ListView(
-                  padding: const EdgeInsets.only(bottom: 60),
+                  padding: const EdgeInsets.only(top: 20, bottom: 60),
                   children: <Widget>[
-                    // 1- Title
-                    // Padding(
-                    //   padding: const EdgeInsetsDirectional.only(
-                    //     top: 60.0,
-                    //     bottom: 16,
-                    //     start: 16,
-                    //   ),
-                    //   child: Text(
-                    //     LocaleKeys.the_list.tr(),
-                    //     style: textTheme.headlineMedium?.copyWith(
-                    //       fontWeight: FontWeight.w500,
-                    //     ),
-                    //   ),
-                    // ),
-
                     // 2- User image
-                    Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: CircleAvatar(
-                          radius: 36,
-                          backgroundColor: kWhiteColor200,
-                          backgroundImage: isUserAdmin
-                              ? salon.imagePath.isBlank
-                                  ? kPersonPlaceholder.image
-                                  : CachedNetworkImageProvider(
-                                      salon.imagePath ?? '',
-                                    )
-                              : user.imgUrl.isBlank
-                                  ? kPersonPlaceholder.image
-                                  : CachedNetworkImageProvider(
-                                      user.imgUrl ?? '',
-                                    ),
-                        ),
+                    CustomListTile(
+                      selectable: false,
+                      leadingHeight: 100,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
                       ),
-                    ),
-
-                    // 3- User name
-                    Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: Text(
-                          isUserAdmin ? salon.name : user.name,
-                          style: textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    // 4- Phone number
-                    Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: Text(
-                          ((user.dialCode ?? '966') +
-                                  (user.phoneNumber ?? '000000000'))
-                              .formatPhoneNumber,
-                          textDirection: TextDirection.ltr,
-                          style: textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w400,
-                            color: kDarkWhiteColor400,
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    // 5- Subscription status
-                    if (subscriptionRecord != null)
-                      Container(
-                        decoration: kContainerDecoration,
-                        margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                        child: ClipRRect(
-                          borderRadius: kDefaultRadius,
-                          child: Column(
-                            children: <Widget>[
-                              // Subscription status
-                              SimpleTableRow(
-                                title: LocaleKeys.subscription_status.tr(),
-                                value: subscriptionRecord.isActive
-                                    ? LocaleKeys.active.tr()
-                                    : LocaleKeys.expired.tr(),
-                              ),
-
-                              // Subscription type
-                              SimpleTableRow(
-                                title: LocaleKeys.type.tr(),
-                                value: subscriptionRecord.subscriptionType,
-                                isDark: true,
-                              ),
-
-                              // Duration
-                              SimpleTableRow(
-                                title: LocaleKeys.duration.tr(),
-                                value:
-                                    '${subscriptionRecord.duration} ${LocaleKeys.days.tr()}',
-                              ),
-
-                              // Start date
-                              SimpleTableRow(
-                                title: LocaleKeys.start_date.tr(),
-                                value: subscriptionRecord.startDate.formatDate(
-                                  dateFormat: dateFormat,
+                      image: isUserAdmin
+                          ? salon.imagePath.isBlank
+                              ? kPersonPlaceholder.image
+                              : CachedNetworkImageProvider(
+                                  salon.imagePath ?? '',
+                                )
+                          : user.imgUrl.isBlank
+                              ? kPersonPlaceholder.image
+                              : CachedNetworkImageProvider(
+                                  user.imgUrl ?? '',
                                 ),
-                                isDark: true,
-                              ),
-
-                              // End date
-                              SimpleTableRow(
-                                title: LocaleKeys.end_date.tr(),
-                                value: subscriptionRecord.endDate.formatDate(
-                                  dateFormat: dateFormat,
+                      title: Expanded(
+                        child: Row(
+                          spacing: 8,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                isUserAdmin ? salon.name : user.name,
+                                softWrap: true,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+
+                            // User role
+                            Row(
+                              spacing: 4,
+                              children: <Widget>[
+                                Image.asset(
+                                  userRole.isAdmin
+                                      ? AppStrings.ownerIcon
+                                      : AppStrings.supervisorIcon,
+                                  height: 10,
+                                  width: 10,
+                                ),
+                                Text(
+                                  userRole.isAdmin
+                                      ? LocaleKeys.owner.tr()
+                                      : userRole.name.tr(),
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w500,
+                                    color: kDarkWhiteColor400,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
+                      subTitle1: Text(
+                        ((user.dialCode ?? '966') +
+                                (user.phoneNumber ?? '000000000'))
+                            .formatPhoneNumber,
+                        textDirection: TextDirection.ltr,
+                      ),
+                      subTitle2: subscriptionRecord != null
+                          ? Text(
+                              '${LocaleKeys.subscription_end_date.tr()}: ${subscriptionRecord.endDate.formatDate(dateFormat: dateFormat)} (${LocaleKeys.subscription_remaining_days.plural(subscriptionRecord.remainingDays())})',
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w500,
+                                color: kDarkWhiteColor400,
+                              ),
+                            )
+                          : kEmptyWidget,
+                    ),
 
                     // Demo mode card
                     isDemoMode
@@ -468,35 +444,9 @@ class ListsView extends StatelessWidget {
                                                   GestureDetector(
                                                     behavior:
                                                         HitTestBehavior.opaque,
-                                                    onTap: () => appRouter.push(
-                                                      SetupSalonRoute(
-                                                        onSetupCompleted: (
-                                                          bool isSpecialistDone,
-                                                          bool isServicesDone,
-                                                          bool
-                                                              isOpeningHoursDone,
-                                                        ) {
-                                                          context
-                                                              .read<
-                                                                  ListsCubit>()
-                                                              .updateSetupStatus(
-                                                                isSpecialistsCompleted:
-                                                                    isSpecialistDone,
-                                                                isServicesCompleted:
-                                                                    isServicesDone,
-                                                                isWorkingHoursCompleted:
-                                                                    isOpeningHoursDone,
-                                                              );
-                                                          context
-                                                              .read<
-                                                                  ListsCubit>()
-                                                              .updateSalon(
-                                                                appServices
-                                                                    .salon!,
-                                                              );
-                                                        },
-                                                      ),
-                                                    ),
+                                                    onTap: () => context
+                                                        .read<ListsCubit>()
+                                                        .scrollToIncompleteSetup(),
                                                     child: RichText(
                                                       text: TextSpan(
                                                         children: <InlineSpan>[
@@ -577,52 +527,6 @@ class ListsView extends StatelessWidget {
                                           ),
                                         );
                                 },
-
-                                // Center(
-                                //         child: Padding(
-                                //           padding: const EdgeInsetsDirectional.only(
-                                //             top: 16.0,
-                                //             bottom: 8,
-                                //           ),
-                                //           child: GestureDetector(
-                                //             behavior: HitTestBehavior.opaque,
-                                //             onTap: () => appRouter.push(
-                                //               SetupSalonRoute(
-                                //                 onSetupCompleted: () {
-                                //                   context
-                                //                       .read<ListsCubit>()
-                                //                       .updateSalon(appServices.salon!);
-                                //                 },
-                                //               ),
-                                //             ),
-                                //             child: RichText(
-                                //               text: TextSpan(
-                                //                 children: <InlineSpan>[
-                                //                   const WidgetSpan(
-                                //                     child: Padding(
-                                //                       padding: EdgeInsetsDirectional.only(
-                                //                         end: 8,
-                                //                       ),
-                                //                       child: Icon(
-                                //                         Icons.edit_outlined,
-                                //                         color: kPrimaryColor,
-                                //                       ),
-                                //                     ),
-                                //                   ),
-                                //                   TextSpan(
-                                //                     text: LocaleKeys.setup_your_account
-                                //                         .tr(),
-                                //                     style: textTheme.titleLarge?.copyWith(
-                                //                       color: kPrimaryColor,
-                                //                       fontWeight: FontWeight.w500,
-                                //                     ),
-                                //                   ),
-                                //                 ],
-                                //               ),
-                                //             ),
-                                //           ),
-                                //         ),
-                                //       ),
                               )
                             : kEmptyWidget,
 
@@ -732,90 +636,78 @@ class ListsView extends StatelessWidget {
                         vertical: 8,
                       ),
                       decoration: const BoxDecoration(color: Colors.white),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: <Widget>[
-                          // 8.1- App settings
-                          getRowItem(
-                            onTap: () =>
-                                appRouter.push(const AppSettingsRoute()),
-                            title: LocaleKeys.settings.tr(),
-                            textStyle: titleStyle,
-                            icon: Icons.settings_outlined,
-                          ),
+                      child: BlocBuilder<ListsCubit, ListsState>(
+                        builder: (BuildContext context, ListsState state) {
+                          final bool showSpecialistSetup =
+                              state.isSpecialistsCompleted == false;
+                          final bool showServicesSetup =
+                              state.isServicesCompleted == false;
+                          final bool showWorkingHoursSetup =
+                              state.isWorkingHoursCompleted == false;
 
-                          // 8.2- Salon settings
-                          getRowItem(
-                            onTap: () =>
-                                appRouter.push(const SalonSettingsRoute()),
-                            title: LocaleKeys.salon_settings.tr(),
-                            textStyle: titleStyle,
-                            icon: Icons.storefront_outlined,
-                          ),
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: <Widget>[
+                              // 8.1- App settings
+                              getRowItem(
+                                onTap: () =>
+                                    appRouter.push(const AppSettingsRoute()),
+                                title: LocaleKeys.settings.tr(),
+                                textStyle: titleStyle,
+                                icon: Icons.settings_outlined,
+                              ),
 
-                          // 8.2- Specialists management (only for owner)
-                          if (user.role.isAdmin)
-                            getRowItem(
-                              onTap: () => appRouter.push(
-                                SpecialistsManagementRoute(
-                                  onSpecialistAdded: () {
-                                    if (!state.isSalonSetupDone) {
-                                      context
-                                          .read<ListsCubit>()
-                                          .updateSetupStatus(
-                                            isSpecialistsCompleted: true,
-                                          );
-                                    }
-                                  },
+                              // 8.2- Salon settings
+                              getRowItem(
+                                onTap: () =>
+                                    appRouter.push(const SalonSettingsRoute()),
+                                title: LocaleKeys.salon_settings.tr(),
+                                textStyle: titleStyle,
+                                icon: Icons.storefront_outlined,
+                              ),
+
+                              // 8.2- Specialists management (only for owner)
+                              if (user.role.isAdmin)
+                                getRowItem(
+                                  key:
+                                      context.read<ListsCubit>().specialistsKey,
+                                  onTap: () => appRouter.push(
+                                    SpecialistsManagementRoute(),
+                                  ),
+                                  title: LocaleKeys.specialists.tr(),
+                                  textStyle: titleStyle,
+                                  icon: Icons.person_add_alt_1_outlined,
+                                  showIndicator: showSpecialistSetup,
                                 ),
-                              ),
-                              title: LocaleKeys.specialists.tr(),
-                              textStyle: titleStyle,
-                              icon: Icons.person_add_alt_1_outlined,
-                            ),
 
-                          // 8.3- Services management
-                          getRowItem(
-                            onTap: () => appRouter.push(
-                              ServicesManagementRoute(
-                                onServicesChanged: () {
-                                  if (!state.isSalonSetupDone) {
-                                    context
-                                        .read<ListsCubit>()
-                                        .updateSetupStatus(
-                                          isServicesCompleted: true,
-                                        );
-                                  }
-                                },
+                              // 8.3- Services management
+                              getRowItem(
+                                key: context.read<ListsCubit>().servicesKey,
+                                onTap: () => appRouter.push(
+                                  ServicesManagementRoute(),
+                                ),
+                                title: LocaleKeys.services_and_packages.tr(),
+                                textStyle: titleStyle,
+                                icon: Icons.playlist_add,
+                                showIndicator: showServicesSetup,
                               ),
-                            ),
-                            title: LocaleKeys.services_and_packages.tr(),
-                            textStyle: titleStyle,
-                            icon: Icons.playlist_add,
-                          ),
 
-                          // 8.5- Opening hours
-                          getRowItem(
-                            onTap: () => appRouter.push(
-                              OpeningHoursRoute(
-                                onWeekDaysChanged: (List<WeekDay> weekDays) {
-                                  if (!state.isSalonSetupDone) {
-                                    context
-                                        .read<ListsCubit>()
-                                        .updateSetupStatus(
-                                          isWorkingHoursCompleted: true,
-                                        );
-                                  }
-                                },
+                              // 8.5- Opening hours
+                              getRowItem(
+                                key: context.read<ListsCubit>().workingHoursKey,
+                                onTap: () => appRouter.push(
+                                  OpeningHoursRoute(),
+                                ),
+                                title: LocaleKeys.opening_hours.tr(),
+                                textStyle: titleStyle,
+                                icon: Icons.access_time_outlined,
+                                showIndicator: showWorkingHoursSetup,
                               ),
-                            ),
-                            title: LocaleKeys.opening_hours.tr(),
-                            textStyle: titleStyle,
-                            icon: Icons.access_time_outlined,
-                          ),
-                        ],
+                            ],
+                          );
+                        },
                       ),
                     ),
 
@@ -937,6 +829,7 @@ class ListsView extends StatelessWidget {
                                               style: ElevatedButton.styleFrom(
                                                 backgroundColor: kRedColor,
                                                 foregroundColor: kWhiteColor,
+                                                side: BorderSide.none,
                                               ),
                                               onPressed: () async {
                                                 context.router.root.maybePop();
@@ -969,7 +862,8 @@ class ListsView extends StatelessWidget {
                                                     );
                                               },
                                               child: Text(
-                                                  LocaleKeys.sign_out.tr()),
+                                                LocaleKeys.sign_out.tr(),
+                                              ),
                                             ),
                                           ),
                                           kHorizontalSpace,
@@ -996,6 +890,35 @@ class ListsView extends StatelessWidget {
                             icon: Icons.logout_outlined,
                           ),
                         ],
+                      ),
+                    ),
+
+                    // App version
+                    BlocBuilder<ListsCubit, ListsState>(
+                      buildWhen: (ListsState previous, ListsState current) =>
+                          previous.appVersion != current.appVersion,
+                      builder: (BuildContext context, ListsState state) =>
+                          Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          spacing: 8,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: <Widget>[
+                            // App version title
+                            Text(
+                              LocaleKeys.app_version.tr(),
+                              style: versionTitleStyle,
+                            ),
+
+                            // App version from state
+                            if (state.appVersion != null)
+                              Text(
+                                state.appVersion ?? 'N/A',
+                                style: versionTitleStyle,
+                              ),
+                          ],
+                        ),
                       ),
                     ),
 

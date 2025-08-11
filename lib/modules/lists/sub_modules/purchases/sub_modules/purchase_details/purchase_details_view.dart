@@ -470,210 +470,217 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                       // Shows only if the user is not a specialist and the purchase is active.
                       if (currentUser.role.isAdmin &&
                           purchase.status.isCompleted)
-                        Padding(
-                          padding: kScaffoldPadding,
-                          child: ElevatedButton(
-                            style: kRedElevatedOutlinedButtonTheme,
-                            onPressed: () {
-                              if (isFunctionActionAccessible()) {
-                                // Analytics: cancel button tap
-                                _eventSender?.addEvent(
-                                  AnalyticsEvent(
-                                    _eventTags.itemClicked,
-                                    properties: <String, dynamic>{
-                                      'item_name': 'cancel_invoice',
-                                      'action': 'open_sheet',
-                                      'purchase_id': purchase.id,
-                                    },
-                                  ),
-                                );
-                                bool isLoading = false;
-                                CustomBottomSheet.show(
-                                  context,
-                                  height: 350,
-                                  title: LocaleKeys.cancel_this_invoice.tr(),
-                                  widget: (BuildContext sheetContext) => Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      // Warning image.
-                                      const Spacer(),
-                                      const Center(
-                                        child: Icon(
-                                          Icons.error_outline,
-                                          size: 80,
-                                          color: kOrangeColor,
-                                        ),
-                                      ),
-                                      const Spacer(),
-
-                                      // Title
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 30.0,
-                                        ),
-                                        child: Text(
-                                          LocaleKeys
-                                              .are_you_sure_to_cancel_this_invoice
-                                              .tr(),
-                                          maxLines: 3,
-                                          style:
-                                              textTheme.headlineSmall?.copyWith(
-                                            color: kBlackColor,
-                                            fontWeight: FontWeight.w500,
+                        SafeArea(
+                          top: false,
+                          child: Padding(
+                            padding: kScaffoldPadding,
+                            child: ElevatedButton(
+                              style: kRedElevatedOutlinedButtonTheme,
+                              onPressed: () {
+                                if (isFunctionActionAccessible()) {
+                                  // Analytics: cancel button tap
+                                  _eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      _eventTags.itemClicked,
+                                      properties: <String, dynamic>{
+                                        'item_name': 'cancel_invoice',
+                                        'action': 'open_sheet',
+                                        'purchase_id': purchase.id,
+                                      },
+                                    ),
+                                  );
+                                  bool isLoading = false;
+                                  CustomBottomSheet.show(
+                                    context,
+                                    height: 350,
+                                    title: LocaleKeys.cancel_this_invoice.tr(),
+                                    widget: (BuildContext sheetContext) =>
+                                        Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        // Warning image.
+                                        const Spacer(),
+                                        const Center(
+                                          child: Icon(
+                                            Icons.error_outline,
+                                            size: 80,
+                                            color: kOrangeColor,
                                           ),
                                         ),
-                                      ),
-                                      const Spacer(),
+                                        const Spacer(),
 
-                                      StatefulBuilder(
-                                        builder: (
-                                          BuildContext sheetContext,
-                                          setState,
-                                        ) =>
-                                            Row(
-                                          children: <Widget>[
-                                            Expanded(
-                                              child: IndicatorButton(
-                                                text: LocaleKeys.confirm.tr(),
-                                                onLoadingText:
-                                                    LocaleKeys.confirming.tr(),
-                                                isLoading: isLoading,
-                                                onPressed: () async {
-                                                  if (isLoading) {
-                                                    return;
-                                                  }
-                                                  setState(
-                                                      () => isLoading = true);
-                                                  // Analytics: confirm cancel
-                                                  _eventSender?.addEvent(
-                                                    AnalyticsEvent(
-                                                      _eventTags.itemClicked,
-                                                      properties: <String,
-                                                          dynamic>{
-                                                        'item_name':
-                                                            'cancel_invoice',
-                                                        'action': 'confirm',
-                                                        'purchase_id':
-                                                            purchase.id,
-                                                      },
-                                                    ),
-                                                  );
-                                                  try {
-                                                    await purchasesRepository
-                                                        .cancelPurchase(
-                                                          purchase.id ?? '',
-                                                        )
-                                                        .then(
-                                                          (
-                                                            Either<ApiException,
-                                                                    void>
-                                                                value,
-                                                          ) =>
-                                                              value.fold((
-                                                            ApiException l,
-                                                          ) {
-                                                            setState(
-                                                              () => isLoading =
-                                                                  false,
-                                                            );
-                                                            CustomSnackBar
-                                                                .error(
-                                                              context,
-                                                              message:
-                                                                  l.message,
-                                                            );
-                                                          }, (r) async {
-                                                            final Purchase
-                                                                updatedPurchase =
-                                                                purchase
-                                                                    .copyWith(
-                                                              status:
-                                                                  ElementStatus
-                                                                      .canceled,
-                                                            );
-
-                                                            context
-                                                                .read<
-                                                                    PurchaseDetailsCubit>()
-                                                                .updatePurchase(
-                                                                  updatedPurchase,
-                                                                );
-
-                                                            widget
-                                                                .onPurchaseUpdated
-                                                                ?.call(
-                                                              updatedPurchase,
-                                                            );
-
-                                                            await sheetContext
-                                                                .appRouter
-                                                                .maybePop();
-
-                                                            CustomSnackBar
-                                                                .successful(
-                                                              context,
-                                                              message: LocaleKeys
-                                                                  .invoice_canceled_successfully
-                                                                  .tr(),
-                                                            );
-                                                          }),
-                                                        );
-                                                  } catch (e, s) {
-                                                    logger.e(
-                                                      'Error while canceling reservation',
-                                                      error: e,
-                                                      stackTrace: s,
-                                                    );
-                                                    // Show snackbar with error message
-                                                    CustomSnackBar.error(
-                                                      context,
-                                                      message: LocaleKeys
-                                                          .error_happened
-                                                          .tr(),
-                                                    );
-                                                  }
-                                                },
-                                              ),
+                                        // Title
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 30.0,
+                                          ),
+                                          child: Text(
+                                            LocaleKeys
+                                                .are_you_sure_to_cancel_this_invoice
+                                                .tr(),
+                                            maxLines: 3,
+                                            style: textTheme.headlineSmall
+                                                ?.copyWith(
+                                              color: kBlackColor,
+                                              fontWeight: FontWeight.w500,
                                             ),
-                                            kHorizontalSpace,
-                                            Expanded(
-                                              child: ElevatedButton(
-                                                style:
-                                                    kElevatedOutlinedButtonTheme,
-                                                child: Text(
-                                                  LocaleKeys.cancel.tr(),
-                                                  textAlign: TextAlign.center,
-                                                  style:
-                                                      kElevatedOutlinedButtonTheme
-                                                          .textStyle
-                                                          ?.resolve(
-                                                            WidgetState.values
-                                                                .toSet(),
-                                                          )
-                                                          ?.copyWith(
-                                                            color: kBlackColor,
-                                                          ),
-                                                ),
-                                                onPressed: () => sheetContext
-                                                    .appRouter
-                                                    .maybePop(),
-                                              ),
-                                            ),
-                                          ],
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              }
-                            },
-                            child: Text(
-                              LocaleKeys.cancel_this_invoice.tr(),
-                              style: textTheme.titleMedium?.copyWith(
-                                color: kRedColor,
-                                fontWeight: FontWeight.bold,
+                                        const Spacer(),
+
+                                        StatefulBuilder(
+                                          builder: (
+                                            BuildContext sheetContext,
+                                            setState,
+                                          ) =>
+                                              Row(
+                                            children: <Widget>[
+                                              Expanded(
+                                                child: IndicatorButton(
+                                                  text: LocaleKeys.confirm.tr(),
+                                                  onLoadingText: LocaleKeys
+                                                      .confirming
+                                                      .tr(),
+                                                  isLoading: isLoading,
+                                                  onPressed: () async {
+                                                    if (isLoading) {
+                                                      return;
+                                                    }
+                                                    setState(
+                                                        () => isLoading = true);
+                                                    // Analytics: confirm cancel
+                                                    _eventSender?.addEvent(
+                                                      AnalyticsEvent(
+                                                        _eventTags.itemClicked,
+                                                        properties: <String,
+                                                            dynamic>{
+                                                          'item_name':
+                                                              'cancel_invoice',
+                                                          'action': 'confirm',
+                                                          'purchase_id':
+                                                              purchase.id,
+                                                        },
+                                                      ),
+                                                    );
+                                                    try {
+                                                      await purchasesRepository
+                                                          .cancelPurchase(
+                                                            purchase.id ?? '',
+                                                          )
+                                                          .then(
+                                                            (
+                                                              Either<ApiException,
+                                                                      void>
+                                                                  value,
+                                                            ) =>
+                                                                value.fold((
+                                                              ApiException l,
+                                                            ) {
+                                                              setState(
+                                                                () =>
+                                                                    isLoading =
+                                                                        false,
+                                                              );
+                                                              CustomSnackBar
+                                                                  .error(
+                                                                context,
+                                                                message:
+                                                                    l.message,
+                                                              );
+                                                            }, (r) async {
+                                                              final Purchase
+                                                                  updatedPurchase =
+                                                                  purchase
+                                                                      .copyWith(
+                                                                status:
+                                                                    ElementStatus
+                                                                        .canceled,
+                                                              );
+
+                                                              context
+                                                                  .read<
+                                                                      PurchaseDetailsCubit>()
+                                                                  .updatePurchase(
+                                                                    updatedPurchase,
+                                                                  );
+
+                                                              widget
+                                                                  .onPurchaseUpdated
+                                                                  ?.call(
+                                                                updatedPurchase,
+                                                              );
+
+                                                              await sheetContext
+                                                                  .appRouter
+                                                                  .maybePop();
+
+                                                              CustomSnackBar
+                                                                  .successful(
+                                                                context,
+                                                                message: LocaleKeys
+                                                                    .invoice_canceled_successfully
+                                                                    .tr(),
+                                                              );
+                                                            }),
+                                                          );
+                                                    } catch (e, s) {
+                                                      logger.e(
+                                                        'Error while canceling reservation',
+                                                        error: e,
+                                                        stackTrace: s,
+                                                      );
+                                                      // Show snackbar with error message
+                                                      CustomSnackBar.error(
+                                                        context,
+                                                        message: LocaleKeys
+                                                            .error_happened
+                                                            .tr(),
+                                                      );
+                                                    }
+                                                  },
+                                                ),
+                                              ),
+                                              kHorizontalSpace,
+                                              Expanded(
+                                                child: ElevatedButton(
+                                                  style:
+                                                      kElevatedOutlinedButtonTheme,
+                                                  child: Text(
+                                                    LocaleKeys.cancel.tr(),
+                                                    textAlign: TextAlign.center,
+                                                    style:
+                                                        kElevatedOutlinedButtonTheme
+                                                            .textStyle
+                                                            ?.resolve(
+                                                              WidgetState.values
+                                                                  .toSet(),
+                                                            )
+                                                            ?.copyWith(
+                                                              color:
+                                                                  kBlackColor,
+                                                            ),
+                                                  ),
+                                                  onPressed: () => sheetContext
+                                                      .appRouter
+                                                      .maybePop(),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }
+                              },
+                              child: Text(
+                                LocaleKeys.cancel_this_invoice.tr(),
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: kRedColor,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ),

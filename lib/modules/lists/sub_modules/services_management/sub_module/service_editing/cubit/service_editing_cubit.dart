@@ -10,7 +10,6 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/global.dart';
 
 part 'service_editing_state.dart';
 
@@ -42,6 +41,18 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
 
   void setServiceStatus(bool isActive) =>
       emit(state.copyWith(isActive: isActive));
+
+  void resetState() {
+    emit(
+      const ServiceEditingState(
+        image: null,
+        price: null,
+        isActive: true,
+        name: '',
+        originalService: null,
+      ),
+    );
+  }
 
   Future<Either<String, Service>> createService() async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
@@ -80,9 +91,8 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
                       ],
                     ),
                   )
-                  ..updateServicesSetupStatus(
+                  ..updateSetupProgress(
                     isServicesCompleted: true,
-                    permanently: true,
                   );
               }
 
@@ -102,8 +112,6 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
       price: state.price ?? 0,
       isActive: state.isActive,
     );
-
-    logger.i('Service image before update: ${service.imgUrl}');
 
     return _servicesRepository
         .updateService(
