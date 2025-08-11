@@ -607,10 +607,9 @@ class ServicesTab extends StatelessWidget {
 
     CustomBottomSheet.show(
       context,
-      isScrollControlled: false,
       enableDrag: false,
       // useRootNavigator: true,
-      height: 350,
+      height: 400,
       title: LocaleKeys.add_new_service.tr(),
       widget: (BuildContext context) =>
           BlocProvider<ServicesManagementCubit>.value(
@@ -622,10 +621,11 @@ class ServicesTab extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
+              kGap0,
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: kPrimaryColor,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: kDefaultRadius,
                 ),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -667,47 +667,50 @@ class ServicesTab extends StatelessWidget {
               const Spacer(),
               SafeArea(
                 top: false,
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: Text(LocaleKeys.cancel.tr()),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: BlocBuilder<ServicesManagementCubit,
-                          ServicesManagementState>(
-                        bloc: GetIt.I<ServicesManagementCubit>(),
-                        buildWhen: (
-                          ServicesManagementState previous,
-                          ServicesManagementState current,
-                        ) =>
-                            previous.commonServices != current.commonServices ||
-                            previous.requestStatus != current.requestStatus,
-                        builder: (
-                          BuildContext context,
-                          ServicesManagementState state,
-                        ) =>
-                            IndicatorButton(
-                          isLoading: state.requestStatus.isLoading,
-                          onPressed: () => state.requestStatus.isLoading
-                              ? null
-                              : _createServiceFromPlaceholder(
-                                  context,
-                                  context.read<ServicesManagementCubit>(),
-                                  formKey,
-                                  serviceKey,
-                                  serviceName,
-                                  priceController.text,
-                                ),
-                          text: LocaleKeys.add.tr(),
-                          onLoadingText: LocaleKeys.creating_service.tr(),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Row(
+                    spacing: 16,
+                    children: <Widget>[
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: Text(LocaleKeys.cancel.tr()),
                         ),
                       ),
-                    ),
-                  ],
+                      Expanded(
+                        child: BlocBuilder<ServicesManagementCubit,
+                            ServicesManagementState>(
+                          bloc: GetIt.I<ServicesManagementCubit>(),
+                          buildWhen: (
+                            ServicesManagementState previous,
+                            ServicesManagementState current,
+                          ) =>
+                              previous.commonServices != current.commonServices ||
+                              previous.requestStatus != current.requestStatus,
+                          builder: (
+                            BuildContext context,
+                            ServicesManagementState state,
+                          ) =>
+                              IndicatorButton(
+                            isLoading: state.requestStatus.isLoading,
+                            onPressed: () => state.requestStatus.isLoading
+                                ? null
+                                : _createServiceFromPlaceholder(
+                                    context,
+                                    context.read<ServicesManagementCubit>(),
+                                    formKey,
+                                    serviceKey,
+                                    serviceName,
+                                    priceController.text,
+                                  ),
+                            text: LocaleKeys.add.tr(),
+                            onLoadingText: LocaleKeys.creating_service.tr(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
