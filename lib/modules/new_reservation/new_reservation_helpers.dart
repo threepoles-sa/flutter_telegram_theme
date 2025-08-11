@@ -468,7 +468,7 @@ final class NewReservationHelpers {
       await CustomBottomSheet.show(
         context,
         title: LocaleKeys.payment_method.tr(),
-        height: 550,
+        height: 800,
         widget: (BuildContext sheetContext) => StatefulBuilder(
           builder: (
             BuildContext context,
@@ -481,71 +481,80 @@ final class NewReservationHelpers {
                   top: 30.0,
                   bottom: 8,
                 ),
-                child: SizedBox(
-                  height: 54,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: PaymentMethod.values.map((
-                      PaymentMethod paymentMethod,
-                    ) {
-                      final bool isSelected =
-                          selectedPaymentMethod == paymentMethod;
+                child: Column(
+                  spacing: 12,
+                  children: PaymentMethod.values.map((
+                    PaymentMethod paymentMethod,
+                  ) {
+                    final bool isSelected =
+                        selectedPaymentMethod == paymentMethod;
 
-                      return GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => setState(
-                          () => changePaymentMethod(
-                            paymentMethod,
+                    IconData icon;
+                    switch (paymentMethod) {
+                      case PaymentMethod.cash:
+                        icon = Icons.attach_money;
+                        break;
+                      case PaymentMethod.credit:
+                        icon = Icons.credit_card;
+                        break;
+                      case PaymentMethod.cash_and_credit:
+                        icon = Icons.swap_horiz;
+                        break;
+                    }
+
+                    return AnimatedContainer(
+                      duration: kFastAnimationDuration,
+                      curve: Curves.easeInOut,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color:
+                              isSelected ? kPrimaryColor : kDarkWhiteColor400,
+                          width: 1,
+                        ),
+                        color: isSelected
+                            ? kPrimaryColor.withOpacity(0.1)
+                            : Colors.transparent,
+                      ),
+                      child: ListTile(
+                        leading: AnimatedOpacity(
+                          duration: kFastAnimationDuration,
+                          opacity: isSelected ? 1.0 : 0.6,
+                          child: Icon(
+                            icon,
+                            color:
+                                isSelected ? kPrimaryColor : kDarkWhiteColor500,
                           ),
                         ),
-                        child: Container(
-                          margin: const EdgeInsetsDirectional.only(
-                            bottom: 12.0,
-                            end: 8,
-                          ),
-                          decoration: kContainerDecoration.copyWith(
-                            color: isSelected ? kPrimaryColor100 : kWhiteColor,
-                            border: Border.all(
-                              color:
-                                  isSelected ? kPrimaryColor : kWhiteColor200,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              OutlineRadioButton<PaymentMethod>(
-                                value: paymentMethod,
-                                groupValue: selectedPaymentMethod,
-                                onChanged: (
-                                  PaymentMethod? paymentMethod,
-                                ) =>
-                                    paymentMethod == null
-                                        ? null
-                                        : setState(() {
-                                            changePaymentMethod(
-                                              paymentMethod,
-                                            );
-                                          }),
-                              ),
-                              Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                  end: 8.0,
-                                ),
-                                child: Text(
-                                  paymentMethod.name.tr(),
-                                  style: textTheme.titleMedium?.copyWith(
-                                    color: kDarkWhiteColor500,
-                                  ),
-                                ),
-                              ),
-                            ],
+                        title: Text(
+                          paymentMethod.name.tr(),
+                          style: textTheme.titleMedium?.copyWith(
+                            color:
+                                isSelected ? kPrimaryColor : kDarkWhiteColor500,
                           ),
                         ),
-                      );
-                    }).toList(),
-                  ),
+                        trailing: OutlineRadioButton<PaymentMethod>(
+                          value: paymentMethod,
+                          groupValue: selectedPaymentMethod,
+                          onChanged: (
+                            PaymentMethod? paymentMethod,
+                          ) {
+                            if (paymentMethod != null) {
+                              setState(
+                                () => changePaymentMethod(paymentMethod),
+                              );
+                            }
+                          },
+                        ),
+                        onTap: () =>
+                            setState(() => changePaymentMethod(paymentMethod)),
+                      ),
+                    );
+                  }).toList(),
                 ),
               ),
+              kGap30,
+
               Padding(
                 padding: const EdgeInsets.symmetric(
                   vertical: 16.0,
@@ -759,16 +768,52 @@ final class NewReservationHelpers {
                   padding: const EdgeInsets.symmetric(
                     vertical: 16.0,
                   ),
-                  child: ElevatedButton(
-                    onPressed: () {
-                      if (formKey.currentState!.validate()) {
-                        isSubmitReady = true;
-                        Navigator.pop(context);
-                      }
-                    },
-                    child: Text(
-                      LocaleKeys.confirm.tr(),
-                    ),
+                  child: Row(
+                    spacing: 16,
+                    children: <Widget>[
+                      Flexible(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            if (formKey.currentState!.validate()) {
+                              isSubmitReady = true;
+                              Navigator.pop(context);
+                            }
+                          },
+                          child: Text(
+                            LocaleKeys.confirm.tr(),
+                          ),
+                        ),
+                      ),
+                      if (!selectedPaymentMethod.isCash)
+                        Flexible(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              if (formKey.currentState!.validate()) {
+                                isSubmitReady = true;
+                                Navigator.pop(context);
+                              }
+                            },
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              spacing: 8,
+                              children: <Widget>[
+                                SvgPicture.asset(
+                                  AppStrings.contactlessPaymentImage,
+                                  height: 30,
+                                  colorFilter: const ColorFilter.mode(
+                                    kWhiteColor,
+                                    BlendMode.srcIn,
+                                  ),
+                                ),
+                                Text(
+                                  LocaleKeys.pay_via_nfc.tr(),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),
@@ -776,74 +821,101 @@ final class NewReservationHelpers {
           ),
         ),
       ).then(
-        (value) {
+        (value) async {
           final double totalPaid = cash + credit;
-          isSubmitReady
-              ? isEdit
-                  ? context
-                      .read<NewReservationCubit>()
-                      .updateReservation(
-                        newReservation.copyWith(
-                          paymentMethod: selectedPaymentMethod,
-                          totalPriceCash: cash,
-                          totalPriceCredit: credit,
-                          totalPrice: totalPaid,
-                          paidPrice: actualPrice,
-                          discount: actualPrice - (cash + credit),
-                        ),
-                      )
-                      .then(
-                      (
-                        Either<String, Reservation> value,
-                      ) {
-                        value.fold(
+          if (isSubmitReady) {
+            if (isEdit) {
+              context
+                  .read<NewReservationCubit>()
+                  .updateReservation(
+                    newReservation.copyWith(
+                      paymentMethod: selectedPaymentMethod,
+                      totalPriceCash: cash,
+                      totalPriceCredit: credit,
+                      totalPrice: totalPaid,
+                      paidPrice: actualPrice,
+                      discount: actualPrice - (cash + credit),
+                    ),
+                  )
+                  .then(
+                (Either<String, Reservation> value) {
+                  value.fold(
+                    (String message) => context.showErrorSnackBar(
+                      message: message,
+                    ),
+                    (Reservation reservation) => handleReservationCreated(
+                      context: context,
+                      reservation: reservation,
+                      appRouter: appRouter,
+                      onReservationCreated: onReservationCreated,
+                      currency: currency,
+                      specialist: specialist,
+                    ),
+                  );
+                },
+              );
+            } else {
+              // context
+              //     .read<NewReservationCubit>()
+              //     .createReservation(
+              //       newReservation.copyWith(
+              //         paymentMethod: selectedPaymentMethod,
+              //         totalPriceCash: cash,
+              //         totalPriceCredit: credit,
+              //         totalPrice: totalPaid,
+              //         paidPrice: actualPrice,
+              //         discount: actualPrice - (cash + credit),
+              //       ),
+              //     )
+              //     .then(
+              //   (Either<String, Reservation> value) {
+              //     value.fold(
+              //       (String message) => context.showErrorSnackBar(
+              //         message: message,
+              //       ),
+              //       (Reservation reservation) => handleReservationCreated(
+              //         context: context,
+              //         reservation: reservation,
+              //         appRouter: appRouter,
+              //         onReservationCreated: onReservationCreated,
+              //         currency: currency,
+              //         specialist: specialist,
+              //       ),
+              //     );
+              //   },
+              // );
+
+              final NearpayHelper? nearpayHelper =
+                  GetIt.I.getSafe<NearpayHelper>();
+
+              if (nearpayHelper != null) {
+                final Either<String, NearpayUser> nearPay =
+                    await nearpayHelper.authenticateWithOtp(
+                  context,
+                  mobile: '+966598507600',
+                );
+
+                nearPay.fold(
+                  (String message) => context.showErrorSnackBar(
+                    message: message,
+                  ),
+                  (NearpayUser user) async {
+                    final Either<String, TerminalConnectionModel> response   =
+                        await nearpayHelper.connectTerminal();
+
+                        response.fold(
                           (String message) => context.showErrorSnackBar(
                             message: message,
                           ),
-                          (
-                            Reservation reservation,
-                          ) =>
-                              handleReservationCreated(
-                            context: context,
-                            reservation: reservation,
-                            appRouter: appRouter,
-                            onReservationCreated: onReservationCreated,
-                            currency: currency,
-                            specialist: specialist,
-                          ),
+                          (TerminalConnectionModel terminal) async {
+                            await nearpayHelper.createPurchase(amount: 100);
+                          },
                         );
                       },
-                    )
-                  : context
-                      .read<NewReservationCubit>()
-                      .createReservation(
-                        newReservation.copyWith(
-                          paymentMethod: selectedPaymentMethod,
-                          totalPriceCash: cash,
-                          totalPriceCredit: credit,
-                          totalPrice: totalPaid,
-                          paidPrice: actualPrice,
-                          discount: actualPrice - (cash + credit),
-                        ),
-                      )
-                      .then((
-                      Either<String, Reservation> value,
-                    ) {
-                      value.fold(
-                        (String message) => context.showErrorSnackBar(
-                          message: message,
-                        ),
-                        (Reservation reservation) => handleReservationCreated(
-                          context: context,
-                          reservation: reservation,
-                          appRouter: appRouter,
-                          onReservationCreated: onReservationCreated,
-                          currency: currency,
-                          specialist: specialist,
-                        ),
-                      );
-                    })
-              : null;
+                    );
+                  }
+            }
+          }
         },
       );
       return;

@@ -51,7 +51,7 @@
   "open": "مفتوح",
   "order": "طلب",
   "ok": "حسنا",
-  "otp": "كود التحقق",
+  "otp": "رمز التحقق",
   "owner": "المالك",
   "phone": "الهاتف",
   "price": "السعر",
@@ -923,5 +923,8 @@
   "welcome_customize_salon": "خصص صالونك",
   "welcome_customize_salon_desc": "اضبط خدماتك وساعات العمل والتفضيلات لتناسب احتياجات صالونك الفريدة.",
   "welcome_get_started": "ابدأ الآن",
-  "step_of": "خطوة {current} من {total}"
+  "step_of": "خطوة {current} من {total}",
+  "pay_via_nfc": "الدفع عبر NFC",
+  "enter_otp": "أدخل رمز التحقق",
+  "you_cant_use_this_tool": "لا يمكنك استخدام هذه الأداة"
 }

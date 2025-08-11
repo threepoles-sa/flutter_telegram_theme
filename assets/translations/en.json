@@ -924,5 +924,8 @@
   "setup_services": "Setup Services",
   "setup_services_desc": "Add services and packages for your salon",
   "configure_working_hours": "Configure Working Hours",
-  "configure_working_hours_desc": "Set your salon operating hours and availability"
+  "configure_working_hours_desc": "Set your salon operating hours and availability",
+  "pay_via_nfc": "Pay via NFC",
+  "enter_otp": "Enter OTP",
+  "you_cant_use_this_tool": "You can't use this tool"
 }

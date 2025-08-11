@@ -924,5 +924,8 @@ abstract class  LocaleKeys {
   static const welcome_customize_salon_desc = 'welcome_customize_salon_desc';
   static const welcome_get_started = 'welcome_get_started';
   static const step_of = 'step_of';
+  static const pay_via_nfc = 'pay_via_nfc';
+  static const enter_otp = 'enter_otp';
+  static const you_cant_use_this_tool = 'you_cant_use_this_tool';
 
 }

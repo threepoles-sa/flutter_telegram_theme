@@ -1,11 +1,13 @@
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
+import 'package:pinput/pinput.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/sheet_header.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
@@ -838,6 +840,104 @@ class CustomBottomSheet {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// Shows an OTP authentication bottom sheet.
+  static Future<dynamic> showOtpAuthentication(
+    BuildContext context, {
+    required Future<void> Function(String otp) onConfirm,
+    String? title,
+    String? confirmText,
+    String? cancelText,
+  }) {
+    final TextEditingController otpController = TextEditingController();
+    final TextTheme textTheme = context.textTheme;
+
+    return show(
+      context,
+      title: title ?? LocaleKeys.enter_otp.tr(),
+      confirmText: confirmText ?? LocaleKeys.confirm.tr(),
+      cancelText: cancelText ?? LocaleKeys.cancel.tr(),
+      height: 500,
+      isDismissible: false,
+      enableDrag: false,
+      useRootNavigator: true,
+      widget: (BuildContext context) => StatefulBuilder(
+        builder:
+            (BuildContext context, void Function(void Function()) setState) {
+          bool isLoading = false;
+
+          void handleConfirm() {
+            if (isLoading) return;
+            setState(() => isLoading = true);
+            onConfirm(otpController.text).whenComplete(() {
+              setState(() => isLoading = false);
+              Navigator.of(context).pop();
+            });
+          }
+
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 34.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                const Spacer(),
+                // Title
+                Text(
+                  LocaleKeys.otp.tr(),
+                  style: textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: kBlackColor,
+                  ),
+                ),
+                kVerticalSpace,
+
+                // Subtitle
+                Text(
+                  LocaleKeys.please_enter_otp.tr(),
+                  style: textTheme.bodyLarge?.copyWith(
+                    color: kDarkWhiteColor500,
+                  ),
+                ),
+                kVerticalSpace,
+
+                // OTP input field
+                Center(
+                  child: Directionality(
+                  textDirection: TextDirection.ltr,
+                    child: Pinput(
+                      closeKeyboardWhenCompleted: true,
+                      callOnCompletedOnlyOnUnfocus: true,
+                      enableEditingInMiddle: true,
+                      showCursor: true,
+                      autofocus: true,
+                      controller: otpController,
+                      length: 6,
+                      defaultPinTheme: kDefaultPinTheme,
+                      focusedPinTheme: kFocusedPinTheme,
+                      onCompleted: (String value) => handleConfirm(),
+                    ),
+                  ),
+                ),
+                kVerticalSpace,
+                const Spacer(),
+
+                // Confirm button
+                Center(
+                  child: IndicatorButton(
+                    onPressed: handleConfirm,
+                    isLoading: isLoading,
+                    isEnabled: !isLoading,
+                    text: confirmText ?? LocaleKeys.confirm.tr(),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

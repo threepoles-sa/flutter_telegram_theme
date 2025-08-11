@@ -9,7 +9,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
-import 'package:flutter_terminal_sdk/flutter_terminal_sdk.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -17,6 +16,7 @@ import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/bloc_observer.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
+import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:salon_template/modules/app/app.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
@@ -24,7 +24,6 @@ import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/hive/hive_registrar.g.dart';
 import 'package:three_poles_core_app/data/models/enums/flavor.dart';
-import 'package:three_poles_core_app/global.dart';
 
 /// The main entry point of the application.
 /// Initializes the necessary dependencies, sets up the app router,
@@ -36,25 +35,6 @@ void main() async {
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   Directory? appDocDir;
 
-  Future<void> initNearPay() async {
-    // Initialize NearPay SDK
-    final FlutterTerminalSdk _terminalSdk = FlutterTerminalSdk();
-
-    try {
-      await _terminalSdk.initialize(
-        environment: Environment.sandbox,
-        googleCloudProjectNumber: Env.googleCloudProjectNumber,
-        huaweiSafetyDetectApiKey: "your_api_key",
-        country: Country.sa,
-      );
-    } catch (e, s) {
-      logger.e(
-        'Error initializing terminal SDK',
-        error: e,
-        stackTrace: s,
-      );
-    }
-  }
 
   // Ensure that the necessary dependencies are initialized.
   await Future.wait(
@@ -88,7 +68,7 @@ void main() async {
           _setupConnectivityListener(remoteConfig);
         },
       ),
-      initNearPay(),
+      NearpayHelperImpl().initNearPay(),
     ],
   );
 
