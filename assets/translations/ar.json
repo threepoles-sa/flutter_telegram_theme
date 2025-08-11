@@ -924,5 +924,6 @@
   "welcome_customize_salon": "خصص صالونك",
   "welcome_customize_salon_desc": "اضبط خدماتك وساعات العمل والتفضيلات لتناسب احتياجات صالونك الفريدة.",
   "welcome_get_started": "ابدأ الآن",
-  "step_of": "خطوة {current} من {total}"
+  "step_of": "خطوة {current} من {total}",
+  "password_specifications": "يجب أن تكون كلمة المرور مكونة من 8 أحرف على الأقل، بما في ذلك الأرقام والحروف."
 }

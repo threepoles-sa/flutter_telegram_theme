@@ -733,6 +733,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
     required String otp,
     required VerificationPurpose verificationPurpose,
     required String objectId,
+    String? newAccountPassword,
     Map<String, dynamic>? registrationRequestBody,
     Future<void> Function()? onOtpValidated,
     Key? key,
@@ -745,6 +746,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
             otp: otp,
             verificationPurpose: verificationPurpose,
             objectId: objectId,
+            newAccountPassword: newAccountPassword,
             registrationRequestBody: registrationRequestBody,
             onOtpValidated: onOtpValidated,
             key: key,
@@ -764,6 +766,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
         otp: args.otp,
         verificationPurpose: args.verificationPurpose,
         objectId: args.objectId,
+        newAccountPassword: args.newAccountPassword,
         registrationRequestBody: args.registrationRequestBody,
         onOtpValidated: args.onOtpValidated,
         key: args.key,
@@ -779,6 +782,7 @@ class OtpRouteArgs {
     required this.otp,
     required this.verificationPurpose,
     required this.objectId,
+    this.newAccountPassword,
     this.registrationRequestBody,
     this.onOtpValidated,
     this.key,
@@ -794,6 +798,8 @@ class OtpRouteArgs {
 
   final String objectId;
 
+  final String? newAccountPassword;
+
   final Map<String, dynamic>? registrationRequestBody;
 
   final Future<void> Function()? onOtpValidated;
@@ -802,7 +808,7 @@ class OtpRouteArgs {
 
   @override
   String toString() {
-    return 'OtpRouteArgs{dialCode: $dialCode, phoneNumber: $phoneNumber, otp: $otp, verificationPurpose: $verificationPurpose, objectId: $objectId, registrationRequestBody: $registrationRequestBody, onOtpValidated: $onOtpValidated, key: $key}';
+    return 'OtpRouteArgs{dialCode: $dialCode, phoneNumber: $phoneNumber, otp: $otp, verificationPurpose: $verificationPurpose, objectId: $objectId, newAccountPassword: $newAccountPassword, registrationRequestBody: $registrationRequestBody, onOtpValidated: $onOtpValidated, key: $key}';
   }
 
   @override
@@ -814,6 +820,7 @@ class OtpRouteArgs {
         otp == other.otp &&
         verificationPurpose == other.verificationPurpose &&
         objectId == other.objectId &&
+        newAccountPassword == other.newAccountPassword &&
         const MapEquality().equals(
           registrationRequestBody,
           other.registrationRequestBody,
@@ -828,6 +835,7 @@ class OtpRouteArgs {
       otp.hashCode ^
       verificationPurpose.hashCode ^
       objectId.hashCode ^
+      newAccountPassword.hashCode ^
       const MapEquality().hash(registrationRequestBody) ^
       key.hashCode;
 }

@@ -36,10 +36,12 @@ class OtpCubit extends Cubit<OtpState> {
     required this.verificationPurpose,
     required String otpCode,
     required String objectId,
+    String? newAccountPassword,
   }) : super(
           OtpState(
             objectId: objectId,
             sentOtpCode: otpCode,
+            newAccountPassword: newAccountPassword,
           ),
         );
 
@@ -102,6 +104,32 @@ class OtpCubit extends Cubit<OtpState> {
                   emit(
                     otpSate.copyWith(requestStatus: RequestStatus.success),
                   );
+                } catch (exception) {
+                  if (exception is ApiException) {
+                    errorMessage = exception.message;
+                  } else {
+                    errorMessage = LocaleKeys.error_happened.tr();
+                  }
+                  emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+                }
+              }),
+            );
+      } else if (verificationPurpose.isUpdatePassword) {
+        await _userRepository
+            .verifyUpdatePassword(
+              otp: otp,
+              password: state.newAccountPassword ?? '',
+              objectId: state.objectId,
+            )
+            .then(
+              (Either<ApiException, void> value) =>
+                  value.fold((ApiException l) {
+                errorMessage = l.message;
+                emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+              }, (void data) async {
+                try {
+                  await onSuccess?.call();
+                  emit(otpSate.copyWith(requestStatus: RequestStatus.success));
                 } catch (exception) {
                   if (exception is ApiException) {
                     errorMessage = exception.message;

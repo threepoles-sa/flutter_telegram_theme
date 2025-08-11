@@ -925,5 +925,6 @@
   "setup_services": "Setup Services",
   "setup_services_desc": "Add services and packages for your salon",
   "configure_working_hours": "Configure Working Hours",
-  "configure_working_hours_desc": "Set your salon operating hours and availability"
+  "configure_working_hours_desc": "Set your salon operating hours and availability",
+  "password_specifications": "Password must be at least 8 characters long, including both numbers and letters."
 }

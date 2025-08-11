@@ -925,5 +925,6 @@ abstract class  LocaleKeys {
   static const welcome_customize_salon_desc = 'welcome_customize_salon_desc';
   static const welcome_get_started = 'welcome_get_started';
   static const step_of = 'step_of';
+  static const password_specifications = 'password_specifications';
 
 }

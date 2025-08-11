@@ -33,6 +33,7 @@ import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/custom_rect_tween.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
@@ -569,7 +570,7 @@ class _RegisterViewState extends State<RegisterView> {
                                               result['placemark'] as Placemark,
                                           placeGeometry: result['placeGeometry']
                                               as PlaceGeometry,
-                                          weekDays: result['opening_hours'] 
+                                          weekDays: result['opening_hours']
                                               as List<WeekDay>?,
                                         );
 
@@ -1012,17 +1013,13 @@ class _RegisterViewState extends State<RegisterView> {
                           onChanged: (String value) => context
                               .read<RegisterCubit>()
                               .validatePassword(value),
-                          validator: (String? value) {
-                            if (value == null ||
-                                value.isEmpty ||
-                                value.length < 8 ||
-                                value.contains(RegExp(r'\s'))) {
-                              return LocaleKeys
-                                  .please_enter_a_password_that_is_not_less_than_8_characters
-                                  .tr();
-                            }
-                            return null;
-                          },
+                          validator: (String? value) => FormValidator.password(
+                            value,
+                            LocaleKeys
+                                .please_enter_a_password_that_is_not_less_than_8_characters
+                                .tr(),
+                            options: kPasswordValidatorOptions,
+                          ),
                           suffixWidget: Padding(
                             padding: const EdgeInsetsDirectional.only(end: 6),
                             child: state.isPasswordObscure
