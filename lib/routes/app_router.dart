@@ -8,6 +8,7 @@ import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/modules/authentication/register/register_view.dart';
 import 'package:salon_template/modules/authentication/update_phone_number/update_phone_number_view.dart';
 import 'package:salon_template/modules/base_view/base_view.dart';
+import 'package:salon_template/modules/lists/help_center/help_center_view.dart';
 import 'package:salon_template/modules/lists/lists_view.dart';
 import 'package:salon_template/modules/lists/lists_view_base.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/account_information_view.dart';
@@ -296,6 +297,10 @@ class AppRouter extends RootStackRouter {
                     AutoRoute(
                       page: TermsAndConditionsRoute.page,
                       path: DeepLinks.termsAndConditions,
+                    ),
+                    AutoRoute(
+                      page: HelpCenterRoute.page,
+                      path: DeepLinks.helpCenter,
                     ),
                     AutoRoute(
                       page: SwitchAccountRoute.page,
