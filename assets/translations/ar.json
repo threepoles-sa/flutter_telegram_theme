@@ -866,6 +866,7 @@
   "share_app": "مشاركة التطبيق",
   "logout_confirmation_title": "تأكيد تسجيل الخروج",
   "logout_confirmation_message": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
+  "help_center": "مركز المساعدة",
   "your_services": "خدماتك",
   "add_more_services": "أضف المزيد من الخدمات",
   "common_services": "خدمات شائعة",
@@ -926,5 +927,6 @@
   "step_of": "خطوة {current} من {total}",
   "pay_via_nfc": "الدفع عبر NFC",
   "enter_otp": "أدخل رمز التحقق",
-  "you_cant_use_this_tool": "لا يمكنك استخدام هذه الأداة"
+  "you_cant_use_this_tool": "لا يمكنك استخدام هذه الأداة",
+  "password_specifications": "يجب أن تكون كلمة المرور مكونة من 8 أحرف على الأقل، بما في ذلك الأرقام والحروف."
 }

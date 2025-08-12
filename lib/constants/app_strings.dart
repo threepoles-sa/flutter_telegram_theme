@@ -211,6 +211,7 @@ final class AppStrings {
   static const String usersPurchasesBoxName = 'usersPurchasesBoxName';
   static const String usersGeneralReportsBoxName = 'usersGeneralReportsBoxName';
   static const String workingHoursBoxName = 'workingHoursBoxName';
+  static const String helpCenterBoxName = 'helpCenterBoxName';
 
   // Hive keys
   static const String currentUserKey = 'currentUser';

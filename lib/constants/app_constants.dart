@@ -18,6 +18,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
 
 const String kAppFont = 'DinNext';
 const String kEmailDomain = '@salon.com';
@@ -768,3 +769,8 @@ const MaxGap kMaxGap40 = MaxGap(40);
 const MaxGap kMaxGap50 = MaxGap(50);
 const MaxGap kMaxGap60 = MaxGap(60);
 const MaxGap kMaxGap100 = MaxGap(100);
+
+const ValidatorOptions kPasswordValidatorOptions = ValidatorOptions(
+  minLength: 8,
+  requireNumbers: true,
+);

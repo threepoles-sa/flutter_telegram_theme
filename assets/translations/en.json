@@ -867,6 +867,7 @@
   "share_app": "Share app",
   "logout_confirmation_title": "Logout Confirmation",
   "logout_confirmation_message": "Are you sure you want to logout?",
+  "help_center": "Help Center",
   "your_services": "Your Services",
   "add_more_services": "Add More Services",
   "common_services": "Common Services",
@@ -927,5 +928,6 @@
   "configure_working_hours_desc": "Set your salon operating hours and availability",
   "pay_via_nfc": "Pay via NFC",
   "enter_otp": "Enter OTP",
-  "you_cant_use_this_tool": "You can't use this tool"
+  "you_cant_use_this_tool": "You can't use this tool",
+  "password_specifications": "Password must be at least 8 characters long, including both numbers and letters."
 }

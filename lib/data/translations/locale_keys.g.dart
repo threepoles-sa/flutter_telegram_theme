@@ -870,6 +870,7 @@ abstract class  LocaleKeys {
   static const share_app = 'share_app';
   static const logout_confirmation_title = 'logout_confirmation_title';
   static const logout_confirmation_message = 'logout_confirmation_message';
+  static const help_center = 'help_center';
   static const your_services = 'your_services';
   static const add_more_services = 'add_more_services';
   static const common_services = 'common_services';
@@ -927,5 +928,6 @@ abstract class  LocaleKeys {
   static const pay_via_nfc = 'pay_via_nfc';
   static const enter_otp = 'enter_otp';
   static const you_cant_use_this_tool = 'you_cant_use_this_tool';
+  static const password_specifications = 'password_specifications';
 
 }

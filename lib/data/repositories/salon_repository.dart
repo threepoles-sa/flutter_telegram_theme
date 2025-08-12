@@ -48,10 +48,9 @@ class SalonRepository extends AbstractRepository {
     required String objectId,
     required Map<String, dynamic> registrationBody,
   }) async {
-    const String registerEndpoint = Endpoints.verifyRegistrationOtp;
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
-        endpoint: registerEndpoint,
+        endpoint: Endpoints.verifyRegistrationOtp,
         body: FormData.fromMap(<String, dynamic>{
           'code': otp,
           'object_id': objectId,
@@ -73,7 +72,7 @@ class SalonRepository extends AbstractRepository {
         return Left<ApiException, User>(
           UnknownException(
             message: LocaleKeys.error_happened.tr(),
-            url: registerEndpoint,
+            url: Endpoints.verifyRegistrationOtp,
           ),
         );
       }
@@ -85,7 +84,7 @@ class SalonRepository extends AbstractRepository {
       return Left<ApiException, User>(
         UnknownException(
           message: error.toString(),
-          url: registerEndpoint,
+          url: Endpoints.verifyRegistrationOtp,
         ),
       );
     }
