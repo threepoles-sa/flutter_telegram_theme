@@ -8,9 +8,6 @@ class OtpState extends Equatable {
   final bool isButtonEnabled;
   final int counterSec;
 
-  /// New account password
-  final String? newAccountPassword;
-
   const OtpState({
     required this.sentOtpCode,
     required this.objectId,
@@ -18,7 +15,6 @@ class OtpState extends Equatable {
     this.requestStatus = RequestStatus.initial,
     this.isButtonEnabled = false,
     this.counterSec = 60,
-    this.newAccountPassword,
   });
 
   @override
@@ -32,7 +28,6 @@ class OtpState extends Equatable {
     String? objectId,
     bool? isButtonEnabled,
     int? counterSec,
-    String? newAccountPassword,
   }) =>
       OtpState(
         newOtpStatus: newOtpStatus ?? this.newOtpStatus,
@@ -41,7 +36,6 @@ class OtpState extends Equatable {
         sentOtpCode: sentOtpCode ?? this.sentOtpCode,
         isButtonEnabled: isButtonEnabled ?? this.isButtonEnabled,
         counterSec: counterSec ?? this.counterSec,
-        newAccountPassword: newAccountPassword ?? this.newAccountPassword,
       );
 
   @override
@@ -52,6 +46,5 @@ class OtpState extends Equatable {
         objectId,
         isButtonEnabled,
         counterSec,
-        newAccountPassword,
       ];
 }

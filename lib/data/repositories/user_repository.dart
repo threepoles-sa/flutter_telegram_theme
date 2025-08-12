@@ -843,11 +843,15 @@ class UserRepository extends AbstractRepository {
 
   /// Send updating password request
   /// It will returns OTP if is it success
-  Future<Either<ApiException, Map<String, dynamic>>> sendUpdatePasswordRequest() async {
+  Future<Either<ApiException, Map<String, dynamic>>> sendUpdatePasswordRequest(String password, String confirmPassword) async {
     final String endpoint = Endpoints.sendUpdatePasswordRequest;
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: endpoint,
+        body: <String, dynamic>{
+          'password': password,
+          'password_confirmation': confirmPassword,
+        },
       );
 
       final Map<String, dynamic> data = response.data ?? <String, dynamic>{};
@@ -866,6 +870,7 @@ class UserRepository extends AbstractRepository {
   /// - [password] is the new password.
   Future<Either<ApiException, void>> verifyUpdatePassword({
     required String password,
+    required String confirmPassword,
     required String otp,
     required String objectId,
   }) async {
@@ -875,6 +880,7 @@ class UserRepository extends AbstractRepository {
         endpoint: endpoint,
         body: <String, dynamic>{
           'password': password,
+          'password_confirmation': confirmPassword,
           'otp': otp,
           'object_id': objectId,
         },

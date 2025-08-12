@@ -308,69 +308,76 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                 apiBaseHelper: apiHelper,
                               );
                               await userRepository
-                                  .sendUpdatePasswordRequest()
+                                  .sendUpdatePasswordRequest(
+                                newPasswordController.text.trim(),
+                                passwordVerificationController.text.trim(),
+                              )
                                   .then(
-                                    (
-                                      Either<ApiException, Map<String, dynamic>>
-                                          value,
-                                    ) =>
-                                        value.fold(
-                                      (ApiException l) => CustomSnackBar.error(
-                                        context,
-                                        message: l.message,
-                                      ),
-                                      (Map<String, dynamic> data) async {
-                                        // Unfocus the text fields
-                                        FocusScope.of(sheetContext).unfocus();
-
-                                        // Close the bottom sheet
-                                        setState(() => isLoading = false);
-
-                                        // Move to OTP screen
-                                        await appRouter
-                                            .push(
-                                          OtpRoute(
-                                            dialCode: state.user.dialCode ?? '',
-                                            phoneNumber:
-                                                state.user.phoneNumber ?? '',
-                                            otp: data['otp'] ??
-                                                data['code'] ??
-                                                '',
-                                            objectId: data['object_id'] ?? '',
-                                            verificationPurpose:
-                                                VerificationPurpose
-                                                    .updatePassword,
-                                            newAccountPassword:
-                                                newPasswordController.text
-                                                    .trim(),
-                                            onOtpValidated: () async {
-                                              newPasswordController.clear();
-                                              passwordVerificationController
-                                                  .clear();
-                                              isSuccess = true;
-                                            },
-                                          ),
-                                        )
-                                            .then((
-                                          Object? value,
-                                        ) async {
-                                          if (isSuccess) {
-                                            await Navigator.of(
-                                              sheetContext,
-                                            ).maybePop();
-                                            if (context.mounted) {
-                                              CustomSnackBar.successful(
-                                                context,
-                                                message: LocaleKeys
-                                                    .password_updated_successfully
-                                                    .tr(),
-                                              );
-                                            }
-                                          }
-                                        });
-                                      },
+                                (
+                                  Either<ApiException, Map<String, dynamic>>
+                                      value,
+                                ) {
+                                  setState(() => isLoading = false);
+                                  
+                                  return value.fold(
+                                    (ApiException l) => CustomSnackBar.error(
+                                      context,
+                                      message: l.message,
                                     ),
+                                    (Map<String, dynamic> data) async {
+                                      // Unfocus the text fields
+                                      FocusScope.of(sheetContext).unfocus();
+
+                                      // Close the bottom sheet
+
+                                      // Move to OTP screen
+                                      await appRouter
+                                          .push(
+                                        OtpRoute(
+                                          dialCode: state.user.dialCode ?? '',
+                                          phoneNumber:
+                                              state.user.phoneNumber ?? '',
+                                          otp:
+                                              data['otp'] ?? data['code'] ?? '',
+                                          objectId: data['object_id'] ?? '',
+                                          verificationPurpose:
+                                              VerificationPurpose
+                                                  .updatePassword,
+                                          newAccountPassword:
+                                              newPasswordController.text.trim(),
+                                          confirmPassword:
+                                              passwordVerificationController
+                                                  .text
+                                                  .trim(),
+                                          onOtpValidated: () async {
+                                            newPasswordController.clear();
+                                            passwordVerificationController
+                                                .clear();
+                                            isSuccess = true;
+                                          },
+                                        ),
+                                      )
+                                          .then((
+                                        Object? value,
+                                      ) async {
+                                        if (isSuccess) {
+                                          await Navigator.of(
+                                            sheetContext,
+                                          ).maybePop();
+                                          if (context.mounted) {
+                                            CustomSnackBar.successful(
+                                              context,
+                                              message: LocaleKeys
+                                                  .password_updated_successfully
+                                                  .tr(),
+                                            );
+                                          }
+                                        }
+                                      });
+                                    },
                                   );
+                                },
+                              );
                             }
                           },
                         ),
@@ -1794,7 +1801,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                 message: l,
                                               ),
                                               (User r) => widget.onUpdated
-                                                    ?.call(r, null),
+                                                  ?.call(r, null),
                                             ),
                                           );
                                     } else {

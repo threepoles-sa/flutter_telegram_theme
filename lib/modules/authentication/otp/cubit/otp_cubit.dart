@@ -29,6 +29,8 @@ class OtpCubit extends Cubit<OtpState> {
   final EventSender? eventSender =
       GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
   static const int otpTimerDuration = 60;
+  final String? newAccountPassword;
+  final String? confirmPassword;
 
   OtpCubit(
     this._salonRepository,
@@ -36,12 +38,12 @@ class OtpCubit extends Cubit<OtpState> {
     required this.verificationPurpose,
     required String otpCode,
     required String objectId,
-    String? newAccountPassword,
+    this.newAccountPassword,
+    this.confirmPassword,
   }) : super(
           OtpState(
             objectId: objectId,
             sentOtpCode: otpCode,
-            newAccountPassword: newAccountPassword,
           ),
         );
 
@@ -118,7 +120,8 @@ class OtpCubit extends Cubit<OtpState> {
         await _userRepository
             .verifyUpdatePassword(
               otp: otp,
-              password: state.newAccountPassword ?? '',
+              password: newAccountPassword ?? '',
+              confirmPassword: confirmPassword ?? '',
               objectId: state.objectId,
             )
             .then(

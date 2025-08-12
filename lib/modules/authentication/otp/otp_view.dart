@@ -44,6 +44,7 @@ class OtpView extends StatefulWidget {
   final String otp;
   final String objectId;
   final String? newAccountPassword;
+  final String? confirmPassword;
 
   /// The request body for registration.
   /// This is used when the verification purpose is for registration.
@@ -65,6 +66,7 @@ class OtpView extends StatefulWidget {
     this.newAccountPassword,
     this.registrationRequestBody,
     this.onOtpValidated,
+    this.confirmPassword,
     super.key,
   });
 
@@ -360,6 +362,7 @@ class _OtpViewState extends State<OtpView> {
               otpCode: widget.otp,
               objectId: widget.objectId,
               newAccountPassword: widget.newAccountPassword,
+              confirmPassword: widget.confirmPassword,
             );
 
             // Send OTP code if otp is empty
