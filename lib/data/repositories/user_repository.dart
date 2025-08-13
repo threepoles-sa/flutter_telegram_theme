@@ -93,7 +93,7 @@ class UserRepository extends AbstractRepository {
     required String dialCode,
     required String phoneNumber,
   }) async {
-    const String sendOtpEndpoint = Endpoints.sendOtp;
+    final String sendOtpEndpoint = Endpoints.sendOtp;
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: sendOtpEndpoint,
@@ -130,7 +130,7 @@ class UserRepository extends AbstractRepository {
     required VerifyVia verifyVia,
     String? verifyValue,
   }) async {
-    const String sendOtpEndpoint = Endpoints.sendOtp;
+    final String sendOtpEndpoint = Endpoints.sendOtp;
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: sendOtpEndpoint,
@@ -182,14 +182,14 @@ class UserRepository extends AbstractRepository {
     required VerifyVia verifyVia,
     required String objectId,
   }) async {
-    const String verifyEndpoint = Endpoints.verifyOtp;
+    final String verifyEndpoint = Endpoints.verifyOtp;
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: verifyEndpoint,
         body: <String, dynamic>{
           'mobile_number': phoneNumber,
           'mobile_country_code': dialCode,
-          'object_id': objectId,
+          if(objectId.isNotBlank) 'object_id': objectId,
           'via': verifyVia.name,
           (verifyVia.isViaPhone
               ? 'code'

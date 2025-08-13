@@ -46,9 +46,12 @@ final class Endpoints {
   static String get verifyUpdatePassword => flavor.isProduction
       ? '/users/passwords/verify'
       : '/users/passwords/verify/dev';
-
-  static const String sendOtp = '$authentication/send';
-  static const String verifyOtp = '$authentication/verify';
+  static String get sendOtp => flavor.isProduction
+      ? '$authentication/send'
+      : '$authentication/send/dev';
+  static String get verifyOtp => flavor.isProduction
+      ? '$authentication/verify'
+      : '$authentication/verify/dev';
   static const String resendOtp = '$authentication/resend';
   static const String register = '$authentication/register';
   static const String registerDevice = '$register/device';
