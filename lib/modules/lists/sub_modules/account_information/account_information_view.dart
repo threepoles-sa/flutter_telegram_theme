@@ -24,6 +24,7 @@ import 'package:salon_template/modules/lists/sub_modules/account_information/cub
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/password_requirements_widget.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -88,7 +89,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
         context.read<AccountInformationCubit>();
     final AccountInformationState state = cubit.state;
 
-    if (state.user == kNullUser) return;
+    if (state.user == kNullUser) {
+      return;
+    }
 
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
@@ -105,10 +108,26 @@ class _AccountInformationViewState extends State<AccountInformationView> {
     bool isNewPasswordVisible = false;
     bool isConfirmPasswordVisible = false;
 
+    // Define password requirements as parameters
+    final List<PasswordRequirement> passwordRequirements = <PasswordRequirement>[
+      PasswordRequirement(
+        text: LocaleKeys.password_min_length.tr(),
+        validator: (String password) => password.length >= 8,
+      ),
+      PasswordRequirement(
+        text: LocaleKeys.password_has_characters.tr(),
+        validator: (String password) => RegExp(r'[A-Za-z]').hasMatch(password),
+      ),
+      PasswordRequirement(
+        text: LocaleKeys.password_has_number.tr(),
+        validator: (String password) => RegExp(r'[0-9]').hasMatch(password),
+      ),
+    ];
+
     CustomBottomSheet.show(
       context,
       title: LocaleKeys.change_password.tr(),
-      height: 560,
+      height: 580,
       widget: (BuildContext sheetContext) => Center(
         child: StatefulBuilder(
           builder: (
@@ -120,68 +139,15 @@ class _AccountInformationViewState extends State<AccountInformationView> {
               Form(
                 key: formKey,
                 child: Column(
-                  spacing: 16,
+                  spacing: 20,
                   children: <Widget>[
                     kGap0,
-                    // Update password specifications
-                    Container(
-                      padding: const EdgeInsets.all(16.0),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: <Color>[
-                            kPrimaryColor.withOpacity(0.1),
-                            kPrimaryColor.withOpacity(0.05),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(12.0),
-                        border: Border.all(
-                          color: kPrimaryColor.withOpacity(0.4),
-                          width: 1.5,
-                        ),
-                        boxShadow: <BoxShadow>[
-                          BoxShadow(
-                            color: kPrimaryColor.withOpacity(0.1),
-                            blurRadius: 8.0,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: <Widget>[
-                          Container(
-                            padding: const EdgeInsets.all(8.0),
-                            decoration: BoxDecoration(
-                              color: kPrimaryColor,
-                              borderRadius: BorderRadius.circular(8.0),
-                            ),
-                            child: const Icon(
-                              Icons.info_outline,
-                              color: kWhiteColor,
-                              size: 24.0,
-                            ),
-                          ),
-                          const SizedBox(width: 12.0),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  LocaleKeys.password_specifications.tr(),
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: kBlackColor,
-                                    height: 1.5,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+                    // Password requirements widget
+                    PasswordRequirementsWidget(
+                      password: newPasswordController.text,
+                      requirements: passwordRequirements,
+                      textTheme: textTheme,
                     ),
-                    kGap10,
 
                     // 7.2- New password
                     BorderlessTextField(
@@ -190,6 +156,11 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                       isTextObscure: !isNewPasswordVisible,
                       textInputAction: TextInputAction.next,
                       onEditingComplete: () => confirmFocusNode.requestFocus(),
+                      onChanged: (String value) {
+                        setState(() {
+                          // Trigger rebuild to update password requirements
+                        });
+                      },
                       labelWidget: RichText(
                         text: TextSpan(
                           text: LocaleKeys.new_password.tr(),
@@ -318,7 +289,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                       value,
                                 ) {
                                   setState(() => isLoading = false);
-                                  
+
                                   return value.fold(
                                     (ApiException l) => CustomSnackBar.error(
                                       context,

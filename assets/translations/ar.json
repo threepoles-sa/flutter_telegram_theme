@@ -931,5 +931,12 @@
   "password_specifications": "يجب أن تكون كلمة المرور مكونة من 8 أحرف على الأقل، بما في ذلك الأرقام والحروف.",
   "connecting_to_terminal": "جاري الاتصال بالجهاز...",
   "no_terminals_available": "لا توجد أجهزة متاحة للاتصال.",
-  "error_connecting_terminal": "حدث خطأ أثناء الاتصال بالجهاز."
+  "error_connecting_terminal": "حدث خطأ أثناء الاتصال بالجهاز.",
+  "password_requirements": "متطلبات كلمة المرور:",
+  "password_min_length": "على الأقل 8 أحرف",
+  "password_has_characters": "حرف واحد على الأقل",
+  "password_has_uppercase": "حرف كبير واحد على الأقل",
+  "password_has_lowercase": "حرف صغير واحد على الأقل",
+  "password_has_number": "رقم واحد على الأقل",
+  "password_has_special": "رمز خاص واحد على الأقل"
 }
