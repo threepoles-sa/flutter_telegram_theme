@@ -773,4 +773,5 @@ const MaxGap kMaxGap100 = MaxGap(100);
 const ValidatorOptions kPasswordValidatorOptions = ValidatorOptions(
   minLength: 8,
   requireNumbers: true,
+  requireChars: true,
 );
