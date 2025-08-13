@@ -899,21 +899,10 @@ final class NewReservationHelpers {
                   (String message) => context.showErrorSnackBar(
                     message: message,
                   ),
-                  (NearpayUser user) async {
-                    final Either<String, TerminalConnectionModel> response   =
-                        await nearpayHelper.connectTerminal();
-
-                        response.fold(
-                          (String message) => context.showErrorSnackBar(
-                            message: message,
-                          ),
-                          (TerminalConnectionModel terminal) async {
-                            await nearpayHelper.createPurchase(amount: 100);
-                          },
-                        );
-                      },
-                    );
-                  }
+                  (NearpayUser user) async =>
+                      nearpayHelper.createPurchase(amount: 100),
+                );
+              }
             }
           }
         },

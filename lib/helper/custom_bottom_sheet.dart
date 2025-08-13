@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:pinput/pinput.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -854,6 +855,23 @@ class CustomBottomSheet {
   }) {
     final TextEditingController otpController = TextEditingController();
     final TextTheme textTheme = context.textTheme;
+    bool isLoading = false;
+
+    void handleConfirm(
+      BuildContext context,
+      void Function(void Function()) setState,
+    ) {
+      if (isLoading) {
+        return;
+      }
+      setState(() => isLoading = true);
+      onConfirm(otpController.text).whenComplete(() {
+        setState(() => isLoading = false);
+        if (context.mounted) {
+          Navigator.of(context).maybePop();
+        }
+      });
+    }
 
     return show(
       context,
@@ -866,79 +884,116 @@ class CustomBottomSheet {
       useRootNavigator: true,
       widget: (BuildContext context) => StatefulBuilder(
         builder:
-            (BuildContext context, void Function(void Function()) setState) {
-          bool isLoading = false;
-
-          void handleConfirm() {
-            if (isLoading) return;
-            setState(() => isLoading = true);
-            onConfirm(otpController.text).whenComplete(() {
-              setState(() => isLoading = false);
-              Navigator.of(context).pop();
-            });
-          }
-
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 34.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                const Spacer(),
-                // Title
-                Text(
-                  LocaleKeys.otp.tr(),
-                  style: textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: kBlackColor,
-                  ),
-                ),
-                kVerticalSpace,
-
-                // Subtitle
-                Text(
-                  LocaleKeys.please_enter_otp.tr(),
-                  style: textTheme.bodyLarge?.copyWith(
-                    color: kDarkWhiteColor500,
-                  ),
-                ),
-                kVerticalSpace,
-
-                // OTP input field
-                Center(
-                  child: Directionality(
-                  textDirection: TextDirection.ltr,
-                    child: Pinput(
-                      closeKeyboardWhenCompleted: true,
-                      callOnCompletedOnlyOnUnfocus: true,
-                      enableEditingInMiddle: true,
-                      showCursor: true,
-                      autofocus: true,
-                      controller: otpController,
-                      length: 6,
-                      defaultPinTheme: kDefaultPinTheme,
-                      focusedPinTheme: kFocusedPinTheme,
-                      onCompleted: (String value) => handleConfirm(),
-                    ),
-                  ),
-                ),
-                kVerticalSpace,
-                const Spacer(),
-
-                // Confirm button
-                Center(
-                  child: IndicatorButton(
-                    onPressed: handleConfirm,
-                    isLoading: isLoading,
-                    isEnabled: !isLoading,
-                    text: confirmText ?? LocaleKeys.confirm.tr(),
-                  ),
-                ),
-              ],
+            (BuildContext context, void Function(void Function()) setState) =>
+                Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            const Spacer(),
+            // Title
+            Text(
+              LocaleKeys.otp.tr(),
+              style: textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: kBlackColor,
+              ),
             ),
-          );
-        },
+            kVerticalSpace,
+
+            // Subtitle
+            Text(
+              LocaleKeys.please_enter_otp.tr(),
+              style: textTheme.bodyLarge?.copyWith(
+                color: kDarkWhiteColor500,
+              ),
+            ),
+            kVerticalSpace,
+
+            // OTP input field
+            Center(
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: Pinput(
+                  closeKeyboardWhenCompleted: true,
+                  callOnCompletedOnlyOnUnfocus: true,
+                  enableEditingInMiddle: true,
+                  showCursor: true,
+                  autofocus: true,
+                  controller: otpController,
+                  length: 6,
+                  defaultPinTheme: kDefaultPinTheme,
+                  focusedPinTheme: kFocusedPinTheme,
+                  onCompleted: (String value) =>
+                      handleConfirm(context, setState),
+                ),
+              ),
+            ),
+            kVerticalSpace,
+            const Spacer(),
+
+            // Confirm button
+            SafeArea(
+              top: false,
+              child: Center(
+                child: IndicatorButton(
+                  onPressed: () => handleConfirm(context, setState),
+                  isLoading: isLoading,
+                  onLoadingText: LocaleKeys.confirming.tr(),
+                  text: confirmText ?? LocaleKeys.confirm.tr(),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
+  }
+
+  /// Shows a loading indicator bottom sheet.
+  static Future<void> showLoadingIndicator(
+    BuildContext context, {
+    required String message,
+    required Future<void> Function(BuildContext context) onLoading,
+  }) async {
+    // Start the loading operation
+    final Future<void> loadingFuture = onLoading(context);
+
+    // Show the sheet and automatically dismiss it when loading completes
+    final Future<void> sheetFuture = show(
+      context,
+      height: 150,
+      isDismissible: false,
+      enableDrag: false,
+      widget: (BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 600),
+        child: Column(
+          spacing: 26,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            LoadingAnimationWidget.staggeredDotsWave(
+              color: kPrimaryColor,
+              size: 40,
+            ),
+            Text(
+              message,
+              style: context.textTheme.titleMedium,
+              textAlign: TextAlign.center,
+              softWrap: true,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    // Wait for loading to complete, then dismiss the sheet
+    loadingFuture.whenComplete(() {
+      if (context.mounted) {
+        Navigator.of(context).maybePop();
+      }
+    });
+
+    // Wait for either the sheet to be dismissed or loading to complete
+    await Future.any([sheetFuture, loadingFuture]);
   }
 }

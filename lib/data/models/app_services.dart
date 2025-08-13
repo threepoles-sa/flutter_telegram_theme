@@ -15,6 +15,7 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/language_helper.dart';
+import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/services/one_signal_service.dart';
@@ -367,6 +368,8 @@ class AppServicesImplementation extends AppServices {
 
   @override
   Future<void> signOut({bool isLogoutPermanently = false}) async {
+    final NearpayHelper? nearpayHelper = GetIt.I.getSafe<NearpayHelper>();
+
     await Future.wait(
       <Future<void>>[
         // Update [authSettings]
@@ -403,6 +406,9 @@ class AppServicesImplementation extends AppServices {
           apiBaseHelper: GetIt.I<ApiBaseHelper>(),
           salonId: _salon?.id ?? '',
         ).logout(),
+
+        // Logout from NearPay SDK
+        if (nearpayHelper != null) nearpayHelper.logout(),
       ],
     );
 

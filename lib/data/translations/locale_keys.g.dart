@@ -929,5 +929,8 @@ abstract class  LocaleKeys {
   static const enter_otp = 'enter_otp';
   static const you_cant_use_this_tool = 'you_cant_use_this_tool';
   static const password_specifications = 'password_specifications';
+  static const connecting_to_terminal = 'connecting_to_terminal';
+  static const no_terminals_available = 'no_terminals_available';
+  static const error_connecting_terminal = 'error_connecting_terminal';
 
 }

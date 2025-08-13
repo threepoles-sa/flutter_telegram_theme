@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_terminal_sdk/flutter_terminal_sdk.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_terminal_sdk/models/card_reader_callbacks.dart';
 import 'package:flutter_terminal_sdk/models/data/transaction_response.dart';
 import 'package:flutter_terminal_sdk/models/nearpay_user_response.dart';
 import 'package:flutter_terminal_sdk/models/purchase_callbacks.dart';
+import 'package:flutter_terminal_sdk/models/send_otp_response.dart';
 import 'package:flutter_terminal_sdk/models/terminal_connection_response.dart';
 import 'package:flutter_terminal_sdk/models/terminal_response.dart';
 import 'package:get_it/get_it.dart';
@@ -18,13 +20,14 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
-import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:uuid/uuid.dart';
 
 /// Interface for NearPay SDK operations.
 /// Provides methods for initializing the SDK, authenticating users, managing terminals, and creating purchases.
 abstract class NearpayHelper {
+  NearpayUser? currentUser;
+
   /// Initialize NearPay SDK
   Future<void> initNearPay();
 
@@ -39,12 +42,12 @@ abstract class NearpayHelper {
     required String mobile,
   });
 
-  /// Get terminal for the user
-  ///
-  /// [userUUID] - The UUID of the user to fetch terminals for.
-  ///
-  /// Returns either an error message or a TerminalConnectionModel object.
-  Future<Either<String, TerminalConnectionModel>> getTerminals(String userUUID);
+  // /// Get terminal for the user
+  // ///
+  // /// [userUUID] - The UUID of the user to fetch terminals for.
+  // ///
+  // /// Returns either an error message or a TerminalConnectionModel object.
+  // Future<Either<String, TerminalConnectionModel>> getTerminals(String userUUID);
 
   /// Create a purchase using the connected terminal
   ///
@@ -56,9 +59,15 @@ abstract class NearpayHelper {
   });
 
   /// Connect to a terminal
+  /// [userUUID] - The UUID of the user to connect the terminal to.
+  /// [context] - The BuildContext for showing UI elements.
   ///
-  /// Returns either an error message or a TerminalConnectionModel object.
-  Future<Either<String, TerminalConnectionModel>> connectTerminal();
+  /// Returns either an error message or a TerminalModel object.
+  ///
+  Future<Either<String, TerminalModel>> connectTerminal({
+    required String userUUID,
+    BuildContext? context,
+  });
 
   /// Get the connected terminal
   TerminalConnectionModel? get connectedTerminal;
@@ -67,11 +76,17 @@ abstract class NearpayHelper {
   ///
   /// [terminal] - The terminal to set as connected.
   void setConnectedTerminal(TerminalConnectionModel? terminal);
+
+  /// Logout the current user and clean up resources.
+  Future<void> logout();
 }
 
 /// Implementation of the NearpayHelper interface.
 /// Handles the integration with the NearPay SDK and provides concrete implementations for the defined methods.
 class NearpayHelperImpl implements NearpayHelper {
+  @override
+  NearpayUser? currentUser;
+
   static final FlutterTerminalSdk _terminalSdk = FlutterTerminalSdk();
   static TerminalConnectionModel? _connectedTerminal;
   static TerminalModel? _terminalModel;
@@ -125,7 +140,14 @@ class NearpayHelperImpl implements NearpayHelper {
 
   /// Authenticate the user using OTP.
   ///
-  /// Sends an OTP to the provided mobile number and verifies it.
+  /// This method sends an OTP to the provided mobile number and verifies it.
+  /// If the user has a UUID, it fetches the user details and connects to a terminal.
+  /// If the user does not have a UUID, it sends an OTP and verifies it.
+  ///
+  /// [context] - The BuildContext for showing UI elements.
+  /// [mobile] - The mobile number to send the OTP to.
+  ///
+  /// Returns either an error message or a NearpayUser object.
   @override
   Future<Either<String, NearpayUser>> authenticateWithOtp(
     BuildContext context, {
@@ -133,20 +155,30 @@ class NearpayHelperImpl implements NearpayHelper {
   }) async {
     NearpayUser? user;
 
-    // Step 1: Check if the current user has a UUID
-    // If the user has a UUID, fetch the user details
-    // If the user does not have a UUID, send an OTP to the provided mobile number
+    // Check if the current user is already authenticated with the same mobile number.
+    if (currentUser != null && currentUser?.mobile == mobile) {
+      user = currentUser;
+    }
+
+    // Step 1: Fetch user details using UUID if available.
     try {
       final AppServices? appServices = GetIt.I.getSafe<AppServices>();
       AuthSettings? authSettings = appServices?.authSettings;
       logger.i('Auth settings: ${authSettings?.nearpayUuid}');
 
-      if (authSettings != null && authSettings.nearpayUuid.isNotBlank) {
-        user = await _terminalSdk.getUserByUUID(
-          uuid: authSettings.nearpayUuid ?? '',
-        );
-        logger.i('User fetched by UUID: $user');
-        return Right<String, NearpayUser>(user);
+      if (authSettings != null &&
+          authSettings.nearpayUuid.containsKey(mobile)) {
+        final String? uuid = authSettings.nearpayUuid[mobile];
+
+        if (uuid != null) {
+          currentUser = user = await _terminalSdk.getUserByUUID(
+            uuid: uuid,
+          );
+
+          logger.i('User fetched by UUID: $user');
+        } else {
+          logger.e('UUID not found for mobile: $mobile');
+        }
       }
     } catch (e, s) {
       await Sentry.captureException(
@@ -156,104 +188,88 @@ class NearpayHelperImpl implements NearpayHelper {
       logger.e('Error fetching user by UUID', error: e, stackTrace: s);
     }
 
-    context.showWarningSnackBar(message: 'User Not Found & is terminal initialized: ${_terminalSdk.isInitialized}');
-
-    logger.i('_terminalSdk: ${_terminalSdk.isInitialized}');
-
-    // return Left<String, NearpayUser>(LocaleKeys.error_happened.tr());
-
-    // Step 2: Send OTP to the provided mobile number
-    try {
-      await _terminalSdk.sendMobileOtp(mobile);
-    } catch (e, s) {
-      await Sentry.captureException(
-        e,
-        stackTrace: s,
-      );
-      logger.e('Error sending OTP', error: e, stackTrace: s);
-      CustomSnackBar.error(
-        context,
-        message: LocaleKeys.error_happened.tr(),
-      );
-      return Left(LocaleKeys.error_happened.tr());
-    }
-
-    // Step 3: Show OTP authentication bottom sheet
-    await CustomBottomSheet.showOtpAuthentication(
-      context,
-      onConfirm: (String otp) async {
-        try {
-          user = await _terminalSdk.verifyMobileOtp(
-            mobileNumber: mobile,
-            code: otp,
-          );
-
-          final AppServices? appServices = GetIt.I.getSafe<AppServices>();
-          AuthSettings? authSettings = appServices?.authSettings;
-
-
-          if (authSettings != null && user != null) {
-            authSettings = authSettings.copyWith(
-              nearpayUuid: user?.userUUID ?? '',
+    // Step 2: Send OTP to the provided mobile number if user is not found.
+    if (user == null) {
+      try {
+        await _terminalSdk.sendMobileOtp(mobile).then(
+              (OtpResponse value) {},
             );
-          logger.i('Auth settings: ${authSettings?.nearpayUuid}');
-
-            await appServices?.updateAuthSettings(authSettings);
-          }
-          logger.i('User authenticated successfully. UUID: ${user?.userUUID}');
-        } catch (e, s) {
-          context.showErrorSnackBar(
-            message: e.toString(),
-          );
-          await Sentry.captureException(
-            e,
-            stackTrace: s,
-          );
-          logger.e('Error verifying OTP', error: e, stackTrace: s);
-        }
-      },
-    );
-
-    // Step 4: Return the result
-    return user == null
-        ? Left<String, NearpayUser>(LocaleKeys.error_happened.tr())
-        : Right<String, NearpayUser>(user!);
-  }
-
-  /// Fetch the list of terminals for the given user UUID.
-  @override
-  Future<Either<String, TerminalConnectionModel>> getTerminals(
-    String userUUID,
-  ) async {
-    try {
-      final List<TerminalConnectionModel> fetchedTerminals =
-          await _terminalSdk.getTerminalList(
-        userUUID,
-        page: 1,
-        pageSize: 10,
-      );
-      logger.i('Fetched terminals: $fetchedTerminals');
-
-      if (fetchedTerminals.isEmpty) {
-        logger.w('No terminals found for user: $userUUID');
-      } else {
-        setConnectedTerminal(fetchedTerminals.first);
-        logger.i('Connected terminal: ${connectedTerminal}');
+      } catch (e, s) {
+        await Sentry.captureException(
+          e,
+          stackTrace: s,
+        );
+        logger.e('Error sending OTP', error: e, stackTrace: s);
+        CustomSnackBar.error(
+          context,
+          message: LocaleKeys.error_happened.tr(),
+        );
+        return Left(LocaleKeys.error_happened.tr());
       }
 
-      return fetchedTerminals.isEmpty
-          ? Left<String, TerminalConnectionModel>(
-              LocaleKeys.you_cant_use_this_tool.tr(),
-            )
-          : Right<String, TerminalConnectionModel>(fetchedTerminals.first);
-    } catch (e, s) {
-      await Sentry.captureException(
-        e,
-        stackTrace: s,
+      // Step 3: Show OTP authentication bottom sheet for user verification.
+      await CustomBottomSheet.showOtpAuthentication(
+        context,
+        onConfirm: (String otp) async {
+          try {
+            logger.i('Verifying OTP: $otp for mobile: $mobile');
+
+            currentUser = user = await _terminalSdk.verifyMobileOtp(
+              mobileNumber: mobile,
+              code: otp,
+            );
+
+            final AppServices? appServices = GetIt.I.getSafe<AppServices>();
+            AuthSettings? authSettings = appServices?.authSettings;
+
+            if (authSettings != null && user != null) {
+              authSettings = authSettings.copyWith(
+                nearpayUuid: <String, String>{
+                  ...authSettings.nearpayUuid,
+                  mobile: user?.userUUID ?? '',
+                },
+              );
+
+              logger.i('Auth settings: ${authSettings.nearpayUuid}');
+
+              await appServices?.updateAuthSettings(authSettings);
+            }
+            logger
+                .i('User authenticated successfully. UUID: ${user?.userUUID}');
+          } catch (e, s) {
+            context.showErrorSnackBar(
+              message: e.toString(),
+            );
+            await Sentry.captureException(
+              e,
+              stackTrace: s,
+            );
+            logger.e('Error verifying OTP', error: e, stackTrace: s);
+          }
+        },
       );
-      logger.e('Error getting terminals', error: e, stackTrace: s);
-      return Left<String, TerminalConnectionModel>(
-        LocaleKeys.error_happened.tr(),
+    }
+
+    // Step 4: If user is null, return an error message
+    // And connect to a terminal for the authenticated user.
+    if (user == null) {
+      return Left<String, NearpayUser>(LocaleKeys.error_happened.tr());
+    } else {
+      // Step 5: Connect to a terminal for the authenticated user.
+      final Either<String, TerminalModel> result = await connectTerminal(
+        context: context.mounted ? context : null,
+        userUUID: user?.userUUID ?? '',
+      );
+
+      return result.fold(
+        (String error) {
+          logger.e('Error connecting terminal: $error');
+          return Left<String, NearpayUser>(error);
+        },
+        (TerminalModel terminal) {
+          logger.i('Connected to terminal: ${terminal.tid}');
+          return Right<String, NearpayUser>(user!);
+        },
       );
     }
   }
@@ -312,42 +328,109 @@ class NearpayHelperImpl implements NearpayHelper {
     }
   }
 
-  /// Connect to the first available terminal.
-  @override
-  Future<Either<String, TerminalConnectionModel>> connectTerminal() async {
+  Future<TerminalConnectionModel> _getTerminalForUser(
+    String userUUID,
+  ) async {
     try {
-      // Retrieve the first terminal connection from the list of fetched terminals.
-      final TerminalConnectionModel? firstTerminal = _connectedTerminal;
+      final List<TerminalConnectionModel> terminals =
+          await _terminalSdk.getTerminalList(userUUID);
 
-      if (firstTerminal == null) {
-        logger.w('No terminal available to connect.');
-        return Left<String, TerminalConnectionModel>(
-          LocaleKeys.error_happened.tr(),
-        );
+      if (terminals.isEmpty) {
+        throw Exception(LocaleKeys.no_terminals_available.tr());
       }
 
-      // Connect to the terminal using the SDK.
-      final TerminalModel connectedTerminal =
-          await _terminalSdk.connectTerminal(
-        tid: firstTerminal.tid,
-        userUUID: firstTerminal.userUUID,
-        terminalUUID: firstTerminal.uuid,
+      // Find the first available terminal that is not busy or locked
+      final TerminalConnectionModel? terminal = terminals.firstWhereOrNull(
+        (TerminalConnectionModel element) {
+          logger.i(
+            'Checking terminal: ${element.tid}, \nbusy: ${element.busy}, \nlocked: ${element.isLocked}',
+          );
+          return true;
+        },
       );
 
-      // Update the connected terminal model.
-      setTerminalModel = connectedTerminal;
+      if (terminal == null) {
+        throw Exception(LocaleKeys.no_terminals_available.tr());
+      } else {
+        setConnectedTerminal(terminal);
+      }
 
-      logger.i('Connected to terminal: ${connectedTerminal.terminalUUID}');
-      return Right<String, TerminalConnectionModel>(firstTerminal);
+      return terminal;
     } catch (e, s) {
-      await Sentry.captureException(
-        e,
-        stackTrace: s,
+      await Sentry.captureException(e, stackTrace: s);
+      logger.e('Error fetching terminals: $e', error: e, stackTrace: s);
+      throw e;
+    }
+  }
+
+  @override
+  Future<Either<String, TerminalModel>> connectTerminal({
+    required String userUUID,
+    BuildContext? context,
+  }) async {
+    final bool showLoading = context != null;
+
+    if (terminalModel?.isReady == true) {
+      // If the terminal is already connected and ready, return it immediately.
+      return Right<String, TerminalModel>(terminalModel!);
+    }
+
+    try {
+      TerminalConnectionModel? terminal;
+
+      // if (showLoading) {
+      //   // Show loading indicator and execute terminal connection
+      //   await CustomBottomSheet.showLoadingIndicator(
+      //     context,
+      //     onLoading: (BuildContext context) async {
+      //       terminal = await _getTerminalForUser(userUUID);
+      //     },
+      //     message: LocaleKeys.connecting_to_terminal.tr(),
+      //   );
+      // } else {
+        terminal = await _getTerminalForUser(userUUID);
+      // }
+
+      if (terminal != null) {
+        final TerminalModel? connectedTerminal =
+            await terminal?.connect(_terminalSdk);
+        setTerminalModel = connectedTerminal;
+
+        return Right<String, TerminalModel>(connectedTerminal!);
+      } else {
+        return Left<String, TerminalModel>(
+          LocaleKeys.no_terminals_available.tr(),
+        );
+      }
+    } catch (e, s) {
+      await Sentry.captureException(e, stackTrace: s);
+      logger.e('Error connecting terminal: $e', error: e, stackTrace: s);
+      return Left<String, TerminalModel>(
+        e.toString().contains(LocaleKeys.no_terminals_available.tr())
+            ? LocaleKeys.no_terminals_available.tr()
+            : LocaleKeys.error_connecting_terminal.tr(),
       );
-      logger.e('Error connecting terminal: $e');
-      return Left<String, TerminalConnectionModel>(
-        LocaleKeys.error_happened.tr(),
-      );
+    }
+  }
+
+  /// Logout the current user and clean up resources.
+  @override
+  Future<void> logout() async {
+    try {
+      // Clear the current user and connected terminal.
+      final String? userUUID = currentUser?.userUUID;
+      currentUser = null;
+      setConnectedTerminal(null);
+
+      // Perform any additional cleanup if required by the SDK.
+      if (userUUID != null) {
+        await _terminalSdk.logout(uuid: userUUID);
+      }
+
+      logger.i('User logged out successfully.');
+    } catch (e, s) {
+      await Sentry.captureException(e, stackTrace: s);
+      logger.e('Error during logout: $e', error: e, stackTrace: s);
     }
   }
 }

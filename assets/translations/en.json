@@ -929,5 +929,8 @@
   "pay_via_nfc": "Pay via NFC",
   "enter_otp": "Enter OTP",
   "you_cant_use_this_tool": "You can't use this tool",
-  "password_specifications": "Password must be at least 8 characters long, including both numbers and letters."
+  "password_specifications": "Password must be at least 8 characters long, including both numbers and letters.",
+  "connecting_to_terminal": "Connecting to terminal...",
+  "no_terminals_available": "No terminals available to connect.",
+  "error_connecting_terminal": "Error connecting to terminal."
 }
