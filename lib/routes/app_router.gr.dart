@@ -733,8 +733,10 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
     required String otp,
     required VerificationPurpose verificationPurpose,
     required String objectId,
+    String? newAccountPassword,
     Map<String, dynamic>? registrationRequestBody,
     Future<void> Function()? onOtpValidated,
+    String? confirmPassword,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -745,8 +747,10 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
             otp: otp,
             verificationPurpose: verificationPurpose,
             objectId: objectId,
+            newAccountPassword: newAccountPassword,
             registrationRequestBody: registrationRequestBody,
             onOtpValidated: onOtpValidated,
+            confirmPassword: confirmPassword,
             key: key,
           ),
           initialChildren: children,
@@ -764,8 +768,10 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
         otp: args.otp,
         verificationPurpose: args.verificationPurpose,
         objectId: args.objectId,
+        newAccountPassword: args.newAccountPassword,
         registrationRequestBody: args.registrationRequestBody,
         onOtpValidated: args.onOtpValidated,
+        confirmPassword: args.confirmPassword,
         key: args.key,
       );
     },
@@ -779,8 +785,10 @@ class OtpRouteArgs {
     required this.otp,
     required this.verificationPurpose,
     required this.objectId,
+    this.newAccountPassword,
     this.registrationRequestBody,
     this.onOtpValidated,
+    this.confirmPassword,
     this.key,
   });
 
@@ -794,15 +802,19 @@ class OtpRouteArgs {
 
   final String objectId;
 
+  final String? newAccountPassword;
+
   final Map<String, dynamic>? registrationRequestBody;
 
   final Future<void> Function()? onOtpValidated;
+
+  final String? confirmPassword;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'OtpRouteArgs{dialCode: $dialCode, phoneNumber: $phoneNumber, otp: $otp, verificationPurpose: $verificationPurpose, objectId: $objectId, registrationRequestBody: $registrationRequestBody, onOtpValidated: $onOtpValidated, key: $key}';
+    return 'OtpRouteArgs{dialCode: $dialCode, phoneNumber: $phoneNumber, otp: $otp, verificationPurpose: $verificationPurpose, objectId: $objectId, newAccountPassword: $newAccountPassword, registrationRequestBody: $registrationRequestBody, onOtpValidated: $onOtpValidated, confirmPassword: $confirmPassword, key: $key}';
   }
 
   @override
@@ -814,10 +826,12 @@ class OtpRouteArgs {
         otp == other.otp &&
         verificationPurpose == other.verificationPurpose &&
         objectId == other.objectId &&
+        newAccountPassword == other.newAccountPassword &&
         const MapEquality().equals(
           registrationRequestBody,
           other.registrationRequestBody,
         ) &&
+        confirmPassword == other.confirmPassword &&
         key == other.key;
   }
 
@@ -828,7 +842,9 @@ class OtpRouteArgs {
       otp.hashCode ^
       verificationPurpose.hashCode ^
       objectId.hashCode ^
+      newAccountPassword.hashCode ^
       const MapEquality().hash(registrationRequestBody) ^
+      confirmPassword.hashCode ^
       key.hashCode;
 }
 

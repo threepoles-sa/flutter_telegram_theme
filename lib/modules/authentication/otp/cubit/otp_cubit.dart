@@ -29,6 +29,8 @@ class OtpCubit extends Cubit<OtpState> {
   final EventSender? eventSender =
       GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
   static const int otpTimerDuration = 60;
+  final String? newAccountPassword;
+  final String? confirmPassword;
 
   OtpCubit(
     this._salonRepository,
@@ -36,6 +38,8 @@ class OtpCubit extends Cubit<OtpState> {
     required this.verificationPurpose,
     required String otpCode,
     required String objectId,
+    this.newAccountPassword,
+    this.confirmPassword,
   }) : super(
           OtpState(
             objectId: objectId,
@@ -102,6 +106,33 @@ class OtpCubit extends Cubit<OtpState> {
                   emit(
                     otpSate.copyWith(requestStatus: RequestStatus.success),
                   );
+                } catch (exception) {
+                  if (exception is ApiException) {
+                    errorMessage = exception.message;
+                  } else {
+                    errorMessage = LocaleKeys.error_happened.tr();
+                  }
+                  emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+                }
+              }),
+            );
+      } else if (verificationPurpose.isUpdatePassword) {
+        await _userRepository
+            .verifyUpdatePassword(
+              otp: otp,
+              password: newAccountPassword ?? '',
+              confirmPassword: confirmPassword ?? '',
+              objectId: state.objectId,
+            )
+            .then(
+              (Either<ApiException, void> value) =>
+                  value.fold((ApiException l) {
+                errorMessage = l.message;
+                emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+              }, (void data) async {
+                try {
+                  await onSuccess?.call();
+                  emit(otpSate.copyWith(requestStatus: RequestStatus.success));
                 } catch (exception) {
                   if (exception is ApiException) {
                     errorMessage = exception.message;

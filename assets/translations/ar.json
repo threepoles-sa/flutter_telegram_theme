@@ -924,5 +924,13 @@
   "welcome_customize_salon": "خصص صالونك",
   "welcome_customize_salon_desc": "اضبط خدماتك وساعات العمل والتفضيلات لتناسب احتياجات صالونك الفريدة.",
   "welcome_get_started": "ابدأ الآن",
-  "step_of": "خطوة {current} من {total}"
+  "step_of": "خطوة {current} من {total}",
+  "password_specifications": "يجب أن تكون كلمة المرور مكونة من 8 أحرف على الأقل، بما في ذلك الأرقام والحروف.",
+  "password_requirements": "متطلبات كلمة المرور:",
+  "password_min_length": "على الأقل 8 أحرف",
+  "password_has_characters": "حرف واحد على الأقل",
+  "password_has_uppercase": "حرف كبير واحد على الأقل",
+  "password_has_lowercase": "حرف صغير واحد على الأقل",
+  "password_has_number": "رقم واحد على الأقل",
+  "password_has_special": "رمز خاص واحد على الأقل"
 }

@@ -925,5 +925,13 @@ abstract class  LocaleKeys {
   static const welcome_customize_salon_desc = 'welcome_customize_salon_desc';
   static const welcome_get_started = 'welcome_get_started';
   static const step_of = 'step_of';
+  static const password_specifications = 'password_specifications';
+  static const password_requirements = 'password_requirements';
+  static const password_min_length = 'password_min_length';
+  static const password_has_characters = 'password_has_characters';
+  static const password_has_uppercase = 'password_has_uppercase';
+  static const password_has_lowercase = 'password_has_lowercase';
+  static const password_has_number = 'password_has_number';
+  static const password_has_special = 'password_has_special';
 
 }

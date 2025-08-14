@@ -555,12 +555,15 @@ class NewReservationMainLayout extends StatelessWidget {
                                       kStaticListViewOptionsRGL,
                                   minItemWidth: 120,
                                   horizontalGridMargin: 0,
+                                  verticalGridMargin: 0,
                                   verticalGridSpacing: 12,
                                   horizontalGridSpacing: 12,
+                                  maxItemsPerRow: 2,
                                   children: state.availableUsers
                                       .map(
                                         (User specialist) =>
                                             SmallSpecialistCard(
+                                          margin: EdgeInsets.zero,
                                           specialist: specialist,
                                           isSelected:
                                               state.selectedSpecialistId ==
