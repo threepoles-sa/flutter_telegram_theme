@@ -46,6 +46,7 @@ class CustomBottomSheet {
     // required Widget widget,
     required Widget Function(BuildContext) widget,
     String? title,
+    Widget? prefixWidget,
     bool? isDismissible,
     Function(BuildContext)? onConfirm,
     String? confirmText,
@@ -107,6 +108,7 @@ class CustomBottomSheet {
                           color: kWhiteColor,
                           child: SheetHeader(
                             title: title,
+                            prefixWidget: prefixWidget,
                             onCancel: () {
                               onCancel?.call(context);
                               Navigator.of(context).pop();

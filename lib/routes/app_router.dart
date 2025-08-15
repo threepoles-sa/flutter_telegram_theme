@@ -14,6 +14,7 @@ import 'package:salon_template/modules/lists/lists_view_base.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/account_information_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/app_settings_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/opening_hours_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/pos_management/pos_management_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/purchases_management_base_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/purchases_management_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/new_purchase/new_purchase_view.dart';
@@ -304,6 +305,10 @@ class AppRouter extends RootStackRouter {
             AutoRoute(
               page: SwitchAccountRoute.page,
               path: DeepLinks.switchAccount,
+            ),
+            AutoRoute(
+              page: PosManagementRoute.page,
+              path: DeepLinks.posManagement,
             ),
           ],
         ),

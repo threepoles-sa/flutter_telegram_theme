@@ -922,6 +922,22 @@ class PlacePickerRouteArgs {
 }
 
 /// generated route for
+/// [PosManagementView]
+class PosManagementRoute extends PageRouteInfo<void> {
+  const PosManagementRoute({List<PageRouteInfo>? children})
+      : super(PosManagementRoute.name, initialChildren: children);
+
+  static const String name = 'PosManagementRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const PosManagementView();
+    },
+  );
+}
+
+/// generated route for
 /// [PurchaseDetailsView]
 class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
   PurchaseDetailsRoute({

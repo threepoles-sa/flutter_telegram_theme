@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_terminal_sdk/flutter_terminal_sdk.dart';
+import 'package:flutter_terminal_sdk/models/PermissionStatus.dart';
 import 'package:flutter_terminal_sdk/models/card_reader_callbacks.dart';
 import 'package:flutter_terminal_sdk/models/data/transaction_response.dart';
 import 'package:flutter_terminal_sdk/models/nearpay_user_response.dart';
@@ -76,6 +77,9 @@ abstract class NearpayHelper {
   ///
   /// [terminal] - The terminal to set as connected.
   void setConnectedTerminal(TerminalConnectionModel? terminal);
+
+  /// Is current device supported for NearPay?
+  Future<bool> isDeviceSupported();
 
   /// Logout the current user and clean up resources.
   Future<void> logout();
@@ -388,7 +392,7 @@ class NearpayHelperImpl implements NearpayHelper {
       //     message: LocaleKeys.connecting_to_terminal.tr(),
       //   );
       // } else {
-        terminal = await _getTerminalForUser(userUUID);
+      terminal = await _getTerminalForUser(userUUID);
       // }
 
       if (terminal != null) {
@@ -413,7 +417,40 @@ class NearpayHelperImpl implements NearpayHelper {
     }
   }
 
-  /// Logout the current user and clean up resources.
+  @override
+  Future<bool> isDeviceSupported() async {
+    try {
+      bool hasNFC = false;
+      List<PermissionStatus> supportedPermissions = <PermissionStatus>[];
+
+      await Future.wait(<Future<void>>[
+        _terminalSdk.checkRequiredPermissions().then(
+              (List<PermissionStatus> permissions) =>
+                  supportedPermissions = permissions,
+            ),
+        _terminalSdk
+            .isNfcEnabled()
+            .then((bool isSupported) => hasNFC = isSupported),
+      ]);
+
+      logger.i(
+        'Device NFC support: $hasNFC, Permissions: $supportedPermissions',
+      );
+
+      supportedPermissions.every((PermissionStatus status) {
+        logger
+            .i('Permission status: ${status.permission} - ${status.isGranted}');
+        return status.isGranted ?? false;
+      });
+
+      return hasNFC && supportedPermissions.isEmpty;
+    } catch (e, s) {
+      await Sentry.captureException(e, stackTrace: s);
+      logger.e('Error checking device support: $e', error: e, stackTrace: s);
+      return false;
+    }
+  }
+
   @override
   Future<void> logout() async {
     try {

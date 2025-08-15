@@ -287,7 +287,7 @@ final class AppTheme {
       },
     ),
 
-    bottomAppBarTheme: const BottomAppBarTheme(
+    bottomAppBarTheme: const BottomAppBarThemeData(
       color: Colors.white,
       elevation: 0,
     ),
