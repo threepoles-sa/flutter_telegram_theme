@@ -108,21 +108,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
     bool isNewPasswordVisible = false;
     bool isConfirmPasswordVisible = false;
 
-    // Define password requirements as parameters
-    final List<PasswordRequirement> passwordRequirements = <PasswordRequirement>[
-      PasswordRequirement(
-        text: LocaleKeys.password_min_length.tr(),
-        validator: (String password) => password.length >= 8,
-      ),
-      PasswordRequirement(
-        text: LocaleKeys.password_has_characters.tr(),
-        validator: (String password) => RegExp(r'[A-Za-z]').hasMatch(password),
-      ),
-      PasswordRequirement(
-        text: LocaleKeys.password_has_number.tr(),
-        validator: (String password) => RegExp(r'[0-9]').hasMatch(password),
-      ),
-    ];
 
     CustomBottomSheet.show(
       context,
@@ -145,8 +130,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                     // Password requirements widget
                     PasswordRequirementsWidget(
                       password: newPasswordController.text,
-                      requirements: passwordRequirements,
-                      textTheme: textTheme,
+                      requirements: kPasswordRequirements,
                     ),
 
                     // 7.2- New password
