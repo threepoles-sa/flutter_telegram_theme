@@ -25,6 +25,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/password_requirements_widget.dart';
+import 'package:salon_template/widgets/password_requirements_widget.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -108,21 +109,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
     bool isNewPasswordVisible = false;
     bool isConfirmPasswordVisible = false;
 
-    // Define password requirements as parameters
-    final List<PasswordRequirement> passwordRequirements = <PasswordRequirement>[
-      PasswordRequirement(
-        text: LocaleKeys.password_min_length.tr(),
-        validator: (String password) => password.length >= 8,
-      ),
-      PasswordRequirement(
-        text: LocaleKeys.password_has_characters.tr(),
-        validator: (String password) => RegExp(r'[A-Za-z]').hasMatch(password),
-      ),
-      PasswordRequirement(
-        text: LocaleKeys.password_has_number.tr(),
-        validator: (String password) => RegExp(r'[0-9]').hasMatch(password),
-      ),
-    ];
 
     CustomBottomSheet.show(
       context,
@@ -145,8 +131,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                     // Password requirements widget
                     PasswordRequirementsWidget(
                       password: newPasswordController.text,
-                      requirements: passwordRequirements,
-                      textTheme: textTheme,
+                      requirements: kPasswordRequirements,
                     ),
 
                     // 7.2- New password
