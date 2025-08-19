@@ -24,6 +24,7 @@ variables:
 cache:
   key: "$CACHE_KEY"
   paths:
+    - .pub-cache/
     - .gradle/
     - android/.gradle/
     - ~/.gradle/
@@ -69,7 +70,10 @@ prepare:
     # Pre-warm SDK components for faster builds
     - yes | sdkmanager --licenses || true
     - sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;27.2.12479018" || true
-  # No artifacts preserved for prepare: do not cache .pub-cache between runs
+  artifacts:
+    paths:
+      - .pub-cache/
+    expire_in: 1 hour
   <<: *rules_release_only
 
 build:
