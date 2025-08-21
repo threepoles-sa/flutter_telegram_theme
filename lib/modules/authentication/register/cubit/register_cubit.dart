@@ -21,7 +21,6 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/password_requirements_widget.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';

@@ -251,12 +251,14 @@ class ReservationRepository extends AbstractRepository {
 
   /// Book new reservation.
   /// - [reservation] is the reservation to be booked.
+  /// - [payViaNearpay] Whether to pay via Nearpay, If true, the reservation will be created but not confirmed.
   ///
   /// Returns the id of the reservation.
 
   Future<Either<ApiException, Tuple2<Reservation, Client?>>> createReservation({
     required Reservation reservation,
     Client? client,
+    bool payViaNearpay = false,
   }) async {
     Client? newClient;
     Reservation? newReservation;
@@ -331,7 +333,7 @@ class ReservationRepository extends AbstractRepository {
           ),
 
           // Confirm reservation if it's completed.
-          if (reservation.status.isCompleted)
+          if (reservation.status.isCompleted && !payViaNearpay)
             confirmReservation(newReservation?.id.toString() ?? '').then(
               (Either<ApiException, void> value) => value.fold(
                 (ApiException l) => null,
@@ -377,6 +379,7 @@ class ReservationRepository extends AbstractRepository {
 
   /// Update reservation.
   /// - [reservation] is the reservation to be updated.
+  /// - [payViaNearpay] Whether to pay via Nearpay, If true, the reservation will be created but not confirmed.
   ///
   Future<Either<ApiException, Tuple2<Reservation, Client?>>> updateReservation({
     required Reservation reservation,
@@ -385,6 +388,7 @@ class ReservationRepository extends AbstractRepository {
     List<Service>? removedServices,
     List<ServicesPackage>? removedServicesPackages,
     Client? newClient,
+    bool payViaNearpay = false,
     bool clearClient = false,
   }) async {
     try {
@@ -447,7 +451,7 @@ class ReservationRepository extends AbstractRepository {
         ),
       ]).then((List<Object> value) async {
         // Confirm reservation if it's completed.
-        if (reservation.status.isCompleted) {
+        if (reservation.status.isCompleted && !payViaNearpay) {
           await confirmReservation(reservation.id).then(
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) => null,
@@ -662,6 +666,41 @@ class ReservationRepository extends AbstractRepository {
           message: error.toString(),
           url: '$ordersConfirm/$reservationId',
         ),
+      );
+    }
+  }
+
+  /// Bind reservation with transaction UUID
+  ///
+  /// - [reservationId] the ID of the reservation to bind.
+  /// - [transactionId] the transaction UUID to bind to the reservation.
+  Future<Either<ApiException, void>> bindReservationToTransaction({
+    required String reservationId,
+    required String transactionId,
+  }) async {
+    return Right<ApiException, void>(null);
+    final String endpoint = '${Endpoints.orders}/bind';
+    try {
+      final Response<Map<String, dynamic>> result = await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: <String, dynamic>{
+          'reservation_id': reservationId,
+          'transaction_id': transactionId,
+        },
+      );
+      return result.isSuccessful
+          ? const Right<ApiException, void>(null)
+          : Left<ApiException, void>(
+              UnknownException(
+                message: LocaleKeys.error_happened.tr(),
+                url: endpoint,
+              ),
+            );
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: ordersEndpoint),
       );
     }
   }

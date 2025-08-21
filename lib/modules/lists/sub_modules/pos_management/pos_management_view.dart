@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
@@ -8,20 +9,22 @@ import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/pos_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/pos_management/cubit/pos_management_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/pos_management/widgets/device_card.dart';
 import 'package:salon_template/modules/lists/sub_modules/pos_management/widgets/pos_profile_header_card.dart';
 import 'package:salon_template/widgets/error_state_widget.dart';
+import 'package:sharik_app_core/data/extensions/build_context_x.dart';
 import 'package:sharik_app_core/data/models/device_model.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
-import 'package:sharik_app_core/data/models/user.dart';
-import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 
 @RoutePage()
 class PosManagementView extends StatefulWidget {
@@ -32,9 +35,9 @@ class PosManagementView extends StatefulWidget {
 }
 
 class _PosManagementViewState extends State<PosManagementView> {
+  final ApiBaseHelper _apiBaseHelper = GetIt.I.getSafe<ApiBaseHelper>() ??
+      ApiBaseHelper.light(Dio(BaseOptions(baseUrl: Env.apiUrl)));
   final AppServices? _appServices = GetIt.I.getSafe<AppServices>();
-  late final Salon? _salon = _appServices?.salon;
-  late final User? _user = _appServices?.user;
   late EasyRefreshController _refreshController;
   late ScrollController _scrollController;
 
@@ -69,7 +72,9 @@ class _PosManagementViewState extends State<PosManagementView> {
         elevation: 0,
       ),
       body: BlocProvider<PosManagementCubit>(
-        create: (BuildContext context) => PosManagementCubit(),
+        create: (BuildContext context) => PosManagementCubit(
+          PosRepository(apiBaseHelper: _apiBaseHelper),
+        )..initModule(),
         child: BlocBuilder<PosManagementCubit, PosManagementState>(
           buildWhen:
               (PosManagementState previous, PosManagementState current) =>
@@ -94,12 +99,15 @@ class _PosManagementViewState extends State<PosManagementView> {
               spacing: 18,
               children: <Widget>[
                 BlocBuilder<PosManagementCubit, PosManagementState>(
-                  buildWhen: (PosManagementState previous,
-                          PosManagementState current) =>
+                  buildWhen: (
+                    PosManagementState previous,
+                    PosManagementState current,
+                  ) =>
                       previous.profile != current.profile ||
                       previous.moduleStatus != current.moduleStatus ||
                       previous.isSupportNearPay != current.isSupportNearPay,
-                  builder: (context, state) => PosProfileHeaderCard(
+                  builder: (BuildContext context, PosManagementState state) =>
+                      PosProfileHeaderCard(
                     profile: showShimmer ? DummyData.posProfile : state.profile,
                     isShimmering: showShimmer,
                     contactNumber: AppStrings.whatsappContactUrl,
@@ -107,7 +115,6 @@ class _PosManagementViewState extends State<PosManagementView> {
                     hasLocationPermission: false,
                     hasNFC: false,
                     supportsNearPay: state.isSupportNearPay,
-                    showRegisterButton: true,
                   ),
                 ),
                 Padding(
@@ -135,29 +142,43 @@ class _PosManagementViewState extends State<PosManagementView> {
                 Expanded(
                   child: EasyRefresh.builder(
                     controller: _refreshController,
-                    refreshOnStart: true,
+                    refreshOnStart: false,
                     scrollController: _scrollController,
                     resetAfterRefresh: true,
                     callRefreshOverOffset: 100,
                     scrollBehaviorBuilder: (ScrollPhysics? physics) =>
                         const BouncingScrollBehavior(),
                     onRefresh: () async {
-                      final bool isSuccess = await context
-                          .read<PosManagementCubit>()
-                          .refreshDevices();
+                      final Tuple2<String?, QueryList<DeviceModel>?> result =
+                          await context
+                              .read<PosManagementCubit>()
+                              .retrieveDevices(refresh: true);
 
-                      return isSuccess
-                          ? IndicatorResult.success
-                          : IndicatorResult.fail;
+                      if (result.value1 != null) {
+                        if (context.mounted) {
+                          context.showErrorSnackBar(message: result.value1!);
+                        }
+                        return IndicatorResult.fail;
+                      } else {
+                        return IndicatorResult.success;
+                      }
                     },
                     onLoad: () async {
-                      final bool isSuccess = await context
-                          .read<PosManagementCubit>()
-                          .loadMoreDevices();
+                      final Tuple2<String?, QueryList<DeviceModel>?> result =
+                          await context
+                              .read<PosManagementCubit>()
+                              .retrieveDevices(refresh: true);
 
-                      return isSuccess
-                          ? IndicatorResult.success
-                          : IndicatorResult.noMore;
+                      if (result.value1 != null) {
+                        if (context.mounted) {
+                          context.showErrorSnackBar(message: result.value1!);
+                        }
+                        return IndicatorResult.fail;
+                      } else if (result.value2?.isLastPage ?? true) {
+                        return IndicatorResult.noMore;
+                      } else {
+                        return IndicatorResult.success;
+                      }
                     },
                     header: ClassicHeader(
                       position: IndicatorPosition.locator,

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -12,16 +14,15 @@ import 'package:flutter_terminal_sdk/models/terminal_connection_response.dart';
 import 'package:flutter_terminal_sdk/models/terminal_response.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/env.dart';
-import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
-import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:three_poles_core_app/helper/app_permission_helper.dart';
 import 'package:uuid/uuid.dart';
 
 /// Interface for NearPay SDK operations.
@@ -30,14 +31,25 @@ abstract class NearpayHelper {
   NearpayUser? currentUser;
 
   /// Initialize NearPay SDK
-  Future<void> initNearPay();
+  Future<NearpayHelper?> initNearPay();
 
-  /// Authenticate user with OTP
+  /// Check if NearPay SDK is initialized
+  bool get isNearpayInitialized;
+
+  /// Is current user authenticated
+  bool isUserAuthenticated(String mobile);
+
+  /// Authenticate the user using OTP.
+  ///
+  /// This method sends an OTP to the provided mobile number and verifies it.
+  /// If the user has a UUID, it fetches the user details and connects to a terminal.
+  /// If the user does not have a UUID, it sends an OTP and verifies it.
   ///
   /// [context] - The BuildContext for showing UI elements.
   /// [mobile] - The mobile number to send the OTP to.
   ///
   /// Returns either an error message or a NearpayUser object.
+  ///
   Future<Either<String, NearpayUser>> authenticateWithOtp(
     BuildContext context, {
     required String mobile,
@@ -50,23 +62,34 @@ abstract class NearpayHelper {
   // /// Returns either an error message or a TerminalConnectionModel object.
   // Future<Either<String, TerminalConnectionModel>> getTerminals(String userUUID);
 
+  /// Generate a unique transaction ID.
+  String generateTransactionId();
+
   /// Create a purchase using the connected terminal
   ///
-  /// [amount] - The amount for the purchase in the smallest currency unit.
+  /// [amount] - The amount for the purchase, example 100 for 100 SAR.
+  /// [transactionUuid] - The unique identifier for the transaction.
   /// [customerReferenceNumber] - An optional reference number for the customer.
-  Future<void> createPurchase({
-    required int amount,
+  Future<Either<String, void>> createPurchase({
+    required double amount,
+    required String transactionUuid,
+    VoidCallback? onReaderWaiting,
+    VoidCallback? onReaderDisplayed,
+    VoidCallback? onReaderError,
+    VoidCallback? onReaderFinished,
     String? customerReferenceNumber,
   });
 
   /// Connect to a terminal
   /// [userUUID] - The UUID of the user to connect the terminal to.
+  /// [forceConnect] - Whether to force connect to the terminal even if it's already connected.
   /// [context] - The BuildContext for showing UI elements.
   ///
   /// Returns either an error message or a TerminalModel object.
   ///
   Future<Either<String, TerminalModel>> connectTerminal({
     required String userUUID,
+    required bool forceConnect,
     BuildContext? context,
   });
 
@@ -80,6 +103,9 @@ abstract class NearpayHelper {
 
   /// Is current device supported for NearPay?
   Future<bool> isDeviceSupported();
+
+  // Is app has necessary permissions
+  Future<bool> hasNecessaryPermissions();
 
   /// Logout the current user and clean up resources.
   Future<void> logout();
@@ -105,18 +131,37 @@ class NearpayHelperImpl implements NearpayHelper {
     _connectedTerminal = terminal;
   }
 
+  @override
+  bool get isNearpayInitialized => _terminalSdk.isInitialized;
+
+  @override
+  bool isUserAuthenticated(String mobile) =>
+      currentUser?.mobile == mobile && currentUser?.userUUID != null;
+
   /// Get the terminal model.
   TerminalModel? get terminalModel => _terminalModel;
 
   /// Set the terminal model.
-  set setTerminalModel(TerminalModel? model) {
-    _terminalModel = model;
-  }
+  set setTerminalModel(TerminalModel? model) => _terminalModel = model;
+
+  /// Generate a unique transaction ID.
+  @override
+  String generateTransactionId() => const Uuid().v7();
 
   /// Initialize the NearPay SDK with the required configurations.
   @override
-  Future<void> initNearPay() async {
+  Future<NearpayHelper?> initNearPay() async {
     try {
+      // Avoid unnecessary re-initialization
+      if (_terminalSdk.isInitialized) {
+        return this;
+      }
+
+      // Check if current device is supported
+      if (!await hasNecessaryPermissions()) {
+        return null;
+      }
+      // Initialize the terminal SDK
       await _terminalSdk.initialize(
         environment: Environment.sandbox,
         googleCloudProjectNumber: Env.googleCloudProjectNumber,
@@ -128,7 +173,7 @@ class NearpayHelperImpl implements NearpayHelper {
         GetIt.I.unregister<NearpayHelper>();
       }
 
-      GetIt.I.registerSingleton<NearpayHelper>(this);
+      return GetIt.I.registerSingleton<NearpayHelper>(this);
     } catch (e, s) {
       await Sentry.captureException(
         e,
@@ -139,19 +184,11 @@ class NearpayHelperImpl implements NearpayHelper {
         error: e,
         stackTrace: s,
       );
+
+      return null; // Return null if initialization fails
     }
   }
 
-  /// Authenticate the user using OTP.
-  ///
-  /// This method sends an OTP to the provided mobile number and verifies it.
-  /// If the user has a UUID, it fetches the user details and connects to a terminal.
-  /// If the user does not have a UUID, it sends an OTP and verifies it.
-  ///
-  /// [context] - The BuildContext for showing UI elements.
-  /// [mobile] - The mobile number to send the OTP to.
-  ///
-  /// Returns either an error message or a NearpayUser object.
   @override
   Future<Either<String, NearpayUser>> authenticateWithOtp(
     BuildContext context, {
@@ -195,23 +232,25 @@ class NearpayHelperImpl implements NearpayHelper {
     // Step 2: Send OTP to the provided mobile number if user is not found.
     if (user == null) {
       try {
-        await _terminalSdk.sendMobileOtp(mobile).then(
-              (OtpResponse value) {},
-            );
+        final String? errorMessage = await _terminalSdk
+            .sendMobileOtp(mobile)
+            .then((OtpResponse value) => value.message);
+
+        // Check if there was an error sending the OTP
+        if (errorMessage != null) {
+          return Left<String, NearpayUser>(errorMessage);
+        }
       } catch (e, s) {
         await Sentry.captureException(
           e,
           stackTrace: s,
         );
         logger.e('Error sending OTP', error: e, stackTrace: s);
-        CustomSnackBar.error(
-          context,
-          message: LocaleKeys.error_happened.tr(),
-        );
-        return Left(LocaleKeys.error_happened.tr());
+        return Left<String, NearpayUser>(LocaleKeys.failed_to_send_otp.tr());
       }
 
       // Step 3: Show OTP authentication bottom sheet for user verification.
+      String? errorMessage;
       await CustomBottomSheet.showOtpAuthentication(
         context,
         onConfirm: (String otp) async {
@@ -240,18 +279,22 @@ class NearpayHelperImpl implements NearpayHelper {
             }
             logger
                 .i('User authenticated successfully. UUID: ${user?.userUUID}');
+            return true;
           } catch (e, s) {
-            context.showErrorSnackBar(
-              message: e.toString(),
-            );
             await Sentry.captureException(
               e,
               stackTrace: s,
             );
             logger.e('Error verifying OTP', error: e, stackTrace: s);
+            errorMessage = LocaleKeys.failed_to_verify_otp.tr();
+            return false;
           }
         },
       );
+
+      if (errorMessage != null) {
+        return Left<String, NearpayUser>(errorMessage!);
+      }
     }
 
     // Step 4: If user is null, return an error message
@@ -262,6 +305,7 @@ class NearpayHelperImpl implements NearpayHelper {
       // Step 5: Connect to a terminal for the authenticated user.
       final Either<String, TerminalModel> result = await connectTerminal(
         context: context.mounted ? context : null,
+        forceConnect: true,
         userUUID: user?.userUUID ?? '',
       );
 
@@ -278,50 +322,80 @@ class NearpayHelperImpl implements NearpayHelper {
     }
   }
 
-  /// Create a purchase using the connected terminal.
   @override
-  Future<void> createPurchase({
-    required int amount,
+  Future<Either<String, void>> createPurchase({
+    required double amount,
+    required String transactionUuid,
+    VoidCallback? onReaderWaiting,
+    VoidCallback? onReaderDisplayed,
+    VoidCallback? onReaderError,
+    VoidCallback? onReaderFinished,
     String? customerReferenceNumber,
   }) async {
     try {
-      final String transactionUuid =
-          const Uuid().v4(); // Unique transaction UUID
+      if (_terminalModel == null) {
+        return Left<String, void>(LocaleKeys.no_terminals_available.tr());
+      }
 
-      await _terminalModel?.purchase(
-        amount: amount,
-        scheme: null, // Accept all schemes if null
+      bool isSuccess = false;
+      
+      return _terminalModel!
+          .purchase(
+        amount: (amount * 100).toInt(), // Convert to smallest currency unit
+        scheme: null,
         customerReferenceNumber: customerReferenceNumber ?? '',
         transactionUuid: transactionUuid,
         callbacks: PurchaseCallbacks(
           cardReaderCallbacks: CardReaderCallbacks(
             onReadingStarted: () => logger.i('Reading started...'),
-            onReaderDisplayed: () => logger.i('Reader displayed'),
+            onReaderDisplayed: () {
+              logger.i('Reader displayed');
+              onReaderDisplayed?.call();
+            },
             onReaderClosed: () => logger.i('Reader closed'),
-            onReaderWaiting: () => logger.i('Reader waiting...'),
+            onReaderWaiting: () {
+              logger.i('Reader waiting...');
+              onReaderWaiting?.call();
+            },
             onReaderReading: () => logger.i('Reader reading...'),
             onReaderRetry: () => logger.i('Reader retrying...'),
             onPinEntering: () => logger.i('Entering PIN...'),
-            onReaderFinished: () => logger.i('Reader finished.'),
-            onReaderError: (String message) =>
-                logger.e('Reader error: $message'),
+            onReaderFinished: () {
+              logger.i('Reader finished.');
+              onReaderFinished?.call();
+            },
+            onReaderError: (String message) {
+              logger.e('Reader error: $message');
+              onReaderError?.call();
+            },
             onCardReadSuccess: () => logger.i('Card read successfully.'),
             onCardReadFailure: (String message) =>
                 logger.e('Card read failure: $message'),
           ),
-          onSendTransactionFailure: (String message) =>
-              logger.e('Transaction failed: $message'),
+          onSendTransactionFailure: (String message) {
+            logger.e('Transaction failed: $message');
+            isSuccess = false;
+          },
           onSendTransactionCompleted:
               (TransactionResponse transactionResponse) {
             logger.i(
-              'Transaction success: ID=${transactionResponse.id}, Amount=${transactionResponse.amountOther}',
+              'Transaction success: ID=${transactionResponse.id}, UUID=$transactionUuid, Amount=${transactionResponse.amountOther}',
             );
+            isSuccess = true;
             // Handle receipt based on country
             // transactionResponse.events?[0].receipt?.getMadaReceipt() for Saudi Arabia
             // transactionResponse.events?[0].receipt?.getEPXReceipt() for USA
             // transactionResponse.events?[0].receipt?.getBKMReceipt() for Turkey
           },
         ),
+      )
+          .then(
+        (String value) {
+          logger.i('Purchase response: $value', stackTrace: StackTrace.current);
+          return isSuccess
+              ? const Right<String, void>(null)
+              : Left<String, void>(value);
+        },
       );
     } catch (e, s) {
       await Sentry.captureException(
@@ -329,10 +403,12 @@ class NearpayHelperImpl implements NearpayHelper {
         stackTrace: s,
       );
       logger.e('Error purchasing: $e');
+
+      return Left<String, void>(LocaleKeys.error_happened.tr());
     }
   }
 
-  Future<TerminalConnectionModel> _getTerminalForUser(
+  Future<Either<String, TerminalConnectionModel>> _getTerminalForUser(
     String userUUID,
   ) async {
     try {
@@ -340,7 +416,9 @@ class NearpayHelperImpl implements NearpayHelper {
           await _terminalSdk.getTerminalList(userUUID);
 
       if (terminals.isEmpty) {
-        throw Exception(LocaleKeys.no_terminals_available.tr());
+        return Left<String, TerminalConnectionModel>(
+          LocaleKeys.no_terminals_available.tr(),
+        );
       }
 
       // Find the first available terminal that is not busy or locked
@@ -354,27 +432,32 @@ class NearpayHelperImpl implements NearpayHelper {
       );
 
       if (terminal == null) {
-        throw Exception(LocaleKeys.no_terminals_available.tr());
+        return Left<String, TerminalConnectionModel>(
+          LocaleKeys.no_terminals_available.tr(),
+        );
       } else {
         setConnectedTerminal(terminal);
       }
 
-      return terminal;
+      return Right<String, TerminalConnectionModel>(terminal);
     } catch (e, s) {
       await Sentry.captureException(e, stackTrace: s);
       logger.e('Error fetching terminals: $e', error: e, stackTrace: s);
-      throw e;
+      return Left<String, TerminalConnectionModel>(
+        LocaleKeys.no_terminals_available.tr(),
+      );
     }
   }
 
   @override
   Future<Either<String, TerminalModel>> connectTerminal({
     required String userUUID,
+    required bool forceConnect,
     BuildContext? context,
   }) async {
     final bool showLoading = context != null;
 
-    if (terminalModel?.isReady == true) {
+    if (terminalModel?.isReady == true && !forceConnect) {
       // If the terminal is already connected and ready, return it immediately.
       return Right<String, TerminalModel>(terminalModel!);
     }
@@ -382,25 +465,45 @@ class NearpayHelperImpl implements NearpayHelper {
     try {
       TerminalConnectionModel? terminal;
 
-      // if (showLoading) {
-      //   // Show loading indicator and execute terminal connection
-      //   await CustomBottomSheet.showLoadingIndicator(
-      //     context,
-      //     onLoading: (BuildContext context) async {
-      //       terminal = await _getTerminalForUser(userUUID);
-      //     },
-      //     message: LocaleKeys.connecting_to_terminal.tr(),
-      //   );
-      // } else {
-      terminal = await _getTerminalForUser(userUUID);
-      // }
+      if (showLoading) {
+        // Show loading indicator and execute terminal connection
+        await CustomBottomSheet.showLoadingIndicator(
+          context,
+          onLoading: (BuildContext context) async {
+            terminal = await _getTerminalForUser(userUUID).then(
+              (Either<String, TerminalConnectionModel> value) => value.fold(
+                (String error) {
+                  logger.e('Error fetching terminal: $error');
+                  return null;
+                },
+                (TerminalConnectionModel data) => data,
+              ),
+            );
+          },
+          message: LocaleKeys.connecting_to_terminal.tr(),
+        );
+      } else {
+        terminal = await _getTerminalForUser(userUUID).then(
+          (Either<String, TerminalConnectionModel> value) => value.fold(
+            (String error) {
+              logger.e('Error fetching terminal: $error');
+              return null;
+            },
+            (TerminalConnectionModel data) => data,
+          ),
+        );
+      }
 
       if (terminal != null) {
         final TerminalModel? connectedTerminal =
             await terminal?.connect(_terminalSdk);
         setTerminalModel = connectedTerminal;
 
-        return Right<String, TerminalModel>(connectedTerminal!);
+        return connectedTerminal != null
+            ? Right<String, TerminalModel>(connectedTerminal)
+            : Left<String, TerminalModel>(
+                LocaleKeys.error_connecting_terminal.tr(),
+              );
       } else {
         return Left<String, TerminalModel>(
           LocaleKeys.no_terminals_available.tr(),
@@ -423,6 +526,7 @@ class NearpayHelperImpl implements NearpayHelper {
       bool hasNFC = false;
       List<PermissionStatus> supportedPermissions = <PermissionStatus>[];
 
+      // 4- Check if all supported permissions are granted by the terminal SDK
       await Future.wait(<Future<void>>[
         _terminalSdk.checkRequiredPermissions().then(
               (List<PermissionStatus> permissions) =>
@@ -437,17 +541,58 @@ class NearpayHelperImpl implements NearpayHelper {
         'Device NFC support: $hasNFC, Permissions: $supportedPermissions',
       );
 
-      supportedPermissions.every((PermissionStatus status) {
-        logger
-            .i('Permission status: ${status.permission} - ${status.isGranted}');
-        return status.isGranted ?? false;
-      });
-
-      return hasNFC && supportedPermissions.isEmpty;
+      // 5- Check if all supported permissions are granted
+      return hasNFC &&
+          supportedPermissions.every((PermissionStatus status) {
+            logger.i(
+                'Permission status: ${status.permission} - ${status.isGranted}');
+            return status.isGranted ?? false;
+          });
     } catch (e, s) {
       await Sentry.captureException(e, stackTrace: s);
       logger.e('Error checking device support: $e', error: e, stackTrace: s);
       return false;
+    }
+  }
+
+  @override
+  Future<bool> hasNecessaryPermissions() async {
+    // 1- First, check if the platform is Android
+    if (!Platform.isAndroid) {
+      return false;
+    }
+
+    final List<Tuple2<AppPermission, bool>> permissions =
+        <Tuple2<AppPermission, bool>>[
+      const Tuple2<AppPermission, bool>(AppPermission.location, false),
+      const Tuple2<AppPermission, bool>(AppPermission.phone, false),
+    ];
+
+    // Request permissions sequentially to avoid concurrent permission
+    // request collisions which cause PlatformException: "A request for
+    // permissions is already running". The helper only requests one
+    // permission at a time under the hood.
+    for (int i = 0; i < permissions.length; i++) {
+      final Tuple2<AppPermission, bool> permission = permissions[i];
+
+      final bool granted = await AppPermissionHelper.requestPermission(
+        appPermission: permission.value1,
+      );
+
+      if (granted) {
+        permissions[i] = Tuple2<AppPermission, bool>(permission.value1, true);
+      } else {
+        logger.i('Permission not granted: ${permission.value1}');
+      }
+    }
+
+    // 3- Check if all required permissions are granted
+    if (permissions.any((Tuple2<AppPermission, bool> p) => !p.value2)) {
+      logger.i('Required permissions not granted: $permissions');
+      return false;
+    } else {
+      logger.i('All required permissions granted: $permissions');
+      return true;
     }
   }
 

@@ -976,5 +976,13 @@ abstract class  LocaleKeys {
   static const permission_internet = 'permission_internet';
   static const permission_read_phone_state = 'permission_read_phone_state';
   static const permission_nfc = 'permission_nfc';
+  static const you_dont_have_permission_to_use_this_feature = 'you_dont_have_permission_to_use_this_feature';
+  static const failed_to_send_otp = 'failed_to_send_otp';
+  static const failed_to_verify_otp = 'failed_to_verify_otp';
+  static const pin_entering = 'pin_entering';
+  static const card_read_failure = 'card_read_failure';
+  static const payment_successful = 'payment_successful';
+  static const payment_failed = 'payment_failed';
+  static const preparing_payment_request = 'preparing_payment_request';
 
 }

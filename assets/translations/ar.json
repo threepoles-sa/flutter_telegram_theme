@@ -401,7 +401,7 @@
   "invoice_canceled_successfully": "تم إلغاء الفاتورة بنجاح",
   "status": "الحالة",
   "cause_of_cancelled": "سبب الإلغاء",
-  "invoice_purchase_updated_successfully": "تم تحديث فاتورة الشurchase بنجاح",
+  "invoice_purchase_updated_successfully": "تم تحديث فاتورة الشراء بنجاح",
   "multi_products_mode": "أدخال المنتجات المتعددة",
   "confirmed": "مؤكدة",
   "invoice": "فاتورة",
@@ -975,5 +975,13 @@
   "permission_access_network_state": "حالة الشبكة",
   "permission_internet": "الوصول للإنترنت",
   "permission_read_phone_state": "إذن قراءة حالة الهاتف",
-  "permission_nfc": "NFC"
+  "permission_nfc": "NFC",
+  "you_dont_have_permission_to_use_this_feature": "ليس لديك إذن لاستخدام هذه الميزة",
+  "failed_to_send_otp": "فشل في إرسال رمز التحقق",
+  "failed_to_verify_otp": "فشل في التحقق من رمز التحقق",
+  "pin_entering": "الرجاء إدخال الرقم السري على الجهاز",
+  "card_read_failure": "فشل قراءة البطاقة",
+  "payment_successful": "تم الدفع بنجاح",
+  "payment_failed": "فشلت عملية الدفع",
+  "preparing_payment_request": "جاري إعداد طلب الدفع..."
 }

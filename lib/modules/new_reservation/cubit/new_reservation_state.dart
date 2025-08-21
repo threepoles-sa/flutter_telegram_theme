@@ -39,6 +39,9 @@ class NewReservationState extends Equatable {
   final List<ServicesPackage> foundedServicesPackages;
   final int servicesPageIndex;
 
+  // POS Data
+  final PosProfile? posProfile;
+
   const NewReservationState({
     required this.selectedTime,
     required this.selectedCountry,
@@ -55,6 +58,7 @@ class NewReservationState extends Equatable {
     this.availableUsers = const <User>[],
     this.reservation,
     this.clients = const <Client>[],
+    this.posProfile,
     this.originalReservation,
     this.originalSelectedTime,
     this.originalSpecialistId,
@@ -99,6 +103,7 @@ class NewReservationState extends Equatable {
     List<Service>? foundedServices,
     List<ServicesPackage>? foundedServicesPackages,
     int? servicesPageIndex,
+    PosProfile? posProfile,
   }) =>
       NewReservationState(
         moduleStatus: moduleStatus ?? this.moduleStatus,
@@ -134,6 +139,7 @@ class NewReservationState extends Equatable {
         foundedServicesPackages:
             foundedServicesPackages ?? this.foundedServicesPackages,
         servicesPageIndex: servicesPageIndex ?? this.servicesPageIndex,
+        posProfile: posProfile ?? this.posProfile,
       );
 
   // If no data is selected, set time to now, otherwise keep as is
@@ -235,5 +241,6 @@ class NewReservationState extends Equatable {
         foundedServices,
         foundedServicesPackages,
         servicesPageIndex,
+        posProfile,
       ];
 }

@@ -560,7 +560,7 @@ packages:
       path: "../tp_flutter_packages/packages/dynamic_page"
       relative: true
     source: path
-    version: "0.0.1"
+    version: "0.0.2"
   easy_localization:
     dependency: "direct main"
     description:
@@ -639,7 +639,7 @@ packages:
       path: "../tp_flutter_packages/packages/event_tracker"
       relative: true
     source: path
-    version: "0.0.1"
+    version: "0.0.1+1"
   expansion_tile_group:
     dependency: "direct main"
     description:
@@ -1835,7 +1835,7 @@ packages:
     description:
       path: "."
       ref: "feat/enableEditingInMiddle"
-      resolved-ref: c138b8d31562b5cad74b6ebdb7ef1c820f1e5cb1
+      resolved-ref: ba83775b48a6e45954618537cb603217535eda01
       url: "https://github.com/AHED200/Flutter_Pinput.git"
     source: git
     version: "5.0.1"
@@ -2134,7 +2134,7 @@ packages:
       path: "../tp_flutter_packages/packages/cores/sharik_app_core"
       relative: true
     source: path
-    version: "1.0.0"
+    version: "1.1.0"
   shelf:
     dependency: transitive
     description:
@@ -2442,7 +2442,7 @@ packages:
       path: "../tp_flutter_packages/packages/three_poles_core_app"
       relative: true
     source: path
-    version: "1.0.3"
+    version: "1.1.0"
   timing:
     dependency: transitive
     description:

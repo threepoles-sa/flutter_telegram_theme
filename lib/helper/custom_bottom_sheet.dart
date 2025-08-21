@@ -1,10 +1,13 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:pinput/pinput.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -12,8 +15,16 @@ import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/sheet_header.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:salon_template/widgets/outline_radio_button.dart';
+import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:sharik_app_core/widgets/info_card.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:salon_template/helper/price_input_formatter.dart';
+import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'dart:async';
 import 'package:url_launcher/url_launcher.dart';
 
 /// A custom bottom sheet widget that can be shown as a modal bottom sheet.
@@ -21,6 +32,7 @@ import 'package:url_launcher/url_launcher.dart';
 /// This widget provides a customizable bottom sheet with various options such as title,
 /// content, confirm button, cancel button, and more. It can be used to display
 /// additional information or gather user input in a modal bottom sheet.
+
 class CustomBottomSheet {
   CustomBottomSheet._();
 
@@ -175,6 +187,444 @@ class CustomBottomSheet {
         routeSettings: settings,
         builder: (BuildContext context) => widget.call(context),
       );
+
+  /// Shows a reusable payment sheet and returns a [Tuple4<PaymentMethod, double, double, bool>]
+  /// - [PaymentMethod] is the selected payment method.
+  /// - [double] is the amount paid in cash.
+  /// - [double] is the amount paid in credit.
+  /// - [bool] indicates whether Nearpay (NFC) was selected.
+  /// when the user confirms, or null if dismissed.
+  static Future<Tuple4<PaymentMethod, double, double, bool>?> showPaymentSheet({
+    required BuildContext context,
+    required String currency,
+    required double actualPrice,
+    bool enableNearpay = false,
+
+    /// If provided, the sheet will auto-dismiss after [timeout] elapses.
+    /// The sheet will be dismissed with no result (null) which matches
+    /// the behavior of a user dismissal.
+    Duration? timeout,
+    PaymentMethod? defaultPaymentMethod,
+  }) async {
+    PaymentMethod selectedPaymentMethod =
+        defaultPaymentMethod ?? PaymentMethod.credit;
+    final TextEditingController cashController = TextEditingController();
+    final TextEditingController creditController =
+        TextEditingController(text: actualPrice.toString());
+    final FocusNode creditFocusNode = FocusNode();
+    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+    double cash = 0;
+    double credit = actualPrice;
+    bool useNearpay = false;
+    // tracks whether user confirmed; handled by the returned value from Navigator.pop
+
+    void changePaymentMethod(PaymentMethod paymentMethod) {
+      cashController.clear();
+      creditController.clear();
+      cash = 0;
+      credit = 0;
+      selectedPaymentMethod = paymentMethod;
+    }
+
+    Timer? autoCloseTimer;
+    bool _autoCloseStarted = false;
+
+    final result = await show(
+      context,
+      title: LocaleKeys.payment_method.tr(),
+      height: 800,
+      widget: (BuildContext sheetContext) => StatefulBuilder(
+        builder: (BuildContext context, setState) {
+          // Start an auto-close timer once the sheet is built so we have a
+          // valid sheet BuildContext to call Navigator.of(sheetContext).
+          if (timeout != null && !_autoCloseStarted) {
+            _autoCloseStarted = true;
+            autoCloseTimer = Timer(timeout, () {
+              try {
+                // Dismiss the sheet (no result) — caller treats null as dismissal.
+                Navigator.of(sheetContext).maybePop();
+              } catch (_) {
+                // ignore
+              }
+            });
+          }
+
+          return Column(
+            children: <Widget>[
+              Expanded(
+                child: ListView(
+                  physics: const BouncingScrollPhysics(),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 30.0, bottom: 8),
+                      child: Column(
+                        spacing: 12,
+                        children: PaymentMethod.values
+                            .map((PaymentMethod paymentMethod) {
+                          final bool isSelected =
+                              selectedPaymentMethod == paymentMethod;
+                          return AnimatedContainer(
+                            duration: kFastAnimationDuration,
+                            curve: Curves.easeInOut,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: isSelected
+                                    ? kPrimaryColor
+                                    : kDarkWhiteColor400,
+                                width: 1,
+                              ),
+                              color: isSelected
+                                  ? kPrimaryColor.withOpacity(0.1)
+                                  : Colors.transparent,
+                            ),
+                            child: ListTile(
+                              leading: AnimatedOpacity(
+                                duration: kFastAnimationDuration,
+                                opacity: isSelected ? 1.0 : 0.6,
+                                child: Icon(
+                                  paymentMethod.icon,
+                                  color: isSelected
+                                      ? kPrimaryColor
+                                      : kDarkWhiteColor500,
+                                ),
+                              ),
+                              title: Text(
+                                paymentMethod.name.tr(),
+                                style: context.textTheme.titleMedium?.copyWith(
+                                  color: isSelected
+                                      ? kPrimaryColor
+                                      : kDarkWhiteColor500,
+                                ),
+                              ),
+                              trailing: OutlineRadioButton<PaymentMethod>(
+                                value: paymentMethod,
+                                groupValue: selectedPaymentMethod,
+                                onChanged: (PaymentMethod? paymentMethod) {
+                                  if (paymentMethod != null) {
+                                    setState(
+                                      () => changePaymentMethod(paymentMethod),
+                                    );
+                                  }
+                                },
+                              ),
+                              onTap: () => setState(
+                                () => changePaymentMethod(paymentMethod),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    kGap30,
+
+                    // Nearpay checkbox (only show when enabled)
+                    if (enableNearpay)
+                      StatefulBuilder(
+                        builder: (
+                          BuildContext _,
+                          void Function(void Function()) setLocalState,
+                        ) {
+                          final bool isEnabled =
+                              selectedPaymentMethod.hasCredit;
+
+                          return Card(
+                            elevation: 1,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              side: BorderSide(
+                                color: isEnabled && useNearpay
+                                    ? kPrimaryColor
+                                    : kBlackColor750,
+                              ),
+                            ),
+                            child: Opacity(
+                              opacity: isEnabled ? 1.0 : 0.6,
+                              child: CheckboxListTile(
+                                value: useNearpay && isEnabled,
+                                onChanged: isEnabled
+                                    ? (bool? val) {
+                                        setLocalState(
+                                          () => useNearpay = val ?? false,
+                                        );
+                                      }
+                                    : null,
+                                title: Row(
+                                  children: <Widget>[
+                                    SvgPicture.asset(
+                                      AppStrings.contactlessPaymentImage,
+                                      height: 22,
+                                      colorFilter: const ColorFilter.mode(
+                                        kBlackColor,
+                                        BlendMode.srcIn,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(LocaleKeys.pay_via_nfc.tr()),
+                                  ],
+                                ),
+                                controlAffinity:
+                                    ListTileControlAffinity.leading,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    kGap30,
+
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16.0),
+                      child: InfoCard(
+                        bodyPadding: EdgeInsets.zero,
+                        title: Text(LocaleKeys.details.tr()),
+                        body: Column(
+                          children: <Widget>[
+                            SimpleTableRow(
+                              title: LocaleKeys.discount.tr(),
+                              valueWidget: MoneyText(
+                                currency: currency,
+                                value: actualPrice - (cash + credit),
+                              ),
+                            ),
+                            SimpleTableRow(
+                              title: LocaleKeys.actual_price.tr(),
+                              valueWidget: MoneyText(
+                                currency: currency,
+                                value: actualPrice,
+                              ),
+                              isDark: true,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Form(
+                      key: formKey,
+                      child: selectedPaymentMethod.isCashAndCredit
+                          ? Row(
+                              children: <Widget>[
+                                Expanded(
+                                  flex: 1,
+                                  child: BorderlessTextField(
+                                    controller: cashController,
+                                    labelWidget: RichText(
+                                      text: TextSpan(
+                                        children: <InlineSpan>[
+                                          TextSpan(
+                                            text: LocaleKeys.cash.tr(),
+                                            style: context.textTheme.titleMedium
+                                                ?.copyWith(
+                                              color: kDarkWhiteColor500,
+                                            ),
+                                          ),
+                                          kMandatoryField,
+                                        ],
+                                      ),
+                                    ),
+                                    suffixWidget: Text(
+                                      currency,
+                                      style: context.textTheme.titleMedium
+                                          ?.copyWith(color: kDarkWhiteColor500),
+                                    ),
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                    textInputAction: TextInputAction.next,
+                                    onEditingComplete: () =>
+                                        creditFocusNode.requestFocus(),
+                                    onChanged: (String value) {
+                                      final double cashValue =
+                                          double.tryParse(value) ?? 0;
+                                      setState(() => cash = cashValue);
+                                    },
+                                    inputFormatters: <TextInputFormatter>[
+                                      PriceInputFormatter(),
+                                      NumericalRangeFormatter(
+                                        min: 0,
+                                        max: actualPrice - credit,
+                                      ),
+                                    ],
+                                    validator: (String? value) =>
+                                        FormValidator.required(
+                                      value,
+                                      LocaleKeys.enter_total_cash_cost.tr(),
+                                    ),
+                                  ),
+                                ),
+                                kHorizontalSpace,
+                                Expanded(
+                                  flex: 1,
+                                  child: BorderlessTextField(
+                                    focusNode: creditFocusNode,
+                                    controller: creditController,
+                                    labelWidget: RichText(
+                                      text: TextSpan(
+                                        children: <InlineSpan>[
+                                          TextSpan(
+                                            text: LocaleKeys.credit.tr(),
+                                            style: context.textTheme.titleMedium
+                                                ?.copyWith(
+                                              color: kDarkWhiteColor500,
+                                            ),
+                                          ),
+                                          kMandatoryField,
+                                        ],
+                                      ),
+                                    ),
+                                    suffixWidget: Text(
+                                      currency,
+                                      style: context.textTheme.titleMedium
+                                          ?.copyWith(color: kDarkWhiteColor500),
+                                    ),
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                    onChanged: (String value) {
+                                      final double creditValue =
+                                          double.tryParse(value) ?? 0;
+                                      setState(() => credit = creditValue);
+                                    },
+                                    inputFormatters: <TextInputFormatter>[
+                                      PriceInputFormatter(),
+                                      NumericalRangeFormatter(
+                                        min: 0,
+                                        max: actualPrice - cash,
+                                      ),
+                                    ],
+                                    validator: (String? value) =>
+                                        FormValidator.required(
+                                      value,
+                                      LocaleKeys.enter_total_credit_cost.tr(),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : BorderlessTextField(
+                              controller: creditController,
+                              labelWidget: RichText(
+                                text: TextSpan(
+                                  children: <InlineSpan>[
+                                    TextSpan(
+                                      text: LocaleKeys.amount_paid.tr(),
+                                      style: context.textTheme.titleMedium
+                                          ?.copyWith(color: kDarkWhiteColor500),
+                                    ),
+                                    kMandatoryField,
+                                  ],
+                                ),
+                              ),
+                              onChanged: (String value) {
+                                final double priceValue =
+                                    double.tryParse(value) ?? 0;
+                                setState(() {
+                                  selectedPaymentMethod.isCash
+                                      ? cash = priceValue
+                                      : credit = priceValue;
+                                });
+                              },
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              suffixWidget: Text(
+                                currency,
+                                style: context.textTheme.titleMedium
+                                    ?.copyWith(color: kDarkWhiteColor500),
+                              ),
+                              inputFormatters: <TextInputFormatter>[
+                                PriceInputFormatter(),
+                                NumericalRangeFormatter(
+                                  min: 0,
+                                  max: actualPrice,
+                                ),
+                              ],
+                              validator: (String? value) =>
+                                  FormValidator.required(
+                                value,
+                                selectedPaymentMethod.isCash
+                                    ? LocaleKeys.enter_total_cash_cost.tr()
+                                    : LocaleKeys.enter_total_credit_cost.tr(),
+                              ),
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Confirm Button
+              SafeArea(
+                top: false,
+                bottom: true,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16.0),
+                  child: Row(
+                    spacing: 16,
+                    children: <Widget>[
+                      Flexible(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            if (formKey.currentState!.validate()) {
+                              Navigator.pop(context, true);
+                            }
+                          },
+                          child: Text(LocaleKeys.confirm.tr()),
+                        ),
+                      ),
+                      // if (!selectedPaymentMethod.isCash)
+                      //   Flexible(
+                      //     child: ElevatedButton(
+                      //       onPressed: () {
+                      //         if (formKey.currentState!.validate()) {
+                      //           Navigator.pop(context, true);
+                      //         }
+                      //       },
+                      //       child: Row(
+                      //         mainAxisAlignment: MainAxisAlignment.center,
+                      //         crossAxisAlignment: CrossAxisAlignment.center,
+                      //         spacing: 8,
+                      //         children: <Widget>[
+                      //           SvgPicture.asset(
+                      //             AppStrings.contactlessPaymentImage,
+                      //             height: 30,
+                      //             colorFilter: const ColorFilter.mode(
+                      //               kWhiteColor,
+                      //               BlendMode.srcIn,
+                      //             ),
+                      //           ),
+                      //           Text(LocaleKeys.pay_via_nfc.tr()),
+                      //         ],
+                      //       ),
+                      //     ),
+                      //   ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    // Cancel the auto-close timer if the sheet was closed by user action or
+    // programmatically before the timer fired.
+    try {
+      autoCloseTimer?.cancel();
+    } catch (_) {}
+
+    if (result == null) return null;
+
+    // If the sheet closed with confirmation, return the selected values.
+    return Tuple4<PaymentMethod, double, double, bool>(
+      selectedPaymentMethod,
+      selectedPaymentMethod.hasCash ? cash : 0,
+      selectedPaymentMethod.hasCredit ? credit : 0,
+      useNearpay,
+    );
+  }
 
   /// Shows subscription bottom sheet.
   static Future<dynamic> showDemoBottomSheet(BuildContext context) {
@@ -850,7 +1300,7 @@ class CustomBottomSheet {
   /// Shows an OTP authentication bottom sheet.
   static Future<dynamic> showOtpAuthentication(
     BuildContext context, {
-    required Future<void> Function(String otp) onConfirm,
+    required Future<bool> Function(String otp) onConfirm,
     String? title,
     String? confirmText,
     String? cancelText,
@@ -867,9 +1317,9 @@ class CustomBottomSheet {
         return;
       }
       setState(() => isLoading = true);
-      onConfirm(otpController.text).whenComplete(() {
+      onConfirm(otpController.text).then((bool isSuccess) {
         setState(() => isLoading = false);
-        if (context.mounted) {
+        if (context.mounted && isSuccess) {
           Navigator.of(context).maybePop();
         }
       });
@@ -957,25 +1407,28 @@ class CustomBottomSheet {
     required String message,
     required Future<void> Function(BuildContext context) onLoading,
   }) async {
-    // Start the loading operation
-    final Future<void> loadingFuture = onLoading(context);
+    // Track whether the sheet has already been dismissed by the user or
+    // programmatically. We'll show the sheet first, run the loading future,
+    // then close the sheet only if it's still open.
+    bool sheetDismissed = false;
 
-    // Show the sheet and automatically dismiss it when loading completes
-    final Future<void> sheetFuture = show(
+    // Show the sheet and capture the Future that completes when the sheet
+    // is dismissed. Mark the flag when the Future completes.
+    final Future<dynamic> sheetFuture = show(
       context,
-      height: 150,
+      height: 300,
       isDismissible: false,
       enableDrag: false,
-      widget: (BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 600),
+      widget: (BuildContext context) => SizedBox(
+        width: double.infinity,
         child: Column(
           spacing: 26,
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             LoadingAnimationWidget.staggeredDotsWave(
-              color: kPrimaryColor,
-              size: 40,
+              color: context.appTheme.primaryColor,
+              size: 60,
             ),
             Text(
               message,
@@ -988,14 +1441,24 @@ class CustomBottomSheet {
       ),
     );
 
-    // Wait for loading to complete, then dismiss the sheet
-    loadingFuture.whenComplete(() {
-      if (context.mounted) {
-        Navigator.of(context).maybePop();
-      }
-    });
+    sheetFuture.whenComplete(() => sheetDismissed = true);
 
-    // Wait for either the sheet to be dismissed or loading to complete
-    await Future.any([sheetFuture, loadingFuture]);
+    // Run the loading operation. In all cases (success/failure) attempt to
+    // close the sheet if it hasn't already been closed by the user.
+    try {
+      await onLoading(context);
+    } finally {
+      if (!sheetDismissed) {
+        try {
+          // maybePop will only pop if there's a route to pop (safe guard).
+          Navigator.of(context).maybePop();
+        } catch (_) {
+          // Ignore: context might be no longer valid or navigation failed.
+        }
+      }
+
+      // Wait for the sheet to fully dismiss before returning.
+      await sheetFuture;
+    }
   }
 }

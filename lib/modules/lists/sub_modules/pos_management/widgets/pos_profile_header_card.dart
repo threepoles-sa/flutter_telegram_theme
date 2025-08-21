@@ -18,7 +18,7 @@ class PosProfileHeaderCard extends StatelessWidget {
   final bool supportsNearPay;
   final bool hasNFC;
   final bool hasLocationPermission;
-  final bool showRegisterButton;
+  final Widget? bottomWidget;
 
   const PosProfileHeaderCard({
     required this.contactNumber,
@@ -26,10 +26,10 @@ class PosProfileHeaderCard extends StatelessWidget {
     required this.supportsNearPay,
     required this.hasNFC,
     required this.hasLocationPermission,
-    required this.showRegisterButton,
     this.profile,
     this.showEditButton = true,
     this.isShimmering = false,
+    this.bottomWidget,
     super.key,
   });
 
@@ -203,7 +203,6 @@ class PosProfileHeaderCard extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    
                                     TextSpan(
                                       text:
                                           '  (${LocaleKeys.used_for_authenticating_pos.tr()})',
@@ -303,16 +302,11 @@ class PosProfileHeaderCard extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                            // if (showRegisterButton)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 16),
-                              child: ElevatedButton(
-                                onPressed: () {},
-                                child: Text(
-                                  LocaleKeys.register_current_device.tr(),
-                                ),
+                            if (bottomWidget != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 16),
+                                child: bottomWidget,
                               ),
-                            ),
                           ],
                         ),
                     ],
@@ -322,37 +316,6 @@ class PosProfileHeaderCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildInfoItem(BuildContext context, String title, String value) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                title,
-                style: textTheme.bodySmall?.copyWith(
-                  color: kGrayColor500,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                value,
-                style: textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 

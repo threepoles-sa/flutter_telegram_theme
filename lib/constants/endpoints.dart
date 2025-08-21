@@ -33,6 +33,13 @@ final class Endpoints {
   static const String updatePhoneNumber = '$users/mobileNumbers/update';
   static const String verifyNewPhoneNumber = '$users/mobileNumbers/verify';
 
+  // POS Endpoints
+  static const String registerPosDevice = '$users/devices/register';
+  static const String usersDevices = '$users/devices';
+  static const String posActiveDevice = '/pos/activeDevice';
+  static const String checkCurrentActiveDevice = '/pos/checkCurrentActiveDevice';
+  static const String posProfile = '/pos/profile';
+
   static const String authentication = '/auth';
   static String get sendRegistrationOtp => flavor.isProduction
       ? '$authentication/register/send'
@@ -46,9 +53,8 @@ final class Endpoints {
   static String get verifyUpdatePassword => flavor.isProduction
       ? '/users/passwords/verify'
       : '/users/passwords/verify/dev';
-  static String get sendOtp => flavor.isProduction
-      ? '$authentication/send'
-      : '$authentication/send/dev';
+  static String get sendOtp =>
+      flavor.isProduction ? '$authentication/send' : '$authentication/send/dev';
   static String get verifyOtp => flavor.isProduction
       ? '$authentication/verify'
       : '$authentication/verify/dev';

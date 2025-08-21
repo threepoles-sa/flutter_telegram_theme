@@ -2,22 +2,30 @@ import 'dart:async';
 
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_terminal_sdk/models/nearpay_user_response.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/pos_repository.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/pos_profile.dart';
 import 'package:sharik_app_core/data/models/referenceable_order_item.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -27,12 +35,18 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:uuid/uuid.dart';
+import 'package:uuid/v7.dart';
 
 part 'new_reservation_state.dart';
 
 class NewReservationCubit extends Cubit<NewReservationState> {
+  bool isNearpayReady = false;
+  NearpayHelper? nearpayHelper;
+  final PosRepository _posRepository;
   final ReservationRepository _reservationRepository;
   final ServicesRepository _servicesRepository;
   final UserRepository _userRepository;
@@ -45,6 +59,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   NewReservationCubit(
     this._appServices,
     this._userSettingsCubit,
+    this._posRepository,
     this._reservationRepository,
     this._servicesRepository,
     this._userRepository, {
@@ -94,7 +109,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         _userSettingsCubit.state.userPreferences.isCashierModeEnabled) {
       startSelectedTimeTimer();
     }
+
+    initNearPay();
   }
+
+  Future<void> initNearPay() async =>
+      nearpayHelper = GetIt.I.getSafe<NearpayHelper>() ??
+          await NearpayHelperImpl().initNearPay();
 
   void startSelectedTimeTimer() {
     _timer?.cancel();
@@ -158,10 +179,17 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     if (isDemoMode) {
       return Right<String, NewReservationState>(state);
     }
+
+    /// Check if NearPay should be initialized
+    /// If NearPay is not initialized, we need to initialize it.
+    ///
+    final bool shouldInitNearPay =
+        (nearpayHelper?.isNearpayInitialized ?? false) == false;
     final List<Service> services = <Service>[];
     final List<ServicesPackage> servicesPackages = <ServicesPackage>[];
     final List<User> specialists = <User>[];
     Reservation? fetchedReservation;
+    PosProfile? posProfile;
 
     // Retrieve all the services, packages and specialists
     await Future.wait(<Future<void>>[
@@ -189,17 +217,31 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             ),
           ),
 
+      _posRepository.getPosProfile().then(
+            (Either<ApiException, PosProfile> value) => value.fold(
+              (ApiException l) =>
+                  logger.e('Get POS profile error: ${l.message}'),
+              (PosProfile r) => posProfile = r,
+            ),
+          ),
+
+      // Initialize NearPay if needed
+      if (shouldInitNearPay && nearpayHelper != null)
+        nearpayHelper!.hasNecessaryPermissions().then(
+              (bool value) => nearpayHelper?.initNearPay(),
+            ),
+
       // Retrieve all the specialists
       if (currentSpecialistId == null)
         _userRepository.getFilteredUsers(
           statuses: <String>[ElementStatus.active.name],
           roles: <String>[UserRole.specialist.value, UserRole.supervisor.value],
         ).then(
-              (Either<ApiException, List<User>> value) => value.fold(
-                (ApiException l) => logger.e('Get users error: ${l.message}'),
-                (List<User> r) => specialists.addAll(r),
-              ),
-            ),
+          (Either<ApiException, List<User>> value) => value.fold(
+            (ApiException l) => logger.e('Get users error: ${l.message}'),
+            (List<User> r) => specialists.addAll(r),
+          ),
+        ),
 
       // Retrieve all clients
       _reservationRepository.getClients().then(
@@ -270,6 +312,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 foundedServicesPackages: state.searchQuery.isEmpty
                     ? servicesPackages
                     : servicesPackages.search(state.searchQuery),
+                posProfile: posProfile,
               )
             : state.copyWith(
                 moduleStatus: RequestStatus.ready,
@@ -283,6 +326,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                     ? servicesPackages
                     : servicesPackages.search(state.searchQuery),
                 selectedSpecialistId: currentSpecialistId,
+                posProfile: posProfile,
               ),
       );
     }
@@ -362,13 +406,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     // Check if the service already exists in the available services
     if (availableServices.any((Service s) => s.id == service.id)) {
       // If it exists, do not add it again
-      
+
       return;
     }
 
     // If it does not exist, add the service to the available services
     availableServices.add(service);
-    
+
     emit(
       state.copyWith(
         availableServices: availableServices,
@@ -537,12 +581,48 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     );
   }
 
+  /// Bind a transaction UUID with a reservation.
+  ///
+  /// Returns the transaction ID if successful, or an error message if failed.
+  Future<Either<String, String>> bindTransactionUuidWithReservation({
+    required String reservationId,
+  }) async {
+    // Generate a unique transaction ID
+    final String transactionId =
+        nearpayHelper?.generateTransactionId() ?? const Uuid().v7();
+
+    // Bind the transaction ID with the reservation
+    return _reservationRepository
+        .bindReservationToTransaction(
+          reservationId: reservationId,
+          transactionId: transactionId,
+        )
+        .then(
+          (Either<ApiException, void> value) => value.fold(
+            (ApiException l) {
+              emit(
+                state.copyWith(
+                  reservation: state.reservation?.copyWith(
+                    paymentStatus: PaymentStatus.failed,
+                  ),
+                ),
+              );
+
+              return Left<String, String>(l.message);
+            },
+            (void r) => Right<String, String>(transactionId),
+          ),
+        );
+  }
+
   /// Create a new reservation.
   /// Return the created reservation if the request is successful.
   /// Return String if the request is failed.
+  /// - [payViaNearpay] Whether to pay via Nearpay.
   Future<Either<String, Reservation>> createReservation(
-    Reservation reservation,
-  ) async {
+    Reservation reservation, {
+    required bool payViaNearpay,
+  }) async {
     Reservation newReservation = reservation.copyWith(
       client: state.isClintDataEnabled ? state.client : null,
       clearClient: !state.isClintDataEnabled,
@@ -575,6 +655,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             reservation: newReservation,
             // Pass client if client data is enabled and client exists
             client: state.isClintDataEnabled ? state.client : null,
+            payViaNearpay: payViaNearpay,
           )
           .then(
             (Either<ApiException, Tuple2<Reservation, Client?>> value) =>
@@ -584,20 +665,25 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 return Left<String, Reservation>(l.message);
               },
               (Tuple2<Reservation, Client?> result) async {
-                final Reservation r = result.value1;
+                final Reservation newReservation = result.value1.copyWith(
+                  services: state.selectedServices,
+                  servicesPackage: state.selectedServicesPackages,
+                  paymentStatus: payViaNearpay ? PaymentStatus.pending : null,
+                );
                 final Client? client = result.value2;
                 if (client != null) {
                   addClientIfNotExist(client);
                 }
 
-                emit(state.copyWith(requestStatus: RequestStatus.success));
-
-                return Right<String, Reservation>(
-                  r.copyWith(
-                    services: state.selectedServices,
-                    servicesPackage: state.selectedServicesPackages,
+                // Update the reservation management cubit with the new reservation
+                emit(
+                  state.copyWith(
+                    requestStatus: RequestStatus.success,
+                    reservation: newReservation,
                   ),
                 );
+
+                return Right<String, Reservation>(newReservation);
               },
             ),
           );
@@ -620,9 +706,12 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   /// Update the reservation.
   /// Return the updated reservation if the request is successful.
   /// Return String if the request is failed.
+  ///
+  ///
   Future<Either<String, Reservation>> updateReservation(
-    Reservation reservation,
-  ) async {
+    Reservation reservation, {
+    required bool payViaNearpay,
+  }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
     final Reservation? originalReservation = state.originalReservation;
@@ -678,6 +767,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           removedServices: removedServices,
           newServicesPackages: newServicesPackages,
           removedServicesPackages: removedServicesPackages,
+          payViaNearpay: payViaNearpay,
         )
         .then(
           (Either<ApiException, Tuple2<Reservation, Client?>> value) =>
@@ -687,19 +777,24 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               return Left<String, Reservation>(l.message);
             },
             (Tuple2<Reservation, Client?> result) async {
-              final Reservation r = result.value1;
+              final Reservation newReservation = result.value1.copyWith(
+                services: state.selectedServices,
+                servicesPackage: state.selectedServicesPackages,
+                paymentStatus: payViaNearpay ? PaymentStatus.pending : null,
+              );
               final Client? client = result.value2;
               if (client != null) {
                 addClientIfNotExist(client);
               }
 
-              emit(state.copyWith(requestStatus: RequestStatus.success));
-              return Right<String, Reservation>(
-                r.copyWith(
-                  services: state.selectedServices,
-                  servicesPackage: state.selectedServicesPackages,
+              // Update the reservation management cubit with the new reservation
+              emit(
+                state.copyWith(
+                  requestStatus: RequestStatus.success,
+                  reservation: newReservation,
                 ),
               );
+              return Right<String, Reservation>(newReservation);
             },
           ),
         );
@@ -805,6 +900,121 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       ),
     );
   }
+
+  Future<Either<String, bool>> createNearPayPurchaseRequest({
+    required BuildContext context,
+    required String transactionUuid 
+  }) async {
+    if (nearpayHelper != null && state.posProfile?.phoneNumber != null) {
+      final bool isUserAuth = nearpayHelper!
+          .isUserAuthenticated(state.posProfile?.phoneNumber ?? '');
+
+      if (!isUserAuth) {
+        final String? errorMessage = await nearpayHelper!
+            .authenticateWithOtp(
+              context,
+              mobile: state.posProfile?.phoneNumber ?? '',
+            )
+            .then(
+              (Either<String, NearpayUser> value) => value.fold(
+                (String message) => message,
+                (NearpayUser user) => null,
+              ),
+            );
+
+        if (errorMessage != null) {
+          return Left<String, bool>(errorMessage);
+        }
+      }
+
+      // Show a loading indicator while the reader is waiting, then close it
+      // once the reader is displayed (so user can tap/enter PIN on device).
+      Completer<void>? readerWaitingCompleter;
+
+      try {
+        // If there's no active completer or it's completed, create a new one
+        if (readerWaitingCompleter == null ||
+            readerWaitingCompleter!.isCompleted) {
+          readerWaitingCompleter = Completer<void>();
+
+          // Show the loading indicator. The provided onLoading future
+          // will not complete until we call completer.complete(), so
+          // the sheet stays visible until the reader is displayed.
+          CustomBottomSheet.showLoadingIndicator(
+            context,
+            message: LocaleKeys.preparing_payment_request.tr(),
+            onLoading: (BuildContext sheetContext) async =>
+                readerWaitingCompleter!.future,
+          );
+        }
+      } catch (e, s) {
+        logger.e(
+          'Error showing reader waiting indicator',
+          error: e,
+          stackTrace: s,
+        );
+      }
+      return nearpayHelper!
+          .createPurchase(
+            amount: state.reservation?.totalPriceCredit ?? 0,
+            transactionUuid: transactionUuid,
+            onReaderFinished: () {
+              // Ensure loading sheet is dismissed when reader finishes
+              try {
+                if (readerWaitingCompleter != null &&
+                    !readerWaitingCompleter!.isCompleted) {
+                  readerWaitingCompleter!.complete();
+                }
+              } catch (_) {}
+            },
+            onReaderWaiting: () {},
+            onReaderDisplayed: () {
+              // Close the loading indicator when the reader UI is displayed
+              try {
+                if (readerWaitingCompleter != null &&
+                    !readerWaitingCompleter!.isCompleted) {
+                  readerWaitingCompleter!.complete();
+                }
+              } catch (_) {}
+            },
+          )
+          .then(
+            (Either<String, void> value) => value.fold(
+              (String l) => Left<String, bool>(l),
+              (void r) {
+                // Handle successful payment creation
+                emit(
+                  state.copyWith(
+                    reservation: state.reservation?.copyWith(
+                      paymentStatus: PaymentStatus.succeeded,
+                    ),
+                  ),
+                );
+                return const Right<String, bool>(true);
+              },
+            ),
+          );
+    }
+
+    return Left<String, bool>(
+      LocaleKeys.you_dont_have_permission_to_use_this_feature.tr(),
+    );
+  }
+
+  /// Check if the current device is a POS
+  ///
+  /// Returns [Right] with true if the device is a POS, [Left] with an error message otherwise.
+  Future<Either<String, bool>> isCurrentDevicePos() async =>
+      _appServices.deviceId != null && state.posProfile?.status.isActive == true
+          ? await _posRepository
+              .isCurrentDevicePos(_appServices.deviceId ?? '')
+              .then(
+                (Either<ApiException, bool> value) => value.fold(
+                  (ApiException l) => Left<String, bool>(l.message),
+                  (bool r) => Right<String, bool>(r),
+                ),
+              )
+          : Left<String, bool>(LocaleKeys.error_happened.tr());
 
   @override
   Future<void> close() {

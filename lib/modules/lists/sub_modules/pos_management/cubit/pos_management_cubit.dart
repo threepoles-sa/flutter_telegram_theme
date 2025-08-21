@@ -4,18 +4,24 @@ import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/data/repositories/pos_repository.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/device_model.dart';
 import 'package:sharik_app_core/data/models/pos_profile.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 
 part 'pos_management_state.dart';
 
 class PosManagementCubit extends Cubit<PosManagementState> {
-  PosManagementCubit() : super(const PosManagementState());
+  final PosRepository _posRepository;
+
+  PosManagementCubit(
+    this._posRepository,
+  ) : super(const PosManagementState());
 
   /// Initialize the POS management module
   Future<void> initModule() async {
@@ -25,49 +31,12 @@ class PosManagementCubit extends Cubit<PosManagementState> {
       return;
     }
 
-    emit(state.copyWith(moduleStatus: RequestStatus.loading));
-
     try {
-      // Simulate loading delay
-      await Future.delayed(const Duration(seconds: 1));
-
       final NearpayHelper? nearpayHelper = GetIt.I.getSafe<NearpayHelper>();
 
       if (nearpayHelper != null) {
         isSupportNearPay = await nearpayHelper.isDeviceSupported();
       }
-
-      // For now, we'll use dummy data since there's no device repository
-      final QueryList<DeviceModel> devices =
-          QueryList<DeviceModel>(data: _generateDummyDevices());
-
-      if (isClosed) {
-        return;
-      }
-
-      emit(
-        state.copyWith(
-          moduleStatus: RequestStatus.success,
-          devices: devices,
-          isSupportNearPay: isSupportNearPay,
-          profile: PosProfile(
-            phoneNumber: '+966123456789',
-            description: 'Main POS for Ahmed\'s Salon',
-            status: ElementStatus.active,
-            activeDevice: devices.data.firstWhere(
-              (DeviceModel device) => device.isSelected,
-              orElse: () => const DeviceModel(
-                id: '0',
-                deviceId: 'undefined',
-                name: 'Undefined Device',
-                model: 'Unknown',
-                isSelected: false,
-              ),
-            ),
-          ),
-          errorMessage: null,
-        ),
-      );
     } catch (e) {
       if (!isClosed) {
         emit(
@@ -78,6 +47,59 @@ class PosManagementCubit extends Cubit<PosManagementState> {
         );
       }
     }
+
+    // QueryList<DeviceModel>? result;
+    DeviceModel? activeDevice;
+
+    await Future.wait([
+      // _posRepository.fetchDevices().then(
+      //       (Either<ApiException, QueryList<DeviceModel>> value) =>
+      //           result = value.fold(
+      //         (ApiException error) => state.devices,
+      //         (QueryList<DeviceModel> data) => data,
+      //       ),
+      //     ),
+      retrieveDevices(refresh: true),
+      _posRepository.getActiveDevice().then(
+            (Either<ApiException, DeviceModel?> value) =>
+                activeDevice = value.fold(
+              (ApiException error) => null,
+              (DeviceModel? data) => data,
+            ),
+          ),
+    ]);
+
+    if (isClosed) {
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        moduleStatus: RequestStatus.success,
+        // devices: result,
+        isSupportNearPay: isSupportNearPay,
+        profile: PosProfile(
+          phoneNumber: '+966123456789',
+          description: 'Main POS for Ahmed\'s Salon',
+          status: ElementStatus.active,
+          activeDevice: activeDevice,
+        ),
+        errorMessage: null,
+      ),
+    );
+  }
+
+  /// Register the current device using the PosRepository
+  Future<bool> registerCurrentDevice({required String deviceId}) async {
+    final PosRepository? posRepository = GetIt.I.getSafe<PosRepository>();
+    if (posRepository == null) {
+      return false;
+    }
+
+    final Either<ApiException, void> result =
+        await posRepository.registerDevice(deviceId: deviceId);
+
+    return result.fold((_) => false, (_) => true);
   }
 
   Future<void> checkPermissions() async {
@@ -94,50 +116,37 @@ class PosManagementCubit extends Cubit<PosManagementState> {
   }
 
   /// Refresh the devices list
-  Future<bool> refreshDevices() async {
-    try {
-      await initModule();
-      return state.moduleStatus == RequestStatus.success;
-    } catch (e) {
-      return false;
-    }
-  }
+  Future<Tuple2<String?, QueryList<DeviceModel>?>> retrieveDevices({
+    bool refresh = false,
+  }) async {
+    emit(
+      state.copyWith(
+        moduleStatus: RequestStatus.loading,
+      ),
+    );
 
-  /// Load more devices for pagination
-  Future<bool> loadMoreDevices() async {
-    if (isClosed) {
-      return false;
-    }
+    QueryList<DeviceModel>? result;
+    String? errorMessage;
 
-    try {
-      // Simulate loading delay
-      await Future.delayed(const Duration(seconds: 1));
+    await _posRepository
+        .fetchDevices(
+          current: refresh ? null : state.devices,
+        )
+        .then(
+          (Either<ApiException, QueryList<DeviceModel>> value) => value.fold(
+            (ApiException error) => errorMessage = error.message,
+            (QueryList<DeviceModel> data) => result = data,
+          ),
+        );
 
-      // For demonstration, we'll generate more dummy devices
-      final List<DeviceModel> moreDevices = _generateMoreDummyDevices();
+    emit(
+      state.copyWith(
+        moduleStatus: RequestStatus.success,
+        devices: result,
+      ),
+    );
 
-      if (isClosed) {
-        return false;
-      }
-
-      // Add new devices to existing ones
-      final List<DeviceModel> updatedDevices = <DeviceModel>[
-        ...(state.devices?.data ?? <DeviceModel>[]),
-        ...moreDevices
-      ];
-
-      emit(
-        state.copyWith(
-          devices: QueryList<DeviceModel>(data: updatedDevices),
-          errorMessage: null,
-        ),
-      );
-
-      // Return true if there are more devices, false if no more
-      return moreDevices.isNotEmpty;
-    } catch (e) {
-      return false;
-    }
+    return Tuple2<String?, QueryList<DeviceModel>?>(errorMessage, result);
   }
 
   /// Connect to a specific device
@@ -164,9 +173,11 @@ class PosManagementCubit extends Cubit<PosManagementState> {
       // Unselect all other devices
       final List<DeviceModel> updatedDevices =
           (state.devices?.data ?? <DeviceModel>[])
-              .map((DeviceModel device) => device.id == deviceId
-                  ? device.copyWith(isSelected: true)
-                  : device.copyWith(isSelected: false))
+              .map(
+                (DeviceModel device) => device.id == deviceId
+                    ? device.copyWith(isSelected: true)
+                    : device.copyWith(isSelected: false),
+              )
               .toList();
 
       // Simulate successful connection
@@ -237,64 +248,5 @@ class PosManagementCubit extends Cubit<PosManagementState> {
   /// Update the profile in the state
   void updateProfile(PosProfile profile) {
     emit(state.copyWith(profile: profile));
-  }
-
-  /// Generate dummy devices for demonstration
-  List<DeviceModel> _generateDummyDevices() => <DeviceModel>[
-        const DeviceModel(
-          id: '1',
-          deviceId: 'POS_001',
-          name: 'Ahmed\'s Mobile',
-          model: 'S23 Ultra',
-          isSelected: true,
-        ),
-        const DeviceModel(
-          id: '2',
-          deviceId: 'POS_002',
-          name: 'Styling Station 1',
-          model: 'SunMi T2 Lite',
-          isSelected: false,
-        ),
-        const DeviceModel(
-          id: '3',
-          deviceId: 'POS_003',
-          name: 'Reception Desk',
-          model: 'SunMi T3',
-          isSelected: false,
-        ),
-        const DeviceModel(
-          id: '4',
-          deviceId: 'POS_004',
-          name: 'Mobile POS',
-          model: 'SunMi V2 Pro',
-          isSelected: false,
-        ),
-      ];
-
-  /// Generate more dummy devices for pagination demonstration
-  List<DeviceModel> _generateMoreDummyDevices() {
-    final int currentCount = state.devices?.data.length ?? 0;
-
-    // If we already have too many devices, return empty list (no more data)
-    if (currentCount >= 12) {
-      return <DeviceModel>[];
-    }
-
-    return <DeviceModel>[
-      DeviceModel(
-        id: '${currentCount + 1}',
-        deviceId: 'POS_00${currentCount + 1}',
-        name: 'POS Device ${currentCount + 1}',
-        model: 'SunMi T2',
-        isSelected: false,
-      ),
-      DeviceModel(
-        id: '${currentCount + 2}',
-        deviceId: 'POS_00${currentCount + 2}',
-        name: 'POS Device ${currentCount + 2}',
-        model: 'SunMi T2 Lite',
-        isSelected: false,
-      ),
-    ];
   }
 }
