@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart';
@@ -73,7 +75,10 @@ class _PosManagementViewState extends State<PosManagementView> {
       ),
       body: BlocProvider<PosManagementCubit>(
         create: (BuildContext context) => PosManagementCubit(
-          PosRepository(apiBaseHelper: _apiBaseHelper),
+          _appServices,
+          PosRepository(
+            apiBaseHelper: _apiBaseHelper,
+          ),
         )..initModule(),
         child: BlocBuilder<PosManagementCubit, PosManagementState>(
           buildWhen:
@@ -105,16 +110,33 @@ class _PosManagementViewState extends State<PosManagementView> {
                   ) =>
                       previous.profile != current.profile ||
                       previous.moduleStatus != current.moduleStatus ||
-                      previous.isSupportNearPay != current.isSupportNearPay,
+                      previous.hasNFC != current.hasNFC ||
+                      previous.hasLocationPermission !=
+                          current.hasLocationPermission ||
+                      previous.hasPhoneStatePermission !=
+                          current.hasPhoneStatePermission,
                   builder: (BuildContext context, PosManagementState state) =>
                       PosProfileHeaderCard(
                     profile: showShimmer ? DummyData.posProfile : state.profile,
                     isShimmering: showShimmer,
                     contactNumber: AppStrings.whatsappContactUrl,
                     salonName: _appServices?.salon?.name ?? '',
-                    hasLocationPermission: false,
-                    hasNFC: false,
-                    supportsNearPay: state.isSupportNearPay,
+                    hasNFC: state.hasNFC,
+                    hasLocationPermission: state.hasLocationPermission,
+                    hasPhoneStatePermission: state.hasPhoneStatePermission,
+                    isAndroid: Platform.isAndroid,
+                    // bottomWidget: !(state.profile?.status.isActive ?? false)
+                    //     ? Padding(
+                    //         padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    //         child: Text(
+                    //           LocaleKeys.pos_profile_inactive.tr(),
+                    //           style: textTheme.bodyMedium?.copyWith(
+                    //             color: kRedColor,
+                    //             fontWeight: FontWeight.w500,
+                    //           ),
+                    //         ),
+                    //       )
+                    //     : null,
                   ),
                 ),
                 Padding(
@@ -122,7 +144,7 @@ class _PosManagementViewState extends State<PosManagementView> {
                   child: Row(
                     children: <Widget>[
                       Text(
-                        LocaleKeys.pos_devices.tr(),
+                        LocaleKeys.registered_devices.tr(),
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -266,6 +288,7 @@ class _PosManagementViewState extends State<PosManagementView> {
         ) =>
             previous.profile != current.profile ||
             previous.connectionStatus != current.connectionStatus ||
+            previous.currentDevice != current.currentDevice ||
             previous.devices != current.devices,
         builder: (BuildContext context, PosManagementState state) {
           final List<DeviceModel> devices =
@@ -299,7 +322,7 @@ class _PosManagementViewState extends State<PosManagementView> {
                           return DeviceCard(
                             key: ValueKey<String>(device.id),
                             device: device,
-                            isCurrentDevice: devices.indexOf(device) == 0,
+                            isCurrentDevice: state.currentDevice?.id == device.id,
                             isShimmering: showShimmer,
                             connectionStatus: connectionStatus,
                             isConnected: device.isSelected,

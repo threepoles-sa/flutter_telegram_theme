@@ -4,6 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/pos_repository.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -13,53 +14,38 @@ import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
+import 'package:three_poles_core_app/helper/app_permission_helper.dart';
 
 part 'pos_management_state.dart';
 
 class PosManagementCubit extends Cubit<PosManagementState> {
+  final AppServices? _appServices;
   final PosRepository _posRepository;
+  NearpayHelper? nearpayHelper;
 
   PosManagementCubit(
+    this._appServices,
     this._posRepository,
   ) : super(const PosManagementState());
 
   /// Initialize the POS management module
   Future<void> initModule() async {
-    await NearpayHelperImpl().initNearPay();
-    bool isSupportNearPay = false;
+    nearpayHelper = await NearpayHelperImpl().initNearPay();
     if (isClosed) {
       return;
     }
 
-    try {
-      final NearpayHelper? nearpayHelper = GetIt.I.getSafe<NearpayHelper>();
-
-      if (nearpayHelper != null) {
-        isSupportNearPay = await nearpayHelper.isDeviceSupported();
-      }
-    } catch (e) {
-      if (!isClosed) {
-        emit(
-          state.copyWith(
-            moduleStatus: RequestStatus.failure,
-            errorMessage: 'An unexpected error occurred: $e',
-          ),
-        );
-      }
-    }
-
     // QueryList<DeviceModel>? result;
     DeviceModel? activeDevice;
+    bool hasNFC = false;
 
-    await Future.wait([
-      // _posRepository.fetchDevices().then(
-      //       (Either<ApiException, QueryList<DeviceModel>> value) =>
-      //           result = value.fold(
-      //         (ApiException error) => state.devices,
-      //         (QueryList<DeviceModel> data) => data,
-      //       ),
-      //     ),
+    await Future.wait(<Future<Object?>>[
+      if (nearpayHelper != null)
+        nearpayHelper!.isNfcEnabled().then(
+              (bool value) => hasNFC = value,
+            ),
       retrieveDevices(refresh: true),
+      getCurrentDevice(),
       _posRepository.getActiveDevice().then(
             (Either<ApiException, DeviceModel?> value) =>
                 activeDevice = value.fold(
@@ -69,6 +55,15 @@ class PosManagementCubit extends Cubit<PosManagementState> {
           ),
     ]);
 
+    final bool hasLocationPermission =
+        await AppPermissionHelper.requestPermission(
+      appPermission: AppPermission.location,
+    );
+    final bool hasPhoneStatePermission =
+        await AppPermissionHelper.requestPermission(
+      appPermission: AppPermission.phone,
+    );
+
     if (isClosed) {
       return;
     }
@@ -76,8 +71,9 @@ class PosManagementCubit extends Cubit<PosManagementState> {
     emit(
       state.copyWith(
         moduleStatus: RequestStatus.success,
-        // devices: result,
-        isSupportNearPay: isSupportNearPay,
+        hasNFC: hasNFC,
+        hasLocationPermission: hasLocationPermission,
+        hasPhoneStatePermission: hasPhoneStatePermission,
         profile: PosProfile(
           phoneNumber: '+966123456789',
           description: 'Main POS for Ahmed\'s Salon',
@@ -100,19 +96,6 @@ class PosManagementCubit extends Cubit<PosManagementState> {
         await posRepository.registerDevice(deviceId: deviceId);
 
     return result.fold((_) => false, (_) => true);
-  }
-
-  Future<void> checkPermissions() async {
-    final NearpayHelper? nearpayHelper = GetIt.I.getSafe<NearpayHelper>();
-    if (nearpayHelper != null) {
-      final bool hasPermissions = await nearpayHelper.isDeviceSupported();
-
-      emit(
-        state.copyWith(
-          isSupportNearPay: hasPermissions,
-        ),
-      );
-    }
   }
 
   /// Refresh the devices list
@@ -248,5 +231,31 @@ class PosManagementCubit extends Cubit<PosManagementState> {
   /// Update the profile in the state
   void updateProfile(PosProfile profile) {
     emit(state.copyWith(profile: profile));
+  }
+
+  /// Fetches the active/current device from the repository and updates state.
+  ///
+  /// Returns the [DeviceModel] if found, otherwise null.
+  Future<DeviceModel?> getCurrentDevice() async {
+    final String? deviceId = _appServices?.deviceId;
+
+    if (isClosed || deviceId == null) {
+      return null;
+    }
+
+    DeviceModel? current;
+
+    await _posRepository.getDeviceById(deviceId).then(
+          (Either<ApiException, DeviceModel?> value) => value.fold(
+            (ApiException error) => current = null,
+            (DeviceModel? data) => current = data,
+          ),
+        );
+
+    if (!isClosed) {
+      emit(state.copyWith(currentDevice: current));
+    }
+
+    return current;
   }
 }

@@ -984,5 +984,6 @@ abstract class  LocaleKeys {
   static const payment_successful = 'payment_successful';
   static const payment_failed = 'payment_failed';
   static const preparing_payment_request = 'preparing_payment_request';
+  static const registered_devices = 'registered_devices';
 
 }

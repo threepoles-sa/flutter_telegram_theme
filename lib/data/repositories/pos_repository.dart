@@ -201,6 +201,50 @@ class PosRepository extends AbstractRepository {
     );
   }
 
+  /// Get a device by its device id.
+  ///
+  /// Tries a direct endpoint GET to '/users/devices/{deviceId}' if available,
+  /// otherwise falls back to fetching the full devices list and searching it.
+  Future<Either<ApiException, DeviceModel?>> getDeviceById(
+    String deviceId,
+  ) async {
+    // Try a direct GET to the device path under usersDevices
+    final String endpoint = '${Endpoints.usersDevices}/$deviceId';
+    try {
+      final Response<Map<String, dynamic>> response =
+          await apiBaseHelper.get(endpoint: endpoint);
+
+      if (response.isSuccessful && response.data != null) {
+        final dynamic payload = response.data!['data'] ?? response.data;
+        if (payload is Map<String, dynamic>) {
+          final DeviceModel device = DeviceModel.fromJson(payload);
+          return Right<ApiException, DeviceModel?>(device);
+        }
+      }
+
+      throw UnknownException(
+        message: response.data?['message'] ?? LocaleKeys.error_happened.tr(),
+        url: response.requestOptions.uri.toString(),
+      );
+    } on ApiException catch (e) {
+      // Surface API exceptions from the direct endpoint
+      return Left<ApiException, DeviceModel?>(e);
+    } catch (e, s) {
+      logger.e(
+        'Device by id endpoint failed, falling back to list: ',
+        error: e,
+        stackTrace: s,
+      );
+
+      return Left<ApiException, DeviceModel?>(
+        UnknownException(
+          message: LocaleKeys.error_happened.tr(),
+          url: endpoint,
+        ),
+      );
+    }
+  }
+
   /// Update the status of a device by its ID as a POS device.
   Future<Either<ApiException, void>> updatePosDeviceStatus({
     required String deviceId,

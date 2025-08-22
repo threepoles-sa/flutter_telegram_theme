@@ -15,17 +15,19 @@ class PosProfileHeaderCard extends StatelessWidget {
   final String contactNumber;
   final String salonName;
   final bool isShimmering;
-  final bool supportsNearPay;
   final bool hasNFC;
   final bool hasLocationPermission;
+  final bool hasPhoneStatePermission;
+  final bool isAndroid;
   final Widget? bottomWidget;
 
   const PosProfileHeaderCard({
     required this.contactNumber,
     required this.salonName,
-    required this.supportsNearPay,
     required this.hasNFC,
     required this.hasLocationPermission,
+    required this.hasPhoneStatePermission,
+    required this.isAndroid,
     this.profile,
     this.showEditButton = true,
     this.isShimmering = false,
@@ -36,6 +38,8 @@ class PosProfileHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
+    final bool supportsNearPay =
+        hasNFC && hasLocationPermission && hasPhoneStatePermission && isAndroid;
 
     return Skeletonizer(
       enabled: isShimmering,
@@ -251,6 +255,7 @@ class PosProfileHeaderCard extends StatelessWidget {
                               Padding(
                                 padding: const EdgeInsets.only(top: 8),
                                 child: Column(
+                                  spacing: 8,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
                                     Text(
@@ -260,16 +265,39 @@ class PosProfileHeaderCard extends StatelessWidget {
                                         color: kGrayColor500,
                                       ),
                                     ),
-                                    const SizedBox(height: 4),
+
+                                    // Android
+                                    if (!isAndroid)
+                                      Row(
+                                        spacing: 8,
+                                        children: <Widget>[
+                                          const Icon(
+                                            Icons.android_outlined,
+                                            color: kRedColor,
+                                            size: 16,
+                                          ),
+                                          Text(
+                                            LocaleKeys
+                                                .android_device_required
+                                                .tr(),
+                                            style:
+                                                textTheme.bodySmall?.copyWith(
+                                              color: kGrayColor500,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+
+                                    // NFC
                                     if (!hasNFC)
                                       Row(
+                                        spacing: 8,
                                         children: <Widget>[
                                           const Icon(
                                             Icons.nfc,
                                             color: kRedColor,
                                             size: 16,
                                           ),
-                                          const SizedBox(width: 8),
                                           Text(
                                             LocaleKeys.nfc_required.tr(),
                                             style:
@@ -279,15 +307,39 @@ class PosProfileHeaderCard extends StatelessWidget {
                                           ),
                                         ],
                                       ),
+
+                                    // Phone State
+                                    if (!hasPhoneStatePermission)
+                                      Row(
+                                        spacing: 8,
+                                        children: <Widget>[
+                                          const Icon(
+                                            Icons.phone_android,
+                                            color: kRedColor,
+                                            size: 16,
+                                          ),
+                                          Text(
+                                            LocaleKeys
+                                                .permission_read_phone_state
+                                                .tr(),
+                                            style:
+                                                textTheme.bodySmall?.copyWith(
+                                              color: kGrayColor500,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+
+                                    // Location
                                     if (!hasLocationPermission)
                                       Row(
+                                        spacing: 8,
                                         children: <Widget>[
                                           const Icon(
                                             Icons.location_on,
                                             color: kRedColor,
                                             size: 16,
                                           ),
-                                          const SizedBox(width: 8),
                                           Text(
                                             LocaleKeys
                                                 .location_permission_required

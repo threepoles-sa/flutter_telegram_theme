@@ -983,5 +983,6 @@
   "card_read_failure": "فشل قراءة البطاقة",
   "payment_successful": "تم الدفع بنجاح",
   "payment_failed": "فشلت عملية الدفع",
-  "preparing_payment_request": "جاري إعداد طلب الدفع..."
+  "preparing_payment_request": "جاري إعداد طلب الدفع...",
+  "registered_devices": "الأجهزة المسجلة"
 }
