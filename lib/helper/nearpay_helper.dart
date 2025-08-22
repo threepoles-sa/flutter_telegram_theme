@@ -20,6 +20,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:flutter/services.dart';
+import 'package:nfc_manager/nfc_manager.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:three_poles_core_app/data.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
@@ -173,8 +174,28 @@ class NearpayHelperImpl implements NearpayHelper {
         return this;
       }
 
-      // Check if current device is supported
-      if (!await hasNecessaryPermissions()) {
+      // Run permission checks and NFC check concurrently to reduce wait time.
+      // Note: `hasNecessaryPermissions()` internally requests permissions
+      // sequentially to avoid platform permission request collisions; running
+      // the NFC check concurrently is safe since it doesn't prompt the user.
+      final List<bool> checks = await Future.wait<bool>(<Future<bool>>[
+        hasNecessaryPermissions(),
+        isNfcEnabled(),
+      ]);
+
+      final bool hasPermissions = checks.isNotEmpty ? checks[0] : false;
+      final bool nfcAvailable = checks.length > 1 ? checks[1] : false;
+
+      if (!hasPermissions) {
+        logger
+            .i('Necessary permissions not granted for NearPay initialization.');
+        return null;
+      }
+
+      if (!nfcAvailable) {
+        logger.i(
+          'NFC not available or not enabled on this device. Aborting NearPay init.',
+        );
         return null;
       }
       // Initialize the terminal SDK
@@ -316,7 +337,7 @@ class NearpayHelperImpl implements NearpayHelper {
                   ...authSettings.nearpayUuid,
                   mobile: user?.userUUID ?? '',
                 },
-              ); 
+              );
 
               logger.i('Auth settings: ${authSettings.nearpayUuid}');
 
@@ -590,7 +611,8 @@ class NearpayHelperImpl implements NearpayHelper {
       return hasNFC &&
           supportedPermissions.every((PermissionStatus status) {
             logger.i(
-                'Permission status: ${status.permission} - ${status.isGranted}');
+              'Permission status: ${status.permission} - ${status.isGranted}',
+            );
             return status.isGranted ?? false;
           });
     } catch (e, s) {
@@ -603,16 +625,14 @@ class NearpayHelperImpl implements NearpayHelper {
   @override
   Future<bool> isNfcEnabled() async {
     try {
-      if (Platform.isAndroid) {
-        const MethodChannel channel = MethodChannel('nfc_channel');
-        final Object? result = await channel.invokeMethod<Object>('hasNfc');
-
-        if (result is bool) {
-          return result;
-        }
+      // Use nfc_manager to check NFC availability which reports whether
+      // NFC is supported and enabled on the device.
+      if (!Platform.isAndroid) {
+        return false;
       }
 
-      return false;
+      final bool available = await NfcManager.instance.isAvailable();
+      return available;
     } catch (e, s) {
       await Sentry.captureException(e, stackTrace: s);
       logger.e('Error checking NFC: $e', error: e, stackTrace: s);

@@ -61,6 +61,7 @@ dependencies:
   flutter_contacts: ^1.1.9+2
   dynamic_page:
     path: ../tp_flutter_packages/packages/dynamic_page
+  nfc_manager: ^4.0.2
 
   # UI Libraries
   intl_phone_field: ^3.2.0
