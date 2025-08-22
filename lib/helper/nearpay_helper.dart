@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:collection/collection.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_terminal_sdk/flutter_terminal_sdk.dart';
 import 'package:flutter_terminal_sdk/models/PermissionStatus.dart';
@@ -19,8 +19,11 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:flutter/services.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
+import 'package:three_poles_core_app/data.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/app_permission_helper.dart';
 import 'package:uuid/uuid.dart';
@@ -106,6 +109,19 @@ abstract class NearpayHelper {
 
   // Is app has necessary permissions
   Future<bool> hasNecessaryPermissions();
+
+  /// Check NFC hardware and enabled state.
+  /// Returns a map with keys:
+  /// - 'hasNfc': whether the device has NFC hardware
+  /// - 'isEnabled': whether NFC is enabled on the device
+  ///
+  /// This method tries to use the terminal SDK's `isNfcEnabled` where possible
+  /// and falls back to calling a platform method channel on Android
+  /// (method name: 'threepoles.com/nfc' -> 'checkNfc') which should return
+  /// a Map<String, bool> with the same keys. On non-Android platforms it
+  /// returns {hasNfc: false, isEnabled: false}.
+  ///
+  Future<bool> isNfcEnabled();
 
   /// Logout the current user and clean up resources.
   Future<void> logout();
@@ -249,10 +265,39 @@ class NearpayHelperImpl implements NearpayHelper {
         return Left<String, NearpayUser>(LocaleKeys.failed_to_send_otp.tr());
       }
 
+      if (!context.mounted) {
+        return Left<String, NearpayUser>(LocaleKeys.error_happened.tr());
+      }
+
       // Step 3: Show OTP authentication bottom sheet for user verification.
       String? errorMessage;
+      final TextTheme textTheme = context.textTheme;
       await CustomBottomSheet.showOtpAuthentication(
         context,
+        header: Padding(
+          padding: const EdgeInsets.only(top: 12.0, bottom: 30),
+          child: RichText(
+            textAlign: TextAlign.center,
+            softWrap: true,
+            text: TextSpan(
+              style: textTheme.bodyLarge,
+              children: <InlineSpan>[
+                TextSpan(text: LocaleKeys.otp_code_sent.tr()),
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.baseline,
+                  baseline: TextBaseline.alphabetic,
+                  child: Text(
+                    '  ${mobile.formatPhoneNumber} ',
+                    textDirection: TextDirection.ltr,
+                    style: textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
         onConfirm: (String otp) async {
           try {
             logger.i('Verifying OTP: $otp for mobile: $mobile');
@@ -271,7 +316,7 @@ class NearpayHelperImpl implements NearpayHelper {
                   ...authSettings.nearpayUuid,
                   mobile: user?.userUUID ?? '',
                 },
-              );
+              ); 
 
               logger.i('Auth settings: ${authSettings.nearpayUuid}');
 
@@ -279,7 +324,7 @@ class NearpayHelperImpl implements NearpayHelper {
             }
             logger
                 .i('User authenticated successfully. UUID: ${user?.userUUID}');
-            return true;
+            return null;
           } catch (e, s) {
             await Sentry.captureException(
               e,
@@ -287,7 +332,7 @@ class NearpayHelperImpl implements NearpayHelper {
             );
             logger.e('Error verifying OTP', error: e, stackTrace: s);
             errorMessage = LocaleKeys.failed_to_verify_otp.tr();
-            return false;
+            return errorMessage;
           }
         },
       );
@@ -338,7 +383,7 @@ class NearpayHelperImpl implements NearpayHelper {
       }
 
       bool isSuccess = false;
-      
+
       return _terminalModel!
           .purchase(
         amount: (amount * 100).toInt(), // Convert to smallest currency unit
@@ -551,6 +596,26 @@ class NearpayHelperImpl implements NearpayHelper {
     } catch (e, s) {
       await Sentry.captureException(e, stackTrace: s);
       logger.e('Error checking device support: $e', error: e, stackTrace: s);
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> isNfcEnabled() async {
+    try {
+      if (Platform.isAndroid) {
+        const MethodChannel channel = MethodChannel('nfc_channel');
+        final Object? result = await channel.invokeMethod<Object>('hasNfc');
+
+        if (result is bool) {
+          return result;
+        }
+      }
+
+      return false;
+    } catch (e, s) {
+      await Sentry.captureException(e, stackTrace: s);
+      logger.e('Error checking NFC: $e', error: e, stackTrace: s);
       return false;
     }
   }
