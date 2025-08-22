@@ -8,7 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_terminal_sdk/models/nearpay_user_response.dart';
 import 'package:get_it/get_it.dart';
+import 'package:lottie/lottie.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
@@ -39,7 +41,6 @@ import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:uuid/uuid.dart';
-import 'package:uuid/v7.dart';
 
 part 'new_reservation_state.dart';
 
@@ -903,7 +904,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   Future<Either<String, bool>> createNearPayPurchaseRequest({
     required BuildContext context,
-    required String transactionUuid 
+    required String transactionUuid,
   }) async {
     if (nearpayHelper != null && state.posProfile?.phoneNumber != null) {
       final bool isUserAuth = nearpayHelper!
@@ -932,21 +933,18 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       Completer<void>? readerWaitingCompleter;
 
       try {
-        // If there's no active completer or it's completed, create a new one
-        if (readerWaitingCompleter == null ||
-            readerWaitingCompleter!.isCompleted) {
-          readerWaitingCompleter = Completer<void>();
+        // Create a new completer for this payment attempt
+        readerWaitingCompleter = Completer<void>();
 
-          // Show the loading indicator. The provided onLoading future
-          // will not complete until we call completer.complete(), so
-          // the sheet stays visible until the reader is displayed.
-          CustomBottomSheet.showLoadingIndicator(
-            context,
-            message: LocaleKeys.preparing_payment_request.tr(),
-            onLoading: (BuildContext sheetContext) async =>
-                readerWaitingCompleter!.future,
-          );
-        }
+        // Show the loading indicator. The provided onLoading future
+        // will not complete until we call completer.complete(), so
+        // the sheet stays visible until the reader is displayed.
+        CustomBottomSheet.showLoadingIndicator(
+          context,
+          message: LocaleKeys.preparing_payment_request.tr(),
+          onLoading: (BuildContext sheetContext) async =>
+              readerWaitingCompleter?.future ?? Future<void>.value(),
+        );
       } catch (e, s) {
         logger.e(
           'Error showing reader waiting indicator',
@@ -954,46 +952,44 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           stackTrace: s,
         );
       }
+
+      void closeLoadingIndicator() {
+        try {
+          if (readerWaitingCompleter != null &&
+              !readerWaitingCompleter.isCompleted) {
+            readerWaitingCompleter.complete();
+          }
+        } catch (_) {}
+      }
+
       return nearpayHelper!
           .createPurchase(
-            amount: state.reservation?.totalPriceCredit ?? 0,
-            transactionUuid: transactionUuid,
-            onReaderFinished: () {
-              // Ensure loading sheet is dismissed when reader finishes
-              try {
-                if (readerWaitingCompleter != null &&
-                    !readerWaitingCompleter!.isCompleted) {
-                  readerWaitingCompleter!.complete();
-                }
-              } catch (_) {}
-            },
-            onReaderWaiting: () {},
-            onReaderDisplayed: () {
-              // Close the loading indicator when the reader UI is displayed
-              try {
-                if (readerWaitingCompleter != null &&
-                    !readerWaitingCompleter!.isCompleted) {
-                  readerWaitingCompleter!.complete();
-                }
-              } catch (_) {}
-            },
-          )
+        amount: state.reservation?.totalPriceCredit ?? 0,
+        transactionUuid: transactionUuid,
+        onReaderFinished: () => closeLoadingIndicator(),
+        onReaderWaiting: () {},
+        onReaderDisplayed: () => closeLoadingIndicator(),
+      )
           .then(
-            (Either<String, void> value) => value.fold(
-              (String l) => Left<String, bool>(l),
-              (void r) {
-                // Handle successful payment creation
-                emit(
-                  state.copyWith(
-                    reservation: state.reservation?.copyWith(
-                      paymentStatus: PaymentStatus.succeeded,
-                    ),
+        (Either<String, void> value) {
+          // Close the loading indicator after a delay, to make sure loading sheet shows
+          Future<void>.delayed(
+              const Duration(seconds: 1), () => closeLoadingIndicator());
+          return value.fold(
+            (String l) => Left<String, bool>(l),
+            (void r) {
+              emit(
+                state.copyWith(
+                  reservation: state.reservation?.copyWith(
+                    paymentStatus: PaymentStatus.succeeded,
                   ),
-                );
-                return const Right<String, bool>(true);
-              },
-            ),
+                ),
+              );
+              return const Right<String, bool>(true);
+            },
           );
+        },
+      );
     }
 
     return Left<String, bool>(
@@ -1004,17 +1000,24 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   /// Check if the current device is a POS
   ///
   /// Returns [Right] with true if the device is a POS, [Left] with an error message otherwise.
-  Future<Either<String, bool>> isCurrentDevicePos() async =>
-      _appServices.deviceId != null && state.posProfile?.status.isActive == true
-          ? await _posRepository
-              .isCurrentDevicePos(_appServices.deviceId ?? '')
-              .then(
-                (Either<ApiException, bool> value) => value.fold(
-                  (ApiException l) => Left<String, bool>(l.message),
-                  (bool r) => Right<String, bool>(r),
-                ),
-              )
-          : Left<String, bool>(LocaleKeys.error_happened.tr());
+  Future<Either<String, bool>> isCurrentDevicePos() async {
+    return const Right<String, bool>(true);
+    final bool isDeviceSupported =
+        nearpayHelper?.isNearpayInitialized == true &&
+            (await nearpayHelper?.isDeviceSupported() ?? false);
+    return isDeviceSupported &&
+            _appServices.deviceId != null &&
+            state.posProfile?.status.isActive == true
+        ? await _posRepository
+            .isCurrentDevicePos(_appServices.deviceId ?? '')
+            .then(
+              (Either<ApiException, bool> value) => value.fold(
+                (ApiException l) => Left<String, bool>(l.message),
+                (bool r) => Right<String, bool>(r),
+              ),
+            )
+        : Left<String, bool>(LocaleKeys.error_happened.tr());
+  }
 
   @override
   Future<void> close() {

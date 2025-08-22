@@ -243,7 +243,7 @@ final class NewReservationHelpers {
           );
   }
 
-  static Future<bool> handleNearPayPayment({
+  static Future<String?> handleNearPayPayment({
     required BuildContext context,
     required Reservation reservation,
   }) async {
@@ -264,7 +264,7 @@ final class NewReservationHelpers {
         );
 
     if (transactionId == null || context.mounted == false) {
-      return false;
+      return LocaleKeys.error_happened.tr();
     }
 
     // 2- Start NearPay payment
@@ -276,11 +276,8 @@ final class NewReservationHelpers {
         )
         .then(
           (Either<String, bool> value) => value.fold(
-            (String error) {
-              context.showErrorSnackBar(message: error);
-              return false;
-            },
-            (bool success) => success,
+            (String error) => error,
+            (bool success) => success ? null : LocaleKeys.error_happened.tr(),
           ),
         );
   }
@@ -575,8 +572,6 @@ final class NewReservationHelpers {
         );
       }
 
-      logger.i('Reservation created: $isSuccess, $useNearpay');
-
       if (isSuccess && context.mounted) {
         if (useNearpay) {
           // Handle NearPay payment
@@ -584,7 +579,7 @@ final class NewReservationHelpers {
             context: context,
             reservation: newReservation,
           ).then(
-            (bool value) => value
+            (String? error) => error == null
                 ? handleCreatedReservation(
                     context: context,
                     reservation: newReservation,
@@ -593,7 +588,115 @@ final class NewReservationHelpers {
                     currency: currency,
                     specialist: specialist,
                   )
-                : null,
+                : CustomBottomSheet.show(
+                    context,
+                    title: LocaleKeys.payment_failed.tr(),
+                    height: 620,
+                    widget: (BuildContext sheetContext) => Column(
+                      spacing: 20,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        const Spacer(),
+                        // Error icon
+                        Lottie.asset(
+                          AppStrings.errorLottie,
+                          repeat: false,
+                          frameRate: FrameRate.max,
+                          fit: BoxFit.fitHeight,
+                          height: 300,
+                        ),
+
+                        // Error message
+                        AutoSizeText(
+                          error,
+                          textAlign: TextAlign.center,
+                          softWrap: true,
+                          maxLines: 4,
+                          overflow: TextOverflow.ellipsis,
+                          minFontSize: 14,
+                          maxFontSize: 18,
+                          style: const TextStyle(
+                            color: kRedColor,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const Spacer(),
+
+                        // Buttons
+                        SafeArea(
+                          top: false,
+                          child: Row(
+                            spacing: 16,
+                            children: <Widget>[
+                              // Cancel button
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () =>
+                                      Navigator.of(sheetContext).maybePop(),
+                                  child: Text(LocaleKeys.cancel.tr()),
+                                ),
+                              ),
+
+                              // Retry button
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: () async {
+                                    await Navigator.of(sheetContext).maybePop();
+                                    if (!context.mounted) return;
+
+                                    logger.i(
+                                      'Retrying NearPay payment for reservation ID: ${newReservation.id}',
+                                    );
+
+                                    // Attempt to (re)initialize NearPay so retry can trigger
+                                    // permission prompts or NFC checks if needed.
+                                    final NewReservationCubit cubit =
+                                        context.read<NewReservationCubit>();
+                                    await cubit.initNearPay();
+
+                                    if (cubit.nearpayHelper == null) {
+                                      // Initialization failed (permissions/NFC missing)
+                                      // Surface a clear error to the user.
+                                      if (context.mounted) {
+                                        context.showErrorSnackBar(
+                                          message: LocaleKeys
+                                              .you_dont_have_permission_to_use_this_feature
+                                              .tr(),
+                                        );
+                                      }
+                                      logger.e(
+                                        'NearPay initialization failed on retry. Aborting payment.',
+                                      );
+                                      return;
+                                    }
+
+                                    // Proceed with payment and await the result.
+                                    final String? value =
+                                        await handleNearPayPayment(
+                                      context: context,
+                                      reservation: newReservation,
+                                    );
+
+                                    if (value != null) {
+                                      logger.e(
+                                        'Error retrying NearPay payment: $value',
+                                      );
+                                      if (context.mounted) {
+                                        context.showErrorSnackBar(
+                                          message: value,
+                                        );
+                                      }
+                                    }
+                                  },
+                                  child: Text(LocaleKeys.retry.tr()),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
           );
         } else {
           // Handle non-NearPay payment

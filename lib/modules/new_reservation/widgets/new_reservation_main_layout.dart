@@ -52,7 +52,7 @@ class NewReservationMainLayout extends StatelessWidget {
       children: <Widget>[
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.only(bottom: 70),
+            padding: const EdgeInsets.only(top: 20, bottom: 70),
             children: <Widget>[
               // Cashier mode
               if (!isEdit)
