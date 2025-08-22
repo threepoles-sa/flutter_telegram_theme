@@ -18,6 +18,8 @@ import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:salon_template/widgets/outline_radio_button.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
@@ -254,7 +256,7 @@ class CustomBottomSheet {
               Expanded(
                 child: ListView(
                   physics: const BouncingScrollPhysics(),
-                  children: [
+                  children: <Widget>[
                     Padding(
                       padding: const EdgeInsets.only(top: 30.0, bottom: 8),
                       child: Column(
@@ -319,7 +321,7 @@ class CustomBottomSheet {
                     kGap30,
 
                     // Nearpay checkbox (only show when enabled)
-                    if (enableNearpay)
+                    if (enableNearpay) ...<Widget>[
                       StatefulBuilder(
                         builder: (
                           BuildContext _,
@@ -370,7 +372,8 @@ class CustomBottomSheet {
                           );
                         },
                       ),
-                    kGap30,
+                      kGap30,
+                    ],
 
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 16.0),
@@ -1298,9 +1301,14 @@ class CustomBottomSheet {
   }
 
   /// Shows an OTP authentication bottom sheet.
+  ///
+  /// - [onConfirm] The callback function to call when the OTP is confirmed.
+  /// It should return a [Tuple2] containing a boolean indicating success or failure,
+  /// and a string error message providing additional information.
   static Future<dynamic> showOtpAuthentication(
     BuildContext context, {
-    required Future<bool> Function(String otp) onConfirm,
+    required Future<String?> Function(String otp) onConfirm,
+    Widget? header,
     String? title,
     String? confirmText,
     String? cancelText,
@@ -1308,6 +1316,7 @@ class CustomBottomSheet {
     final TextEditingController otpController = TextEditingController();
     final TextTheme textTheme = context.textTheme;
     bool isLoading = false;
+    String? errorMessage;
 
     void handleConfirm(
       BuildContext context,
@@ -1316,10 +1325,19 @@ class CustomBottomSheet {
       if (isLoading) {
         return;
       }
-      setState(() => isLoading = true);
-      onConfirm(otpController.text).then((bool isSuccess) {
-        setState(() => isLoading = false);
-        if (context.mounted && isSuccess) {
+      setState(() {
+        isLoading = true;
+        errorMessage = null; // Clear any previous error
+      });
+      onConfirm(otpController.text).then((String? error) {
+        final bool isValid = error.isNotBlank;
+        setState(() {
+          isLoading = false;
+          if (!isValid) {
+            errorMessage = error;
+          }
+        });
+        if (context.mounted && isValid) {
           Navigator.of(context).maybePop();
         }
       });
@@ -1333,24 +1351,25 @@ class CustomBottomSheet {
       height: 500,
       isDismissible: false,
       enableDrag: false,
-      useRootNavigator: true,
+      useRootNavigator: false,
       widget: (BuildContext context) => StatefulBuilder(
         builder:
             (BuildContext context, void Function(void Function()) setState) =>
                 Column(
+          spacing: 24,
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             const Spacer(),
-            // Title
-            Text(
-              LocaleKeys.otp.tr(),
-              style: textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: kBlackColor,
-              ),
-            ),
-            kVerticalSpace,
+            // // Title
+            // Text(
+            //   LocaleKeys.otp.tr(),
+            //   style: textTheme.headlineSmall?.copyWith(
+            //     fontWeight: FontWeight.bold,
+            //     color: kBlackColor,
+            //   ),
+            // ),
+            if (header != null) header,
 
             // Subtitle
             Text(
@@ -1359,7 +1378,6 @@ class CustomBottomSheet {
                 color: kDarkWhiteColor500,
               ),
             ),
-            kVerticalSpace,
 
             // OTP input field
             Center(
@@ -1375,23 +1393,68 @@ class CustomBottomSheet {
                   length: 6,
                   defaultPinTheme: kDefaultPinTheme,
                   focusedPinTheme: kFocusedPinTheme,
+                  onChanged: (String value) {
+                    // Clear error when user starts typing
+                    if (errorMessage != null) {
+                      setState(() => errorMessage = null);
+                    }
+                  },
                   onCompleted: (String value) =>
                       handleConfirm(context, setState),
                 ),
               ),
             ),
-            kVerticalSpace,
+
+            AnimatedSlidingSwitcher(
+              child: errorMessage.isNotBlank
+                  ? Container(
+                      key: const Key('error_message'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.red.shade50,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: Colors.red.shade200,
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        spacing: 8,
+                        children: <Widget>[
+                          Icon(
+                            Icons.error_outline,
+                            color: Colors.red.shade600,
+                            size: 20,
+                          ),
+                          Expanded(
+                            child: Text(
+                              errorMessage!,
+                              style: textTheme.bodyMedium
+                                  ?.copyWith(color: kRedColor),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : const SizedBox.shrink(key: Key('error_placeholder')),
+            ),
             const Spacer(),
 
             // Confirm button
             SafeArea(
               top: false,
-              child: Center(
-                child: IndicatorButton(
-                  onPressed: () => handleConfirm(context, setState),
-                  isLoading: isLoading,
-                  onLoadingText: LocaleKeys.confirming.tr(),
-                  text: confirmText ?? LocaleKeys.confirm.tr(),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Center(
+                  child: IndicatorButton(
+                    onPressed: () => handleConfirm(context, setState),
+                    isLoading: isLoading,
+                    onLoadingText: LocaleKeys.confirming.tr(),
+                    text: confirmText ?? LocaleKeys.confirm.tr(),
+                  ),
                 ),
               ),
             ),
@@ -1411,6 +1474,7 @@ class CustomBottomSheet {
     // programmatically. We'll show the sheet first, run the loading future,
     // then close the sheet only if it's still open.
     bool sheetDismissed = false;
+    BuildContext? sheetContext;
 
     // Show the sheet and capture the Future that completes when the sheet
     // is dismissed. Mark the flag when the Future completes.
@@ -1419,26 +1483,30 @@ class CustomBottomSheet {
       height: 300,
       isDismissible: false,
       enableDrag: false,
-      widget: (BuildContext context) => SizedBox(
-        width: double.infinity,
-        child: Column(
-          spacing: 26,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            LoadingAnimationWidget.staggeredDotsWave(
-              color: context.appTheme.primaryColor,
-              size: 60,
-            ),
-            Text(
-              message,
-              style: context.textTheme.titleMedium,
-              textAlign: TextAlign.center,
-              softWrap: true,
-            ),
-          ],
-        ),
-      ),
+      widget: (BuildContext context) {
+        // Store the sheet context for safe navigation later
+        sheetContext = context;
+        return SizedBox(
+          width: double.infinity,
+          child: Column(
+            spacing: 26,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              LoadingAnimationWidget.staggeredDotsWave(
+                color: context.appTheme.primaryColor,
+                size: 60,
+              ),
+              Text(
+                message,
+                style: context.textTheme.titleMedium,
+                textAlign: TextAlign.center,
+                softWrap: true,
+              ),
+            ],
+          ),
+        );
+      },
     );
 
     sheetFuture.whenComplete(() => sheetDismissed = true);
@@ -1448,10 +1516,12 @@ class CustomBottomSheet {
     try {
       await onLoading(context);
     } finally {
-      if (!sheetDismissed) {
+      if (!sheetDismissed && sheetContext != null) {
         try {
-          // maybePop will only pop if there's a route to pop (safe guard).
-          Navigator.of(context).maybePop();
+          // Use the stored sheet context and check if it's still mounted
+          if (sheetContext!.mounted) {
+            Navigator.of(sheetContext!).maybePop();
+          }
         } catch (_) {
           // Ignore: context might be no longer valid or navigation failed.
         }
