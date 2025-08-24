@@ -8,7 +8,6 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
 import 'package:salon_template/modules/navigation_bar/custom_navbar_widget.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/upgrade_alert_wrapper.dart';
 
 @RoutePage()
 class NavigationBarView extends StatefulWidget {
@@ -28,76 +27,73 @@ class _NavigationBarViewState extends State<NavigationBarView> {
   bool _isInit = false;
 
   @override
-  Widget build(BuildContext context) => UpgradeAlertWrapper(
-        child: BlocProvider<NavigationCubit>(
-          create: (BuildContext context) {
-            final NavigationCubit cubit = NavigationCubit(
-              user: appServices.user ?? kNullUser,
-              salon: appServices.salon ?? kNullSalon,
-            );
+  Widget build(BuildContext context) => BlocProvider<NavigationCubit>(
+        create: (BuildContext context) {
+          final NavigationCubit cubit = NavigationCubit(
+            user: appServices.user ?? kNullUser,
+            salon: appServices.salon ?? kNullSalon,
+          );
 
-            if (GetIt.I.isRegistered<NavigationCubit>()) {
-              // Unregister the previous instance
-              GetIt.I.unregister<NavigationCubit>();
-            }
-            GetIt.I.registerSingleton<NavigationCubit>(cubit);
+          if (GetIt.I.isRegistered<NavigationCubit>()) {
+            // Unregister the previous instance
+            GetIt.I.unregister<NavigationCubit>();
+          }
+          GetIt.I.registerSingleton<NavigationCubit>(cubit);
 
-            return cubit;
-          },
-          child: AutoTabsRouter.pageView(
-            homeIndex: 0,
-            physics: const NeverScrollableScrollPhysics(),
-            routes: <PageRouteInfo>[
-              const ReservationManagementBaseRoute(),
-              const StoreRoute(),
-              const ReportsRoute(),
-              ListsRoute(),
-            ],
-            builder: (
-              BuildContext context,
-              Widget child,
-              PageController pageController,
-            ) {
-              final TabsRouter tabsRouter = AutoTabsRouter.of(context);
-              final int index = tabsRouter.activeIndex;
+          return cubit;
+        },
+        child: AutoTabsRouter.pageView(
+          homeIndex: 0,
+          physics: const NeverScrollableScrollPhysics(),
+          routes: <PageRouteInfo>[
+            const ReservationManagementBaseRoute(),
+            const StoreRoute(),
+            const ReportsRoute(),
+            ListsRoute(),
+          ],
+          builder: (
+            BuildContext context,
+            Widget child,
+            PageController pageController,
+          ) {
+            final TabsRouter tabsRouter = AutoTabsRouter.of(context);
+            final int index = tabsRouter.activeIndex;
 
-              if (!_isInit) {
-                _isInit = true;
-                if (!GetIt.I.isRegistered<TabsRouter>()) {
-                  GetIt.I.registerSingleton<TabsRouter>(tabsRouter);
-                }
+            if (!_isInit) {
+              _isInit = true;
+              if (!GetIt.I.isRegistered<TabsRouter>()) {
+                GetIt.I.registerSingleton<TabsRouter>(tabsRouter);
               }
+            }
 
-              return PopScope(
-                canPop: true,
-                onPopInvoked: (bool value) =>
-                    context.read<NavigationCubit>().onPop(
-                          context: context,
-                          page: tabsRouter.pageCount,
-                        ),
-                child: Scaffold(
-                  body: child,
-                  bottomNavigationBar: Theme(
-                    data: context.appTheme.copyWith(
-                      splashColor: kTransparent,
-                    ),
-                    child: BlocBuilder<NavigationCubit, NavigationState>(
-                      builder: (BuildContext context, NavigationState state) =>
-                          CustomSalonNavBarWidget(
-                        salon: state.salon,
-                        user: state.user,
-                        currentIndex: index > 1 ? index + 1 : index,
-                        pageController: tabsRouter,
-                        onChanged: (int newIndex) => context
-                            .read<NavigationCubit>()
-                            .changePage(newIndex),
+            return PopScope(
+              canPop: true,
+              onPopInvoked: (bool value) =>
+                  context.read<NavigationCubit>().onPop(
+                        context: context,
+                        page: tabsRouter.pageCount,
                       ),
+              child: Scaffold(
+                body: child,
+                bottomNavigationBar: Theme(
+                  data: context.appTheme.copyWith(
+                    splashColor: kTransparent,
+                  ),
+                  child: BlocBuilder<NavigationCubit, NavigationState>(
+                    builder: (BuildContext context, NavigationState state) =>
+                        CustomSalonNavBarWidget(
+                      salon: state.salon,
+                      user: state.user,
+                      currentIndex: index > 1 ? index + 1 : index,
+                      pageController: tabsRouter,
+                      onChanged: (int newIndex) =>
+                          context.read<NavigationCubit>().changePage(newIndex),
                     ),
                   ),
                 ),
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       );
 
