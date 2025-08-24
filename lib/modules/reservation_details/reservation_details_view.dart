@@ -3,7 +3,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:event_tracker/event_tracking.dart';
-import 'package:event_tracker/helper/event_sender.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1030,7 +1029,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                   : ResponsiveGridList(
                                       listViewBuilderOptions:
                                           kStaticListViewOptionsRGL,
-                                      minItemWidth: 120,
+                                      minItemWidth: 240,
                                       maxItemsPerRow: 2,
                                       horizontalGridMargin: 12,
                                       verticalGridMargin: 12,

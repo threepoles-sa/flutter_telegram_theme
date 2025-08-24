@@ -129,7 +129,6 @@ void main() async {
       (SentryFlutterOptions options) => options
         ..dsn = Env.sentryUrl
         ..tracesSampleRate = 1.0
-        ..enableTracing = true
         ..enableAutoPerformanceTracing = true
         ..enableAutoSessionTracking = true
         ..enableNativeCrashHandling = true
