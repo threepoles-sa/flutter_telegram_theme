@@ -30,7 +30,11 @@ import 'package:three_poles_core_app/data/models/query_list.dart';
 
 @RoutePage()
 class PosManagementView extends StatefulWidget {
-  const PosManagementView({super.key});
+  /// Callback function when a device is selected
+  ///
+  final Function(DeviceModel)? deviceSelectionCallback;
+
+  const PosManagementView({this.deviceSelectionCallback, super.key});
 
   @override
   State<PosManagementView> createState() => _PosManagementViewState();
@@ -322,18 +326,45 @@ class _PosManagementViewState extends State<PosManagementView> {
                           return DeviceCard(
                             key: ValueKey<String>(device.id),
                             device: device,
-                            isCurrentDevice: state.currentDevice?.id == device.id,
+                            isCurrentDevice:
+                                state.currentDevice?.id == device.id,
                             isShimmering: showShimmer,
                             connectionStatus: connectionStatus,
                             isConnected: device.isSelected,
                             isSelectable:
                                 state.profile?.status.isActive ?? false,
-                            onConnect: () => context
-                                .read<PosManagementCubit>()
-                                .connectDevice(device.id),
-                            onDisconnect: () => context
-                                .read<PosManagementCubit>()
-                                .disconnectDevice(device.id),
+                            onConnect: () async {
+                              final String? error = await context
+                                  .read<PosManagementCubit>()
+                                  .setDeviceConnection(
+                                    deviceId: device.id,
+                                    connect: true,
+                                  );
+
+                              if (error != null) {
+                                if (context.mounted) {
+                                  context.showErrorSnackBar(message: error);
+                                }
+                              } else {
+                                widget.deviceSelectionCallback?.call(device);
+                              }
+                            },
+                            onDisconnect: () async {
+                              final String? error = await context
+                                  .read<PosManagementCubit>()
+                                  .setDeviceConnection(
+                                    deviceId: device.id,
+                                    connect: false,
+                                  );
+
+                              if (error != null) {
+                                if (context.mounted) {
+                                  context.showErrorSnackBar(message: error);
+                                }
+                              } else {
+                                widget.deviceSelectionCallback?.call(device);
+                              }
+                            },
                           );
                         },
                       ).toList(),

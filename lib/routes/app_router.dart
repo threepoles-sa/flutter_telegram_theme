@@ -50,6 +50,7 @@ import 'package:salon_template/routes/guards/subscription_guard.dart';
 import 'package:salon_template/routes/guards/switch_account_guard.dart';
 import 'package:salon_template/widgets/place_picker_view.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
+import 'package:sharik_app_core/data/models/device_model.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';

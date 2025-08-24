@@ -985,5 +985,26 @@ abstract class  LocaleKeys {
   static const payment_failed = 'payment_failed';
   static const preparing_payment_request = 'preparing_payment_request';
   static const registered_devices = 'registered_devices';
+  static const pos_device_status = 'pos_device_status';
+  static const check_again = 'check_again';
+  static const device_ready_for_pos = 'device_ready_for_pos';
+  static const device_not_ready_for_pos = 'device_not_ready_for_pos';
+  static const requirements_check = 'requirements_check';
+  static const nfc_enabled = 'nfc_enabled';
+  static const nfc_available = 'nfc_available';
+  static const nfc_not_available = 'nfc_not_available';
+  static const necessary_permissions = 'necessary_permissions';
+  static const permissions_granted = 'permissions_granted';
+  static const permissions_missing = 'permissions_missing';
+  static const device_support = 'device_support';
+  static const device_supported = 'device_supported';
+  static const device_not_supported = 'device_not_supported';
+  static const pos_profile = 'pos_profile';
+  static const pos_profile_active = 'pos_profile_active';
+  static const pos_profile_inactive = 'pos_profile_inactive';
+  static const enable_nfc = 'enable_nfc';
+  static const enable_nfc_instruction = 'enable_nfc_instruction';
+  static const grant_permissions = 'grant_permissions';
+  static const this_device_not_activated = 'this_device_not_activated';
 
 }

@@ -132,13 +132,17 @@ class PosManagementCubit extends Cubit<PosManagementState> {
     return Tuple2<String?, QueryList<DeviceModel>?>(errorMessage, result);
   }
 
-  /// Connect to a specific device
-  Future<void> connectDevice(String deviceId) async {
+  /// Set device connection state (connect/disconnect).
+  /// Returns null on success or a String error message on failure.
+  Future<String?> setDeviceConnection({
+    required String deviceId,
+    required bool connect,
+  }) async {
     if (isClosed) {
-      return;
+      return 'Module is closed';
     }
 
-    // Update the connected device to loading state
+    // Update the device to loading state
     emit(
       state.copyWith(
         connectionStatus: Tuple2(RequestStatus.loading, deviceId),
@@ -146,85 +150,43 @@ class PosManagementCubit extends Cubit<PosManagementState> {
     );
 
     try {
-      // Simulate connection process
+      // Simulate connection/disconnection process
       await Future.delayed(const Duration(seconds: 1));
 
       if (isClosed) {
-        return;
+        return 'Operation cancelled';
       }
 
-      // Unselect all other devices
       final List<DeviceModel> updatedDevices =
-          (state.devices?.data ?? <DeviceModel>[])
-              .map(
-                (DeviceModel device) => device.id == deviceId
-                    ? device.copyWith(isSelected: true)
-                    : device.copyWith(isSelected: false),
-              )
-              .toList();
+          (state.devices?.data ?? <DeviceModel>[]).map((DeviceModel device) {
+        if (device.id != deviceId) {
+          // When connecting, unselect others; when disconnecting, keep others as-is
+          return connect ? device.copyWith(isSelected: false) : device;
+        }
 
-      // Simulate successful connection
+        // Update target device
+        return device.copyWith(isSelected: connect ? true : false);
+      }).toList();
+
       emit(
         state.copyWith(
           devices: QueryList<DeviceModel>(data: updatedDevices),
           connectionStatus: const Tuple2(RequestStatus.success, null),
         ),
       );
+
+      return null;
     } catch (e) {
       if (!isClosed) {
         emit(
           state.copyWith(
-            connectionStatus:
-                Tuple2(RequestStatus.failure, 'Connection failed: $e'),
+            connectionStatus: Tuple2(RequestStatus.failure,
+                '${connect ? 'Connection' : 'Disconnection'} failed: $e'),
           ),
         );
       }
-    }
-  }
 
-  /// Disconnect from a specific device
-  Future<void> disconnectDevice(String deviceId) async {
-    if (isClosed) {
-      return;
-    }
-
-    // Update the connected device to loading state
-    emit(
-      state.copyWith(
-        connectionStatus: Tuple2(RequestStatus.loading, deviceId),
-      ),
-    );
-
-    try {
-      // Simulate disconnection process
-      await Future.delayed(const Duration(seconds: 1));
-
-      if (isClosed) {
-        return;
-      }
-
-      // Unselect all other devices
-      final List<DeviceModel> updatedDevices =
-          (state.devices?.data ?? <DeviceModel>[])
-              .map((DeviceModel device) => device.copyWith(isSelected: false))
-              .toList();
-
-      // Simulate successful connection
-      emit(
-        state.copyWith(
-          devices: QueryList<DeviceModel>(data: updatedDevices),
-          connectionStatus: const Tuple2(RequestStatus.success, null),
-        ),
-      );
-    } catch (e) {
-      if (!isClosed) {
-        emit(
-          state.copyWith(
-            connectionStatus:
-                Tuple2(RequestStatus.failure, 'Disconnection failed: $e'),
-          ),
-        );
-      }
+      return '${connect ? 'Connection' : 'Disconnection'} failed';
     }
   }
 

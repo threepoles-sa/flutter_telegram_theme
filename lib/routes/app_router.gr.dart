@@ -923,18 +923,57 @@ class PlacePickerRouteArgs {
 
 /// generated route for
 /// [PosManagementView]
-class PosManagementRoute extends PageRouteInfo<void> {
-  const PosManagementRoute({List<PageRouteInfo>? children})
-      : super(PosManagementRoute.name, initialChildren: children);
+class PosManagementRoute extends PageRouteInfo<PosManagementRouteArgs> {
+  PosManagementRoute({
+    dynamic Function(DeviceModel)? deviceSelectionCallback,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+          PosManagementRoute.name,
+          args: PosManagementRouteArgs(
+            deviceSelectionCallback: deviceSelectionCallback,
+            key: key,
+          ),
+          initialChildren: children,
+        );
 
   static const String name = 'PosManagementRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const PosManagementView();
+      final args = data.argsAs<PosManagementRouteArgs>(
+        orElse: () => const PosManagementRouteArgs(),
+      );
+      return PosManagementView(
+        deviceSelectionCallback: args.deviceSelectionCallback,
+        key: args.key,
+      );
     },
   );
+}
+
+class PosManagementRouteArgs {
+  const PosManagementRouteArgs({this.deviceSelectionCallback, this.key});
+
+  final dynamic Function(DeviceModel)? deviceSelectionCallback;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'PosManagementRouteArgs{deviceSelectionCallback: $deviceSelectionCallback, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PosManagementRouteArgs) return false;
+    return key == other.key;
+  }
+
+  @override
+  int get hashCode => key.hashCode;
 }
 
 /// generated route for
