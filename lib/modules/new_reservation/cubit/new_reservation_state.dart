@@ -41,7 +41,10 @@ class NewReservationState extends Equatable {
 
   // POS Data
   final PosProfile? posProfile;
-
+  final RequestStatus posReadinessStatus;
+  final bool isDeviceActivated;
+  final bool hasNfc;
+  final bool hasNecessaryPermissions;
   const NewReservationState({
     required this.selectedTime,
     required this.selectedCountry,
@@ -59,6 +62,10 @@ class NewReservationState extends Equatable {
     this.reservation,
     this.clients = const <Client>[],
     this.posProfile,
+    this.posReadinessStatus = RequestStatus.initial,
+    this.isDeviceActivated = false,
+    this.hasNfc = false,
+    this.hasNecessaryPermissions = false,
     this.originalReservation,
     this.originalSelectedTime,
     this.originalSpecialistId,
@@ -104,6 +111,10 @@ class NewReservationState extends Equatable {
     List<ServicesPackage>? foundedServicesPackages,
     int? servicesPageIndex,
     PosProfile? posProfile,
+    RequestStatus? posReadinessStatus,
+    bool? isDeviceActivated,
+    bool? hasNfc,
+    bool? hasNecessaryPermissions,
   }) =>
       NewReservationState(
         moduleStatus: moduleStatus ?? this.moduleStatus,
@@ -140,6 +151,11 @@ class NewReservationState extends Equatable {
             foundedServicesPackages ?? this.foundedServicesPackages,
         servicesPageIndex: servicesPageIndex ?? this.servicesPageIndex,
         posProfile: posProfile ?? this.posProfile,
+        posReadinessStatus: posReadinessStatus ?? this.posReadinessStatus,
+        isDeviceActivated: isDeviceActivated ?? this.isDeviceActivated,
+        hasNfc: hasNfc ?? this.hasNfc,
+        hasNecessaryPermissions:
+            hasNecessaryPermissions ?? this.hasNecessaryPermissions,
       );
 
   // If no data is selected, set time to now, otherwise keep as is
@@ -242,5 +258,9 @@ class NewReservationState extends Equatable {
         foundedServicesPackages,
         servicesPageIndex,
         posProfile,
+        posReadinessStatus,
+        isDeviceActivated,
+        hasNfc,
+        hasNecessaryPermissions,
       ];
 }

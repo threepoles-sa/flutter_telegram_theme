@@ -1,0 +1,189 @@
+part of '../new_reservation_view.dart';
+
+class PosReadinessCard extends StatelessWidget {
+  final NewReservationState state;
+  final bool isCurrentUserAdmin;
+
+  const PosReadinessCard({
+    required this.state,
+    required this.isCurrentUserAdmin,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textTheme = context.textTheme;
+    final bool isReady = state.posProfile?.status.isActive == true &&
+        state.hasNfc &&
+        state.hasNecessaryPermissions &&
+        state.isDeviceActivated;
+
+    final bool isLoading = state.posReadinessStatus == RequestStatus.loading;
+
+    return InfoCard(
+      title: Row(
+        spacing: 16,
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: isReady ? kGreenColor100 : kOrangeColor100,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(
+              Icons.point_of_sale,
+              color: isReady ? kGreenColor : kOrangeColor,
+              size: 20,
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  LocaleKeys.pos_device_status.tr(),
+                  style: textTheme.titleMedium,
+                ),
+                Text(
+                  isReady
+                      ? LocaleKeys.device_ready_for_pos.tr()
+                      : LocaleKeys.device_not_ready_for_pos.tr(),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: isReady ? kGreenColor : kOrangeColor,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Retrying
+          AnimatedSlidingSwitcher(
+            child: isLoading
+                ? LoadingAnimationWidget.fourRotatingDots(
+                    key: const Key('loading_animation'),
+                    size: 40,
+                    color: context.appTheme.primaryColor,
+                  )
+                : IconButton(
+                    onPressed: () async {
+                      final String? error = await context
+                          .read<NewReservationCubit>()
+                          .checkPosReadiness();
+
+                      if (error != null && context.mounted) {
+                        context.showErrorSnackBar(
+                          message: error,
+                        );
+                      }
+                    },
+                    icon: const Icon(
+                      Icons.refresh,
+                      color: kPrimaryColor,
+                      size: 20,
+                    ),
+                    tooltip: LocaleKeys.check_again.tr(),
+                  ),
+          ),
+        ],
+      ),
+      body: !isReady
+          ? Column(
+              spacing: 16,
+              children: <Widget>[
+                if (!state.hasNfc)
+                  _buildIssueChip(
+                    context,
+                    icon: Icons.nfc,
+                    title: LocaleKeys.nfc_enabled.tr(),
+                    onTap: () => context.showWarningSnackBar(
+                      message: LocaleKeys.enable_nfc_instruction.tr(),
+                    ),
+                  ),
+                if (!state.hasNecessaryPermissions)
+                  _buildIssueChip(
+                    context,
+                    icon: Icons.security,
+                    title: LocaleKeys.necessary_permissions.tr(),
+                    onTap: () =>
+                        context.read<NewReservationCubit>().hasPosPermissions(),
+                  ),
+                if (!state.isDeviceActivated)
+                  _buildIssueChip(
+                    context,
+                    icon: Icons.devices,
+                    title: LocaleKeys.this_device_not_activated.tr(),
+                    onTap: isCurrentUserAdmin
+                        ? () => context.router.push(
+                              PosManagementRoute(),
+                            )
+                        : null,
+                  ),
+                if (state.posProfile != null &&
+                    state.posProfile?.status.isActive != true)
+                  _buildIssueChip(
+                    context,
+                    icon: Icons.account_circle,
+                    title: LocaleKeys.pos_profile.tr(),
+                  ),
+              ],
+            )
+          : null,
+    );
+  }
+
+  Widget _buildIssueChip(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    VoidCallback? onTap,
+  }) {
+    final TextTheme textTheme = context.textTheme;
+    final bool isClickable = onTap != null;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: isClickable
+              ? kRedColor.withValues(alpha: 0.1)
+              : kGrayColor.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isClickable
+                ? kRedColor.withValues(alpha: 0.3)
+                : kGrayColor.withValues(alpha: 0.3),
+            width: 1,
+          ),
+        ),
+        child: Row(
+          spacing: 8,
+          children: <Widget>[
+            Icon(
+              icon,
+              size: 16,
+              color: isClickable ? kRedColor : kGrayColor500,
+            ),
+            Expanded(
+              child: Text(
+                title,
+                style: textTheme.bodySmall?.copyWith(
+                  color: isClickable ? kRedColor : kGrayColor500,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            if (isClickable)
+              const Icon(
+                Icons.arrow_forward_ios,
+                size: 12,
+                color: kRedColor,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

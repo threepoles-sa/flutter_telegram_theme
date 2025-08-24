@@ -40,6 +40,7 @@ import 'package:salon_template/helper/invoice_helper.dart';
 import 'package:salon_template/helper/salon_setup_helper.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/custom_auto_complete_text_field/custom_auto_complete_text_field.dart';
@@ -53,6 +54,7 @@ import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
@@ -75,6 +77,7 @@ import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 part 'new_reservation_helpers.dart';
 part 'widgets/client_form.dart';
 part 'widgets/new_reservation_main_layout.dart';
+part 'widgets/pos_readiness_card.dart';
 part 'widgets/services_picker_widget.dart';
 
 @RoutePage()

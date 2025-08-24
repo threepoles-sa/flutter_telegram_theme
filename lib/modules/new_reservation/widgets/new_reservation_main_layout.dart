@@ -54,6 +54,36 @@ class NewReservationMainLayout extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.only(top: 20, bottom: 70),
             children: <Widget>[
+              // POS Readiness Card
+              // Only show POS card if we have a POS profile or NearPay is being used
+              BlocBuilder<NewReservationCubit, NewReservationState>(
+                buildWhen: (
+                  NewReservationState previous,
+                  NewReservationState current,
+                ) =>
+                    previous.posProfile != current.posProfile ||
+                    previous.posReadinessStatus != current.posReadinessStatus ||
+                    previous.hasNfc != current.hasNfc ||
+                    previous.hasNecessaryPermissions !=
+                        current.hasNecessaryPermissions ||
+                    previous.isDeviceActivated != current.isDeviceActivated,
+                builder: (
+                  BuildContext context,
+                  NewReservationState state,
+                ) =>
+                    state.posProfile != null ||
+                            context.read<NewReservationCubit>().nearpayHelper !=
+                                null
+                        ? Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
+                            child: PosReadinessCard(
+                              state: state,
+                              isCurrentUserAdmin: user.role.isAdmin,
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+              ),
+
               // Cashier mode
               if (!isEdit)
                 Padding(

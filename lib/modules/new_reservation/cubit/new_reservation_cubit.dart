@@ -8,9 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_terminal_sdk/models/nearpay_user_response.dart';
 import 'package:get_it/get_it.dart';
-import 'package:lottie/lottie.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
-import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
@@ -114,9 +112,87 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     initNearPay();
   }
 
-  Future<void> initNearPay() async =>
-      nearpayHelper = GetIt.I.getSafe<NearpayHelper>() ??
-          await NearpayHelperImpl().initNearPay();
+  Future<void> initNearPay() async {
+    nearpayHelper = GetIt.I.getSafe<NearpayHelper>() ??
+        await NearpayHelperImpl().initNearPay();
+
+    checkPosReadiness();
+  }
+
+  /// Check POS readiness including NFC, permissions, and device support.
+  /// Returns `null` when successful, or an error message when something failed.
+  Future<String?> checkPosReadiness() async {
+    try {
+      logger.i('Checking POS readiness...');
+
+      // mark as loading
+      emit(state.copyWith(posReadinessStatus: RequestStatus.loading));
+
+      bool? hasNfc;
+      bool? hasPermissions;
+      bool? isDeviceActivated;
+      PosProfile? posProfile;
+      String? errorMessage;
+
+      // Check NFC availability
+      hasNfc = await NearpayHelperImpl().isNfcEnabled();
+      hasPermissions = await NearpayHelperImpl().hasNecessaryPermissions();
+
+      // Concurrently get profile and check device activation; capture any ApiException messages
+      await Future.wait(<Future<void>>[
+        // Get POS profile
+        _posRepository.getPosProfile().then(
+              (Either<ApiException, PosProfile> value) => value.fold(
+                (ApiException error) => errorMessage ??= error.message,
+                (PosProfile profile) => posProfile = profile,
+              ),
+            ),
+
+        // Check if the current device is a POS
+        _isCurrentDevicePos().then(
+          (Either<ApiException, bool> value) => value.fold(
+            (ApiException error) => errorMessage ??= error.message,
+            (bool isPos) => isDeviceActivated = isPos,
+          ),
+        ),
+      ]);
+
+      // Update state with POS readiness information
+      emit(
+        state.copyWith(
+          hasNfc: hasNfc,
+          hasNecessaryPermissions: hasPermissions,
+          isDeviceActivated: isDeviceActivated,
+          posProfile: posProfile,
+          posReadinessStatus: errorMessage == null
+              ? RequestStatus.success
+              : RequestStatus.failure,
+        ),
+      );
+
+      logger.i(
+        'POS readiness check complete - NFC: $hasNfc, Permissions: $hasPermissions, DeviceSupported: $isDeviceActivated, PosProfile: $posProfile',
+      );
+
+      return errorMessage;
+    } catch (e, s) {
+      logger.e('Error checking POS readiness', error: e, stackTrace: s);
+      // set failure
+      emit(state.copyWith(posReadinessStatus: RequestStatus.failure));
+      return LocaleKeys.error_happened.tr();
+    }
+  }
+
+  Future<bool> hasPosPermissions() async {
+    try {
+      final bool hasPermissions =
+          await NearpayHelperImpl().hasNecessaryPermissions();
+      emit(state.copyWith(hasNecessaryPermissions: hasPermissions));
+      return hasPermissions;
+    } catch (e) {
+      return false;
+    }
+  }
 
   void startSelectedTimeTimer() {
     _timer?.cancel();
@@ -254,6 +330,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             ),
           ),
     ]);
+
+    // Check POS readiness after data is loaded
+    if (posProfile != null) {
+      await checkPosReadiness();
+    }
 
     if (reservationId != null) {
       await Future.wait(<Future<void>>[
@@ -974,7 +1055,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         (Either<String, void> value) {
           // Close the loading indicator after a delay, to make sure loading sheet shows
           Future<void>.delayed(
-              const Duration(seconds: 1), () => closeLoadingIndicator());
+            const Duration(seconds: 1),
+            () => closeLoadingIndicator(),
+          );
           return value.fold(
             (String l) => Left<String, bool>(l),
             (void r) {
@@ -1001,23 +1084,29 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   ///
   /// Returns [Right] with true if the device is a POS, [Left] with an error message otherwise.
   Future<Either<String, bool>> isCurrentDevicePos() async {
-    return const Right<String, bool>(true);
+    // TODO: Remove this temporary return when POS validation is implemented
+    // return const Right<String, bool>(true);
+
     final bool isDeviceSupported =
         nearpayHelper?.isNearpayInitialized == true &&
             (await nearpayHelper?.isDeviceSupported() ?? false);
     return isDeviceSupported &&
             _appServices.deviceId != null &&
             state.posProfile?.status.isActive == true
-        ? await _posRepository
-            .isCurrentDevicePos(_appServices.deviceId ?? '')
-            .then(
-              (Either<ApiException, bool> value) => value.fold(
-                (ApiException l) => Left<String, bool>(l.message),
-                (bool r) => Right<String, bool>(r),
-              ),
-            )
+        ? await _isCurrentDevicePos().then(
+            (Either<ApiException, bool> value) => value.fold(
+              (ApiException l) => Left<String, bool>(l.message),
+              (bool r) => Right<String, bool>(r),
+            ),
+          )
         : Left<String, bool>(LocaleKeys.error_happened.tr());
   }
+
+  Future<Either<ApiException, bool>> _isCurrentDevicePos() async =>
+      _posRepository.isCurrentDevicePos(_appServices.deviceId ?? '');
+
+  Future<Either<ApiException, PosProfile>> getPosProfile() async =>
+      _posRepository.getPosProfile();
 
   @override
   Future<void> close() {

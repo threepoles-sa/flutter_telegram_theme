@@ -593,7 +593,7 @@ class ListsView extends StatelessWidget {
                           if (userRole.isAdmin)
                             getRowItem(
                               onTap: () => appRouter.push(
-                                const PosManagementRoute(),
+                                PosManagementRoute(),
                               ),
                               title: LocaleKeys.pos_management.tr(),
                               textStyle: titleStyle,
