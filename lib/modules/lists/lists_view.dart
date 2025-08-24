@@ -19,7 +19,6 @@ import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
-import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
@@ -27,7 +26,6 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
-import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -248,9 +246,7 @@ class ListsView extends StatelessWidget {
                         ),
                       ),
                       subTitle1: Text(
-                        ((user.dialCode ?? '966') +
-                                (user.phoneNumber ?? '000000000'))
-                            .formatPhoneNumber,
+                        (user.fullPhoneNumber).formatPhoneNumber,
                         textDirection: TextDirection.ltr,
                       ),
                       subTitle2: subscriptionRecord != null

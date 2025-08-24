@@ -780,7 +780,7 @@ class NewReservationMainLayout extends StatelessWidget {
                                           ResponsiveGridList(
                                             listViewBuilderOptions:
                                                 kStaticListViewOptionsRGL,
-                                            minItemWidth: 120,
+                                            minItemWidth: 240,
                                             maxItemsPerRow: 2,
                                             horizontalGridMargin: 12,
                                             verticalGridMargin: 12,
