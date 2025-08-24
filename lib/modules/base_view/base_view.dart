@@ -14,7 +14,6 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/salon_setup_helper.dart';
-import 'package:salon_template/helper/welcome_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_state.dart';
 import 'package:salon_template/modules/base_view/widgets/connectivity_banner.dart';
