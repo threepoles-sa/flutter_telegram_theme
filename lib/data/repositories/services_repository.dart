@@ -6,8 +6,6 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/data_sources/local_services_data_source.dart';
 import 'package:salon_template/data/extensions/abstract_service_x.dart';
-
-import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/service.dart';

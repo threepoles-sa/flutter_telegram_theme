@@ -13,18 +13,26 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/salon_setup_helper.dart';
+import 'package:salon_template/helper/welcome_helper.dart';
 import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
+import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/date_time_utils.dart';
@@ -35,6 +43,8 @@ class OtpView extends StatefulWidget {
   final String phoneNumber;
   final String otp;
   final String objectId;
+  final String? newAccountPassword;
+  final String? confirmPassword;
 
   /// The request body for registration.
   /// This is used when the verification purpose is for registration.
@@ -53,8 +63,10 @@ class OtpView extends StatefulWidget {
     required this.otp,
     required this.verificationPurpose,
     required this.objectId,
+    this.newAccountPassword,
     this.registrationRequestBody,
     this.onOtpValidated,
+    this.confirmPassword,
     super.key,
   });
 
@@ -172,8 +184,98 @@ class _OtpViewState extends State<OtpView> {
           await context.appRouter.pushAndPopUntil(
             NavigationBarRoute(
               onInit: () {
-                final Salon salon = GetIt.I<AppServices>().salon ?? kNullSalon;
-                if (salon.status.isDemo) {
+                final AppServices? appServices = GetIt.I.getSafe<AppServices>();
+                if (appServices == null) {
+                  return;
+                }
+
+                final Salon salon = appServices.salon ?? kNullSalon;
+                if (widget.verificationPurpose ==
+                    VerificationPurpose.register) {
+                  WelcomeHelper.showWelcomeSheet(
+                    context,
+                    user: appServices.user,
+                    salon: salon,
+                    onGetStarted: () async {
+                      // Navigate to the lists view
+                      // This will be handled by the TabsRouter in the app
+                      final TabsRouter? tabsRouter =
+                          GetIt.I.getSafe<TabsRouter>();
+                      tabsRouter?.globalRouterKey.currentContext?.appRouter
+                          .popUntilRoot();
+
+                      if (tabsRouter?.globalRouterKey.currentContext?.appRouter
+                              .currentChild?.name ==
+                          NavigationBarRoute.name) {
+                        tabsRouter?.setActiveIndex(3);
+
+                        // Request focus on the lists view
+                        // This is necessary to ensure the view is focused when navigating
+                        final ListsCubit? listsCubit =
+                            GetIt.I.getSafe<ListsCubit>();
+                        if (listsCubit != null) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            listsCubit.scrollToIncompleteSetup();
+                          });
+                        } else {
+                          Future<void>.delayed(
+                            const Duration(milliseconds: 100),
+                            () => GetIt.I
+                                .getSafe<ListsCubit>()
+                                ?.scrollToIncompleteSetup(),
+                          );
+                        }
+                      } else {
+                        final AppServices? appServices =
+                            GetIt.I.getSafe<AppServices>();
+                        List<Service>? availableServices;
+                        List<User>? availableUsers;
+                        final ApiBaseHelper apiBaseHelper =
+                            GetIt.I.getSafe<ApiBaseHelper>() ??
+                                ApiBaseHelper.light(Dio());
+
+                        final ServicesRepository servicesRepository =
+                            ServicesRepository(
+                          salonId: appServices?.salon?.id ?? '',
+                          userId: appServices?.user?.id ?? '',
+                          apiBaseHelper: apiBaseHelper,
+                        );
+                        final UserRepository userRepository = UserRepository(
+                          salonId: appServices?.salon?.id ?? '',
+                          userId: appServices?.user?.id ?? '',
+                          apiBaseHelper: apiBaseHelper,
+                        );
+
+                        await Future.wait(<Future<Null>>[
+                          userRepository.getFilteredUsers(
+                            roles: <String>[
+                              UserRole.specialist.value,
+                              UserRole.supervisor.value,
+                            ],
+                            statuses: <String>[],
+                          ).then((Either<ApiException, List<User>> result) {
+                            availableUsers = result.getOrElse(() => <User>[]);
+                          }),
+                          servicesRepository
+                              .getAllServices(
+                            userPreferences: const UserPreferences(),
+                          )
+                              .then(
+                                  (Either<ApiException, List<Service>> result) {
+                            availableServices =
+                                result.getOrElse(() => <Service>[]);
+                          }),
+                        ]);
+
+                        SalonSetupHelper.showSetupRequiredInfoSheet(
+                          tabsRouter?.globalRouterKey.currentContext ?? context,
+                          availableServices: availableServices,
+                          availableUsers: availableUsers,
+                        );
+                      }
+                    },
+                  );
+                } else if (salon.status.isDemo) {
                   CustomBottomSheet.showDemoBottomSheet(context);
                 } else if (salon.status.isSubscriptionExpired) {
                   CustomBottomSheet.showSubscriptionBottomSheet(
@@ -259,6 +361,8 @@ class _OtpViewState extends State<OtpView> {
               verificationPurpose: widget.verificationPurpose,
               otpCode: widget.otp,
               objectId: widget.objectId,
+              newAccountPassword: widget.newAccountPassword,
+              confirmPassword: widget.confirmPassword,
             );
 
             // Send OTP code if otp is empty

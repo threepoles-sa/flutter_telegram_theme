@@ -93,7 +93,7 @@ class UserRepository extends AbstractRepository {
     required String dialCode,
     required String phoneNumber,
   }) async {
-    const String sendOtpEndpoint = Endpoints.sendOtp;
+    final String sendOtpEndpoint = Endpoints.sendOtp;
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: sendOtpEndpoint,
@@ -130,7 +130,7 @@ class UserRepository extends AbstractRepository {
     required VerifyVia verifyVia,
     String? verifyValue,
   }) async {
-    const String sendOtpEndpoint = Endpoints.sendOtp;
+    final String sendOtpEndpoint = Endpoints.sendOtp;
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: sendOtpEndpoint,
@@ -182,14 +182,14 @@ class UserRepository extends AbstractRepository {
     required VerifyVia verifyVia,
     required String objectId,
   }) async {
-    const String verifyEndpoint = Endpoints.verifyOtp;
+    final String verifyEndpoint = Endpoints.verifyOtp;
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: verifyEndpoint,
         body: <String, dynamic>{
           'mobile_number': phoneNumber,
           'mobile_country_code': dialCode,
-          'object_id': objectId,
+          if(objectId.isNotBlank) 'object_id': objectId,
           'via': verifyVia.name,
           (verifyVia.isViaPhone
               ? 'code'
@@ -378,6 +378,7 @@ class UserRepository extends AbstractRepository {
               (response['included'] as List<dynamic>).firstWhereOrNull(
                     (element) =>
                         element is Map<String, dynamic> &&
+                        element['type'] == 'users' &&
                         element['id'] == userId,
                   ) ??
                   <String, dynamic>{};
@@ -840,19 +841,48 @@ class UserRepository extends AbstractRepository {
     }
   }
 
+  /// Send updating password request
+  /// It will returns OTP if is it success
+  Future<Either<ApiException, Map<String, dynamic>>> sendUpdatePasswordRequest(String password, String confirmPassword) async {
+    final String endpoint = Endpoints.sendUpdatePasswordRequest;
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: <String, dynamic>{
+          'password': password,
+          'password_confirmation': confirmPassword,
+        },
+      );
+
+      final Map<String, dynamic> data = response.data ?? <String, dynamic>{};
+      return Right<ApiException, Map<String, dynamic>>(data);
+    } on ApiException catch (error) {
+      return Left<ApiException, Map<String, dynamic>>(error);
+    } catch (error) {
+      return Left<ApiException, Map<String, dynamic>>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
   /// Update account password.
   /// - [userId] is the id of the user to be updated. If null, the current user id will be used.
   /// - [password] is the new password.
-  Future<Either<ApiException, void>> updateAccountPassword({
+  Future<Either<ApiException, void>> verifyUpdatePassword({
     required String password,
-    String? userId,
+    required String confirmPassword,
+    required String otp,
+    required String objectId,
   }) async {
+    final String endpoint = Endpoints.verifyUpdatePassword;
     try {
-      await apiBaseHelper.put(
-        endpoint: _usersEndpoint,
+      await apiBaseHelper.post(
+        endpoint: endpoint,
         body: <String, dynamic>{
-          'user_id': userId ?? this.userId,
           'password': password,
+          'password_confirmation': confirmPassword,
+          'otp': otp,
+          'object_id': objectId,
         },
       );
       return const Right<ApiException, void>(null);
@@ -860,7 +890,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: _usersEndpoint),
+        UnknownException(message: error.toString(), url: endpoint),
       );
     }
   }

@@ -185,29 +185,62 @@ final class AppTheme {
         minimumSize: WidgetStateProperty.all<Size>(
           const Size(double.infinity, kButtonHeight),
         ),
-        shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-          RoundedRectangleBorder(
+        shape: WidgetStateProperty.resolveWith<RoundedRectangleBorder>(
+          (Set<WidgetState> states) => RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(kRadius),
-            side: const BorderSide(color: kPrimaryColor),
+            side: BorderSide(
+              color: states.contains(WidgetState.disabled)
+                  ? kGrayColor.withAlpha(77)
+                  : kPrimaryColor,
+            ),
           ),
         ),
-        backgroundColor: WidgetStateProperty.all<Color>(
-          kPrimaryColor,
+        backgroundColor: WidgetStateProperty.resolveWith<Color>(
+          (Set<WidgetState> states) {
+            if (states.contains(WidgetState.disabled)) {
+              return kGrayColor.withAlpha(77);
+            }
+            if (states.contains(WidgetState.pressed)) {
+              return kPrimaryColor.withOpacity(0.8);
+            }
+            if (states.contains(WidgetState.selected)) {
+              return kPrimaryColor;
+            }
+            return kPrimaryColor;
+          },
         ),
-        textStyle: WidgetStateProperty.all<TextStyle>(
-          const TextStyle(
+        elevation: WidgetStateProperty.resolveWith<double>(
+          (Set<WidgetState> states) {
+            if (states.contains(WidgetState.disabled)) {
+              return 0;
+            }
+            if (states.contains(WidgetState.pressed)) {
+              return 1;
+            }
+            if (states.contains(WidgetState.selected)) {
+              return 2;
+            }
+            return 2;
+          },
+        ),
+        textStyle: WidgetStateProperty.resolveWith<TextStyle>(
+          (Set<WidgetState> states) => TextStyle(
             fontFamily: _appFont,
             fontSize: 17,
             fontWeight: FontWeight.w500,
-            color: kWhiteColor,
+            color: states.contains(WidgetState.disabled)
+                ? kGrayColor500
+                : kWhiteColor,
           ),
         ),
-
-        // shadowColor: WidgetStateProperty.all(kTransparent),
-        //button color
-        foregroundColor: WidgetStateProperty.all<Color>(
-          Colors.white,
-        ), //text (and icon)
+        foregroundColor: WidgetStateProperty.resolveWith<Color>(
+          (Set<WidgetState> states) {
+            if (states.contains(WidgetState.disabled)) {
+              return kGrayColor500;
+            }
+            return Colors.white;
+          },
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(

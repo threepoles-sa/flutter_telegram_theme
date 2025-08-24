@@ -1,3 +1,5 @@
+import 'package:salon_template/global.dart';
+
 /// [Endpoints] is a class that contains all the endpoints of the backend API.
 final class Endpoints {
   Endpoints._();
@@ -32,10 +34,24 @@ final class Endpoints {
   static const String verifyNewPhoneNumber = '$users/mobileNumbers/verify';
 
   static const String authentication = '/auth';
-  static const String sendRegistrationOtp = '$authentication/register/send';
-  static const String verifyRegistrationOtp = '$authentication/register/verify';
-  static const String sendOtp = '$authentication/send';
-  static const String verifyOtp = '$authentication/verify';
+  static String get sendRegistrationOtp => flavor.isProduction
+      ? '$authentication/register/send'
+      : '$authentication/register/send/dev';
+  static String get verifyRegistrationOtp => flavor.isProduction
+      ? '$authentication/register/verify'
+      : '$authentication/register/verify/dev';
+  static String get sendUpdatePasswordRequest => flavor.isProduction
+      ? '/users/passwords/update'
+      : '/users/passwords/update/dev';
+  static String get verifyUpdatePassword => flavor.isProduction
+      ? '/users/passwords/verify'
+      : '/users/passwords/verify/dev';
+  static String get sendOtp => flavor.isProduction
+      ? '$authentication/send'
+      : '$authentication/send/dev';
+  static String get verifyOtp => flavor.isProduction
+      ? '$authentication/verify'
+      : '$authentication/verify/dev';
   static const String resendOtp = '$authentication/resend';
   static const String register = '$authentication/register';
   static const String registerDevice = '$register/device';
@@ -47,10 +63,18 @@ final class Endpoints {
   static const String logout = '$authentication/logout';
 
   static const String financialReport = '/financialReports';
-  static const String generalReport = '$financialReport/generalReports/financialManagement';
-  static const String generalPurchasesReport = '$financialReport/generalReports/purchases/summary';
-  static const String purchasesBarChartData = '$financialReport/purchases/charts';
+  static const String generalReport =
+      '$financialReport/generalReports/financialManagement';
+  static const String generalPurchasesReport =
+      '$financialReport/generalReports/purchases/summary';
+  static const String purchasesBarChartData =
+      '$financialReport/purchases/charts';
   static const String usersPurchases = '$financialReport/purchases/users';
-  static const String revenueBarChartData = '$financialReport/financialManagement/orders/charts';
-  static const String usersGeneralReports = '$financialReport/financialManagement/topSpecialists';
+  static const String revenueBarChartData =
+      '$financialReport/financialManagement/orders/charts';
+  static const String usersGeneralReports =
+      '$financialReport/financialManagement/topSpecialists';
+
+  static const String termsPage = '/sections/pages/terms';
+  static const String helpCenterPage = 'help_center_page';
 }

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 
 enum ConnectivityDisplayMode {
   toast,
@@ -10,12 +11,18 @@ class BaseViewState extends Equatable {
   final bool showConnectivityBanner;
   final ConnectivityDisplayMode connectivityDisplayMode;
   final bool showOnlineToast;
+  final bool showSalonSetupBanner;
+  final int setupProgress;
+  final List<SetupStep> completedSteps;
 
   const BaseViewState({
     required this.isConnected,
     required this.showConnectivityBanner,
     required this.connectivityDisplayMode,
     required this.showOnlineToast,
+    required this.showSalonSetupBanner,
+    required this.setupProgress,
+    required this.completedSteps,
   });
 
   factory BaseViewState.initial() => const BaseViewState(
@@ -23,6 +30,9 @@ class BaseViewState extends Equatable {
         showConnectivityBanner: false,
         connectivityDisplayMode: ConnectivityDisplayMode.toast,
         showOnlineToast: false,
+        showSalonSetupBanner: false,
+        setupProgress: 0,
+        completedSteps: <SetupStep>[],
       );
 
   BaseViewState copyWith({
@@ -30,6 +40,9 @@ class BaseViewState extends Equatable {
     bool? showConnectivityBanner,
     ConnectivityDisplayMode? connectivityDisplayMode,
     bool? showOnlineToast,
+    bool? showSalonSetupBanner,
+    int? setupProgress,
+    List<SetupStep>? completedSteps,
   }) =>
       BaseViewState(
         isConnected: isConnected ?? this.isConnected,
@@ -38,6 +51,9 @@ class BaseViewState extends Equatable {
         connectivityDisplayMode:
             connectivityDisplayMode ?? this.connectivityDisplayMode,
         showOnlineToast: showOnlineToast ?? this.showOnlineToast,
+        showSalonSetupBanner: showSalonSetupBanner ?? this.showSalonSetupBanner,
+        setupProgress: setupProgress ?? this.setupProgress,
+        completedSteps: completedSteps ?? this.completedSteps,
       );
 
   @override
@@ -46,5 +62,8 @@ class BaseViewState extends Equatable {
         showConnectivityBanner,
         connectivityDisplayMode,
         showOnlineToast,
+        showSalonSetupBanner,
+        setupProgress,
+        completedSteps,
       ];
 }

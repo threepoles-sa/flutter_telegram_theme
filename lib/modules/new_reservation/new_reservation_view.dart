@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
@@ -15,6 +16,7 @@ import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:lottie/lottie.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -35,6 +37,7 @@ import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/helper/invoice_helper.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
+import 'package:salon_template/helper/salon_setup_helper.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -57,6 +60,7 @@ import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
@@ -122,13 +126,6 @@ class _NewReservationViewState extends State<NewReservationView> {
   final GlobalKey<FormState> clientFormKey = GlobalKey<FormState>();
 
   late bool isEdit = widget.isEdit;
-
-  // final GlobalKey<AutoCompleteTextFieldState<Client?>>
-  //     clientNameAutoCompleteKey =
-  //     GlobalKey<AutoCompleteTextFieldState<Client?>>();
-  // final GlobalKey<AutoCompleteTextFieldState<Client?>>
-  //     clientPhoneAutoCompleteKey =
-  //     GlobalKey<AutoCompleteTextFieldState<Client?>>();
 
   @override
   void dispose() {
@@ -211,27 +208,49 @@ class _NewReservationViewState extends State<NewReservationView> {
                           user.role.isSpecialist ? user.id : null,
                     )
                     .then(
-                      (Either<String, Reservation?> value) => value.fold(
+                      (Either<String, NewReservationState> value) => value.fold(
                         (String l) => CustomSnackBar.error(context, message: l),
-                        (Reservation? r) {
-                          if (r != null) {
+                        (NewReservationState state) {
+                          // If the setup is not complete, show the setup required info sheet
+                          if (user.role.isAdmin &&
+                              (state.availableUsers.isEmpty ||
+                                  state.availableServices.isEmpty)) {
+                            SalonSetupHelper.showSetupRequiredInfoSheet(
+                              context,
+                              availableServices: state.availableServices,
+                              availableUsers: state.availableUsers,
+                            );
+                          }
+
+                          // If the reservation is being edited, set the initial data
+                          final Reservation? reservation = state.reservation;
+                          if (reservation != null) {
                             // Set client data, if it exists
-                            dateFieldController.text = r.startTime.formatDate(
+                            dateFieldController.text =
+                                reservation.startTime.formatDate(
                               dateFormat: context
                                   .read<UserSettingsCubit>()
                                   .state
                                   .userPreferences
                                   .dateFormat,
                             );
-                            if (r.client != null) {
-                              clientNameController.text = r.client?.name ?? '';
+                            if (reservation.client != null) {
+                              clientNameController.text =
+                                  reservation.client?.name ?? '';
                               clientPhoneController.text =
-                                  r.client?.phoneNumber ?? '';
+                                  reservation.client?.phoneNumber ?? '';
                             }
                           }
                         },
                       ),
                     );
+
+                // Register in GetIt for later use
+                if (GetIt.I.isRegistered<NewReservationCubit>()) {
+                  GetIt.I.unregister<NewReservationCubit>();
+                }
+                GetIt.I.registerSingleton<NewReservationCubit>(cubit);
+
                 return cubit;
               },
             ),

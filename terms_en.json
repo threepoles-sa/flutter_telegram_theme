@@ -1,0 +1,325 @@
+{
+  "data": [
+    {
+      "type": "header",
+      "title": "Last updated: July 30, 2025",
+      "items": [
+        {
+          "background_color": "#1959A096",
+          "text_color": "#666666",
+          "border_radius": 12,
+          "font_size": 14
+        }
+      ]
+    },
+    {
+      "type": "space",
+      "height": 24
+    },
+    {
+      "type": "paragraph",
+      "title": "Privacy Policy for Shareek App",
+      "items": [
+        {
+          "style": "section",
+          "icon": "info",
+          "content": "Shareek App is a SaaS platform owned by Three Poles Holding Company, registered in the Kingdom of Saudi Arabia, and is used for managing and operating salons and beauty centers. We are committed to protecting your privacy and personal data and handle them with complete transparency and responsibility."
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "items": [
+        {
+          "thickness": 1,
+          "vertical_margin": 8,
+          "color": "#EFEFF0"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "title": "Information We Collect",
+      "items": [
+        {
+          "style": "section",
+          "icon": "data_collection",
+          "content": "We collect different types of information to provide our services and improve user experience, including:\na. Information provided by the user:\n• Name, email address, phone number.\n• Business information such as salon name, location, staff.\n• Payment and billing information.\nb. Information collected automatically:\n• Device type and operating system.\n• IP address, device language, and usage logs.\n• Geographic location data (with your consent)."
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "items": [
+        {
+          "thickness": 1,
+          "vertical_margin": 8,
+          "color": "#EFEFF0"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "title": "How We Use Data",
+      "items": [
+        {
+          "style": "section",
+          "icon": "data_usage",
+          "content": "• Provide and improve salon management services.\n• Send notifications and communications related to the service.\n• Analyze performance and improve service quality.\n• Comply with legal and regulatory requirements.\n• Support AI-powered features if available, such as recommendations or smart analytics."
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "items": [
+        {
+          "thickness": 1,
+          "vertical_margin": 8,
+          "color": "#EFEFF0"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "title": "Data Sharing",
+      "items": [
+        {
+          "style": "section",
+          "icon": "share",
+          "content": "We do not sell your personal data, but we may share it with:\n• Service providers (such as payment gateways, notification services).\n• Regulatory authorities when requested in accordance with law.\n• Trusted partners for data analysis or technical support purposes.\n• Third-party services such as Google Maps, Firebase, Stripe and others, with their commitment to their respective privacy policies."
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "items": [
+        {
+          "thickness": 1,
+          "vertical_margin": 8,
+          "color": "#EFEFF0"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "title": "Data Protection",
+      "items": [
+        {
+          "style": "section",
+          "icon": "security",
+          "content": "We use technical and organizational protection measures such as:\n• SSL encryption.\n• Access control and permissions.\n• Regular data backups.\n• Breach detection systems and potential attack monitoring."
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "items": [
+        {
+          "thickness": 1,
+          "vertical_margin": 8,
+          "color": "#EFEFF0"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "title": "Data Retention",
+      "items": [
+        {
+          "style": "section",
+          "icon": "data_storage",
+          "content": "We retain user data as long as the account is active or when necessary to comply with legal requirements or provide support."
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "items": [
+        {
+          "thickness": 1,
+          "vertical_margin": 8,
+          "color": "#EFEFF0"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "title": "User Rights",
+      "items": [
+        {
+          "style": "section",
+          "icon": "user_rights",
+          "content": "In accordance with data protection laws in Saudi Arabia, Egypt, UAE, and some international privacy laws such as GDPR, users have the right to:\n• Access their personal data.\n• Request modification or deletion of their data.\n• Withdraw consent (if relied upon for processing).\n• Request data portability to another service.\nTo request any of these rights, you can contact us via the email address below."
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "items": [
+        {
+          "thickness": 1,
+          "vertical_margin": 8,
+          "color": "#EFEFF0"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "title": "Children's Privacy",
+      "items": [
+        {
+          "style": "section",
+          "icon": "child_protection",
+          "content": "Shareek App does not target users under the age of 13. If we learn that we have collected data from a child under this age, it will be deleted immediately."
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "items": [
+        {
+          "thickness": 1,
+          "vertical_margin": 8,
+          "color": "#EFEFF0"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "title": "Cookies",
+      "items": [
+        {
+          "style": "section",
+          "icon": "cookie_policy",
+          "content": "We use cookies and similar technologies to improve performance and personalize content. Users can control browser settings or app settings to disable cookies, but this may affect certain functions."
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "items": [
+        {
+          "thickness": 1,
+          "vertical_margin": 8,
+          "color": "#EFEFF0"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "title": "International Data Storage and Transfer",
+      "items": [
+        {
+          "style": "section",
+          "icon": "data_transfer",
+          "content": "Your data may be transferred and stored on servers outside your country, including the European Union or the United States, while maintaining the same protection standards."
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "items": [
+        {
+          "thickness": 1,
+          "vertical_margin": 8,
+          "color": "#EFEFF0"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "title": "Incident and Breach Management",
+      "items": [
+        {
+          "style": "section",
+          "icon": "security_incidents",
+          "content": "We monitor systems and detect any potential security breaches. If a breach is detected that exposes user data to risk, we will notify users and relevant authorities within a reasonable timeframe in accordance with law."
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "items": [
+        {
+          "thickness": 1,
+          "vertical_margin": 8,
+          "color": "#EFEFF0"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "title": "Privacy Policy Updates",
+      "items": [
+        {
+          "style": "section",
+          "icon": "policy_updates",
+          "content": "We may update this policy from time to time. Users will be notified through the app or email of any material changes."
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "items": [
+        {
+          "thickness": 1,
+          "vertical_margin": 8,
+          "color": "#EFEFF0"
+        }
+      ]
+    },
+    {
+      "type": "space",
+      "height": 16
+    },
+    {
+      "type": "paragraph",
+      "title": "Contact Us",
+      "items": [
+        {
+          "style": "section",
+          "icon": "email_contact",
+          "content": "If you have any inquiries or requests regarding the privacy policy, you can contact us via email:"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "title": "For Inquiries",
+      "items": [
+        {
+          "style": "text",
+          "text": "support@sharikapp.com",
+          "text_color": "#59A096",
+          "full_width": true,
+          "size": "large",
+          "action": "external",
+          "path": "mailto:support@sharikapp.com"
+        }
+      ]
+    },
+    {
+      "type": "space",
+      "height": 16
+    },
+    {
+      "type": "button",
+      "title": "OK",
+      "items": [
+        {
+          "style": "elevated",
+          "text": "OK",
+          "full_width": true,
+          "size": "large",
+          "background_color": "#59A096",
+          "text_color": "#FFFFFF",
+          "action": "close"
+        }
+      ]
+    },
+    {
+      "type": "space",
+      "height": 32
+    }
+  ]
+}

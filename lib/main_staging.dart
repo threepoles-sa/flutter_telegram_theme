@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dynamic_page/hive/hive_registrar.g.dart' as dynamic_page_hive;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
@@ -21,7 +22,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
-import 'package:sharik_app_core/hive/hive_registrar.g.dart';
+import 'package:sharik_app_core/hive/hive_registrar.g.dart' as sharik_hive;
 import 'package:three_poles_core_app/data/models/enums/flavor.dart';
 import 'package:three_poles_core_app/widgets/language_resolver_initializer.dart';
 
@@ -71,9 +72,9 @@ void main() async {
   );
 
   if (appDocDir != null) {
-    Hive
-      ..init(appDocDir?.path)
-      ..registerAdapters();
+    Hive.init(appDocDir?.path);
+    sharik_hive.HiveRegistrar(Hive).registerAdapters();
+    dynamic_page_hive.HiveRegistrar(Hive).registerAdapters();
   }
 
   /* Initializing OneSignal */

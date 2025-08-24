@@ -4,7 +4,7 @@ description: A new Flutter project.
 # Prevent accidental publishing to pub.dev.
 publish_to: "none"
 
-version: 1.3.0+39
+version: 1.4.0+39
 
 environment:
   sdk: ">=3.0.6 <4.0.0"
@@ -58,6 +58,8 @@ dependencies:
   event_tracker:
     path: ../tp_flutter_packages/packages/event_tracker
   flutter_contacts: ^1.1.9+2
+  dynamic_page:
+    path: ../tp_flutter_packages/packages/dynamic_page
 
   # UI Libraries
   intl_phone_field: ^3.2.0
@@ -101,6 +103,8 @@ dependencies:
     git:
       url: https://github.com/AHED200/flutter_country_picker.git
       ref: fix/ar
+  simple_animations: ^5.2.0
+  page_view_dot_indicator: ^2.3.0
 
   # Networking Libraries
   dio: ^5.7.0

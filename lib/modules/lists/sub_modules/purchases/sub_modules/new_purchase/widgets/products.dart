@@ -576,21 +576,24 @@ class _ProductsState extends State<Products> {
                   padding: const EdgeInsets.only(
                     bottom: 16,
                   ),
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // Validate the form.
-                      if (state.products.isEmpty) {
-                        CustomSnackBar.warning(
-                          context,
-                          message: LocaleKeys.please_add_products_to_the_invoice
-                              .tr(),
-                        );
-                        return;
-                      }
-
-                      widget.onNext();
-                    },
-                    child: Text(LocaleKeys.next.tr()),
+                  child: SafeArea(
+                    top: false,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        // Validate the form.
+                        if (state.products.isEmpty) {
+                          CustomSnackBar.warning(
+                            context,
+                            message: LocaleKeys.please_add_products_to_the_invoice
+                                .tr(),
+                          );
+                          return;
+                        }
+                    
+                        widget.onNext();
+                      },
+                      child: Text(LocaleKeys.next.tr()),
+                    ),
                   ),
                 ),
               ),

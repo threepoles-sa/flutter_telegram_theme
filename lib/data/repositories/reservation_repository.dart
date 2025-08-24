@@ -779,10 +779,6 @@ class ReservationRepository extends AbstractRepository {
         }
       }
 
-      logger.i(
-        'From repo Get clients: ${clients.length}',
-      );
-
       await _localReservationDataSource.cacheClients(clients);
 
       return Right<ApiException, List<Client>>(clients);

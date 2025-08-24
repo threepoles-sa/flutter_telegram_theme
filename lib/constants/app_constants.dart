@@ -13,11 +13,15 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:pinput/pinput.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/password_requirements_widget.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
+import 'package:three_poles_core_app/data/models/password_requirement.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
 
 const String kAppFont = 'DinNext';
 const String kEmailDomain = '@salon.com';
@@ -768,3 +772,25 @@ const MaxGap kMaxGap40 = MaxGap(40);
 const MaxGap kMaxGap50 = MaxGap(50);
 const MaxGap kMaxGap60 = MaxGap(60);
 const MaxGap kMaxGap100 = MaxGap(100);
+
+const ValidatorOptions kPasswordValidatorOptions = ValidatorOptions(
+  minLength: 8,
+  requireNumbers: true,
+  requireChars: true,
+);
+
+// Define password requirements as parameters
+final List<PasswordRequirement> kPasswordRequirements = <PasswordRequirement>[
+  PasswordRequirement(
+    text: LocaleKeys.password_min_length.tr(),
+    validator: (String password) => password.length >= 8,
+  ),
+  PasswordRequirement(
+    text: LocaleKeys.password_has_characters.tr(),
+    validator: (String password) => RegExp(r'[A-Za-z]').hasMatch(password),
+  ),
+  PasswordRequirement(
+    text: LocaleKeys.password_has_number.tr(),
+    validator: (String password) => RegExp(r'[0-9]').hasMatch(password),
+  ),
+];

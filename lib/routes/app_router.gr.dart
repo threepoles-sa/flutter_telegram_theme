@@ -179,6 +179,67 @@ class FinancialHistoryRouteArgs {
 }
 
 /// generated route for
+/// [HelpCenterView]
+class HelpCenterRoute extends PageRouteInfo<HelpCenterRouteArgs> {
+  HelpCenterRoute({
+    Key? key,
+    String? title,
+    String? query,
+    List<PageRouteInfo>? children,
+  }) : super(
+          HelpCenterRoute.name,
+          args: HelpCenterRouteArgs(key: key, title: title, query: query),
+          rawQueryParams: {'title': title, 'query': query},
+          initialChildren: children,
+        );
+
+  static const String name = 'HelpCenterRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final queryParams = data.queryParams;
+      final args = data.argsAs<HelpCenterRouteArgs>(
+        orElse: () => HelpCenterRouteArgs(
+          title: queryParams.optString('title'),
+          query: queryParams.optString('query'),
+        ),
+      );
+      return HelpCenterView(
+        key: args.key,
+        title: args.title,
+        query: args.query,
+      );
+    },
+  );
+}
+
+class HelpCenterRouteArgs {
+  const HelpCenterRouteArgs({this.key, this.title, this.query});
+
+  final Key? key;
+
+  final String? title;
+
+  final String? query;
+
+  @override
+  String toString() {
+    return 'HelpCenterRouteArgs{key: $key, title: $title, query: $query}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! HelpCenterRouteArgs) return false;
+    return key == other.key && title == other.title && query == other.query;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ title.hashCode ^ query.hashCode;
+}
+
+/// generated route for
 /// [IntroView]
 class IntroRoute extends PageRouteInfo<IntroRouteArgs> {
   IntroRoute({Key? key, String? routeTo, List<PageRouteInfo>? children})
@@ -672,8 +733,10 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
     required String otp,
     required VerificationPurpose verificationPurpose,
     required String objectId,
+    String? newAccountPassword,
     Map<String, dynamic>? registrationRequestBody,
     Future<void> Function()? onOtpValidated,
+    String? confirmPassword,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -684,8 +747,10 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
             otp: otp,
             verificationPurpose: verificationPurpose,
             objectId: objectId,
+            newAccountPassword: newAccountPassword,
             registrationRequestBody: registrationRequestBody,
             onOtpValidated: onOtpValidated,
+            confirmPassword: confirmPassword,
             key: key,
           ),
           initialChildren: children,
@@ -703,8 +768,10 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
         otp: args.otp,
         verificationPurpose: args.verificationPurpose,
         objectId: args.objectId,
+        newAccountPassword: args.newAccountPassword,
         registrationRequestBody: args.registrationRequestBody,
         onOtpValidated: args.onOtpValidated,
+        confirmPassword: args.confirmPassword,
         key: args.key,
       );
     },
@@ -718,8 +785,10 @@ class OtpRouteArgs {
     required this.otp,
     required this.verificationPurpose,
     required this.objectId,
+    this.newAccountPassword,
     this.registrationRequestBody,
     this.onOtpValidated,
+    this.confirmPassword,
     this.key,
   });
 
@@ -733,15 +802,19 @@ class OtpRouteArgs {
 
   final String objectId;
 
+  final String? newAccountPassword;
+
   final Map<String, dynamic>? registrationRequestBody;
 
   final Future<void> Function()? onOtpValidated;
+
+  final String? confirmPassword;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'OtpRouteArgs{dialCode: $dialCode, phoneNumber: $phoneNumber, otp: $otp, verificationPurpose: $verificationPurpose, objectId: $objectId, registrationRequestBody: $registrationRequestBody, onOtpValidated: $onOtpValidated, key: $key}';
+    return 'OtpRouteArgs{dialCode: $dialCode, phoneNumber: $phoneNumber, otp: $otp, verificationPurpose: $verificationPurpose, objectId: $objectId, newAccountPassword: $newAccountPassword, registrationRequestBody: $registrationRequestBody, onOtpValidated: $onOtpValidated, confirmPassword: $confirmPassword, key: $key}';
   }
 
   @override
@@ -753,10 +826,12 @@ class OtpRouteArgs {
         otp == other.otp &&
         verificationPurpose == other.verificationPurpose &&
         objectId == other.objectId &&
+        newAccountPassword == other.newAccountPassword &&
         const MapEquality().equals(
           registrationRequestBody,
           other.registrationRequestBody,
         ) &&
+        confirmPassword == other.confirmPassword &&
         key == other.key;
   }
 
@@ -767,7 +842,9 @@ class OtpRouteArgs {
       otp.hashCode ^
       verificationPurpose.hashCode ^
       objectId.hashCode ^
+      newAccountPassword.hashCode ^
       const MapEquality().hash(registrationRequestBody) ^
+      confirmPassword.hashCode ^
       key.hashCode;
 }
 
@@ -1215,6 +1292,7 @@ class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
     Service? service,
     dynamic Function(Service)? onServiceCreated,
     dynamic Function(Service)? onServiceUpdated,
+    bool isSetupFlow = false,
     List<PageRouteInfo>? children,
   }) : super(
           ServiceEditingRoute.name,
@@ -1223,6 +1301,7 @@ class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
             service: service,
             onServiceCreated: onServiceCreated,
             onServiceUpdated: onServiceUpdated,
+            isSetupFlow: isSetupFlow,
           ),
           initialChildren: children,
         );
@@ -1240,6 +1319,7 @@ class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
         service: args.service,
         onServiceCreated: args.onServiceCreated,
         onServiceUpdated: args.onServiceUpdated,
+        isSetupFlow: args.isSetupFlow,
       );
     },
   );
@@ -1251,6 +1331,7 @@ class ServiceEditingRouteArgs {
     this.service,
     this.onServiceCreated,
     this.onServiceUpdated,
+    this.isSetupFlow = false,
   });
 
   final Key? key;
@@ -1261,20 +1342,24 @@ class ServiceEditingRouteArgs {
 
   final dynamic Function(Service)? onServiceUpdated;
 
+  final bool isSetupFlow;
+
   @override
   String toString() {
-    return 'ServiceEditingRouteArgs{key: $key, service: $service, onServiceCreated: $onServiceCreated, onServiceUpdated: $onServiceUpdated}';
+    return 'ServiceEditingRouteArgs{key: $key, service: $service, onServiceCreated: $onServiceCreated, onServiceUpdated: $onServiceUpdated, isSetupFlow: $isSetupFlow}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! ServiceEditingRouteArgs) return false;
-    return key == other.key && service == other.service;
+    return key == other.key &&
+        service == other.service &&
+        isSetupFlow == other.isSetupFlow;
   }
 
   @override
-  int get hashCode => key.hashCode ^ service.hashCode;
+  int get hashCode => key.hashCode ^ service.hashCode ^ isSetupFlow.hashCode;
 }
 
 /// generated route for
@@ -1572,6 +1657,7 @@ class SpecialistEditingRoute extends PageRouteInfo<SpecialistEditingRouteArgs> {
     Key? key,
     void Function(User)? onSpecialistAdded,
     void Function(User)? onSpecialistUpdated,
+    bool isSetupFlow = false,
     List<PageRouteInfo>? children,
   }) : super(
           SpecialistEditingRoute.name,
@@ -1580,6 +1666,7 @@ class SpecialistEditingRoute extends PageRouteInfo<SpecialistEditingRouteArgs> {
             key: key,
             onSpecialistAdded: onSpecialistAdded,
             onSpecialistUpdated: onSpecialistUpdated,
+            isSetupFlow: isSetupFlow,
           ),
           initialChildren: children,
         );
@@ -1597,6 +1684,7 @@ class SpecialistEditingRoute extends PageRouteInfo<SpecialistEditingRouteArgs> {
         key: args.key,
         onSpecialistAdded: args.onSpecialistAdded,
         onSpecialistUpdated: args.onSpecialistUpdated,
+        isSetupFlow: args.isSetupFlow,
       );
     },
   );
@@ -1608,6 +1696,7 @@ class SpecialistEditingRouteArgs {
     this.key,
     this.onSpecialistAdded,
     this.onSpecialistUpdated,
+    this.isSetupFlow = false,
   });
 
   final User? specialist;
@@ -1618,20 +1707,24 @@ class SpecialistEditingRouteArgs {
 
   final void Function(User)? onSpecialistUpdated;
 
+  final bool isSetupFlow;
+
   @override
   String toString() {
-    return 'SpecialistEditingRouteArgs{specialist: $specialist, key: $key, onSpecialistAdded: $onSpecialistAdded, onSpecialistUpdated: $onSpecialistUpdated}';
+    return 'SpecialistEditingRouteArgs{specialist: $specialist, key: $key, onSpecialistAdded: $onSpecialistAdded, onSpecialistUpdated: $onSpecialistUpdated, isSetupFlow: $isSetupFlow}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! SpecialistEditingRouteArgs) return false;
-    return specialist == other.specialist && key == other.key;
+    return specialist == other.specialist &&
+        key == other.key &&
+        isSetupFlow == other.isSetupFlow;
   }
 
   @override
-  int get hashCode => specialist.hashCode ^ key.hashCode;
+  int get hashCode => specialist.hashCode ^ key.hashCode ^ isSetupFlow.hashCode;
 }
 
 /// generated route for

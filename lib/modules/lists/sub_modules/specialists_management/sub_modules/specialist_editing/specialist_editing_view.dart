@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:collection/collection.dart';
-import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
@@ -12,6 +11,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_contacts/flutter_contacts.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:permission_handler/permission_handler.dart';
@@ -832,8 +833,10 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 ListTile(
                               tileColor: kTransparent,
                               shape: InputBorder.none,
-                              leading: Image.asset(
+                              leading: SvgPicture.asset(
                                 AppStrings.crown,
+                                height: 30,
+                                width: 30,
                               ),
                               title: RichText(
                                 text: TextSpan(

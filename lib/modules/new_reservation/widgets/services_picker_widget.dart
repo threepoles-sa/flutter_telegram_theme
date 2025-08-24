@@ -32,6 +32,7 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
             NewReservationState previous,
             NewReservationState current,
           ) =>
+              previous.requestStatus != current.requestStatus ||
               previous.availableServices != current.availableServices ||
               previous.availableServicesPackages !=
                   current.availableServicesPackages ||
@@ -44,13 +45,15 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                   current.foundedServicesPackages ||
               previous.servicesPageIndex != current.servicesPageIndex,
           builder: (BuildContext context, NewReservationState state) {
+            final bool isLoading = state.requestStatus.isLoading;
             final List<Service> selectedService =
                 state.selectedServices.toList();
             final List<ServicesPackage> selectedServicesPackages =
                 state.selectedServicesPackages.toList();
-            final List<Service> foundedServices = state.foundedServices;
+            final List<Service> foundedServices =
+                List<Service>.from(state.foundedServices);
             final List<ServicesPackage> foundedServicesPackages =
-                state.foundedServicesPackages;
+                List<ServicesPackage>.from(state.foundedServicesPackages);
             final int servicesPageIndex = state.servicesPageIndex;
 
             return Column(
@@ -177,9 +180,11 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                                       shape: isSelected
                                           ? kSelectedCardShapeBorder
                                           : kUnSelectedCardShapeBorder,
-                                      onTap: () => context
-                                          .read<NewReservationCubit>()
-                                          .onSelectService(service),
+                                      onTap: () => isLoading
+                                          ? null
+                                          : context
+                                              .read<NewReservationCubit>()
+                                              .onSelectService(service),
                                     ),
                                   );
                                 },
@@ -218,7 +223,9 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
                                       shape: isSelected
                                           ? kSelectedCardShapeBorder
                                           : kUnSelectedCardShapeBorder,
-                                      onTap: () => context
+                                      onTap: () => isLoading
+                                          ? null
+                                          : context
                                           .read<NewReservationCubit>()
                                           .onSelectServicesPackage(
                                             servicePackage,

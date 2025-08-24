@@ -46,7 +46,7 @@ class ServicesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
     return Column(
       children: <Widget>[
         // Services list title
@@ -72,139 +72,711 @@ class ServicesTab extends StatelessWidget {
           child: state.moduleStatus.isLoading
               ? loadingWidget
               : services.isEmpty && !state.moduleStatus.isLoading
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          Text(
-                            LocaleKeys.empty_service_message.tr(),
-                            style: textTheme.bodyLarge?.copyWith(
-                              color: kGrayColor500,
-                            ),
+                  ? _buildEmptyServicesWidget(context, textTheme)
+                  : _buildServicesListWithPlaceholders(context, textTheme),
+        ),
+      ],
+    );
+  }
+
+  /// Builds the widget to show when there are no services
+  /// Shows placeholder services for new users or empty message for existing users
+  Widget _buildEmptyServicesWidget(BuildContext context, TextTheme textTheme) {
+    final bool isNewSalon = context.read<ServicesManagementCubit>().state.isNewSalon;
+
+    if (isNewSalon && !isUserSpecialist) {
+      return _buildPlaceholderServices(context, textTheme);
+    } else {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            Text(
+              LocaleKeys.empty_service_message.tr(),
+              style: textTheme.bodyLarge?.copyWith(
+                color: kGrayColor500,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+  }
+
+  /// Builds services list with placeholders for new salons
+  Widget _buildServicesListWithPlaceholders(
+    BuildContext context,
+    TextTheme textTheme,
+  ) {
+    final bool isNewSalon = context.read<ServicesManagementCubit>().state.isNewSalon;
+
+    // If not a new salon or is a specialist, show normal services list
+    if (!isNewSalon || isUserSpecialist) {
+      return _buildNormalServicesList();
+    }
+
+    // For new salons, show services mixed with placeholders
+    return _buildMixedServicesList(context, textTheme);
+  }
+
+  /// Builds the normal reorderable services list
+  Widget _buildNormalServicesList() => ReorderableListView(
+        key: serviceGridKey,
+        scrollController: servicesController,
+        padding: const EdgeInsets.only(bottom: 120),
+        physics: const BouncingScrollPhysics(),
+        shrinkWrap: true,
+        dragStartBehavior: DragStartBehavior.start,
+        buildDefaultDragHandles: false,
+        onReorder: (int oldIndex, int newIndex) {
+          eventSender?.addEvent(
+            AnalyticsEvent(
+              eventTags?.itemClicked ?? 'item_clicked',
+              properties: <String, dynamic>{
+                'item_name': 'service_reorder',
+                'action': 'reorder',
+                'old_index': oldIndex,
+                'new_index': newIndex,
+              },
+            ),
+          );
+          onReorderServices(oldIndex, newIndex);
+        },
+        proxyDecorator: proxyDecorator,
+        children: services
+            .map(
+              (Service service) => Builder(
+                key: ValueKey('service_${service.id}'),
+                builder: (BuildContext context) => Row(
+                  key: ValueKey<String>(service.id),
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    if (userPreferences.servicesOrderOption ==
+                        ServicesOrderOption.custom)
+                      reorderLines(services.indexOf(service)),
+                    Flexible(
+                      child: CustomListTile(
+                        selectable: false,
+                        padding: cardPadding,
+                        title: ConstrainedBox(
+                          constraints: titleConstraints,
+                          child: Text(
+                            service.name,
+                            textAlign: TextAlign.start,
+                            softWrap: true,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
+                            style: Theme.of(context).textTheme.titleMedium,
                           ),
-                        ],
+                        ),
+                        subTitle1: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: MoneyText(
+                            currency: currency,
+                            value: service.price,
+                            valueStyle: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
+                                  color: kBlackColor900,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                          ),
+                        ),
+                        trailing: isUserSpecialist
+                            ? null
+                            : Switch(
+                                value: service.isActive,
+                                onChanged: (bool value) {
+                                  eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      eventTags?.itemClicked ?? 'item_clicked',
+                                      properties: <String, dynamic>{
+                                        'item_name': 'service_status',
+                                        'action':
+                                            value ? 'activate' : 'deactivate',
+                                        'service_id': service.id,
+                                      },
+                                    ),
+                                  );
+                                  onServiceStatusChanged(service);
+                                },
+                              ),
+                        onPress: () async {
+                          if (!isUserSpecialist) {
+                            eventSender?.addEvent(
+                              AnalyticsEvent(
+                                eventTags?.itemClicked ?? 'item_clicked',
+                                properties: <String, dynamic>{
+                                  'item_name': 'edit_service',
+                                  'action': 'open',
+                                  'service_id': service.id,
+                                },
+                              ),
+                            );
+                            await appRouter.push(
+                              ServiceEditingRoute(
+                                service: service,
+                                onServiceUpdated: (Service? updatedService) {
+                                  if (updatedService != null) {
+                                    onServiceUpdated(updatedService);
+                                  }
+                                },
+                              ),
+                            );
+                          }
+                        },
+                        leadingHeight: 80,
+                        image: service.imgUrl.isNotBlank
+                            ? CachedNetworkImageProvider(service.imgUrl!)
+                            : kServicePlaceholder.image,
                       ),
-                    )
-                  : ReorderableListView(
-                      key: serviceGridKey,
-                      scrollController: servicesController,
-                      padding: const EdgeInsets.only(bottom: 120),
-                      physics: const BouncingScrollPhysics(),
-                      shrinkWrap: true,
-                      dragStartBehavior: DragStartBehavior.start,
-                      buildDefaultDragHandles: false,
-                      onReorder: (int oldIndex, int newIndex) {
+                    ),
+                  ],
+                ),
+              ),
+            )
+            .toList(),
+      );
+
+  /// Builds mixed list of actual services and placeholder services
+  Widget _buildMixedServicesList(BuildContext context, TextTheme textTheme) {
+    // Use commonServices from state instead of hardcoded list
+    final List<String> commonServices = state.commonServices;
+
+    // Filter out services that already exist in the salon
+    final List<String> availableServices =
+        commonServices.where((String serviceKey) {
+      final String serviceName = _getServiceName(serviceKey);
+      return !services.any(
+        (Service service) =>
+            service.name.toLowerCase() == serviceName.toLowerCase(),
+      );
+    }).toList();
+
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 120),
+      children: <Widget>[
+        // Existing services first
+        if (services.isNotEmpty) ...<Widget>[
+          Padding(
+            key: const ValueKey('services_header'),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+            child: Text(
+              LocaleKeys.your_services.tr(),
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          ...services.map(
+            (Service service) => CustomListTile(
+              key: ValueKey('service_${service.id}'),
+              selectable: false,
+              padding: cardPadding,
+              title: ConstrainedBox(
+                constraints: titleConstraints,
+                child: Text(
+                  service.name,
+                  textAlign: TextAlign.start,
+                  softWrap: true,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
+                  style: textTheme.titleMedium,
+                ),
+              ),
+              subTitle1: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: MoneyText(
+                  currency: currency,
+                  value: service.price,
+                  valueStyle: textTheme.titleMedium?.copyWith(
+                    color: kBlackColor900,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+              trailing: isUserSpecialist
+                  ? null
+                  : Switch(
+                      value: service.isActive,
+                      onChanged: (bool value) {
                         eventSender?.addEvent(
                           AnalyticsEvent(
                             eventTags?.itemClicked ?? 'item_clicked',
                             properties: <String, dynamic>{
-                              'item_name': 'service_reorder',
-                              'action': 'reorder',
-                              'old_index': oldIndex,
-                              'new_index': newIndex,
+                              'item_name': 'service_status',
+                              'action': value ? 'activate' : 'deactivate',
+                              'service_id': service.id,
                             },
                           ),
                         );
-                        onReorderServices(oldIndex, newIndex);
+                        onServiceStatusChanged(service);
                       },
-                      proxyDecorator: proxyDecorator,
-                      children: services
-                          .map(
-                            (Service service) => Row(
-                              key: ValueKey<String>(service.id),
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                if (userPreferences.servicesOrderOption ==
-                                    ServicesOrderOption.custom)
-                                  reorderLines(services.indexOf(service)),
-                                Flexible(
-                                  child: CustomListTile(
-                                    selectable: false,
-                                    padding: cardPadding,
-                                    title: ConstrainedBox(
-                                      constraints: titleConstraints,
-                                      child: Text(
-                                        service.name,
-                                        textAlign: TextAlign.start,
-                                        softWrap: true,
-                                        overflow: TextOverflow.ellipsis,
-                                        maxLines: 2,
-                                        style: textTheme.titleMedium,
-                                      ),
-                                    ),
-                                    subTitle1: Align(
-                                      alignment:
-                                          AlignmentDirectional.centerStart,
-                                      child: MoneyText(
-                                        currency: currency,
-                                        value: service.price,
-                                        valueStyle:
-                                            textTheme.titleMedium?.copyWith(
-                                          color: kBlackColor900,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                      ),
-                                    ),
-                                    trailing: isUserSpecialist
-                                        ? null
-                                        : Switch(
-                                            value: service.isActive,
-                                            onChanged: (bool value) {
-                                              eventSender?.addEvent(
-                                                AnalyticsEvent(
-                                                  eventTags?.itemClicked ??
-                                                      'item_clicked',
-                                                  properties: <String, dynamic>{
-                                                    'item_name': 'service_status',
-                                                    'action':
-                                                        value ? 'activate' : 'deactivate',
-                                                    'service_id': service.id,
-                                                  },
-                                                ),
-                                              );
-                                              onServiceStatusChanged(service);
-                                            },
-                                          ),
-                                    onPress: () async {
-                                      if (!isUserSpecialist) {
-                                        eventSender?.addEvent(
-                                          AnalyticsEvent(
-                                            eventTags?.itemClicked ?? 'item_clicked',
-                                            properties: <String, dynamic>{
-                                              'item_name': 'edit_service',
-                                              'action': 'open',
-                                              'service_id': service.id,
-                                            },
-                                          ),
-                                        );
-                                        await appRouter.push(
-                                          ServiceEditingRoute(
-                                            service: service,
-                                            onServiceUpdated:
-                                                (Service? updatedService) {
-                                              if (updatedService != null) {
-                                                onServiceUpdated(updatedService);
-                                              }
-                                            },
-                                          ),
-                                        );
-                                      }
-                                    },
-                                    leadingHeight: 80,
-                                    image: service.imgUrl.isNotBlank
-                                        ? CachedNetworkImageProvider(
-                                            service.imgUrl!)
-                                        : kServicePlaceholder.image,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
-                          .toList(),
                     ),
-        ),
+              onPress: () async {
+                if (!isUserSpecialist) {
+                  eventSender?.addEvent(
+                    AnalyticsEvent(
+                      eventTags?.itemClicked ?? 'item_clicked',
+                      properties: <String, dynamic>{
+                        'item_name': 'edit_service',
+                        'action': 'open',
+                        'service_id': service.id,
+                      },
+                    ),
+                  );
+                  await appRouter.push(
+                    ServiceEditingRoute(
+                      service: service,
+                      onServiceUpdated: (Service? updatedService) {
+                        if (updatedService != null) {
+                          onServiceUpdated(updatedService);
+                        }
+                      },
+                    ),
+                  );
+                }
+              },
+              leadingHeight: 80,
+              image: service.imgUrl.isNotBlank
+                  ? CachedNetworkImageProvider(service.imgUrl!)
+                  : kServicePlaceholder.image,
+            ),
+          ),
+        ],
+
+        // Show placeholder services if available
+        if (availableServices.isNotEmpty) ...<Widget>[
+          // Header section with icon and text
+          Padding(
+            key: const ValueKey('placeholder_header'),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Container(
+              padding: const EdgeInsets.all(12.0),
+              margin: const EdgeInsets.symmetric(vertical: 8.0),
+              decoration: BoxDecoration(
+                color: kPrimaryColor.withAlpha(25),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: kPrimaryColor.withAlpha(77),
+                  width: 1,
+                ),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Container(
+                    padding: const EdgeInsets.all(8.0),
+                    decoration: const BoxDecoration(
+                      color: kPrimaryColor,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.auto_awesome,
+                      color: kWhiteColor100,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          LocaleKeys.add_more_services.tr(),
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: kPrimaryColor,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          LocaleKeys.tap_to_add_common_services.tr(),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: kPrimaryColor.withAlpha(204),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Available placeholder services
+          ...availableServices.map((String serviceKey) {
+            final String serviceName = _getServiceName(serviceKey);
+            return CustomListTile(
+              key: ValueKey('placeholder_$serviceKey'),
+              selectable: false,
+              padding: cardPadding,
+              title: Text(
+                serviceName,
+                style: textTheme.titleMedium,
+              ),
+              subTitle1: Text(
+                LocaleKeys.tap_to_set_price.tr(),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: kGrayColor500,
+                ),
+              ),
+              trailing: const Icon(
+                Icons.add_circle_outline,
+                color: kPrimaryColor,
+              ),
+              onPress: () =>
+                  _showPriceSelectionSheet(context, serviceKey, serviceName),
+              leadingHeight: 80,
+              image: kServicePlaceholder.image,
+            );
+          }),
+        ],
       ],
     );
+  }
+
+  /// Builds placeholder services for new users
+  Widget _buildPlaceholderServices(BuildContext context, TextTheme textTheme) {
+    // Use commonServices from state instead of hardcoded list
+    final List<String> commonServices = state.commonServices;
+
+    // Filter out services that already exist in the salon
+    final List<String> availableServices =
+        commonServices.where((String serviceKey) {
+      final String serviceName = _getServiceName(serviceKey);
+      return !services.any(
+        (Service service) =>
+            service.name.toLowerCase() == serviceName.toLowerCase(),
+      );
+    }).toList();
+
+    // If no placeholder services available, show empty message
+    if (availableServices.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            Text(
+              LocaleKeys.empty_service_message.tr(),
+              style: textTheme.bodyLarge?.copyWith(
+                color: kGrayColor500,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          // Header section with icon and text
+          Container(
+            padding: const EdgeInsets.all(16.0),
+            margin: const EdgeInsets.symmetric(vertical: 8.0),
+            decoration: BoxDecoration(
+              color: kPrimaryColor.withAlpha(25),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: kPrimaryColor.withAlpha(77),
+                width: 1,
+              ),
+            ),
+            child: Row(
+              spacing: 12,
+              children: <Widget>[
+                Container(
+                  padding: const EdgeInsets.all(8.0),
+                  decoration: const BoxDecoration(
+                    color: kPrimaryColor,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.auto_awesome,
+                    color: kWhiteColor100,
+                    size: 20,
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    spacing: 4,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        LocaleKeys.common_services.tr(),
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: kPrimaryColor,
+                        ),
+                      ),
+                      Text(
+                        LocaleKeys.tap_to_add_common_services.tr(),
+                        style: textTheme.bodySmall?.copyWith(
+                          color: kPrimaryColor.withAlpha(204),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.only(bottom: 120),
+              itemCount: availableServices.length,
+              itemBuilder: (BuildContext context, int index) {
+                final String serviceKey = availableServices[index];
+                final String serviceName = _getServiceName(serviceKey);
+
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8.0),
+                  child: CustomListTile(
+                    selectable: false,
+                    padding: cardPadding,
+                    title: Text(
+                      serviceName,
+                      style: textTheme.titleMedium,
+                    ),
+                    subTitle1: Text(
+                      LocaleKeys.tap_to_set_price.tr(),
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: kGrayColor500,
+                      ),
+                    ),
+                    trailing: const Icon(
+                      Icons.add_circle_outline,
+                      color: kPrimaryColor,
+                    ),
+                    onPress: () => _showPriceSelectionSheet(
+                      context,
+                      serviceKey,
+                      serviceName,
+                    ),
+                    leadingHeight: 80,
+                    image: kServicePlaceholder.image,
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Gets the translated service name from the service key
+  String _getServiceName(String serviceKey) {
+    // Use the translation key directly if available
+    try {
+      // First try to translate using the service key
+      final String translated = serviceKey.tr();
+      // If translation returns the same key, it means no translation was found
+      if (translated != serviceKey) {
+        return translated;
+      }
+    } catch (e) {
+      // Translation failed, continue to fallback
+    }
+
+    // Fallback to formatted service name if translation is not available
+    return serviceKey
+        .replaceAll('_', ' ')
+        .split(' ')
+        .map(
+          (String word) =>
+              word.isEmpty ? word : word[0].toUpperCase() + word.substring(1),
+        )
+        .join(' ');
+  }
+
+  /// Shows a bottom sheet to set the price for a selected service
+  void _showPriceSelectionSheet(
+    BuildContext context,
+    String serviceKey,
+    String serviceName,
+  ) {
+    final TextEditingController priceController = TextEditingController();
+    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
+    CustomBottomSheet.show(
+      context,
+      enableDrag: false,
+      // useRootNavigator: true,
+      height: 400,
+      title: LocaleKeys.add_new_service.tr(),
+      widget: (BuildContext context) =>
+          BlocProvider<ServicesManagementCubit>.value(
+        value: GetIt.I<ServicesManagementCubit>(),
+        child: Form(
+          key: formKey,
+          child: Column(
+            spacing: 24,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              kGap0,
+              Container(
+                decoration: const BoxDecoration(
+                  color: kPrimaryColor,
+                  borderRadius: kDefaultRadius,
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: Text(
+                  serviceName,
+                  style: context.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              BorderlessTextField(
+                controller: priceController,
+                labelWidget: Text(
+                  LocaleKeys.price.tr(),
+                  style: context.textTheme.bodyLarge,
+                ),
+                textInputAction: TextInputAction.done,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: <TextInputFormatter>[
+                  PriceInputFormatter(),
+                ],
+                validator: (String? value) {
+                  if (value == null || value.isEmpty) {
+                    return LocaleKeys.please_enter_the_service_price.tr();
+                  }
+                  final double? price = double.tryParse(value);
+                  if (price == null || price <= 0) {
+                    return LocaleKeys.please_enter_the_service_price.tr();
+                  }
+                  return null;
+                },
+                autofocus: true,
+              ),
+              const Spacer(),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Row(
+                    spacing: 16,
+                    children: <Widget>[
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: Text(LocaleKeys.cancel.tr()),
+                        ),
+                      ),
+                      Expanded(
+                        child: BlocBuilder<ServicesManagementCubit,
+                            ServicesManagementState>(
+                          bloc: GetIt.I<ServicesManagementCubit>(),
+                          buildWhen: (
+                            ServicesManagementState previous,
+                            ServicesManagementState current,
+                          ) =>
+                              previous.commonServices != current.commonServices ||
+                              previous.requestStatus != current.requestStatus,
+                          builder: (
+                            BuildContext context,
+                            ServicesManagementState state,
+                          ) =>
+                              IndicatorButton(
+                            isLoading: state.requestStatus.isLoading,
+                            onPressed: () => state.requestStatus.isLoading
+                                ? null
+                                : _createServiceFromPlaceholder(
+                                    context,
+                                    context.read<ServicesManagementCubit>(),
+                                    formKey,
+                                    serviceKey,
+                                    serviceName,
+                                    priceController.text,
+                                  ),
+                            text: LocaleKeys.add.tr(),
+                            onLoadingText: LocaleKeys.creating_service.tr(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Creates a service from the selected placeholder
+  Future<void> _createServiceFromPlaceholder(
+    BuildContext context,
+    ServicesManagementCubit cubit,
+    GlobalKey<FormState> formKey,
+    String serviceKey,
+    String serviceName,
+    String priceText,
+  ) async {
+    if (!formKey.currentState!.validate()) {
+      return;
+    }
+
+    await cubit
+        .createService(
+          Service(
+            id: DateTime.now().millisecondsSinceEpoch.toString(),
+            name: serviceName,
+            price: double.tryParse(priceText) ?? 0,
+            orderCount: 0,
+            isActive: true,
+          ),
+          serviceKey: serviceKey,
+        )
+        .then(
+          (Either<String, Service> value) => value.fold(
+            (String errorMessage) =>
+                context.showErrorSnackBar(message: errorMessage),
+            (Service newService) async {
+              final AppServices? appServices = GetIt.I.getSafe<AppServices>();
+
+              if (appServices != null &&
+                  appServices.isAbleToCompleteSetupProcess &&
+                  !(appServices.salon?.hasServices ?? false)) {
+                appServices
+                  ..updateSalon(
+                    appServices.salon!.copyWith(
+                      services: <String>[
+                        ...appServices.salon?.services ?? <String>[],
+                        newService.id,
+                      ],
+                    ),
+                  )
+                  ..updateSetupProgress(
+                    isServicesCompleted: true,
+                  );
+              }
+
+              onServiceUpdated(newService);
+              onServicesChanged?.call();
+              Navigator.of(context).pop();
+
+              context.showSuccessSnackBar(
+                message: LocaleKeys.service_created_successfully.tr(),
+              );
+            },
+          ),
+        );
   }
 }

@@ -44,6 +44,94 @@ class _LoginViewState extends State<LoginView> {
   late final AuthSettings? authSettings = appServices.authSettings;
   final BiometricAuthHelper biometricAuthHelper = BiometricAuthHelper();
   late Locale currentLocale = context.locale;
+
+  Future<void> login(BuildContext context, LoginState state) async {
+    if (!state.loginStatus.isLoading) {
+      if (formKey.currentState?.validate() ?? false) {
+        context.read<LoginCubit>().startLoginProcess();
+
+        // Fetch user info from the server.
+        bool? isUserHasPassword;
+        await context.read<LoginCubit>().checkUserPassword().then(
+              (Either<String, bool> value) => value.fold(
+                (String l) => CustomSnackBar.error(
+                  context,
+                  message: l,
+                ),
+                (bool r) => isUserHasPassword = r,
+              ),
+            );
+
+        if (isUserHasPassword != null) {
+          if (!context.mounted) {
+            return;
+          }
+          await AuthHelper.startAuthProcess(
+            context: context,
+            phoneNumber: _phoneNumberController.text,
+            isPasswordExist: isUserHasPassword ?? false,
+            authSettings: authSettings,
+            onCancel: (_) =>
+                context.mounted && !context.read<LoginCubit>().isClosed
+                    ? context.read<LoginCubit>().endLoginProcess()
+                    : null,
+            onMoveToOTP: () async {
+              final Either<String, Map<String, dynamic>> result =
+                  await context.read<LoginCubit>().sendOtp();
+
+              if (!context.mounted) {
+                return false;
+              }
+
+              return result.fold(
+                (String l) {
+                  CustomSnackBar.error(context, message: l);
+                  return false;
+                },
+                (Map<String, dynamic> data) {
+                  context.appRouter
+                      .push(
+                        OtpRoute(
+                          verificationPurpose: VerificationPurpose.login,
+                          dialCode: state.selectedCountry.phoneCode,
+                          phoneNumber: _phoneNumberController.text,
+                          otp: data['otp'] ?? data['code'] ?? '',
+                          objectId: data['object_id'] ?? '',
+                        ),
+                      )
+                      .whenComplete(
+                        () => context.mounted &&
+                                !context.read<LoginCubit>().isClosed
+                            ? context.read<LoginCubit>().endLoginProcess()
+                            : null,
+                      );
+                  return true;
+                },
+              );
+            },
+            onSubmitForm: (
+              String? password,
+              bool isViaQuickLogin,
+            ) async {
+              // If the user has a password, navigate to the password screen.
+              if (context.mounted) {
+                await context.read<LoginCubit>().login(
+                      context: context,
+                      password: password ?? '',
+                      isViaQuickLogin: isViaQuickLogin,
+                    );
+              }
+            },
+          );
+        } else {
+          if (context.mounted) {
+            context.read<LoginCubit>().endLoginProcess();
+          }
+        }
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
@@ -190,6 +278,7 @@ class _LoginViewState extends State<LoginView> {
                           onChanged: (String value) => context
                               .read<LoginCubit>()
                               .validatePhoneNumber(value),
+                            onEditingComplete: () => login(context, state),
                           validator: (String? value) =>
                               FormValidator.phoneNumber(
                             value: value,
@@ -205,118 +294,20 @@ class _LoginViewState extends State<LoginView> {
                 ),
               ),
 
-              // Login button
-              Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: BlocBuilder<LoginCubit, LoginState>(
-                  builder: (BuildContext context, LoginState state) =>
-                      IndicatorButton(
-                    text: LocaleKeys.login_short.tr(),
-                    onLoadingText: LocaleKeys.logging_in.tr(),
-                    isLoading: state.loginStatus.isLoading,
-                    onPressed: () async {
-                      if (!state.loginStatus.isLoading) {
-                        if (formKey.currentState?.validate() ?? false) {
-                          context.read<LoginCubit>().startLoginProcess();
-
-                          // Fetch user info from the server.
-                          bool? isUserHasPassword;
-                          await context
-                              .read<LoginCubit>()
-                              .checkUserPassword()
-                              .then(
-                                (Either<String, bool> value) => value.fold(
-                                  (String l) => CustomSnackBar.error(
-                                    context,
-                                    message: l,
-                                  ),
-                                  (bool r) => isUserHasPassword = r,
-                                ),
-                              );
-
-                          if (isUserHasPassword != null) {
-                            if (!context.mounted) {
-                              return;
-                            }
-                            await AuthHelper.startAuthProcess(
-                              context: context,
-                              phoneNumber: _phoneNumberController.text,
-                              isPasswordExist: isUserHasPassword ?? false,
-                              authSettings: authSettings,
-                              onCancel: (_) => context.mounted &&
-                                      !context.read<LoginCubit>().isClosed
-                                  ? context.read<LoginCubit>().endLoginProcess()
-                                  : null,
-                              onMoveToOTP: () async {
-                                final Either<String, Map<String, dynamic>>
-                                    result =
-                                    await context.read<LoginCubit>().sendOtp();
-
-                                if (!context.mounted) {
-                                  return false;
-                                }
-
-                                return result.fold(
-                                  (String l) {
-                                    CustomSnackBar.error(context, message: l);
-                                    return false;
-                                  },
-                                  (Map<String, dynamic> data) {
-                                    context.appRouter
-                                        .push(
-                                          OtpRoute(
-                                            verificationPurpose:
-                                                VerificationPurpose.login,
-                                            dialCode:
-                                                state.selectedCountry.phoneCode,
-                                            phoneNumber:
-                                                _phoneNumberController.text,
-                                            otp: data['otp'] ??
-                                                data['code'] ??
-                                                '',
-                                            objectId: data['object_id'] ?? '',
-                                          ),
-                                        )
-                                        .whenComplete(
-                                          () => context.mounted &&
-                                                  !context
-                                                      .read<LoginCubit>()
-                                                      .isClosed
-                                              ? context
-                                                  .read<LoginCubit>()
-                                                  .endLoginProcess()
-                                              : null,
-                                        );
-                                    return true;
-                                  },
-                                );
-                              },
-                              onSubmitForm: (
-                                String? password,
-                                bool isViaQuickLogin,
-                              ) async {
-                                // If the user has a password, navigate to the password screen.
-                                if (context.mounted) {
-                                  await context.read<LoginCubit>().login(
-                                        context: context,
-                                        password: password ?? '',
-                                        isViaQuickLogin: isViaQuickLogin,
-                                      );
-                                }
-                              },
-                            );
-                          } else {
-                            if (context.mounted) {
-                              context.read<LoginCubit>().endLoginProcess();
-                            }
-                          }
-                        }
-                      }
-                    },
+                // Login button
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: BlocBuilder<LoginCubit, LoginState>(
+                    builder: (BuildContext context, LoginState state) =>
+                        IndicatorButton(
+                      text: LocaleKeys.login_short.tr(),
+                      onLoadingText: LocaleKeys.logging_in.tr(),
+                      isLoading: state.loginStatus.isLoading,
+                      onPressed: () async => login(context, state),
+                    ),
                   ),
                 ),
-              ),
-              const Spacer(),
+                const Spacer(),
 
               // Change app language
               GestureDetector(

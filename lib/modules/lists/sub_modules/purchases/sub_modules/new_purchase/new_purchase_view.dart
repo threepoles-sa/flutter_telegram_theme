@@ -201,6 +201,13 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                   selectedBeneficiary:
                       currentUser.role.isSpecialist ? currentUser : null,
                 )..initModule();
+
+                // Register the cubit in GetIt for later use.
+                if (GetIt.I.isRegistered<NewPurchaseCubit>()) {
+                  GetIt.I.unregister<NewPurchaseCubit>();
+                }
+                GetIt.I.registerSingleton<NewPurchaseCubit>(cubit);
+
                 return cubit;
               },
             ),

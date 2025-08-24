@@ -24,6 +24,8 @@ class NavigationBarView extends StatefulWidget {
 
 class _NavigationBarViewState extends State<NavigationBarView> {
   final AppServices appServices = GetIt.I<AppServices>();
+  late final bool isNewSalon =
+      (appServices.salon?.isComplete ?? false) == false;
   bool _isInit = false;
 
   @override
@@ -102,7 +104,18 @@ class _NavigationBarViewState extends State<NavigationBarView> {
     super.initState();
     Future<void>.delayed(
       const Duration(milliseconds: 100),
-      () => widget.onInit?.call(),
+      () {
+        widget.onInit?.call();
+      },
     );
+  }
+
+
+  @override
+  void dispose() {
+    if (GetIt.I.isRegistered<TabsRouter>()) {
+      GetIt.I.unregister<TabsRouter>();
+    }
+    super.dispose();
   }
 }

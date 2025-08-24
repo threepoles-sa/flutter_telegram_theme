@@ -499,36 +499,39 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
               ),
 
               // 3. Confirm button
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 16.0,
-                  horizontal: 12,
-                ),
-                child: BlocBuilder<SalonSettingsCubit, SalonSettingsState>(
-                  builder: (BuildContext context, SalonSettingsState state) =>
-                      IndicatorButton(
-                    text: LocaleKeys.confirm.tr(),
-                    alignment: Alignment.bottomCenter,
-                    isLoading: state.requestStatus.isLoading,
-                    onLoadingText: LocaleKeys.saving_changes.tr(),
-                    onPressed: () async {
-                      if (isFunctionActionAccessible()) {
-                        // Check if there are any changes to save
-                        if (!state.isThereAnyChanges) {
-                          CustomSnackBar.warning(
-                            context,
-                            message:
-                                LocaleKeys.there_are_no_changes_to_save.tr(),
-                          );
-                          return;
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8,
+                    horizontal: 12,
+                  ),
+                  child: BlocBuilder<SalonSettingsCubit, SalonSettingsState>(
+                    builder: (BuildContext context, SalonSettingsState state) =>
+                        IndicatorButton(
+                      text: LocaleKeys.confirm.tr(),
+                      alignment: Alignment.bottomCenter,
+                      isLoading: state.requestStatus.isLoading,
+                      onLoadingText: LocaleKeys.saving_changes.tr(),
+                      onPressed: () async {
+                        if (isFunctionActionAccessible()) {
+                          // Check if there are any changes to save
+                          if (!state.isThereAnyChanges) {
+                            CustomSnackBar.warning(
+                              context,
+                              message:
+                                  LocaleKeys.there_are_no_changes_to_save.tr(),
+                            );
+                            return;
+                          }
+                
+                          // Proceed with submission
+                          context
+                              .read<SalonSettingsCubit>()
+                              .submit(context: context);
                         }
-
-                        // Proceed with submission
-                        context
-                            .read<SalonSettingsCubit>()
-                            .submit(context: context);
-                      }
-                    },
+                      },
+                    ),
                   ),
                 ),
               ),
