@@ -65,9 +65,18 @@ class AppUpdateService {
           case PlayxDownloadStatus.installed:
             _downloadSub?.cancel();
             _downloadSub = null;
-            if (context.mounted) {
-              showInstalledSheet(context);
+            final BuildContext? navCtx =
+                globalAppRouter.navigatorKey.currentContext ?? context;
+            if (navCtx == null) {
+              debugPrint('No navigator available to show installed sheet.');
+              if (!kDebugMode) {
+                Sentry.captureException(
+                  'No navigator available to show installed sheet.',
+                );
+              }
+              return;
             }
+            showInstalledSheet(navCtx);
             break;
 
           case PlayxDownloadStatus.downloaded:
@@ -107,8 +116,21 @@ class AppUpdateService {
 
   static void showInstalledSheet(BuildContext context) {
     try {
+      final BuildContext? navCtx =
+          globalAppRouter.navigatorKey.currentContext ?? context;
+      if (navCtx == null) {
+        debugPrint('No navigator context to show installed sheet.');
+        if (!kDebugMode) {
+          Sentry.captureException(
+            'No navigator context to show installed sheet.',
+          );
+        }
+        return;
+      }
+
       showModalBottomSheet<void>(
-        context: context,
+        context: navCtx,
+        useRootNavigator: true,
         isDismissible: true,
         enableDrag: true,
         builder: (BuildContext ctx) => SafeArea(
@@ -203,7 +225,19 @@ class AppUpdateService {
   static Future<void> checkPendingFlexibleUpdateOnResume(
     BuildContext context,
   ) async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+    final BuildContext? navCtx =
+        globalAppRouter.navigatorKey.currentContext ?? context;
+    if (navCtx == null ||
+        kIsWeb ||
+        defaultTargetPlatform != TargetPlatform.android) {
+      if (navCtx == null) {
+        debugPrint('No navigator context available for pending update check.');
+        if (!kDebugMode) {
+          await Sentry.captureException(
+            'No navigator context available for pending update check.',
+          );
+        }
+      }
       return;
     }
 
@@ -213,7 +247,7 @@ class AppUpdateService {
       pending.when(
         success: (bool needsInstall) {
           if (needsInstall) {
-            showInstalledSheet(context);
+            showInstalledSheet(navCtx);
           }
         },
         error: (PlayxVersionUpdateError err) async {
