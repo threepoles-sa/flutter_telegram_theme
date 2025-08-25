@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 // import 'package:in_app_update/in_app_update.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import 'package:salon_template/services/app_update_service.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/deeplink_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -39,6 +40,12 @@ class _MyAppState extends State<MyApp> {
     //     .addPostFrameCallback((_) => _checkForUpdate(context));
   }
 
+  @override
+  void dispose() {
+    AppUpdateService.dispose();
+    super.dispose();
+  }
+
   // Future<void> _checkForUpdate(BuildContext context) async {
   //   if (defaultTargetPlatform == TargetPlatform.android) {
   //     try {
@@ -66,6 +73,9 @@ class _MyAppState extends State<MyApp> {
         // Avoid updating the engine when the app isn't ready.
         return true;
       case AppLifecycleState.resumed:
+        AppUpdateService.checkPendingFlexibleUpdateOnResume(context);
+        SystemNavigator.setFrameworkHandlesBack(true);
+        return true;
       case AppLifecycleState.hidden:
       case AppLifecycleState.paused:
         SystemNavigator.setFrameworkHandlesBack(true);

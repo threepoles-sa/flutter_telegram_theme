@@ -11,8 +11,7 @@ import 'package:flutter_udid/flutter_udid.dart';
 import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:playx_version_update/playx_version_update.dart'
-    hide ApiException;
+import 'package:salon_template/services/app_update_service.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -24,14 +23,12 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -75,7 +72,7 @@ class _IntroViewState extends State<IntroView> {
     super.initState();
     loadData(); // Fetch data when the splash screen initializes
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      checkAndShowPlayInAppUpdate();
+      AppUpdateService.checkAndShowPlayInAppUpdate();
     });
   }
 
@@ -713,7 +710,7 @@ class _IntroViewState extends State<IntroView> {
 
     if ((routeTo?.length ?? 0) > 1) {
       if (!routeTo!.contains(DeepLinks.navigationBar)) {
-        logger.i('Navigating to the next screen: ${routeTo}');
+        logger.i('Navigating to the next screen: $routeTo');
         if (!context.mounted) {
           return;
         }
@@ -731,32 +728,31 @@ class _IntroViewState extends State<IntroView> {
             },
           ),
         );
-      } else if (routeTo != null) {
+      } else
         logger.i(
           'Navigating to the next screen: ${routeTo.startsWith('/') ? routeTo.substring(1) : routeTo}',
         );
 
-        if (!context.mounted) {
-          return;
-        }
-
-        context.appRouter.replaceNamed(
-          routeTo,
-          includePrefixMatches: true,
-          onFailure: (NavigationFailure failure) {
-            logger.e(
-              'Failed to navigate to the next screen: ${failure.toString()}',
-            );
-            if (context.mounted) {
-              context.appRouter.replace(
-                isUserLoggedIn
-                    ? NavigationBarRoute() as PageRouteInfo
-                    : const LoginRoute(),
-              );
-            }
-          },
-        );
+      if (!context.mounted) {
+        return;
       }
+
+      context.appRouter.replaceNamed(
+        routeTo,
+        includePrefixMatches: true,
+        onFailure: (NavigationFailure failure) {
+          logger.e(
+            'Failed to navigate to the next screen: ${failure.toString()}',
+          );
+          if (context.mounted) {
+            context.appRouter.replace(
+              isUserLoggedIn
+                  ? NavigationBarRoute() as PageRouteInfo
+                  : const LoginRoute(),
+            );
+          }
+        },
+      );
     } else {
       if (!context.mounted) {
         return;
@@ -767,81 +763,6 @@ class _IntroViewState extends State<IntroView> {
             ? NavigationBarRoute() as PageRouteInfo
             : const LoginRoute(),
       );
-    }
-  }
-
-  Future<void> checkAndShowPlayInAppUpdate() async {
-    final BuildContext? ctx = globalAppRouter.navigatorKey.currentContext;
-    if (ctx == null) {
-      debugPrint('No navigator context available for in-app update.');
-      if (!kDebugMode) {
-        await Sentry.captureException(
-          'No navigator context available for in-app update.',
-        );
-      }
-      return;
-    }
-
-    try {
-      final PlayxVersionUpdateResult<bool> result =
-          await PlayxVersionUpdate.showInAppUpdateDialog(
-        context: ctx,
-        type: PlayxAppUpdateType.flexible,
-      );
-
-      result.when(
-        success: (bool isShown) async {
-          debugPrint('showInAppUpdateDialog: isShown=$isShown');
-          try {
-            final PlayxVersionUpdateResult<bool> pending =
-                await PlayxVersionUpdate.isFlexibleUpdateNeedToBeInstalled();
-            pending.when(
-              success: (bool needsInstall) async {
-                debugPrint('isFlexibleUpdateNeedToBeInstalled: $needsInstall');
-                if (needsInstall) {
-                  await PlayxVersionUpdate.completeFlexibleUpdate();
-                  debugPrint('Requested completion of flexible update.');
-                }
-              },
-              error: (PlayxVersionUpdateError error) {
-                debugPrint(
-                    'isFlexibleUpdateNeedToBeInstalled error: ${error.message}');
-                if (!kDebugMode) {
-                  Sentry.captureException(
-                    error,
-                  );
-                }
-              },
-            );
-          } catch (error, stackTrace) {
-            debugPrint(
-                'Error while checking/completing flexible update: $error\n$stackTrace');
-            if (!kDebugMode) {
-              await Sentry.captureException(
-                error,
-                stackTrace: stackTrace,
-              );
-            }
-          }
-        },
-        error: (PlayxVersionUpdateError error) {
-          debugPrint('showInAppUpdateDialog error: ${error.message}');
-          if (!kDebugMode) {
-            Sentry.captureException(
-              error,
-            );
-          }
-        },
-      );
-    } catch (error, stackTrace) {
-      debugPrint(
-          'Unexpected exception in in-app update flow: $error\n$stackTrace');
-      if (!kDebugMode) {
-        await Sentry.captureException(
-          error,
-          stackTrace: stackTrace,
-        );
-      }
     }
   }
 
