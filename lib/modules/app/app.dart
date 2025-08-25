@@ -42,7 +42,9 @@ class _MyAppState extends State<MyApp> {
 
   @override
   void dispose() {
-    AppUpdateService.dispose();
+    if (GetIt.I.isRegistered<AppUpdateService>()) {
+      GetIt.I<AppUpdateService>().dispose();
+    }
     super.dispose();
   }
 
@@ -73,7 +75,10 @@ class _MyAppState extends State<MyApp> {
         // Avoid updating the engine when the app isn't ready.
         return true;
       case AppLifecycleState.resumed:
-        AppUpdateService.checkPendingFlexibleUpdateOnResume(context);
+        if (GetIt.I.isRegistered<AppUpdateService>()) {
+          GetIt.I<AppUpdateService>()
+              .checkPendingFlexibleUpdateOnResume(context);
+        }
         SystemNavigator.setFrameworkHandlesBack(true);
         return true;
       case AppLifecycleState.hidden:

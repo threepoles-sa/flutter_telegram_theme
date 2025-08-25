@@ -71,9 +71,6 @@ class _IntroViewState extends State<IntroView> {
   void initState() {
     super.initState();
     loadData(); // Fetch data when the splash screen initializes
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      AppUpdateService.checkAndShowPlayInAppUpdate();
-    });
   }
 
   @override
@@ -315,7 +312,7 @@ class _IntroViewState extends State<IntroView> {
         );
 
         // Set up singleton instance of
-        // [ApiBaseHelper], [CacheBase], and [AppServices].
+        // [ApiBaseHelper], [CacheBase], [AppServices], and [AppUpdateService].
         GetIt.I.registerSingleton<ApiBaseHelper>(
           apiBaseHelper,
         );
@@ -325,6 +322,13 @@ class _IntroViewState extends State<IntroView> {
         GetIt.I.registerSingleton<AppServices>(
           appServices,
         );
+
+        // Register AppUpdateService if not already registered
+        if (!GetIt.I.isRegistered<AppUpdateService>()) {
+          GetIt.I.registerSingleton<AppUpdateService>(
+            AppUpdateService(),
+          );
+        }
 
         // // Register the setup helper if the user is a salon owner, and the setup is not completed.
         // if ((salon?.status.isActive ?? false) &&
@@ -338,6 +342,15 @@ class _IntroViewState extends State<IntroView> {
         // }
 
         await GetIt.I.allReady();
+
+        // Check for app updates after all services are ready
+        if (GetIt.I.isRegistered<AppUpdateService>() && context.mounted) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) {
+              GetIt.I<AppUpdateService>().checkAndShowPlayInAppUpdate();
+            }
+          });
+        }
       }
 
       EventSender eventSender;
