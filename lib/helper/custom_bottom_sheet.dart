@@ -1330,7 +1330,7 @@ class CustomBottomSheet {
         errorMessage = null; // Clear any previous error
       });
       onConfirm(otpController.text).then((String? error) {
-        final bool isValid = error.isNotBlank;
+        final bool isValid = error.isBlank;
         setState(() {
           isLoading = false;
           if (!isValid) {
