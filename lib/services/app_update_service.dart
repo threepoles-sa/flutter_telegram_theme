@@ -40,9 +40,9 @@ class AppUpdateService {
   StreamSubscription<PlayxDownloadInfo?>? _downloadSub;
   bool _hasShownInstalledSheet = false;
   bool _isCheckingForUpdate = false;
+  Timer? _showSheetTimer; // Timer for delayed sheet display
 
   /// Checks for and shows in-app update dialog with flexible update type
-
   Future<void> checkAndShowPlayInAppUpdate() async {
     if (_isCheckingForUpdate) {
       debugPrint('Update check already in progress, skipping.');
@@ -95,6 +95,7 @@ class AppUpdateService {
 
   void _startListeningToFlexibleDownload(BuildContext context) {
     _downloadSub?.cancel();
+    _showSheetTimer?.cancel(); // Cancel any existing timer
     _hasShownInstalledSheet = false; // Reset flag for new download session
 
     _downloadSub = PlayxVersionUpdate.listenToFlexibleDownloadUpdate().listen(
@@ -102,6 +103,8 @@ class AppUpdateService {
         if (info == null) {
           return;
         }
+
+        debugPrint('Download status update: ${info.status}');
 
         switch (info.status) {
           case PlayxDownloadStatus.installed:
@@ -114,20 +117,8 @@ class AppUpdateService {
               return;
             }
 
-            final BuildContext? navCtx =
-                globalAppRouter.navigatorKey.currentContext ?? context;
-            if (navCtx == null || navCtx.mounted == false) {
-              debugPrint('No navigator available to show installed sheet.');
-              if (!kDebugMode) {
-                Sentry.captureException(
-                  'No navigator available to show installed sheet.',
-                );
-              }
-              return;
-            }
-
             _hasShownInstalledSheet = true;
-            showInstalledSheet(navCtx);
+            _scheduleSheetDisplay();
             break;
 
           case PlayxDownloadStatus.downloaded:
@@ -165,19 +156,60 @@ class AppUpdateService {
     );
   }
 
+  /// Schedules the sheet display with multiple retry attempts
+  void _scheduleSheetDisplay() {
+    debugPrint('Scheduling sheet display...');
+
+    // First attempt immediately after next frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _attemptToShowSheet(attempt: 1);
+    });
+  }
+
+  /// Attempts to show the sheet with retry logic
+  void _attemptToShowSheet({int attempt = 1, int maxAttempts = 10}) {
+    debugPrint('Attempting to show sheet (attempt $attempt/$maxAttempts)');
+
+    final BuildContext? navCtx = globalAppRouter.navigatorKey.currentContext;
+
+    if (navCtx != null && navCtx.mounted) {
+      debugPrint('Context is valid, showing sheet now');
+      showInstalledSheet(navCtx);
+      return;
+    }
+
+    // Context not ready, retry if we haven't reached max attempts
+    if (attempt < maxAttempts) {
+      debugPrint('Context not ready, scheduling retry in ${attempt * 500}ms');
+      _showSheetTimer = Timer(Duration(milliseconds: attempt * 500), () {
+        _attemptToShowSheet(attempt: attempt + 1, maxAttempts: maxAttempts);
+      });
+    } else {
+      debugPrint('Failed to show sheet after $maxAttempts attempts');
+      if (!kDebugMode) {
+        Sentry.captureException(
+          Exception(
+              'Failed to show installed sheet after $maxAttempts attempts'),
+        );
+      }
+    }
+  }
+
   void showInstalledSheet(BuildContext context) {
     try {
       final BuildContext? navCtx =
           globalAppRouter.navigatorKey.currentContext ?? context;
-      if (navCtx == null) {
-        debugPrint('No navigator context to show installed sheet.');
+      if (navCtx == null || !navCtx.mounted) {
+        debugPrint('No valid navigator context to show installed sheet.');
         if (!kDebugMode) {
           Sentry.captureException(
-            'No navigator context to show installed sheet.',
+            'No valid navigator context to show installed sheet.',
           );
         }
         return;
       }
+
+      debugPrint('Showing installed sheet now');
 
       showModalBottomSheet<void>(
         context: navCtx,
@@ -219,6 +251,7 @@ class AppUpdateService {
                   const Text(
                     'The update has been installed and is ready. Restart the app to apply the update.',
                     style: TextStyle(fontSize: 15.0),
+                    textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -234,37 +267,7 @@ class AppUpdateService {
                       TextButton(
                         onPressed: () async {
                           Navigator.of(ctx).pop();
-                          if (kIsWeb ||
-                              defaultTargetPlatform != TargetPlatform.android) {
-                            debugPrint(
-                                'completeFlexibleUpdate not applicable on this platform.');
-                            return;
-                          }
-
-                          try {
-                            final PlayxVersionUpdateResult<bool> res =
-                                await PlayxVersionUpdate
-                                    .completeFlexibleUpdate();
-                            res.when(
-                              success: (bool started) {
-                                debugPrint(
-                                    'completeFlexibleUpdate() result: $started');
-                              },
-                              error: (PlayxVersionUpdateError error) async {
-                                debugPrint(
-                                    'completeFlexibleUpdate error: ${error.message}');
-                                if (!kDebugMode) {
-                                  await Sentry.captureException(error);
-                                }
-                              },
-                            );
-                          } catch (e, st) {
-                            debugPrint(
-                                'Exception on completeFlexibleUpdate: $e\n$st');
-                            if (!kDebugMode) {
-                              await Sentry.captureException(e, stackTrace: st);
-                            }
-                          }
+                          await _completeFlexibleUpdate();
                         },
                         child: const Text('Restart'),
                       ),
@@ -280,6 +283,35 @@ class AppUpdateService {
       debugPrint('Failed to show installed sheet: $e');
       if (!kDebugMode) {
         Sentry.captureException(e, stackTrace: st);
+      }
+    }
+  }
+
+  /// Handles the flexible update completion
+  Future<void> _completeFlexibleUpdate() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      debugPrint('completeFlexibleUpdate not applicable on this platform.');
+      return;
+    }
+
+    try {
+      final PlayxVersionUpdateResult<bool> res =
+          await PlayxVersionUpdate.completeFlexibleUpdate();
+      res.when(
+        success: (bool started) {
+          debugPrint('completeFlexibleUpdate() result: $started');
+        },
+        error: (PlayxVersionUpdateError error) async {
+          debugPrint('completeFlexibleUpdate error: ${error.message}');
+          if (!kDebugMode) {
+            await Sentry.captureException(error);
+          }
+        },
+      );
+    } catch (e, st) {
+      debugPrint('Exception on completeFlexibleUpdate: $e\n$st');
+      if (!kDebugMode) {
+        await Sentry.captureException(e, stackTrace: st);
       }
     }
   }
@@ -310,7 +342,8 @@ class AppUpdateService {
         success: (bool needsInstall) {
           if (needsInstall && !_hasShownInstalledSheet) {
             _hasShownInstalledSheet = true;
-            showInstalledSheet(navCtx);
+            // Use the same retry logic for resume scenarios
+            _scheduleSheetDisplay();
           } else if (needsInstall && _hasShownInstalledSheet) {
             debugPrint(
                 'Pending update found but sheet already shown, skipping.');
@@ -334,10 +367,12 @@ class AppUpdateService {
   void dispose() {
     _downloadSub?.cancel();
     _downloadSub = null;
+    _showSheetTimer?.cancel();
+    _showSheetTimer = null;
     _hasShownInstalledSheet = false; // Reset flag on disposal
 
     // Unregister from GetIt
-    if( GetIt.I.isRegistered<AppUpdateService>()) {
+    if (GetIt.I.isRegistered<AppUpdateService>()) {
       GetIt.I.unregister<AppUpdateService>();
     }
   }
