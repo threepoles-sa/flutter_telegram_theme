@@ -123,6 +123,8 @@ class AppUpdateService {
                   'assets/lottie/update.json',
                   height: 80,
                   width: 80,
+                  repeat: true,
+                  frameRate: FrameRate.max,
                 ),
                 const SizedBox(height: 8),
                 const Text(
