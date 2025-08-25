@@ -391,6 +391,9 @@ class AppServicesImplementation extends AppServices {
                     (authSettings?.isSwitchUserEnable ?? false),
                 activeSalonId:
                     isLogoutPermanently ? null : authSettings?.activeSalonId,
+                nearpayUuid: isLogoutPermanently
+                    ? <String, String>{}
+                    : authSettings?.nearpayUuid ?? <String, String>{},
               ),
         ),
 
