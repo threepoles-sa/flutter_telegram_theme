@@ -11,14 +11,35 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
+/// Service for handling in-app updates on Android and iOS platforms.
+///
+/// This service provides:
+/// - Flexible in-app updates for Android using Google Play's in-app update API
+/// - App Store redirects for iOS updates
+/// - Robust context handling with retry mechanisms
+/// - Automatic update checking with proper timing
+/// - Debug mode simulation for testing
+///
+/// Key improvements:
+/// - Context availability checking with exponential backoff retry
+/// - Better timing for update checks to avoid navigation context issues
+/// - Improved error handling and logging
+/// - Fallback mechanisms when navigation context is not immediately available
 class AppUpdateService {
   static const String _updateLottieAsset = 'assets/lottie/update.json';
+  // Whether to show the sheet when flexible update reaches the 'downloaded' state (recommended for flexible updates)
+  final bool showOnDownloaded;
+
+  AppUpdateService({this.showOnDownloaded = true});
 
   StreamSubscription<PlayxDownloadInfo?>? _downloadSub;
   bool _hasShownInstalledSheet = false;
   bool _isCheckingForUpdate = false;
   Timer? _showSheetTimer;
+  Timer? _contextRetryTimer;
   StreamController<PlayxDownloadInfo?>? _fakeDownloadController;
+  int _contextRetryAttempts = 0;
+  static const int _maxContextRetryAttempts = 20;
 
   Future<void> checkAndShowPlayInAppUpdate() async {
     if (_isCheckingForUpdate) {
@@ -28,12 +49,14 @@ class AppUpdateService {
     _isCheckingForUpdate = true;
 
     try {
-      final BuildContext? ctx = globalAppRouter.navigatorKey.currentContext;
+      // Try to get context with retry mechanism
+      final BuildContext? ctx = await _getValidContext();
       if (ctx == null) {
-        debugPrint('No navigator context available for in-app update.');
+        debugPrint(
+            'No navigator context available for in-app update after retries.');
         if (!kDebugMode) {
           await Sentry.captureException(
-            'No navigator context available for in-app update.',
+            'No navigator context available for in-app update after retries.',
           );
         }
         return;
@@ -61,7 +84,68 @@ class AppUpdateService {
     }
   }
 
+  /// Attempts to get a valid BuildContext with retry mechanism
+  Future<BuildContext?> _getValidContext() async {
+    _contextRetryAttempts = 0;
+
+    while (_contextRetryAttempts < _maxContextRetryAttempts) {
+      final BuildContext? ctx = globalAppRouter.navigatorKey.currentContext;
+
+      if (ctx != null && ctx.mounted) {
+        debugPrint(
+            'Valid context found on attempt ${_contextRetryAttempts + 1}');
+        return ctx;
+      }
+
+      _contextRetryAttempts++;
+      debugPrint(
+          'Context not ready, attempt $_contextRetryAttempts/$_maxContextRetryAttempts');
+
+      // Wait with exponential backoff
+      final int delayMs = _contextRetryAttempts <= 5
+          ? _contextRetryAttempts *
+              200 // 200ms, 400ms, 600ms, 800ms, 1000ms for first 5 attempts
+          : 1000 +
+              (_contextRetryAttempts - 5) *
+                  500; // Then 1500ms, 2000ms, 2500ms, etc.
+
+      await Future.delayed(Duration(milliseconds: delayMs));
+    }
+
+    debugPrint(
+        'Failed to get valid context after $_maxContextRetryAttempts attempts');
+    return null;
+  }
+
+  /// Checks if the app is ready for update dialogs
+  bool _isAppReadyForUpdates() {
+    final BuildContext? ctx = globalAppRouter.navigatorKey.currentContext;
+    return ctx != null &&
+        ctx.mounted &&
+        WidgetsBinding.instance.hasScheduledFrame == false;
+  }
+
+  /// Public method to check for updates with better timing
+  Future<void> checkForUpdateWhenReady() async {
+    // Wait a bit for the app to stabilize
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    if (_isAppReadyForUpdates()) {
+      await checkAndShowPlayInAppUpdate();
+    } else {
+      // Schedule check for later
+      Timer(const Duration(seconds: 2), () async {
+        await checkAndShowPlayInAppUpdate();
+      });
+    }
+  }
+
   Future<void> _handleAndroidUpdateFlow(BuildContext ctx) async {
+    if (!ctx.mounted) {
+      debugPrint('Context not mounted for Android update flow');
+      return;
+    }
+
     _startListeningToFlexibleDownload(ctx);
     try {
       final PlayxVersionUpdateResult<bool> result = ctx.mounted
@@ -152,19 +236,27 @@ class AppUpdateService {
           debugPrint('Fake download status update: ${info.status}');
           switch (info.status) {
             case PlayxDownloadStatus.installed:
+              // 'installed' generally means the update has been applied (after restart), no sheet needed.
+              debugPrint('Update status: installed (no sheet expected).');
               _downloadSub?.cancel();
               _downloadSub = null;
-              if (_hasShownInstalledSheet) {
-                debugPrint('Installed sheet already shown, skipping.');
-                return;
-              }
-              _hasShownInstalledSheet = true;
-              _scheduleSheetDisplay();
               break;
             case PlayxDownloadStatus.downloaded:
+              if (showOnDownloaded) {
+                _downloadSub?.cancel();
+                _downloadSub = null;
+                if (_hasShownInstalledSheet) {
+                  debugPrint('Downloaded sheet already shown, skipping.');
+                  return;
+                }
+                _hasShownInstalledSheet = true;
+                _scheduleSheetDisplay();
+              }
+              break;
             case PlayxDownloadStatus.downloading:
             case PlayxDownloadStatus.installing:
             case PlayxDownloadStatus.pending:
+              // No-op; we could add progress UI here in future.
               break;
             case PlayxDownloadStatus.failed:
             case PlayxDownloadStatus.canceled:
@@ -201,16 +293,22 @@ class AppUpdateService {
           debugPrint('Download status update: ${info.status}');
           switch (info.status) {
             case PlayxDownloadStatus.installed:
+              debugPrint('Update status: installed (post-restart).');
               _downloadSub?.cancel();
               _downloadSub = null;
-              if (_hasShownInstalledSheet) {
-                debugPrint('Installed sheet already shown, skipping.');
-                return;
-              }
-              _hasShownInstalledSheet = true;
-              _scheduleSheetDisplay();
               break;
             case PlayxDownloadStatus.downloaded:
+              if (showOnDownloaded) {
+                _downloadSub?.cancel();
+                _downloadSub = null;
+                if (_hasShownInstalledSheet) {
+                  debugPrint('Downloaded sheet already shown, skipping.');
+                  return;
+                }
+                _hasShownInstalledSheet = true;
+                _scheduleSheetDisplay();
+              }
+              break;
             case PlayxDownloadStatus.downloading:
             case PlayxDownloadStatus.installing:
             case PlayxDownloadStatus.pending:
@@ -267,23 +365,16 @@ class AppUpdateService {
       );
     });
 
-    Timer(const Duration(seconds: 6), () {
-      _fakeDownloadController?.add(
-        PlayxDownloadInfo(
-          status: PlayxDownloadStatus.installed,
-          bytesDownloaded: 1000000,
-          totalBytesToDownload: 1000000,
-          installErrorCode: 0,
-        ),
-      );
-    });
+    // We intentionally skip emitting 'installed' here for simulation because
+    // in real flexible updates the user triggers installation after seeing the sheet.
   }
 
   void triggerFakeInstalled() {
     if (kDebugMode && _fakeDownloadController != null) {
+      // Simulate that download finished if not already.
       _fakeDownloadController?.add(
         PlayxDownloadInfo(
-          status: PlayxDownloadStatus.installed,
+          status: PlayxDownloadStatus.downloaded,
           bytesDownloaded: 1000000,
           totalBytesToDownload: 1000000,
           installErrorCode: 0,
@@ -298,7 +389,11 @@ class AppUpdateService {
       _hasShownInstalledSheet = true;
     }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // Use a more robust approach for scheduling
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Small delay to ensure the widget tree is fully built
+      await Future.delayed(const Duration(milliseconds: 100));
+
       _attemptToShowSheet(
         attempt: 1,
         storeUrl: storeUrl,
@@ -308,20 +403,24 @@ class AppUpdateService {
     SchedulerBinding.instance.scheduleFrame();
   }
 
-  void _attemptToShowSheet({
+  Future<void> _attemptToShowSheet({
     int attempt = 1,
     int maxAttempts = 10,
     String? storeUrl,
-  }) {
+  }) async {
     debugPrint('Attempting to show sheet (attempt $attempt/$maxAttempts)');
-    final BuildContext? navCtx = globalAppRouter.navigatorKey.currentContext;
+
+    // Use the improved context getter
+    final BuildContext? navCtx = await _getValidContext();
 
     if (navCtx != null && navCtx.mounted) {
       debugPrint('Context is valid, showing sheet now');
-      showInstalledSheet(
-        navCtx,
-        storeUrl: storeUrl,
-      );
+      if (navCtx.mounted) {
+        showInstalledSheet(
+          navCtx,
+          storeUrl: storeUrl,
+        );
+      }
       return;
     }
 
@@ -399,7 +498,9 @@ class AppUpdateService {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    storeUrl == null ? LocaleKeys.update_ready.tr() : LocaleKeys.update_available.tr(),
+                    storeUrl == null
+                        ? LocaleKeys.update_ready.tr()
+                        : LocaleKeys.update_available.tr(),
                     style: const TextStyle(
                       fontSize: 18.0,
                       fontWeight: FontWeight.w600,
@@ -418,14 +519,18 @@ class AppUpdateService {
                     children: <Widget>[
                       TextButton(
                         onPressed: () {
-                          Navigator.of(ctx).pop();
+                          if (ctx.mounted) {
+                            Navigator.of(ctx).pop();
+                          }
                         },
-                        child:  Text(LocaleKeys.later.tr()),
+                        child: Text(LocaleKeys.later.tr()),
                       ),
                       const SizedBox(width: 8),
                       TextButton(
                         onPressed: () async {
-                          Navigator.of(ctx).pop();
+                          if (ctx.mounted) {
+                            Navigator.of(ctx).pop();
+                          }
 
                           if (storeUrl != null) {
                             await _completeIosUpdate(storeUrl);
@@ -433,7 +538,9 @@ class AppUpdateService {
                             await _completeAndroidUpdate();
                           }
                         },
-                        child: Text(storeUrl == null ? LocaleKeys.restart_now.tr() : LocaleKeys.update.tr()),
+                        child: Text(storeUrl == null
+                            ? LocaleKeys.restart_now.tr()
+                            : LocaleKeys.update.tr()),
                       ),
                     ],
                   ),
@@ -519,16 +626,19 @@ class AppUpdateService {
       return;
     }
 
-    final BuildContext? navCtx =
-        globalAppRouter.navigatorKey.currentContext ?? context;
-    if (navCtx == null) {
-      debugPrint('No navigator context available for pending update check.');
-      if (!kDebugMode) {
-        await Sentry.captureException(
-          'No navigator context available for pending update check.',
-        );
+    // Use improved context handling
+    BuildContext? navCtx = globalAppRouter.navigatorKey.currentContext;
+    if (navCtx == null || !navCtx.mounted) {
+      navCtx = context;
+      if (!navCtx.mounted) {
+        debugPrint('No valid context available for pending update check.');
+        if (!kDebugMode) {
+          await Sentry.captureException(
+            'No valid context available for pending update check.',
+          );
+        }
+        return;
       }
-      return;
     }
 
     try {
@@ -565,7 +675,10 @@ class AppUpdateService {
     _downloadSub = null;
     _showSheetTimer?.cancel();
     _showSheetTimer = null;
+    _contextRetryTimer?.cancel();
+    _contextRetryTimer = null;
     _hasShownInstalledSheet = false;
+    _contextRetryAttempts = 0;
     _fakeDownloadController?.close();
     _fakeDownloadController = null;
 
