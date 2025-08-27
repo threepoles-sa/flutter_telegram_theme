@@ -7,8 +7,10 @@ import 'package:flutter/scheduler.dart';
 import 'package:get_it/get_it.dart';
 import 'package:lottie/lottie.dart';
 import 'package:playx_version_update/playx_version_update.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 /// Service for handling in-app updates on Android and iOS platforms.
@@ -53,7 +55,8 @@ class AppUpdateService {
       final BuildContext? ctx = await _getValidContext();
       if (ctx == null) {
         debugPrint(
-            'No navigator context available for in-app update after retries.');
+          'No navigator context available for in-app update after retries.',
+        );
         if (!kDebugMode) {
           await Sentry.captureException(
             'No navigator context available for in-app update after retries.',
@@ -93,13 +96,15 @@ class AppUpdateService {
 
       if (ctx != null && ctx.mounted) {
         debugPrint(
-            'Valid context found on attempt ${_contextRetryAttempts + 1}');
+          'Valid context found on attempt ${_contextRetryAttempts + 1}',
+        );
         return ctx;
       }
 
       _contextRetryAttempts++;
       debugPrint(
-          'Context not ready, attempt $_contextRetryAttempts/$_maxContextRetryAttempts');
+        'Context not ready, attempt $_contextRetryAttempts/$_maxContextRetryAttempts',
+      );
 
       // Wait with exponential backoff
       final int delayMs = _contextRetryAttempts <= 5
@@ -113,7 +118,8 @@ class AppUpdateService {
     }
 
     debugPrint(
-        'Failed to get valid context after $_maxContextRetryAttempts attempts');
+      'Failed to get valid context after $_maxContextRetryAttempts attempts',
+    );
     return null;
   }
 
@@ -218,7 +224,7 @@ class AppUpdateService {
   Future<PlayxVersionUpdateResult<bool>> _showFakeInAppUpdateDialog(
     BuildContext context,
   ) async {
-    await Future<void>.delayed(const Duration(seconds: 5));
+    await Future<void>.delayed(const Duration(seconds: 1));
     return const PlayxVersionUpdateResult<bool>.success(true);
   }
 
@@ -465,59 +471,42 @@ class AppUpdateService {
       }
 
       debugPrint('Showing installed sheet now');
-
-      showModalBottomSheet<void>(
-        context: navCtx,
-        useRootNavigator: true,
-        isDismissible: true,
-        enableDrag: true,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (BuildContext ctx) => Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(20),
-              topRight: Radius.circular(20),
-            ),
-          ),
-          child: SafeArea(
-            child: Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Lottie.asset(
-                    _updateLottieAsset,
-                    height: 80,
-                    width: 80,
-                    repeat: true,
-                    frameRate: FrameRate.max,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    storeUrl == null
-                        ? LocaleKeys.update_ready.tr()
-                        : LocaleKeys.update_available.tr(),
-                    style: const TextStyle(
-                      fontSize: 18.0,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    storeUrl == null
-                        ? LocaleKeys.update_ready_desc.tr()
-                        : LocaleKeys.update_available_desc.tr(),
-                    style: const TextStyle(fontSize: 15.0),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: <Widget>[
-                      TextButton(
+      CustomBottomSheet.show(
+        context,
+        height: 400,
+        useRootNavigator:true,
+        title: storeUrl == null
+            ? LocaleKeys.update_ready.tr()
+            : LocaleKeys.update_available.tr(),
+        widget: (BuildContext ctx) => SafeArea(
+          child: Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                Lottie.asset(
+                  _updateLottieAsset,
+                  height: 80,
+                  width: 80,
+                  repeat: true,
+                  frameRate: FrameRate.max,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  storeUrl == null
+                      ? LocaleKeys.update_ready_desc.tr()
+                      : LocaleKeys.update_available_desc.tr(),
+                  style: const TextStyle(fontSize: 15.0),
+                ),
+                const Spacer(),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: <Widget>[
+                    Expanded(
+                      child: ElevatedButton(
+                        style: kElevatedOutlinedButtonTheme,
                         onPressed: () {
                           if (ctx.mounted) {
                             Navigator.of(ctx).pop();
@@ -525,8 +514,10 @@ class AppUpdateService {
                         },
                         child: Text(LocaleKeys.later.tr()),
                       ),
-                      const SizedBox(width: 8),
-                      TextButton(
+                    ),
+                    kHorizontalSpace,
+                    Expanded(
+                      child: ElevatedButton(
                         onPressed: () async {
                           if (ctx.mounted) {
                             Navigator.of(ctx).pop();
@@ -538,14 +529,16 @@ class AppUpdateService {
                             await _completeAndroidUpdate();
                           }
                         },
-                        child: Text(storeUrl == null
-                            ? LocaleKeys.restart_now.tr()
-                            : LocaleKeys.update.tr()),
+                        child: Text(
+                          storeUrl == null
+                              ? LocaleKeys.restart_now.tr()
+                              : LocaleKeys.update.tr(),
+                        ),
                       ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),
