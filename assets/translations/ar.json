@@ -932,5 +932,9 @@
   "password_has_uppercase": "حرف كبير واحد على الأقل",
   "password_has_lowercase": "حرف صغير واحد على الأقل",
   "password_has_number": "رقم واحد على الأقل",
-  "password_has_special": "رمز خاص واحد على الأقل"
+  "password_has_special": "رمز خاص واحد على الأقل",
+  "update_ready": "التحديث جاهز",
+  "update_available": "تحديث متوفر",
+  "update_ready_desc": "تم تثبيت التحديث وهو جاهز. أعد تشغيل التطبيق لتطبيق التحديث.",
+  "update_available_desc": "يتوفر إصدار جديد على متجر التطبيقات."
 }

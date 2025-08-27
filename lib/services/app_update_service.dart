@@ -1,54 +1,30 @@
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:get_it/get_it.dart';
 import 'package:lottie/lottie.dart';
 import 'package:playx_version_update/playx_version_update.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
-/// Service for managing in-app updates using PlayX Version Update
-///
-/// This service is designed to work with GetIt dependency injection.
-/// It handles:
-/// - Checking for available updates
-/// - Managing flexible update downloads
-/// - Showing update notifications
-/// - Handling update installation
-///
-/// ## Usage with GetIt:
-/// ```dart
-/// // Registration (done automatically in intro_view.dart):
-/// GetIt.I.registerSingleton<AppUpdateService>(AppUpdateService());
-///
-/// // Usage:
-/// AppUpdateService.checkAndShowInAppUpdate(); // Static convenience method
-/// // OR
-/// GetIt.I<AppUpdateService>().checkAndShowPlayInAppUpdate(); // Direct access
-/// ```
-///
-/// ## Benefits of GetIt approach:
-/// - Better testability (can inject mocks)
-/// - Proper dependency management
-/// - Follows app's existing DI pattern
-/// - Easy to dispose and recreate if needed
 class AppUpdateService {
-  // Constants
   static const String _updateLottieAsset = 'assets/lottie/update.json';
 
   StreamSubscription<PlayxDownloadInfo?>? _downloadSub;
   bool _hasShownInstalledSheet = false;
   bool _isCheckingForUpdate = false;
-  Timer? _showSheetTimer; // Timer for delayed sheet display
+  Timer? _showSheetTimer;
+  StreamController<PlayxDownloadInfo?>? _fakeDownloadController;
 
-  /// Checks for and shows in-app update dialog with flexible update type
   Future<void> checkAndShowPlayInAppUpdate() async {
     if (_isCheckingForUpdate) {
       debugPrint('Update check already in progress, skipping.');
       return;
     }
-
     _isCheckingForUpdate = true;
 
     try {
@@ -63,15 +39,46 @@ class AppUpdateService {
         return;
       }
 
-      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-        _startListeningToFlexibleDownload(ctx);
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        await _handleAndroidUpdateFlow(ctx);
+      } else if (defaultTargetPlatform == TargetPlatform.iOS) {
+        await _handleIosUpdateFlow(ctx);
+      } else {
+        debugPrint(
+          'In-app updates not specifically handled for this platform.',
+        );
+        if (!kDebugMode) {
+          await Sentry.captureException('Not supported platform for updates');
+        }
       }
+    } catch (e, st) {
+      debugPrint('Exception while checking/showing in-app update: $e\n$st');
+      if (!kDebugMode) {
+        await Sentry.captureException(e, stackTrace: st);
+      }
+    } finally {
+      _isCheckingForUpdate = false;
+    }
+  }
 
-      final PlayxVersionUpdateResult<bool> result =
-          await PlayxVersionUpdate.showInAppUpdateDialog(
-        context: ctx,
-        type: PlayxAppUpdateType.flexible,
-      );
+  Future<void> _handleAndroidUpdateFlow(BuildContext ctx) async {
+    _startListeningToFlexibleDownload(ctx);
+    try {
+      final PlayxVersionUpdateResult<bool> result = ctx.mounted
+          ? kDebugMode
+              ? await _showFakeInAppUpdateDialog(ctx)
+              : await PlayxVersionUpdate.showInAppUpdateDialog(
+                  context: ctx,
+                  type: PlayxAppUpdateType.flexible,
+                  iosUiOptions: const PlayxUpdateUIOptions(),
+                )
+          : PlayxVersionUpdateResult<bool>.error(
+              PlayxVersionUpdateError.fromInAppUpdateErrorCode(
+                'context_not_mounted',
+                'Context not mounted when calling update dialog.',
+              ),
+            );
+
       result.when(
         success: (bool isShown) {
           debugPrint('showInAppUpdateDialog returned: isShown=$isShown');
@@ -84,128 +91,277 @@ class AppUpdateService {
         },
       );
     } catch (e, st) {
-      debugPrint('Exception while showing in-app update dialog: $e\n$st');
+      debugPrint('Exception while invoking showInAppUpdateDialog: $e\n$st');
       if (!kDebugMode) {
         await Sentry.captureException(e, stackTrace: st);
       }
-    } finally {
-      _isCheckingForUpdate = false;
     }
+  }
+
+  Future<void> _handleIosUpdateFlow(BuildContext context) async {
+    debugPrint('Checking for iOS update...');
+    try {
+      final PlayxVersionUpdateResult<PlayxVersionUpdateInfo> updateInfoResult =
+          await PlayxVersionUpdate.checkVersion();
+
+      await updateInfoResult.when(
+        success: (PlayxVersionUpdateInfo updateInfo) async {
+          if (updateInfo.canUpdate) {
+            debugPrint('iOS Update available: ${updateInfo.newVersion}');
+            _hasShownInstalledSheet = true;
+            _scheduleSheetDisplay(
+              storeUrl: updateInfo.storeUrl,
+            );
+          } else {
+            debugPrint('No iOS update available.');
+          }
+        },
+        error: (PlayxVersionUpdateError error) async {
+          debugPrint('Failed to check for iOS update: ${error.message}');
+          if (!kDebugMode) {
+            await Sentry.captureException(error);
+          }
+        },
+      );
+    } catch (e, st) {
+      debugPrint('Exception while checking iOS update: $e\n$st');
+      if (!kDebugMode) {
+        await Sentry.captureException(e, stackTrace: st);
+      }
+    }
+  }
+
+  Future<PlayxVersionUpdateResult<bool>> _showFakeInAppUpdateDialog(
+    BuildContext context,
+  ) async {
+    await Future<void>.delayed(const Duration(seconds: 5));
+    return const PlayxVersionUpdateResult<bool>.success(true);
   }
 
   void _startListeningToFlexibleDownload(BuildContext context) {
     _downloadSub?.cancel();
-    _showSheetTimer?.cancel(); // Cancel any existing timer
-    _hasShownInstalledSheet = false; // Reset flag for new download session
+    _showSheetTimer?.cancel();
+    _hasShownInstalledSheet = false;
 
-    _downloadSub = PlayxVersionUpdate.listenToFlexibleDownloadUpdate().listen(
-      (PlayxDownloadInfo? info) {
-        if (info == null) {
-          return;
-        }
+    if (kDebugMode) {
+      _fakeDownloadController =
+          StreamController<PlayxDownloadInfo?>.broadcast();
+      _downloadSub = _fakeDownloadController!.stream.listen(
+        (PlayxDownloadInfo? info) {
+          if (info == null) return;
+          debugPrint('Fake download status update: ${info.status}');
+          switch (info.status) {
+            case PlayxDownloadStatus.installed:
+              _downloadSub?.cancel();
+              _downloadSub = null;
+              if (_hasShownInstalledSheet) {
+                debugPrint('Installed sheet already shown, skipping.');
+                return;
+              }
+              _hasShownInstalledSheet = true;
+              _scheduleSheetDisplay();
+              break;
+            case PlayxDownloadStatus.downloaded:
+            case PlayxDownloadStatus.downloading:
+            case PlayxDownloadStatus.installing:
+            case PlayxDownloadStatus.pending:
+              break;
+            case PlayxDownloadStatus.failed:
+            case PlayxDownloadStatus.canceled:
+              debugPrint('Flexible update failed or canceled: ${info.status}');
+              if (!kDebugMode) {
+                Sentry.captureException(
+                  Exception(
+                    'Flexible update failed or canceled: ${info.status}',
+                  ),
+                );
+              }
+              _downloadSub?.cancel();
+              _downloadSub = null;
+              break;
+            default:
+              break;
+          }
+        },
+        onError: (err) async {
+          debugPrint('Flexible download stream error: $err');
+          if (!kDebugMode) {
+            await Sentry.captureException(err);
+          }
+          _downloadSub?.cancel();
+          _downloadSub = null;
+        },
+      );
 
-        debugPrint('Download status update: ${info.status}');
-
-        switch (info.status) {
-          case PlayxDownloadStatus.installed:
-            _downloadSub?.cancel();
-            _downloadSub = null;
-
-            // Prevent showing the sheet multiple times for the same update
-            if (_hasShownInstalledSheet) {
-              debugPrint('Installed sheet already shown, skipping.');
-              return;
-            }
-
-            _hasShownInstalledSheet = true;
-            _scheduleSheetDisplay();
-            break;
-
-          case PlayxDownloadStatus.downloaded:
-          case PlayxDownloadStatus.downloading:
-          case PlayxDownloadStatus.installing:
-          case PlayxDownloadStatus.pending:
-            break;
-
-          case PlayxDownloadStatus.failed:
-          case PlayxDownloadStatus.canceled:
-            debugPrint('Flexible update failed or canceled: ${info.status}');
-            if (!kDebugMode) {
-              Sentry.captureException(
-                Exception(
-                  'Flexible update failed or canceled: ${info.status}',
-                ),
-              );
-            }
-            _downloadSub?.cancel();
-            _downloadSub = null;
-            break;
-
-          default:
-            break;
-        }
-      },
-      onError: (err) {
-        debugPrint('Flexible download stream error: $err');
-        if (!kDebugMode) {
-          Sentry.captureException(err);
-        }
-        _downloadSub?.cancel();
-        _downloadSub = null;
-      },
-    );
+      _simulateDownloadFlow();
+    } else {
+      _downloadSub = PlayxVersionUpdate.listenToFlexibleDownloadUpdate().listen(
+        (PlayxDownloadInfo? info) async {
+          if (info == null) return;
+          debugPrint('Download status update: ${info.status}');
+          switch (info.status) {
+            case PlayxDownloadStatus.installed:
+              _downloadSub?.cancel();
+              _downloadSub = null;
+              if (_hasShownInstalledSheet) {
+                debugPrint('Installed sheet already shown, skipping.');
+                return;
+              }
+              _hasShownInstalledSheet = true;
+              _scheduleSheetDisplay();
+              break;
+            case PlayxDownloadStatus.downloaded:
+            case PlayxDownloadStatus.downloading:
+            case PlayxDownloadStatus.installing:
+            case PlayxDownloadStatus.pending:
+              break;
+            case PlayxDownloadStatus.failed:
+            case PlayxDownloadStatus.canceled:
+              debugPrint('Flexible update failed or canceled: ${info.status}');
+              if (!kDebugMode) {
+                await Sentry.captureException(
+                  Exception(
+                    'Flexible update failed or canceled: ${info.status}',
+                  ),
+                );
+              }
+              _downloadSub?.cancel();
+              _downloadSub = null;
+              break;
+            default:
+              break;
+          }
+        },
+        onError: (err) async {
+          debugPrint('Flexible download stream error: $err');
+          if (!kDebugMode) {
+            await Sentry.captureException(err);
+          }
+          _downloadSub?.cancel();
+          _downloadSub = null;
+        },
+      );
+    }
   }
 
-  /// Schedules the sheet display with multiple retry attempts
-  void _scheduleSheetDisplay() {
-    debugPrint('Scheduling sheet display...');
+  void _simulateDownloadFlow() {
+    Timer(const Duration(seconds: 2), () {
+      _fakeDownloadController?.add(
+        PlayxDownloadInfo(
+          status: PlayxDownloadStatus.downloading,
+          bytesDownloaded: 500000,
+          totalBytesToDownload: 1000000,
+          installErrorCode: 0,
+        ),
+      );
+    });
 
-    // First attempt immediately after next frame
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _attemptToShowSheet(attempt: 1);
+    Timer(const Duration(seconds: 4), () {
+      _fakeDownloadController?.add(
+        PlayxDownloadInfo(
+          status: PlayxDownloadStatus.downloaded,
+          bytesDownloaded: 1000000,
+          totalBytesToDownload: 1000000,
+          installErrorCode: 0,
+        ),
+      );
+    });
+
+    Timer(const Duration(seconds: 6), () {
+      _fakeDownloadController?.add(
+        PlayxDownloadInfo(
+          status: PlayxDownloadStatus.installed,
+          bytesDownloaded: 1000000,
+          totalBytesToDownload: 1000000,
+          installErrorCode: 0,
+        ),
+      );
     });
   }
 
-  /// Attempts to show the sheet with retry logic
-  void _attemptToShowSheet({int attempt = 1, int maxAttempts = 10}) {
-    debugPrint('Attempting to show sheet (attempt $attempt/$maxAttempts)');
+  void triggerFakeInstalled() {
+    if (kDebugMode && _fakeDownloadController != null) {
+      _fakeDownloadController?.add(
+        PlayxDownloadInfo(
+          status: PlayxDownloadStatus.installed,
+          bytesDownloaded: 1000000,
+          totalBytesToDownload: 1000000,
+          installErrorCode: 0,
+        ),
+      );
+    }
+  }
 
+  void _scheduleSheetDisplay({String? storeUrl}) {
+    debugPrint('Scheduling sheet display...');
+    if (!_hasShownInstalledSheet) {
+      _hasShownInstalledSheet = true;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _attemptToShowSheet(
+        attempt: 1,
+        storeUrl: storeUrl,
+      );
+    });
+
+    SchedulerBinding.instance.scheduleFrame();
+  }
+
+  void _attemptToShowSheet({
+    int attempt = 1,
+    int maxAttempts = 10,
+    String? storeUrl,
+  }) {
+    debugPrint('Attempting to show sheet (attempt $attempt/$maxAttempts)');
     final BuildContext? navCtx = globalAppRouter.navigatorKey.currentContext;
 
     if (navCtx != null && navCtx.mounted) {
       debugPrint('Context is valid, showing sheet now');
-      showInstalledSheet(navCtx);
+      showInstalledSheet(
+        navCtx,
+        storeUrl: storeUrl,
+      );
       return;
     }
 
-    // Context not ready, retry if we haven't reached max attempts
     if (attempt < maxAttempts) {
       debugPrint('Context not ready, scheduling retry in ${attempt * 500}ms');
       _showSheetTimer = Timer(Duration(milliseconds: attempt * 500), () {
-        _attemptToShowSheet(attempt: attempt + 1, maxAttempts: maxAttempts);
+        _attemptToShowSheet(
+          attempt: attempt + 1,
+          maxAttempts: maxAttempts,
+          storeUrl: storeUrl,
+        );
       });
     } else {
       debugPrint('Failed to show sheet after $maxAttempts attempts');
       if (!kDebugMode) {
         Sentry.captureException(
           Exception(
-              'Failed to show installed sheet after $maxAttempts attempts'),
+            'Failed to show installed sheet after $maxAttempts attempts',
+          ),
         );
       }
+      _hasShownInstalledSheet = false;
     }
   }
 
-  void showInstalledSheet(BuildContext context) {
+  void showInstalledSheet(
+    BuildContext context, {
+    String? storeUrl,
+  }) {
     try {
-      final BuildContext? navCtx =
+      final BuildContext navCtx =
           globalAppRouter.navigatorKey.currentContext ?? context;
-      if (navCtx == null || !navCtx.mounted) {
+      if (!navCtx.mounted) {
         debugPrint('No valid navigator context to show installed sheet.');
         if (!kDebugMode) {
           Sentry.captureException(
             'No valid navigator context to show installed sheet.',
           );
         }
+        _hasShownInstalledSheet = false;
         return;
       }
 
@@ -242,16 +398,19 @@ class AppUpdateService {
                     frameRate: FrameRate.max,
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Update ready',
-                    style:
-                        TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600),
+                  Text(
+                    storeUrl == null ? LocaleKeys.update_ready.tr() : LocaleKeys.update_available.tr(),
+                    style: const TextStyle(
+                      fontSize: 18.0,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'The update has been installed and is ready. Restart the app to apply the update.',
-                    style: TextStyle(fontSize: 15.0),
-                    textAlign: TextAlign.center,
+                  Text(
+                    storeUrl == null
+                        ? LocaleKeys.update_ready_desc.tr()
+                        : LocaleKeys.update_available_desc.tr(),
+                    style: const TextStyle(fontSize: 15.0),
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -261,15 +420,20 @@ class AppUpdateService {
                         onPressed: () {
                           Navigator.of(ctx).pop();
                         },
-                        child: const Text('Later'),
+                        child:  Text(LocaleKeys.later.tr()),
                       ),
                       const SizedBox(width: 8),
                       TextButton(
                         onPressed: () async {
                           Navigator.of(ctx).pop();
-                          await _completeFlexibleUpdate();
+
+                          if (storeUrl != null) {
+                            await _completeIosUpdate(storeUrl);
+                          } else {
+                            await _completeAndroidUpdate();
+                          }
                         },
-                        child: const Text('Restart'),
+                        child: Text(storeUrl == null ? LocaleKeys.restart_now.tr() : LocaleKeys.update.tr()),
                       ),
                     ],
                   ),
@@ -278,17 +442,49 @@ class AppUpdateService {
             ),
           ),
         ),
-      );
+      ).whenComplete(() {
+        _hasShownInstalledSheet = false;
+      });
     } catch (e, st) {
       debugPrint('Failed to show installed sheet: $e');
       if (!kDebugMode) {
         Sentry.captureException(e, stackTrace: st);
       }
+      _hasShownInstalledSheet = false;
     }
   }
 
-  /// Handles the flexible update completion
-  Future<void> _completeFlexibleUpdate() async {
+  Future<void> _completeIosUpdate(String storeUrl) async {
+    try {
+      final PlayxVersionUpdateResult<bool> res =
+          await PlayxVersionUpdate.openStore(
+        storeUrl: storeUrl,
+      );
+      res.when(
+        success: (bool opened) {
+          debugPrint('openStore result: $opened');
+        },
+        error: (PlayxVersionUpdateError err) async {
+          debugPrint('openStore error: ${err.message}');
+          if (!kDebugMode) {
+            await Sentry.captureException(err);
+          }
+        },
+      );
+    } catch (e, st) {
+      debugPrint('Exception opening store: $e\n$st');
+      if (!kDebugMode) {
+        await Sentry.captureException(
+          e,
+          stackTrace: st,
+        );
+      }
+    } finally {
+      _hasShownInstalledSheet = false;
+    }
+  }
+
+  Future<void> _completeAndroidUpdate() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
       debugPrint('completeFlexibleUpdate not applicable on this platform.');
       return;
@@ -313,24 +509,24 @@ class AppUpdateService {
       if (!kDebugMode) {
         await Sentry.captureException(e, stackTrace: st);
       }
+    } finally {
+      _hasShownInstalledSheet = false;
     }
   }
 
-  Future<void> checkPendingFlexibleUpdateOnResume(
-    BuildContext context,
-  ) async {
+  Future<void> checkPendingFlexibleUpdateOnResume(BuildContext context) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      return;
+    }
+
     final BuildContext? navCtx =
         globalAppRouter.navigatorKey.currentContext ?? context;
-    if (navCtx == null ||
-        kIsWeb ||
-        defaultTargetPlatform != TargetPlatform.android) {
-      if (navCtx == null) {
-        debugPrint('No navigator context available for pending update check.');
-        if (!kDebugMode) {
-          await Sentry.captureException(
-            'No navigator context available for pending update check.',
-          );
-        }
+    if (navCtx == null) {
+      debugPrint('No navigator context available for pending update check.');
+      if (!kDebugMode) {
+        await Sentry.captureException(
+          'No navigator context available for pending update check.',
+        );
       }
       return;
     }
@@ -342,11 +538,11 @@ class AppUpdateService {
         success: (bool needsInstall) {
           if (needsInstall && !_hasShownInstalledSheet) {
             _hasShownInstalledSheet = true;
-            // Use the same retry logic for resume scenarios
             _scheduleSheetDisplay();
           } else if (needsInstall && _hasShownInstalledSheet) {
             debugPrint(
-                'Pending update found but sheet already shown, skipping.');
+              'Pending update found but sheet already shown, skipping.',
+            );
           }
         },
         error: (PlayxVersionUpdateError err) async {
@@ -369,9 +565,10 @@ class AppUpdateService {
     _downloadSub = null;
     _showSheetTimer?.cancel();
     _showSheetTimer = null;
-    _hasShownInstalledSheet = false; // Reset flag on disposal
+    _hasShownInstalledSheet = false;
+    _fakeDownloadController?.close();
+    _fakeDownloadController = null;
 
-    // Unregister from GetIt
     if (GetIt.I.isRegistered<AppUpdateService>()) {
       GetIt.I.unregister<AppUpdateService>();
     }
