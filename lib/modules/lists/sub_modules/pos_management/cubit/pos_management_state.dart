@@ -2,6 +2,7 @@ part of 'pos_management_cubit.dart';
 
 class PosManagementState extends Equatable {
   final PosProfile? profile;
+  final RequestStatus profileStatus;
   final RequestStatus moduleStatus;
   final QueryList<DeviceModel>? devices;
   final DeviceModel? currentDevice;
@@ -13,6 +14,7 @@ class PosManagementState extends Equatable {
 
   const PosManagementState({
     this.profile,
+    this.profileStatus = RequestStatus.loading,
     this.moduleStatus = RequestStatus.loading,
     this.currentDevice,
     this.devices,
@@ -26,6 +28,7 @@ class PosManagementState extends Equatable {
 
   PosManagementState copyWith({
     PosProfile? profile,
+    RequestStatus? profileStatus,
     RequestStatus? moduleStatus,
     DeviceModel? currentDevice,
     bool? hasNFC,
@@ -37,6 +40,7 @@ class PosManagementState extends Equatable {
   }) =>
       PosManagementState(
         profile: profile ?? this.profile,
+        profileStatus: profileStatus ?? this.profileStatus,
         moduleStatus: moduleStatus ?? this.moduleStatus,
         currentDevice: currentDevice ?? this.currentDevice,
         devices: devices ?? this.devices,
@@ -52,6 +56,7 @@ class PosManagementState extends Equatable {
   @override
   List<Object?> get props => <Object?>[
         profile,
+        profileStatus,
         moduleStatus,
         currentDevice,
         devices,

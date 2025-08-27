@@ -129,9 +129,11 @@ class _PosManagementViewState extends State<PosManagementView> {
                     hasLocationPermission: state.hasLocationPermission,
                     hasPhoneStatePermission: state.hasPhoneStatePermission,
                     isAndroid: Platform.isAndroid,
-                    // bottomWidget: !(state.profile?.status.isActive ?? false)
+                    // bottomWidget: state.profile != null &&
+                    //         (state.profile?.status.isActive != true)
                     //     ? Padding(
-                    //         padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    //         padding:
+                    //             const EdgeInsets.symmetric(horizontal: 16.0),
                     //         child: Text(
                     //           LocaleKeys.pos_profile_inactive.tr(),
                     //           style: textTheme.bodyMedium?.copyWith(
@@ -143,6 +145,8 @@ class _PosManagementViewState extends State<PosManagementView> {
                     //     : null,
                   ),
                 ),
+
+                // Registered Devices Title
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Row(
@@ -165,6 +169,8 @@ class _PosManagementViewState extends State<PosManagementView> {
                     ],
                   ),
                 ),
+
+                // Registered Devices List
                 Expanded(
                   child: EasyRefresh.builder(
                     controller: _refreshController,

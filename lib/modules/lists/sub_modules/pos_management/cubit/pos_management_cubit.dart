@@ -1,13 +1,14 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/pos_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
-import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/device_model.dart';
 import 'package:sharik_app_core/data/models/pos_profile.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -30,13 +31,12 @@ class PosManagementCubit extends Cubit<PosManagementState> {
 
   /// Initialize the POS management module
   Future<void> initModule() async {
-    nearpayHelper = await NearpayHelperImpl().initNearPay();
+    nearpayHelper = GetIt.I.getSafe<NearpayHelper>() ?? NearpayHelperImpl();
     if (isClosed) {
       return;
     }
 
     // QueryList<DeviceModel>? result;
-    DeviceModel? activeDevice;
     bool hasNFC = false;
 
     await Future.wait(<Future<Object?>>[
@@ -45,14 +45,8 @@ class PosManagementCubit extends Cubit<PosManagementState> {
               (bool value) => hasNFC = value,
             ),
       retrieveDevices(refresh: true),
-      getCurrentDevice(),
-      _posRepository.getActiveDevice().then(
-            (Either<ApiException, DeviceModel?> value) =>
-                activeDevice = value.fold(
-              (ApiException error) => null,
-              (DeviceModel? data) => data,
-            ),
-          ),
+      fetchPosProfile(),
+      // getCurrentDevice(),
     ]);
 
     final bool hasLocationPermission =
@@ -74,29 +68,39 @@ class PosManagementCubit extends Cubit<PosManagementState> {
         hasNFC: hasNFC,
         hasLocationPermission: hasLocationPermission,
         hasPhoneStatePermission: hasPhoneStatePermission,
-        profile: PosProfile(
-          phoneNumber: '+966123456789',
-          description: 'Main POS for Ahmed\'s Salon',
-          status: ElementStatus.active,
-          activeDevice: activeDevice,
-        ),
+        profile: state.profile,
         errorMessage: null,
       ),
     );
   }
 
-  /// Register the current device using the PosRepository
-  Future<bool> registerCurrentDevice({required String deviceId}) async {
-    final PosRepository? posRepository = GetIt.I.getSafe<PosRepository>();
-    if (posRepository == null) {
-      return false;
-    }
+  // /// Register the current device using the PosRepository
+  // Future<bool> registerCurrentDevice() async {
+  //   final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+  //   String deviceName = '';
+  //   String deviceModel = '';
 
-    final Either<ApiException, void> result =
-        await posRepository.registerDevice(deviceId: deviceId);
+  //   try {
+  //     if (Platform.isAndroid) {
+  //       final AndroidDeviceInfo info = await deviceInfo.androidInfo;
+  //       deviceName = '${info.manufacturer} ${info.model}'.trim();
+  //       deviceModel = info.model;
+  //     }
+  //   } catch (e, s) {
+  //     logger.w('Failed to read device info: $e', error: e, stackTrace: s);
+  //   }
 
-    return result.fold((_) => false, (_) => true);
-  }
+  //   final DeviceModel currentDevice = DeviceModel(
+  //     id: '',
+  //     model: deviceModel,
+  //     name: deviceName,
+  //   );
+
+  //   final Either<ApiException, void> result =
+  //       await _posRepository.registerDevice(device: currentDevice);
+
+  //   return result.fold((_) => false, (_) => true);
+  // }
 
   /// Refresh the devices list
   Future<Tuple2<String?, QueryList<DeviceModel>?>> retrieveDevices({
@@ -139,7 +143,7 @@ class PosManagementCubit extends Cubit<PosManagementState> {
     required bool connect,
   }) async {
     if (isClosed) {
-      return 'Module is closed';
+      return LocaleKeys.failed_to_update_device_status.tr();
     }
 
     // Update the device to loading state
@@ -150,13 +154,37 @@ class PosManagementCubit extends Cubit<PosManagementState> {
     );
 
     try {
-      // Simulate connection/disconnection process
-      await Future.delayed(const Duration(seconds: 1));
-
       if (isClosed) {
         return 'Operation cancelled';
       }
+      // Ask backend to activate/deactivate the device.
+      String? errorMessage;
+      bool success = false;
 
+      await _posRepository
+          .updatePosDeviceStatus(deviceId: deviceId, isActive: connect)
+          .then((Either<ApiException, void> res) => res.fold(
+                (ApiException e) => errorMessage = e.message,
+                (_) => success = true,
+              ),);
+
+      if (!success) {
+        if (!isClosed) {
+          emit(
+            state.copyWith(
+              connectionStatus: Tuple2(
+                RequestStatus.failure,
+                errorMessage ?? LocaleKeys.failed_to_update_device_status.tr(),
+              ),
+            ),
+          );
+        }
+
+        return errorMessage ??
+            LocaleKeys.failed_to_update_device_status.tr();
+      }
+
+      // Update local list to reflect the new selection state on success.
       final List<DeviceModel> updatedDevices =
           (state.devices?.data ?? <DeviceModel>[]).map((DeviceModel device) {
         if (device.id != deviceId) {
@@ -180,8 +208,10 @@ class PosManagementCubit extends Cubit<PosManagementState> {
       if (!isClosed) {
         emit(
           state.copyWith(
-            connectionStatus: Tuple2(RequestStatus.failure,
-                '${connect ? 'Connection' : 'Disconnection'} failed: $e'),
+            connectionStatus: Tuple2(
+              RequestStatus.failure,
+              '${connect ? 'Connection' : 'Disconnection'} failed: $e',
+            ),
           ),
         );
       }
@@ -190,34 +220,54 @@ class PosManagementCubit extends Cubit<PosManagementState> {
     }
   }
 
-  /// Update the profile in the state
-  void updateProfile(PosProfile profile) {
-    emit(state.copyWith(profile: profile));
-  }
+  /// Fetch POS profile from repository
+  Future<void> fetchPosProfile() async {
+    final Either<ApiException, PosProfile> result =
+        await _posRepository.getPosProfile();
 
-  /// Fetches the active/current device from the repository and updates state.
-  ///
-  /// Returns the [DeviceModel] if found, otherwise null.
-  Future<DeviceModel?> getCurrentDevice() async {
-    final String? deviceId = _appServices?.deviceId;
-
-    if (isClosed || deviceId == null) {
-      return null;
-    }
-
-    DeviceModel? current;
-
-    await _posRepository.getDeviceById(deviceId).then(
-          (Either<ApiException, DeviceModel?> value) => value.fold(
-            (ApiException error) => current = null,
-            (DeviceModel? data) => current = data,
+    result.fold(
+      (ApiException error) {
+        emit(
+          state.copyWith(
+            profileStatus: RequestStatus.failure,
+            errorMessage: error.message,
           ),
         );
-
-    if (!isClosed) {
-      emit(state.copyWith(currentDevice: current));
-    }
-
-    return current;
+      },
+      (PosProfile profile) {
+        emit(
+          state.copyWith(
+            profile: profile,
+            profileStatus: RequestStatus.success,
+          ),
+        );
+      },
+    );
   }
+
+  // /// Fetches the active/current device from the repository and updates state.
+  // ///
+  // /// Returns the [DeviceModel] if found, otherwise null.
+  // Future<DeviceModel?> getCurrentDevice() async {
+  //   final String? deviceId = _appServices?.deviceId;
+
+  //   if (isClosed || deviceId == null) {
+  //     return null;
+  //   }
+
+  //   DeviceModel? current;
+
+  //   await _posRepository.getDeviceById(deviceId).then(
+  //         (Either<ApiException, DeviceModel?> value) => value.fold(
+  //           (ApiException error) => current = null,
+  //           (DeviceModel? data) => current = data,
+  //         ),
+  //       );
+
+  //   if (!isClosed) {
+  //     emit(state.copyWith(currentDevice: current));
+  //   }
+
+  //   return current;
+  // }
 }

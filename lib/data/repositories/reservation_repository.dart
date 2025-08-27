@@ -678,14 +678,13 @@ class ReservationRepository extends AbstractRepository {
     required String reservationId,
     required String transactionId,
   }) async {
-    return Right<ApiException, void>(null);
-    final String endpoint = '${Endpoints.orders}/bind';
+    final String endpoint = Endpoints.posOrder;
     try {
       final Response<Map<String, dynamic>> result = await apiBaseHelper.post(
         endpoint: endpoint,
         body: <String, dynamic>{
-          'reservation_id': reservationId,
-          'transaction_id': transactionId,
+          'order_id': reservationId,
+          'pos_id': transactionId,
         },
       );
       return result.isSuccessful

@@ -925,7 +925,7 @@ abstract class  LocaleKeys {
   static const welcome_customize_salon_desc = 'welcome_customize_salon_desc';
   static const welcome_get_started = 'welcome_get_started';
   static const step_of = 'step_of';
-  static const pay_via_nfc = 'pay_via_nfc';
+  static const pay_via_smart_pay = 'pay_via_smart_pay';
   static const enter_otp = 'enter_otp';
   static const you_cant_use_this_tool = 'you_cant_use_this_tool';
   static const password_specifications = 'password_specifications';
@@ -996,9 +996,8 @@ abstract class  LocaleKeys {
   static const necessary_permissions = 'necessary_permissions';
   static const permissions_granted = 'permissions_granted';
   static const permissions_missing = 'permissions_missing';
-  static const device_support = 'device_support';
-  static const device_supported = 'device_supported';
-  static const device_not_supported = 'device_not_supported';
+  static const this_device_doesnt_support_smart_pay = 'this_device_doesnt_support_smart_pay';
+  static const this_device_supports_smart_pay = 'this_device_supports_smart_pay';
   static const pos_profile = 'pos_profile';
   static const pos_profile_active = 'pos_profile_active';
   static const pos_profile_inactive = 'pos_profile_inactive';
@@ -1006,5 +1005,8 @@ abstract class  LocaleKeys {
   static const enable_nfc_instruction = 'enable_nfc_instruction';
   static const grant_permissions = 'grant_permissions';
   static const this_device_not_activated = 'this_device_not_activated';
+  static const retrying = 'retrying';
+  static const you_need_to_grant_permissions_to_enable_smart_pay = 'you_need_to_grant_permissions_to_enable_smart_pay';
+  static const failed_to_update_device_status = 'failed_to_update_device_status';
 
 }
