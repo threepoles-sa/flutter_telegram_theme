@@ -34,11 +34,12 @@ final class Endpoints {
   static const String verifyNewPhoneNumber = '$users/mobileNumbers/verify';
 
   // POS Endpoints
-  static const String registerPosDevice = '$users/devices/register';
-  static const String usersDevices = '$users/devices';
-  static const String posActiveDevice = '/pos/activeDevice';
-  static const String checkCurrentActiveDevice = '/pos/checkCurrentActiveDevice';
-  static const String posProfile = '/pos/profile';
+  // static const String registerPosDevice = '/nearpay/devices';
+  static const String posDevices = '/nearpay/devices';
+  static const String posOrder = '/nearpay/orders';
+  static const String checkCurrentActiveDevice =
+      '/nearpay/devices/check';
+  static const String posProfile = '/nearpay/settings';
 
   static const String authentication = '/auth';
   static String get sendRegistrationOtp => flavor.isProduction

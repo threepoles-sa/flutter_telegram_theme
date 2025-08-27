@@ -20,7 +20,8 @@ class NewReservationMainLayout extends StatelessWidget {
     required NewReservationState state,
     required String currency,
   }) pickServices;
-  final Future<void> Function(BuildContext, SalonSettings) onConfirmReservation;
+  final Future<void> Function(BuildContext, SalonSettings, {bool isRetrying})
+      onConfirmReservation;
   final bool Function(BuildContext) isFunctionActionAccessible;
 
   const NewReservationMainLayout({
@@ -56,33 +57,37 @@ class NewReservationMainLayout extends StatelessWidget {
             children: <Widget>[
               // POS Readiness Card
               // Only show POS card if we have a POS profile or NearPay is being used
-              BlocBuilder<NewReservationCubit, NewReservationState>(
-                buildWhen: (
-                  NewReservationState previous,
-                  NewReservationState current,
-                ) =>
-                    previous.posProfile != current.posProfile ||
-                    previous.posReadinessStatus != current.posReadinessStatus ||
-                    previous.hasNfc != current.hasNfc ||
-                    previous.hasNecessaryPermissions !=
-                        current.hasNecessaryPermissions ||
-                    previous.isDeviceActivated != current.isDeviceActivated,
-                builder: (
-                  BuildContext context,
-                  NewReservationState state,
-                ) =>
-                    state.posProfile != null ||
-                            context.read<NewReservationCubit>().nearpayHelper !=
-                                null
-                        ? Padding(
-                            padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
-                            child: PosReadinessCard(
-                              state: state,
-                              isCurrentUserAdmin: user.role.isAdmin,
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-              ),
+              if (Platform.isAndroid)
+                BlocBuilder<NewReservationCubit, NewReservationState>(
+                  buildWhen: (
+                    NewReservationState previous,
+                    NewReservationState current,
+                  ) =>
+                      previous.posProfile != current.posProfile ||
+                      previous.posReadinessStatus !=
+                          current.posReadinessStatus ||
+                      previous.hasNfc != current.hasNfc ||
+                      previous.hasNecessaryPermissions !=
+                          current.hasNecessaryPermissions ||
+                      previous.isDeviceActivated != current.isDeviceActivated,
+                  builder: (
+                    BuildContext context,
+                    NewReservationState state,
+                  ) =>
+                      state.posProfile != null ||
+                              context
+                                      .read<NewReservationCubit>()
+                                      .nearpayHelper !=
+                                  null
+                          ? Padding(
+                              padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
+                              child: PosReadinessCard(
+                                state: state,
+                                isCurrentUserAdmin: user.role.isAdmin,
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                ),
 
               // Cashier mode
               if (!isEdit)
@@ -900,37 +905,91 @@ class NewReservationMainLayout extends StatelessWidget {
                 BuildContext context,
                 NewReservationState state,
               ) =>
-                  IndicatorButton(
-                text: LocaleKeys.confirm.tr(),
-                isLoading: state.requestStatus.isLoading,
-                onLoadingText: isEdit
-                    ? LocaleKeys.saving_changes.tr()
-                    : LocaleKeys.confirming.tr(),
-                onPressed: () async {
-                  if (state.requestStatus.isLoading) {
-                    return;
-                  }
+                  state.reservation?.paymentStatus == PaymentStatus.failed ||
+                          state.reservation?.paymentStatus ==
+                              PaymentStatus.pending
+                      ? Row(
+                          spacing: 16,
+                          children: <Widget>[
+                            // Create New Reservation Button
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () => state.requestStatus.isLoading
+                                    ? null
+                                    : state.cashierMode
+                                        ? context
+                                            .read<NewReservationCubit>()
+                                            .resetForm()
+                                        : context.appRouter.maybePop(),
+                                child: Text(
+                                  LocaleKeys.create_new_appointment.tr(),
+                                ),
+                              ),
+                            ),
 
-                  if (!isFunctionActionAccessible(
-                    context,
-                  )) {
-                    return;
-                  }
+                            // Retry Payment Button
+                            Expanded(
+                              child: IndicatorButton(
+                                text: LocaleKeys.retry.tr(),
+                                isLoading: state.requestStatus.isLoading,
+                                onLoadingText: LocaleKeys.retrying.tr(),
+                                onPressed: () async {
+                                  if (state.requestStatus.isLoading) {
+                                    return;
+                                  }
 
-                  if (!state.requestStatus.isLoading) {
-                    // Check if the client data is enabled and validate the form
-                    if (state.isClintDataEnabled) {
-                      if (!clientFormKey.currentState!.validate()) {
-                        return;
-                      }
-                    }
-                    onConfirmReservation(
-                      context,
-                      salonSettings,
-                    );
-                  }
-                },
-              ),
+                                  if (!isFunctionActionAccessible(context)) {
+                                    return;
+                                  }
+
+                                  // Check if the client data is enabled and validate the form
+                                  if (state.isClintDataEnabled) {
+                                    if (!clientFormKey.currentState!
+                                        .validate()) {
+                                      return;
+                                    }
+                                  }
+                                  onConfirmReservation(
+                                    context,
+                                    salonSettings,
+                                    isRetrying: true,
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        )
+                      : IndicatorButton(
+                          text: LocaleKeys.confirm.tr(),
+                          isLoading: state.requestStatus.isLoading,
+                          onLoadingText: isEdit
+                              ? LocaleKeys.saving_changes.tr()
+                              : LocaleKeys.confirming.tr(),
+                          onPressed: () async {
+                            if (state.requestStatus.isLoading) {
+                              return;
+                            }
+
+                            if (!isFunctionActionAccessible(
+                              context,
+                            )) {
+                              return;
+                            }
+
+                            if (!state.requestStatus.isLoading) {
+                              // Check if the client data is enabled and validate the form
+                              if (state.isClintDataEnabled) {
+                                if (!clientFormKey.currentState!.validate()) {
+                                  return;
+                                }
+                              }
+                              onConfirmReservation(
+                                context,
+                                salonSettings,
+                              );
+                            }
+                          },
+                        ),
             ),
           ),
         ),

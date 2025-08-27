@@ -73,13 +73,8 @@ final class NewReservationHelpers {
     required bool isEdit,
   }) async {
     bool isGeneratingInvoice = false;
-    !reservation.status.isCompleted
-        ? context.showSuccessSnackBar(
-            message: isEdit
-                ? LocaleKeys.reservation_updated.tr()
-                : LocaleKeys.reservation_created_successfully.tr(),
-          )
-        : CustomBottomSheet.show(
+    reservation.status.isCompleted || reservation.paymentStatus == PaymentStatus.succeeded
+        ? CustomBottomSheet.show(
             context,
             height: 380,
             widget: (BuildContext context) => StatefulBuilder(
@@ -240,6 +235,11 @@ final class NewReservationHelpers {
                 ],
               ),
             ),
+          )
+        : context.showSuccessSnackBar(
+            message: isEdit
+                ? LocaleKeys.reservation_updated.tr()
+                : LocaleKeys.reservation_created_successfully.tr(),
           );
   }
 
@@ -302,6 +302,7 @@ final class NewReservationHelpers {
     }) handleCreatedReservation,
     Function(Reservation)? onReservationCreated,
     PaymentMethod? defaultPaymentMethod,
+    bool isRetrying = false,
   }) async {
     // Send reservation create/update attempt event
     _eventSender?.addEvent(
@@ -309,7 +310,9 @@ final class NewReservationHelpers {
         isEdit
             ? _eventTags.reservationUpdateAttempt
             : _eventTags.reservationCreateAttempt,
-        properties: <String, dynamic>{},
+        properties: <String, dynamic>{
+          'is_retrying': isRetrying,
+        },
       ),
     );
 
@@ -319,6 +322,133 @@ final class NewReservationHelpers {
 
     final NewReservationCubit cubit = context.read<NewReservationCubit>();
     final NewReservationState state = cubit.state;
+
+    // Handle retry case for failed payment
+    if (isRetrying && state.reservation != null) {
+      final Reservation existingReservation = state.reservation!;
+
+      // Check if the reservation has a failed payment status
+      if (existingReservation.paymentStatus == PaymentStatus.failed ||
+          existingReservation.paymentStatus == PaymentStatus.pending) {
+        // Calculate updated total price
+        final double totalPrice = state.selectedServices.getTotalPrice +
+            state.selectedServicesPackages.getTotalPrice;
+
+        // Create updated reservation with current form data
+        final Reservation updatedReservation = existingReservation.copyWith(
+          specialistId: state.selectedSpecialistId,
+          startTime: state.selectedTime,
+          finishTime: state.selectedTime.add(const Duration(minutes: 10)),
+          paidPrice: totalPrice,
+          totalPrice: totalPrice,
+          services: state.selectedServices,
+          servicesPackage: state.selectedServicesPackages,
+          status: state.isDone ? ElementStatus.completed : ElementStatus.active,
+        );
+
+        // Check if there are any changes to the reservation data
+        if (state.isDifferentFromStateReservation(
+          updatedReservation,
+          ignoreStatus: true,
+        )) {
+          // Get the specialist info
+          final User specialist = state.availableUsers.firstWhere(
+            (User user) => user.id == state.selectedSpecialistId,
+            orElse: () => kNullUser,
+          );
+
+          // Update the reservation first
+          bool updateSuccess = false;
+          await context
+              .read<NewReservationCubit>()
+              .updateReservation(updatedReservation, payViaNearpay: true)
+              .then((Either<String, Reservation> result) {
+            result.fold(
+              (String error) {
+                context.showErrorSnackBar(message: error);
+                updateSuccess = false;
+              },
+              (Reservation reservation) {
+                updateSuccess = true;
+                // Update the state with the new reservation
+                // The cubit should handle this internally
+              },
+            );
+          });
+
+          if (!updateSuccess || !context.mounted) {
+            return; // Stop if update failed
+          }
+
+          // Get the updated reservation from state
+          final Reservation finalReservation =
+              context.read<NewReservationCubit>().state.reservation!;
+
+          // Now retry payment with updated reservation
+          final String? paymentError = await handleNearPayPayment(
+            context: context,
+            reservation: finalReservation,
+          );
+
+          logger.i('Retrying payment for reservation: ${finalReservation.id}');
+
+          if (paymentError == null && context.mounted) {
+            // Payment succeeded on retry
+            await handleCreatedReservation(
+              context: context,
+              reservation: finalReservation.copyWith(
+                paymentStatus: PaymentStatus.succeeded,
+              ),
+              appRouter: appRouter,
+              onReservationCreated: onReservationCreated,
+              currency: currency,
+              specialist: specialist,
+            );
+            return;
+          } else {
+            // Payment failed again on retry
+            if (context.mounted) {
+              context.showErrorSnackBar(
+                message: paymentError ?? LocaleKeys.error_happened.tr(),
+              );
+            }
+            return;
+          }
+        } else {
+          // No changes, just retry payment with existing reservation
+          final String? paymentError = await handleNearPayPayment(
+            context: context,
+            reservation: existingReservation,
+          );
+
+          if (paymentError == null) {
+            // Payment succeeded on retry
+            final User specialist = state.availableUsers.firstWhere(
+              (User user) => user.id == existingReservation.specialistId,
+              orElse: () => kNullUser,
+            );
+
+            await handleCreatedReservation(
+              context: context,
+              reservation: existingReservation.copyWith(
+                paymentStatus: PaymentStatus.succeeded,
+              ),
+              appRouter: appRouter,
+              onReservationCreated: onReservationCreated,
+              currency: currency,
+              specialist: specialist,
+            );
+            return;
+          } else {
+            // Payment failed again on retry
+            if (context.mounted) {
+              context.showErrorSnackBar(message: paymentError);
+            }
+            return;
+          }
+        }
+      }
+    }
 
     if (isEdit && !state.isThereAnyChanges) {
       // Send reservation create/update failure event (no changes)

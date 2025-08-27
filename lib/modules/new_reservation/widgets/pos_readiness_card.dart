@@ -18,22 +18,25 @@ class PosReadinessCard extends StatelessWidget {
         state.hasNecessaryPermissions &&
         state.isDeviceActivated;
 
-    final bool isLoading = state.posReadinessStatus == RequestStatus.loading;
+    final bool isLoading = state.posReadinessStatus.isLoading;
 
     return InfoCard(
+      isShimmering: isLoading && state.posProfile == null,
       title: Row(
         spacing: 16,
         children: <Widget>[
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: isReady ? kGreenColor100 : kOrangeColor100,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              Icons.point_of_sale,
-              color: isReady ? kGreenColor : kOrangeColor,
-              size: 20,
+          Skeleton.leaf(
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: isReady ? kGreenColor100 : kOrangeColor100,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                Icons.point_of_sale,
+                color: isReady ? kGreenColor : kOrangeColor,
+                size: 20,
+              ),
             ),
           ),
           Expanded(
@@ -48,6 +51,7 @@ class PosReadinessCard extends StatelessWidget {
                   isReady
                       ? LocaleKeys.device_ready_for_pos.tr()
                       : LocaleKeys.device_not_ready_for_pos.tr(),
+                  softWrap: true,
                   style: textTheme.bodySmall?.copyWith(
                     color: isReady ? kGreenColor : kOrangeColor,
                     fontWeight: FontWeight.w500,
@@ -59,31 +63,45 @@ class PosReadinessCard extends StatelessWidget {
 
           // Retrying
           AnimatedSlidingSwitcher(
-            child: isLoading
-                ? LoadingAnimationWidget.fourRotatingDots(
-                    key: const Key('loading_animation'),
-                    size: 40,
-                    color: context.appTheme.primaryColor,
-                  )
-                : IconButton(
-                    onPressed: () async {
-                      final String? error = await context
-                          .read<NewReservationCubit>()
-                          .checkPosReadiness();
+            child: isReady
+                ? const SizedBox.shrink(key: Key('ready_state'))
+                : isLoading
+                    ? LoadingAnimationWidget.fourRotatingDots(
+                        key: const Key('loading_animation'),
+                        size: 40,
+                        color: context.appTheme.primaryColor,
+                      )
+                    : IconButton(
+                        onPressed: () async {
+                          final String? error = await context
+                              .read<NewReservationCubit>()
+                              .checkPosReadiness(
+                                onPermissionDenied: () =>
+                                    CustomSnackBar.warning(
+                                  context,
+                                  clearOldSnack: true,
+                                  message: LocaleKeys
+                                      .you_need_to_grant_permissions_to_enable_smart_pay
+                                      .tr(),
+                                  duration: const Duration(seconds: 30),
+                                  actionText: LocaleKeys.open_settings.tr(),
+                                  onPressed: () => openAppSettings(),
+                                ),
+                              );
 
-                      if (error != null && context.mounted) {
-                        context.showErrorSnackBar(
-                          message: error,
-                        );
-                      }
-                    },
-                    icon: const Icon(
-                      Icons.refresh,
-                      color: kPrimaryColor,
-                      size: 20,
-                    ),
-                    tooltip: LocaleKeys.check_again.tr(),
-                  ),
+                          if (error != null && context.mounted) {
+                            context.showErrorSnackBar(
+                              message: error,
+                            );
+                          }
+                        },
+                        icon: const Icon(
+                          Icons.refresh,
+                          color: kPrimaryColor,
+                          size: 20,
+                        ),
+                        tooltip: LocaleKeys.check_again.tr(),
+                      ),
           ),
         ],
       ),
@@ -106,7 +124,18 @@ class PosReadinessCard extends StatelessWidget {
                     icon: Icons.security,
                     title: LocaleKeys.necessary_permissions.tr(),
                     onTap: () =>
-                        context.read<NewReservationCubit>().hasPosPermissions(),
+                        context.read<NewReservationCubit>().hasPosPermissions(
+                              onPermissionDenied: () => CustomSnackBar.warning(
+                                context,
+                                clearOldSnack: true,
+                                message: LocaleKeys
+                                    .you_need_to_grant_permissions_to_enable_smart_pay
+                                    .tr(),
+                                duration: const Duration(seconds: 30),
+                                actionText: LocaleKeys.open_settings.tr(),
+                                onPressed: () => openAppSettings(),
+                              ),
+                            ),
                   ),
                 if (!state.isDeviceActivated)
                   _buildIssueChip(
@@ -141,47 +170,49 @@ class PosReadinessCard extends StatelessWidget {
     final TextTheme textTheme = context.textTheme;
     final bool isClickable = onTap != null;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: isClickable
-              ? kRedColor.withValues(alpha: 0.1)
-              : kGrayColor.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
+    return Skeleton.leaf(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
             color: isClickable
-                ? kRedColor.withValues(alpha: 0.3)
-                : kGrayColor.withValues(alpha: 0.3),
-            width: 1,
-          ),
-        ),
-        child: Row(
-          spacing: 8,
-          children: <Widget>[
-            Icon(
-              icon,
-              size: 16,
-              color: isClickable ? kRedColor : kGrayColor500,
+                ? kRedColor.withValues(alpha: 0.1)
+                : kGrayColor.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: isClickable
+                  ? kRedColor.withValues(alpha: 0.3)
+                  : kGrayColor.withValues(alpha: 0.3),
+              width: 1,
             ),
-            Expanded(
-              child: Text(
-                title,
-                style: textTheme.bodySmall?.copyWith(
-                  color: isClickable ? kRedColor : kGrayColor500,
-                  fontWeight: FontWeight.w500,
+          ),
+          child: Row(
+            spacing: 8,
+            children: <Widget>[
+              Icon(
+                icon,
+                size: 16,
+                color: isClickable ? kRedColor : kGrayColor500,
+              ),
+              Expanded(
+                child: Text(
+                  title,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: isClickable ? kRedColor : kGrayColor500,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
-            ),
-            if (isClickable)
-              const Icon(
-                Icons.arrow_forward_ios,
-                size: 12,
-                color: kRedColor,
-              ),
-          ],
+              if (isClickable)
+                const Icon(
+                  Icons.arrow_forward_ios,
+                  size: 12,
+                  color: kRedColor,
+                ),
+            ],
+          ),
         ),
       ),
     );

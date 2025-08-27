@@ -4,7 +4,6 @@ import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_terminal_sdk/flutter_terminal_sdk.dart';
-import 'package:flutter_terminal_sdk/models/PermissionStatus.dart';
 import 'package:flutter_terminal_sdk/models/card_reader_callbacks.dart';
 import 'package:flutter_terminal_sdk/models/data/transaction_response.dart';
 import 'package:flutter_terminal_sdk/models/nearpay_user_response.dart';
@@ -13,18 +12,16 @@ import 'package:flutter_terminal_sdk/models/send_otp_response.dart';
 import 'package:flutter_terminal_sdk/models/terminal_connection_response.dart';
 import 'package:flutter_terminal_sdk/models/terminal_response.dart';
 import 'package:get_it/get_it.dart';
+import 'package:nfc_manager/nfc_manager.dart';
 import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
-import 'package:flutter/services.dart';
-import 'package:nfc_manager/nfc_manager.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:three_poles_core_app/data.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
-import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/app_permission_helper.dart';
 import 'package:uuid/uuid.dart';
@@ -33,6 +30,9 @@ import 'package:uuid/uuid.dart';
 /// Provides methods for initializing the SDK, authenticating users, managing terminals, and creating purchases.
 abstract class NearpayHelper {
   NearpayUser? currentUser;
+  bool? hasNfc;
+  bool? isLocationPermissionGranted;
+  bool? isPhonePermissionGranted;
 
   /// Initialize NearPay SDK
   Future<NearpayHelper?> initNearPay();
@@ -105,11 +105,18 @@ abstract class NearpayHelper {
   /// [terminal] - The terminal to set as connected.
   void setConnectedTerminal(TerminalConnectionModel? terminal);
 
-  /// Is current device supported for NearPay?
-  Future<bool> isDeviceSupported();
+  // /// Is current device supported for NearPay?
+  // Future<bool> isDeviceSupported();
 
   // Is app has necessary permissions
-  Future<bool> hasNecessaryPermissions();
+  //
+  Future<bool> hasNecessaryPermissions({
+    VoidCallback? onPermissionDenied,
+    VoidCallback? onPhonePermissionGranted,
+    VoidCallback? onLocationPermissionGranted,
+    VoidCallback? onPhonePermissionDenied,
+    VoidCallback? onLocationPermissionDenied,
+  });
 
   /// Check NFC hardware and enabled state.
   /// Returns a map with keys:
@@ -133,6 +140,15 @@ abstract class NearpayHelper {
 class NearpayHelperImpl implements NearpayHelper {
   @override
   NearpayUser? currentUser;
+
+  @override
+  bool? hasNfc;
+
+  @override
+  bool? isLocationPermissionGranted;
+
+  @override
+  bool? isPhonePermissionGranted;
 
   static final FlutterTerminalSdk _terminalSdk = FlutterTerminalSdk();
   static TerminalConnectionModel? _connectedTerminal;
@@ -167,37 +183,50 @@ class NearpayHelperImpl implements NearpayHelper {
 
   /// Initialize the NearPay SDK with the required configurations.
   @override
-  Future<NearpayHelper?> initNearPay() async {
+  Future<NearpayHelper?> initNearPay({
+    VoidCallback? onPermissionDenied,
+    VoidCallback? onPhonePermissionGranted,
+    VoidCallback? onLocationPermissionGranted,
+    VoidCallback? onPhonePermissionDenied,
+    VoidCallback? onLocationPermissionDenied,
+  }) async {
     try {
       // Avoid unnecessary re-initialization
       if (_terminalSdk.isInitialized) {
         return this;
       }
 
-      // Run permission checks and NFC check concurrently to reduce wait time.
+      if (!GetIt.I.isRegistered<NearpayHelper>()) {
+        GetIt.I.registerSingleton<NearpayHelper>(this);
+      }
+
+      // First check permissions (which may prompt user), then check NFC
       // Note: `hasNecessaryPermissions()` internally requests permissions
-      // sequentially to avoid platform permission request collisions; running
-      // the NFC check concurrently is safe since it doesn't prompt the user.
-      final List<bool> checks = await Future.wait<bool>(<Future<bool>>[
-        hasNecessaryPermissions(),
-        isNfcEnabled(),
-      ]);
+      // sequentially and may prompt the user, so we need to wait for it to complete
+      // before proceeding with other checks.
+      final bool hasPermissions = await hasNecessaryPermissions(
+        onPermissionDenied: onPermissionDenied,
+        onPhonePermissionGranted: onPhonePermissionGranted,
+        onLocationPermissionGranted: onLocationPermissionGranted,
+        onPhonePermissionDenied: onPhonePermissionDenied,
+        onLocationPermissionDenied: onLocationPermissionDenied,
+      );
+      final bool nfcAvailable = await isNfcEnabled();
 
-      final bool hasPermissions = checks.isNotEmpty ? checks[0] : false;
-      final bool nfcAvailable = checks.length > 1 ? checks[1] : false;
-
-      if (!hasPermissions) {
+      if (!hasPermissions || !nfcAvailable) {
         logger
             .i('Necessary permissions not granted for NearPay initialization.');
+
         return null;
       }
 
-      if (!nfcAvailable) {
-        logger.i(
-          'NFC not available or not enabled on this device. Aborting NearPay init.',
-        );
-        return null;
-      }
+      // if (!nfcAvailable) {
+      //   logger.i(
+      //     'NFC not available or not enabled on this device. Aborting NearPay init.',
+      //   );
+      //       hasNfc = nfcAvailable;
+      //   return null;
+      // }
       // Initialize the terminal SDK
       await _terminalSdk.initialize(
         environment: Environment.sandbox,
@@ -206,11 +235,7 @@ class NearpayHelperImpl implements NearpayHelper {
         country: Country.sa,
       );
 
-      if (GetIt.I.isRegistered<NearpayHelper>()) {
-        GetIt.I.unregister<NearpayHelper>();
-      }
-
-      return GetIt.I.registerSingleton<NearpayHelper>(this);
+      return this;
     } catch (e, s) {
       await Sentry.captureException(
         e,
@@ -586,41 +611,41 @@ class NearpayHelperImpl implements NearpayHelper {
     }
   }
 
-  @override
-  Future<bool> isDeviceSupported() async {
-    try {
-      bool hasNFC = false;
-      List<PermissionStatus> supportedPermissions = <PermissionStatus>[];
+  // @override
+  // Future<bool> isDeviceSupported() async {
+  //   try {
+  //     bool hasNFC = false;
+  //     List<PermissionStatus> supportedPermissions = <PermissionStatus>[];
 
-      // 4- Check if all supported permissions are granted by the terminal SDK
-      await Future.wait(<Future<void>>[
-        _terminalSdk.checkRequiredPermissions().then(
-              (List<PermissionStatus> permissions) =>
-                  supportedPermissions = permissions,
-            ),
-        _terminalSdk
-            .isNfcEnabled()
-            .then((bool isSupported) => hasNFC = isSupported),
-      ]);
+  //     // 4- Check if all supported permissions are granted by the terminal SDK
+  //     await Future.wait(<Future<void>>[
+  //       _terminalSdk.checkRequiredPermissions().then(
+  //             (List<PermissionStatus> permissions) =>
+  //                 supportedPermissions = permissions,
+  //           ),
+  //       _terminalSdk
+  //           .isNfcEnabled()
+  //           .then((bool isSupported) => hasNFC = isSupported),
+  //     ]);
 
-      logger.i(
-        'Device NFC support: $hasNFC, Permissions: $supportedPermissions',
-      );
+  //     logger.i(
+  //       'Device NFC support: $hasNFC, Permissions: $supportedPermissions',
+  //     );
 
-      // 5- Check if all supported permissions are granted
-      return hasNFC &&
-          supportedPermissions.every((PermissionStatus status) {
-            logger.i(
-              'Permission status: ${status.permission} - ${status.isGranted}',
-            );
-            return status.isGranted ?? false;
-          });
-    } catch (e, s) {
-      await Sentry.captureException(e, stackTrace: s);
-      logger.e('Error checking device support: $e', error: e, stackTrace: s);
-      return false;
-    }
-  }
+  //     // 5- Check if all supported permissions are granted
+  //     return hasNFC &&
+  //         supportedPermissions.every((PermissionStatus status) {
+  //           logger.i(
+  //             'Permission status: ${status.permission} - ${status.isGranted}',
+  //           );
+  //           return status.isGranted ?? false;
+  //         });
+  //   } catch (e, s) {
+  //     await Sentry.captureException(e, stackTrace: s);
+  //     logger.e('Error checking device support: $e', error: e, stackTrace: s);
+  //     return false;
+  //   }
+  // }
 
   @override
   Future<bool> isNfcEnabled() async {
@@ -632,6 +657,7 @@ class NearpayHelperImpl implements NearpayHelper {
       }
 
       final bool available = await NfcManager.instance.isAvailable();
+      hasNfc = available;
       return available;
     } catch (e, s) {
       await Sentry.captureException(e, stackTrace: s);
@@ -641,43 +667,81 @@ class NearpayHelperImpl implements NearpayHelper {
   }
 
   @override
-  Future<bool> hasNecessaryPermissions() async {
+  Future<bool> hasNecessaryPermissions({
+    VoidCallback? onPermissionDenied,
+    VoidCallback? onPhonePermissionGranted,
+    VoidCallback? onLocationPermissionGranted,
+    VoidCallback? onPhonePermissionDenied,
+    VoidCallback? onLocationPermissionDenied,
+  }) async {
     // 1- First, check if the platform is Android
     if (!Platform.isAndroid) {
       return false;
     }
 
-    final List<Tuple2<AppPermission, bool>> permissions =
-        <Tuple2<AppPermission, bool>>[
-      const Tuple2<AppPermission, bool>(AppPermission.location, false),
-      const Tuple2<AppPermission, bool>(AppPermission.phone, false),
-    ];
-
-    // Request permissions sequentially to avoid concurrent permission
+    bool isPermissionDenied = false;
+    // 2- Request permissions sequentially to avoid concurrent permission
     // request collisions which cause PlatformException: "A request for
     // permissions is already running". The helper only requests one
     // permission at a time under the hood.
-    for (int i = 0; i < permissions.length; i++) {
-      final Tuple2<AppPermission, bool> permission = permissions[i];
 
-      final bool granted = await AppPermissionHelper.requestPermission(
-        appPermission: permission.value1,
-      );
+    // Check Location Permission
+    final bool locationGranted = await AppPermissionHelper.requestPermission(
+      appPermission: AppPermission.location,
+      onGranted: () {
+        isLocationPermissionGranted = true;
+        onLocationPermissionGranted?.call();
+      },
+      onDenied: () {
+        onLocationPermissionDenied?.call();
+      },
+      onPermanentlyDenied: () {
+        onLocationPermissionDenied?.call();
+      },
+    );
 
-      if (granted) {
-        permissions[i] = Tuple2<AppPermission, bool>(permission.value1, true);
-      } else {
-        logger.i('Permission not granted: ${permission.value1}');
-      }
+    if (locationGranted) {
+      isLocationPermissionGranted = true;
+    } else {
+      isPermissionDenied = true;
     }
 
-    // 3- Check if all required permissions are granted
-    if (permissions.any((Tuple2<AppPermission, bool> p) => !p.value2)) {
-      logger.i('Required permissions not granted: $permissions');
-      return false;
+    final bool phoneGranted = await AppPermissionHelper.requestPermission(
+      appPermission: AppPermission.phone,
+      onGranted: () {
+        isPhonePermissionGranted = true;
+        onPhonePermissionGranted?.call();
+      },
+      onDenied: () {
+        onPhonePermissionDenied?.call();
+      },
+      onPermanentlyDenied: () {
+        onPhonePermissionDenied?.call();
+      },
+    );
+
+    if (phoneGranted) {
+      isPhonePermissionGranted = true;
     } else {
-      logger.i('All required permissions granted: $permissions');
+      isPermissionDenied = true;
+    }
+
+    if (isPermissionDenied) {
+      onPermissionDenied?.call();
+    }
+
+    // 4- Check if all required permissions are granted
+    if (isLocationPermissionGranted == true &&
+        isPhonePermissionGranted == true) {
+      logger.i('All required permissions granted: '
+          'Location: $isLocationPermissionGranted, '
+          'Phone: $isPhonePermissionGranted');
       return true;
+    } else {
+      logger.i('Required permissions not granted: '
+          'Location: $isLocationPermissionGranted, '
+          'Phone: $isPhonePermissionGranted');
+      return false;
     }
   }
 

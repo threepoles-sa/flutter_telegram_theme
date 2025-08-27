@@ -362,7 +362,7 @@ class CustomBottomSheet {
                                       ),
                                     ),
                                     const SizedBox(width: 8),
-                                    Text(LocaleKeys.pay_via_nfc.tr()),
+                                    Text(LocaleKeys.pay_via_smart_pay.tr()),
                                   ],
                                 ),
                                 controlAffinity:

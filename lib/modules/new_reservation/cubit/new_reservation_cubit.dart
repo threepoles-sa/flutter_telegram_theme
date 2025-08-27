@@ -114,14 +114,26 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   Future<void> initNearPay() async {
     nearpayHelper = GetIt.I.getSafe<NearpayHelper>() ??
-        await NearpayHelperImpl().initNearPay();
+        await NearpayHelperImpl().initNearPay(
+          onLocationPermissionGranted: () =>
+              emit(state.copyWith(isLocationPermissionGranted: true)),
+          onLocationPermissionDenied: () =>
+              emit(state.copyWith(isLocationPermissionGranted: false)),
+          onPhonePermissionGranted: () =>
+              emit(state.copyWith(isPhonePermissionGranted: true)),
+          onPhonePermissionDenied: () =>
+              emit(state.copyWith(isPhonePermissionGranted: false)),
+        );
 
-    checkPosReadiness();
+    checkPosReadiness(askPermission: false);
   }
 
   /// Check POS readiness including NFC, permissions, and device support.
   /// Returns `null` when successful, or an error message when something failed.
-  Future<String?> checkPosReadiness() async {
+  Future<String?> checkPosReadiness({
+    bool askPermission = true,
+    VoidCallback? onPermissionDenied,
+  }) async {
     try {
       logger.i('Checking POS readiness...');
 
@@ -135,8 +147,16 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       String? errorMessage;
 
       // Check NFC availability
-      hasNfc = await NearpayHelperImpl().isNfcEnabled();
-      hasPermissions = await NearpayHelperImpl().hasNecessaryPermissions();
+      hasNfc = askPermission
+          ? await nearpayHelper?.isNfcEnabled()
+          : nearpayHelper?.hasNfc;
+
+      hasPermissions = askPermission
+          ? await nearpayHelper?.hasNecessaryPermissions(
+              onPermissionDenied: onPermissionDenied,
+            )
+          : (nearpayHelper?.isPhonePermissionGranted == true &&
+              nearpayHelper?.isLocationPermissionGranted == true);
 
       // Concurrently get profile and check device activation; capture any ApiException messages
       await Future.wait(<Future<void>>[
@@ -157,11 +177,16 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         ),
       ]);
 
+      if (hasNfc == true &&
+          hasPermissions == true &&
+          isDeviceActivated == true) {
+        nearpayHelper?.initNearPay();
+      }
+
       // Update state with POS readiness information
       emit(
         state.copyWith(
           hasNfc: hasNfc,
-          hasNecessaryPermissions: hasPermissions,
           isDeviceActivated: isDeviceActivated,
           posProfile: posProfile,
           posReadinessStatus: errorMessage == null
@@ -183,11 +208,15 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     }
   }
 
-  Future<bool> hasPosPermissions() async {
+  Future<bool> hasPosPermissions({VoidCallback? onPermissionDenied}) async {
     try {
-      final bool hasPermissions =
-          await NearpayHelperImpl().hasNecessaryPermissions();
-      emit(state.copyWith(hasNecessaryPermissions: hasPermissions));
+
+      final bool hasPermissions = await nearpayHelper?.hasNecessaryPermissions(
+            onPermissionDenied: onPermissionDenied,
+          ) ??
+          await NearpayHelperImpl().hasNecessaryPermissions(
+            onPermissionDenied: onPermissionDenied,
+          );
       return hasPermissions;
     } catch (e) {
       return false;
@@ -252,6 +281,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   Future<Either<String, NewReservationState>> insertSalonData({
     required UserPreferences userPreferences,
     String? currentSpecialistId,
+    VoidCallback? onPermissionDenied,
   }) async {
     if (isDemoMode) {
       return Right<String, NewReservationState>(state);
@@ -304,7 +334,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
       // Initialize NearPay if needed
       if (shouldInitNearPay && nearpayHelper != null)
-        nearpayHelper!.hasNecessaryPermissions().then(
+        nearpayHelper!
+            .hasNecessaryPermissions(onPermissionDenied: onPermissionDenied)
+            .then(
               (bool value) => nearpayHelper?.initNearPay(),
             ),
 
@@ -1009,6 +1041,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         }
       }
 
+      // return Left<String, bool>('Test Error');
+
       // Show a loading indicator while the reader is waiting, then close it
       // once the reader is displayed (so user can tap/enter PIN on device).
       Completer<void>? readerWaitingCompleter;
@@ -1089,7 +1123,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
     final bool isDeviceSupported =
         nearpayHelper?.isNearpayInitialized == true &&
-            (await nearpayHelper?.isDeviceSupported() ?? false);
+            (await nearpayHelper?.hasNecessaryPermissions() ?? false);
     return isDeviceSupported &&
             _appServices.deviceId != null &&
             state.posProfile?.status.isActive == true

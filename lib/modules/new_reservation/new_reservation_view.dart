@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -16,6 +18,7 @@ import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:lottie/lottie.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -62,6 +65,7 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -316,8 +320,9 @@ class _NewReservationViewState extends State<NewReservationView> {
                             ),
                             onConfirmReservation: (
                               BuildContext ctx,
-                              SalonSettings salonSettings,
-                            ) =>
+                              SalonSettings salonSettings, {
+                              bool isRetrying = false,
+                            }) =>
                                 NewReservationHelpers.onConfirmReservation(
                               context: ctx,
                               salonSettings: salonSettings,
@@ -330,6 +335,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                               dateFieldController: dateFieldController,
                               defaultPaymentMethod: userSettingsCubit
                                   .state.userPreferences.defaultPaymentMethod,
+                              isRetrying: isRetrying,
                               handleCreatedReservation: ({
                                 required BuildContext context,
                                 required StackRouter appRouter,
