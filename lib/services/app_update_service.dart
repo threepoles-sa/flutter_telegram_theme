@@ -474,72 +474,71 @@ class AppUpdateService {
       CustomBottomSheet.show(
         context,
         height: 400,
-        useRootNavigator:true,
+        useRootNavigator: true,
         title: storeUrl == null
             ? LocaleKeys.update_ready.tr()
             : LocaleKeys.update_available.tr(),
         widget: (BuildContext ctx) => SafeArea(
-          child: Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                Lottie.asset(
-                  _updateLottieAsset,
-                  height: 80,
-                  width: 80,
-                  repeat: true,
-                  frameRate: FrameRate.max,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  storeUrl == null
-                      ? LocaleKeys.update_ready_desc.tr()
-                      : LocaleKeys.update_available_desc.tr(),
-                  style: const TextStyle(fontSize: 15.0),
-                ),
-                const Spacer(),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: <Widget>[
-                    Expanded(
-                      child: ElevatedButton(
-                        style: kElevatedOutlinedButtonTheme,
-                        onPressed: () {
-                          if (ctx.mounted) {
-                            Navigator.of(ctx).pop();
-                          }
-                        },
-                        child: Text(LocaleKeys.later.tr()),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: <Widget>[
+              Lottie.asset(
+                _updateLottieAsset,
+                height: 80,
+                width: 80,
+                repeat: true,
+                frameRate: FrameRate.max,
+              ),
+              kGap15,
+              Text(
+                storeUrl == null
+                    ? LocaleKeys.update_ready_desc.tr()
+                    : LocaleKeys.update_available_desc.tr(),
+                style: const TextStyle(fontSize: 15.0),
+                softWrap: true,
+              ),
+              const Spacer(),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: <Widget>[
+                  Expanded(
+                    child: ElevatedButton(
+                      style: kElevatedOutlinedButtonTheme,
+                      onPressed: () {
+                        if (ctx.mounted) {
+                          Navigator.of(ctx).pop();
+                        }
+                      },
+                      child: Text(LocaleKeys.later.tr()),
+                    ),
+                  ),
+                  kHorizontalSpace,
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        if (ctx.mounted) {
+                          Navigator.of(ctx).pop();
+                        }
+          
+                        if (storeUrl != null) {
+                          await _completeIosUpdate(storeUrl);
+                        } else {
+                          await _completeAndroidUpdate();
+                        }
+                      },
+                      child: Text(
+                        storeUrl == null
+                            ? LocaleKeys.restart_now.tr()
+                            : LocaleKeys.update.tr(),
+                        softWrap: true,
+                        textAlign: TextAlign.center,
                       ),
                     ),
-                    kHorizontalSpace,
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () async {
-                          if (ctx.mounted) {
-                            Navigator.of(ctx).pop();
-                          }
-
-                          if (storeUrl != null) {
-                            await _completeIosUpdate(storeUrl);
-                          } else {
-                            await _completeAndroidUpdate();
-                          }
-                        },
-                        child: Text(
-                          storeUrl == null
-                              ? LocaleKeys.restart_now.tr()
-                              : LocaleKeys.update.tr(),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ).whenComplete(() {
