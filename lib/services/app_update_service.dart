@@ -42,6 +42,9 @@ class AppUpdateService {
   StreamController<PlayxDownloadInfo?>? _fakeDownloadController;
   int _contextRetryAttempts = 0;
   static const int _maxContextRetryAttempts = 20;
+  // Tracks if the user explicitly deferred (pressed "Later") so we don't
+  // immediately re-show the sheet in the same session / until next update cycle.
+  bool _userDeferredUpdate = false;
 
   Future<void> checkAndShowPlayInAppUpdate() async {
     if (_isCheckingForUpdate) {
@@ -391,6 +394,10 @@ class AppUpdateService {
 
   void _scheduleSheetDisplay({String? storeUrl}) {
     debugPrint('Scheduling sheet display...');
+    if (_userDeferredUpdate) {
+      debugPrint('User deferred update; skipping sheet scheduling.');
+      return;
+    }
     if (!_hasShownInstalledSheet) {
       _hasShownInstalledSheet = true;
     }
@@ -415,6 +422,11 @@ class AppUpdateService {
     String? storeUrl,
   }) async {
     debugPrint('Attempting to show sheet (attempt $attempt/$maxAttempts)');
+
+    if (_userDeferredUpdate) {
+      debugPrint('User deferred update; aborting further sheet attempts.');
+      return;
+    }
 
     // Use the improved context getter
     final BuildContext? navCtx = await _getValidContext();
@@ -506,6 +518,11 @@ class AppUpdateService {
                     child: ElevatedButton(
                       style: kElevatedOutlinedButtonTheme,
                       onPressed: () {
+                        // Mark that user explicitly deferred this update session.
+                        _userDeferredUpdate = true;
+                        // Cancel any pending timer retries.
+                        _showSheetTimer?.cancel();
+                        _showSheetTimer = null;
                         if (ctx.mounted) {
                           Navigator.of(ctx).pop();
                         }
@@ -520,7 +537,7 @@ class AppUpdateService {
                         if (ctx.mounted) {
                           Navigator.of(ctx).pop();
                         }
-          
+
                         if (storeUrl != null) {
                           await _completeIosUpdate(storeUrl);
                         } else {
@@ -542,7 +559,10 @@ class AppUpdateService {
           ),
         ),
       ).whenComplete(() {
-        _hasShownInstalledSheet = false;
+        // Only allow re-showing if user did NOT explicitly defer.
+        if (!_userDeferredUpdate) {
+          _hasShownInstalledSheet = false;
+        }
       });
     } catch (e, st) {
       debugPrint('Failed to show installed sheet: $e');
@@ -562,6 +582,8 @@ class AppUpdateService {
       res.when(
         success: (bool opened) {
           debugPrint('openStore result: $opened');
+          // Reset deferral state since user opted to update.
+          _userDeferredUpdate = false;
         },
         error: (PlayxVersionUpdateError err) async {
           debugPrint('openStore error: ${err.message}');
@@ -595,6 +617,7 @@ class AppUpdateService {
       res.when(
         success: (bool started) {
           debugPrint('completeFlexibleUpdate() result: $started');
+          _userDeferredUpdate = false;
         },
         error: (PlayxVersionUpdateError error) async {
           debugPrint('completeFlexibleUpdate error: ${error.message}');
@@ -673,6 +696,7 @@ class AppUpdateService {
     _contextRetryAttempts = 0;
     _fakeDownloadController?.close();
     _fakeDownloadController = null;
+    _userDeferredUpdate = false;
 
     if (GetIt.I.isRegistered<AppUpdateService>()) {
       GetIt.I.unregister<AppUpdateService>();
