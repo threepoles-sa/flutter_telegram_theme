@@ -601,6 +601,14 @@ class ListsView extends StatelessWidget {
                               textStyle: titleStyle,
                               icon: Icons.account_balance_wallet_outlined,
                             ),
+                          // 6.4- Subscriptions
+                          getRowItem(
+                            onTap: () async =>
+                                context.pushRoute(SubscriptionsRoute()),
+                            title: LocaleKeys.subscriptions.tr(),
+                            textStyle: titleStyle,
+                            icon: Icons.subscriptions,
+                          ),
                         ],
                       ),
                     ),
@@ -763,15 +771,7 @@ class ListsView extends StatelessWidget {
                             textStyle: titleStyle,
                             icon: Icons.call_outlined,
                           ),
-                          // 10.3- Subscriptions
-                          getRowItem(
-                            onTap: () async =>
-                                context.pushRoute(SubscriptionsRoute()),
-                            title: LocaleKeys.subscriptions.tr(),
-                            textStyle: titleStyle,
-                            icon: Icons.subscriptions,
-                          ),
-                          // 10.4- Terms and conditions
+                          // 10.3- Terms and conditions
                           getRowItem(
                             onTap: () async => context.pushRoute(
                               const TermsAndConditionsRoute(),
@@ -780,7 +780,7 @@ class ListsView extends StatelessWidget {
                             textStyle: titleStyle,
                             icon: Icons.gavel,
                           ),
-                          // 10.5- Help Center
+                          // 10.4- Help Center
                           getRowItem(
                             onTap: () async => context.pushRoute(
                               HelpCenterRoute(),
@@ -789,7 +789,7 @@ class ListsView extends StatelessWidget {
                             textStyle: titleStyle,
                             icon: Icons.help_outline,
                           ),
-                          // 10.6- Switch account
+                          // 10.5- Switch account
                           getRowItem(
                             onTap: () => isFunctionAccessible(context)
                                 ? appRouter.push(const SwitchAccountRoute())
@@ -798,7 +798,7 @@ class ListsView extends StatelessWidget {
                             textStyle: titleStyle,
                             icon: Icons.swap_horiz_outlined,
                           ),
-                          // 10.7- Logout
+                          // 10.6- Logout
                           getRowItem(
                             onTap: () async {
                               final TextTheme textTheme =

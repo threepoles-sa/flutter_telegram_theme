@@ -15,13 +15,9 @@ class PlanSubscribeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: SizedBox(
-          height: 56,
-          width: double.infinity,
-          child: FilledButton(
-            onPressed: enabled ? onPressed : null,
-            child: Text(label),
-          ),
+        child: ElevatedButton(
+          onPressed: enabled ? onPressed : null,
+          child: Text(label),
         ),
       );
 }
