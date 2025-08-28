@@ -54,6 +54,7 @@ class DeviceCard extends StatelessWidget {
                 Row(
                   spacing: 12,
                   children: <Widget>[
+                    // Device Icon
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
@@ -66,53 +67,62 @@ class DeviceCard extends StatelessWidget {
                         size: 24,
                       ),
                     ),
-                    Column(
-                      spacing: 4,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          device.name,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
+                    
+                    // Device Name and Model
+                    Expanded(
+                      child: Column(
+                        spacing: 4,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            device.name,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
-                        Row(
-                          spacing: 8,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: <Widget>[
-                            if (device.model.isNotBlank)
-                              Text(
-                                device.model ?? '',
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  color: kGrayColor,
-                                ),
-                              ),
-                            if (isCurrentDevice)
-                              Skeleton.ignore(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: kGreenColor.withAlpha(25),
-                                    borderRadius: BorderRadius.circular(4),
-                                    border: Border.all(color: kGreenColor),
-                                  ),
+                          Row(
+                            spacing: 8,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              if (device.model.isNotBlank)
+                                Flexible(
                                   child: Text(
-                                    LocaleKeys.current_device.tr(),
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: kGreenColor,
-                                      fontWeight: FontWeight.w600,
+                                    device.model ?? '',
+                                    style: theme.textTheme.bodyLarge?.copyWith(
+                                      color: kGrayColor,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                    softWrap: true,
+                                    maxLines: 3,
+                                  ),
+                                ),
+                              if (isCurrentDevice)
+                                Skeleton.ignore(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: kGreenColor.withAlpha(25),
+                                      borderRadius: BorderRadius.circular(4),
+                                      border: Border.all(color: kGreenColor),
+                                    ),
+                                    child: Text(
+                                      LocaleKeys.current_device.tr(),
+                                      style:
+                                          theme.textTheme.bodySmall?.copyWith(
+                                        color: kGreenColor,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                          ],
-                        ),
-                      ],
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                    const Spacer(),
                     if (isSelectable) _buildStatusIndicator(theme),
                   ],
                 ),

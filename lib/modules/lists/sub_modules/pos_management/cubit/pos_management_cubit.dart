@@ -15,6 +15,7 @@ import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/app_permission_helper.dart';
 
 part 'pos_management_state.dart';
@@ -46,7 +47,7 @@ class PosManagementCubit extends Cubit<PosManagementState> {
             ),
       retrieveDevices(refresh: true),
       fetchPosProfile(),
-      // getCurrentDevice(),
+      fetchCurrentDevice(),
     ]);
 
     final bool hasLocationPermission =
@@ -163,10 +164,12 @@ class PosManagementCubit extends Cubit<PosManagementState> {
 
       await _posRepository
           .updatePosDeviceStatus(deviceId: deviceId, isActive: connect)
-          .then((Either<ApiException, void> res) => res.fold(
-                (ApiException e) => errorMessage = e.message,
-                (_) => success = true,
-              ),);
+          .then(
+            (Either<ApiException, void> res) => res.fold(
+              (ApiException e) => errorMessage = e.message,
+              (_) => success = true,
+            ),
+          );
 
       if (!success) {
         if (!isClosed) {
@@ -180,8 +183,7 @@ class PosManagementCubit extends Cubit<PosManagementState> {
           );
         }
 
-        return errorMessage ??
-            LocaleKeys.failed_to_update_device_status.tr();
+        return errorMessage ?? LocaleKeys.failed_to_update_device_status.tr();
       }
 
       // Update local list to reflect the new selection state on success.
@@ -245,29 +247,31 @@ class PosManagementCubit extends Cubit<PosManagementState> {
     );
   }
 
-  // /// Fetches the active/current device from the repository and updates state.
-  // ///
-  // /// Returns the [DeviceModel] if found, otherwise null.
-  // Future<DeviceModel?> getCurrentDevice() async {
-  //   final String? deviceId = _appServices?.deviceId;
+  /// Fetches the active/current device from the repository and updates state.
+  ///
+  /// Returns the [DeviceModel] if found, otherwise null.
+  Future<DeviceModel?> fetchCurrentDevice() async {
+    final String? deviceId = _appServices?.deviceId;
 
-  //   if (isClosed || deviceId == null) {
-  //     return null;
-  //   }
+    if (isClosed || deviceId == null) {
+      return null;
+    }
 
-  //   DeviceModel? current;
+    DeviceModel? current;
 
-  //   await _posRepository.getDeviceById(deviceId).then(
-  //         (Either<ApiException, DeviceModel?> value) => value.fold(
-  //           (ApiException error) => current = null,
-  //           (DeviceModel? data) => current = data,
-  //         ),
-  //       );
+    await _posRepository.isCurrentDevicePos(deviceId).then(
+          (Either<ApiException, DeviceModel?> value) => value.fold(
+            (ApiException error) => current = null,
+            (DeviceModel? data) => current = data,
+          ),
+        );
 
-  //   if (!isClosed) {
-  //     emit(state.copyWith(currentDevice: current));
-  //   }
+    logger.i('Current device: $current');
 
-  //   return current;
-  // }
+    if (!isClosed) {
+      emit(state.copyWith(currentDevice: current));
+    }
+
+    return current;
+  }
 }

@@ -88,8 +88,9 @@ class PosRepository extends AbstractRepository {
                 : QueryList<DeviceModel>(
                     data: raw
                         .map(
-                          (dynamic e) =>
-                              DeviceModel.fromResponse(e as Map<String, dynamic>),
+                          (dynamic e) => DeviceModel.fromResponse(
+                            e as Map<String, dynamic>,
+                          ),
                         )
                         .toList(),
                   ),
@@ -227,7 +228,8 @@ class PosRepository extends AbstractRepository {
 
       return Left<ApiException, void>(
         UnknownException(
-          message: response.data?['message'] ?? LocaleKeys.failed_to_update_device_status.tr(),
+          message: response.data?['message'] ??
+              LocaleKeys.failed_to_update_device_status.tr(),
           url: response.requestOptions.uri.toString(),
         ),
       );
@@ -245,7 +247,9 @@ class PosRepository extends AbstractRepository {
   }
 
   /// Is this device currently active?
-  Future<Either<ApiException, bool>> isCurrentDevicePos(String deviceId) async {
+  Future<Either<ApiException, DeviceModel>> isCurrentDevicePos(
+    String deviceId,
+  ) async {
     final String endpoint = Endpoints.checkCurrentActiveDevice;
 
     try {
@@ -255,9 +259,32 @@ class PosRepository extends AbstractRepository {
       );
 
       if (response.isSuccessful) {
-        return Right<ApiException, bool>(response.data?['is_active'] ?? false);
+        DeviceModel? device;
+        final Map<String, dynamic> deviceData =
+            response.data?['device'] as Map<String, dynamic>? ??
+                <String, dynamic>{};
+
+        if (deviceData.isNotEmpty) {
+          device = DeviceModel(
+            id: deviceData['id']?.toString() ?? '',
+            name: deviceData['device_name']?.toString() ?? '',
+            model: deviceData['device_model']?.toString(),
+            isSelected: response.data?['is_active_device'] == true,
+            deviceId: '',
+          );
+        } else {
+          device = const DeviceModel(
+            id: '',
+            name: '',
+            model: '',
+            isSelected: false,
+            deviceId: '',
+          );
+        }
+
+        return Right<ApiException, DeviceModel>(device);
       } else {
-        return Left<ApiException, bool>(
+        return Left<ApiException, DeviceModel>(
           UnknownException(
             message:
                 response.data?['message'] ?? LocaleKeys.error_happened.tr(),
@@ -266,10 +293,10 @@ class PosRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (e) {
-      return Left<ApiException, bool>(e);
+      return Left<ApiException, DeviceModel>(e);
     } catch (e, s) {
       logger.e('Error registering pos device', error: e, stackTrace: s);
-      return Left<ApiException, bool>(
+      return Left<ApiException, DeviceModel>(
         UnknownException(
           message: LocaleKeys.error_happened.tr(),
           url: endpoint,

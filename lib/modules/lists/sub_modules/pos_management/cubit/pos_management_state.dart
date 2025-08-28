@@ -5,6 +5,12 @@ class PosManagementState extends Equatable {
   final RequestStatus profileStatus;
   final RequestStatus moduleStatus;
   final QueryList<DeviceModel>? devices;
+
+  /// The currently selected device for the user (may be `null`).
+  ///
+  /// Used by the UI to identify/highlight the user's active POS device
+  /// (for example showing a "current" badge or preselecting it in lists).
+  /// This is an in-memory state value — update via `copyWith` when changing.
   final DeviceModel? currentDevice;
   final String? errorMessage;
   final bool hasNFC;
