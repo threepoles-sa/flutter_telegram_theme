@@ -937,5 +937,9 @@
   "update_ready": "Update ready",
   "update_available": "Update available",
   "update_ready_desc": "The update has been installed and is ready. Restart the app to apply the update.",
-  "update_available_desc": "A new version is available on the App Store."
+  "update_available_desc": "A new version is available on the App Store.",
+  "subscriptions": "Subscriptions",
+  "subscribe_now": "Subscribe Now",
+  "most_popular": "Most Popular",
+  "month": "Month"
 }

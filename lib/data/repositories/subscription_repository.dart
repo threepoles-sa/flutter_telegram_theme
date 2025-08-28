@@ -1,129 +1,112 @@
 import 'package:dartz/dartz.dart';
-import 'package:salon_template/constants/endpoints.dart';
-import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
-import 'package:sharik_app_core/data/models/account_subscription.dart';
-import 'package:sharik_app_core/data/models/subscription_discount.dart';
-import 'package:sharik_app_core/data/models/subscription_record.dart';
+import 'package:sharik_app_core/data/models/subscription_model.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class SubscriptionRepository extends AbstractRepository {
-  final String subscriptionEndpoint = Endpoints.subscription;
-  final String subscriptionDiscountEndpoint = Endpoints.subscriptionDiscount;
-
   SubscriptionRepository({
     required super.apiBaseHelper,
-    required super.salonId,
-    required super.userId,
+    super.salonId,
+    super.userId,
   });
 
-  /// Create new [AccountSubscription].
-  /// - [subscription] is the subscription to be created.
-  ///
-  /// Returns the id of the subscription.
-  Future<Either<ApiException, SubscriptionRecord>> createSubscription(
-    SubscriptionRecord subscription,
-  ) async {
-    try {
-      final Map<String, dynamic> response = await apiBaseHelper.post(
-        endpoint: subscriptionEndpoint,
-        body: <String, Object?>{
-          'salon_id': salonId,
-          'subscription_duration': subscription.duration,
-          'subscription_type': subscription.subscriptionType,
-          'status': 'active',
-          'start_date': subscription.startDate.toServerDateOnlyFormat,
-          'end_date': subscription.endDate.toServerDateOnlyFormat,
-        },
-      ).then(
-        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-      );
-
-      if (response['data'] != null) {
-        return Right<ApiException, SubscriptionRecord>(
-          SubscriptionRecord.fromAttributesResponse(response['data']),
-        );
-      } else {
-        return Left<ApiException, SubscriptionRecord>(
-          UnknownException(
-            message: response['message'],
-            url: subscriptionEndpoint,
-          ),
-        );
-      }
-    } on ApiException catch (error) {
-      return Left<ApiException, SubscriptionRecord>(error);
-    } catch (error) {
-      return Left<ApiException, SubscriptionRecord>(
-        UnknownException(message: error.toString(), url: subscriptionEndpoint),
-      );
-    }
-  }
-
   /// Get all subscriptions history.
-  Future<Either<ApiException, List<AccountSubscription>>>
-      getSubscriptions() async {
+  Future<Either<ApiException, List<SubscriptionModel>>>
+      getSubscriptionsHistory() async {
     try {
-      final List<AccountSubscription> subscriptions = <AccountSubscription>[];
-      final Map<String, dynamic> response = await apiBaseHelper.get(
-        endpoint: subscriptionEndpoint,
-        queryParameters: <String, dynamic>{
-          'salon_id': salonId,
-        },
-      ).then(
-        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-      );
-
-      if (response['data'] != null) {
-        for (final Map<String, dynamic> item in response['data']) {
-          subscriptions.add(AccountSubscription.fromMap(item));
-        }
-      }
-      return Right<ApiException, List<AccountSubscription>>(subscriptions);
+      await Future<void>.delayed(const Duration(seconds: 1));
+      final List<SubscriptionModel> subscriptions = <SubscriptionModel>[
+        SubscriptionModel(
+          id: '1',
+          price: 299,
+          months: 3,
+          startDate: DateTime.now().subtract(const Duration(days: 210)),
+          endDate: DateTime.now().subtract(const Duration(days: 150)),
+          mostPopular: false,
+          savePercent: 0,
+          status: SubscriptionStatus.canceled,
+        ),
+        SubscriptionModel(
+          id: '2',
+          price: 599,
+          months: 6,
+          startDate: DateTime.now().subtract(const Duration(days: 150)),
+          endDate: DateTime.now().subtract(const Duration(days: 90)),
+          mostPopular: false,
+          savePercent: 15,
+          status: SubscriptionStatus.expired,
+        ),
+        SubscriptionModel(
+          id: '3',
+          price: 999,
+          months: 12,
+          startDate: DateTime.now().subtract(const Duration(days: 90)),
+          endDate: DateTime.now().subtract(const Duration(days: 30)),
+          mostPopular: true,
+          savePercent: 30,
+          status: SubscriptionStatus.expired,
+        ),
+        SubscriptionModel(
+          id: '3',
+          price: 999,
+          months: 12,
+          startDate: DateTime.now().subtract(const Duration(days: 30)),
+          endDate: DateTime.now().add(const Duration(days: 30)),
+          mostPopular: true,
+          savePercent: 30,
+          status: SubscriptionStatus.active,
+        ),
+      ];
+      return Right<ApiException, List<SubscriptionModel>>(subscriptions);
     } on ApiException catch (error) {
-      return Left<ApiException, List<AccountSubscription>>(error);
+      return Left<ApiException, List<SubscriptionModel>>(error);
     } catch (error) {
-      return Left<ApiException, List<AccountSubscription>>(
-        UnknownException(message: error.toString(), url: subscriptionEndpoint),
+      return Left<ApiException, List<SubscriptionModel>>(
+        UnknownException(message: error.toString()),
       );
     }
   }
 
-  /// Get [SubscriptionDiscount].
-  /// - [code] is the code of the discount.
-  Future<Either<ApiException, SubscriptionDiscount>> getSubscriptionDiscount(
-    String code,
-  ) async {
+  Future<Either<ApiException, List<SubscriptionModel>>>
+      getAvailablePlans() async {
     try {
-      final Map<String, dynamic> response = await apiBaseHelper.get(
-        endpoint: subscriptionDiscountEndpoint,
-        queryParameters: <String, dynamic>{
-          'code': code,
-        },
-      ).then(
-        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-      );
-
-      if (response['data'] != null) {
-        return Right<ApiException, SubscriptionDiscount>(
-          SubscriptionDiscount.fromResponse(response['data']),
-        );
-      } else {
-        return Left<ApiException, SubscriptionDiscount>(
-          UnknownException(
-            message: response['message'],
-            url: subscriptionDiscountEndpoint,
-          ),
-        );
-      }
-    } on ApiException catch (error) {
-      return Left<ApiException, SubscriptionDiscount>(error);
-    } catch (error) {
-      return Left<ApiException, SubscriptionDiscount>(
-        UnknownException(
-          message: error.toString(),
-          url: subscriptionDiscountEndpoint,
+      await Future<void>.delayed(const Duration(seconds: 1));
+      final List<SubscriptionModel> plans = <SubscriptionModel>[
+        SubscriptionModel(
+          id: 'plan_1',
+          price: 299,
+          months: 3,
+          startDate: DateTime.now(),
+          endDate: DateTime.now(),
+          mostPopular: false,
+          savePercent: 0,
+          status: SubscriptionStatus.active,
         ),
+        SubscriptionModel(
+          id: 'plan_2',
+          price: 599,
+          months: 6,
+          startDate: DateTime.now(),
+          endDate: DateTime.now(),
+          mostPopular: false,
+          savePercent: 15,
+          status: SubscriptionStatus.active,
+        ),
+        SubscriptionModel(
+          id: 'plan_3',
+          price: 999,
+          months: 12,
+          startDate: DateTime.now(),
+          endDate: DateTime.now(),
+          mostPopular: true,
+          savePercent: 30,
+          status: SubscriptionStatus.active,
+        ),
+      ];
+      return Right<ApiException, List<SubscriptionModel>>(plans);
+    } catch (error) {
+      return Left<ApiException, List<SubscriptionModel>>(
+        UnknownException(message: error.toString()),
       );
     }
   }

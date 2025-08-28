@@ -936,5 +936,9 @@
   "update_ready": "التحديث جاهز",
   "update_available": "تحديث متوفر",
   "update_ready_desc": "تم تثبيت التحديث وهو جاهز. أعد تشغيل التطبيق لتطبيق التحديث.",
-  "update_available_desc": "يتوفر إصدار جديد على متجر التطبيقات."
+  "update_available_desc": "يتوفر إصدار جديد على متجر التطبيقات.",
+  "subscriptions": "الاشتراكات",
+  "subscribe_now": "اشترك الآن",
+  "most_popular": "الأكثر شعبية",
+  "month": "شهر"
 }

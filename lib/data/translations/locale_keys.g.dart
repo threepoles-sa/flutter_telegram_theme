@@ -1049,4 +1049,8 @@ abstract class LocaleKeys {
   static const update_available = 'update_available';
   static const update_ready_desc = 'update_ready_desc';
   static const update_available_desc = 'update_available_desc';
+  static const subscriptions = 'subscriptions';
+  static const subscribe_now = 'subscribe_now';
+  static const most_popular = 'most_popular';
+  static const month = 'month';
 }
