@@ -230,9 +230,43 @@ class AppUpdateService {
     return const PlayxVersionUpdateResult<bool>.success(true);
   }
 
+  /// Safely cancels the download subscription with proper error handling
+  void _safelyCancelDownloadSubscription() {
+    try {
+      if (_downloadSub != null) {
+        _downloadSub!.cancel();
+        _downloadSub = null;
+      }
+    } catch (e, st) {
+      debugPrint('Error cancelling download subscription: $e');
+      if (!kDebugMode) {
+        Sentry.captureException(e, stackTrace: st);
+      }
+      // Ensure the subscription is nullified even if cancellation fails
+      _downloadSub = null;
+    }
+  }
+
+  /// Safely cancels the show sheet timer with proper error handling
+  void _safelyCancelTimer() {
+    try {
+      if (_showSheetTimer != null) {
+        _showSheetTimer!.cancel();
+        _showSheetTimer = null;
+      }
+    } catch (e, st) {
+      debugPrint('Error cancelling timer: $e');
+      if (!kDebugMode) {
+        Sentry.captureException(e, stackTrace: st);
+      }
+      // Ensure the timer is nullified even if cancellation fails
+      _showSheetTimer = null;
+    }
+  }
+
   void _startListeningToFlexibleDownload(BuildContext context) {
-    _downloadSub?.cancel();
-    _showSheetTimer?.cancel();
+    _safelyCancelDownloadSubscription();
+    _safelyCancelTimer();
     _hasShownInstalledSheet = false;
 
     if (kDebugMode) {
@@ -246,13 +280,11 @@ class AppUpdateService {
             case PlayxDownloadStatus.installed:
               // 'installed' generally means the update has been applied (after restart), no sheet needed.
               debugPrint('Update status: installed (no sheet expected).');
-              _downloadSub?.cancel();
-              _downloadSub = null;
+              _safelyCancelDownloadSubscription();
               break;
             case PlayxDownloadStatus.downloaded:
               if (showOnDownloaded) {
-                _downloadSub?.cancel();
-                _downloadSub = null;
+                _safelyCancelDownloadSubscription();
                 if (_hasShownInstalledSheet) {
                   debugPrint('Downloaded sheet already shown, skipping.');
                   return;
@@ -276,8 +308,7 @@ class AppUpdateService {
                   ),
                 );
               }
-              _downloadSub?.cancel();
-              _downloadSub = null;
+              _safelyCancelDownloadSubscription();
               break;
             default:
               break;
@@ -288,8 +319,7 @@ class AppUpdateService {
           if (!kDebugMode) {
             await Sentry.captureException(err);
           }
-          _downloadSub?.cancel();
-          _downloadSub = null;
+          _safelyCancelDownloadSubscription();
         },
       );
 
@@ -302,13 +332,11 @@ class AppUpdateService {
           switch (info.status) {
             case PlayxDownloadStatus.installed:
               debugPrint('Update status: installed (post-restart).');
-              _downloadSub?.cancel();
-              _downloadSub = null;
+              _safelyCancelDownloadSubscription();
               break;
             case PlayxDownloadStatus.downloaded:
               if (showOnDownloaded) {
-                _downloadSub?.cancel();
-                _downloadSub = null;
+                _safelyCancelDownloadSubscription();
                 if (_hasShownInstalledSheet) {
                   debugPrint('Downloaded sheet already shown, skipping.');
                   return;
@@ -331,8 +359,7 @@ class AppUpdateService {
                   ),
                 );
               }
-              _downloadSub?.cancel();
-              _downloadSub = null;
+              _safelyCancelDownloadSubscription();
               break;
             default:
               break;
@@ -343,8 +370,7 @@ class AppUpdateService {
           if (!kDebugMode) {
             await Sentry.captureException(err);
           }
-          _downloadSub?.cancel();
-          _downloadSub = null;
+          _safelyCancelDownloadSubscription();
         },
       );
     }
@@ -520,8 +546,7 @@ class AppUpdateService {
                         // Mark that user explicitly deferred this update session.
                         _userDeferredUpdate = true;
                         // Cancel any pending timer retries.
-                        _showSheetTimer?.cancel();
-                        _showSheetTimer = null;
+                        _safelyCancelTimer();
                         if (ctx.mounted) {
                           Navigator.of(ctx).pop();
                         }
@@ -561,8 +586,7 @@ class AppUpdateService {
         // Mark that user explicitly deferred this update session.
         _userDeferredUpdate = true;
         // Cancel any pending timer retries.
-        _showSheetTimer?.cancel();
-        _showSheetTimer = null;
+        _safelyCancelTimer();
       });
     } catch (e, st) {
       debugPrint('Failed to show installed sheet: $e');
@@ -686,14 +710,23 @@ class AppUpdateService {
   }
 
   void dispose() {
-    _downloadSub?.cancel();
-    _downloadSub = null;
-    _showSheetTimer?.cancel();
-    _showSheetTimer = null;
+    _safelyCancelDownloadSubscription();
+    _safelyCancelTimer();
     _hasShownInstalledSheet = false;
     _contextRetryAttempts = 0;
-    _fakeDownloadController?.close();
-    _fakeDownloadController = null;
+
+    // Safely close fake download controller
+    try {
+      _fakeDownloadController?.close();
+    } catch (e, st) {
+      debugPrint('Error closing fake download controller: $e');
+      if (!kDebugMode) {
+        Sentry.captureException(e, stackTrace: st);
+      }
+    } finally {
+      _fakeDownloadController = null;
+    }
+
     _userDeferredUpdate = false;
 
     if (GetIt.I.isRegistered<AppUpdateService>()) {
