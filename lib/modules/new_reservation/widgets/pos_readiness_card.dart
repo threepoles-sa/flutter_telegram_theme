@@ -144,7 +144,12 @@ class PosReadinessCard extends StatelessWidget {
                     title: LocaleKeys.this_device_not_activated.tr(),
                     onTap: isCurrentUserAdmin
                         ? () => context.router.push(
-                              PosManagementRoute(),
+                              PosManagementRoute(
+                                deviceSelectionCallback:
+                                    (DeviceModel device) async => context
+                                        .read<NewReservationCubit>()
+                                        .isCurrentDevicePos(),
+                              ),
                             )
                         : null,
                   ),

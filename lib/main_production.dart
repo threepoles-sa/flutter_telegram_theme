@@ -17,7 +17,6 @@ import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/bloc_observer.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
-import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:salon_template/modules/app/app.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
@@ -32,7 +31,7 @@ import 'package:three_poles_core_app/widgets/language_resolver_initializer.dart'
 /// and initializes Sentry for error tracking.
 /// Finally, it runs the app and removes the native splash screen.
 void main() async {
-  flavor = Flavor.production;
+  flavor = Flavor.dev;
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   Directory? appDocDir;
@@ -70,7 +69,6 @@ void main() async {
           _setupConnectivityListener(remoteConfig);
         },
       ),
-      NearpayHelperImpl().initNearPay(),
     ],
   );
 

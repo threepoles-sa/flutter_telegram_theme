@@ -983,6 +983,7 @@ abstract class  LocaleKeys {
   static const card_read_failure = 'card_read_failure';
   static const payment_successful = 'payment_successful';
   static const payment_failed = 'payment_failed';
+  static const smart_payment_tooltip = 'smart_payment_tooltip';
   static const preparing_payment_request = 'preparing_payment_request';
   static const registered_devices = 'registered_devices';
   static const pos_device_status = 'pos_device_status';
@@ -1008,5 +1009,6 @@ abstract class  LocaleKeys {
   static const retrying = 'retrying';
   static const you_need_to_grant_permissions_to_enable_smart_pay = 'you_need_to_grant_permissions_to_enable_smart_pay';
   static const failed_to_update_device_status = 'failed_to_update_device_status';
+  static const paid_via_smart_pay = 'paid_via_smart_pay';
 
 }

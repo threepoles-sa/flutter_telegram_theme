@@ -6,6 +6,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -122,6 +123,30 @@ class ReservationCard extends StatelessWidget {
                             text: reservation.startTime
                                 .formatDateToTime(timeFormat: timeFormat),
                           ),
+
+                          if (reservation.isPaidSmart)
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.middle,
+                              child: Padding(
+                                padding:
+                                    const EdgeInsetsDirectional.only(start: 8),
+                                child: CustomTooltip(
+                                  message:
+                                      LocaleKeys.smart_payment_tooltip.tr(),
+                                  preferBelow: false,
+                                  showDuration: const Duration(seconds: 10),
+                                  size: 16,
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                  ),
+                                  icon: const Icon(
+                                    Icons.verified_rounded,
+                                    size: 16,
+                                    color: kPrimaryColor,
+                                  ),
+                                ),
+                              ),
+                            ),
                         ],
                       ),
                     ),

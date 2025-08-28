@@ -73,7 +73,8 @@ final class NewReservationHelpers {
     required bool isEdit,
   }) async {
     bool isGeneratingInvoice = false;
-    reservation.status.isCompleted || reservation.paymentStatus == PaymentStatus.succeeded
+    reservation.status.isCompleted ||
+            reservation.paymentStatus == PaymentStatus.succeeded
         ? CustomBottomSheet.show(
             context,
             height: 380,
@@ -246,40 +247,52 @@ final class NewReservationHelpers {
   static Future<String?> handleNearPayPayment({
     required BuildContext context,
     required Reservation reservation,
+    Function(String message)? onSendTransactionFailure,
+    Function(TransactionResponse response)? onSendTransactionCompleted,
   }) async {
-    // 1- Bind reservation ID with Transaction UUID
-    final String? transactionId = await context
-        .read<NewReservationCubit>()
-        .bindTransactionUuidWithReservation(
-          reservationId: reservation.id,
-        )
-        .then(
-          (Either<String, String> value) => value.fold(
-            (String error) {
-              context.showErrorSnackBar(message: error);
-              return null;
-            },
-            (String transactionId) => transactionId,
-          ),
-        );
+    // Set loading state when starting NearPay payment
+    _updateRequestStatus(context, RequestStatus.loading);
 
-    if (transactionId == null || context.mounted == false) {
-      return LocaleKeys.error_happened.tr();
+    try {
+      final String? result =
+          await PaymentService.instance.processNearPayPayment(
+        context: context,
+        reservation: reservation,
+        onReaderFinished: () {
+          // Update reservation payment status to failed when reader finishes
+          _updateReservationPaymentStatus(
+            context,
+            reservation,
+            PaymentStatus.failed,
+          );
+          // Set request status back to ready after reader finishes
+          _updateRequestStatus(context, RequestStatus.ready);
+        },
+        onSendTransactionFailure: (String message) {
+          // Set request status to ready on failure
+          _updateRequestStatus(context, RequestStatus.ready);
+          onSendTransactionFailure?.call(message);
+        },
+        onSendTransactionCompleted: (TransactionResponse response) {
+          // Set request status to ready on success
+          _updateRequestStatus(context, RequestStatus.ready);
+          onSendTransactionCompleted?.call(response);
+        },
+      );
+
+      // Ensure request status is reset even if no callbacks were triggered
+      if (context.mounted) {
+        _updateRequestStatus(context, RequestStatus.ready);
+      }
+
+      return result;
+    } catch (e) {
+      // Reset request status on exception
+      if (context.mounted) {
+        _updateRequestStatus(context, RequestStatus.ready);
+      }
+      rethrow;
     }
-
-    // 2- Start NearPay payment
-    return context
-        .read<NewReservationCubit>()
-        .createNearPayPurchaseRequest(
-          context: context,
-          transactionUuid: transactionId,
-        )
-        .then(
-          (Either<String, bool> value) => value.fold(
-            (String error) => error,
-            (bool success) => success ? null : LocaleKeys.error_happened.tr(),
-          ),
-        );
   }
 
   static Future<void> onConfirmReservation({
@@ -385,35 +398,41 @@ final class NewReservationHelpers {
               context.read<NewReservationCubit>().state.reservation!;
 
           // Now retry payment with updated reservation
-          final String? paymentError = await handleNearPayPayment(
+          await handleNearPayPayment(
             context: context,
             reservation: finalReservation,
+            onSendTransactionFailure: (String message) {
+              if (context.mounted) {
+                PaymentRetryBottomSheet.show(
+                  context: context,
+                  reservation: finalReservation,
+                  errorMessage: message,
+                  onSuccess: () => handleCreatedReservation(
+                    context: context,
+                    reservation: finalReservation,
+                    appRouter: appRouter,
+                    onReservationCreated: onReservationCreated,
+                    currency: currency,
+                    specialist: specialist,
+                  ),
+                );
+              }
+            },
+            onSendTransactionCompleted: (TransactionResponse response) async {
+              if (context.mounted) {
+                await handleCreatedReservation(
+                  context: context,
+                  reservation: finalReservation.copyWith(
+                    paymentStatus: PaymentStatus.succeeded,
+                  ),
+                  appRouter: appRouter,
+                  onReservationCreated: onReservationCreated,
+                  currency: currency,
+                  specialist: specialist,
+                );
+              }
+            },
           );
-
-          logger.i('Retrying payment for reservation: ${finalReservation.id}');
-
-          if (paymentError == null && context.mounted) {
-            // Payment succeeded on retry
-            await handleCreatedReservation(
-              context: context,
-              reservation: finalReservation.copyWith(
-                paymentStatus: PaymentStatus.succeeded,
-              ),
-              appRouter: appRouter,
-              onReservationCreated: onReservationCreated,
-              currency: currency,
-              specialist: specialist,
-            );
-            return;
-          } else {
-            // Payment failed again on retry
-            if (context.mounted) {
-              context.showErrorSnackBar(
-                message: paymentError ?? LocaleKeys.error_happened.tr(),
-              );
-            }
-            return;
-          }
         } else {
           // No changes, just retry payment with existing reservation
           final String? paymentError = await handleNearPayPayment(
@@ -708,125 +727,37 @@ final class NewReservationHelpers {
           await handleNearPayPayment(
             context: context,
             reservation: newReservation,
-          ).then(
-            (String? error) => error == null
-                ? handleCreatedReservation(
+            onSendTransactionFailure: (String message) {
+              if (context.mounted) {
+                PaymentRetryBottomSheet.show(
+                  context: context,
+                  reservation: newReservation,
+                  errorMessage: message,
+                  onSuccess: () => handleCreatedReservation(
                     context: context,
                     reservation: newReservation,
                     appRouter: appRouter,
                     onReservationCreated: onReservationCreated,
                     currency: currency,
                     specialist: specialist,
-                  )
-                : CustomBottomSheet.show(
-                    context,
-                    title: LocaleKeys.payment_failed.tr(),
-                    height: 620,
-                    widget: (BuildContext sheetContext) => Column(
-                      spacing: 20,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: <Widget>[
-                        const Spacer(),
-                        // Error icon
-                        Lottie.asset(
-                          AppStrings.errorLottie,
-                          repeat: false,
-                          frameRate: FrameRate.max,
-                          fit: BoxFit.fitHeight,
-                          height: 300,
-                        ),
-
-                        // Error message
-                        AutoSizeText(
-                          error,
-                          textAlign: TextAlign.center,
-                          softWrap: true,
-                          maxLines: 4,
-                          overflow: TextOverflow.ellipsis,
-                          minFontSize: 14,
-                          maxFontSize: 18,
-                          style: const TextStyle(
-                            color: kRedColor,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const Spacer(),
-
-                        // Buttons
-                        SafeArea(
-                          top: false,
-                          child: Row(
-                            spacing: 16,
-                            children: <Widget>[
-                              // Cancel button
-                              Expanded(
-                                child: OutlinedButton(
-                                  onPressed: () =>
-                                      Navigator.of(sheetContext).maybePop(),
-                                  child: Text(LocaleKeys.cancel.tr()),
-                                ),
-                              ),
-
-                              // Retry button
-                              Expanded(
-                                child: ElevatedButton(
-                                  onPressed: () async {
-                                    await Navigator.of(sheetContext).maybePop();
-                                    if (!context.mounted) return;
-
-                                    logger.i(
-                                      'Retrying NearPay payment for reservation ID: ${newReservation.id}',
-                                    );
-
-                                    // Attempt to (re)initialize NearPay so retry can trigger
-                                    // permission prompts or NFC checks if needed.
-                                    final NewReservationCubit cubit =
-                                        context.read<NewReservationCubit>();
-                                    await cubit.initNearPay();
-
-                                    if (cubit.nearpayHelper == null) {
-                                      // Initialization failed (permissions/NFC missing)
-                                      // Surface a clear error to the user.
-                                      if (context.mounted) {
-                                        context.showErrorSnackBar(
-                                          message: LocaleKeys
-                                              .you_dont_have_permission_to_use_this_feature
-                                              .tr(),
-                                        );
-                                      }
-                                      logger.e(
-                                        'NearPay initialization failed on retry. Aborting payment.',
-                                      );
-                                      return;
-                                    }
-
-                                    // Proceed with payment and await the result.
-                                    final String? value =
-                                        await handleNearPayPayment(
-                                      context: context,
-                                      reservation: newReservation,
-                                    );
-
-                                    if (value != null) {
-                                      logger.e(
-                                        'Error retrying NearPay payment: $value',
-                                      );
-                                      if (context.mounted) {
-                                        context.showErrorSnackBar(
-                                          message: value,
-                                        );
-                                      }
-                                    }
-                                  },
-                                  child: Text(LocaleKeys.retry.tr()),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
                   ),
+                );
+              }
+            },
+            onSendTransactionCompleted: (TransactionResponse response) async {
+              if (context.mounted) {
+                await handleCreatedReservation(
+                  context: context,
+                  reservation: newReservation.copyWith(
+                    paymentStatus: PaymentStatus.succeeded,
+                  ),
+                  appRouter: appRouter,
+                  onReservationCreated: onReservationCreated,
+                  currency: currency,
+                  specialist: specialist,
+                );
+              }
+            },
           );
         } else {
           // Handle non-NearPay payment
@@ -1147,5 +1078,48 @@ final class NewReservationHelpers {
             );
       }
     });
+  }
+
+  /// Updates the reservation payment status in the cubit state
+  static void _updateReservationPaymentStatus(
+    BuildContext context,
+    Reservation reservation,
+    PaymentStatus status,
+  ) {
+    if (context.mounted) {
+      try {
+        final NewReservationCubit cubit = context.read<NewReservationCubit>();
+        final Reservation updatedReservation = reservation.copyWith(
+          paymentStatus: status,
+        );
+
+        // Force a state update by calling validateForm with the updated reservation
+        cubit.validateForm(
+          cubit.state.copyWith(reservation: updatedReservation),
+        );
+      } catch (e) {
+        // Silently handle any errors to avoid breaking the payment flow
+        logger.w('Failed to update reservation payment status: $e');
+      }
+    }
+  }
+
+  /// Updates the request status in the cubit state
+  static void _updateRequestStatus(
+    BuildContext context,
+    RequestStatus status,
+  ) {
+    if (context.mounted) {
+      try {
+        final NewReservationCubit cubit = context.read<NewReservationCubit>();
+        // Force a state update with the new request status
+        cubit.validateForm(
+          cubit.state.copyWith(requestStatus: status),
+        );
+      } catch (e) {
+        // Silently handle any errors to avoid breaking the payment flow
+        logger.w('Failed to update request status: $e');
+      }
+    }
   }
 }

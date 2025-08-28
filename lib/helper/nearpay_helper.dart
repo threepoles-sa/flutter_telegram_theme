@@ -81,6 +81,8 @@ abstract class NearpayHelper {
     VoidCallback? onReaderDisplayed,
     VoidCallback? onReaderError,
     VoidCallback? onReaderFinished,
+    Function(String message)? onSendTransactionFailure,
+    Function(TransactionResponse response)? onSendTransactionCompleted,
     String? customerReferenceNumber,
   });
 
@@ -421,6 +423,8 @@ class NearpayHelperImpl implements NearpayHelper {
     VoidCallback? onReaderDisplayed,
     VoidCallback? onReaderError,
     VoidCallback? onReaderFinished,
+    Function(String message)? onSendTransactionFailure,
+    Function(TransactionResponse response)? onSendTransactionCompleted,
     String? customerReferenceNumber,
   }) async {
     try {
@@ -432,7 +436,7 @@ class NearpayHelperImpl implements NearpayHelper {
 
       return _terminalModel!
           .purchase(
-        amount: (amount * 100).toInt(), // Convert to smallest currency unit
+        amount: (amount * 100).toInt(),
         scheme: null,
         customerReferenceNumber: customerReferenceNumber ?? '',
         transactionUuid: transactionUuid,
@@ -443,7 +447,10 @@ class NearpayHelperImpl implements NearpayHelper {
               logger.i('Reader displayed');
               onReaderDisplayed?.call();
             },
-            onReaderClosed: () => logger.i('Reader closed'),
+            onReaderClosed: () {
+              logger.i('Reader closed');
+              onReaderFinished?.call();
+            },
             onReaderWaiting: () {
               logger.i('Reader waiting...');
               onReaderWaiting?.call();
@@ -465,6 +472,7 @@ class NearpayHelperImpl implements NearpayHelper {
           ),
           onSendTransactionFailure: (String message) {
             logger.e('Transaction failed: $message');
+            onSendTransactionFailure?.call(message);
             isSuccess = false;
           },
           onSendTransactionCompleted:
@@ -472,6 +480,7 @@ class NearpayHelperImpl implements NearpayHelper {
             logger.i(
               'Transaction success: ID=${transactionResponse.id}, UUID=$transactionUuid, Amount=${transactionResponse.amountOther}',
             );
+            onSendTransactionCompleted?.call(transactionResponse);
             isSuccess = true;
             // Handle receipt based on country
             // transactionResponse.events?[0].receipt?.getMadaReceipt() for Saudi Arabia

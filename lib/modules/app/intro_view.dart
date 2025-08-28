@@ -11,8 +11,8 @@ import 'package:flutter_udid/flutter_udid.dart';
 import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:playx_version_update/playx_version_update.dart'
-    hide ApiException;
+// import 'package:playx_version_update/playx_version_update.dart'
+//     hide ApiException;
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -21,6 +21,8 @@ import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/pos_repository.dart';
+import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -327,6 +329,20 @@ class _IntroViewState extends State<IntroView> {
         );
         GetIt.I.registerSingleton<AppServices>(
           appServices,
+        );
+
+        // Register repositories
+        GetIt.I.registerSingleton<PosRepository>(
+          PosRepository(
+            apiBaseHelper: apiBaseHelper,
+          ),
+        );
+        GetIt.I.registerSingleton<ReservationRepository>(
+          ReservationRepository(
+            salonId: appServices.salon?.id,
+            userId: appServices.user?.id,
+            apiBaseHelper: apiBaseHelper,
+          ),
         );
 
         // // Register the setup helper if the user is a salon owner, and the setup is not completed.
@@ -771,78 +787,78 @@ class _IntroViewState extends State<IntroView> {
   }
 
   Future<void> checkAndShowPlayInAppUpdate() async {
-    final BuildContext? ctx = globalAppRouter.navigatorKey.currentContext;
-    if (ctx == null) {
-      debugPrint('No navigator context available for in-app update.');
-      if (!kDebugMode) {
-        await Sentry.captureException(
-          'No navigator context available for in-app update.',
-        );
-      }
-      return;
-    }
+    // final BuildContext? ctx = globalAppRouter.navigatorKey.currentContext;
+    // if (ctx == null) {
+    //   debugPrint('No navigator context available for in-app update.');
+    //   if (!kDebugMode) {
+    //     await Sentry.captureException(
+    //       'No navigator context available for in-app update.',
+    //     );
+    //   }
+    //   return;
+    // }
 
-    try {
-      final PlayxVersionUpdateResult<bool> result =
-          await PlayxVersionUpdate.showInAppUpdateDialog(
-        context: ctx,
-        type: PlayxAppUpdateType.flexible,
-      );
+    // try {
+    //   final PlayxVersionUpdateResult<bool> result =
+    //       await PlayxVersionUpdate.showInAppUpdateDialog(
+    //     context: ctx,
+    //     type: PlayxAppUpdateType.flexible,
+    //   );
 
-      result.when(
-        success: (bool isShown) async {
-          debugPrint('showInAppUpdateDialog: isShown=$isShown');
-          try {
-            final PlayxVersionUpdateResult<bool> pending =
-                await PlayxVersionUpdate.isFlexibleUpdateNeedToBeInstalled();
-            pending.when(
-              success: (bool needsInstall) async {
-                debugPrint('isFlexibleUpdateNeedToBeInstalled: $needsInstall');
-                if (needsInstall) {
-                  await PlayxVersionUpdate.completeFlexibleUpdate();
-                  debugPrint('Requested completion of flexible update.');
-                }
-              },
-              error: (PlayxVersionUpdateError error) {
-                debugPrint(
-                    'isFlexibleUpdateNeedToBeInstalled error: ${error.message}');
-                if (!kDebugMode) {
-                  Sentry.captureException(
-                    error,
-                  );
-                }
-              },
-            );
-          } catch (error, stackTrace) {
-            debugPrint(
-                'Error while checking/completing flexible update: $error\n$stackTrace');
-            if (!kDebugMode) {
-              await Sentry.captureException(
-                error,
-                stackTrace: stackTrace,
-              );
-            }
-          }
-        },
-        error: (PlayxVersionUpdateError error) {
-          debugPrint('showInAppUpdateDialog error: ${error.message}');
-          if (!kDebugMode) {
-            Sentry.captureException(
-              error,
-            );
-          }
-        },
-      );
-    } catch (error, stackTrace) {
-      debugPrint(
-          'Unexpected exception in in-app update flow: $error\n$stackTrace');
-      if (!kDebugMode) {
-        await Sentry.captureException(
-          error,
-          stackTrace: stackTrace,
-        );
-      }
-    }
+    //   result.when(
+    //     success: (bool isShown) async {
+    //       debugPrint('showInAppUpdateDialog: isShown=$isShown');
+    //       try {
+    //         final PlayxVersionUpdateResult<bool> pending =
+    //             await PlayxVersionUpdate.isFlexibleUpdateNeedToBeInstalled();
+    //         pending.when(
+    //           success: (bool needsInstall) async {
+    //             debugPrint('isFlexibleUpdateNeedToBeInstalled: $needsInstall');
+    //             if (needsInstall) {
+    //               await PlayxVersionUpdate.completeFlexibleUpdate();
+    //               debugPrint('Requested completion of flexible update.');
+    //             }
+    //           },
+    //           error: (PlayxVersionUpdateError error) {
+    //             debugPrint(
+    //                 'isFlexibleUpdateNeedToBeInstalled error: ${error.message}');
+    //             if (!kDebugMode) {
+    //               Sentry.captureException(
+    //                 error,
+    //               );
+    //             }
+    //           },
+    //         );
+    //       } catch (error, stackTrace) {
+    //         debugPrint(
+    //             'Error while checking/completing flexible update: $error\n$stackTrace');
+    //         if (!kDebugMode) {
+    //           await Sentry.captureException(
+    //             error,
+    //             stackTrace: stackTrace,
+    //           );
+    //         }
+    //       }
+    //     },
+    //     error: (PlayxVersionUpdateError error) {
+    //       debugPrint('showInAppUpdateDialog error: ${error.message}');
+    //       if (!kDebugMode) {
+    //         Sentry.captureException(
+    //           error,
+    //         );
+    //       }
+    //     },
+    //   );
+    // } catch (error, stackTrace) {
+    //   debugPrint(
+    //       'Unexpected exception in in-app update flow: $error\n$stackTrace');
+    //   if (!kDebugMode) {
+    //     await Sentry.captureException(
+    //       error,
+    //       stackTrace: stackTrace,
+    //     );
+    //   }
+    // }
   }
 
   @override

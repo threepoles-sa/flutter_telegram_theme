@@ -905,9 +905,7 @@ class NewReservationMainLayout extends StatelessWidget {
                 BuildContext context,
                 NewReservationState state,
               ) =>
-                  state.reservation?.paymentStatus == PaymentStatus.failed ||
-                          state.reservation?.paymentStatus ==
-                              PaymentStatus.pending
+                  state.reservation?.paymentStatus == PaymentStatus.failed
                       ? Row(
                           spacing: 16,
                           children: <Widget>[

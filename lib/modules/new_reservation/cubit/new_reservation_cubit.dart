@@ -24,6 +24,7 @@ import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
+import 'package:sharik_app_core/data/models/device_model.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/pos_profile.dart';
 import 'package:sharik_app_core/data/models/referenceable_order_item.dart';
@@ -147,13 +148,15 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       String? errorMessage;
 
       // Check NFC availability
-      hasNfc = askPermission
-          ? await nearpayHelper?.isNfcEnabled()
-          : nearpayHelper?.hasNfc;
+      hasNfc = (askPermission
+              ? await nearpayHelper?.isNfcEnabled()
+              : nearpayHelper?.hasNfc) ??
+          await NearpayHelperImpl().isNfcEnabled();
 
       hasPermissions = askPermission
-          ? await nearpayHelper?.hasNecessaryPermissions(
+          ? await _checkNecessaryPermissions(
               onPermissionDenied: onPermissionDenied,
+              context: 'POS readiness check',
             )
           : (nearpayHelper?.isPhonePermissionGranted == true &&
               nearpayHelper?.isLocationPermissionGranted == true);
@@ -170,8 +173,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
         // Check if the current device is a POS
         _isCurrentDevicePos().then(
-          (Either<ApiException, bool> value) => value.fold(
-            (ApiException error) => errorMessage ??= error.message,
+          (Either<String, bool> value) => value.fold(
+            (String error) => errorMessage ??= error,
             (bool isPos) => isDeviceActivated = isPos,
           ),
         ),
@@ -189,6 +192,10 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           hasNfc: hasNfc,
           isDeviceActivated: isDeviceActivated,
           posProfile: posProfile,
+          isLocationPermissionGranted:
+              hasPermissions == true ? true : state.isLocationPermissionGranted,
+          isPhonePermissionGranted:
+              hasPermissions == true ? true : state.isPhonePermissionGranted,
           posReadinessStatus: errorMessage == null
               ? RequestStatus.success
               : RequestStatus.failure,
@@ -208,14 +215,87 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     }
   }
 
+  /// Helper method to call hasNecessaryPermissions with consistent callbacks
+  ///
+  /// This centralizes the permission handling logic and ensures consistent
+  /// state updates across all permission checks in the cubit.
+  ///
+  /// [onPermissionDenied] - Callback when any permission is denied
+  /// [context] - Context description for logging purposes
+  ///
+  /// Returns true if all necessary permissions are granted, false otherwise
+  Future<bool> _checkNecessaryPermissions({
+    VoidCallback? onPermissionDenied,
+    String? context,
+  }) async {
+    try {
+      return await nearpayHelper?.hasNecessaryPermissions(
+            onPermissionDenied: () {
+              if (context != null) {
+                logger.w('Permissions denied during $context');
+              }
+              onPermissionDenied?.call();
+            },
+            onLocationPermissionGranted: () =>
+                emit(state.copyWith(isLocationPermissionGranted: true)),
+            onLocationPermissionDenied: () =>
+                emit(state.copyWith(isLocationPermissionGranted: false)),
+            onPhonePermissionGranted: () =>
+                emit(state.copyWith(isPhonePermissionGranted: true)),
+            onPhonePermissionDenied: () =>
+                emit(state.copyWith(isPhonePermissionGranted: false)),
+          ) ??
+          false;
+    } catch (e) {
+      logger.e('Error checking necessary permissions: $e');
+      return false;
+    }
+  }
+
+  /// Helper method to call hasNecessaryPermissions on NearpayHelperImpl with consistent callbacks
+  ///
+  /// This is used as a fallback when the main nearpayHelper is not available.
+  ///
+  /// [onPermissionDenied] - Callback when any permission is denied
+  /// [context] - Context description for logging purposes
+  ///
+  /// Returns true if all necessary permissions are granted, false otherwise
+  Future<bool> _checkNecessaryPermissionsImpl({
+    VoidCallback? onPermissionDenied,
+    String? context,
+  }) async {
+    try {
+      return await NearpayHelperImpl().hasNecessaryPermissions(
+        onPermissionDenied: () {
+          if (context != null) {
+            logger.w('Permissions denied during $context (NearpayHelperImpl)');
+          }
+          onPermissionDenied?.call();
+        },
+        onLocationPermissionGranted: () =>
+            emit(state.copyWith(isLocationPermissionGranted: true)),
+        onLocationPermissionDenied: () =>
+            emit(state.copyWith(isLocationPermissionGranted: false)),
+        onPhonePermissionGranted: () =>
+            emit(state.copyWith(isPhonePermissionGranted: true)),
+        onPhonePermissionDenied: () =>
+            emit(state.copyWith(isPhonePermissionGranted: false)),
+      );
+    } catch (e) {
+      logger.e('Error checking necessary permissions (NearpayHelperImpl): $e');
+      return false;
+    }
+  }
+
   Future<bool> hasPosPermissions({VoidCallback? onPermissionDenied}) async {
     try {
-
-      final bool hasPermissions = await nearpayHelper?.hasNecessaryPermissions(
+      final bool hasPermissions = await _checkNecessaryPermissions(
             onPermissionDenied: onPermissionDenied,
-          ) ??
-          await NearpayHelperImpl().hasNecessaryPermissions(
+            context: 'POS permissions check',
+          ) ||
+          await _checkNecessaryPermissionsImpl(
             onPermissionDenied: onPermissionDenied,
+            context: 'POS permissions check',
           );
       return hasPermissions;
     } catch (e) {
@@ -334,11 +414,12 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
       // Initialize NearPay if needed
       if (shouldInitNearPay && nearpayHelper != null)
-        nearpayHelper!
-            .hasNecessaryPermissions(onPermissionDenied: onPermissionDenied)
-            .then(
-              (bool value) => nearpayHelper?.initNearPay(),
-            ),
+        _checkNecessaryPermissions(
+          onPermissionDenied: onPermissionDenied,
+          context: 'NearPay initialization',
+        ).then(
+          (bool value) => nearpayHelper?.initNearPay(),
+        ),
 
       // Retrieve all the specialists
       if (currentSpecialistId == null)
@@ -1123,21 +1204,36 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
     final bool isDeviceSupported =
         nearpayHelper?.isNearpayInitialized == true &&
-            (await nearpayHelper?.hasNecessaryPermissions() ?? false);
+            (await _checkNecessaryPermissions(
+              context: 'device POS validation',
+            ));
     return isDeviceSupported &&
             _appServices.deviceId != null &&
             state.posProfile?.status.isActive == true
         ? await _isCurrentDevicePos().then(
-            (Either<ApiException, bool> value) => value.fold(
-              (ApiException l) => Left<String, bool>(l.message),
-              (bool r) => Right<String, bool>(r),
+            (Either<String, bool> value) => value.fold(
+              (String l) => Left<String, bool>(l),
+              (bool r) {
+                emit(
+                  state.copyWith(
+                    isDeviceActivated: r,
+                  ),
+                );
+
+                return Right<String, bool>(r);
+              },
             ),
           )
         : Left<String, bool>(LocaleKeys.error_happened.tr());
   }
 
-  Future<Either<ApiException, bool>> _isCurrentDevicePos() async =>
-      _posRepository.isCurrentDevicePos(_appServices.deviceId ?? '');
+  Future<Either<String, bool>> _isCurrentDevicePos() async =>
+      _posRepository.isCurrentDevicePos(_appServices.deviceId ?? '').then(
+            (Either<ApiException, DeviceModel> value) => value.fold(
+              (ApiException l) => Left<String, bool>(l.message),
+              (DeviceModel r) => Right<String, bool>(r.isSelected),
+            ),
+          );
 
   Future<Either<ApiException, PosProfile>> getPosProfile() async =>
       _posRepository.getPosProfile();

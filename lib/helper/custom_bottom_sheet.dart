@@ -330,18 +330,19 @@ class CustomBottomSheet {
                           final bool isEnabled =
                               selectedPaymentMethod.hasCredit;
 
-                          return Card(
-                            elevation: 1,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              side: BorderSide(
-                                color: isEnabled && useNearpay
-                                    ? kPrimaryColor
-                                    : kBlackColor750,
+                          return AnimatedContainer(
+                            duration: kFastAnimationDuration,
+                            curve: Curves.easeInOut,
+                            child: Card(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                side: BorderSide(
+                                  color: isEnabled && useNearpay
+                                      ? kPrimaryColor
+                                      : kBlackColor750,
+                                  width: isEnabled && useNearpay ? 2 : 1,
+                                ),
                               ),
-                            ),
-                            child: Opacity(
-                              opacity: isEnabled ? 1.0 : 0.6,
                               child: CheckboxListTile(
                                 value: useNearpay && isEnabled,
                                 onChanged: isEnabled
@@ -352,17 +353,65 @@ class CustomBottomSheet {
                                       }
                                     : null,
                                 title: Row(
+                                  spacing: 12,
                                   children: <Widget>[
-                                    SvgPicture.asset(
-                                      AppStrings.contactlessPaymentImage,
-                                      height: 22,
-                                      colorFilter: const ColorFilter.mode(
-                                        kBlackColor,
-                                        BlendMode.srcIn,
+                                    AnimatedScale(
+                                      scale:
+                                          isEnabled && useNearpay ? 1.1 : 1.0,
+                                      duration: kFastAnimationDuration,
+                                      curve: Curves.easeInOut,
+                                      child: AnimatedContainer(
+                                        duration: kFastAnimationDuration,
+                                        padding: const EdgeInsets.all(6),
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: isEnabled && useNearpay
+                                              ? kPrimaryColor.withOpacity(0.2)
+                                              : Colors.transparent,
+                                        ),
+                                        child: SvgPicture.asset(
+                                          AppStrings.contactlessPaymentImage,
+                                          height: 22,
+                                          colorFilter: ColorFilter.mode(
+                                            isEnabled && useNearpay
+                                                ? kPrimaryColor
+                                                : isEnabled
+                                                    ? kBlackColor
+                                                    : kBlackColor
+                                                        .withOpacity(0.5),
+                                            BlendMode.srcIn,
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
-                                    Text(LocaleKeys.pay_via_smart_pay.tr()),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: <Widget>[
+                                          AnimatedDefaultTextStyle(
+                                            duration: kFastAnimationDuration,
+                                            style: context.textTheme.titleMedium
+                                                    ?.copyWith(
+                                                  color: isEnabled && useNearpay
+                                                      ? kPrimaryColor
+                                                      : isEnabled
+                                                          ? kBlackColor
+                                                          : kBlackColor
+                                                              .withOpacity(0.5),
+                                                  fontWeight:
+                                                      isEnabled && useNearpay
+                                                          ? FontWeight.w600
+                                                          : FontWeight.normal,
+                                                ) ??
+                                                const TextStyle(),
+                                            child: Text(
+                                              LocaleKeys.pay_via_smart_pay.tr(),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ],
                                 ),
                                 controlAffinity:

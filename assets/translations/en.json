@@ -983,6 +983,7 @@
   "card_read_failure": "Card read failed",
   "payment_successful": "Payment successful",
   "payment_failed": "Payment failed",
+  "smart_payment_tooltip": "This reservation was paid using Smart Pay",
   "preparing_payment_request": "Preparing payment request...",
   "registered_devices": "Registered Devices",
   "pos_device_status": "Smart Pay Device Status",
@@ -1007,5 +1008,6 @@
   "this_device_not_activated": "This device isn't activated as the Smart Pay device (Activation can only be done by the salon manager)",
   "retrying": "Retrying...",
   "you_need_to_grant_permissions_to_enable_smart_pay": "You need to grant permissions to enable Smart Pay",
-  "failed_to_update_device_status": "Failed to update device status"
-}
+  "failed_to_update_device_status": "Failed to update device status",
+  "paid_via_smart_pay": "Paid via Smart Pay"
+  }

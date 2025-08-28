@@ -983,6 +983,7 @@
   "card_read_failure": "فشل قراءة البطاقة",
   "payment_successful": "تم الدفع بنجاح",
   "payment_failed": "فشلت عملية الدفع",
+  "smart_payment_tooltip": "تم دفع هذا الحجز عبر الدفع الذكي",
   "preparing_payment_request": "جاري إعداد طلب الدفع...",
   "registered_devices": "الأجهزة المسجلة",
   "pos_device_status": "حالة جهاز الدفع الذكي",
@@ -996,7 +997,6 @@
   "necessary_permissions": "الأذونات المطلوبة",
   "permissions_granted": "تم منح جميع الأذونات المطلوبة",
   "permissions_missing": "بعض الأذونات المطلوبة مفقودة",
-
   "this_device_doesnt_support_smart_pay": "هذا الجهاز لا يدعم الدفع الذكي",
   "this_device_supports_smart_pay": "هذا الجهاز يدعم الدفع الذكي",
   "pos_profile": "ملف الدفع الذكي",
@@ -1008,5 +1008,6 @@
   "this_device_not_activated": "هذا الجهاز غير مفعل كجهاز الدفع الذكي (التفعيل يتم فقط من قبل مدير الصالون)",
   "retrying": "جاري إعادة المحاولة...",
   "you_need_to_grant_permissions_to_enable_smart_pay": "يجب عليك منح الأذونات لتمكين الدفع الذكي",
-  "failed_to_update_device_status": "فشل تحديث حالة الجهاز"
+  "failed_to_update_device_status": "فشل تحديث حالة الجهاز",
+  "paid_via_smart_pay": "تم الدفع عبر الدفع الذكي"
 }
