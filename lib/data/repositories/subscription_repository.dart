@@ -25,6 +25,7 @@ class SubscriptionRepository extends AbstractRepository {
           mostPopular: false,
           savePercent: 0,
           status: SubscriptionStatus.canceled,
+          currency: 'SAR',
         ),
         SubscriptionModel(
           id: '2',
@@ -35,6 +36,7 @@ class SubscriptionRepository extends AbstractRepository {
           mostPopular: false,
           savePercent: 15,
           status: SubscriptionStatus.expired,
+          currency: 'SAR',
         ),
         SubscriptionModel(
           id: '3',
@@ -45,6 +47,7 @@ class SubscriptionRepository extends AbstractRepository {
           mostPopular: true,
           savePercent: 30,
           status: SubscriptionStatus.expired,
+          currency: 'SAR',
         ),
         SubscriptionModel(
           id: '3',
@@ -55,6 +58,7 @@ class SubscriptionRepository extends AbstractRepository {
           mostPopular: true,
           savePercent: 30,
           status: SubscriptionStatus.active,
+          currency: 'SAR',
         ),
       ];
       return Right<ApiException, List<SubscriptionModel>>(subscriptions);
@@ -81,6 +85,7 @@ class SubscriptionRepository extends AbstractRepository {
           mostPopular: false,
           savePercent: 0,
           status: SubscriptionStatus.active,
+          currency: 'EGP',
         ),
         SubscriptionModel(
           id: 'plan_2',
@@ -91,6 +96,7 @@ class SubscriptionRepository extends AbstractRepository {
           mostPopular: false,
           savePercent: 15,
           status: SubscriptionStatus.active,
+          currency: 'USD',
         ),
         SubscriptionModel(
           id: 'plan_3',
@@ -101,6 +107,7 @@ class SubscriptionRepository extends AbstractRepository {
           mostPopular: true,
           savePercent: 30,
           status: SubscriptionStatus.active,
+          currency: 'SAR',
         ),
       ];
       return Right<ApiException, List<SubscriptionModel>>(plans);

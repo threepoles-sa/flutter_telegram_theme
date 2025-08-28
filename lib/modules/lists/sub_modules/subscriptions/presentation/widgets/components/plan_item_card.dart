@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/components/most_popular_flag.dart';
-import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/components/plan_price_text.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/components/price_text.dart';
 import 'package:sharik_app_core/data/models/subscription_model.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -48,12 +48,18 @@ class PlanItemCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
-                    '${subscriptionModel.months} ${LocaleKeys.months.tr()}',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: theme.colorScheme.onSurface,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  Row(
+                    children: <Widget>[
+                      const Icon(Icons.access_time),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${subscriptionModel.months} ${LocaleKeys.months.tr()}',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: theme.colorScheme.onSurface,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 10),
                   Skeleton.shade(
@@ -78,9 +84,8 @@ class PlanItemCard extends StatelessWidget {
                 ],
               ),
               const Spacer(),
-              PlanPriceText(
-                price: subscriptionModel.price,
-                perMonth: subscriptionModel.price / subscriptionModel.months,
+              PriceText(
+                subscriptionModel: subscriptionModel,
               ),
             ],
           ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/components/price_text.dart';
 import 'package:sharik_app_core/data/models/subscription_model.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -42,7 +43,9 @@ class HistoryItemCard extends StatelessWidget {
             borderRadius: kDefaultRadius,
             color: theme.colorScheme.surface,
             border: Border.all(
-              color: theme.colorScheme.outline.withValues(alpha: 0.1),
+              color: subscriptionModel.status.isActive
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.outline.withValues(alpha: 0.1),
               width: 2,
             ),
             boxShadow: <BoxShadow>[
@@ -59,38 +62,62 @@ class HistoryItemCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
-                    '${subscriptionModel.months} ${LocaleKeys.months.tr()}',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: theme.colorScheme.onSurface,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  Row(
+                    children: <Widget>[
+                      const Icon(Icons.access_time),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${subscriptionModel.months} ${LocaleKeys.months.tr()}',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: theme.colorScheme.onSurface,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 10),
-                  Text(
-                    dateRange,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.onSurface.withOpacity(0.65),
-                    ),
+                  Row(
+                    children: <Widget>[
+                      const Icon(Icons.calendar_month_outlined),
+                      const SizedBox(width: 8),
+                      Text(
+                        dateRange,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.65),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
               const Spacer(),
-              Skeleton.shade(
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: statusColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: statusColor.withOpacity(0.35)),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: <Widget>[
+                  Skeleton.shade(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: statusColor.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Text(
+                        statusText,
+                        style: theme.textTheme.labelLarge
+                            ?.copyWith(color: statusColor),
+                      ),
+                    ),
                   ),
-                  child: Text(
-                    statusText,
-                    style: theme.textTheme.labelLarge
-                        ?.copyWith(color: statusColor),
-                  ),
-                ),
+                  const SizedBox(height: 4),
+                  PriceText(subscriptionModel: subscriptionModel),
+                ],
               ),
             ],
           ),
