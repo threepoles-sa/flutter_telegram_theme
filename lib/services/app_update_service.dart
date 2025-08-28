@@ -162,7 +162,7 @@ class AppUpdateService {
               : await PlayxVersionUpdate.showInAppUpdateDialog(
                   context: ctx,
                   type: PlayxAppUpdateType.flexible,
-                  iosUiOptions: const PlayxUpdateUIOptions(),
+                  iosOptions: PlayxUpdateOptions(iosBundleId: 'com.threepoles.shareek'),
                 )
           : PlayxVersionUpdateResult<bool>.error(
               PlayxVersionUpdateError.fromInAppUpdateErrorCode(
