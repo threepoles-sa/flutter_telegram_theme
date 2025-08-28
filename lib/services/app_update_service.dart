@@ -38,7 +38,6 @@ class AppUpdateService {
   bool _hasShownInstalledSheet = false;
   bool _isCheckingForUpdate = false;
   Timer? _showSheetTimer;
-  Timer? _contextRetryTimer;
   StreamController<PlayxDownloadInfo?>? _fakeDownloadController;
   int _contextRetryAttempts = 0;
   static const int _maxContextRetryAttempts = 20;
@@ -559,10 +558,11 @@ class AppUpdateService {
           ),
         ),
       ).whenComplete(() {
-        // Only allow re-showing if user did NOT explicitly defer.
-        if (!_userDeferredUpdate) {
-          _hasShownInstalledSheet = false;
-        }
+        // Mark that user explicitly deferred this update session.
+        _userDeferredUpdate = true;
+        // Cancel any pending timer retries.
+        _showSheetTimer?.cancel();
+        _showSheetTimer = null;
       });
     } catch (e, st) {
       debugPrint('Failed to show installed sheet: $e');
@@ -690,8 +690,6 @@ class AppUpdateService {
     _downloadSub = null;
     _showSheetTimer?.cancel();
     _showSheetTimer = null;
-    _contextRetryTimer?.cancel();
-    _contextRetryTimer = null;
     _hasShownInstalledSheet = false;
     _contextRetryAttempts = 0;
     _fakeDownloadController?.close();
