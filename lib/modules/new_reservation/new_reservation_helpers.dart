@@ -7,6 +7,147 @@ final class NewReservationHelpers {
   static final EventSender? _eventSender =
       GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
 
+  /// Scrolls to a specific widget using its index in the ScrollablePositionedList
+  static Future<void> _scrollToWidget({
+    required ItemScrollController? itemScrollController,
+    required GlobalKey? widgetKey,
+    GlobalKey? servicesKey,
+    GlobalKey? specialistKey,
+    GlobalKey? clientKey,
+    bool? isEdit,
+    bool? isAndroid,
+    bool? isTablet,
+    bool? isNotSpecialist,
+  }) async {
+    logger.i('Attempting to scroll to widget ${widgetKey?.toString()}');
+    if (itemScrollController == null || widgetKey == null) {
+      return;
+    }
+
+    try {
+      // Calculate dynamic index based on actual widget order
+      int targetIndex;
+      String? sectionName;
+
+      // Use object reference comparison to identify which key is being targeted
+      if (widgetKey == servicesKey) {
+        final int? calculatedIndex = _calculateServicesIndex(
+          isEdit: isEdit ?? false,
+          isAndroid: isAndroid ?? true,
+          isTablet: isTablet ?? false,
+          isNotSpecialist: isNotSpecialist ?? true,
+        );
+        if (calculatedIndex == null || calculatedIndex < 0) {
+          logger.w('Services section is not available for scrolling');
+          return;
+        }
+        targetIndex = calculatedIndex;
+        sectionName = 'services';
+      } else if (widgetKey == specialistKey) {
+        final int? calculatedIndex = _calculateSpecialistIndex(
+          isEdit: isEdit ?? false,
+          isAndroid: isAndroid ?? true,
+          isNotSpecialist: isNotSpecialist ?? true,
+        );
+        if (calculatedIndex == null || calculatedIndex < 0) {
+          logger.w('Specialist section is not available for scrolling');
+          return;
+        }
+        targetIndex = calculatedIndex;
+        sectionName = 'specialist';
+      } else if (widgetKey == clientKey) {
+        targetIndex = _calculateClientIndex(
+          isEdit: isEdit ?? false,
+          isAndroid: isAndroid ?? true,
+        );
+        sectionName = 'client';
+      } else {
+        // Fallback: if no key reference provided, try to identify by context
+        logger.w(
+            'No key references provided for comparison, using fallback logic');
+        // Default to client section
+        targetIndex = _calculateClientIndex(
+          isEdit: isEdit ?? false,
+          isAndroid: isAndroid ?? true,
+        );
+        sectionName = 'default-client';
+      }
+
+      logger.i('Scrolling to $sectionName section at index: $targetIndex');
+      await itemScrollController.scrollTo(
+        index: targetIndex,
+        duration: kTransitionDuration,
+        curve: Curves.easeInOut,
+        alignment: 0.2, // Position the item 20% from the top of the viewport
+      );
+    } catch (e, s) {
+      logger.e('Failed to scroll to widget', error: e, stackTrace: s);
+    }
+  }
+
+  /// Calculates the index for the Client section
+  static int _calculateClientIndex({
+    required bool isEdit,
+    required bool isAndroid,
+  }) {
+    int index = 0;
+
+    // POS Readiness Card (index 0)
+    if (isAndroid) {
+      index++;
+    }
+
+    // Cashier mode (index 1 if POS exists, index 0 if not)
+    if (!isEdit) {
+      index++;
+    }
+
+    // Client section comes next
+    return index;
+  }
+
+  /// Calculates the index for the Specialist section
+  static int? _calculateSpecialistIndex({
+    required bool isEdit,
+    required bool isAndroid,
+    required bool isNotSpecialist,
+  }) {
+    if (!isNotSpecialist) {
+      return null; // Specialist section is not shown for specialists
+    }
+
+    int index = _calculateClientIndex(isEdit: isEdit, isAndroid: isAndroid);
+
+    // Client section comes before Specialist
+    index++;
+
+    return index;
+  }
+
+  /// Calculates the index for the Services section
+  static int? _calculateServicesIndex({
+    required bool isEdit,
+    required bool isAndroid,
+    required bool isTablet,
+    required bool isNotSpecialist,
+  }) {
+    if (isTablet) {
+      return null; // Services section is not in the list for tablets (it's in sidebar)
+    }
+
+    int index = _calculateClientIndex(isEdit: isEdit, isAndroid: isAndroid);
+
+    // Client section comes before Services
+    index++;
+
+    // Specialist section comes before Services (if shown)
+    if (isNotSpecialist) {
+      index++;
+    }
+
+    return index;
+  }
+
   static Future<void> handleCreatedReservation({
     required BuildContext context,
     required StackRouter appRouter,
@@ -316,6 +457,10 @@ final class NewReservationHelpers {
     Function(Reservation)? onReservationCreated,
     PaymentMethod? defaultPaymentMethod,
     bool isRetrying = false,
+    ItemScrollController? itemScrollController,
+    GlobalKey? servicesKey,
+    GlobalKey? specialistKey,
+    GlobalKey? clientKey,
   }) async {
     // Send reservation create/update attempt event
     _eventSender?.addEvent(
@@ -506,19 +651,41 @@ final class NewReservationHelpers {
     final bool isClientPhoneMissing =
         state.isClintDataEnabled && clientPhoneController.text.isEmpty;
 
-    if (isServiceSelectionInvalid) {
+    if (isClientPhoneMissing) {
       _eventSender?.addEvent(
         AnalyticsEvent(
           isEdit
               ? _eventTags.reservationUpdateFailure
               : _eventTags.reservationCreateFailure,
           properties: <String, dynamic>{
-            'reason': 'service_selection_invalid',
+            'reason': 'client_phone_missing',
           },
         ),
       );
-      context.showWarningSnackBar(
-        message: LocaleKeys.you_should_select_service_or_package.tr(),
+      CustomSnackBar.warning(
+        context,
+        message: LocaleKeys.please_enter_client_phone_number.tr(),
+        actionText: LocaleKeys.edit.tr(),
+        callbacks: ToastificationCallbacks(
+          onTap: (ToastificationItem snackBar) async {
+            toastification.dismiss(snackBar);
+            await _scrollToWidget(
+              itemScrollController: itemScrollController,
+              widgetKey: clientKey,
+              servicesKey: servicesKey,
+              specialistKey: specialistKey,
+              clientKey: clientKey,
+              isEdit: isEdit,
+              isAndroid: Platform.isAndroid,
+              isTablet: context.mediaQuery.size.width > 768,
+              isNotSpecialist: appServices.user?.role.isNotSpecialist ?? true,
+            );
+            // Focus on the phone field after scrolling
+            if (clientPhoneFocusNode.canRequestFocus) {
+              clientPhoneFocusNode.requestFocus();
+            }
+          },
+        ),
       );
       return;
     }
@@ -534,8 +701,60 @@ final class NewReservationHelpers {
           },
         ),
       );
-      context.showWarningSnackBar(
+      CustomSnackBar.warning(
+        context,
         message: LocaleKeys.please_select_specialist.tr(),
+        actionText: LocaleKeys.select.tr(),
+        callbacks: ToastificationCallbacks(
+          onTap: (ToastificationItem snackBar) async {
+            toastification.dismiss(snackBar);
+            await _scrollToWidget(
+              itemScrollController: itemScrollController,
+              widgetKey: specialistKey,
+              servicesKey: servicesKey,
+              specialistKey: specialistKey,
+              clientKey: clientKey,
+              isEdit: isEdit,
+              isAndroid: Platform.isAndroid,
+              isTablet: context.mediaQuery.size.width > 768,
+              isNotSpecialist: appServices.user?.role.isNotSpecialist ?? true,
+            );
+          },
+        ),
+      );
+      return;
+    }
+    if (isServiceSelectionInvalid) {
+      _eventSender?.addEvent(
+        AnalyticsEvent(
+          isEdit
+              ? _eventTags.reservationUpdateFailure
+              : _eventTags.reservationCreateFailure,
+          properties: <String, dynamic>{
+            'reason': 'service_selection_invalid',
+          },
+        ),
+      );
+      CustomSnackBar.warning(
+        context,
+        message: LocaleKeys.you_should_select_service_or_package.tr(),
+        actionText: LocaleKeys.select.tr(),
+        callbacks: ToastificationCallbacks(
+          onTap: (ToastificationItem snackBar) async {
+            toastification.dismiss(snackBar);
+            await _scrollToWidget(
+              itemScrollController: itemScrollController,
+              widgetKey: servicesKey,
+              servicesKey: servicesKey,
+              specialistKey: specialistKey,
+              clientKey: clientKey,
+              isEdit: isEdit,
+              isAndroid: Platform.isAndroid,
+              isTablet: context.mediaQuery.size.width > 768,
+              isNotSpecialist: appServices.user?.role.isNotSpecialist ?? true,
+            );
+          },
+        ),
       );
       return;
     }
@@ -551,25 +770,26 @@ final class NewReservationHelpers {
           },
         ),
       );
-      context.showWarningSnackBar(
+      CustomSnackBar.warning(
+        context,
         message: LocaleKeys.you_should_select_service_or_package.tr(),
-      );
-      return;
-    }
-
-    if (isClientPhoneMissing) {
-      _eventSender?.addEvent(
-        AnalyticsEvent(
-          isEdit
-              ? _eventTags.reservationUpdateFailure
-              : _eventTags.reservationCreateFailure,
-          properties: <String, dynamic>{
-            'reason': 'client_phone_missing',
+        actionText: LocaleKeys.select.tr(),
+        callbacks: ToastificationCallbacks(
+          onTap: (ToastificationItem snackBar) async {
+            toastification.dismiss(snackBar);
+            await _scrollToWidget(
+              itemScrollController: itemScrollController,
+              widgetKey: servicesKey,
+              servicesKey: servicesKey,
+              specialistKey: specialistKey,
+              clientKey: clientKey,
+              isEdit: isEdit,
+              isAndroid: Platform.isAndroid,
+              isTablet: context.mediaQuery.size.width > 768,
+              isNotSpecialist: appServices.user?.role.isNotSpecialist ?? true,
+            );
           },
         ),
-      );
-      context.showWarningSnackBar(
-        message: LocaleKeys.please_enter_client_phone_number.tr(),
       );
       return;
     }

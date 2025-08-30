@@ -23,6 +23,7 @@ import 'package:lottie/lottie.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -77,6 +78,7 @@ import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
@@ -133,6 +135,18 @@ class _NewReservationViewState extends State<NewReservationView> {
 
   final GlobalKey<FormState> clientFormKey = GlobalKey<FormState>();
 
+  // Keys for scrolling to specific sections
+  final GlobalKey servicesKey = GlobalKey();
+  final GlobalKey specialistKey = GlobalKey();
+  final GlobalKey clientKey = GlobalKey();
+
+  // Scroll controller for the main list
+  final ItemScrollController itemScrollController = ItemScrollController();
+  final ScrollOffsetController scrollOffsetController =
+      ScrollOffsetController();
+  final ItemPositionsListener itemPositionsListener =
+      ItemPositionsListener.create();
+
   late bool isEdit = widget.isEdit;
 
   @override
@@ -141,6 +155,7 @@ class _NewReservationViewState extends State<NewReservationView> {
     clientNameController.dispose();
     clientPhoneController.dispose();
     clientPhoneFocusNode.dispose();
+    // ItemScrollController doesn't need explicit disposal
 
     super.dispose();
   }
@@ -309,6 +324,12 @@ class _NewReservationViewState extends State<NewReservationView> {
                             clientPhoneController: clientPhoneController,
                             clientPhoneFocusNode: clientPhoneFocusNode,
                             clientFormKey: clientFormKey,
+                            itemScrollController: itemScrollController,
+                            scrollOffsetController: scrollOffsetController,
+                            itemPositionsListener: itemPositionsListener,
+                            servicesKey: servicesKey,
+                            specialistKey: specialistKey,
+                            clientKey: clientKey,
                             pickServices: ({
                               required BuildContext context,
                               required String currency,
@@ -339,6 +360,10 @@ class _NewReservationViewState extends State<NewReservationView> {
                               defaultPaymentMethod: userSettingsCubit
                                   .state.userPreferences.defaultPaymentMethod,
                               isRetrying: isRetrying,
+                              itemScrollController: itemScrollController,
+                              servicesKey: servicesKey,
+                              specialistKey: specialistKey,
+                              clientKey: clientKey,
                               handleCreatedReservation: ({
                                 required BuildContext context,
                                 required StackRouter appRouter,
