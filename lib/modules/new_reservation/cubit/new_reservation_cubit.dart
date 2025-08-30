@@ -172,7 +172,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             ),
 
         // Check if the current device is a POS
-        _isCurrentDevicePos().then(
+        isCurrentPosActivated().then(
           (Either<String, bool> value) => value.fold(
             (String error) => errorMessage ??= error,
             (bool isPos) => isDeviceActivated = isPos,
@@ -1199,9 +1199,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   ///
   /// Returns [Right] with true if the device is a POS, [Left] with an error message otherwise.
   Future<Either<String, bool>> isCurrentDevicePos() async {
-    // TODO: Remove this temporary return when POS validation is implemented
-    // return const Right<String, bool>(true);
-
     final bool isDeviceSupported =
         nearpayHelper?.isNearpayInitialized == true &&
             (await _checkNecessaryPermissions(
@@ -1210,28 +1207,27 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     return isDeviceSupported &&
             _appServices.deviceId != null &&
             state.posProfile?.status.isActive == true
-        ? await _isCurrentDevicePos().then(
+        ? await isCurrentPosActivated().then(
             (Either<String, bool> value) => value.fold(
               (String l) => Left<String, bool>(l),
-              (bool r) {
-                emit(
-                  state.copyWith(
-                    isDeviceActivated: r,
-                  ),
-                );
-
-                return Right<String, bool>(r);
-              },
+              (bool r) => Right<String, bool>(r),
             ),
           )
         : Left<String, bool>(LocaleKeys.error_happened.tr());
   }
 
-  Future<Either<String, bool>> _isCurrentDevicePos() async =>
+  Future<Either<String, bool>> isCurrentPosActivated() async =>
       _posRepository.isCurrentDevicePos(_appServices.deviceId ?? '').then(
             (Either<ApiException, DeviceModel> value) => value.fold(
               (ApiException l) => Left<String, bool>(l.message),
-              (DeviceModel r) => Right<String, bool>(r.isSelected),
+              (DeviceModel r) {
+                emit(
+                  state.copyWith(
+                    isDeviceActivated: r.isSelected,
+                  ),
+                );
+                return Right<String, bool>(r.isSelected);
+              },
             ),
           );
 

@@ -148,7 +148,7 @@ class PosReadinessCard extends StatelessWidget {
                                 deviceSelectionCallback:
                                     (DeviceModel device) async => context
                                         .read<NewReservationCubit>()
-                                        .isCurrentDevicePos(),
+                                        .isCurrentPosActivated(),
                               ),
                             )
                         : null,
