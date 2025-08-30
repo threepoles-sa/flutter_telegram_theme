@@ -17,6 +17,7 @@ import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
@@ -231,7 +232,9 @@ class NearpayHelperImpl implements NearpayHelper {
       // }
       // Initialize the terminal SDK
       await _terminalSdk.initialize(
-        environment: Environment.sandbox,
+        environment: flavor.isProduction
+            ? Environment.production
+            : Environment.sandbox,
         googleCloudProjectNumber: Env.googleCloudProjectNumber,
         huaweiSafetyDetectApiKey: 'your_api_key',
         country: Country.sa,
