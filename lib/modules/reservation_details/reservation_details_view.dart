@@ -282,17 +282,30 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
       (String error) async {
         context.showErrorSnackBar(message: error);
       },
-      (Reservation completedReservation) async {
+      (Reservation reservation) async {
         if (useNearpay) {
           // Handle NearPay payment with proper state management
           await _handleNearPayPayment(
             context: context,
-            reservation: completedReservation,
+            reservation: reservation,
             onSendTransactionCompleted: (TransactionResponse result) async {
+              final Reservation completedReservation = reservation.copyWith(
+                status: ElementStatus.completed,
+                paymentStatus: PaymentStatus.succeeded,
+              );
+
               // Payment succeeded
-              context.showSuccessSnackBar(
-                message: LocaleKeys.reservation_confirmed.tr(),
-              ); // Reload the reservation details to show updated status
+              CustomBottomSheet.showReservationSuccessSheet(
+                context: context,
+                isEdit: false,
+                appRouter: context.router,
+                appServices: appServices,
+                specialist: state.specialist ?? kNullUser,
+                currency: currency,
+                reservation: completedReservation,
+              );
+
+              // Reload the reservation details to show updated status
               await context
                   .read<ReservationDetailsCubit>()
                   .init(id: completedReservation.id);
@@ -300,10 +313,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
               if (context.mounted &&
                   !context.read<ReservationDetailsCubit>().isClosed) {
                 // Use reservation from the cubit
-                final Reservation? reservation =
-                    context.read<ReservationDetailsCubit>().state.reservation;
-                widget.onReservationUpdated
-                    ?.call(reservation ?? completedReservation);
+                widget.onReservationUpdated?.call(
+                  context.read<ReservationDetailsCubit>().state.reservation ??
+                      completedReservation,
+                );
               } else {
                 widget.onReservationUpdated?.call(completedReservation);
               }
@@ -312,13 +325,13 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
               // Payment failed - show retry bottom sheet
               PaymentRetryBottomSheet.show(
                 context: context,
-                reservation: completedReservation,
+                reservation: reservation,
                 errorMessage: message,
                 onSuccess: () {
                   context.showSuccessSnackBar(
                     message: LocaleKeys.reservation_confirmed.tr(),
                   );
-                  widget.onReservationUpdated?.call(completedReservation);
+                  widget.onReservationUpdated?.call(reservation);
                 },
               );
             },
@@ -328,7 +341,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
           context.showSuccessSnackBar(
             message: LocaleKeys.reservation_confirmed.tr(),
           );
-          widget.onReservationUpdated?.call(completedReservation);
+          widget.onReservationUpdated?.call(reservation);
         }
       },
     );
@@ -727,7 +740,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                             kVerticalSpace,
 
                             // Clint details (if available)
-                            if (client != null)
+                            if (client != null) ...<Widget>[
                               InfoCard(
                                 bodyPadding: EdgeInsets.zero,
                                 title: Text(LocaleKeys.clint.tr()),
@@ -754,7 +767,8 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                   ],
                                 ),
                               ),
-                            kVerticalSpace,
+                              kVerticalSpace,
+                            ],
 
                             // Services
                             InfoCard(
@@ -1180,16 +1194,6 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
           await PaymentService.instance.processNearPayPayment(
         context: context,
         reservation: reservation,
-        onReaderFinished: () {
-          // Update reservation payment status to failed when reader finishes
-          _updateReservationPaymentStatus(
-            context,
-            reservation,
-            PaymentStatus.failed,
-          );
-          // Set request status back to ready after reader finishes
-          _updateRequestStatus(context, RequestStatus.ready);
-        },
         onSendTransactionFailure: (String message) {
           // Set request status to ready on failure
           _updateRequestStatus(context, RequestStatus.ready);
@@ -1197,7 +1201,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
         },
         onSendTransactionCompleted: (TransactionResponse response) {
           // Set request status to ready on success
-          _updateRequestStatus(context, RequestStatus.ready);
+          _updateRequestStatus(context, RequestStatus.success);
           onSendTransactionCompleted?.call(response);
         },
       );
@@ -1214,29 +1218,6 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
         _updateRequestStatus(context, RequestStatus.ready);
       }
       rethrow;
-    }
-  }
-
-  /// Updates the reservation payment status in the cubit state
-  void _updateReservationPaymentStatus(
-    BuildContext context,
-    Reservation reservation,
-    PaymentStatus status,
-  ) {
-    if (context.mounted) {
-      try {
-        final ReservationDetailsCubit cubit =
-            context.read<ReservationDetailsCubit>();
-        final Reservation updatedReservation = reservation.copyWith(
-          paymentStatus: status,
-        );
-
-        // Update the reservation in the cubit state
-        cubit.setReservation(updatedReservation);
-      } catch (e) {
-        // Silently handle any errors to avoid breaking the payment flow
-        logger.w('Failed to update reservation payment status: $e');
-      }
     }
   }
 

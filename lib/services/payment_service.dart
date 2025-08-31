@@ -54,48 +54,89 @@ class PaymentService {
     Function(String message)? onSendTransactionFailure,
     Function(TransactionResponse response)? onSendTransactionCompleted,
   }) async {
+    // Show loading indicator as the first step
+    Completer<void>? loadingCompleter;
+
     try {
-      // Ensure NearPay is initialized
+      // Create a new completer for managing the loading indicator
+      loadingCompleter = Completer<void>();
+
+      // Show the loading indicator immediately at the start
+      CustomBottomSheet.showLoadingIndicator(
+        context,
+        message: LocaleKeys.preparing_payment_request.tr(),
+        onLoading: (BuildContext sheetContext) async =>
+            loadingCompleter?.future ?? Future<void>.value(),
+      );
+    } catch (e, s) {
+      logger.e(
+        'Error showing payment loading indicator',
+        error: e,
+        stackTrace: s,
+      );
+    }
+
+    // Helper function to close the loading indicator safely
+    void closeLoadingIndicator() {
+      try {
+        if (loadingCompleter != null && !loadingCompleter.isCompleted) {
+          loadingCompleter.complete();
+        }
+      } catch (_) {}
+    }
+
+    try {
+      // Step 1: Ensure NearPay is initialized
       await _ensureNearpayInitialized();
 
       if (_nearpayHelper == null) {
+        closeLoadingIndicator();
         return LocaleKeys.you_dont_have_permission_to_use_this_feature.tr();
       }
 
-      // Get POS profile for authentication
+      // Step 2: Get POS profile for authentication
       final PosProfile? posProfile = await _getPosProfile();
       if (posProfile?.phoneNumber == null) {
+        closeLoadingIndicator();
         return LocaleKeys.you_dont_have_permission_to_use_this_feature.tr();
       }
 
-      // 1. Authenticate user with NearPay if needed
+      // Step 3: Authenticate user with NearPay if needed
       final String? authError = await _authenticateNearPayUser(
         context,
         posProfile!.phoneNumber!,
       );
       if (authError != null) {
+        closeLoadingIndicator();
         return authError;
       }
 
-      // 2. Bind reservation ID with Transaction UUID
+      // Step 4: Bind reservation ID with Transaction UUID
       final String? transactionId = await _bindTransactionUuidWithReservation(
         reservationId: reservation.id,
       );
 
       if (transactionId == null) {
+        closeLoadingIndicator();
         return LocaleKeys.error_happened.tr();
       }
 
-      // 3. Create NearPay purchase request with loading indicators
+      // Step 5: Create NearPay purchase request
       return await _createNearPayPurchaseRequest(
         context: context,
         transactionUuid: transactionId,
         amount: reservation.totalPriceCredit,
         onSendTransactionFailure: onSendTransactionFailure,
         onSendTransactionCompleted: onSendTransactionCompleted,
-        onReaderFinished: onReaderFinished,
+        onReaderFinished: () {
+          closeLoadingIndicator();
+          onReaderFinished?.call();
+        },
+        onReaderDisplayed: () => closeLoadingIndicator(),
+        closeLoadingIndicator: closeLoadingIndicator,
       );
     } catch (e, s) {
+      closeLoadingIndicator(); // Ensure loading indicator is closed on any error
       logger.e('Error in processNearPayPayment', error: e, stackTrace: s);
       return LocaleKeys.error_happened.tr();
     }
@@ -218,7 +259,7 @@ class PaymentService {
     }
   }
 
-  /// Creates a NearPay purchase request with loading indicators
+  /// Creates a NearPay purchase request
   Future<String?> _createNearPayPurchaseRequest({
     required BuildContext context,
     required String transactionUuid,
@@ -226,44 +267,12 @@ class PaymentService {
     VoidCallback? onReaderFinished,
     Function(String message)? onSendTransactionFailure,
     Function(TransactionResponse response)? onSendTransactionCompleted,
+    VoidCallback? onReaderDisplayed,
+    VoidCallback? closeLoadingIndicator,
   }) async {
     try {
       if (_nearpayHelper == null) {
         return LocaleKeys.error_happened.tr();
-      }
-
-      // Show a loading indicator while the reader is waiting, then close it
-      // once the reader is displayed (so user can tap/enter PIN on device).
-      Completer<void>? readerWaitingCompleter;
-
-      try {
-        // Create a new completer for this payment attempt
-        readerWaitingCompleter = Completer<void>();
-
-        // Show the loading indicator. The provided onLoading future
-        // will not complete until we call completer.complete(), so
-        // the sheet stays visible until the reader is displayed.
-        CustomBottomSheet.showLoadingIndicator(
-          context,
-          message: LocaleKeys.preparing_payment_request.tr(),
-          onLoading: (BuildContext sheetContext) async =>
-              readerWaitingCompleter?.future ?? Future<void>.value(),
-        );
-      } catch (e, s) {
-        logger.e(
-          'Error showing reader waiting indicator',
-          error: e,
-          stackTrace: s,
-        );
-      }
-
-      void closeLoadingIndicator() {
-        try {
-          if (readerWaitingCompleter != null &&
-              !readerWaitingCompleter.isCompleted) {
-            readerWaitingCompleter.complete();
-          }
-        } catch (_) {}
       }
 
       return await _nearpayHelper!
@@ -271,11 +280,11 @@ class PaymentService {
         amount: amount,
         transactionUuid: transactionUuid,
         onReaderFinished: () {
-          closeLoadingIndicator();
+          closeLoadingIndicator?.call();
           onReaderFinished?.call();
         },
         onReaderWaiting: () {},
-        onReaderDisplayed: () => closeLoadingIndicator(),
+        onReaderDisplayed: () => closeLoadingIndicator?.call(),
         onSendTransactionFailure: onSendTransactionFailure,
         onSendTransactionCompleted: onSendTransactionCompleted,
         onReaderError: () {
@@ -287,7 +296,7 @@ class PaymentService {
           // Close the loading indicator after a delay, to make sure loading sheet shows
           Future<void>.delayed(
             const Duration(seconds: 1),
-            () => closeLoadingIndicator(),
+            () => closeLoadingIndicator?.call(),
           );
           return value.fold(
             (String error) => error,

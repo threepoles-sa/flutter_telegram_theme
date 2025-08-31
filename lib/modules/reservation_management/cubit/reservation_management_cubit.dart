@@ -475,6 +475,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
       final Either<ApiException, void> result =
           await _posRepository.registerDevice(device: device);
+          logger.i('Register device result: $result');
       return result.fold(
         (ApiException error) {
           logger.e('Register device failed: $error');

@@ -548,7 +548,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       ),
     );
   }
-
+  
   /// Update [state.selectedTime] with the given [date].
   void updateSelectedDate(DateTime date) => validateForm(
         state.copyWith(
@@ -1093,105 +1093,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         foundedServices: foundedServices,
         foundedServicesPackages: foundedServicesPackages,
       ),
-    );
-  }
-
-  Future<Either<String, bool>> createNearPayPurchaseRequest({
-    required BuildContext context,
-    required String transactionUuid,
-  }) async {
-    if (nearpayHelper != null && state.posProfile?.phoneNumber != null) {
-      final bool isUserAuth = nearpayHelper!
-          .isUserAuthenticated(state.posProfile?.phoneNumber ?? '');
-
-      if (!isUserAuth) {
-        final String? errorMessage = await nearpayHelper!
-            .authenticateWithOtp(
-              context,
-              mobile: state.posProfile?.phoneNumber ?? '',
-            )
-            .then(
-              (Either<String, NearpayUser> value) => value.fold(
-                (String message) => message,
-                (NearpayUser user) => null,
-              ),
-            );
-
-        if (errorMessage != null) {
-          return Left<String, bool>(errorMessage);
-        }
-      }
-
-      // return Left<String, bool>('Test Error');
-
-      // Show a loading indicator while the reader is waiting, then close it
-      // once the reader is displayed (so user can tap/enter PIN on device).
-      Completer<void>? readerWaitingCompleter;
-
-      try {
-        // Create a new completer for this payment attempt
-        readerWaitingCompleter = Completer<void>();
-
-        // Show the loading indicator. The provided onLoading future
-        // will not complete until we call completer.complete(), so
-        // the sheet stays visible until the reader is displayed.
-        CustomBottomSheet.showLoadingIndicator(
-          context,
-          message: LocaleKeys.preparing_payment_request.tr(),
-          onLoading: (BuildContext sheetContext) async =>
-              readerWaitingCompleter?.future ?? Future<void>.value(),
-        );
-      } catch (e, s) {
-        logger.e(
-          'Error showing reader waiting indicator',
-          error: e,
-          stackTrace: s,
-        );
-      }
-
-      void closeLoadingIndicator() {
-        try {
-          if (readerWaitingCompleter != null &&
-              !readerWaitingCompleter.isCompleted) {
-            readerWaitingCompleter.complete();
-          }
-        } catch (_) {}
-      }
-
-      return nearpayHelper!
-          .createPurchase(
-        amount: state.reservation?.totalPriceCredit ?? 0,
-        transactionUuid: transactionUuid,
-        onReaderFinished: () => closeLoadingIndicator(),
-        onReaderWaiting: () {},
-        onReaderDisplayed: () => closeLoadingIndicator(),
-      )
-          .then(
-        (Either<String, void> value) {
-          // Close the loading indicator after a delay, to make sure loading sheet shows
-          Future<void>.delayed(
-            const Duration(seconds: 1),
-            () => closeLoadingIndicator(),
-          );
-          return value.fold(
-            (String l) => Left<String, bool>(l),
-            (void r) {
-              emit(
-                state.copyWith(
-                  reservation: state.reservation?.copyWith(
-                    paymentStatus: PaymentStatus.succeeded,
-                  ),
-                ),
-              );
-              return const Right<String, bool>(true);
-            },
-          );
-        },
-      );
-    }
-
-    return Left<String, bool>(
-      LocaleKeys.you_dont_have_permission_to_use_this_feature.tr(),
     );
   }
 

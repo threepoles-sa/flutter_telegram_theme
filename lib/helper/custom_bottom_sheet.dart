@@ -1,22 +1,32 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:lottie/lottie.dart';
 import 'package:pinput/pinput.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/invoice_helper.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/sheet_header.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:salon_template/widgets/outline_radio_button.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:sharik_app_core/data/models/invoice_data.dart';
+import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
@@ -334,8 +344,9 @@ class CustomBottomSheet {
                             duration: kFastAnimationDuration,
                             curve: Curves.easeInOut,
                             child: Card(
+  
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: kDefaultRadius,
                                 side: BorderSide(
                                   color: isEnabled && useNearpay
                                       ? kPrimaryColor
@@ -343,79 +354,79 @@ class CustomBottomSheet {
                                   width: isEnabled && useNearpay ? 2 : 1,
                                 ),
                               ),
-                              child: CheckboxListTile(
-                                value: useNearpay && isEnabled,
-                                onChanged: isEnabled
-                                    ? (bool? val) {
-                                        setLocalState(
-                                          () => useNearpay = val ?? false,
-                                        );
-                                      }
-                                    : null,
-                                title: Row(
-                                  spacing: 12,
-                                  children: <Widget>[
-                                    AnimatedScale(
-                                      scale:
-                                          isEnabled && useNearpay ? 1.1 : 1.0,
-                                      duration: kFastAnimationDuration,
-                                      curve: Curves.easeInOut,
-                                      child: AnimatedContainer(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 6),
+                                child: CheckboxListTile(
+                                  value: useNearpay && isEnabled,
+                                  onChanged: isEnabled
+                                      ? (bool? val) {
+                                          setLocalState(
+                                            () => useNearpay = val ?? false,
+                                          );
+                                        }
+                                      : null,
+                                  title: Row(
+                                    spacing: 12,
+                                    children: <Widget>[
+                                      AnimatedScale(
+                                        scale:
+                                            isEnabled && useNearpay ? 1.1 : 1.0,
                                         duration: kFastAnimationDuration,
-                                        padding: const EdgeInsets.all(6),
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: isEnabled && useNearpay
-                                              ? kPrimaryColor.withOpacity(0.2)
-                                              : Colors.transparent,
-                                        ),
-                                        child: SvgPicture.asset(
-                                          AppStrings.contactlessPaymentImage,
-                                          height: 22,
-                                          colorFilter: ColorFilter.mode(
-                                            isEnabled && useNearpay
-                                                ? kPrimaryColor
-                                                : isEnabled
-                                                    ? kBlackColor
-                                                    : kBlackColor
-                                                        .withOpacity(0.5),
-                                            BlendMode.srcIn,
+                                        curve: Curves.easeInOut,
+                                        child: AnimatedContainer(
+                                          duration: kFastAnimationDuration,
+                                          padding: const EdgeInsets.all(6),
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: isEnabled && useNearpay
+                                                ? kPrimaryColor.withOpacity(0.2)
+                                                : Colors.transparent,
                                           ),
-                                        ),
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: <Widget>[
-                                          AnimatedDefaultTextStyle(
-                                            duration: kFastAnimationDuration,
-                                            style: context.textTheme.titleMedium
-                                                    ?.copyWith(
-                                                  color: isEnabled && useNearpay
-                                                      ? kPrimaryColor
-                                                      : isEnabled
-                                                          ? kBlackColor
-                                                          : kBlackColor
-                                                              .withOpacity(0.5),
-                                                  fontWeight:
-                                                      isEnabled && useNearpay
-                                                          ? FontWeight.w600
-                                                          : FontWeight.normal,
-                                                ) ??
-                                                const TextStyle(),
-                                            child: Text(
-                                              LocaleKeys.pay_via_smart_pay.tr(),
+                                          child: SvgPicture.asset(
+                                            AppStrings.contactlessPaymentImage,
+                                            height: 28,
+                                            width: 28,
+                                            colorFilter: ColorFilter.mode(
+                                              isEnabled && useNearpay
+                                                  ? kPrimaryColor
+                                                  : isEnabled
+                                                      ? kBlackColor
+                                                      : kBlackColor
+                                                          .withOpacity(0.5),
+                                              BlendMode.srcIn,
                                             ),
                                           ),
-                                        ],
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: <Widget>[
+                                            AnimatedDefaultTextStyle(
+                                              duration: kFastAnimationDuration,
+                                              style: context.textTheme.titleMedium
+                                                      ?.copyWith(
+                                                    color: isEnabled && useNearpay
+                                                        ? kPrimaryColor
+                                                        : isEnabled
+                                                            ? kBlackColor
+                                                            : kBlackColor
+                                                                .withOpacity(0.5),
+                                                  ) ??
+                                                  const TextStyle(),
+                                              child: Text(
+                                                LocaleKeys.pay_via_smart_pay.tr(),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  controlAffinity:
+                                      ListTileControlAffinity.leading,
                                 ),
-                                controlAffinity:
-                                    ListTileControlAffinity.leading,
                               ),
                             ),
                           );
@@ -1579,5 +1590,211 @@ class CustomBottomSheet {
       // Wait for the sheet to fully dismiss before returning.
       await sheetFuture;
     }
+  }
+
+  static Future<void> showReservationSuccessSheet({
+    required BuildContext context,
+    required StackRouter appRouter,
+    required AppServices appServices,
+    required User specialist,
+    required String currency,
+    required Reservation reservation,
+    required bool isEdit,
+  }) async {
+    bool isGeneratingInvoice = false;
+    reservation.status.isCompleted ||
+            reservation.paymentStatus == PaymentStatus.succeeded
+        ? CustomBottomSheet.show(
+            context,
+            height: 420,
+            widget: (BuildContext context) => StatefulBuilder(
+              builder: (BuildContext context, setState) => Column(
+                children: <Widget>[
+                  Lottie.asset(
+                    AppStrings.successLottie,
+                    repeat: false,
+                    frameRate: FrameRate.max,
+                  ),
+                  Column(
+                    spacing: 8,
+                    children: <Widget>[
+                      Text(
+                        reservation.status.isCompleted
+                            ? LocaleKeys.reservation_confirmed_successfully.tr()
+                            : isEdit
+                                ? LocaleKeys.reservation_updated.tr()
+                                : LocaleKeys.reservation_created_successfully
+                                    .tr(),
+                        style: context.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: kGreenColor,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      Text(
+                        '${LocaleKeys.reservation_number.tr()}: ${reservation.id}#',
+                        style: context.textTheme.titleMedium?.copyWith(
+                          color: kPrimaryColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      if (specialist.name.isNotEmpty)
+                        Text(
+                          '${LocaleKeys.specialist.tr()}: ${specialist.name}',
+                          style: context.textTheme.bodyLarge?.copyWith(
+                            color: kDarkWhiteColor500,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                    ],
+                  ),
+                  const Spacer(),
+
+                  // Actions buttons
+                  SafeArea(
+                    top: false,
+                    bottom: true,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      spacing: 14,
+                      children: <Widget>[
+                        // Button to close the sheet
+                        Expanded(
+                          child: ElevatedButton(
+                            style: kElevatedOutlinedButtonTheme,
+                            onPressed: () => appRouter.maybePop(),
+                            child: Text(
+                              LocaleKeys.close.tr(),
+                            ),
+                          ),
+                        ),
+
+                        // If the reservation is completed and invoice generation is enabled
+                        // show the button to generate invoice
+                        if (reservation.status.isCompleted &&
+                            FirebaseRemoteConfig.instance.getBool(
+                              RemoteConfigKeys.isInvoiceGenerationEnabled,
+                            ))
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: () async {
+                                try {
+                                  if (isGeneratingInvoice) {
+                                    return;
+                                  }
+                                  setState(
+                                    () => isGeneratingInvoice = true,
+                                  );
+                                  final InvoiceData invoiceData = InvoiceData(
+                                    salonName: appServices.salon?.name ?? '',
+                                    creatorName: specialist.name,
+                                    reservation: reservation,
+                                    user: appServices.user!,
+                                    currency: currency,
+                                  );
+                                  final InvoiceHelper invoiceHelper =
+                                      await InvoiceHelper.init(
+                                    invoiceData: invoiceData,
+                                    salonImage: appServices
+                                                .salon?.imagePath.isNotBlank ??
+                                            false
+                                        ? NetworkImage(
+                                            appServices.salon!.imagePath!,
+                                          )
+                                        : null,
+                                  );
+                                  if (context.mounted) {
+                                    await invoiceHelper
+                                        .buildPdfReservationInvoice(
+                                      context,
+                                      invoiceData: invoiceData,
+                                      language: kArLocale.languageCode,
+                                      printDirectly: true,
+                                    );
+                                  }
+                                  if (context.mounted) {
+                                    await context.maybePop();
+                                  }
+                                } catch (e, s) {
+                                  logger.e(
+                                    'Error generating invoice: $e',
+                                    stackTrace: s,
+                                  );
+                                  if (context.mounted) {
+                                    context.showErrorSnackBar(
+                                      message: LocaleKeys.error_happened.tr(),
+                                    );
+                                  }
+                                } finally {
+                                  setState(
+                                    () => isGeneratingInvoice = false,
+                                  );
+                                }
+                              },
+                              child: AnimatedSlidingSwitcher(
+                                child: isGeneratingInvoice
+                                    ? Row(
+                                        key: const Key(
+                                          'generate_invoice_loading',
+                                        ),
+                                        spacing: 10,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: <Widget>[
+                                          const Icon(
+                                            Icons.print_outlined,
+                                            size: 24,
+                                            color: kWhiteColor,
+                                          ),
+                                          LoadingAnimationWidget.discreteCircle(
+                                            size: 24,
+                                            color: kWhiteColor,
+                                            secondRingColor: kBlueColor,
+                                            thirdRingColor: kOrangeColor,
+                                          ),
+                                        ],
+                                      )
+                                    : Row(
+                                        key: const Key(
+                                          'generate_invoice',
+                                        ),
+                                        spacing: 8,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: <Widget>[
+                                          const Icon(
+                                            Icons.print_outlined,
+                                            size: 24,
+                                            color: kWhiteColor,
+                                          ),
+                                          Text(
+                                            LocaleKeys.print_invoice.tr(),
+                                            style: context.textTheme.titleMedium
+                                                ?.copyWith(
+                                              color: kWhiteColor,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        : context.showSuccessSnackBar(
+            message:
+                '${isEdit ? LocaleKeys.reservation_updated.tr() : LocaleKeys.reservation_created_successfully.tr()} - ${LocaleKeys.reservation_number.tr()}: ${reservation.id}#',
+          );
   }
 }

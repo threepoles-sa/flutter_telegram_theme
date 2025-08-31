@@ -27,8 +27,7 @@ class PaymentRetryBottomSheet {
     required Reservation reservation,
     required String errorMessage,
     VoidCallback? onSuccess,
-  }) async {
-    return CustomBottomSheet.show(
+  }) async => CustomBottomSheet.show(
       context,
       title: LocaleKeys.payment_failed.tr(),
       height: 620,
@@ -39,7 +38,6 @@ class PaymentRetryBottomSheet {
         onCancel: () => Navigator.of(sheetContext).maybePop(),
       ),
     );
-  }
 }
 
 /// Content widget for the payment retry bottom sheet.

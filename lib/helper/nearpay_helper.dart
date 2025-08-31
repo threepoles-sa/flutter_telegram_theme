@@ -90,14 +90,12 @@ abstract class NearpayHelper {
   /// Connect to a terminal
   /// [userUUID] - The UUID of the user to connect the terminal to.
   /// [forceConnect] - Whether to force connect to the terminal even if it's already connected.
-  /// [context] - The BuildContext for showing UI elements.
   ///
   /// Returns either an error message or a TerminalModel object.
   ///
   Future<Either<String, TerminalModel>> connectTerminal({
     required String userUUID,
     required bool forceConnect,
-    BuildContext? context,
   });
 
   /// Get the connected terminal
@@ -232,9 +230,8 @@ class NearpayHelperImpl implements NearpayHelper {
       // }
       // Initialize the terminal SDK
       await _terminalSdk.initialize(
-        environment: flavor.isProduction
-            ? Environment.production
-            : Environment.sandbox,
+        environment:
+            flavor.isProduction ? Environment.production : Environment.sandbox,
         googleCloudProjectNumber: Env.googleCloudProjectNumber,
         huaweiSafetyDetectApiKey: 'your_api_key',
         country: Country.sa,
@@ -400,7 +397,6 @@ class NearpayHelperImpl implements NearpayHelper {
     } else {
       // Step 5: Connect to a terminal for the authenticated user.
       final Either<String, TerminalModel> result = await connectTerminal(
-        context: context.mounted ? context : null,
         forceConnect: true,
         userUUID: user?.userUUID ?? '',
       );
@@ -556,10 +552,7 @@ class NearpayHelperImpl implements NearpayHelper {
   Future<Either<String, TerminalModel>> connectTerminal({
     required String userUUID,
     required bool forceConnect,
-    BuildContext? context,
   }) async {
-    final bool showLoading = context != null;
-
     if (terminalModel?.isReady == true && !forceConnect) {
       // If the terminal is already connected and ready, return it immediately.
       return Right<String, TerminalModel>(terminalModel!);
@@ -567,46 +560,22 @@ class NearpayHelperImpl implements NearpayHelper {
 
     try {
       TerminalConnectionModel? terminal;
-
-      if (showLoading) {
-        // Show loading indicator and execute terminal connection
-        await CustomBottomSheet.showLoadingIndicator(
-          context,
-          onLoading: (BuildContext context) async {
-            terminal = await _getTerminalForUser(userUUID).then(
-              (Either<String, TerminalConnectionModel> value) => value.fold(
-                (String error) {
-                  logger.e('Error fetching terminal: $error');
-                  return null;
-                },
-                (TerminalConnectionModel data) => data,
-              ),
-            );
+      terminal = await _getTerminalForUser(userUUID).then(
+        (Either<String, TerminalConnectionModel> value) => value.fold(
+          (String error) {
+            logger.e('Error fetching terminal: $error');
+            return null;
           },
-          message: LocaleKeys.connecting_to_terminal.tr(),
-        );
-      } else {
-        terminal = await _getTerminalForUser(userUUID).then(
-          (Either<String, TerminalConnectionModel> value) => value.fold(
-            (String error) {
-              logger.e('Error fetching terminal: $error');
-              return null;
-            },
-            (TerminalConnectionModel data) => data,
-          ),
-        );
-      }
+          (TerminalConnectionModel data) => data,
+        ),
+      );
 
       if (terminal != null) {
-        final TerminalModel? connectedTerminal =
-            await terminal?.connect(_terminalSdk);
+        final TerminalModel connectedTerminal =
+            await terminal.connect(_terminalSdk);
         setTerminalModel = connectedTerminal;
 
-        return connectedTerminal != null
-            ? Right<String, TerminalModel>(connectedTerminal)
-            : Left<String, TerminalModel>(
-                LocaleKeys.error_connecting_terminal.tr(),
-              );
+        return Right<String, TerminalModel>(connectedTerminal);
       } else {
         return Left<String, TerminalModel>(
           LocaleKeys.no_terminals_available.tr(),

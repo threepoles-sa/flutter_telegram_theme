@@ -138,22 +138,12 @@ class NewReservationMainLayout extends StatelessWidget {
                         color: kPrimaryColor,
                       ),
                       Flexible(
-                        child: Column(
-                          spacing: 6,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              LocaleKeys.cashier_mode.tr(),
-                              style: context.textTheme.titleMedium,
-                            ),
-                            Text(
-                              LocaleKeys.cashier_mode_description.tr(),
-                              softWrap: true,
-                              style: context.textTheme.bodyMedium?.copyWith(
-                                color: kDarkWhiteColor400,
-                              ),
-                            ),
-                          ],
+                        child: Text(
+                          LocaleKeys.cashier_mode_description.tr(),
+                          softWrap: true,
+                          style: context.textTheme.bodyMedium?.copyWith(
+                            color: kDarkWhiteColor400,
+                          ),
                         ),
                       ),
                     ],
@@ -243,26 +233,15 @@ class NewReservationMainLayout extends StatelessWidget {
                                   color: kPrimaryColor,
                                 ),
                                 Flexible(
-                                  child: Column(
-                                    spacing: 6,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      Text(
-                                        LocaleKeys.customer_information.tr(),
-                                        style: context.textTheme.titleMedium,
-                                      ),
-                                      Text(
-                                        LocaleKeys
-                                            .add_customer_information_description
-                                            .tr(),
-                                        softWrap: true,
-                                        style: context.textTheme.bodyMedium
-                                            ?.copyWith(
-                                          color: kDarkWhiteColor400,
-                                        ),
-                                      ),
-                                    ],
+                                  child: Text(
+                                    LocaleKeys
+                                        .add_customer_information_description
+                                        .tr(),
+                                    softWrap: true,
+                                    style: context.textTheme.bodyMedium
+                                        ?.copyWith(
+                                      color: kDarkWhiteColor400,
+                                    ),
                                   ),
                                 ),
                               ],
