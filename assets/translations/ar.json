@@ -940,5 +940,7 @@
   "subscriptions": "الاشتراكات",
   "subscribe_now": "اشترك الآن",
   "most_popular": "الأكثر شعبية",
-  "month": "شهر"
+  "month": "شهر",
+  "months_single": "شهور",
+  "only_salon_manager_can_show_subscriptions_history": "فقط مدير الصالون يمكنه عرض تاريخ الاشتراكات"
 }

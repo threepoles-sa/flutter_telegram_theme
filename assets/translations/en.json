@@ -941,5 +941,7 @@
   "subscriptions": "Subscriptions",
   "subscribe_now": "Subscribe Now",
   "most_popular": "Most Popular",
-  "month": "Month"
+  "month": "Month",
+  "months_single": "Months",
+  "only_salon_manager_can_show_subscriptions_history": "Only Salon Manager Can Show Subscriptions History"
 }

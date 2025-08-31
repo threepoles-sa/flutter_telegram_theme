@@ -1053,4 +1053,6 @@ abstract class LocaleKeys {
   static const subscribe_now = 'subscribe_now';
   static const most_popular = 'most_popular';
   static const month = 'month';
+  static const months_single = 'months_single';
+  static const only_salon_manager_can_show_subscriptions_history = 'only_salon_manager_can_show_subscriptions_history';
 }

@@ -53,7 +53,7 @@ class PlanItemCard extends StatelessWidget {
                       const Icon(Icons.access_time),
                       const SizedBox(width: 8),
                       Text(
-                        '${subscriptionModel.months} ${LocaleKeys.months.tr()}',
+                        '${subscriptionModel.months} ${LocaleKeys.months_single.tr()}',
                         style: theme.textTheme.titleLarge?.copyWith(
                           color: theme.colorScheme.onSurface,
                           fontWeight: FontWeight.w600,
