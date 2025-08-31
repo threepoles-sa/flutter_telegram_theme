@@ -60,7 +60,7 @@ class SubscriptionRepository extends AbstractRepository {
           status: SubscriptionStatus.active,
           currency: 'SAR',
         ),
-      ];
+      ].reversed.toList();
       return Right<ApiException, List<SubscriptionModel>>(subscriptions);
     } on ApiException catch (error) {
       return Left<ApiException, List<SubscriptionModel>>(error);

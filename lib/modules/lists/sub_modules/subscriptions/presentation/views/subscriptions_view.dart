@@ -29,8 +29,10 @@ class SubscriptionsView extends StatelessWidget {
           ),
         )..init(),
         child: BlocListener<SubscriptionsCubit, SubscriptionsState>(
-          listenWhen: (SubscriptionsState previous,
-                  SubscriptionsState current) =>
+          listenWhen: (
+            SubscriptionsState previous,
+            SubscriptionsState current,
+          ) =>
               previous.availablePlansStatus != current.availablePlansStatus ||
               previous.subscriptionsHistoryStatus !=
                   current.subscriptionsHistoryStatus,
@@ -46,6 +48,8 @@ class SubscriptionsView extends StatelessWidget {
           },
           child: DefaultTabController(
             length: 2,
+            initialIndex:
+                (initialIndex == 0 || initialIndex == 1) ? initialIndex : 0,
             child: Container(
               decoration: kLinearGradientDecoration,
               child: Scaffold(

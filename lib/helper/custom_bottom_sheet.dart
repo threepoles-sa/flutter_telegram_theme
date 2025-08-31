@@ -1,9 +1,11 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/sheet_header.dart';
@@ -296,12 +298,10 @@ class CustomBottomSheet {
     return show(
       context,
       height: 350,
-      confirmText: LocaleKeys.contact_us.tr(),
+      title: '',
+      confirmText: LocaleKeys.subscribe_now.tr(),
       onConfirm: (BuildContext context) async {
-        await launchUrl(
-          Uri.parse(AppStrings.whatsappContactUrl),
-          mode: LaunchMode.externalApplication,
-        );
+        await context.pushRoute(SubscriptionsRoute());
         if (context.mounted) {
           await Navigator.of(context).maybePop();
         }
@@ -332,10 +332,11 @@ class CustomBottomSheet {
                 fontWeight: FontWeight.w500,
               ),
             ),
+            kVerticalSpace,
 
             // Description
             Text(
-              LocaleKeys.please_contact_us_to_renew_your_subscription.tr(),
+              LocaleKeys.the_subscription_has_been_expired_desc.tr(),
               maxLines: 3,
               style: textTheme.bodyLarge?.copyWith(
                 color: kDarkWhiteColor500,
