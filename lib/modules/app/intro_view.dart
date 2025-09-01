@@ -345,9 +345,10 @@ class _IntroViewState extends State<IntroView> {
 
         // Check for app updates after all services are ready
         if (GetIt.I.isRegistered<AppUpdateService>() && context.mounted) {
+          // Use the improved update check method that handles context better
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (context.mounted) {
-              GetIt.I<AppUpdateService>().checkAndShowPlayInAppUpdate();
+              GetIt.I<AppUpdateService>().checkForUpdateWhenReady();
             }
           });
         }
