@@ -461,13 +461,23 @@ class NearpayHelperImpl implements NearpayHelper {
               logger.i('Reader finished.');
               onReaderFinished?.call();
             },
-            onReaderError: (String message) {
+            onReaderError: (String message) async {
               logger.e('Reader error: $message');
               onReaderError?.call();
+              await Sentry.captureException(
+                Exception('Reader error: $message'),
+                stackTrace: StackTrace.current,
+              );
             },
             onCardReadSuccess: () => logger.i('Card read successfully.'),
-            onCardReadFailure: (String message) =>
-                logger.e('Card read failure: $message'),
+            onCardReadFailure: (String message) async {
+              logger.e('Card read failure: $message');
+              onReaderError?.call();
+              await Sentry.captureException(
+                Exception('Card read failure: $message'),
+                stackTrace: StackTrace.current,
+              );
+            },
           ),
           onSendTransactionFailure: (String message) {
             logger.e('Transaction failed: $message');
