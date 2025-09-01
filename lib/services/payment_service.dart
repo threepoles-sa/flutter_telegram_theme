@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_terminal_sdk/models/data/transaction_response.dart';
 import 'package:flutter_terminal_sdk/models/nearpay_user_response.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/pos_repository.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
@@ -77,10 +78,11 @@ class PaymentService {
     }
 
     // Helper function to close the loading indicator safely
-    void closeLoadingIndicator() {
+    Future<void> closeLoadingIndicator() async {
       try {
         if (loadingCompleter != null && !loadingCompleter.isCompleted) {
           loadingCompleter.complete();
+          await Future<void>.delayed(kTransitionDuration);
         }
       } catch (_) {}
     }
@@ -90,14 +92,18 @@ class PaymentService {
       await _ensureNearpayInitialized();
 
       if (_nearpayHelper == null) {
-        closeLoadingIndicator();
+        await closeLoadingIndicator();
+        onSendTransactionFailure?.call(
+            LocaleKeys.you_dont_have_permission_to_use_this_feature.tr());
         return LocaleKeys.you_dont_have_permission_to_use_this_feature.tr();
       }
 
       // Step 2: Get POS profile for authentication
       final PosProfile? posProfile = await _getPosProfile();
       if (posProfile?.phoneNumber == null) {
-        closeLoadingIndicator();
+        await closeLoadingIndicator();
+        onSendTransactionFailure?.call(
+            LocaleKeys.you_dont_have_permission_to_use_this_feature.tr());
         return LocaleKeys.you_dont_have_permission_to_use_this_feature.tr();
       }
 
@@ -106,25 +112,34 @@ class PaymentService {
         context,
         posProfile!.phoneNumber!,
       );
+
+      logger.i('NearPay user authenticated error: $authError');
+
       if (authError != null) {
-        closeLoadingIndicator();
+        await closeLoadingIndicator();
+        onSendTransactionFailure?.call(authError);
         return authError;
       }
 
       // Step 4: Bind reservation ID with Transaction UUID
-      final String? transactionId = await _bindTransactionUuidWithReservation(
+      final Either<String, String> transactionIdResult =
+          await _bindTransactionUuidWithReservation(
         reservationId: reservation.id,
       );
 
-      if (transactionId == null) {
-        closeLoadingIndicator();
-        return LocaleKeys.error_happened.tr();
+      if (transactionIdResult.isLeft()) {
+        await closeLoadingIndicator();
+        final String transactionIdError = transactionIdResult
+            .swap()
+            .getOrElse(() => LocaleKeys.error_happened.tr());
+        onSendTransactionFailure?.call(transactionIdError);
+        return transactionIdError;
       }
 
       // Step 5: Create NearPay purchase request
       return await _createNearPayPurchaseRequest(
         context: context,
-        transactionUuid: transactionId,
+        transactionUuid: transactionIdResult.getOrElse(() => ''),
         amount: reservation.totalPriceCredit,
         onSendTransactionFailure: onSendTransactionFailure,
         onSendTransactionCompleted: onSendTransactionCompleted,
@@ -135,10 +150,11 @@ class PaymentService {
         onReaderDisplayed: () => closeLoadingIndicator(),
         closeLoadingIndicator: closeLoadingIndicator,
       );
-    } catch (e, s) {
+    } catch (e) {
       closeLoadingIndicator(); // Ensure loading indicator is closed on any error
-      logger.e('Error in processNearPayPayment', error: e, stackTrace: s);
-      return LocaleKeys.error_happened.tr();
+      final String errorMessage = LocaleKeys.error_happened.tr();
+      onSendTransactionFailure?.call(errorMessage);
+      return errorMessage;
     }
   }
 
@@ -215,7 +231,7 @@ class PaymentService {
       );
 
       if (paymentError == null) {
-        return PaymentResult.success();
+        return const PaymentResult.success();
       } else {
         return PaymentResult.failure(paymentError);
       }
@@ -233,7 +249,7 @@ class PaymentService {
   }
 
   /// Binds a transaction UUID with a reservation
-  Future<String?> _bindTransactionUuidWithReservation({
+  Future<Either<String, String>> _bindTransactionUuidWithReservation({
     required String reservationId,
   }) async {
     try {
@@ -249,13 +265,13 @@ class PaymentService {
           )
           .then(
             (Either<ApiException, void> value) => value.fold(
-              (ApiException error) => null,
-              (void success) => transactionId,
+              (ApiException error) => Left<String, String>(error.message),
+              (void success) => Right<String, String>(transactionId),
             ),
           );
     } catch (e, s) {
       logger.e('Error binding transaction', error: e, stackTrace: s);
-      return null;
+      return Left(LocaleKeys.error_happened.tr());
     }
   }
 

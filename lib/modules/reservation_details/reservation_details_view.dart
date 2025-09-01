@@ -198,6 +198,12 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     final ReservationDetailsCubit cubit =
         context.read<ReservationDetailsCubit>();
     final ReservationDetailsState state = cubit.state;
+
+    // Prevent multiple simultaneous invocations
+    if (state.requestStatus.isLoading) {
+      return;
+    }
+
     final SalonSettings? salonSettings =
         context.read<UserSettingsCubit>().state.salonSettings;
     final String currency =
@@ -244,6 +250,11 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
       return;
     }
 
+    // Check if the cubit is already in loading state to prevent multiple payment sheets
+    if (context.read<ReservationDetailsCubit>().state.requestStatus.isLoading) {
+      return;
+    }
+
     // Show the unified payment sheet used in new_reservation_helpers
     final Tuple4<PaymentMethod, double, double, bool>? result =
         await CustomBottomSheet.showPaymentSheet(
@@ -260,7 +271,8 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
       return; // User cancelled
     }
 
-    if (!context.mounted) {
+    if (!context.mounted ||
+        context.read<ReservationDetailsCubit>().state.requestStatus.isLoading) {
       return;
     }
 

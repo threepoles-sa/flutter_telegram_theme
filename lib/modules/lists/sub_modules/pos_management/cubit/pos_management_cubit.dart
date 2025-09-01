@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:dartz/dartz.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,6 +11,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/pos_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
+import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/device_model.dart';
 import 'package:sharik_app_core/data/models/pos_profile.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -39,6 +42,9 @@ class PosManagementCubit extends Cubit<PosManagementState> {
 
     // QueryList<DeviceModel>? result;
     bool hasNFC = false;
+
+    // Register the current device before getting registered devices
+    await registerCurrentDevice();
 
     await Future.wait(<Future<Object?>>[
       if (nearpayHelper != null)
@@ -273,5 +279,80 @@ class PosManagementCubit extends Cubit<PosManagementState> {
     }
 
     return current;
+  }
+
+  /// Register a device with the backend via [PosRepository].
+  ///
+  /// Returns `true` when registration succeeds, otherwise `false`.
+  Future<bool> registerCurrentDevice() async {
+    try {
+      // Check if already registered
+      final String? salonId = _appServices?.salon?.id;
+      if (salonId == null) {
+        return false;
+      }
+
+      final AuthSettings? authSettings = _appServices?.authSettings;
+      final bool isRegistered =
+          authSettings?.registeredPosDevices.containsKey(salonId) ?? false;
+      if (isRegistered) {
+        return true;
+      }
+
+      // Check Requirements
+      // Ensure the platform is Android
+      if (!Platform.isAndroid) {
+        return false;
+      }
+
+      // Check NFC availability
+      final bool hasNfc =
+          await (GetIt.I.getSafe<NearpayHelperImpl>() ?? NearpayHelperImpl())
+              .isNfcEnabled();
+
+      if (!hasNfc) {
+        return false;
+      }
+
+      final String? deviceId = _appServices?.deviceId;
+
+      if (deviceId == null) {
+        return false;
+      }
+
+      final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+      final AndroidDeviceInfo info = await deviceInfo.androidInfo;
+      final DeviceModel device = DeviceModel(
+        id: '',
+        name: info.name,
+        model: '${info.manufacturer} ${info.model}',
+        deviceId: deviceId,
+      );
+
+      final Either<ApiException, void> result =
+          await _posRepository.registerDevice(device: device);
+      logger.i('Register device result: $result');
+      return result.fold(
+        (ApiException error) {
+          logger.e('Register device failed: $error');
+          return false;
+        },
+        (_) async {
+          await _appServices?.updateAuthSettings(
+            authSettings!.copyWith(
+              registeredPosDevices: <String, String>{
+                ...authSettings.registeredPosDevices,
+                salonId: deviceId,
+              },
+            ),
+          );
+
+          return true;
+        },
+      );
+    } catch (e, s) {
+      logger.e('Error registering device', error: e, stackTrace: s);
+      return false;
+    }
   }
 }

@@ -248,6 +248,12 @@ final class NewReservationHelpers {
           _updateRequestStatus(context, RequestStatus.ready);
         },
         onSendTransactionFailure: (String message) {
+          // Update reservation payment status to failed when reader finishes
+          _updateReservationPaymentStatus(
+            context,
+            reservation,
+            PaymentStatus.failed,
+          );
           // Set request status to ready on failure
           _updateRequestStatus(context, RequestStatus.ready);
           onSendTransactionFailure?.call(message);
@@ -295,525 +301,113 @@ final class NewReservationHelpers {
     GlobalKey? specialistKey,
     GlobalKey? clientKey,
   }) async {
-    // Send reservation create/update attempt event
-    _eventSender?.addEvent(
-      AnalyticsEvent(
-        isEdit
-            ? _eventTags.reservationUpdateAttempt
-            : _eventTags.reservationCreateAttempt,
-        properties: <String, dynamic>{
-          'is_retrying': isRetrying,
-        },
-      ),
-    );
-
-    final String currency =
-        salonSettings.currency.symbol ?? salonSettings.currency.code;
-    final StackRouter appRouter = context.appRouter;
-
     final NewReservationCubit cubit = context.read<NewReservationCubit>();
     final NewReservationState state = cubit.state;
 
-    // Handle retry case for failed payment
-    if (isRetrying && state.reservation != null) {
-      final Reservation existingReservation = state.reservation!;
+    // Prevent multiple simultaneous invocations
+    if (state.requestStatus.isLoading) {
+      return;
+    }
 
-      // Check if the reservation has a failed payment status
-      if (existingReservation.paymentStatus == PaymentStatus.failed ||
-          existingReservation.paymentStatus == PaymentStatus.pending) {
-        // Calculate updated total price
-        final double totalPrice = state.selectedServices.getTotalPrice +
-            state.selectedServicesPackages.getTotalPrice;
+    // Set loading state at the beginning of the operation
+    _updateRequestStatus(context, RequestStatus.loading);
 
-        // Create updated reservation with current form data
-        final Reservation updatedReservation = existingReservation.copyWith(
-          specialistId: state.selectedSpecialistId,
-          startTime: state.selectedTime,
-          finishTime: state.selectedTime.add(const Duration(minutes: 10)),
-          paidPrice: totalPrice,
-          totalPrice: totalPrice,
-          services: state.selectedServices,
-          servicesPackage: state.selectedServicesPackages,
-          status: state.isDone ? ElementStatus.completed : ElementStatus.active,
-        );
-
-        // Check if there are any changes to the reservation data
-        if (state.isDifferentFromStateReservation(
-          updatedReservation,
-          ignoreStatus: true,
-        )) {
-          // Get the specialist info
-          final User specialist = state.availableUsers.firstWhere(
-            (User user) => user.id == state.selectedSpecialistId,
-            orElse: () => kNullUser,
-          );
-
-          // Update the reservation first
-          bool updateSuccess = false;
-          await context
-              .read<NewReservationCubit>()
-              .updateReservation(updatedReservation, payViaNearpay: true)
-              .then((Either<String, Reservation> result) {
-            result.fold(
-              (String error) {
-                context.showErrorSnackBar(message: error);
-                updateSuccess = false;
-              },
-              (Reservation reservation) {
-                updateSuccess = true;
-                // Update the state with the new reservation
-                // The cubit should handle this internally
-              },
-            );
-          });
-
-          if (!updateSuccess || !context.mounted) {
-            return; // Stop if update failed
-          }
-
-          // Get the updated reservation from state
-          final Reservation finalReservation =
-              context.read<NewReservationCubit>().state.reservation!;
-
-          logger.i(
-              'Trying payment retry for reservation ID: ${finalReservation.id}');
-
-          // Now retry payment with updated reservation
-          await handleNearPayPayment(
-            context: context,
-            reservation: finalReservation,
-            onSendTransactionFailure: (String message) {
-              if (context.mounted) {
-                PaymentRetryBottomSheet.show(
-                  context: context,
-                  reservation: finalReservation,
-                  errorMessage: message,
-                  onSuccess: () => handleCreatedReservation(
-                    context: context,
-                    reservation: finalReservation.copyWith(
-                      status: ElementStatus.completed,
-                      paymentStatus: PaymentStatus.succeeded,
-                    ),
-                    appRouter: appRouter,
-                    onReservationCreated: onReservationCreated,
-                    currency: currency,
-                    specialist: specialist,
-                  ),
-                );
-              }
-            },
-            onSendTransactionCompleted: (TransactionResponse response) async {
-              logger.i(
-                  'Payment succeeded on retry for reservation ID: ${finalReservation.id}');
-              if (context.mounted) {
-                await handleCreatedReservation(
-                  context: context,
-                  reservation: finalReservation.copyWith(
-                    status: ElementStatus.completed,
-                    paymentStatus: PaymentStatus.succeeded,
-                  ),
-                  appRouter: appRouter,
-                  onReservationCreated: onReservationCreated,
-                  currency: currency,
-                  specialist: specialist,
-                );
-              }
-            },
-          );
-        } else {
-          // Get the specialist info
-          final User specialist = state.availableUsers.firstWhere(
-            (User user) => user.id == state.selectedSpecialistId,
-            orElse: () => kNullUser,
-          );
-          // No changes, just retry payment with existing reservation
-          await handleNearPayPayment(
-            context: context,
-            reservation: existingReservation,
-            onSendTransactionFailure: (String message) {
-              if (context.mounted) {
-                PaymentRetryBottomSheet.show(
-                  context: context,
-                  reservation: existingReservation,
-                  errorMessage: message,
-                  onSuccess: () => handleCreatedReservation(
-                    context: context,
-                    reservation: existingReservation.copyWith(
-                      status: ElementStatus.completed,
-                      paymentStatus: PaymentStatus.succeeded,
-                    ),
-                    appRouter: appRouter,
-                    onReservationCreated: onReservationCreated,
-                    currency: currency,
-                    specialist: specialist,
-                  ),
-                );
-              }
-            },
-            onSendTransactionCompleted: (TransactionResponse response) async {
-              logger.i(
-                  'Payment succeeded on retry for reservation ID: ${existingReservation.id}');
-              if (context.mounted) {
-                await handleCreatedReservation(
-                  context: context,
-                  reservation: existingReservation.copyWith(
-                    status: ElementStatus.completed,
-                    paymentStatus: PaymentStatus.succeeded,
-                  ),
-                  appRouter: appRouter,
-                  onReservationCreated: onReservationCreated,
-                  currency: currency,
-                  specialist: specialist,
-                );
-              }
-            },
-          );
-        }
-      }
-    } else {
-      if (isEdit && !state.isThereAnyChanges) {
-        // Send reservation create/update failure event (no changes)
-        _eventSender?.addEvent(
-          AnalyticsEvent(
-            isEdit
-                ? _eventTags.reservationUpdateFailure
-                : _eventTags.reservationCreateFailure,
-            properties: <String, dynamic>{
-              'reason': 'no_changes',
-            },
-          ),
-        );
-        context.showWarningSnackBar(
-          message: LocaleKeys.there_are_no_changes_to_save.tr(),
-        );
-        return;
-      }
-
-      final User specialist = state.availableUsers.firstWhere(
-        (User user) => user.id == state.selectedSpecialistId,
-        orElse: () => kNullUser,
+    try {
+      // Send reservation create/update attempt event
+      _eventSender?.addEvent(
+        AnalyticsEvent(
+          isEdit
+              ? _eventTags.reservationUpdateAttempt
+              : _eventTags.reservationCreateAttempt,
+          properties: <String, dynamic>{
+            'is_retrying': isRetrying,
+          },
+        ),
       );
 
-      final bool isServiceSelectionInvalid = state.selectedServices.isEmpty &&
-          state.selectedServicesPackages.isEmpty &&
-          state.isDone;
+      final String currency =
+          salonSettings.currency.symbol ?? salonSettings.currency.code;
+      final StackRouter appRouter = context.appRouter;
 
-      final bool isSpecialistNotSelected = state.selectedSpecialistId == null;
+      // Handle retry case for failed payment
+      if (isRetrying && state.reservation != null) {
+        final Reservation existingReservation = state.reservation!;
 
-      final bool isServiceRequiredButNotSelected =
-          !(salonSettings.enableBookWithoutService) &&
-              state.selectedServices.isEmpty &&
-              state.selectedServicesPackages.isEmpty;
+        // Check if the reservation has a failed payment status
+        if (existingReservation.paymentStatus == PaymentStatus.failed ||
+            existingReservation.paymentStatus == PaymentStatus.pending) {
+          // Calculate updated total price
+          final double totalPrice = state.selectedServices.getTotalPrice +
+              state.selectedServicesPackages.getTotalPrice;
 
-      final bool isClientPhoneMissing =
-          state.isClintDataEnabled && clientPhoneController.text.isEmpty;
+          // Create updated reservation with current form data
+          final Reservation updatedReservation = existingReservation.copyWith(
+            specialistId: state.selectedSpecialistId,
+            startTime: state.selectedTime,
+            finishTime: state.selectedTime.add(const Duration(minutes: 10)),
+            paidPrice: totalPrice,
+            totalPrice: totalPrice,
+            services: state.selectedServices,
+            servicesPackage: state.selectedServicesPackages,
+            status:
+                state.isDone ? ElementStatus.completed : ElementStatus.active,
+          );
 
-      if (isClientPhoneMissing) {
-        _eventSender?.addEvent(
-          AnalyticsEvent(
-            isEdit
-                ? _eventTags.reservationUpdateFailure
-                : _eventTags.reservationCreateFailure,
-            properties: <String, dynamic>{
-              'reason': 'client_phone_missing',
-            },
-          ),
-        );
-        CustomSnackBar.warning(
-          context,
-          message: LocaleKeys.please_enter_client_phone_number.tr(),
-          actionText: LocaleKeys.edit.tr(),
-          callbacks: ToastificationCallbacks(
-            onTap: (ToastificationItem snackBar) async {
-              toastification.dismiss(snackBar);
-              await _scrollToWidget(
-                itemScrollController: itemScrollController,
-                widgetKey: clientKey,
-                servicesKey: servicesKey,
-                specialistKey: specialistKey,
-                clientKey: clientKey,
-                isEdit: isEdit,
-                isAndroid: Platform.isAndroid,
-                isTablet: context.mediaQuery.size.width > 768,
-                isNotSpecialist: appServices.user?.role.isNotSpecialist ?? true,
-              );
-              // Focus on the phone field after scrolling
-              if (clientPhoneFocusNode.canRequestFocus) {
-                clientPhoneFocusNode.requestFocus();
-              }
-            },
-          ),
-        );
-        return;
-      }
-
-      if (isSpecialistNotSelected) {
-        _eventSender?.addEvent(
-          AnalyticsEvent(
-            isEdit
-                ? _eventTags.reservationUpdateFailure
-                : _eventTags.reservationCreateFailure,
-            properties: <String, dynamic>{
-              'reason': 'specialist_not_selected',
-            },
-          ),
-        );
-        CustomSnackBar.warning(
-          context,
-          message: LocaleKeys.please_select_specialist.tr(),
-          actionText: LocaleKeys.select.tr(),
-          callbacks: ToastificationCallbacks(
-            onTap: (ToastificationItem snackBar) async {
-              toastification.dismiss(snackBar);
-              await _scrollToWidget(
-                itemScrollController: itemScrollController,
-                widgetKey: specialistKey,
-                servicesKey: servicesKey,
-                specialistKey: specialistKey,
-                clientKey: clientKey,
-                isEdit: isEdit,
-                isAndroid: Platform.isAndroid,
-                isTablet: context.mediaQuery.size.width > 768,
-                isNotSpecialist: appServices.user?.role.isNotSpecialist ?? true,
-              );
-            },
-          ),
-        );
-        return;
-      }
-      if (isServiceSelectionInvalid) {
-        _eventSender?.addEvent(
-          AnalyticsEvent(
-            isEdit
-                ? _eventTags.reservationUpdateFailure
-                : _eventTags.reservationCreateFailure,
-            properties: <String, dynamic>{
-              'reason': 'service_selection_invalid',
-            },
-          ),
-        );
-        CustomSnackBar.warning(
-          context,
-          message: LocaleKeys.you_should_select_service_or_package.tr(),
-          actionText: LocaleKeys.select.tr(),
-          callbacks: ToastificationCallbacks(
-            onTap: (ToastificationItem snackBar) async {
-              toastification.dismiss(snackBar);
-              await _scrollToWidget(
-                itemScrollController: itemScrollController,
-                widgetKey: servicesKey,
-                servicesKey: servicesKey,
-                specialistKey: specialistKey,
-                clientKey: clientKey,
-                isEdit: isEdit,
-                isAndroid: Platform.isAndroid,
-                isTablet: context.mediaQuery.size.width > 768,
-                isNotSpecialist: appServices.user?.role.isNotSpecialist ?? true,
-              );
-            },
-          ),
-        );
-        return;
-      }
-
-      if (isServiceRequiredButNotSelected) {
-        _eventSender?.addEvent(
-          AnalyticsEvent(
-            isEdit
-                ? _eventTags.reservationUpdateFailure
-                : _eventTags.reservationCreateFailure,
-            properties: <String, dynamic>{
-              'reason': 'service_required_but_not_selected',
-            },
-          ),
-        );
-        CustomSnackBar.warning(
-          context,
-          message: LocaleKeys.you_should_select_service_or_package.tr(),
-          actionText: LocaleKeys.select.tr(),
-          callbacks: ToastificationCallbacks(
-            onTap: (ToastificationItem snackBar) async {
-              toastification.dismiss(snackBar);
-              await _scrollToWidget(
-                itemScrollController: itemScrollController,
-                widgetKey: servicesKey,
-                servicesKey: servicesKey,
-                specialistKey: specialistKey,
-                clientKey: clientKey,
-                isEdit: isEdit,
-                isAndroid: Platform.isAndroid,
-                isTablet: context.mediaQuery.size.width > 768,
-                isNotSpecialist: appServices.user?.role.isNotSpecialist ?? true,
-              );
-            },
-          ),
-        );
-        return;
-      }
-
-      final double totalPrice = state.selectedServices.getTotalPrice +
-          state.selectedServicesPackages.getTotalPrice;
-      Reservation newReservation = state.reservation != null
-          ? state.reservation!.copyWith(
-              specialistId: state.selectedSpecialistId,
-              startTime: state.selectedTime,
-              finishTime: state.selectedTime.add(
-                const Duration(minutes: 10),
-              ),
-              paidPrice: totalPrice,
-              status:
-                  state.isDone ? ElementStatus.completed : ElementStatus.active,
-              services: state.selectedServices,
-              servicesPackage: state.selectedServicesPackages,
-            )
-          : Reservation(
-              id: '0',
-              createdBy: appServices.user?.id ?? '0',
-              specialistId: state.selectedSpecialistId ?? '0',
-              closingCause: '',
-              totalPriceCredit: 0,
-              totalPriceCash: 0,
-              totalPrice: 0,
-              paidPrice: totalPrice,
-              discount: 0,
-              totalTax: totalPrice * 0.15,
-              tax: 0.15,
-              startTime: state.selectedTime,
-              finishTime: state.selectedTime.add(
-                const Duration(minutes: 10),
-              ),
-              status:
-                  state.isDone ? ElementStatus.completed : ElementStatus.active,
-              services: state.selectedServices,
-              servicesPackage: state.selectedServicesPackages,
-              timeCreated: DateTime.now(),
-              paymentMethod: PaymentMethod.credit,
+          // Check if there are any changes to the reservation data
+          if (state.isDifferentFromStateReservation(
+            updatedReservation,
+            ignoreStatus: true,
+          )) {
+            // Get the specialist info
+            final User specialist = state.availableUsers.firstWhere(
+              (User user) => user.id == state.selectedSpecialistId,
+              orElse: () => kNullUser,
             );
 
-      if (state.isDone) {
-        // Confirmed reservation
-        final double totalServicesPrice = state.selectedServices.getTotalPrice;
-        final double totalServicesPackagePrice =
-            state.selectedServicesPackages.getTotalPrice;
-        final double actualPrice =
-            totalServicesPrice + totalServicesPackagePrice;
-
-        PaymentMethod selectedPaymentMethod =
-            defaultPaymentMethod ?? PaymentMethod.credit;
-        double cash = 0;
-        double credit = actualPrice;
-
-        bool enableNearpay =
-            await context.read<NewReservationCubit>().isCurrentDevicePos().then(
-                  (Either<String, bool> value) => value.fold(
-                    (String error) => false,
-                    (bool isPos) => isPos,
-                  ),
-                );
-
-        if (!context.mounted) {
-          return;
-        }
-
-        final Tuple4<PaymentMethod, double, double, bool>? paymentResult =
-            await CustomBottomSheet.showPaymentSheet(
-          context: context,
-          currency: currency,
-          actualPrice: actualPrice,
-          defaultPaymentMethod: defaultPaymentMethod,
-          enableNearpay: enableNearpay,
-          timeout: enableNearpay ? const Duration(minutes: 3) : null,
-        );
-
-        if (paymentResult == null) {
-          return;
-        }
-
-        // Map returned values back to local variables used below
-        selectedPaymentMethod = paymentResult.value1;
-        cash = paymentResult.value2;
-        credit = paymentResult.value3;
-        final bool useNearpay = paymentResult.value4;
-        final double totalPaid = cash + credit;
-
-        if (!context.mounted) {
-          return;
-        }
-
-        // Proceed with reservation creation/update (same logic as before)
-
-        bool isSuccess = false;
-        if (isEdit) {
-          await context
-              .read<NewReservationCubit>()
-              .updateReservation(
-                newReservation.copyWith(
-                  paymentMethod: selectedPaymentMethod,
-                  totalPriceCash: cash,
-                  totalPriceCredit: credit,
-                  totalPrice: totalPaid,
-                  paidPrice: actualPrice,
-                  discount: actualPrice - (cash + credit),
-                ),
-                payViaNearpay: useNearpay,
-              )
-              .then(
-            (Either<String, Reservation> value) {
-              value.fold(
-                (String message) => context.showErrorSnackBar(
-                  message: message,
-                ),
+            // Update the reservation first
+            bool updateSuccess = false;
+            await context
+                .read<NewReservationCubit>()
+                .updateReservation(updatedReservation, payViaNearpay: true)
+                .then((Either<String, Reservation> result) {
+              result.fold(
+                (String error) {
+                  context.showErrorSnackBar(message: error);
+                  updateSuccess = false;
+                },
                 (Reservation reservation) {
-                  isSuccess = true;
-                  newReservation = reservation;
+                  updateSuccess = true;
+                  // Update the state with the new reservation
+                  // The cubit should handle this internally
                 },
               );
-            },
-          );
-        } else {
-          await context
-              .read<NewReservationCubit>()
-              .createReservation(
-                newReservation.copyWith(
-                  paymentMethod: selectedPaymentMethod,
-                  totalPriceCash: cash,
-                  totalPriceCredit: credit,
-                  totalPrice: totalPaid,
-                  paidPrice: actualPrice,
-                  discount: actualPrice - (cash + credit),
-                ),
-                payViaNearpay: useNearpay,
-              )
-              .then(
-            (Either<String, Reservation> value) {
-              value.fold(
-                (String message) => context.showErrorSnackBar(
-                  message: message,
-                ),
-                (Reservation reservation) {
-                  isSuccess = true;
-                  newReservation = reservation;
-                },
-              );
-            },
-          );
-        }
+            });
 
-        if (isSuccess && context.mounted) {
-          if (useNearpay) {
-            // Handle NearPay payment
+            if (!updateSuccess || !context.mounted) {
+              // Reset request status before returning
+              if (context.mounted) {
+                _updateRequestStatus(context, RequestStatus.ready);
+              }
+              return; // Stop if update failed
+            }
+
+            // Get the updated reservation from state
+            final Reservation finalReservation =
+                context.read<NewReservationCubit>().state.reservation!;
+
+            // Now retry payment with updated reservation
             await handleNearPayPayment(
               context: context,
-              reservation: newReservation,
+              reservation: finalReservation,
               onSendTransactionFailure: (String message) {
                 if (context.mounted) {
                   PaymentRetryBottomSheet.show(
                     context: context,
-                    reservation: newReservation,
+                    reservation: finalReservation,
                     errorMessage: message,
                     onSuccess: () => handleCreatedReservation(
                       context: context,
-                      reservation: newReservation.copyWith(
+                      reservation: finalReservation.copyWith(
                         status: ElementStatus.completed,
                         paymentStatus: PaymentStatus.succeeded,
                       ),
@@ -829,7 +423,7 @@ final class NewReservationHelpers {
                 if (context.mounted) {
                   await handleCreatedReservation(
                     context: context,
-                    reservation: newReservation.copyWith(
+                    reservation: finalReservation.copyWith(
                       status: ElementStatus.completed,
                       paymentStatus: PaymentStatus.succeeded,
                     ),
@@ -842,66 +436,559 @@ final class NewReservationHelpers {
               },
             );
           } else {
-            // Handle non-NearPay payment
-            await handleCreatedReservation(
+            // Get the specialist info
+            final User specialist = state.availableUsers.firstWhere(
+              (User user) => user.id == state.selectedSpecialistId,
+              orElse: () => kNullUser,
+            );
+            // No changes, just retry payment with existing reservation
+            await handleNearPayPayment(
               context: context,
-              reservation: newReservation,
-              appRouter: appRouter,
-              onReservationCreated: onReservationCreated,
-              currency: currency,
-              specialist: specialist,
+              reservation: existingReservation,
+              onSendTransactionFailure: (String message) {
+                if (context.mounted) {
+                  PaymentRetryBottomSheet.show(
+                    context: context,
+                    reservation: existingReservation,
+                    errorMessage: message,
+                    onSuccess: () => handleCreatedReservation(
+                      context: context,
+                      reservation: existingReservation.copyWith(
+                        status: ElementStatus.completed,
+                        paymentStatus: PaymentStatus.succeeded,
+                      ),
+                      appRouter: appRouter,
+                      onReservationCreated: onReservationCreated,
+                      currency: currency,
+                      specialist: specialist,
+                    ),
+                  );
+                }
+              },
+              onSendTransactionCompleted: (TransactionResponse response) async {
+                if (context.mounted) {
+                  await handleCreatedReservation(
+                    context: context,
+                    reservation: existingReservation.copyWith(
+                      status: ElementStatus.completed,
+                      paymentStatus: PaymentStatus.succeeded,
+                    ),
+                    appRouter: appRouter,
+                    onReservationCreated: onReservationCreated,
+                    currency: currency,
+                    specialist: specialist,
+                  );
+                }
+              },
             );
           }
         }
       } else {
-        // Unconfirmed reservation
-        if (isEdit) {
-          context
-              .read<NewReservationCubit>()
-              .updateReservation(
-                newReservation,
-                payViaNearpay: false,
+        if (isEdit && !state.isThereAnyChanges) {
+          // Send reservation create/update failure event (no changes)
+          _eventSender?.addEvent(
+            AnalyticsEvent(
+              isEdit
+                  ? _eventTags.reservationUpdateFailure
+                  : _eventTags.reservationCreateFailure,
+              properties: <String, dynamic>{
+                'reason': 'no_changes',
+              },
+            ),
+          );
+
+          // Reset request status before returning
+          _updateRequestStatus(context, RequestStatus.ready);
+
+          context.showWarningSnackBar(
+            message: LocaleKeys.there_are_no_changes_to_save.tr(),
+          );
+          return;
+        }
+        final User specialist = state.availableUsers.firstWhere(
+          (User user) => user.id == state.selectedSpecialistId,
+          orElse: () => kNullUser,
+        );
+
+        final bool isServiceSelectionInvalid = state.selectedServices.isEmpty &&
+            state.selectedServicesPackages.isEmpty &&
+            state.isDone;
+
+        final bool isSpecialistNotSelected = state.selectedSpecialistId == null;
+
+        final bool isServiceRequiredButNotSelected =
+            !(salonSettings.enableBookWithoutService) &&
+                state.selectedServices.isEmpty &&
+                state.selectedServicesPackages.isEmpty;
+
+        final bool isClientPhoneMissing =
+            state.isClintDataEnabled && clientPhoneController.text.isEmpty;
+
+        if (isClientPhoneMissing) {
+          _eventSender?.addEvent(
+            AnalyticsEvent(
+              isEdit
+                  ? _eventTags.reservationUpdateFailure
+                  : _eventTags.reservationCreateFailure,
+              properties: <String, dynamic>{
+                'reason': 'client_phone_missing',
+              },
+            ),
+          );
+          CustomSnackBar.warning(
+            context,
+            message: LocaleKeys.please_enter_client_phone_number.tr(),
+            actionText: LocaleKeys.edit.tr(),
+            callbacks: ToastificationCallbacks(
+              onTap: (ToastificationItem snackBar) async {
+                toastification.dismiss(snackBar);
+                await _scrollToWidget(
+                  itemScrollController: itemScrollController,
+                  widgetKey: clientKey,
+                  servicesKey: servicesKey,
+                  specialistKey: specialistKey,
+                  clientKey: clientKey,
+                  isEdit: isEdit,
+                  isAndroid: Platform.isAndroid,
+                  isTablet: context.mediaQuery.size.width > 768,
+                  isNotSpecialist:
+                      appServices.user?.role.isNotSpecialist ?? true,
+                );
+                // Focus on the phone field after scrolling
+                if (clientPhoneFocusNode.canRequestFocus) {
+                  clientPhoneFocusNode.requestFocus();
+                }
+              },
+            ),
+          );
+
+          // Reset request status before returning
+          _updateRequestStatus(context, RequestStatus.ready);
+          return;
+        }
+
+        if (isSpecialistNotSelected) {
+          _eventSender?.addEvent(
+            AnalyticsEvent(
+              isEdit
+                  ? _eventTags.reservationUpdateFailure
+                  : _eventTags.reservationCreateFailure,
+              properties: <String, dynamic>{
+                'reason': 'specialist_not_selected',
+              },
+            ),
+          );
+          CustomSnackBar.warning(
+            context,
+            message: LocaleKeys.please_select_specialist.tr(),
+            actionText: LocaleKeys.select.tr(),
+            callbacks: ToastificationCallbacks(
+              onTap: (ToastificationItem snackBar) async {
+                toastification.dismiss(snackBar);
+                await _scrollToWidget(
+                  itemScrollController: itemScrollController,
+                  widgetKey: specialistKey,
+                  servicesKey: servicesKey,
+                  specialistKey: specialistKey,
+                  clientKey: clientKey,
+                  isEdit: isEdit,
+                  isAndroid: Platform.isAndroid,
+                  isTablet: context.mediaQuery.size.width > 768,
+                  isNotSpecialist:
+                      appServices.user?.role.isNotSpecialist ?? true,
+                );
+              },
+            ),
+          );
+
+          // Reset request status before returning
+          _updateRequestStatus(context, RequestStatus.ready);
+          return;
+        }
+        if (isServiceSelectionInvalid) {
+          _eventSender?.addEvent(
+            AnalyticsEvent(
+              isEdit
+                  ? _eventTags.reservationUpdateFailure
+                  : _eventTags.reservationCreateFailure,
+              properties: <String, dynamic>{
+                'reason': 'service_selection_invalid',
+              },
+            ),
+          );
+          CustomSnackBar.warning(
+            context,
+            message: LocaleKeys.you_should_select_service_or_package.tr(),
+            actionText: LocaleKeys.select.tr(),
+            callbacks: ToastificationCallbacks(
+              onTap: (ToastificationItem snackBar) async {
+                toastification.dismiss(snackBar);
+                await _scrollToWidget(
+                  itemScrollController: itemScrollController,
+                  widgetKey: servicesKey,
+                  servicesKey: servicesKey,
+                  specialistKey: specialistKey,
+                  clientKey: clientKey,
+                  isEdit: isEdit,
+                  isAndroid: Platform.isAndroid,
+                  isTablet: context.mediaQuery.size.width > 768,
+                  isNotSpecialist:
+                      appServices.user?.role.isNotSpecialist ?? true,
+                );
+              },
+            ),
+          );
+
+          // Reset request status before returning
+          _updateRequestStatus(context, RequestStatus.ready);
+          return;
+        }
+
+        if (isServiceRequiredButNotSelected) {
+          _eventSender?.addEvent(
+            AnalyticsEvent(
+              isEdit
+                  ? _eventTags.reservationUpdateFailure
+                  : _eventTags.reservationCreateFailure,
+              properties: <String, dynamic>{
+                'reason': 'service_required_but_not_selected',
+              },
+            ),
+          );
+          CustomSnackBar.warning(
+            context,
+            message: LocaleKeys.you_should_select_service_or_package.tr(),
+            actionText: LocaleKeys.select.tr(),
+            callbacks: ToastificationCallbacks(
+              onTap: (ToastificationItem snackBar) async {
+                toastification.dismiss(snackBar);
+                await _scrollToWidget(
+                  itemScrollController: itemScrollController,
+                  widgetKey: servicesKey,
+                  servicesKey: servicesKey,
+                  specialistKey: specialistKey,
+                  clientKey: clientKey,
+                  isEdit: isEdit,
+                  isAndroid: Platform.isAndroid,
+                  isTablet: context.mediaQuery.size.width > 768,
+                  isNotSpecialist:
+                      appServices.user?.role.isNotSpecialist ?? true,
+                );
+              },
+            ),
+          );
+
+          // Reset request status before returning
+          _updateRequestStatus(context, RequestStatus.ready);
+          return;
+        }
+
+        final double totalPrice = state.selectedServices.getTotalPrice +
+            state.selectedServicesPackages.getTotalPrice;
+        Reservation newReservation = state.reservation != null
+            ? state.reservation!.copyWith(
+                specialistId: state.selectedSpecialistId,
+                startTime: state.selectedTime,
+                finishTime: state.selectedTime.add(
+                  const Duration(minutes: 10),
+                ),
+                paidPrice: totalPrice,
+                status: state.isDone
+                    ? ElementStatus.completed
+                    : ElementStatus.active,
+                services: state.selectedServices,
+                servicesPackage: state.selectedServicesPackages,
               )
-              .then(
-                (
-                  Either<String, Reservation> value,
-                ) =>
-                    value.fold(
-                  (String message) => context.showErrorSnackBar(
-                    message: message,
-                  ),
-                  (Reservation reservation) => handleCreatedReservation(
-                    context: context,
-                    reservation: reservation,
-                    appRouter: appRouter,
-                    onReservationCreated: onReservationCreated,
-                    currency: currency,
-                    specialist: specialist,
-                  ),
+            : Reservation(
+                id: '0',
+                createdBy: appServices.user?.id ?? '0',
+                specialistId: state.selectedSpecialistId ?? '0',
+                closingCause: '',
+                totalPriceCredit: 0,
+                totalPriceCash: 0,
+                totalPrice: 0,
+                paidPrice: totalPrice,
+                discount: 0,
+                totalTax: totalPrice * 0.15,
+                tax: 0.15,
+                startTime: state.selectedTime,
+                finishTime: state.selectedTime.add(
+                  const Duration(minutes: 10),
                 ),
+                status: state.isDone
+                    ? ElementStatus.completed
+                    : ElementStatus.active,
+                services: state.selectedServices,
+                servicesPackage: state.selectedServicesPackages,
+                timeCreated: DateTime.now(),
+                paymentMethod: PaymentMethod.credit,
               );
-        } else {
-          context
+
+        if (state.isDone) {
+          // Confirmed reservation
+          final double totalServicesPrice =
+              state.selectedServices.getTotalPrice;
+          final double totalServicesPackagePrice =
+              state.selectedServicesPackages.getTotalPrice;
+          final double actualPrice =
+              totalServicesPrice + totalServicesPackagePrice;
+
+          PaymentMethod selectedPaymentMethod =
+              defaultPaymentMethod ?? PaymentMethod.credit;
+          double cash = 0;
+          double credit = actualPrice;
+
+          bool enableNearpay = await context
               .read<NewReservationCubit>()
-              .createReservation(newReservation, payViaNearpay: false)
+              .isCurrentDevicePos()
               .then(
-                (
-                  Either<String, Reservation> value,
-                ) =>
-                    value.fold(
+                (Either<String, bool> value) => value.fold(
+                  (String error) => false,
+                  (bool isPos) => isPos,
+                ),
+              );
+
+          if (!context.mounted) {
+            _updateRequestStatus(context, RequestStatus.ready);
+            return;
+          }
+
+          // Check if the cubit is already in loading state to prevent multiple payment sheets
+          if (context
+              .read<NewReservationCubit>()
+              .state
+              .requestStatus
+              .isLoading) {
+            _updateRequestStatus(context, RequestStatus.ready);
+            return;
+          }
+
+          final Tuple4<PaymentMethod, double, double, bool>? paymentResult =
+              await CustomBottomSheet.showPaymentSheet(
+            context: context,
+            currency: currency,
+            actualPrice: actualPrice,
+            defaultPaymentMethod: defaultPaymentMethod,
+            enableNearpay: true,
+            timeout: enableNearpay ? const Duration(minutes: 3) : null,
+          );
+
+          if (paymentResult == null) {
+            _updateRequestStatus(context, RequestStatus.ready);
+            return;
+          }
+
+          // Check again if context is still mounted and not loading after payment sheet
+          if (!context.mounted ||
+              context
+                  .read<NewReservationCubit>()
+                  .state
+                  .requestStatus
+                  .isLoading) {
+            if (context.mounted) {
+              _updateRequestStatus(context, RequestStatus.ready);
+            }
+            return;
+          }
+
+          // Map returned values back to local variables used below
+          selectedPaymentMethod = paymentResult.value1;
+          cash = paymentResult.value2;
+          credit = paymentResult.value3;
+          final bool useNearpay = paymentResult.value4;
+          final double totalPaid = cash + credit;
+
+          if (!context.mounted) {
+            if (context.mounted) {
+              _updateRequestStatus(context, RequestStatus.ready);
+            }
+            return;
+          }
+
+          // Proceed with reservation creation/update (same logic as before)
+
+          bool isSuccess = false;
+          if (isEdit) {
+            await context
+                .read<NewReservationCubit>()
+                .updateReservation(
+                  newReservation.copyWith(
+                    paymentMethod: selectedPaymentMethod,
+                    totalPriceCash: cash,
+                    totalPriceCredit: credit,
+                    totalPrice: totalPaid,
+                    paidPrice: actualPrice,
+                    discount: actualPrice - (cash + credit),
+                  ),
+                  payViaNearpay: useNearpay,
+                )
+                .then(
+              (Either<String, Reservation> value) {
+                value.fold(
                   (String message) => context.showErrorSnackBar(
                     message: message,
                   ),
-                  (Reservation reservation) => handleCreatedReservation(
-                    context: context,
-                    reservation: reservation,
-                    appRouter: appRouter,
-                    onReservationCreated: onReservationCreated,
-                    currency: currency,
-                    specialist: specialist,
+                  (Reservation reservation) {
+                    isSuccess = true;
+                    newReservation = reservation;
+                  },
+                );
+              },
+            );
+          } else {
+            await context
+                .read<NewReservationCubit>()
+                .createReservation(
+                  newReservation.copyWith(
+                    paymentMethod: selectedPaymentMethod,
+                    totalPriceCash: cash,
+                    totalPriceCredit: credit,
+                    totalPrice: totalPaid,
+                    paidPrice: actualPrice,
+                    discount: actualPrice - (cash + credit),
                   ),
-                ),
+                  payViaNearpay: useNearpay,
+                )
+                .then(
+              (Either<String, Reservation> value) {
+                value.fold(
+                  (String message) => context.showErrorSnackBar(
+                    message: message,
+                  ),
+                  (Reservation reservation) {
+                    isSuccess = true;
+                    newReservation = reservation;
+                  },
+                );
+              },
+            );
+          }
+
+          if (isSuccess && context.mounted) {
+            if (useNearpay) {
+              // Handle NearPay payment
+              await handleNearPayPayment(
+                context: context,
+                reservation: newReservation,
+                onSendTransactionFailure: (String message) {
+                  if (context.mounted) {
+                    PaymentRetryBottomSheet.show(
+                      context: context,
+                      reservation: newReservation,
+                      errorMessage: message,
+                      onSuccess: () => handleCreatedReservation(
+                        context: context,
+                        reservation: newReservation.copyWith(
+                          status: ElementStatus.completed,
+                          paymentStatus: PaymentStatus.succeeded,
+                        ),
+                        appRouter: appRouter,
+                        onReservationCreated: onReservationCreated,
+                        currency: currency,
+                        specialist: specialist,
+                      ),
+                    );
+                  }
+                },
+                onSendTransactionCompleted:
+                    (TransactionResponse response) async {
+                  if (context.mounted) {
+                    await handleCreatedReservation(
+                      context: context,
+                      reservation: newReservation.copyWith(
+                        status: ElementStatus.completed,
+                        paymentStatus: PaymentStatus.succeeded,
+                      ),
+                      appRouter: appRouter,
+                      onReservationCreated: onReservationCreated,
+                      currency: currency,
+                      specialist: specialist,
+                    );
+                  }
+                },
               );
+            } else {
+              // Handle non-NearPay payment
+              await handleCreatedReservation(
+                context: context,
+                reservation: newReservation,
+                appRouter: appRouter,
+                onReservationCreated: onReservationCreated,
+                currency: currency,
+                specialist: specialist,
+              );
+            }
+          }
+        } else {
+          // Unconfirmed reservation
+          if (isEdit) {
+            context
+                .read<NewReservationCubit>()
+                .updateReservation(
+                  newReservation,
+                  payViaNearpay: false,
+                )
+                .then(
+                  (
+                    Either<String, Reservation> value,
+                  ) =>
+                      value.fold(
+                    (String message) => context.showErrorSnackBar(
+                      message: message,
+                    ),
+                    (Reservation reservation) => handleCreatedReservation(
+                      context: context,
+                      reservation: reservation,
+                      appRouter: appRouter,
+                      onReservationCreated: onReservationCreated,
+                      currency: currency,
+                      specialist: specialist,
+                    ),
+                  ),
+                );
+          } else {
+            context
+                .read<NewReservationCubit>()
+                .createReservation(newReservation, payViaNearpay: false)
+                .then(
+                  (
+                    Either<String, Reservation> value,
+                  ) =>
+                      value.fold(
+                    (String message) => context.showErrorSnackBar(
+                      message: message,
+                    ),
+                    (Reservation reservation) => handleCreatedReservation(
+                      context: context,
+                      reservation: reservation,
+                      appRouter: appRouter,
+                      onReservationCreated: onReservationCreated,
+                      currency: currency,
+                      specialist: specialist,
+                    ),
+                  ),
+                );
+          }
+        }
+      }
+    } catch (e, stackTrace) {
+      // Log the error and reset request status on any exception
+      logger.e('Error in onConfirmReservation',
+          error: e, stackTrace: stackTrace);
+
+      // Reset request status to ready on error
+      if (context.mounted) {
+        _updateRequestStatus(context, RequestStatus.ready);
+      }
+
+      // Re-throw the error to maintain existing error handling behavior
+      rethrow;
+    } finally {
+      // Ensure request status is reset even if there's an early return
+      if (context.mounted) {
+        final currentState = context.read<NewReservationCubit>().state;
+        if (currentState.requestStatus.isLoading) {
+          _updateRequestStatus(context, RequestStatus.ready);
         }
       }
     }

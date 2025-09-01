@@ -238,8 +238,8 @@ class NewReservationMainLayout extends StatelessWidget {
                                         .add_customer_information_description
                                         .tr(),
                                     softWrap: true,
-                                    style: context.textTheme.bodyMedium
-                                        ?.copyWith(
+                                    style:
+                                        context.textTheme.bodyMedium?.copyWith(
                                       color: kDarkWhiteColor400,
                                     ),
                                   ),
@@ -890,6 +890,7 @@ class NewReservationMainLayout extends StatelessWidget {
                                         : context.appRouter.maybePop(),
                                 child: Text(
                                   LocaleKeys.create_new_appointment.tr(),
+                                  textAlign: TextAlign.center,
                                 ),
                               ),
                             ),
@@ -901,11 +902,17 @@ class NewReservationMainLayout extends StatelessWidget {
                                 isLoading: state.requestStatus.isLoading,
                                 onLoadingText: LocaleKeys.retrying.tr(),
                                 onPressed: () async {
+                                  // Early return if already loading
                                   if (state.requestStatus.isLoading) {
                                     return;
                                   }
 
                                   if (!isFunctionActionAccessible(context)) {
+                                    return;
+                                  }
+
+                                  // Double-check loading state before proceeding
+                                  if (state.requestStatus.isLoading) {
                                     return;
                                   }
 
@@ -933,6 +940,7 @@ class NewReservationMainLayout extends StatelessWidget {
                               ? LocaleKeys.saving_changes.tr()
                               : LocaleKeys.confirming.tr(),
                           onPressed: () async {
+                            // Early return if already loading
                             if (state.requestStatus.isLoading) {
                               return;
                             }
@@ -943,18 +951,21 @@ class NewReservationMainLayout extends StatelessWidget {
                               return;
                             }
 
-                            if (!state.requestStatus.isLoading) {
-                              // Check if the client data is enabled and validate the form
-                              if (state.isClintDataEnabled) {
-                                if (!clientFormKey.currentState!.validate()) {
-                                  return;
-                                }
-                              }
-                              onConfirmReservation(
-                                context,
-                                salonSettings,
-                              );
+                            // Double-check loading state before proceeding
+                            if (state.requestStatus.isLoading) {
+                              return;
                             }
+
+                            // Check if the client data is enabled and validate the form
+                            if (state.isClintDataEnabled) {
+                              if (!clientFormKey.currentState!.validate()) {
+                                return;
+                              }
+                            }
+                            onConfirmReservation(
+                              context,
+                              salonSettings,
+                            );
                           },
                         ),
             ),
