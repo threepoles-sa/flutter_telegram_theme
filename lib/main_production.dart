@@ -31,8 +31,7 @@ import 'package:three_poles_core_app/widgets/language_resolver_initializer.dart'
 /// and initializes Sentry for error tracking.
 /// Finally, it runs the app and removes the native splash screen.
 void main() async {
-  // TODO Return it to production
-  flavor = Flavor.dev;
+  flavor = Flavor.production;
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   Directory? appDocDir;
