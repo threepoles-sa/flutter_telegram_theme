@@ -1,15 +1,11 @@
-import 'dart:convert';
-
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/rsa_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/services/tap_payment_service.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/subscription_model.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/helpers.dart';
 
 class SubscriptionRepository extends AbstractRepository {
   final TapPaymentService _paymentService;
@@ -142,59 +138,117 @@ class SubscriptionRepository extends AbstractRepository {
       final RsaKeyPair keyPair = RsaHelper.generate();
 
       // Step 2: Encrypt password with device's public key
-      final String? encryptedPassword = await PasswordHelper.encryptTextWithPem(
-        text: 'first='
-            'second=${DateTime.now().toUtc().millisecondsSinceEpoch}',
-        pemFilePath: 'assets/device_encryption_key.pem',
-      );
-
-      if (encryptedPassword == null) {
-        onError(LocaleKeys.error_happened.tr());
-        return;
-      }
+      final String encryptedPassword = 'hhhh';
 
       // Step 3: Get PEM public key
       final String publicKeyPem = keyPair.encodePublicKeyToPem();
 
       // Step 4: Send request to backend using API helper
-      final Response<dynamic> response = await apiBaseHelper.post(
-        endpoint: endpoint,
-        body: <String, String>{
-          'public_key': publicKeyPem,
-          'encrypted_password': encryptedPassword,
-          'subscription_id': subscription.id,
-        },
-      );
+      // final Response<dynamic> response = await apiBaseHelper.post(
+      //   endpoint: endpoint,
+      //   body: <String, String>{
+      //     'public_key': publicKeyPem,
+      //     'encrypted_password': encryptedPassword,
+      //     'subscription_id': subscription.id,
+      //   },
+      // );
 
-      if (response.isSuccessful && response.data != null) {
-        final dynamic encryptedJson =
-            jsonDecode(response.data)['encrypted_checkout_json'];
-        final dynamic encryptedPublicKey =
-            jsonDecode(response.data)['encrypted_public_key'];
-        final dynamic encryptedSecretKey =
-            jsonDecode(response.data)['encrypted_secret_key'];
+      if (true) {
+        // final dynamic encryptedJson =
+        //     jsonDecode(response.data)['encrypted_checkout_json'];
+        // final dynamic encryptedPublicKey =
+        //     jsonDecode(response.data)['encrypted_public_key'];
+        // final dynamic encryptedSecretKey =
+        //     jsonDecode(response.data)['encrypted_secret_key'];
 
         // Step 5: Decrypt
-        final String decryptedJson = keyPair.decrypt(encryptedJson);
-        final String decryptedPublicKey = keyPair.decrypt(encryptedPublicKey);
-        final String decryptedSecretKey = keyPair.decrypt(encryptedSecretKey);
+        // final String decryptedJson = keyPair.decrypt(encryptedJson);
+        // final String decryptedPublicKey = keyPair.decrypt(encryptedPublicKey);
+        // final String decryptedSecretKey = keyPair.decrypt(encryptedSecretKey);
 
-        final Map<String, dynamic> checkoutConfig =
-            jsonDecode(decryptedJson) as Map<String, dynamic>;
+        // final Map<String, dynamic> checkoutConfig =
+        //     jsonDecode(decryptedJson) as Map<String, dynamic>;
 
         // Step 6: Generate Tap hash using payment service
         final String hash = _paymentService.generateTapHash(
-          publicKey: decryptedPublicKey,
-          secretKey: decryptedSecretKey,
+          publicKey: 'pk_test_EtHFV4BuPQokJT6jiROls87Y',
+          secretKey: 'sk_test_XKokBfNWv6FIYuTMg5sLPjhJ',
           amount: subscription.price,
           currency: subscription.currency,
         );
-        checkoutConfig['hashString'] = hash;
+        Map<String, dynamic> configurations = <String, dynamic>{
+          'hashString': hash,
+          'language': 'en',
+          'themeMode': 'light',
+          'supportedPaymentMethods': 'ALL',
+          'paymentType': 'ALL',
+          'selectedCurrency': subscription.currency,
+          'supportedCurrencies': 'ALL',
+          'supportedPaymentTypes': <dynamic>[],
+          'supportedRegions': <dynamic>[],
+          'supportedSchemes': <dynamic>[],
+          'supportedCountries': <dynamic>[],
+          'gateway': <String, String>{
+            'publicKey': 'pk_test_EtHFV4BuPQokJT6jiROls87Y',
+            'merchantId': '599424',
+          },
+          'customer': <String, Object>{
+            'firstName': 'Android',
+            'lastName': 'Test',
+            'email': 'example@gmail.com',
+            'phone': <String, String>{
+              'countryCode': '965',
+              'number': '55567890'
+            },
+          },
+          'transaction': <String, Object>{
+            'mode': 'charge',
+            'charge': <String, Object>{
+              'saveCard': true,
+              'auto': <String, Object>{'type': 'VOID', 'time': 100},
+              'redirect': <String, String>{
+                'url': 'https://demo.staging.tap.company/v2/sdk/checkout',
+              },
+              'threeDSecure': true,
+            },
+          },
+          'amount': subscription.price.toStringAsFixed(2),
+          'order': <String, Object>{
+            'id': '',
+            'currency': subscription.currency,
+            'amount': subscription.price.toStringAsFixed(2),
+            'items': <Map<String, Object>>[
+              <String, Object>{
+                'amount': subscription.price.toStringAsFixed(2),
+                'currency': subscription.currency,
+                'name': 'Item Title 1',
+                'quantity': 1,
+                'description': 'item description 1',
+              },
+            ],
+          },
+          'cardOptions': <String, Object>{
+            'showBrands': true,
+            'showLoadingState': false,
+            'collectHolderName': true,
+            'preLoadCardName': '',
+            'cardNameEditable': true,
+            'cardFundingSource': 'all',
+            'saveCardOption': 'all',
+            'forceLtr': false,
+            'alternativeCardInputs': <String, bool>{
+              'cardScanner': true,
+              'cardNFC': true
+            },
+          },
+          'isApplePayAvailableOnClient': true,
+        };
+        // checkoutConfig['hashString'] = hash;
 
-        checkoutConfig['save_card'] = true;
+        // checkoutConfig['save_card'] = true;
 
         await _paymentService.startCheckoutWithConfig(
-          checkoutConfig: checkoutConfig,
+          checkoutConfig: configurations,
           onSuccess: onSuccess,
           onError: onError,
           onClose: onClose,
@@ -202,7 +256,7 @@ class SubscriptionRepository extends AbstractRepository {
           onCancel: onCancel,
         );
       } else {
-        onError('${LocaleKeys.error_happened.tr()}: ${response.statusMessage}');
+        // onError('${LocaleKeys.error_happened.tr()}: ${response.statusMessage}');
       }
     } catch (e) {
       onError('${LocaleKeys.error_happened.tr()}: ${e.toString()}');
