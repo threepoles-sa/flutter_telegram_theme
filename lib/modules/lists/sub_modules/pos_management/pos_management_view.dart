@@ -299,7 +299,8 @@ class _PosManagementViewState extends State<PosManagementView> {
             previous.profile != current.profile ||
             previous.connectionStatus != current.connectionStatus ||
             previous.currentDevice != current.currentDevice ||
-            previous.devices != current.devices,
+            previous.devices != current.devices ||
+            previous.moduleStatus != current.moduleStatus,
         builder: (BuildContext context, PosManagementState state) {
           final List<DeviceModel> devices =
               state.devices?.data ?? DummyData.devices;
@@ -340,6 +341,11 @@ class _PosManagementViewState extends State<PosManagementView> {
                             isSelectable:
                                 state.profile?.status.isActive ?? false,
                             onConnect: () async {
+                              if (state.connectionStatus.value1.isLoading ||
+                                  state.moduleStatus.isLoading) {
+                                return;
+                              }
+
                               final String? error = await context
                                   .read<PosManagementCubit>()
                                   .setDeviceConnection(
@@ -356,6 +362,12 @@ class _PosManagementViewState extends State<PosManagementView> {
                               }
                             },
                             onDisconnect: () async {
+                              if (state.connectionStatus.value1.isLoading ||
+                                  state.moduleStatus.isLoading) {
+                                return;
+                              }
+
+                              
                               final String? error = await context
                                   .read<PosManagementCubit>()
                                   .setDeviceConnection(
