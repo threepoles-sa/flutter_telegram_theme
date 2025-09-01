@@ -114,8 +114,17 @@ class PosReadinessCard extends StatelessWidget {
                     context,
                     icon: Icons.nfc,
                     title: LocaleKeys.nfc_enabled.tr(),
-                    onTap: () => context.showWarningSnackBar(
+                    onTap: () => CustomSnackBar.warning(
+                      context,
+                      clearOldSnack: true,
                       message: LocaleKeys.enable_nfc_instruction.tr(),
+                      actionText: LocaleKeys.open_settings.tr(),
+                      callbacks: ToastificationCallbacks(
+                        onTap: (ToastificationItem item) async {
+                          toastification.dismiss(item);
+                          await SystemSettings.nfc();
+                        },
+                      ),
                     ),
                   ),
                 if (!state.hasNecessaryPermissions)
@@ -204,7 +213,7 @@ class PosReadinessCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: textTheme.bodySmall?.copyWith(
+                  style: textTheme.bodyMedium?.copyWith(
                     color: isClickable ? kRedColor : kGrayColor500,
                     fontWeight: FontWeight.w500,
                   ),

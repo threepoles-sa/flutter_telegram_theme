@@ -1009,5 +1009,8 @@
   "retrying": "Retrying...",
   "you_need_to_grant_permissions_to_enable_smart_pay": "You need to grant permissions to enable Smart Pay",
   "failed_to_update_device_status": "Failed to update device status",
-  "paid_via_smart_pay": "Paid via Smart Pay"
+  "paid_via_smart_pay": "Paid via Smart Pay",
+  "smart_pay_contactless": "Fast, secure contactless payment",
+  "smart_pay_credit_only": "Available for credit payments only",
+  "connecting": "Connecting..."
 }

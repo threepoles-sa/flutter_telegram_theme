@@ -836,7 +836,6 @@ abstract class  LocaleKeys {
   static const update_contract_hint = 'update_contract_hint';
   static const add_value_less_than_or_equal_100 = 'add_value_less_than_or_equal_100';
   static const supervisor_permission_list_hint = 'supervisor_permission_list_hint';
-  static const total_group_services_price_must_be_less = 'total_group_services_price_must_be_less';
   static const cashier_mode = 'cashier_mode';
   static const cashier_mode_description = 'cashier_mode_description';
   static const no_incentives_or_deductions_in_this_period = 'no_incentives_or_deductions_in_this_period';
@@ -1010,5 +1009,9 @@ abstract class  LocaleKeys {
   static const you_need_to_grant_permissions_to_enable_smart_pay = 'you_need_to_grant_permissions_to_enable_smart_pay';
   static const failed_to_update_device_status = 'failed_to_update_device_status';
   static const paid_via_smart_pay = 'paid_via_smart_pay';
+  static const smart_pay_contactless = 'smart_pay_contactless';
+  static const smart_pay_credit_only = 'smart_pay_credit_only';
+  static const total_group_services_price_must_be_less = 'total_group_services_price_must_be_less';
+  static const connecting = 'connecting';
 
 }

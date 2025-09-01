@@ -1008,5 +1008,9 @@
   "retrying": "جاري إعادة المحاولة...",
   "you_need_to_grant_permissions_to_enable_smart_pay": "يجب عليك منح الأذونات لتمكين الدفع الذكي",
   "failed_to_update_device_status": "فشل تحديث حالة الجهاز",
-  "paid_via_smart_pay": "تم الدفع عبر الدفع الذكي"
+  "paid_via_smart_pay": "تم الدفع عبر الدفع الذكي",
+  "smart_pay_contactless": "دفع سريع وآمن بدون تلامس",
+  "smart_pay_credit_only": "متاح لمدفوعات البطاقة فقط",
+  "total_group_services_price_must_be_less": "يجب أن يكون إجمالي سعر حزمة الخدمات أقل من أو يساوي إجمالي سعر خدمات الكلي",
+  "connecting": "جاري الاتصال..."
 }

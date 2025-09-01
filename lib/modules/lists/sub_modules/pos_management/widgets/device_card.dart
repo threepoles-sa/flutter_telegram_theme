@@ -160,7 +160,7 @@ class DeviceCard extends StatelessWidget {
                                 Text(
                                   isConnected
                                       ? LocaleKeys.disconnecting.tr()
-                                      : LocaleKeys.activating.tr(),
+                                      : LocaleKeys.connecting.tr(),
                                   style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
@@ -180,7 +180,7 @@ class DeviceCard extends StatelessWidget {
                                 Text(
                                   isConnected
                                       ? LocaleKeys.disconnect.tr()
-                                      : LocaleKeys.activate.tr(),
+                                      : LocaleKeys.connect.tr(),
                                   style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
