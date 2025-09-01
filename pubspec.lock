@@ -289,6 +289,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.4"
+  checkout_flutter:
+    dependency: "direct main"
+    description:
+      name: checkout_flutter
+      sha256: a4d7df23499ce59ff8ce8ad1902c7f2c053763e33f2b6f43a790a297ad5ad832
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.1"
   cli_config:
     dependency: transitive
     description:
@@ -419,7 +427,7 @@ packages:
     source: hosted
     version: "0.3.4+2"
   crypto:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: crypto
       sha256: "1e445881f28f22d6140f181e07737b22f1e099a5e1ff94b0af2f9e4a463f4855"
@@ -594,7 +602,7 @@ packages:
     source: hosted
     version: "3.4.0"
   encrypt:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: encrypt
       sha256: "62d9aa4670cc2a8798bab89b39fc71b6dfbacf615de6cf5001fb39f7e4a996a2"
@@ -1897,7 +1905,7 @@ packages:
     source: hosted
     version: "2.1.8"
   pointycastle:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: pointycastle
       sha256: "4be0097fcf3fd3e8449e53730c631200ebc7b88016acecab2b0da2f0149222fe"

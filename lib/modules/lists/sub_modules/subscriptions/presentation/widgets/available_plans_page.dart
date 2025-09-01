@@ -8,6 +8,7 @@ import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentat
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/components/plan_subscribe_button.dart';
 import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:sharik_app_core/data/models/subscription_model.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class AvailablePlansPage extends StatelessWidget {
@@ -67,7 +68,32 @@ class AvailablePlansPage extends StatelessWidget {
                     PlanSubscribeButton(
                       label: LocaleKeys.subscribe_now.tr(),
                       enabled: state.selectedPlanId != null,
-                      onPressed: state.selectedPlanId == null ? null : () {},
+                      isLoading: state.subscribeStatus.isLoading,
+                      onPressed: state.selectedPlanId == null
+                          ? null
+                          : () {
+                              context.read<SubscriptionsCubit>().subscribe(
+                                    onSuccess: (String success) {
+                                      if (context.mounted) {
+                                        CustomSnackBar.successful(
+                                          context,
+                                          message: success,
+                                        );
+                                      }
+                                    },
+                                    onError: (String error) {
+                                      if (context.mounted) {
+                                        CustomSnackBar.error(
+                                          context,
+                                          message: error,
+                                        );
+                                      }
+                                    },
+                                    onClose: () {},
+                                    onReady: () {},
+                                    onCancel: () {},
+                                  );
+                            },
                     ),
                     const SizedBox(height: 16),
                   ],

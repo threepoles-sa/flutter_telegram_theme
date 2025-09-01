@@ -1,14 +1,24 @@
+import 'dart:convert';
+
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:salon_template/data/extensions/response_x.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/rsa_helper.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/services/tap_payment_service.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/subscription_model.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/helpers.dart';
 
 class SubscriptionRepository extends AbstractRepository {
+  final TapPaymentService _paymentService;
   SubscriptionRepository({
     required super.apiBaseHelper,
+    required TapPaymentService paymentService,
     super.salonId,
     super.userId,
-  });
+  }) : _paymentService = paymentService;
 
   /// Get all subscriptions history.
   Future<Either<ApiException, List<SubscriptionModel>>>
@@ -115,6 +125,87 @@ class SubscriptionRepository extends AbstractRepository {
       return Left<ApiException, List<SubscriptionModel>>(
         UnknownException(message: error.toString()),
       );
+    }
+  }
+
+  Future<void> subscribe({
+    required SubscriptionModel subscription,
+    required Function(String success) onSuccess,
+    required Function(String error) onError,
+    required Function() onClose,
+    required Function() onReady,
+    required Function() onCancel,
+  }) async {
+    try {
+      final String endpoint = '/subscribe';
+      // Step 1: Generate fresh RSA keys
+      final RsaKeyPair keyPair = RsaHelper.generate();
+
+      // Step 2: Encrypt password with device's public key
+      final String? encryptedPassword = await PasswordHelper.encryptTextWithPem(
+        text: 'first='
+            'second=${DateTime.now().toUtc().millisecondsSinceEpoch}',
+        pemFilePath: 'assets/device_encryption_key.pem',
+      );
+
+      if (encryptedPassword == null) {
+        onError(LocaleKeys.error_happened.tr());
+        return;
+      }
+
+      // Step 3: Get PEM public key
+      final String publicKeyPem = keyPair.encodePublicKeyToPem();
+
+      // Step 4: Send request to backend using API helper
+      final Response<dynamic> response = await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: <String, String>{
+          'public_key': publicKeyPem,
+          'encrypted_password': encryptedPassword,
+          'subscription_id': subscription.id,
+        },
+      );
+
+      if (response.isSuccessful && response.data != null) {
+        final dynamic encryptedJson =
+            jsonDecode(response.data)['encrypted_checkout_json'];
+        final dynamic encryptedPublicKey =
+            jsonDecode(response.data)['encrypted_public_key'];
+        final dynamic encryptedSecretKey =
+            jsonDecode(response.data)['encrypted_secret_key'];
+
+        // Step 5: Decrypt
+        final String decryptedJson = keyPair.decrypt(encryptedJson);
+        final String decryptedPublicKey = keyPair.decrypt(encryptedPublicKey);
+        final String decryptedSecretKey = keyPair.decrypt(encryptedSecretKey);
+
+        final Map<String, dynamic> checkoutConfig =
+            jsonDecode(decryptedJson) as Map<String, dynamic>;
+
+        // Step 6: Generate Tap hash using payment service
+        final String hash = _paymentService.generateTapHash(
+          publicKey: decryptedPublicKey,
+          secretKey: decryptedSecretKey,
+          amount: subscription.price,
+          currency: subscription.currency,
+        );
+        checkoutConfig['hashString'] = hash;
+
+        checkoutConfig['save_card'] = true;
+
+        await _paymentService.startCheckoutWithConfig(
+          checkoutConfig: checkoutConfig,
+          onSuccess: onSuccess,
+          onError: onError,
+          onClose: onClose,
+          onReady: onReady,
+          onCancel: onCancel,
+        );
+      } else {
+        onError('${LocaleKeys.error_happened.tr()}: ${response.statusMessage}');
+      }
+    } catch (e) {
+      onError('${LocaleKeys.error_happened.tr()}: ${e.toString()}');
     }
   }
 }

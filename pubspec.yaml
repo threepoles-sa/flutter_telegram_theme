@@ -139,6 +139,12 @@ dependencies:
 
   playx_version_update: ^1.0.0
 
+  # Tap Payment
+  pointycastle: ^3.9.1
+  encrypt: ^5.0.3
+  checkout_flutter: ^1.0.1
+  crypto: ^3.0.6
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -180,6 +186,7 @@ flutter:
     - assets/images/
     - assets/templates/
     - assets/lottie/
+    - assets/device_encryption_key.pem
 
   fonts:
     - family: Almarai

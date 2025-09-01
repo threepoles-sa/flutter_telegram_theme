@@ -7,6 +7,7 @@ class SubscriptionsState extends Equatable {
   final List<SubscriptionModel> subscriptionsHistory;
   final RequestStatus availablePlansStatus;
   final List<SubscriptionModel> availablePlans;
+  final RequestStatus subscribeStatus;
   final String? errorMessage;
 
   final String? selectedPlanId;
@@ -16,6 +17,7 @@ class SubscriptionsState extends Equatable {
     this.subscriptionsHistory = const <SubscriptionModel>[],
     this.availablePlansStatus = RequestStatus.initial,
     this.availablePlans = const <SubscriptionModel>[],
+    this.subscribeStatus = RequestStatus.initial,
     this.errorMessage,
     this.selectedPlanId,
   });
@@ -25,6 +27,7 @@ class SubscriptionsState extends Equatable {
     List<SubscriptionModel>? subscriptionsHistory,
     RequestStatus? availablePlansStatus,
     List<SubscriptionModel>? availablePlans,
+    RequestStatus? subscribeStatus,
     String? errorMessage,
     String? selectedPlanId,
   }) =>
@@ -35,6 +38,7 @@ class SubscriptionsState extends Equatable {
         errorMessage: errorMessage,
         availablePlansStatus: availablePlansStatus ?? this.availablePlansStatus,
         availablePlans: availablePlans ?? this.availablePlans,
+        subscribeStatus: subscribeStatus ?? this.subscribeStatus,
         selectedPlanId: selectedPlanId,
       );
 
@@ -47,6 +51,7 @@ class SubscriptionsState extends Equatable {
         errorMessage,
         availablePlansStatus,
         availablePlans,
+        subscribeStatus,
         selectedPlanId,
       ];
 }
