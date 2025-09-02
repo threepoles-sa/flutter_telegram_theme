@@ -13,14 +13,41 @@ import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentat
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/subscriptions_history_page.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/helper/app_permission_helper.dart';
 
 @RoutePage()
-class SubscriptionsView extends StatelessWidget {
+class SubscriptionsView extends StatefulWidget {
   const SubscriptionsView({
     @QueryParam('initialIndex') this.initialIndex = 0,
     super.key,
   });
   final int initialIndex;
+
+  @override
+  State<SubscriptionsView> createState() => _SubscriptionsViewState();
+}
+
+class _SubscriptionsViewState extends State<SubscriptionsView> {
+  @override
+  void initState() {
+    super.initState();
+    AppPermissionHelper.requestPermission(
+      appPermission: AppPermission.camera,
+      onGranted: () {},
+      onDenied: () {
+        CustomSnackBar.warning(
+          context,
+          message: LocaleKeys.you_cannot_use_card_scanner.tr(),
+        );
+      },
+      onPermanentlyDenied: () {
+        CustomSnackBar.warning(
+          context,
+          message: LocaleKeys.you_cannot_use_card_scanner.tr(),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) => BlocProvider<SubscriptionsCubit>(
@@ -48,28 +75,41 @@ class SubscriptionsView extends StatelessWidget {
               CustomSnackBar.error(context, message: state.errorMessage!);
             }
           },
-          child: DefaultTabController(
-            length: 2,
-            initialIndex:
-                (initialIndex == 0 || initialIndex == 1) ? initialIndex : 0,
-            child: Container(
-              decoration: kLinearGradientDecoration,
-              child: Scaffold(
-                appBar: AppBar(
-                  title: Text(LocaleKeys.subscriptions.tr()),
-                  bottom: TabBar(
-                    tabs: <Widget>[
-                      Tab(text: LocaleKeys.available.tr()),
-                      Tab(text: LocaleKeys.history.tr()),
-                    ],
-                    dividerHeight: 0,
+          child: BlocBuilder<SubscriptionsCubit, SubscriptionsState>(
+            builder: (BuildContext context, SubscriptionsState state) =>
+                PopScope(
+              canPop: false,
+              onPopInvokedWithResult: (bool didPop, Object? result) async {
+                if ((!didPop) && context.router.canPop()) {
+                  context.router.pop(state.hasSubscriptionChanged);
+                }
+              },
+              child: DefaultTabController(
+                length: 2,
+                initialIndex:
+                    (widget.initialIndex == 0 || widget.initialIndex == 1)
+                        ? widget.initialIndex
+                        : 0,
+                child: Container(
+                  decoration: kLinearGradientDecoration,
+                  child: Scaffold(
+                    appBar: AppBar(
+                      title: Text(LocaleKeys.subscriptions.tr()),
+                      bottom: TabBar(
+                        tabs: <Widget>[
+                          Tab(text: LocaleKeys.available.tr()),
+                          Tab(text: LocaleKeys.history.tr()),
+                        ],
+                        dividerHeight: 0,
+                      ),
+                    ),
+                    body: const TabBarView(
+                      children: <Widget>[
+                        AvailablePlansPage(),
+                        SubscriptionsHistoryPage(),
+                      ],
+                    ),
                   ),
-                ),
-                body: const TabBarView(
-                  children: <Widget>[
-                    AvailablePlansPage(),
-                    SubscriptionsHistoryPage(),
-                  ],
                 ),
               ),
             ),

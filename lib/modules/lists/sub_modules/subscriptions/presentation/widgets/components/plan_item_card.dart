@@ -34,13 +34,6 @@ class PlanItemCard extends StatelessWidget {
                   : theme.colorScheme.outline.withValues(alpha: 0.1),
               width: 2,
             ),
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
-                blurRadius: 16,
-                offset: const Offset(0, 8),
-              ),
-            ],
           ),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
           child: Row(

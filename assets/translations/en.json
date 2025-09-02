@@ -765,6 +765,7 @@
   "password_updated_successfully": "Password updated successfully",
   "create_new_subscription": "Create new subscription",
   "subscription_created_successfully": "Subscription created successfully",
+  "subscription_created_successfully_description": "Subscription created successfully. You can now enjoy all the new premium features and benefits for your salon.",
   "reservation_created_successfully": "Reservation created successfully",
   "pick_the_place": "Pick the place",
   "the_reservation_successfully_canceled": "The reservation successfully canceled",
@@ -943,5 +944,7 @@
   "most_popular": "Most Popular",
   "month": "Month",
   "months_single": "Months",
-  "only_salon_manager_can_show_subscriptions_history": "Only Salon Manager Can Show Subscriptions History"
+  "only_salon_manager_can_show_subscriptions_history": "Only Salon Manager Can Show Subscriptions History",
+  "payment_canceled": "Payment Canceled",
+  "you_cannot_use_card_scanner": "Card scanner will not be available because camera permission was denied."
 }

@@ -6,6 +6,7 @@ import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/serv
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/subscription_model.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/helper/app_permission_helper.dart';
 
 class SubscriptionRepository extends AbstractRepository {
   final TapPaymentService _paymentService;
@@ -246,6 +247,8 @@ class SubscriptionRepository extends AbstractRepository {
         // checkoutConfig['hashString'] = hash;
 
         // checkoutConfig['save_card'] = true;
+
+        configurations['cardOptions']['alternativeCardInputs']['cardScanner'] = await AppPermissionHelper.isPermissionGranted(AppPermission.camera);
 
         await _paymentService.startCheckoutWithConfig(
           checkoutConfig: configurations,

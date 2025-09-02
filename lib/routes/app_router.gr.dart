@@ -1812,7 +1812,7 @@ class StoreRoute extends PageRouteInfo<void> {
 /// [SubscriptionsView]
 class SubscriptionsRoute extends PageRouteInfo<SubscriptionsRouteArgs> {
   SubscriptionsRoute({
-    int initialIndex = 0,
+    int initialIndex = -1,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -1830,7 +1830,7 @@ class SubscriptionsRoute extends PageRouteInfo<SubscriptionsRouteArgs> {
       final queryParams = data.queryParams;
       final args = data.argsAs<SubscriptionsRouteArgs>(
         orElse: () => SubscriptionsRouteArgs(
-          initialIndex: queryParams.getInt('initialIndex', 0),
+          initialIndex: queryParams.getInt('initialIndex', -1),
         ),
       );
       return SubscriptionsView(initialIndex: args.initialIndex, key: args.key);
@@ -1839,7 +1839,7 @@ class SubscriptionsRoute extends PageRouteInfo<SubscriptionsRouteArgs> {
 }
 
 class SubscriptionsRouteArgs {
-  const SubscriptionsRouteArgs({this.initialIndex = 0, this.key});
+  const SubscriptionsRouteArgs({this.initialIndex = -1, this.key});
 
   final int initialIndex;
 

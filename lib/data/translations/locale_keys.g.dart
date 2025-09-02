@@ -855,6 +855,8 @@ abstract class LocaleKeys {
   static const create_new_subscription = 'create_new_subscription';
   static const subscription_created_successfully =
       'subscription_created_successfully';
+  static const subscription_created_successfully_description =
+      'subscription_created_successfully_description';
   static const reservation_created_successfully =
       'reservation_created_successfully';
   static const pick_the_place = 'pick_the_place';
@@ -1055,4 +1057,6 @@ abstract class LocaleKeys {
   static const month = 'month';
   static const months_single = 'months_single';
   static const only_salon_manager_can_show_subscriptions_history = 'only_salon_manager_can_show_subscriptions_history';
+  static const payment_canceled = 'payment_canceled';
+  static const you_cannot_use_card_scanner = 'you_cannot_use_card_scanner';
 }

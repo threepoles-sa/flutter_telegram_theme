@@ -64,7 +64,7 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
         state.copyWith(
           availablePlansStatus: RequestStatus.success,
           availablePlans: plans,
-          selectedPlanId: null,
+          clearSelectedPlan: true,
         ),
       ),
     );
@@ -88,16 +88,33 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
     );
     if (subscription == null) {
       onError(LocaleKeys.error_happened.tr());
+      emit(state.copyWith(subscribeStatus: RequestStatus.initial));
       return;
     }
+
     await _subscriptionRepository.subscribe(
       subscription: subscription,
-      onSuccess: onSuccess,
-      onError: onError,
-      onClose: onClose,
+      onSuccess: (String success) {
+        emit(state.copyWith(
+          subscribeStatus: RequestStatus.initial,
+          hasSubscriptionChanged: true,
+          clearSelectedPlan: true,
+        ));
+        onSuccess(success);
+      },
+      onError: (String error) {
+        emit(state.copyWith(subscribeStatus: RequestStatus.initial));
+        onError(error);
+      },
+      onClose: () {
+        emit(state.copyWith(subscribeStatus: RequestStatus.initial));
+        onClose();
+      },
       onReady: onReady,
-      onCancel: onCancel,
+      onCancel: () {
+        emit(state.copyWith(subscribeStatus: RequestStatus.initial));
+        onCancel();
+      },
     );
-    emit(state.copyWith(subscribeStatus: RequestStatus.initial));
   }
 }

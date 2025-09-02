@@ -764,6 +764,7 @@
   "password_updated_successfully": "تم تحديث كلمة المرور بنجاح",
   "create_new_subscription": "إنشاء اشتراك جديد",
   "subscription_created_successfully": "تم إنشاء الاشتراك بنجاح",
+  "subscription_created_successfully_description": "تم إنشاء الاشتراك بنجاح. يمكنك الآن الاستمتاع بجميع الميزات والفوائد الجديدة المميزة لصالونك.",
   "reservation_created_successfully": "تم إنشاء الحجز بنجاح",
   "pick_the_place": "إختر المكان",
   "manual": "يدوي",
@@ -942,5 +943,7 @@
   "most_popular": "الأكثر شعبية",
   "month": "شهر",
   "months_single": "شهور",
-  "only_salon_manager_can_show_subscriptions_history": "فقط مدير الصالون يمكنه عرض تاريخ الاشتراكات"
+  "only_salon_manager_can_show_subscriptions_history": "فقط مدير الصالون يمكنه عرض تاريخ الاشتراكات",
+  "payment_canceled": "تم إلغاء الدفع",
+  "you_cannot_use_card_scanner": "لن يكون ماسح البطاقة متاحًا لأن إذن الكاميرا تم رفضه."
 }

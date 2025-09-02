@@ -9,8 +9,10 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 class HistoryItemCard extends StatelessWidget {
   final SubscriptionModel subscriptionModel;
+  final bool isLoading;
   const HistoryItemCard({
     required this.subscriptionModel,
+    this.isLoading = false,
     super.key,
   });
 
@@ -43,18 +45,11 @@ class HistoryItemCard extends StatelessWidget {
             borderRadius: kDefaultRadius,
             color: theme.colorScheme.surface,
             border: Border.all(
-              color: subscriptionModel.status.isActive
+              color: (subscriptionModel.status.isActive && !isLoading)
                   ? theme.colorScheme.primary
                   : theme.colorScheme.outline.withValues(alpha: 0.1),
               width: 2,
             ),
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
-                blurRadius: 16,
-                offset: const Offset(0, 8),
-              ),
-            ],
           ),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
           child: Row(

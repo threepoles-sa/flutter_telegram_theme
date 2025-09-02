@@ -9,6 +9,7 @@ class SubscriptionsState extends Equatable {
   final List<SubscriptionModel> availablePlans;
   final RequestStatus subscribeStatus;
   final String? errorMessage;
+  final bool hasSubscriptionChanged;
 
   final String? selectedPlanId;
 
@@ -19,6 +20,7 @@ class SubscriptionsState extends Equatable {
     this.availablePlans = const <SubscriptionModel>[],
     this.subscribeStatus = RequestStatus.initial,
     this.errorMessage,
+    this.hasSubscriptionChanged = false,
     this.selectedPlanId,
   });
 
@@ -29,7 +31,9 @@ class SubscriptionsState extends Equatable {
     List<SubscriptionModel>? availablePlans,
     RequestStatus? subscribeStatus,
     String? errorMessage,
+    bool? hasSubscriptionChanged,
     String? selectedPlanId,
+    bool clearSelectedPlan = false,
   }) =>
       SubscriptionsState(
         subscriptionsHistoryStatus:
@@ -39,7 +43,9 @@ class SubscriptionsState extends Equatable {
         availablePlansStatus: availablePlansStatus ?? this.availablePlansStatus,
         availablePlans: availablePlans ?? this.availablePlans,
         subscribeStatus: subscribeStatus ?? this.subscribeStatus,
-        selectedPlanId: selectedPlanId,
+        hasSubscriptionChanged: hasSubscriptionChanged ?? this.hasSubscriptionChanged,
+        selectedPlanId:
+            clearSelectedPlan ? null : selectedPlanId ?? this.selectedPlanId,
       );
 
   bool isSelected(String id) => selectedPlanId == id;
@@ -52,6 +58,7 @@ class SubscriptionsState extends Equatable {
         availablePlansStatus,
         availablePlans,
         subscribeStatus,
+        hasSubscriptionChanged,
         selectedPlanId,
       ];
 }
