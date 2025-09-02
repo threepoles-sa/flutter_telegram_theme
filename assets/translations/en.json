@@ -398,6 +398,8 @@
   "optional": "Optional",
   "there_are_no_purchase_invoices": "There are no purchase invoices",
   "cancel_this_invoice": "Cancel this invoice",
+  "only_one_active_device_title": "Only one active device",
+  "only_one_active_device_description": "Only one device can be active at a time. You can switch the active device by activating another one; the previous device will be deactivated automatically.",
   "invoice_canceled_successfully": "Invoice canceled successfully",
   "status": "Status",
   "cause_of_cancelled": "cause of cancelled",
@@ -1012,5 +1014,8 @@
   "paid_via_smart_pay": "Paid via Smart Pay",
   "smart_pay_contactless": "Fast, secure contactless payment",
   "smart_pay_credit_only": "Available for credit payments only",
-  "connecting": "Connecting..."
+  "connecting": "Connecting...",
+  "smart_pay_inactive_for_your_salon": "Smart Pay is inactive for your salon",
+  "in_use": "In use",
+  "connect": "Connect"
 }

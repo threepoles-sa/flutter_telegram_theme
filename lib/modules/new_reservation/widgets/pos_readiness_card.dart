@@ -108,68 +108,83 @@ class PosReadinessCard extends StatelessWidget {
       body: !isReady
           ? Column(
               spacing: 16,
-              children: <Widget>[
-                if (!state.hasNfc)
-                  _buildIssueChip(
-                    context,
-                    icon: Icons.nfc,
-                    title: LocaleKeys.nfc_enabled.tr(),
-                    onTap: () => CustomSnackBar.warning(
-                      context,
-                      clearOldSnack: true,
-                      message: LocaleKeys.enable_nfc_instruction.tr(),
-                      actionText: LocaleKeys.open_settings.tr(),
-                      callbacks: ToastificationCallbacks(
-                        onTap: (ToastificationItem item) async {
-                          toastification.dismiss(item);
-                          await SystemSettings.nfc();
-                        },
-                      ),
-                    ),
-                  ),
-                if (!state.hasNecessaryPermissions)
-                  _buildIssueChip(
-                    context,
-                    icon: Icons.security,
-                    title: LocaleKeys.necessary_permissions.tr(),
-                    onTap: () =>
-                        context.read<NewReservationCubit>().hasPosPermissions(
-                              onPermissionDenied: () => CustomSnackBar.warning(
-                                context,
-                                clearOldSnack: true,
-                                message: LocaleKeys
-                                    .you_need_to_grant_permissions_to_enable_smart_pay
-                                    .tr(),
-                                duration: const Duration(seconds: 30),
-                                actionText: LocaleKeys.open_settings.tr(),
-                                onPressed: () => openAppSettings(),
-                              ),
+              children: (state.posProfile != null &&
+                      state.posProfile?.status.isActive != true)
+                  ? <Widget>[
+                      _buildIssueChip(
+                        context,
+                        icon: Icons.account_circle,
+                        title: LocaleKeys.smart_pay_inactive_for_your_salon.tr(),
+                        onTap: isCurrentUserAdmin
+                            ? () => context.router.push(
+                                  PosManagementRoute(
+                                    deviceSelectionCallback:
+                                        (DeviceModel device) async =>
+                                            context
+                                                .read<NewReservationCubit>()
+                                                .isCurrentPosActivated(),
+                                  ),
+                                )
+                            : null,
+                      )
+                    ]
+                  : <Widget>[
+                      if (!state.hasNfc)
+                        _buildIssueChip(
+                          context,
+                          icon: Icons.nfc,
+                          title: LocaleKeys.nfc_enabled.tr(),
+                          onTap: () => CustomSnackBar.warning(
+                            context,
+                            clearOldSnack: true,
+                            message: LocaleKeys.enable_nfc_instruction.tr(),
+                            actionText: LocaleKeys.open_settings.tr(),
+                            callbacks: ToastificationCallbacks(
+                              onTap: (ToastificationItem item) async {
+                                toastification.dismiss(item);
+                                await SystemSettings.nfc();
+                              },
                             ),
-                  ),
-                if (!state.isDeviceActivated)
-                  _buildIssueChip(
-                    context,
-                    icon: Icons.devices,
-                    title: LocaleKeys.this_device_not_activated.tr(),
-                    onTap: isCurrentUserAdmin
-                        ? () => context.router.push(
-                              PosManagementRoute(
-                                deviceSelectionCallback:
-                                    (DeviceModel device) async => context
-                                        .read<NewReservationCubit>()
-                                        .isCurrentPosActivated(),
+                          ),
+                        ),
+                      if (!state.hasNecessaryPermissions)
+                        _buildIssueChip(
+                          context,
+                          icon: Icons.security,
+                          title: LocaleKeys.necessary_permissions.tr(),
+                          onTap: () => context
+                              .read<NewReservationCubit>()
+                              .hasPosPermissions(
+                                onPermissionDenied: () =>
+                                    CustomSnackBar.warning(
+                                  context,
+                                  clearOldSnack: true,
+                                  message: LocaleKeys
+                                      .you_need_to_grant_permissions_to_enable_smart_pay
+                                      .tr(),
+                                  duration: const Duration(seconds: 30),
+                                  actionText: LocaleKeys.open_settings.tr(),
+                                  onPressed: () => openAppSettings(),
+                                ),
                               ),
-                            )
-                        : null,
-                  ),
-                if (state.posProfile != null &&
-                    state.posProfile?.status.isActive != true)
-                  _buildIssueChip(
-                    context,
-                    icon: Icons.account_circle,
-                    title: LocaleKeys.pos_profile.tr(),
-                  ),
-              ],
+                        ),
+                      if (!state.isDeviceActivated)
+                        _buildIssueChip(
+                          context,
+                          icon: Icons.devices,
+                          title: LocaleKeys.this_device_not_activated.tr(),
+                          onTap: isCurrentUserAdmin
+                              ? () => context.router.push(
+                                    PosManagementRoute(
+                                      deviceSelectionCallback:
+                                          (DeviceModel device) async => context
+                                              .read<NewReservationCubit>()
+                                              .isCurrentPosActivated(),
+                                    ),
+                                  )
+                              : null,
+                        ),
+                    ],
             )
           : null,
     );

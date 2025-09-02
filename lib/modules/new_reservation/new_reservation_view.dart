@@ -354,13 +354,17 @@ class _NewReservationViewState extends State<NewReservationView> {
                               dateFieldController: dateFieldController,
                               defaultPaymentMethod: userSettingsCubit
                                   .state.userPreferences.defaultPaymentMethod,
-                                  
                               isRetrying: isRetrying,
                               itemScrollController: itemScrollController,
                               servicesKey: servicesKey,
                               specialistKey: specialistKey,
                               clientKey: clientKey,
-                              handleCreatedReservation: ({
+                              handleCreatedReservation:
+                                  (Reservation createdReservation) =>
+                                      widget.onReservationCreated?.call(
+                                createdReservation,
+                              ),
+                              handleConfirmedReservation: ({
                                 required BuildContext context,
                                 required StackRouter appRouter,
                                 required User specialist,
@@ -369,7 +373,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                                 Function(Reservation)? onReservationCreated,
                               }) =>
                                   NewReservationHelpers
-                                      .handleCreatedReservation(
+                                      .handleConfirmedReservation(
                                 context: context,
                                 appRouter: appRouter,
                                 specialist: specialist,

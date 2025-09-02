@@ -12,6 +12,13 @@ class PosManagementState extends Equatable {
   /// (for example showing a "current" badge or preselecting it in lists).
   /// This is an in-memory state value — update via `copyWith` when changing.
   final DeviceModel? currentDevice;
+
+  /// The device that is currently "in use" - last used within 5 minutes
+  final DeviceModel? deviceInUse;
+
+  /// Timestamp when the device was last used
+  final DateTime? lastUsedAt;
+
   final String? errorMessage;
   final bool hasNFC;
   final bool hasLocationPermission;
@@ -23,6 +30,8 @@ class PosManagementState extends Equatable {
     this.profileStatus = RequestStatus.loading,
     this.moduleStatus = RequestStatus.loading,
     this.currentDevice,
+    this.deviceInUse,
+    this.lastUsedAt,
     this.devices,
     this.errorMessage,
     this.hasNFC = true,
@@ -37,6 +46,10 @@ class PosManagementState extends Equatable {
     RequestStatus? profileStatus,
     RequestStatus? moduleStatus,
     DeviceModel? currentDevice,
+    DeviceModel? deviceInUse,
+    DateTime? lastUsedAt,
+    bool clearDeviceInUse = false,
+    bool clearLastUsedAt = false,
     bool? hasNFC,
     bool? hasLocationPermission,
     bool? hasPhoneStatePermission,
@@ -49,6 +62,9 @@ class PosManagementState extends Equatable {
         profileStatus: profileStatus ?? this.profileStatus,
         moduleStatus: moduleStatus ?? this.moduleStatus,
         currentDevice: currentDevice ?? this.currentDevice,
+        deviceInUse:
+            clearDeviceInUse ? null : (deviceInUse ?? this.deviceInUse),
+        lastUsedAt: clearLastUsedAt ? null : (lastUsedAt ?? this.lastUsedAt),
         devices: devices ?? this.devices,
         errorMessage: errorMessage ?? this.errorMessage,
         connectionStatus: connectionStatus ?? this.connectionStatus,
@@ -65,6 +81,8 @@ class PosManagementState extends Equatable {
         profileStatus,
         moduleStatus,
         currentDevice,
+        deviceInUse,
+        lastUsedAt,
         devices,
         errorMessage,
         hasNFC,

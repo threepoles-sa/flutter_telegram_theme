@@ -19,6 +19,7 @@ class PosProfileHeaderCard extends StatelessWidget {
   final bool hasLocationPermission;
   final bool hasPhoneStatePermission;
   final bool isAndroid;
+  final String phoneNumber;
   final Widget? bottomWidget;
 
   const PosProfileHeaderCard({
@@ -28,6 +29,7 @@ class PosProfileHeaderCard extends StatelessWidget {
     required this.hasLocationPermission,
     required this.hasPhoneStatePermission,
     required this.isAndroid,
+    required this.phoneNumber,
     this.profile,
     this.showEditButton = true,
     this.isShimmering = false,
@@ -184,7 +186,6 @@ class PosProfileHeaderCard extends StatelessWidget {
                           //   ),
 
                           // Phone number
-                          if (profile!.phoneNumber?.isNotEmpty == true)
                             Row(
                               spacing: 8,
                               children: <Widget>[
@@ -201,7 +202,7 @@ class PosProfileHeaderCard extends StatelessWidget {
                                           child: Directionality(
                                             textDirection: TextDirection.ltr,
                                             child: Text(
-                                              profile!.phoneNumber!
+                                              phoneNumber
                                                   .formatPhoneNumber,
                                               style: textTheme.bodyMedium
                                                   ?.copyWith(

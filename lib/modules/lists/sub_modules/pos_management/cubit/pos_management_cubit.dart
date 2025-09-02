@@ -28,10 +28,38 @@ class PosManagementCubit extends Cubit<PosManagementState> {
   final PosRepository _posRepository;
   NearpayHelper? nearpayHelper;
 
+  /// Timer for device usage monitoring (5 minutes)
+  Timer? _usageTimer;
+
+  /// Duration for device usage timeout (5 minutes)
+  static const Duration _deviceUsageTimeout = Duration(minutes: 5);
+
   PosManagementCubit(
     this._appServices,
     this._posRepository,
   ) : super(const PosManagementState());
+
+  @override
+  Future<void> close() {
+    _usageTimer?.cancel();
+    return super.close();
+  }
+
+  /// Start monitoring device usage with remaining time
+  void _startUsageMonitoring({Duration? remainingTime}) {
+    _usageTimer?.cancel();
+
+    final Duration timeout = remainingTime ?? _deviceUsageTimeout;
+
+    _usageTimer = Timer(timeout, () {
+      if (!isClosed) {
+        retrieveDevices(
+          refresh: true,
+          perPage: (state.devices?.currentPage ?? 1) * 10,
+        );
+      }
+    });
+  }
 
   /// Initialize the POS management module
   Future<void> initModule() async {
@@ -81,37 +109,12 @@ class PosManagementCubit extends Cubit<PosManagementState> {
     );
   }
 
-  // /// Register the current device using the PosRepository
-  // Future<bool> registerCurrentDevice() async {
-  //   final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
-  //   String deviceName = '';
-  //   String deviceModel = '';
 
-  //   try {
-  //     if (Platform.isAndroid) {
-  //       final AndroidDeviceInfo info = await deviceInfo.androidInfo;
-  //       deviceName = '${info.manufacturer} ${info.model}'.trim();
-  //       deviceModel = info.model;
-  //     }
-  //   } catch (e, s) {
-  //     logger.w('Failed to read device info: $e', error: e, stackTrace: s);
-  //   }
-
-  //   final DeviceModel currentDevice = DeviceModel(
-  //     id: '',
-  //     model: deviceModel,
-  //     name: deviceName,
-  //   );
-
-  //   final Either<ApiException, void> result =
-  //       await _posRepository.registerDevice(device: currentDevice);
-
-  //   return result.fold((_) => false, (_) => true);
-  // }
-
-  /// Refresh the devices list
+  /// Refresh the devices list and check for device usage
   Future<Tuple2<String?, QueryList<DeviceModel>?>> retrieveDevices({
     bool refresh = false,
+    // QueryList<DeviceModel>? oldQueryList,
+    int? perPage,
   }) async {
     emit(
       state.copyWith(
@@ -124,7 +127,12 @@ class PosManagementCubit extends Cubit<PosManagementState> {
 
     await _posRepository
         .fetchDevices(
-          current: refresh ? null : state.devices,
+          current: refresh
+              ? perPage == null
+                  ? null
+                  : state.devices
+              : state.devices,
+          perPage: perPage,
         )
         .then(
           (Either<ApiException, QueryList<DeviceModel>> value) => value.fold(
@@ -133,12 +141,53 @@ class PosManagementCubit extends Cubit<PosManagementState> {
           ),
         );
 
+    // Check for device usage based on last used timestamps from server
+    DeviceModel? deviceInUse;
+    DateTime? lastUsedAt;
+
+    if (result?.data != null) {
+      final DateTime now = DateTime.now();
+
+      // Find the device that was used most recently within the 5-minute window
+      for (final DeviceModel device in result!.data) {
+        if (device.lastUsedAt != null) {
+          final Duration timeSinceLastUse = now.difference(device.lastUsedAt!);
+
+          if (timeSinceLastUse <= _deviceUsageTimeout) {
+            // Device is still within usage window
+            if (lastUsedAt == null || device.lastUsedAt!.isAfter(lastUsedAt)) {
+              deviceInUse = device;
+              lastUsedAt = device.lastUsedAt;
+            }
+          }
+        }
+      }
+    }
+
+    // Update state with usage information
     emit(
       state.copyWith(
         moduleStatus: RequestStatus.success,
         devices: result,
+        deviceInUse: deviceInUse,
+        lastUsedAt: lastUsedAt,
+        clearDeviceInUse: deviceInUse == null,
+        clearLastUsedAt: lastUsedAt == null,
       ),
     );
+
+    // Start timer for remaining time if device is in use
+    if (deviceInUse != null && lastUsedAt != null) {
+      final DateTime now = DateTime.now();
+      final Duration elapsed = now.difference(lastUsedAt);
+      final Duration remaining = _deviceUsageTimeout - elapsed;
+
+      if (remaining.inMilliseconds > 0) {
+        _startUsageMonitoring(remainingTime: remaining);
+      }
+    } else {
+      _usageTimer?.cancel();
+    }
 
     return Tuple2<String?, QueryList<DeviceModel>?>(errorMessage, result);
   }

@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'dart:io' show Platform;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lottie/lottie.dart';
+import 'package:otp_autofill/otp_autofill.dart';
 import 'package:pinput/pinput.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -452,8 +454,12 @@ class CustomBottomSheet {
                                                     const TextStyle(),
                                                 child: Text(
                                                   isEnabled
-                                                      ? LocaleKeys.smart_pay_contactless.tr()
-                                                      : LocaleKeys.smart_pay_credit_only.tr(),
+                                                      ? LocaleKeys
+                                                          .smart_pay_contactless
+                                                          .tr()
+                                                      : LocaleKeys
+                                                          .smart_pay_credit_only
+                                                          .tr(),
                                                 ),
                                               ),
                                             ],
@@ -743,7 +749,9 @@ class CustomBottomSheet {
       autoCloseTimer?.cancel();
     } catch (_) {}
 
-    if (result == null) return null;
+    if (result == null) {
+      return null;
+    }
 
     // If the sheet closed with confirmation, return the selected values.
     return Tuple4<PaymentMethod, double, double, bool>(
@@ -1438,15 +1446,54 @@ class CustomBottomSheet {
     String? confirmText,
     String? cancelText,
   }) {
-    final TextEditingController otpController = TextEditingController();
     final TextTheme textTheme = context.textTheme;
     bool isLoading = false;
     String? errorMessage;
+
+    // Platform detection for OTP auto-fill
+    final bool isAndroid = Platform.isAndroid;
+    OTPInteractor? otpInteractor;
+    late TextEditingController otpController;
+    // Guard to prevent callbacks running after the sheet is dismissed
+    bool _isSheetActive = true;
+
+    // OTP code extraction function
+    String extractOtpCode(String? code) {
+      if (!_isSheetActive) {
+        return '';
+      }
+      final RegExp exp = RegExp(r'(\d{6})');
+      return exp.stringMatch(code ?? '') ?? '';
+    }
+
+    // Initialize OTP components
+    if (isAndroid) {
+      otpInteractor = OTPInteractor();
+      otpController = OTPTextEditController(
+        codeLength: 6,
+        otpInteractor: otpInteractor,
+        onTimeOutException: () {
+          // Handle timeout - start listening for user consent if still active
+          if (!_isSheetActive) {
+            return;
+          }
+          if (otpController is OTPTextEditController) {
+            final typedController = otpController;
+            typedController.startListenUserConsent(extractOtpCode);
+          }
+        },
+      )..startListenUserConsent(extractOtpCode);
+    } else {
+      otpController = TextEditingController();
+    }
 
     void handleConfirm(
       BuildContext context,
       void Function(void Function()) setState,
     ) {
+      if (!_isSheetActive) {
+        return;
+      }
       if (isLoading) {
         return;
       }
@@ -1586,7 +1633,38 @@ class CustomBottomSheet {
           ],
         ),
       ),
-    );
+    ).whenComplete(() async {
+      // Prevent any further callback execution
+      _isSheetActive = false;
+
+      // Clean up OTP controller when bottom sheet is dismissed
+      if (isAndroid && otpController is OTPTextEditController) {
+        Future.delayed(
+          const Duration(seconds: 1),
+          () async {
+            {
+              try {
+                await (otpController as OTPTextEditController).stopListen();
+                otpController.dispose();
+              } catch (error, stackTrace) {
+                logger.e(
+                  'Error stopping OTP controller listener',
+                  error: error,
+                  stackTrace: stackTrace,
+                );
+              }
+            }
+          },
+        );
+      } else {
+        try {
+          otpController.dispose();
+        } catch (error, stackTrace) {
+          logger.e('Error disposing OTP controller',
+              error: error, stackTrace: stackTrace);
+        }
+      }
+    });
   }
 
   /// Shows a loading indicator bottom sheet.

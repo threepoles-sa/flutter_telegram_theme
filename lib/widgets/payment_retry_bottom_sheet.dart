@@ -27,17 +27,18 @@ class PaymentRetryBottomSheet {
     required Reservation reservation,
     required String errorMessage,
     VoidCallback? onSuccess,
-  }) async => CustomBottomSheet.show(
-      context,
-      title: LocaleKeys.payment_failed.tr(),
-      height: 620,
-      widget: (BuildContext sheetContext) => PaymentRetryContent(
-        reservation: reservation,
-        errorMessage: errorMessage,
-        onSuccess: onSuccess,
-        onCancel: () => Navigator.of(sheetContext).maybePop(),
-      ),
-    );
+  }) async =>
+      CustomBottomSheet.show(
+        context,
+        title: LocaleKeys.payment_failed.tr(),
+        height: 620,
+        widget: (BuildContext sheetContext) => PaymentRetryContent(
+          reservation: reservation,
+          errorMessage: errorMessage,
+          onSuccess: onSuccess,
+          onCancel: () => Navigator.of(sheetContext).maybePop(),
+        ),
+      );
 }
 
 /// Content widget for the payment retry bottom sheet.
@@ -70,8 +71,8 @@ class _PaymentRetryContentState extends State<PaymentRetryContent> {
     try {
       logger.i('Retrying payment for reservation ID: ${widget.reservation.id}');
 
-      final PaymentResult result = await PaymentService.instance
-          .retryPaymentForReservation(
+      final PaymentResult result =
+          await PaymentService.instance.retryPaymentForReservation(
         context: context,
         reservation: widget.reservation,
       );
@@ -103,80 +104,88 @@ class _PaymentRetryContentState extends State<PaymentRetryContent> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      spacing: 20,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: <Widget>[
-        const Spacer(),
-        
-        // Error animation
-        Lottie.asset(
-          AppStrings.errorLottie,
-          repeat: false,
-          frameRate: FrameRate.max,
-          fit: BoxFit.fitHeight,
-          height: 300,
-        ),
+  Widget build(BuildContext context) => Column(
+        spacing: 20,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[
+          const Spacer(),
 
-        // Error message
-        AutoSizeText(
-          widget.errorMessage,
-          textAlign: TextAlign.center,
-          softWrap: true,
-          maxLines: 4,
-          overflow: TextOverflow.ellipsis,
-          minFontSize: 14,
-          maxFontSize: 18,
-          style: const TextStyle(
-            color: kRedColor,
-            fontWeight: FontWeight.w500,
+          // Error animation
+          Lottie.asset(
+            AppStrings.errorLottie,
+            repeat: false,
+            frameRate: FrameRate.max,
+            fit: BoxFit.fitHeight,
+            height: 300,
           ),
-        ),
-        
-        const Spacer(),
 
-        // Action buttons
-        SafeArea(
-          top: false,
-          child: Row(
-            spacing: 16,
-            children: <Widget>[
-              // Cancel button
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _isRetrying ? null : widget.onCancel,
-                  child: Text(LocaleKeys.cancel.tr()),
-                ),
-              ),
-
-              // Retry button
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: _isRetrying ? null : _handleRetry,
-                  child: _isRetrying
-                      ? Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          spacing: 8,
-                          children: <Widget>[
-                            const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                              ),
-                            ),
-                            Text(LocaleKeys.retrying.tr()),
-                          ],
-                        )
-                      : Text(LocaleKeys.retry.tr()),
-                ),
-              ),
-            ],
+          // Error message
+          AutoSizeText(
+            widget.errorMessage,
+            textAlign: TextAlign.center,
+            softWrap: true,
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+            minFontSize: 14,
+            maxFontSize: 18,
+            style: const TextStyle(
+              color: kRedColor,
+              fontWeight: FontWeight.w500,
+            ),
           ),
-        ),
-      ],
-    );
-  }
+
+          const Spacer(),
+
+          // Action buttons
+          SafeArea(
+            top: false,
+            child: IntrinsicHeight(
+              child: Row(
+                spacing: 16,
+                children: <Widget>[
+                  // Cancel button
+                  Expanded(
+                    child: FractionallySizedBox(
+                      heightFactor: 1,
+                      child: OutlinedButton(
+                        onPressed: _isRetrying ? null : widget.onCancel,
+                        child: Text(LocaleKeys.cancel.tr()),
+                      ),
+                    ),
+                  ),
+
+                  // Retry button
+                  Expanded(
+                    child: FractionallySizedBox(
+                      heightFactor: 1,
+                      child: ElevatedButton(
+                        onPressed: _isRetrying ? null : _handleRetry,
+                        child: _isRetrying
+                            ? Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                spacing: 8,
+                                children: <Widget>[
+                                  const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                          Colors.white),
+                                    ),
+                                  ),
+                                  Text(LocaleKeys.retrying.tr(),
+                                      textAlign: TextAlign.center),
+                                ],
+                              )
+                            : Text(LocaleKeys.retry.tr()),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
 }

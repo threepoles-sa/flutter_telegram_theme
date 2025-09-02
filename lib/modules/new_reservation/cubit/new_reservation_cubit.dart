@@ -109,22 +109,59 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     }
 
     initNearPay();
+
+    // After attempting initialization, check POS readiness
+    checkPosReadiness(askPermission: false);
   }
 
   Future<void> initNearPay() async {
-    nearpayHelper = GetIt.I.getSafe<NearpayHelper>() ??
-        await NearpayHelperImpl().initNearPay(
-          onLocationPermissionGranted: () =>
-              emit(state.copyWith(isLocationPermissionGranted: true)),
-          onLocationPermissionDenied: () =>
-              emit(state.copyWith(isLocationPermissionGranted: false)),
-          onPhonePermissionGranted: () =>
-              emit(state.copyWith(isPhonePermissionGranted: true)),
-          onPhonePermissionDenied: () =>
-              emit(state.copyWith(isPhonePermissionGranted: false)),
-        );
+    // Try to get a registered helper first
+    final NearpayHelper? registered = GetIt.I.getSafe<NearpayHelper>();
+    if (registered != null) {
+      nearpayHelper = registered;
+      isNearpayReady = registered.isNearpayInitialized;
+    } else {
+      // Need POS profile to initialize NearPay
+      try {
+        final Either<ApiException, PosProfile> posResult =
+            await _posRepository.getPosProfile();
 
-    checkPosReadiness(askPermission: false);
+        posResult.fold((ApiException err) {
+          logger.w(
+              'Unable to fetch POS profile for NearPay init: ${err.message}');
+          nearpayHelper = null;
+          isNearpayReady = false;
+        }, (PosProfile posProfile) async {
+          // initNearPay now returns Either<String, NearpayHelper?>
+          final Either<String, NearpayHelper?> result =
+              await NearpayHelperImpl().initNearPay(
+            posProfile: posProfile,
+            onLocationPermissionGranted: () =>
+                emit(state.copyWith(isLocationPermissionGranted: true)),
+            onLocationPermissionDenied: () =>
+                emit(state.copyWith(isLocationPermissionGranted: false)),
+            onPhonePermissionGranted: () =>
+                emit(state.copyWith(isPhonePermissionGranted: true)),
+            onPhonePermissionDenied: () =>
+                emit(state.copyWith(isPhonePermissionGranted: false)),
+          );
+
+          result.fold((String error) {
+            logger.w('NearPay initialization failed: $error');
+            nearpayHelper = null;
+            isNearpayReady = false;
+          }, (NearpayHelper? helper) {
+            nearpayHelper = helper;
+            isNearpayReady = helper?.isNearpayInitialized ?? false;
+          });
+        });
+      } catch (e, s) {
+        logger.w('Error while initializing NearPay: $e',
+            error: e, stackTrace: s);
+        nearpayHelper = null;
+        isNearpayReady = false;
+      }
+    }
   }
 
   /// Check POS readiness including NFC, permissions, and device support.
@@ -138,6 +175,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
       // mark as loading
       emit(state.copyWith(posReadinessStatus: RequestStatus.loading));
+      // initNearPay();
 
       bool? hasNfc;
       bool? hasPermissions;
@@ -146,10 +184,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       String? errorMessage;
 
       // Check NFC availability
-      hasNfc = (askPermission
-              ? await nearpayHelper?.isNfcEnabled()
-              : nearpayHelper?.hasNfc) ??
-          await NearpayHelperImpl().isNfcEnabled();
+      hasNfc = await (nearpayHelper?.isNfcEnabled() ??
+          NearpayHelperImpl().isNfcEnabled());
 
       hasPermissions = askPermission
           ? await _checkNecessaryPermissions(
@@ -180,8 +216,29 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
       if (hasNfc == true &&
           hasPermissions == true &&
-          isDeviceActivated == true) {
-        nearpayHelper?.initNearPay();
+          isDeviceActivated == true &&
+          posProfile != null) {
+        // Ensure NearPay initialized with the POS profile
+        try {
+          await NearpayHelperImpl().initNearPay(
+            posProfile: posProfile!,
+            onLocationPermissionGranted: () =>
+                emit(state.copyWith(isLocationPermissionGranted: true)),
+            onLocationPermissionDenied: () =>
+                emit(state.copyWith(isLocationPermissionGranted: false)),
+            onPhonePermissionGranted: () =>
+                emit(state.copyWith(isPhonePermissionGranted: true)),
+            onPhonePermissionDenied: () =>
+                emit(state.copyWith(isPhonePermissionGranted: false)),
+          );
+
+          // Update references from GetIt if available
+          nearpayHelper = GetIt.I.getSafe<NearpayHelper>() ?? nearpayHelper;
+          isNearpayReady = nearpayHelper?.isNearpayInitialized ?? false;
+        } catch (e, s) {
+          logger.w('Failed to initialize NearPay in readiness check: $e',
+              error: e, stackTrace: s);
+        }
       }
 
       // Update state with POS readiness information
@@ -416,7 +473,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           onPermissionDenied: onPermissionDenied,
           context: 'NearPay initialization',
         ).then(
-          (bool value) => nearpayHelper?.initNearPay(),
+          (bool value) => initNearPay(),
         ),
 
       // Retrieve all the specialists
@@ -546,7 +603,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       ),
     );
   }
-  
+
   /// Update [state.selectedTime] with the given [date].
   void updateSelectedDate(DateTime date) => validateForm(
         state.copyWith(
@@ -719,6 +776,12 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       );
     }
   }
+
+  void updateRequestStatus(RequestStatus status) => emit(
+        state.copyWith(
+          requestStatus: status,
+        ),
+      );
 
   /// Validate the form.
   void validateForm(NewReservationState? customState) {
@@ -1098,21 +1161,21 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   ///
   /// Returns [Right] with true if the device is a POS, [Left] with an error message otherwise.
   Future<Either<String, bool>> isCurrentDevicePos() async {
-    final bool isDeviceSupported =
-        nearpayHelper?.isNearpayInitialized == true &&
-            (await _checkNecessaryPermissions(
-              context: 'device POS validation',
-            ));
-    return isDeviceSupported &&
-            _appServices.deviceId != null &&
-            state.posProfile?.status.isActive == true
-        ? await isCurrentPosActivated().then(
-            (Either<String, bool> value) => value.fold(
-              (String l) => Left<String, bool>(l),
-              (bool r) => Right<String, bool>(r),
-            ),
-          )
-        : Left<String, bool>(LocaleKeys.error_happened.tr());
+    final bool nearpayInitialized = nearpayHelper?.isNearpayInitialized == true;
+
+    await checkPosReadiness();
+    final bool posReadinessOk = state.hasNfc &&
+        state.hasNecessaryPermissions &&
+        state.isDeviceActivated;
+    final bool isDeviceSupported = nearpayInitialized && posReadinessOk;
+
+    if (isDeviceSupported &&
+        _appServices.deviceId != null &&
+        state.posProfile?.status.isActive == true) {
+      return const Right<String, bool>(true);
+    } else {
+      return const Right<String, bool>(false);
+    }
   }
 
   Future<Either<String, bool>> isCurrentPosActivated() async =>

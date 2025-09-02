@@ -6,6 +6,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/device_model.dart';
 import 'package:sharik_app_core/data/models/pos_profile.dart';
+import 'package:three_poles_core_app/constants/core_app_strings.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -60,9 +61,13 @@ class PosRepository extends AbstractRepository {
   }
 
   /// Fetch POS devices. If the backend endpoint isn't available or fails,
-  /// this returns a dummy list to keep UI functional.
+  ///
+  /// [refresh] indicates whether to refresh the device list.
+  ///
   Future<Either<ApiException, QueryList<DeviceModel>>> fetchDevices({
+    bool refresh = false,
     QueryList<DeviceModel>? current,
+    int? perPage,
   }) async {
     try {
       // Attempt to call a backend devices endpoint if exists (best-effort).
@@ -71,8 +76,12 @@ class PosRepository extends AbstractRepository {
       // using the apiBaseHelper and fall back to dummy data on any failure.
       const String devicesEndpoint = Endpoints.posDevices;
 
-      final Response<Map<String, dynamic>> response =
-          await apiBaseHelper.get(endpoint: devicesEndpoint);
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
+        queryParameters: <String, dynamic>{
+          if (refresh) AppStrings.perPage: perPage,
+        },
+        endpoint: devicesEndpoint,
+      );
 
       if (response.isSuccessful && response.data != null) {
         // Expecting the backend to return a list under 'data'. Parse if present.
@@ -80,19 +89,25 @@ class PosRepository extends AbstractRepository {
         if (raw != null) {
           return Right<ApiException, QueryList<DeviceModel>>(
             current != null
-                ? current.nextPage(
-                    json: response.data!['data'],
-                    fromJson: (Map<String, dynamic> json) =>
+                ? refresh
+                    ? current.copyWith(
+                        data: (raw)
+                            .map(
+                              (e) => DeviceModel.fromResponse(
+                                e as Map<String, dynamic>,
+                              ),
+                            )
+                            .toList(),
+                      )
+                    : current.nextPage(
+                        json: response.data!['data'],
+                        fromJson: (Map<String, dynamic> json) =>
+                            DeviceModel.fromResponse(json),
+                      )
+                : QueryList<DeviceModel>.fromResponse(
+                    response.data!,
+                    (Map<String, dynamic> json) =>
                         DeviceModel.fromResponse(json),
-                  )
-                : QueryList<DeviceModel>(
-                    data: raw
-                        .map(
-                          (dynamic e) => DeviceModel.fromResponse(
-                            e as Map<String, dynamic>,
-                          ),
-                        )
-                        .toList(),
                   ),
           );
         }

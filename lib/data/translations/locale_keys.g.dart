@@ -402,6 +402,8 @@ abstract class  LocaleKeys {
   static const optional = 'optional';
   static const there_are_no_purchase_invoices = 'there_are_no_purchase_invoices';
   static const cancel_this_invoice = 'cancel_this_invoice';
+  static const only_one_active_device_title = 'only_one_active_device_title';
+  static const only_one_active_device_description = 'only_one_active_device_description';
   static const invoice_canceled_successfully = 'invoice_canceled_successfully';
   static const status = 'status';
   static const cause_of_cancelled = 'cause_of_cancelled';
@@ -1013,5 +1015,7 @@ abstract class  LocaleKeys {
   static const smart_pay_credit_only = 'smart_pay_credit_only';
   static const total_group_services_price_must_be_less = 'total_group_services_price_must_be_less';
   static const connecting = 'connecting';
+  static const smart_pay_inactive_for_your_salon = 'smart_pay_inactive_for_your_salon';
+  static const in_use = 'in_use';
 
 }

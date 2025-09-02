@@ -911,11 +911,6 @@ class NewReservationMainLayout extends StatelessWidget {
                                     return;
                                   }
 
-                                  // Double-check loading state before proceeding
-                                  if (state.requestStatus.isLoading) {
-                                    return;
-                                  }
-
                                   // Check if the client data is enabled and validate the form
                                   if (state.isClintDataEnabled) {
                                     if (!clientFormKey.currentState!
@@ -948,11 +943,6 @@ class NewReservationMainLayout extends StatelessWidget {
                             if (!isFunctionActionAccessible(
                               context,
                             )) {
-                              return;
-                            }
-
-                            // Double-check loading state before proceeding
-                            if (state.requestStatus.isLoading) {
                               return;
                             }
 

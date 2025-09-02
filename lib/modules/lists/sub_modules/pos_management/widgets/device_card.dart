@@ -17,6 +17,7 @@ class DeviceCard extends StatelessWidget {
   final bool isSelectable;
   final bool isShimmering;
   final bool isCurrentDevice;
+  final bool isInUse;
 
   const DeviceCard({
     required this.device,
@@ -27,6 +28,7 @@ class DeviceCard extends StatelessWidget {
     this.isSelectable = false,
     this.isShimmering = false,
     this.isCurrentDevice = false,
+    this.isInUse = false,
     super.key,
   });
 
@@ -39,6 +41,7 @@ class DeviceCard extends StatelessWidget {
       enabled: isShimmering,
       child: Card(
         elevation: 2,
+        margin: const EdgeInsets.symmetric(horizontal: 12),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: isSelectable
@@ -67,7 +70,7 @@ class DeviceCard extends StatelessWidget {
                         size: 24,
                       ),
                     ),
-                    
+
                     // Device Name and Model
                     Expanded(
                       child: Column(
@@ -80,28 +83,28 @@ class DeviceCard extends StatelessWidget {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          Row(
-                            spacing: 8,
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          // Use LayoutBuilder + Wrap so the model text and badges can
+                          // wrap to new lines instead of overflowing horizontally.
+                          Wrap(
+                            spacing: 12,
+                            runSpacing: 12,
+                            crossAxisAlignment: WrapCrossAlignment.start,
                             children: <Widget>[
                               if (device.model.isNotBlank)
-                                Flexible(
-                                  child: Text(
-                                    device.model ?? '',
-                                    style: theme.textTheme.bodyLarge?.copyWith(
-                                      color: kGrayColor,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                    softWrap: true,
-                                    maxLines: 3,
-                                  ),
+                                Text(
+                                  device.model ?? '',
+                                  style: theme.textTheme.bodyLarge
+                                      ?.copyWith(color: kGrayColor),
+                                  overflow: TextOverflow.ellipsis,
+                                  softWrap: true,
+                                  maxLines: 3,
                                 ),
                               if (isCurrentDevice)
                                 Skeleton.ignore(
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 8,
-                                      vertical: 4,
+                                      vertical: 6,
                                     ),
                                     decoration: BoxDecoration(
                                       color: kGreenColor.withAlpha(25),
@@ -115,6 +118,40 @@ class DeviceCard extends StatelessWidget {
                                         color: kGreenColor,
                                         fontWeight: FontWeight.w600,
                                       ),
+                                    ),
+                                  ),
+                                ),
+                              if (isInUse)
+                                Skeleton.ignore(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: kOrangeColor.withAlpha(25),
+                                      borderRadius: BorderRadius.circular(4),
+                                      border: Border.all(color: kOrangeColor),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: <Widget>[
+                                        LoadingAnimationWidget.beat(
+                                          color: kOrangeColor,
+                                          size: 14,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          LocaleKeys.in_use.tr(),
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                            color: kOrangeColor,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),

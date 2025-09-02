@@ -10,12 +10,14 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/pos_repository.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:sharik_app_core/data/models/device_model.dart';
 import 'package:sharik_app_core/data/models/pos_profile.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -89,18 +91,22 @@ class PaymentService {
 
     try {
       // Step 1: Ensure NearPay is initialized
-      await _ensureNearpayInitialized();
+      final String? initError = await _ensureNearpayInitialized();
 
-      if (_nearpayHelper == null) {
+      if (initError != null || _nearpayHelper == null) {
+        logger.e('NearPay initialization error: $initError');
         await closeLoadingIndicator();
-        onSendTransactionFailure?.call(
-            LocaleKeys.you_dont_have_permission_to_use_this_feature.tr());
-        return LocaleKeys.you_dont_have_permission_to_use_this_feature.tr();
+        final String errorToReturn = initError ??
+            LocaleKeys.you_dont_have_permission_to_use_this_feature.tr();
+        onSendTransactionFailure?.call(errorToReturn);
+        return errorToReturn;
       }
 
       // Step 2: Get POS profile for authentication
-      final PosProfile? posProfile = await _getPosProfile();
-      if (posProfile?.phoneNumber == null) {
+      final String? ownerPhoneNumber = await _getOwnerPhoneNumber();
+
+      if (ownerPhoneNumber == null) {
+        logger.e('Owner phone number not found');
         await closeLoadingIndicator();
         onSendTransactionFailure?.call(
             LocaleKeys.you_dont_have_permission_to_use_this_feature.tr());
@@ -110,7 +116,7 @@ class PaymentService {
       // Step 3: Authenticate user with NearPay if needed
       final String? authError = await _authenticateNearPayUser(
         context,
-        posProfile!.phoneNumber!,
+        ownerPhoneNumber,
       );
 
       logger.i('NearPay user authenticated error: $authError');
@@ -165,8 +171,8 @@ class PaymentService {
   /// - `false` if initialization failed or permissions are missing
   Future<bool> initializeNearPay() async {
     try {
-      await _ensureNearpayInitialized();
-      return _nearpayHelper != null;
+      final String? initError = await _ensureNearpayInitialized();
+      return initError == null && _nearpayHelper != null;
     } catch (e, s) {
       logger.e('Error initializing NearPay', error: e, stackTrace: s);
       return false;
@@ -241,10 +247,45 @@ class PaymentService {
     }
   }
 
-  /// Ensures NearPay helper is initialized
-  Future<void> _ensureNearpayInitialized() async {
-    if (_nearpayHelper == null) {
-      await NearpayHelperImpl().initNearPay();
+  /// Ensures NearPay helper is initialized.
+  ///
+  /// Returns a `String` error message when initialization fails, otherwise
+  /// returns `null` on success.
+  Future<String?> _ensureNearpayInitialized() async {
+    // If already available and initialized, nothing to do
+    if (_nearpayHelper != null &&
+        _nearpayHelper?.isNearpayInitialized == true) {
+      return null;
+    }
+
+    // Get POS profile required by initNearPay
+    final PosProfile? posProfile = await _getPosProfile();
+    if (posProfile == null) {
+      logger.w('POS profile not available for NearPay initialization');
+      return LocaleKeys.you_dont_have_permission_to_use_this_feature.tr();
+    }
+
+    try {
+      final Either<String, NearpayHelper?> result =
+          await NearpayHelperImpl().initNearPay(
+        posProfile: posProfile,
+      );
+
+      return result.fold((String error) {
+        logger.w('NearPay initialization failed: $error');
+        return error;
+      }, (NearpayHelper? helper) {
+        // After a successful init, NearpayHelperImpl registers itself with GetIt
+        // Refresh local reference via getter
+        final NearpayHelper? updated = GetIt.I.getSafe<NearpayHelper>();
+        if (updated != null) {
+          logger.i('NearPay initialized successfully');
+        }
+        return null;
+      });
+    } catch (e, s) {
+      logger.e('Error during NearPay initialization', error: e, stackTrace: s);
+      return LocaleKeys.error_happened.tr();
     }
   }
 
@@ -337,6 +378,51 @@ class PaymentService {
           );
     } catch (e, s) {
       logger.e('Error getting POS profile', error: e, stackTrace: s);
+      return null;
+    }
+  }
+
+  /// Get Owner Phone number
+  ///
+  Future<String?> _getOwnerPhoneNumber() async {
+    try {
+      final UserRepository userRepository = UserRepository(
+        apiBaseHelper:
+            GetIt.I.getSafe<ApiBaseHelper>() ?? ApiBaseHelper.light(Dio()),
+        userId: '',
+        salonId: '',
+      );
+
+      return userRepository.getFilteredUsers(
+        statuses: <String>[],
+        roles: <String>[UserRole.admin.value],
+      ).then(
+        (Either<ApiException, List<User>> value) => value.fold(
+          (ApiException error) => null,
+          (List<User> users) {
+            if (users.isEmpty) {
+              return null;
+            }
+
+            final String rawPhone = users.first.fullPhoneNumber.trim();
+            if (rawPhone.isEmpty) {
+              return null;
+            }
+
+            // Basic phone validation: allow optional + and 7-20 digits
+            final RegExp phoneRegex = RegExp(r'^\+?\d{7,20}$');
+            if (!phoneRegex.hasMatch(rawPhone)) {
+              logger.w('Invalid owner phone number: $rawPhone');
+              return null;
+            }
+
+            // Ensure phone number starts with '+' for international format
+            return rawPhone.startsWith('+') ? rawPhone : '+$rawPhone';
+          },
+        ),
+      );
+    } catch (e, s) {
+      logger.e('Error getting owner phone number', error: e, stackTrace: s);
       return null;
     }
   }

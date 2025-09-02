@@ -148,7 +148,7 @@ final class NewReservationHelpers {
     return index;
   }
 
-  static Future<void> handleCreatedReservation({
+  static Future<void> handleConfirmedReservation({
     required BuildContext context,
     required StackRouter appRouter,
     required User specialist,
@@ -292,7 +292,8 @@ final class NewReservationHelpers {
       required String currency,
       required Reservation reservation,
       Function(Reservation)? onReservationCreated,
-    }) handleCreatedReservation,
+    }) handleConfirmedReservation,
+    required void Function(Reservation reservation) handleCreatedReservation,
     Function(Reservation)? onReservationCreated,
     PaymentMethod? defaultPaymentMethod,
     bool isRetrying = false,
@@ -405,7 +406,7 @@ final class NewReservationHelpers {
                     context: context,
                     reservation: finalReservation,
                     errorMessage: message,
-                    onSuccess: () => handleCreatedReservation(
+                    onSuccess: () => handleConfirmedReservation(
                       context: context,
                       reservation: finalReservation.copyWith(
                         status: ElementStatus.completed,
@@ -421,7 +422,7 @@ final class NewReservationHelpers {
               },
               onSendTransactionCompleted: (TransactionResponse response) async {
                 if (context.mounted) {
-                  await handleCreatedReservation(
+                  await handleConfirmedReservation(
                     context: context,
                     reservation: finalReservation.copyWith(
                       status: ElementStatus.completed,
@@ -451,7 +452,7 @@ final class NewReservationHelpers {
                     context: context,
                     reservation: existingReservation,
                     errorMessage: message,
-                    onSuccess: () => handleCreatedReservation(
+                    onSuccess: () => handleConfirmedReservation(
                       context: context,
                       reservation: existingReservation.copyWith(
                         status: ElementStatus.completed,
@@ -467,7 +468,7 @@ final class NewReservationHelpers {
               },
               onSendTransactionCompleted: (TransactionResponse response) async {
                 if (context.mounted) {
-                  await handleCreatedReservation(
+                  await handleConfirmedReservation(
                     context: context,
                     reservation: existingReservation.copyWith(
                       status: ElementStatus.completed,
@@ -738,7 +739,7 @@ final class NewReservationHelpers {
           double cash = 0;
           double credit = actualPrice;
 
-          bool enableNearpay = await context
+          final bool enableNearpay = await context
               .read<NewReservationCubit>()
               .isCurrentDevicePos()
               .then(
@@ -753,41 +754,18 @@ final class NewReservationHelpers {
             return;
           }
 
-          // Check if the cubit is already in loading state to prevent multiple payment sheets
-          if (context
-              .read<NewReservationCubit>()
-              .state
-              .requestStatus
-              .isLoading) {
-            _updateRequestStatus(context, RequestStatus.ready);
-            return;
-          }
-
           final Tuple4<PaymentMethod, double, double, bool>? paymentResult =
               await CustomBottomSheet.showPaymentSheet(
             context: context,
             currency: currency,
             actualPrice: actualPrice,
             defaultPaymentMethod: defaultPaymentMethod,
-            enableNearpay: true,
+            enableNearpay: enableNearpay,
             timeout: enableNearpay ? const Duration(minutes: 3) : null,
           );
 
           if (paymentResult == null) {
             _updateRequestStatus(context, RequestStatus.ready);
-            return;
-          }
-
-          // Check again if context is still mounted and not loading after payment sheet
-          if (!context.mounted ||
-              context
-                  .read<NewReservationCubit>()
-                  .state
-                  .requestStatus
-                  .isLoading) {
-            if (context.mounted) {
-              _updateRequestStatus(context, RequestStatus.ready);
-            }
             return;
           }
 
@@ -831,6 +809,9 @@ final class NewReservationHelpers {
                   (Reservation reservation) {
                     isSuccess = true;
                     newReservation = reservation;
+                    if (useNearpay) {
+                      handleCreatedReservation(reservation);
+                    }
                   },
                 );
               },
@@ -858,6 +839,9 @@ final class NewReservationHelpers {
                   (Reservation reservation) {
                     isSuccess = true;
                     newReservation = reservation;
+                    if (useNearpay) {
+                      handleCreatedReservation(reservation);
+                    }
                   },
                 );
               },
@@ -876,7 +860,7 @@ final class NewReservationHelpers {
                       context: context,
                       reservation: newReservation,
                       errorMessage: message,
-                      onSuccess: () => handleCreatedReservation(
+                      onSuccess: () => handleConfirmedReservation(
                         context: context,
                         reservation: newReservation.copyWith(
                           status: ElementStatus.completed,
@@ -893,7 +877,7 @@ final class NewReservationHelpers {
                 onSendTransactionCompleted:
                     (TransactionResponse response) async {
                   if (context.mounted) {
-                    await handleCreatedReservation(
+                    await handleConfirmedReservation(
                       context: context,
                       reservation: newReservation.copyWith(
                         status: ElementStatus.completed,
@@ -909,7 +893,7 @@ final class NewReservationHelpers {
               );
             } else {
               // Handle non-NearPay payment
-              await handleCreatedReservation(
+              await handleConfirmedReservation(
                 context: context,
                 reservation: newReservation,
                 appRouter: appRouter,
@@ -936,7 +920,7 @@ final class NewReservationHelpers {
                     (String message) => context.showErrorSnackBar(
                       message: message,
                     ),
-                    (Reservation reservation) => handleCreatedReservation(
+                    (Reservation reservation) => handleConfirmedReservation(
                       context: context,
                       reservation: reservation,
                       appRouter: appRouter,
@@ -958,7 +942,7 @@ final class NewReservationHelpers {
                     (String message) => context.showErrorSnackBar(
                       message: message,
                     ),
-                    (Reservation reservation) => handleCreatedReservation(
+                    (Reservation reservation) => handleConfirmedReservation(
                       context: context,
                       reservation: reservation,
                       appRouter: appRouter,
@@ -1283,9 +1267,7 @@ final class NewReservationHelpers {
       try {
         final NewReservationCubit cubit = context.read<NewReservationCubit>();
         // Force a state update with the new request status
-        cubit.validateForm(
-          cubit.state.copyWith(requestStatus: status),
-        );
+        cubit.updateRequestStatus(status);
       } catch (e) {
         // Silently handle any errors to avoid breaking the payment flow
         logger.w('Failed to update request status: $e');

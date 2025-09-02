@@ -398,6 +398,8 @@
   "optional": "إختياري",
   "there_are_no_purchase_invoices": "لا توجد فواتير شراء",
   "cancel_this_invoice": "إلغاء الفاتورة",
+  "only_one_active_device_title": "جهاز نشط واحد فقط",
+  "only_one_active_device_description": "يمكن أن يكون جهاز واحد نشطًا في كل مرة. يمكنك تبديل الجهاز النشط بتفعيل جهاز آخر؛ سيتم إلغاء تفعيل الجهاز السابق تلقائيًا.",
   "invoice_canceled_successfully": "تم إلغاء الفاتورة بنجاح",
   "status": "الحالة",
   "cause_of_cancelled": "سبب الإلغاء",
@@ -1012,5 +1014,7 @@
   "smart_pay_contactless": "دفع سريع وآمن بدون تلامس",
   "smart_pay_credit_only": "متاح لمدفوعات البطاقة فقط",
   "total_group_services_price_must_be_less": "يجب أن يكون إجمالي سعر حزمة الخدمات أقل من أو يساوي إجمالي سعر خدمات الكلي",
-  "connecting": "جاري الاتصال..."
+  "connecting": "جاري الاتصال...",
+  "smart_pay_inactive_for_your_salon": "الدفع الذكي غير مفعل لصالونك",
+  "in_use": "قيد الاستخدام"
 }

@@ -21,6 +21,7 @@ import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
+import 'package:sharik_app_core/data/models/pos_profile.dart';
 import 'package:three_poles_core_app/data.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -31,12 +32,18 @@ import 'package:uuid/uuid.dart';
 /// Provides methods for initializing the SDK, authenticating users, managing terminals, and creating purchases.
 abstract class NearpayHelper {
   NearpayUser? currentUser;
-  bool? hasNfc;
   bool? isLocationPermissionGranted;
   bool? isPhonePermissionGranted;
 
   /// Initialize NearPay SDK
-  Future<NearpayHelper?> initNearPay();
+  Future<Either<String, NearpayHelper?>> initNearPay({
+    required PosProfile posProfile,
+    VoidCallback? onPermissionDenied,
+    VoidCallback? onPhonePermissionGranted,
+    VoidCallback? onLocationPermissionGranted,
+    VoidCallback? onPhonePermissionDenied,
+    VoidCallback? onLocationPermissionDenied,
+  });
 
   /// Check if NearPay SDK is initialized
   bool get isNearpayInitialized;
@@ -143,9 +150,6 @@ class NearpayHelperImpl implements NearpayHelper {
   NearpayUser? currentUser;
 
   @override
-  bool? hasNfc;
-
-  @override
   bool? isLocationPermissionGranted;
 
   @override
@@ -184,7 +188,8 @@ class NearpayHelperImpl implements NearpayHelper {
 
   /// Initialize the NearPay SDK with the required configurations.
   @override
-  Future<NearpayHelper?> initNearPay({
+  Future<Either<String, NearpayHelper?>> initNearPay({
+    required PosProfile posProfile,
     VoidCallback? onPermissionDenied,
     VoidCallback? onPhonePermissionGranted,
     VoidCallback? onLocationPermissionGranted,
@@ -192,9 +197,23 @@ class NearpayHelperImpl implements NearpayHelper {
     VoidCallback? onLocationPermissionDenied,
   }) async {
     try {
+      // // Available only in SA.
+      // Country? supportedCountry;
+      // for (final Country country in Country.values) {
+      //   if (posProfile.countryCode == country.name) {
+      //     supportedCountry = country;
+      //   }
+      // }
+
+      // if (supportedCountry == null) {
+      //   return Left<String, NearpayHelper?>(
+      //     LocaleKeys.error_happened.tr(),
+      //   );
+      // }
+
       // Avoid unnecessary re-initialization
       if (_terminalSdk.isInitialized) {
-        return this;
+        return Right<String, NearpayHelper?>(this);
       }
 
       if (!GetIt.I.isRegistered<NearpayHelper>()) {
@@ -218,16 +237,11 @@ class NearpayHelperImpl implements NearpayHelper {
         logger
             .i('Necessary permissions not granted for NearPay initialization.');
 
-        return null;
+        return Left<String, NearpayHelper?>(
+          LocaleKeys.error_happened.tr(),
+        );
       }
 
-      // if (!nfcAvailable) {
-      //   logger.i(
-      //     'NFC not available or not enabled on this device. Aborting NearPay init.',
-      //   );
-      //       hasNfc = nfcAvailable;
-      //   return null;
-      // }
       // Initialize the terminal SDK
       await _terminalSdk.initialize(
         environment:
@@ -237,7 +251,7 @@ class NearpayHelperImpl implements NearpayHelper {
         country: Country.sa,
       );
 
-      return this;
+      return Right<String, NearpayHelper?>(this);
     } catch (e, s) {
       await Sentry.captureException(
         e,
@@ -248,8 +262,9 @@ class NearpayHelperImpl implements NearpayHelper {
         error: e,
         stackTrace: s,
       );
-
-      return null; // Return null if initialization fails
+      return Left<String, NearpayHelper?>(
+        LocaleKeys.error_happened.tr(),
+      );
     }
   }
 
@@ -648,7 +663,6 @@ class NearpayHelperImpl implements NearpayHelper {
       }
 
       final bool available = await NfcManager.instance.isAvailable();
-      hasNfc = available;
       return available;
     } catch (e, s) {
       await Sentry.captureException(e, stackTrace: s);
@@ -742,7 +756,12 @@ class NearpayHelperImpl implements NearpayHelper {
       // Clear the current user and connected terminal.
       final String? userUUID = currentUser?.userUUID;
       currentUser = null;
+      _terminalModel?.dispose();
       setConnectedTerminal(null);
+
+      if(GetIt.I.isRegistered<NearpayHelper>()){
+        GetIt.I.unregister<NearpayHelper>();
+      }
 
       // Perform any additional cleanup if required by the SDK.
       if (userUUID != null) {

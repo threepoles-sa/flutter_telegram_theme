@@ -377,6 +377,8 @@ class AppServicesImplementation extends AppServices {
           authSettings?.customCopyWith(
                 removeActiveUserId: true,
                 removeActiveSalonId: isLogoutPermanently,
+                nearpayUuid:
+                    isLogoutPermanently ? <String, String>{} : authSettings?.nearpayUuid,
                 isSwitchUserEnable: !isLogoutPermanently &&
                     (authSettings?.isSwitchUserEnable ?? false),
               ) ??

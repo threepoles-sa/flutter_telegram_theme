@@ -44,6 +44,8 @@ class _PosManagementViewState extends State<PosManagementView> {
   final ApiBaseHelper _apiBaseHelper = GetIt.I.getSafe<ApiBaseHelper>() ??
       ApiBaseHelper.light(Dio(BaseOptions(baseUrl: Env.apiUrl)));
   final AppServices? _appServices = GetIt.I.getSafe<AppServices>();
+  final String userPhoneNumber =
+      GetIt.I.getSafe<AppServices>()?.user?.fullPhoneNumber ?? '';
   late EasyRefreshController _refreshController;
   late ScrollController _scrollController;
 
@@ -121,6 +123,7 @@ class _PosManagementViewState extends State<PosManagementView> {
                           current.hasPhoneStatePermission,
                   builder: (BuildContext context, PosManagementState state) =>
                       PosProfileHeaderCard(
+                    phoneNumber: userPhoneNumber,
                     profile: showShimmer ? DummyData.posProfile : state.profile,
                     isShimmering: showShimmer,
                     contactNumber: AppStrings.whatsappContactUrl,
@@ -299,6 +302,7 @@ class _PosManagementViewState extends State<PosManagementView> {
             previous.profile != current.profile ||
             previous.connectionStatus != current.connectionStatus ||
             previous.currentDevice != current.currentDevice ||
+            previous.deviceInUse != current.deviceInUse ||
             previous.devices != current.devices ||
             previous.moduleStatus != current.moduleStatus,
         builder: (BuildContext context, PosManagementState state) {
@@ -335,6 +339,7 @@ class _PosManagementViewState extends State<PosManagementView> {
                             device: device,
                             isCurrentDevice:
                                 state.currentDevice?.id == device.id,
+                            isInUse: state.deviceInUse?.id == device.id,
                             isShimmering: showShimmer,
                             connectionStatus: connectionStatus,
                             isConnected: device.isSelected,
@@ -367,7 +372,6 @@ class _PosManagementViewState extends State<PosManagementView> {
                                 return;
                               }
 
-                              
                               final String? error = await context
                                   .read<PosManagementCubit>()
                                   .setDeviceConnection(
@@ -455,91 +459,104 @@ class _PosManagementViewState extends State<PosManagementView> {
         color: theme.primaryColor,
         size: 24,
       ),
-      widget: (BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 16),
-        child: Column(
-          spacing: 16,
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            // How to select device
-            _buildHelpSection(
-              context,
-              icon: Icons.touch_app,
-              title: LocaleKeys.how_to_select_device.tr(),
-              description: LocaleKeys.select_device_description.tr(),
-              color: kGreenColor,
-            ),
+      widget: (BuildContext context) => ListView(
+        padding: const EdgeInsets.only(top: 30, bottom: 60),
+        physics: const BouncingScrollPhysics(),
+        // spacing: 16,
+        // mainAxisSize: MainAxisSize.min,
+        // crossAxisAlignment: CrossAxisAlignment.start,
 
-            // Device requirements
-            _buildHelpSection(
-              context,
-              icon: Icons.smartphone,
-              title: LocaleKeys.device_requirements.tr(),
-              description: LocaleKeys.device_requirements_description.tr(),
-              color: kOrangeColor,
-            ),
+        children: <Widget>[
+          // How to select device
+          _buildHelpSection(
+            context,
+            icon: Icons.touch_app,
+            title: LocaleKeys.how_to_select_device.tr(),
+            description: LocaleKeys.select_device_description.tr(),
+            color: kGreenColor,
+          ),
+          kGap15,
 
-            // Requirements list
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: kGrayColor500.withAlpha(25),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: kGrayColor500.withAlpha(51),
+          // Device requirements
+          _buildHelpSection(
+            context,
+            icon: Icons.smartphone,
+            title: LocaleKeys.device_requirements.tr(),
+            description: LocaleKeys.device_requirements_description.tr(),
+            color: kOrangeColor,
+          ),
+          kGap15,
+
+          // Single active device rule explanation
+          _buildHelpSection(
+            context,
+            icon: Icons.swap_horiz,
+            title: LocaleKeys.only_one_active_device_title.tr(),
+            description: LocaleKeys.only_one_active_device_description.tr(),
+            color: theme.primaryColor,
+          ),
+          kGap15,
+
+          // No devices found
+          _buildHelpSection(
+            context,
+            icon: Icons.devices_other_outlined,
+            title: LocaleKeys.no_devices_visible.tr(),
+            description: LocaleKeys.no_devices_help.tr(),
+            color: kRedColor,
+          ),
+          kGap15,
+
+          // Requirements list
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: kGrayColor500.withAlpha(25),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: kGrayColor500.withAlpha(51),
+              ),
+            ),
+            child: Column(
+              spacing: 12,
+              children: <Widget>[
+                // Android device required
+                _buildRequirementItem(
+                  context,
+                  icon: Icons.android,
+                  text: LocaleKeys.android_device_required.tr(),
                 ),
-              ),
-              child: Column(
-                spacing: 12,
-                children: <Widget>[
-                  // Android device required
-                  _buildRequirementItem(
-                    context,
-                    icon: Icons.android,
-                    text: LocaleKeys.android_device_required.tr(),
-                  ),
 
-                  // Required manifest permissions
-                  _buildRequirementItem(
-                    context,
-                    icon: Icons.location_on,
-                    text: LocaleKeys.permission_access_fine_location.tr(),
-                  ),
-                  _buildRequirementItem(
-                    context,
-                    icon: Icons.network_check,
-                    text: LocaleKeys.permission_access_network_state.tr(),
-                  ),
-                  _buildRequirementItem(
-                    context,
-                    icon: Icons.public,
-                    text: LocaleKeys.permission_internet.tr(),
-                  ),
-                  _buildRequirementItem(
-                    context,
-                    icon: Icons.phone_android,
-                    text: LocaleKeys.permission_read_phone_state.tr(),
-                  ),
-                  _buildRequirementItem(
-                    context,
-                    icon: Icons.nfc,
-                    text: LocaleKeys.permission_nfc.tr(),
-                  ),
-                ],
-              ),
+                // Required manifest permissions
+                _buildRequirementItem(
+                  context,
+                  icon: Icons.location_on,
+                  text: LocaleKeys.permission_access_fine_location.tr(),
+                ),
+                _buildRequirementItem(
+                  context,
+                  icon: Icons.network_check,
+                  text: LocaleKeys.permission_access_network_state.tr(),
+                ),
+                _buildRequirementItem(
+                  context,
+                  icon: Icons.public,
+                  text: LocaleKeys.permission_internet.tr(),
+                ),
+                _buildRequirementItem(
+                  context,
+                  icon: Icons.phone_android,
+                  text: LocaleKeys.permission_read_phone_state.tr(),
+                ),
+                _buildRequirementItem(
+                  context,
+                  icon: Icons.nfc,
+                  text: LocaleKeys.permission_nfc.tr(),
+                ),
+              ],
             ),
-
-            // No devices found
-            _buildHelpSection(
-              context,
-              icon: Icons.devices_other_outlined,
-              title: LocaleKeys.no_devices_visible.tr(),
-              description: LocaleKeys.no_devices_help.tr(),
-              color: kRedColor,
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
