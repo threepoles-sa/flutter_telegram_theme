@@ -431,14 +431,13 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     try {
       // Check if already registered
       final String? salonId = _appServices.salon?.id;
-      if( salonId == null) {
+      if (salonId == null) {
         return false;
       }
 
       final AuthSettings? authSettings = _appServices.authSettings;
       final bool isRegistered =
-          authSettings?.registeredPosDevices.containsKey(salonId) ??
-              false;
+          authSettings?.registeredPosDevices.containsKey(salonId) ?? false;
       if (isRegistered) {
         return true;
       }
@@ -475,7 +474,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
       final Either<ApiException, void> result =
           await _posRepository.registerDevice(device: device);
-          logger.i('Register device result: $result');
+      logger.i('Register device result: $result');
       return result.fold(
         (ApiException error) {
           logger.e('Register device failed: $error');
@@ -490,7 +489,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
               },
             ),
           );
-        
+
           return true;
         },
       );

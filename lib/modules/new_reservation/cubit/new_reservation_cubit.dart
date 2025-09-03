@@ -214,29 +214,39 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         ),
       ]);
 
-      if (hasNfc == true &&
-          hasPermissions == true &&
+      if (hasNfc &&
+          hasPermissions &&
           isDeviceActivated == true &&
           posProfile != null) {
         // Ensure NearPay initialized with the POS profile
         try {
-          await NearpayHelperImpl().initNearPay(
-            posProfile: posProfile!,
-            onLocationPermissionGranted: () =>
-                emit(state.copyWith(isLocationPermissionGranted: true)),
-            onLocationPermissionDenied: () =>
-                emit(state.copyWith(isLocationPermissionGranted: false)),
-            onPhonePermissionGranted: () =>
-                emit(state.copyWith(isPhonePermissionGranted: true)),
-            onPhonePermissionDenied: () =>
-                emit(state.copyWith(isPhonePermissionGranted: false)),
-          );
-
-          // Update references from GetIt if available
-          nearpayHelper = GetIt.I.getSafe<NearpayHelper>() ?? nearpayHelper;
-          isNearpayReady = nearpayHelper?.isNearpayInitialized ?? false;
+          await NearpayHelperImpl()
+              .initNearPay(
+                posProfile: posProfile!,
+                onLocationPermissionGranted: () =>
+                    emit(state.copyWith(isLocationPermissionGranted: true)),
+                onLocationPermissionDenied: () =>
+                    emit(state.copyWith(isLocationPermissionGranted: false)),
+                onPhonePermissionGranted: () =>
+                    emit(state.copyWith(isPhonePermissionGranted: true)),
+                onPhonePermissionDenied: () =>
+                    emit(state.copyWith(isPhonePermissionGranted: false)),
+              )
+              .then(
+                (Either<String, NearpayHelper?> value) => value.fold(
+                  (String error) {
+                    logger.e('Failed to initialize NearPay: $error');
+                    nearpayHelper = null;
+                    isNearpayReady = false;
+                  },
+                  (NearpayHelper? helper) {
+                    nearpayHelper = helper;
+                    isNearpayReady = helper?.isNearpayInitialized ?? false;
+                  },
+                ),
+              );
         } catch (e, s) {
-          logger.w('Failed to initialize NearPay in readiness check: $e',
+          logger.e('Failed to initialize NearPay in readiness check: $e',
               error: e, stackTrace: s);
         }
       }
@@ -284,46 +294,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     String? context,
   }) async {
     try {
-      return await nearpayHelper?.hasNecessaryPermissions(
-            onPermissionDenied: () {
-              if (context != null) {
-                logger.w('Permissions denied during $context');
-              }
-              onPermissionDenied?.call();
-            },
-            onLocationPermissionGranted: () =>
-                emit(state.copyWith(isLocationPermissionGranted: true)),
-            onLocationPermissionDenied: () =>
-                emit(state.copyWith(isLocationPermissionGranted: false)),
-            onPhonePermissionGranted: () =>
-                emit(state.copyWith(isPhonePermissionGranted: true)),
-            onPhonePermissionDenied: () =>
-                emit(state.copyWith(isPhonePermissionGranted: false)),
-          ) ??
-          false;
-    } catch (e) {
-      logger.e('Error checking necessary permissions: $e');
-      return false;
-    }
-  }
-
-  /// Helper method to call hasNecessaryPermissions on NearpayHelperImpl with consistent callbacks
-  ///
-  /// This is used as a fallback when the main nearpayHelper is not available.
-  ///
-  /// [onPermissionDenied] - Callback when any permission is denied
-  /// [context] - Context description for logging purposes
-  ///
-  /// Returns true if all necessary permissions are granted, false otherwise
-  Future<bool> _checkNecessaryPermissionsImpl({
-    VoidCallback? onPermissionDenied,
-    String? context,
-  }) async {
-    try {
-      return await NearpayHelperImpl().hasNecessaryPermissions(
+      return await (nearpayHelper ?? NearpayHelperImpl())
+          .hasNecessaryPermissions(
         onPermissionDenied: () {
           if (context != null) {
-            logger.w('Permissions denied during $context (NearpayHelperImpl)');
+            logger.w('Permissions denied during $context');
           }
           onPermissionDenied?.call();
         },
@@ -337,7 +312,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             emit(state.copyWith(isPhonePermissionGranted: false)),
       );
     } catch (e) {
-      logger.e('Error checking necessary permissions (NearpayHelperImpl): $e');
+      logger.e('Error checking necessary permissions: $e');
       return false;
     }
   }
@@ -345,13 +320,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   Future<bool> hasPosPermissions({VoidCallback? onPermissionDenied}) async {
     try {
       final bool hasPermissions = await _checkNecessaryPermissions(
-            onPermissionDenied: onPermissionDenied,
-            context: 'POS permissions check',
-          ) ||
-          await _checkNecessaryPermissionsImpl(
-            onPermissionDenied: onPermissionDenied,
-            context: 'POS permissions check',
-          );
+        onPermissionDenied: onPermissionDenied,
+        context: 'POS permissions check',
+      );
       return hasPermissions;
     } catch (e) {
       return false;
@@ -837,40 +808,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     );
   }
 
-  /// Bind a transaction UUID with a reservation.
-  ///
-  /// Returns the transaction ID if successful, or an error message if failed.
-  Future<Either<String, String>> bindTransactionUuidWithReservation({
-    required String reservationId,
-  }) async {
-    // Generate a unique transaction ID
-    final String transactionId =
-        nearpayHelper?.generateTransactionId() ?? const Uuid().v7();
-
-    // Bind the transaction ID with the reservation
-    return _reservationRepository
-        .bindReservationToTransaction(
-          reservationId: reservationId,
-          transactionId: transactionId,
-        )
-        .then(
-          (Either<ApiException, void> value) => value.fold(
-            (ApiException l) {
-              emit(
-                state.copyWith(
-                  reservation: state.reservation?.copyWith(
-                    paymentStatus: PaymentStatus.failed,
-                  ),
-                ),
-              );
-
-              return Left<String, String>(l.message);
-            },
-            (void r) => Right<String, String>(transactionId),
-          ),
-        );
-  }
-
   /// Create a new reservation.
   /// Return the created reservation if the request is successful.
   /// Return String if the request is failed.
@@ -966,11 +903,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   ///
   Future<Either<String, Reservation>> updateReservation(
     Reservation reservation, {
+    required bool compareWithOriginal,
     required bool payViaNearpay,
   }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
-    final Reservation? originalReservation = state.originalReservation;
+    final Reservation? originalReservation =
+        compareWithOriginal ? state.originalReservation : state.reservation;
     // Update the default payment method
     if (reservation.status.isCompleted) {
       _updateDefaultPaymentMethod(reservation.paymentMethod);
@@ -1007,6 +946,14 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               !selectedPackages.any((ServicesPackage p) => p.id == o.id),
         )
         .toList();
+
+    logger.i(
+      'Updating reservation. New services: ${newServices.map((Service s) => s.id).join(', ')}, Removed services: ${removedServices.map((Service s) => s.id).join(', ')}',
+    );
+
+    logger.i(
+      'Updating reservation. New packages: ${newServicesPackages.map((ServicesPackage p) => p.id).join(', ')}, Removed packages: ${removedServicesPackages.map((ServicesPackage p) => p.id).join(', ')}',
+    );
 
     return _reservationRepository
         .updateReservation(
@@ -1161,12 +1108,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   ///
   /// Returns [Right] with true if the device is a POS, [Left] with an error message otherwise.
   Future<Either<String, bool>> isCurrentDevicePos() async {
-    final bool nearpayInitialized = nearpayHelper?.isNearpayInitialized == true;
-
     await checkPosReadiness();
     final bool posReadinessOk = state.hasNfc &&
         state.hasNecessaryPermissions &&
         state.isDeviceActivated;
+    final bool nearpayInitialized = nearpayHelper?.isNearpayInitialized == true;
     final bool isDeviceSupported = nearpayInitialized && posReadinessOk;
 
     if (isDeviceSupported &&

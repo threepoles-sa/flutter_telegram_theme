@@ -382,7 +382,17 @@ class _NewReservationViewState extends State<NewReservationView> {
                                 isEdit: isEdit,
                                 onReservationCreated: (
                                   Reservation reservation,
-                                ) {
+                                ) async {
+                                  if (reservation.paymentStatus != null &&
+                                      reservation.paymentStatus !=
+                                          PaymentStatus.unknown) {
+                                    logger.i(
+                                        'Waiting for order confirmation... ${reservation.paymentStatus}, ID: ${reservation.id}');
+                                    // Wait for confirm order in the database
+                                    await Future.delayed(
+                                      const Duration(seconds: 2),
+                                    );
+                                  }
                                   widget.onReservationCreated?.call(
                                     reservation,
                                   );
