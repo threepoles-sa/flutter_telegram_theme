@@ -12,12 +12,8 @@ import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/global.dart';
 
 class PosRepository extends AbstractRepository {
-  PosRepository({
-    required super.apiBaseHelper,
-  }) : super(
-          salonId: null,
-          userId: null,
-        );
+  PosRepository({required super.apiBaseHelper})
+    : super(salonId: null, userId: null);
 
   Future<Either<ApiException, DeviceModel>> registerDevice({
     required DeviceModel device,
@@ -65,11 +61,11 @@ class PosRepository extends AbstractRepository {
   /// [refresh] indicates whether to refresh the device list.
   ///
   Future<Either<ApiException, QueryList<DeviceModel>>> fetchDevices({
-    bool refresh = false,
     QueryList<DeviceModel>? current,
-    int? perPage,
+    int? count,
   }) async {
     try {
+      final bool refresh = count != null;
       // Attempt to call a backend devices endpoint if exists (best-effort).
       // There's no dedicated endpoint constant for listing devices in the
       // codebase, so we'll try a GET to '/users/devices' (relative to API)
@@ -78,32 +74,35 @@ class PosRepository extends AbstractRepository {
 
       final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
         queryParameters: <String, dynamic>{
-          if (refresh) AppStrings.perPage: perPage,
+          if (refresh) AppStrings.perPage: count,
+
+          if (current?.isNotLastPage ?? false)
+            AppStrings.page: (current?.currentPage ?? 0) + 1,
         },
         endpoint: devicesEndpoint,
       );
 
       if (response.isSuccessful && response.data != null) {
         // Expecting the backend to return a list under 'data'. Parse if present.
-        final List<dynamic>? raw = response.data!['data'] as List<dynamic>?;
+        final Map<String, dynamic>? raw = response.data;
         if (raw != null) {
           return Right<ApiException, QueryList<DeviceModel>>(
             current != null
                 ? refresh
-                    ? current.copyWith(
-                        data: (raw)
-                            .map(
-                              (e) => DeviceModel.fromResponse(
-                                e as Map<String, dynamic>,
-                              ),
-                            )
-                            .toList(),
-                      )
-                    : current.nextPage(
-                        json: response.data!['data'],
-                        fromJson: (Map<String, dynamic> json) =>
-                            DeviceModel.fromResponse(json),
-                      )
+                      ? current.copyWith(
+                          data: (raw['data'] as List<dynamic>)
+                              .map(
+                                (e) => DeviceModel.fromResponse(
+                                  e as Map<String, dynamic>,
+                                ),
+                              )
+                              .toList(),
+                        )
+                      : current.nextPage(
+                          json: raw,
+                          fromJson: (Map<String, dynamic> json) =>
+                              DeviceModel.fromResponse(json),
+                        )
                 : QueryList<DeviceModel>.fromResponse(
                     response.data!,
                     (Map<String, dynamic> json) =>
@@ -243,7 +242,8 @@ class PosRepository extends AbstractRepository {
 
       return Left<ApiException, void>(
         UnknownException(
-          message: response.data?['message'] ??
+          message:
+              response.data?['message'] ??
               LocaleKeys.failed_to_update_device_status.tr(),
           url: response.requestOptions.uri.toString(),
         ),
@@ -277,7 +277,7 @@ class PosRepository extends AbstractRepository {
         DeviceModel? device;
         final Map<String, dynamic> deviceData =
             response.data?['device'] as Map<String, dynamic>? ??
-                <String, dynamic>{};
+            <String, dynamic>{};
 
         if (deviceData.isNotEmpty) {
           device = DeviceModel(
@@ -327,8 +327,9 @@ class PosRepository extends AbstractRepository {
     const String endpoint = Endpoints.posProfile;
 
     try {
-      final Response<Map<String, dynamic>> response =
-          await apiBaseHelper.get(endpoint: endpoint);
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
+        endpoint: endpoint,
+      );
 
       if (response.isSuccessful && response.data != null) {
         final dynamic payload = response.data!['data'] ?? response.data;

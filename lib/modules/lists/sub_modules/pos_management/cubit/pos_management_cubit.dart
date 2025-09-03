@@ -34,10 +34,8 @@ class PosManagementCubit extends Cubit<PosManagementState> {
   /// Duration for device usage timeout (5 minutes)
   static const Duration _deviceUsageTimeout = Duration(minutes: 5);
 
-  PosManagementCubit(
-    this._appServices,
-    this._posRepository,
-  ) : super(const PosManagementState());
+  PosManagementCubit(this._appServices, this._posRepository)
+    : super(const PosManagementState());
 
   @override
   Future<void> close() {
@@ -76,9 +74,7 @@ class PosManagementCubit extends Cubit<PosManagementState> {
 
     await Future.wait(<Future<Object?>>[
       if (nearpayHelper != null)
-        nearpayHelper!.isNfcEnabled().then(
-              (bool value) => hasNFC = value,
-            ),
+        nearpayHelper!.isNfcEnabled().then((bool value) => hasNFC = value),
       retrieveDevices(refresh: true),
       fetchPosProfile(),
       fetchCurrentDevice(),
@@ -86,12 +82,12 @@ class PosManagementCubit extends Cubit<PosManagementState> {
 
     final bool hasLocationPermission =
         await AppPermissionHelper.requestPermission(
-      appPermission: AppPermission.location,
-    );
+          appPermission: AppPermission.location,
+        );
     final bool hasPhoneStatePermission =
         await AppPermissionHelper.requestPermission(
-      appPermission: AppPermission.phone,
-    );
+          appPermission: AppPermission.phone,
+        );
 
     if (isClosed) {
       return;
@@ -109,18 +105,13 @@ class PosManagementCubit extends Cubit<PosManagementState> {
     );
   }
 
-
   /// Refresh the devices list and check for device usage
   Future<Tuple2<String?, QueryList<DeviceModel>?>> retrieveDevices({
     bool refresh = false,
     // QueryList<DeviceModel>? oldQueryList,
     int? perPage,
   }) async {
-    emit(
-      state.copyWith(
-        moduleStatus: RequestStatus.loading,
-      ),
-    );
+    emit(state.copyWith(moduleStatus: RequestStatus.loading));
 
     QueryList<DeviceModel>? result;
     String? errorMessage;
@@ -129,10 +120,10 @@ class PosManagementCubit extends Cubit<PosManagementState> {
         .fetchDevices(
           current: refresh
               ? perPage == null
-                  ? null
-                  : state.devices
+                    ? null
+                    : state.devices
               : state.devices,
-          perPage: perPage,
+          count: perPage,
         )
         .then(
           (Either<ApiException, QueryList<DeviceModel>> value) => value.fold(
@@ -204,9 +195,7 @@ class PosManagementCubit extends Cubit<PosManagementState> {
 
     // Update the device to loading state
     emit(
-      state.copyWith(
-        connectionStatus: Tuple2(RequestStatus.loading, deviceId),
-      ),
+      state.copyWith(connectionStatus: Tuple2(RequestStatus.loading, deviceId)),
     );
 
     try {
@@ -242,8 +231,10 @@ class PosManagementCubit extends Cubit<PosManagementState> {
       }
 
       // Update local list to reflect the new selection state on success.
-      final List<DeviceModel> updatedDevices =
-          (state.devices?.data ?? <DeviceModel>[]).map((DeviceModel device) {
+      final List<DeviceModel>
+      updatedDevices = (state.devices?.data ?? <DeviceModel>[]).map((
+        DeviceModel device,
+      ) {
         if (device.id != deviceId) {
           // When connecting, unselect others; when disconnecting, keep others as-is
           return connect ? device.copyWith(isSelected: false) : device;
@@ -279,8 +270,8 @@ class PosManagementCubit extends Cubit<PosManagementState> {
 
   /// Fetch POS profile from repository
   Future<void> fetchPosProfile() async {
-    final Either<ApiException, PosProfile> result =
-        await _posRepository.getPosProfile();
+    final Either<ApiException, PosProfile> result = await _posRepository
+        .getPosProfile();
 
     result.fold(
       (ApiException error) {
@@ -314,7 +305,9 @@ class PosManagementCubit extends Cubit<PosManagementState> {
 
     DeviceModel? current;
 
-    await _posRepository.isCurrentDevicePos(deviceId).then(
+    await _posRepository
+        .isCurrentDevicePos(deviceId)
+        .then(
           (Either<ApiException, DeviceModel?> value) => value.fold(
             (ApiException error) => current = null,
             (DeviceModel? data) => current = data,
@@ -378,8 +371,8 @@ class PosManagementCubit extends Cubit<PosManagementState> {
         deviceId: deviceId,
       );
 
-      final Either<ApiException, void> result =
-          await _posRepository.registerDevice(device: device);
+      final Either<ApiException, void> result = await _posRepository
+          .registerDevice(device: device);
       logger.i('Register device result: $result');
       return result.fold(
         (ApiException error) {

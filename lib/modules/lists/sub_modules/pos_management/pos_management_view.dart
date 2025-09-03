@@ -202,7 +202,7 @@ class _PosManagementViewState extends State<PosManagementView> {
                       final Tuple2<String?, QueryList<DeviceModel>?> result =
                           await context
                               .read<PosManagementCubit>()
-                              .retrieveDevices(refresh: true);
+                              .retrieveDevices(refresh: false);
 
                       if (result.value1 != null) {
                         if (context.mounted) {
