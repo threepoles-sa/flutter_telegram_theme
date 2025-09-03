@@ -1230,6 +1230,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
           .processNearPayPayment(
             context: context,
             reservation: reservation,
+            onReaderFinished: () {
+              // Reset request status when reader is finished
+              _updateRequestStatus(context, RequestStatus.ready);
+            },
             onSendTransactionFailure: (String message) {
               // Set request status to ready on failure
               _updateRequestStatus(context, RequestStatus.ready);
