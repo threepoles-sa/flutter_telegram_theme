@@ -37,7 +37,6 @@ import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
-import 'package:uuid/uuid.dart';
 
 part 'new_reservation_state.dart';
 
@@ -69,39 +68,40 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     List<ServicesPackage> availableServicesPackages = const <ServicesPackage>[],
     List<User> availableUsers = const <User>[],
   }) : super(
-          NewReservationState(
-            reservation: reservation,
-            cashierMode: reservation == null
-                ? _userSettingsCubit.state.userPreferences.isCashierModeEnabled
-                : false,
-            moduleStatus:
-                isDemoMode ? RequestStatus.ready : RequestStatus.loading,
-            selectedTime: reservation?.startTime ?? DateTime.now(),
-            selectedSpecialistId: reservation?.specialistId,
-            selectedServices: reservation?.services ?? <Service>[],
-            selectedServicesPackages:
-                reservation?.servicesPackage ?? <ServicesPackage>[],
-            client: client,
-            isDone: reservation?.startTime.isPast ?? true,
-            isClintDataEnabled: client != null,
-            availableServices: availableServices,
-            availableServicesPackages: availableServicesPackages,
-            availableUsers: availableUsers,
-            selectedCountry:
-                CountryParser.tryParsePhoneCode(client?.dialCode ?? '') ??
-                    CountryHelper.getInitialPhoneCountry(),
-            originalReservation: reservation,
-            originalSelectedTime: reservation?.startTime,
-            originalSpecialistId: reservation?.specialistId,
-            originalSelectedServices: reservation?.services,
-            originalSelectedServicesPackages: reservation?.servicesPackage,
-            originalClient: client,
-            originalIsDone: reservation?.startTime.isPast,
-            foundedServices: availableServices,
-            foundedServicesPackages: availableServicesPackages,
-            servicesPageIndex: 0, // <-- Add this line
-          ),
-        ) {
+         NewReservationState(
+           reservation: reservation,
+           cashierMode: reservation == null
+               ? _userSettingsCubit.state.userPreferences.isCashierModeEnabled
+               : false,
+           moduleStatus: isDemoMode
+               ? RequestStatus.ready
+               : RequestStatus.loading,
+           selectedTime: reservation?.startTime ?? DateTime.now(),
+           selectedSpecialistId: reservation?.specialistId,
+           selectedServices: reservation?.services ?? <Service>[],
+           selectedServicesPackages:
+               reservation?.servicesPackage ?? <ServicesPackage>[],
+           client: client,
+           isDone: reservation?.startTime.isPast ?? true,
+           isClintDataEnabled: client != null,
+           availableServices: availableServices,
+           availableServicesPackages: availableServicesPackages,
+           availableUsers: availableUsers,
+           selectedCountry:
+               CountryParser.tryParsePhoneCode(client?.dialCode ?? '') ??
+               CountryHelper.getInitialPhoneCountry(),
+           originalReservation: reservation,
+           originalSelectedTime: reservation?.startTime,
+           originalSpecialistId: reservation?.specialistId,
+           originalSelectedServices: reservation?.services,
+           originalSelectedServicesPackages: reservation?.servicesPackage,
+           originalClient: client,
+           originalIsDone: reservation?.startTime.isPast,
+           foundedServices: availableServices,
+           foundedServicesPackages: availableServicesPackages,
+           servicesPageIndex: 0, // <-- Add this line
+         ),
+       ) {
     // Initialize the timer if cashier mode is enabled
     if (reservation == null &&
         _userSettingsCubit.state.userPreferences.isCashierModeEnabled) {
@@ -123,41 +123,51 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     } else {
       // Need POS profile to initialize NearPay
       try {
-        final Either<ApiException, PosProfile> posResult =
-            await _posRepository.getPosProfile();
+        final Either<ApiException, PosProfile> posResult = await _posRepository
+            .getPosProfile();
 
-        posResult.fold((ApiException err) {
-          logger.w(
-              'Unable to fetch POS profile for NearPay init: ${err.message}');
-          nearpayHelper = null;
-          isNearpayReady = false;
-        }, (PosProfile posProfile) async {
-          // initNearPay now returns Either<String, NearpayHelper?>
-          final Either<String, NearpayHelper?> result =
-              await NearpayHelperImpl().initNearPay(
-            posProfile: posProfile,
-            onLocationPermissionGranted: () =>
-                emit(state.copyWith(isLocationPermissionGranted: true)),
-            onLocationPermissionDenied: () =>
-                emit(state.copyWith(isLocationPermissionGranted: false)),
-            onPhonePermissionGranted: () =>
-                emit(state.copyWith(isPhonePermissionGranted: true)),
-            onPhonePermissionDenied: () =>
-                emit(state.copyWith(isPhonePermissionGranted: false)),
-          );
-
-          result.fold((String error) {
-            logger.w('NearPay initialization failed: $error');
+        posResult.fold(
+          (ApiException err) {
+            logger.w(
+              'Unable to fetch POS profile for NearPay init: ${err.message}',
+            );
             nearpayHelper = null;
             isNearpayReady = false;
-          }, (NearpayHelper? helper) {
-            nearpayHelper = helper;
-            isNearpayReady = helper?.isNearpayInitialized ?? false;
-          });
-        });
+          },
+          (PosProfile posProfile) async {
+            // initNearPay now returns Either<String, NearpayHelper?>
+            final Either<String, NearpayHelper?> result =
+                await NearpayHelperImpl().initNearPay(
+                  posProfile: posProfile,
+                  onLocationPermissionGranted: () =>
+                      emit(state.copyWith(isLocationPermissionGranted: true)),
+                  onLocationPermissionDenied: () =>
+                      emit(state.copyWith(isLocationPermissionGranted: false)),
+                  onPhonePermissionGranted: () =>
+                      emit(state.copyWith(isPhonePermissionGranted: true)),
+                  onPhonePermissionDenied: () =>
+                      emit(state.copyWith(isPhonePermissionGranted: false)),
+                );
+
+            result.fold(
+              (String error) {
+                logger.w('NearPay initialization failed: $error');
+                nearpayHelper = null;
+                isNearpayReady = false;
+              },
+              (NearpayHelper? helper) {
+                nearpayHelper = helper;
+                isNearpayReady = helper?.isNearpayInitialized ?? false;
+              },
+            );
+          },
+        );
       } catch (e, s) {
-        logger.w('Error while initializing NearPay: $e',
-            error: e, stackTrace: s);
+        logger.w(
+          'Error while initializing NearPay: $e',
+          error: e,
+          stackTrace: s,
+        );
         nearpayHelper = null;
         isNearpayReady = false;
       }
@@ -184,8 +194,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       String? errorMessage;
 
       // Check NFC availability
-      hasNfc = await (nearpayHelper?.isNfcEnabled() ??
-          NearpayHelperImpl().isNfcEnabled());
+      hasNfc =
+          await (nearpayHelper?.isNfcEnabled() ??
+              NearpayHelperImpl().isNfcEnabled());
 
       hasPermissions = askPermission
           ? await _checkNecessaryPermissions(
@@ -193,17 +204,17 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               context: 'POS readiness check',
             )
           : (nearpayHelper?.isPhonePermissionGranted == true &&
-              nearpayHelper?.isLocationPermissionGranted == true);
+                nearpayHelper?.isLocationPermissionGranted == true);
 
       // Concurrently get profile and check device activation; capture any ApiException messages
       await Future.wait(<Future<void>>[
         // Get POS profile
         _posRepository.getPosProfile().then(
-              (Either<ApiException, PosProfile> value) => value.fold(
-                (ApiException error) => errorMessage ??= error.message,
-                (PosProfile profile) => posProfile = profile,
-              ),
-            ),
+          (Either<ApiException, PosProfile> value) => value.fold(
+            (ApiException error) => errorMessage ??= error.message,
+            (PosProfile profile) => posProfile = profile,
+          ),
+        ),
 
         // Check if the current device is a POS
         isCurrentPosActivated().then(
@@ -246,8 +257,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 ),
               );
         } catch (e, s) {
-          logger.e('Failed to initialize NearPay in readiness check: $e',
-              error: e, stackTrace: s);
+          logger.e(
+            'Failed to initialize NearPay in readiness check: $e',
+            error: e,
+            stackTrace: s,
+          );
         }
       }
 
@@ -257,10 +271,12 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           hasNfc: hasNfc,
           isDeviceActivated: isDeviceActivated,
           posProfile: posProfile,
-          isLocationPermissionGranted:
-              hasPermissions == true ? true : state.isLocationPermissionGranted,
-          isPhonePermissionGranted:
-              hasPermissions == true ? true : state.isPhonePermissionGranted,
+          isLocationPermissionGranted: hasPermissions == true
+              ? true
+              : state.isLocationPermissionGranted,
+          isPhonePermissionGranted: hasPermissions == true
+              ? true
+              : state.isPhonePermissionGranted,
           posReadinessStatus: errorMessage == null
               ? RequestStatus.success
               : RequestStatus.failure,
@@ -296,21 +312,21 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     try {
       return await (nearpayHelper ?? NearpayHelperImpl())
           .hasNecessaryPermissions(
-        onPermissionDenied: () {
-          if (context != null) {
-            logger.w('Permissions denied during $context');
-          }
-          onPermissionDenied?.call();
-        },
-        onLocationPermissionGranted: () =>
-            emit(state.copyWith(isLocationPermissionGranted: true)),
-        onLocationPermissionDenied: () =>
-            emit(state.copyWith(isLocationPermissionGranted: false)),
-        onPhonePermissionGranted: () =>
-            emit(state.copyWith(isPhonePermissionGranted: true)),
-        onPhonePermissionDenied: () =>
-            emit(state.copyWith(isPhonePermissionGranted: false)),
-      );
+            onPermissionDenied: () {
+              if (context != null) {
+                logger.w('Permissions denied during $context');
+              }
+              onPermissionDenied?.call();
+            },
+            onLocationPermissionGranted: () =>
+                emit(state.copyWith(isLocationPermissionGranted: true)),
+            onLocationPermissionDenied: () =>
+                emit(state.copyWith(isLocationPermissionGranted: false)),
+            onPhonePermissionGranted: () =>
+                emit(state.copyWith(isPhonePermissionGranted: true)),
+            onPhonePermissionDenied: () =>
+                emit(state.copyWith(isPhonePermissionGranted: false)),
+          );
     } catch (e) {
       logger.e('Error checking necessary permissions: $e');
       return false;
@@ -407,10 +423,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     // Retrieve all the services, packages and specialists
     await Future.wait(<Future<void>>[
       _servicesRepository
-          .getAllServices(
-            onlyActive: true,
-            userPreferences: userPreferences,
-          )
+          .getAllServices(onlyActive: true, userPreferences: userPreferences)
           .then(
             (Either<ApiException, List<Service>> value) => value.fold(
               (ApiException l) => logger.e('Get services error: ${l.message}'),
@@ -431,43 +444,43 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           ),
 
       _posRepository.getPosProfile().then(
-            (Either<ApiException, PosProfile> value) => value.fold(
-              (ApiException l) =>
-                  logger.e('Get POS profile error: ${l.message}'),
-              (PosProfile r) => posProfile = r,
-            ),
-          ),
+        (Either<ApiException, PosProfile> value) => value.fold(
+          (ApiException l) => logger.e('Get POS profile error: ${l.message}'),
+          (PosProfile r) => posProfile = r,
+        ),
+      ),
 
       // Initialize NearPay if needed
       if (shouldInitNearPay && nearpayHelper != null)
         _checkNecessaryPermissions(
           onPermissionDenied: onPermissionDenied,
           context: 'NearPay initialization',
-        ).then(
-          (bool value) => initNearPay(),
-        ),
+        ).then((bool value) => initNearPay()),
 
       // Retrieve all the specialists
       if (currentSpecialistId == null)
-        _userRepository.getFilteredUsers(
-          statuses: <String>[ElementStatus.active.name],
-          roles: <String>[UserRole.specialist.value, UserRole.supervisor.value],
-        ).then(
-          (Either<ApiException, List<User>> value) => value.fold(
-            (ApiException l) => logger.e('Get users error: ${l.message}'),
-            (List<User> r) => specialists.addAll(r),
-          ),
-        ),
+        _userRepository
+            .getFilteredUsers(
+              statuses: <String>[ElementStatus.active.name],
+              roles: <String>[
+                UserRole.specialist.value,
+                UserRole.supervisor.value,
+              ],
+            )
+            .then(
+              (Either<ApiException, List<User>> value) => value.fold(
+                (ApiException l) => logger.e('Get users error: ${l.message}'),
+                (List<User> r) => specialists.addAll(r),
+              ),
+            ),
 
       // Retrieve all clients
       _reservationRepository.getClients().then(
-            (Either<ApiException, List<Client>> value) => value.fold(
-              (ApiException l) => logger.e('Get clients error: ${l.message}'),
-              (List<Client> r) => emit(
-                state.copyWith(clients: r),
-              ),
-            ),
-          ),
+        (Either<ApiException, List<Client>> value) => value.fold(
+          (ApiException l) => logger.e('Get clients error: ${l.message}'),
+          (List<Client> r) => emit(state.copyWith(clients: r)),
+        ),
+      ),
     ]);
 
     // Check POS readiness after data is loaded
@@ -477,7 +490,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
     if (reservationId != null) {
       await Future.wait(<Future<void>>[
-        _reservationRepository.getReservation(reservationId ?? '').then(
+        _reservationRepository
+            .getReservation(reservationId ?? '')
+            .then(
               (Either<ApiException, Reservation> value) => value.fold(
                 (ApiException l) =>
                     logger.e('Get reservation error: ${l.message}'),
@@ -490,8 +505,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     // Update data on reservation management cubit
     final ReservationManagementCubit? reservationManagementCubit =
         GetIt.I.isRegistered<ReservationManagementCubit>()
-            ? GetIt.I<ReservationManagementCubit>()
-            : null;
+        ? GetIt.I<ReservationManagementCubit>()
+        : null;
     if (reservationManagementCubit != null) {
       if (servicesPackages.isNotEmpty) {
         reservationManagementCubit.setServicesPackages(servicesPackages);
@@ -520,10 +535,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 selectedServices: services.getServicesByOrderItems(
                   fetchedReservation?.orderItems ?? <ReferenceableOrderItem>[],
                 ),
-                selectedServicesPackages:
-                    servicesPackages.getServicesPackagesByOrderItems(
-                  fetchedReservation?.orderItems ?? <ReferenceableOrderItem>[],
-                ),
+                selectedServicesPackages: servicesPackages
+                    .getServicesPackagesByOrderItems(
+                      fetchedReservation?.orderItems ??
+                          <ReferenceableOrderItem>[],
+                    ),
                 client: fetchedReservation?.client,
                 isClintDataEnabled: fetchedReservation?.client != null,
                 isDone: fetchedReservation?.startTime.isPast,
@@ -554,11 +570,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     return Right<String, NewReservationState>(state);
   }
 
-  void updateReservationStatus(bool isDone) => validateForm(
-        state.copyWith(
-          isDone: isDone,
-        ),
-      );
+  void updateReservationStatus(bool isDone) =>
+      validateForm(state.copyWith(isDone: isDone));
 
   /// Update [state.selectedTime] with the given [time].
   void updateSelectedTime(DateTime time) {
@@ -577,35 +590,29 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   /// Update [state.selectedTime] with the given [date].
   void updateSelectedDate(DateTime date) => validateForm(
-        state.copyWith(
-          selectedTime: state.selectedTime.copyWith(
-            year: date.year,
-            month: date.month,
-            day: date.day,
-          ),
-          isDone: date.isBefore(DateTime.now()),
-        ),
-      );
+    state.copyWith(
+      selectedTime: state.selectedTime.copyWith(
+        year: date.year,
+        month: date.month,
+        day: date.day,
+      ),
+      isDone: date.isBefore(DateTime.now()),
+    ),
+  );
 
   /// Update [state.selectedServices] with the given [services].
-  void updateSelectedServices(List<Service> services) => validateForm(
-        state.copyWith(
-          selectedServices: services,
-        ),
-      );
+  void updateSelectedServices(List<Service> services) =>
+      validateForm(state.copyWith(selectedServices: services));
 
   /// Update [state.selectedServicesPackages] with the given [servicesPackages].
   void updateSelectedServicesPackages(List<ServicesPackage> servicesPackages) =>
-      validateForm(
-        state.copyWith(
-          selectedServicesPackages: servicesPackages,
-        ),
-      );
+      validateForm(state.copyWith(selectedServicesPackages: servicesPackages));
 
   /// Update selected services
   void onSelectService(Service service) {
-    final List<Service> selectedServices =
-        List<Service>.from(state.selectedServices);
+    final List<Service> selectedServices = List<Service>.from(
+      state.selectedServices,
+    );
 
     // Toggle the service selection
     // If the service is already selected, remove it; otherwise, add it
@@ -613,16 +620,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         ? selectedServices.removeWhere((Service s) => s.id == service.id)
         : selectedServices.add(service);
 
-    validateForm(
-      state.copyWith(
-        selectedServices: selectedServices,
-      ),
-    );
+    validateForm(state.copyWith(selectedServices: selectedServices));
   }
 
   void addService(Service service) {
-    final List<Service> availableServices =
-        List<Service>.from(state.availableServices);
+    final List<Service> availableServices = List<Service>.from(
+      state.availableServices,
+    );
 
     // Check if the service already exists in the available services
     if (availableServices.any((Service s) => s.id == service.id)) {
@@ -655,11 +659,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     // If it does not exist, add the specialist to the available users
     availableUsers.add(specialist);
 
-    emit(
-      state.copyWith(
-        availableUsers: availableUsers,
-      ),
-    );
+    emit(state.copyWith(availableUsers: availableUsers));
   }
 
   /// Update selected services packages
@@ -667,36 +667,32 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     final List<ServicesPackage> selectedServicesPackages =
         List<ServicesPackage>.from(state.selectedServicesPackages);
 
-    selectedServicesPackages
-            .any((ServicesPackage p) => p.id == servicesPackage.id)
-        ? selectedServicesPackages
-            .removeWhere((ServicesPackage p) => p.id == servicesPackage.id)
+    selectedServicesPackages.any(
+          (ServicesPackage p) => p.id == servicesPackage.id,
+        )
+        ? selectedServicesPackages.removeWhere(
+            (ServicesPackage p) => p.id == servicesPackage.id,
+          )
         : selectedServicesPackages.add(servicesPackage);
 
     validateForm(
-      state.copyWith(
-        selectedServicesPackages: selectedServicesPackages,
-      ),
+      state.copyWith(selectedServicesPackages: selectedServicesPackages),
     );
   }
 
   /// Update [state.selectedSpecialist] with the given [specialist].
-  void onSelectSpecialist(String specialistId) => validateForm(
-        state.copyWith(
-          selectedSpecialistId: specialistId,
-        ),
-      );
+  void onSelectSpecialist(String specialistId) =>
+      validateForm(state.copyWith(selectedSpecialistId: specialistId));
 
   /// Update [state.isClintDataEnabled].
   void updateClintAvailability() => validateForm(
-        state.copyWith(
-          isClintDataEnabled: !state.isClintDataEnabled,
-        ),
-      );
+    state.copyWith(isClintDataEnabled: !state.isClintDataEnabled),
+  );
 
   void setClientName(String? name) {
     if (name != null) {
-      final Client client = state.client?.copyWith(
+      final Client client =
+          state.client?.copyWith(
             dialCode: state.selectedCountry.phoneCode,
             name: name,
           ) ??
@@ -708,7 +704,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   void setClientPhoneNumber(String? phoneNumber) {
     if (phoneNumber != null) {
-      final Client client = state.client?.copyWith(
+      final Client client =
+          state.client?.copyWith(
             dialCode: state.selectedCountry.phoneCode,
             phoneNumber: phoneNumber,
           ) ??
@@ -716,21 +713,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             phoneNumber: phoneNumber,
             dialCode: state.selectedCountry.phoneCode,
           );
-      validateForm(
-        state.copyWith(
-          client: client,
-        ),
-      );
+      validateForm(state.copyWith(client: client));
     }
   }
 
   void setClient(Client? client) {
     if (client != null) {
-      validateForm(
-        state.copyWith(
-          client: client,
-        ),
-      );
+      validateForm(state.copyWith(client: client));
     }
   }
 
@@ -738,21 +727,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     if (country != null) {
       final Client client =
           state.client?.copyWith(dialCode: country.phoneCode) ??
-              Client(dialCode: country.phoneCode);
-      validateForm(
-        state.copyWith(
-          selectedCountry: country,
-          client: client,
-        ),
-      );
+          Client(dialCode: country.phoneCode);
+      validateForm(state.copyWith(selectedCountry: country, client: client));
     }
   }
 
-  void updateRequestStatus(RequestStatus status) => emit(
-        state.copyWith(
-          requestStatus: status,
-        ),
-      );
+  void updateRequestStatus(RequestStatus status) =>
+      emit(state.copyWith(requestStatus: status));
 
   /// Validate the form.
   void validateForm(NewReservationState? customState) {
@@ -784,28 +765,26 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   }
 
   void onTimeChange() {
-    emit(
-      state.copyWith(
-        requestStatus: RequestStatus.initial,
-      ),
-    );
+    emit(state.copyWith(requestStatus: RequestStatus.initial));
   }
 
   void _updateDefaultPaymentMethod(PaymentMethod method) {
-    final UserPreferences userPreferences =
-        _userSettingsCubit.state.userPreferences.copyWith(
-      defaultPaymentMethod: method,
-    );
-    _appServices.updateUserPreferences(userPreferences).then(
-      (value) {},
-      onError: (error, stackTrace) {
-        logger.e(
-          'Error while updating user preferences.',
-          error: error,
-          stackTrace: stackTrace,
+    final UserPreferences userPreferences = _userSettingsCubit
+        .state
+        .userPreferences
+        .copyWith(defaultPaymentMethod: method);
+    _appServices
+        .updateUserPreferences(userPreferences)
+        .then(
+          (value) {},
+          onError: (error, stackTrace) {
+            logger.e(
+              'Error while updating user preferences.',
+              error: error,
+              stackTrace: stackTrace,
+            );
+          },
         );
-      },
-    );
   }
 
   /// Create a new reservation.
@@ -835,13 +814,12 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     );
 
     if (isDemoMode) {
-      return GetIt.I<AppServices>()
-          .appSettingsCache
+      return GetIt.I<AppServices>().appSettingsCache
           .addReservation(newReservation)
           .then((bool value) {
-        emit(state.copyWith(requestStatus: RequestStatus.success));
-        return Right<String, Reservation>(newReservation);
-      });
+            emit(state.copyWith(requestStatus: RequestStatus.success));
+            return Right<String, Reservation>(newReservation);
+          });
     } else {
       return _reservationRepository
           .createReservation(
@@ -851,8 +829,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             payViaNearpay: payViaNearpay,
           )
           .then(
-            (Either<ApiException, Tuple2<Reservation, Client?>> value) =>
-                value.fold(
+            (
+              Either<ApiException, Tuple2<Reservation, Client?>> value,
+            ) => value.fold(
               (ApiException l) {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
                 return Left<String, Reservation>(l.message);
@@ -908,8 +887,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
-    final Reservation? originalReservation =
-        compareWithOriginal ? state.originalReservation : state.reservation;
+    final Reservation? originalReservation = compareWithOriginal
+        ? state.originalReservation
+        : state.reservation;
     // Update the default payment method
     if (reservation.status.isCompleted) {
       _updateDefaultPaymentMethod(reservation.paymentMethod);
@@ -973,8 +953,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           payViaNearpay: payViaNearpay,
         )
         .then(
-          (Either<ApiException, Tuple2<Reservation, Client?>> value) =>
-              value.fold(
+          (
+            Either<ApiException, Tuple2<Reservation, Client?>> value,
+          ) => value.fold(
             (ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               return Left<String, Reservation>(l.message);
@@ -1022,11 +1003,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     }
     // Start or stop timer based on cashier mode
     if (value) {
-      emit(
-        state.copyWith(
-          isSelectedTimeAuto: true,
-        ),
-      );
+      emit(state.copyWith(isSelectedTimeAuto: true));
       startSelectedTimeTimer();
     } else {
       _timer?.cancel();
@@ -1034,56 +1011,59 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
     // Update user preferences
     try {
-      final UserPreferences userPreferences =
-          _userSettingsCubit.state.userPreferences.copyWith(
-        isCashierModeEnabled: value,
-      );
+      final UserPreferences userPreferences = _userSettingsCubit
+          .state
+          .userPreferences
+          .copyWith(isCashierModeEnabled: value);
 
-      _appServices.updateUserPreferences(userPreferences).then(
-        (value) {},
-        onError: (error, stackTrace) {
-          logger.e(
-            'Error while updating user preferences.',
-            error: error,
-            stackTrace: stackTrace,
+      _appServices
+          .updateUserPreferences(userPreferences)
+          .then(
+            (value) {},
+            onError: (error, stackTrace) {
+              logger.e(
+                'Error while updating user preferences.',
+                error: error,
+                stackTrace: stackTrace,
+              );
+            },
           );
-        },
-      );
     } catch (e, s) {
       logger.e('Error while submitting the changes.', error: e, stackTrace: s);
     }
   }
 
   void resetForm() => emit(
-        NewReservationState(
-          reservation: null,
-          moduleStatus: RequestStatus.ready,
-          selectedTime: DateTime.now(),
-          selectedSpecialistId: null,
-          selectedServices: <Service>[],
-          selectedServicesPackages: <ServicesPackage>[],
-          client: null,
-          isDone: true,
-          isClintDataEnabled: false,
-          availableServices: state.availableServices,
-          availableServicesPackages: state.availableServicesPackages,
-          foundedServices: List<Service>.from(state.availableServices),
-          foundedServicesPackages:
-              List<ServicesPackage>.from(state.availableServicesPackages),
-          availableUsers: state.availableUsers,
-          clients: state.clients,
-          selectedCountry: CountryHelper.getInitialPhoneCountry(),
-          originalReservation: null,
-          originalSelectedTime: null,
-          originalSpecialistId: null,
-          originalSelectedServices: null,
-          originalSelectedServicesPackages: null,
-          originalClient: null,
-          originalIsDone: null,
-          cashierMode: state.cashierMode,
-          isSelectedTimeAuto: true,
-        ),
-      );
+    NewReservationState(
+      reservation: null,
+      moduleStatus: RequestStatus.ready,
+      selectedTime: DateTime.now(),
+      selectedSpecialistId: null,
+      selectedServices: <Service>[],
+      selectedServicesPackages: <ServicesPackage>[],
+      client: null,
+      isDone: true,
+      isClintDataEnabled: false,
+      availableServices: state.availableServices,
+      availableServicesPackages: state.availableServicesPackages,
+      foundedServices: List<Service>.from(state.availableServices),
+      foundedServicesPackages: List<ServicesPackage>.from(
+        state.availableServicesPackages,
+      ),
+      availableUsers: state.availableUsers,
+      clients: state.clients,
+      selectedCountry: CountryHelper.getInitialPhoneCountry(),
+      originalReservation: null,
+      originalSelectedTime: null,
+      originalSpecialistId: null,
+      originalSelectedServices: null,
+      originalSelectedServicesPackages: null,
+      originalClient: null,
+      originalIsDone: null,
+      cashierMode: state.cashierMode,
+      isSelectedTimeAuto: true,
+    ),
+  );
 
   void setServicesPageIndex(int index) {
     emit(state.copyWith(servicesPageIndex: index));
@@ -1091,10 +1071,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   void updateSearchQuery(String query) {
     final String trimmedQuery = query.trim();
-    final List<Service> foundedServices =
-        state.availableServices.toList().search(trimmedQuery);
-    final List<ServicesPackage> foundedServicesPackages =
-        state.availableServicesPackages.toList().search(trimmedQuery);
+    final List<Service> foundedServices = state.availableServices
+        .toList()
+        .search(trimmedQuery);
+    final List<ServicesPackage> foundedServicesPackages = state
+        .availableServicesPackages
+        .toList()
+        .search(trimmedQuery);
     emit(
       state.copyWith(
         searchQuery: trimmedQuery,
@@ -1109,7 +1092,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   /// Returns [Right] with true if the device is a POS, [Left] with an error message otherwise.
   Future<Either<String, bool>> isCurrentDevicePos() async {
     await checkPosReadiness();
-    final bool posReadinessOk = state.hasNfc &&
+    final bool posReadinessOk =
+        state.hasNfc &&
         state.hasNecessaryPermissions &&
         state.isDeviceActivated;
     final bool nearpayInitialized = nearpayHelper?.isNearpayInitialized == true;
@@ -1124,20 +1108,17 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     }
   }
 
-  Future<Either<String, bool>> isCurrentPosActivated() async =>
-      _posRepository.isCurrentDevicePos(_appServices.deviceId ?? '').then(
-            (Either<ApiException, DeviceModel> value) => value.fold(
-              (ApiException l) => Left<String, bool>(l.message),
-              (DeviceModel r) {
-                emit(
-                  state.copyWith(
-                    isDeviceActivated: r.isSelected,
-                  ),
-                );
-                return Right<String, bool>(r.isSelected);
-              },
-            ),
-          );
+  Future<Either<String, bool>> isCurrentPosActivated() async => _posRepository
+      .isCurrentDevicePos(_appServices.deviceId ?? '')
+      .then(
+        (Either<ApiException, DeviceModel> value) => value.fold(
+          (ApiException l) => Left<String, bool>(l.message),
+          (DeviceModel r) {
+            emit(state.copyWith(isDeviceActivated: r.isSelected));
+            return Right<String, bool>(r.isSelected);
+          },
+        ),
+      );
 
   Future<Either<ApiException, PosProfile>> getPosProfile() async =>
       _posRepository.getPosProfile();
