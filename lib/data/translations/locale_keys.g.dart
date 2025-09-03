@@ -701,7 +701,6 @@ abstract class  LocaleKeys {
   static const enter_your_name = 'enter_your_name';
   static const enter_your_salon_name = 'enter_your_salon_name';
   static const logging_in = 'logging_in';
-  static const beard_shaving = 'beard_shaving';
   static const cheeks_wax = 'cheeks_wax';
   static const detox_for_hair_and_scalp = 'detox_for_hair_and_scalp';
   static const dye_long_hair = 'dye_long_hair';
