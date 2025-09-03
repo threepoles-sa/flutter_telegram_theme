@@ -96,7 +96,8 @@ class PaymentService {
       if (initError != null || _nearpayHelper == null) {
         logger.e('NearPay initialization error: $initError');
         await closeLoadingIndicator();
-        final String errorToReturn = initError ??
+        final String errorToReturn =
+            initError ??
             LocaleKeys.you_dont_have_permission_to_use_this_feature.tr();
         onSendTransactionFailure?.call(errorToReturn);
         return errorToReturn;
@@ -109,7 +110,8 @@ class PaymentService {
         logger.e('Owner phone number not found');
         await closeLoadingIndicator();
         onSendTransactionFailure?.call(
-            LocaleKeys.you_dont_have_permission_to_use_this_feature.tr());
+          LocaleKeys.you_dont_have_permission_to_use_this_feature.tr(),
+        );
         return LocaleKeys.you_dont_have_permission_to_use_this_feature.tr();
       }
 
@@ -130,14 +132,14 @@ class PaymentService {
       // Step 4: Bind reservation ID with Transaction UUID
       final Either<String, String> transactionIdResult =
           await _bindTransactionUuidWithReservation(
-        reservationId: reservation.id,
-      );
+            reservationId: reservation.id,
+          );
 
       if (transactionIdResult.isLeft()) {
         await closeLoadingIndicator();
-        final String transactionIdError = transactionIdResult
-            .swap()
-            .getOrElse(() => LocaleKeys.error_happened.tr());
+        final String transactionIdError = transactionIdResult.swap().getOrElse(
+          () => LocaleKeys.error_happened.tr(),
+        );
         onSendTransactionFailure?.call(transactionIdError);
         return transactionIdError;
       }
@@ -184,16 +186,16 @@ class PaymentService {
   /// Returns:
   /// - `true` if device is registered as POS
   /// - `false` if not registered or error occurred
-  Future<bool> isCurrentDevicePos({
-    required BuildContext context,
-  }) async {
+  Future<bool> isCurrentDevicePos({required BuildContext context}) async {
     try {
       final String? deviceId = _appServices.deviceId;
       if (deviceId == null) {
         return false;
       }
 
-      return await _posRepository.isCurrentDevicePos(deviceId).then(
+      return await _posRepository
+          .isCurrentDevicePos(deviceId)
+          .then(
             (Either<ApiException, DeviceModel> value) => value.fold(
               (ApiException error) => false,
               (DeviceModel device) => device.isSelected,
@@ -266,23 +268,24 @@ class PaymentService {
     }
 
     try {
-      final Either<String, NearpayHelper?> result =
-          await NearpayHelperImpl().initNearPay(
-        posProfile: posProfile,
-      );
+      final Either<String, NearpayHelper?> result = await NearpayHelperImpl()
+          .initNearPay(posProfile: posProfile);
 
-      return result.fold((String error) {
-        logger.w('NearPay initialization failed: $error');
-        return error;
-      }, (NearpayHelper? helper) {
-        // After a successful init, NearpayHelperImpl registers itself with GetIt
-        // Refresh local reference via getter
-        final NearpayHelper? updated = GetIt.I.getSafe<NearpayHelper>();
-        if (updated != null) {
-          logger.i('NearPay initialized successfully');
-        }
-        return null;
-      });
+      return result.fold(
+        (String error) {
+          logger.w('NearPay initialization failed: $error');
+          return error;
+        },
+        (NearpayHelper? helper) {
+          // After a successful init, NearpayHelperImpl registers itself with GetIt
+          // Refresh local reference via getter
+          final NearpayHelper? updated = GetIt.I.getSafe<NearpayHelper>();
+          if (updated != null) {
+            logger.i('NearPay initialized successfully');
+          }
+          return null;
+        },
+      );
     } catch (e, s) {
       logger.e('Error during NearPay initialization', error: e, stackTrace: s);
       return LocaleKeys.error_happened.tr();
@@ -334,33 +337,31 @@ class PaymentService {
 
       return await _nearpayHelper!
           .createPurchase(
-        amount: amount,
-        transactionUuid: transactionUuid,
-        onReaderFinished: () {
-          closeLoadingIndicator?.call();
-          onReaderFinished?.call();
-        },
-        onReaderWaiting: () {},
-        onReaderDisplayed: () => closeLoadingIndicator?.call(),
-        onSendTransactionFailure: onSendTransactionFailure,
-        onSendTransactionCompleted: onSendTransactionCompleted,
-        onReaderError: () {
-          // Optional: Handle reader error
-        },
-      )
-          .then(
-        (Either<String, void> value) {
-          // Close the loading indicator after a delay, to make sure loading sheet shows
-          Future<void>.delayed(
-            const Duration(seconds: 1),
-            () => closeLoadingIndicator?.call(),
-          );
-          return value.fold(
-            (String error) => error,
-            (void success) => null, // null means success
-          );
-        },
-      );
+            amount: amount,
+            transactionUuid: transactionUuid,
+            onReaderFinished: () {
+              closeLoadingIndicator?.call();
+              onReaderFinished?.call();
+            },
+            onReaderWaiting: () {},
+            onReaderDisplayed: () => closeLoadingIndicator?.call(),
+            onSendTransactionFailure: onSendTransactionFailure,
+            onSendTransactionCompleted: onSendTransactionCompleted,
+            onReaderError: () {
+              // Optional: Handle reader error
+            },
+          )
+          .then((Either<String, void> value) {
+            // Close the loading indicator after a delay, to make sure loading sheet shows
+            Future<void>.delayed(
+              const Duration(seconds: 1),
+              () => closeLoadingIndicator?.call(),
+            );
+            return value.fold(
+              (String error) => error,
+              (void success) => null, // null means success
+            );
+          });
     } catch (e, s) {
       logger.e('Error creating purchase request', error: e, stackTrace: s);
       return LocaleKeys.error_happened.tr();
@@ -371,11 +372,11 @@ class PaymentService {
   Future<PosProfile?> _getPosProfile() async {
     try {
       return await _posRepository.getPosProfile().then(
-            (Either<ApiException, PosProfile> value) => value.fold(
-              (ApiException error) => null,
-              (PosProfile profile) => profile,
-            ),
-          );
+        (Either<ApiException, PosProfile> value) => value.fold(
+          (ApiException error) => null,
+          (PosProfile profile) => profile,
+        ),
+      );
     } catch (e, s) {
       logger.e('Error getting POS profile', error: e, stackTrace: s);
       return null;
@@ -393,34 +394,36 @@ class PaymentService {
         salonId: '',
       );
 
-      return userRepository.getFilteredUsers(
-        statuses: <String>[],
-        roles: <String>[UserRole.admin.value],
-      ).then(
-        (Either<ApiException, List<User>> value) => value.fold(
-          (ApiException error) => null,
-          (List<User> users) {
-            if (users.isEmpty) {
-              return null;
-            }
+      return userRepository
+          .getFilteredUsers(
+            statuses: <String>[],
+            roles: <String>[UserRole.admin.value],
+          )
+          .then(
+            (Either<ApiException, List<User>> value) => value.fold(
+              (ApiException error) => null,
+              (List<User> users) {
+                if (users.isEmpty) {
+                  return null;
+                }
 
-            final String rawPhone = users.first.fullPhoneNumber.trim();
-            if (rawPhone.isEmpty) {
-              return null;
-            }
+                final String rawPhone = users.first.fullPhoneNumber.trim();
+                if (rawPhone.isEmpty) {
+                  return null;
+                }
 
-            // Basic phone validation: allow optional + and 7-20 digits
-            final RegExp phoneRegex = RegExp(r'^\+?\d{7,20}$');
-            if (!phoneRegex.hasMatch(rawPhone)) {
-              logger.w('Invalid owner phone number: $rawPhone');
-              return null;
-            }
+                // Basic phone validation: allow optional + and 7-20 digits
+                final RegExp phoneRegex = RegExp(r'^\+?\d{7,20}$');
+                if (!phoneRegex.hasMatch(rawPhone)) {
+                  logger.w('Invalid owner phone number: $rawPhone');
+                  return null;
+                }
 
-            // Ensure phone number starts with '+' for international format
-            return rawPhone.startsWith('+') ? rawPhone : '+$rawPhone';
-          },
-        ),
-      );
+                // Ensure phone number starts with '+' for international format
+                return rawPhone.startsWith('+') ? rawPhone : '+$rawPhone';
+              },
+            ),
+          );
     } catch (e, s) {
       logger.e('Error getting owner phone number', error: e, stackTrace: s);
       return null;
@@ -443,10 +446,7 @@ class PaymentService {
       if (!isUserAuth) {
         // Authenticate with OTP
         return await _nearpayHelper!
-            .authenticateWithOtp(
-              context,
-              mobile: phoneNumber,
-            )
+            .authenticateWithOtp(context, mobile: phoneNumber)
             .then(
               (Either<String, NearpayUser> value) => value.fold(
                 (String message) => message,
@@ -482,10 +482,10 @@ sealed class PaymentResult {
 
   /// Get error message if payment failed
   String? get errorMessage => switch (this) {
-        PaymentSuccess() => null,
-        PaymentFailure(errorMessage: final String msg) => msg,
-        PaymentInitializationFailed(errorMessage: final String msg) => msg,
-      };
+    PaymentSuccess() => null,
+    PaymentFailure(errorMessage: final String msg) => msg,
+    PaymentInitializationFailed(errorMessage: final String msg) => msg,
+  };
 }
 
 final class PaymentSuccess extends PaymentResult {

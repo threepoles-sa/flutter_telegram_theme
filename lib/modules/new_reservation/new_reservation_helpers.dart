@@ -4,8 +4,9 @@ final class NewReservationHelpers {
   NewReservationHelpers._();
 
   static final ShareekEventTags _eventTags = ShareekEventTags.instance;
-  static final EventSender? _eventSender =
-      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+  static final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
+      ? GetIt.I<EventSender>()
+      : null;
 
   /// Scrolls to a specific widget using its index in the ScrollablePositionedList
   static Future<void> _scrollToWidget({
@@ -165,8 +166,10 @@ final class NewReservationHelpers {
   }) async {
     onReservationCreated?.call(reservation);
 
-    final bool cashierMode =
-        context.read<NewReservationCubit>().state.cashierMode;
+    final bool cashierMode = context
+        .read<NewReservationCubit>()
+        .state
+        .cashierMode;
 
     if (cashierMode) {
       clientNameController.clear();
@@ -188,21 +191,19 @@ final class NewReservationHelpers {
       return;
     }
 
-    await appRouter.maybePop().then(
-      (bool value) {
-        context.mounted
-            ? _showReservationSuccessSheet(
-                context: context,
-                isEdit: isEdit,
-                appRouter: appRouter,
-                appServices: appServices,
-                specialist: specialist,
-                currency: currency,
-                reservation: reservation,
-              )
-            : null;
-      },
-    );
+    await appRouter.maybePop().then((bool value) {
+      context.mounted
+          ? _showReservationSuccessSheet(
+              context: context,
+              isEdit: isEdit,
+              appRouter: appRouter,
+              appServices: appServices,
+              specialist: specialist,
+              currency: currency,
+              reservation: reservation,
+            )
+          : null;
+    });
   }
 
   static Future<void> _showReservationSuccessSheet({
@@ -213,16 +214,15 @@ final class NewReservationHelpers {
     required String currency,
     required Reservation reservation,
     required bool isEdit,
-  }) async =>
-      CustomBottomSheet.showReservationSuccessSheet(
-        context: context,
-        appRouter: appRouter,
-        appServices: appServices,
-        specialist: specialist,
-        currency: currency,
-        reservation: reservation,
-        isEdit: isEdit,
-      );
+  }) async => CustomBottomSheet.showReservationSuccessSheet(
+    context: context,
+    appRouter: appRouter,
+    appServices: appServices,
+    specialist: specialist,
+    currency: currency,
+    reservation: reservation,
+    isEdit: isEdit,
+  );
 
   static Future<String?> handleNearPayPayment({
     required BuildContext context,
@@ -234,8 +234,8 @@ final class NewReservationHelpers {
     _updateRequestStatus(context, RequestStatus.loading);
 
     try {
-      final String? result =
-          await PaymentService.instance.processNearPayPayment(
+      final String?
+      result = await PaymentService.instance.processNearPayPayment(
         context: context,
         reservation: reservation,
         onReaderFinished: () {
@@ -293,7 +293,8 @@ final class NewReservationHelpers {
       required String currency,
       required Reservation reservation,
       Function(Reservation)? onReservationCreated,
-    }) handleConfirmedReservation,
+    })
+    handleConfirmedReservation,
     required void Function(Reservation reservation) handleCreatedReservation,
     Function(Reservation)? onReservationCreated,
     PaymentMethod? defaultPaymentMethod,
@@ -321,9 +322,7 @@ final class NewReservationHelpers {
           isEdit
               ? _eventTags.reservationUpdateAttempt
               : _eventTags.reservationCreateAttempt,
-          properties: <String, dynamic>{
-            'is_retrying': isRetrying,
-          },
+          properties: <String, dynamic>{'is_retrying': isRetrying},
         ),
       );
 
@@ -339,7 +338,8 @@ final class NewReservationHelpers {
         if (existingReservation.paymentStatus == PaymentStatus.failed ||
             existingReservation.paymentStatus == PaymentStatus.pending) {
           // Calculate updated total price
-          final double totalPrice = state.selectedServices.getTotalPrice +
+          final double totalPrice =
+              state.selectedServices.getTotalPrice +
               state.selectedServicesPackages.getTotalPrice;
 
           // Create updated reservation with current form data
@@ -351,8 +351,9 @@ final class NewReservationHelpers {
             totalPrice: totalPrice,
             services: state.selectedServices,
             servicesPackage: state.selectedServicesPackages,
-            status:
-                state.isDone ? ElementStatus.completed : ElementStatus.active,
+            status: state.isDone
+                ? ElementStatus.completed
+                : ElementStatus.active,
           );
 
           // Check if there are any changes to the reservation data
@@ -376,18 +377,18 @@ final class NewReservationHelpers {
                   payViaNearpay: true,
                 )
                 .then((Either<String, Reservation> result) {
-              result.fold(
-                (String error) {
-                  context.showErrorSnackBar(message: error);
-                  updateSuccess = false;
-                },
-                (Reservation reservation) {
-                  updateSuccess = true;
-                  // Update the state with the new reservation
-                  // The cubit should handle this internally
-                },
-              );
-            });
+                  result.fold(
+                    (String error) {
+                      context.showErrorSnackBar(message: error);
+                      updateSuccess = false;
+                    },
+                    (Reservation reservation) {
+                      updateSuccess = true;
+                      // Update the state with the new reservation
+                      // The cubit should handle this internally
+                    },
+                  );
+                });
 
             if (!updateSuccess || !context.mounted) {
               // Reset request status before returning
@@ -398,8 +399,10 @@ final class NewReservationHelpers {
             }
 
             // Get the updated reservation from state
-            final Reservation finalReservation =
-                context.read<NewReservationCubit>().state.reservation!;
+            final Reservation finalReservation = context
+                .read<NewReservationCubit>()
+                .state
+                .reservation!;
 
             // Calculate the new actual price after changes
             final double totalServicesPrice =
@@ -428,13 +431,13 @@ final class NewReservationHelpers {
             // Ask for payment information again since there are changes
             final Tuple4<PaymentMethod, double, double, bool>? paymentResult =
                 await CustomBottomSheet.showPaymentSheet(
-              context: context,
-              currency: currency,
-              actualPrice: actualPrice,
-              defaultPaymentMethod: defaultPaymentMethod,
-              enableNearpay: enableNearpay,
-              timeout: enableNearpay ? const Duration(minutes: 3) : null,
-            );
+                  context: context,
+                  currency: currency,
+                  actualPrice: actualPrice,
+                  defaultPaymentMethod: defaultPaymentMethod,
+                  enableNearpay: enableNearpay,
+                  timeout: enableNearpay ? const Duration(minutes: 3) : null,
+                );
 
             if (paymentResult == null) {
               _updateRequestStatus(context, RequestStatus.ready);
@@ -454,15 +457,15 @@ final class NewReservationHelpers {
             }
 
             // Update reservation with new payment information
-            final Reservation paymentUpdatedReservation =
-                finalReservation.copyWith(
-              paymentMethod: selectedPaymentMethod,
-              totalPriceCash: cash,
-              totalPriceCredit: credit,
-              totalPrice: totalPaid,
-              paidPrice: actualPrice,
-              discount: actualPrice - (cash + credit),
-            );
+            final Reservation paymentUpdatedReservation = finalReservation
+                .copyWith(
+                  paymentMethod: selectedPaymentMethod,
+                  totalPriceCash: cash,
+                  totalPriceCredit: credit,
+                  totalPrice: totalPaid,
+                  paidPrice: actualPrice,
+                  discount: actualPrice - (cash + credit),
+                );
 
             // Update the reservation with payment information
             bool paymentUpdateSuccess = false;
@@ -474,16 +477,16 @@ final class NewReservationHelpers {
                   payViaNearpay: useNearpay,
                 )
                 .then((Either<String, Reservation> result) {
-              result.fold(
-                (String error) {
-                  context.showErrorSnackBar(message: error);
-                  paymentUpdateSuccess = false;
-                },
-                (Reservation reservation) {
-                  paymentUpdateSuccess = true;
-                },
-              );
-            });
+                  result.fold(
+                    (String error) {
+                      context.showErrorSnackBar(message: error);
+                      paymentUpdateSuccess = false;
+                    },
+                    (Reservation reservation) {
+                      paymentUpdateSuccess = true;
+                    },
+                  );
+                });
 
             if (!paymentUpdateSuccess || !context.mounted) {
               if (context.mounted) {
@@ -493,8 +496,10 @@ final class NewReservationHelpers {
             }
 
             // Get the final updated reservation
-            final Reservation finalUpdatedReservation =
-                context.read<NewReservationCubit>().state.reservation!;
+            final Reservation finalUpdatedReservation = context
+                .read<NewReservationCubit>()
+                .state
+                .reservation!;
 
             if (useNearpay) {
               // Handle NearPay payment
@@ -523,20 +528,20 @@ final class NewReservationHelpers {
                 },
                 onSendTransactionCompleted:
                     (TransactionResponse response) async {
-                  if (context.mounted) {
-                    await handleConfirmedReservation(
-                      context: context,
-                      reservation: finalUpdatedReservation.copyWith(
-                        status: ElementStatus.completed,
-                        paymentStatus: PaymentStatus.succeeded,
-                      ),
-                      appRouter: appRouter,
-                      onReservationCreated: onReservationCreated,
-                      currency: currency,
-                      specialist: specialist,
-                    );
-                  }
-                },
+                      if (context.mounted) {
+                        await handleConfirmedReservation(
+                          context: context,
+                          reservation: finalUpdatedReservation.copyWith(
+                            status: ElementStatus.completed,
+                            paymentStatus: PaymentStatus.succeeded,
+                          ),
+                          appRouter: appRouter,
+                          onReservationCreated: onReservationCreated,
+                          currency: currency,
+                          specialist: specialist,
+                        );
+                      }
+                    },
               );
             } else {
               // Handle non-NearPay payment (direct completion)
@@ -605,9 +610,7 @@ final class NewReservationHelpers {
               isEdit
                   ? _eventTags.reservationUpdateFailure
                   : _eventTags.reservationCreateFailure,
-              properties: <String, dynamic>{
-                'reason': 'no_changes',
-              },
+              properties: <String, dynamic>{'reason': 'no_changes'},
             ),
           );
 
@@ -624,7 +627,8 @@ final class NewReservationHelpers {
           orElse: () => kNullUser,
         );
 
-        final bool isServiceSelectionInvalid = state.selectedServices.isEmpty &&
+        final bool isServiceSelectionInvalid =
+            state.selectedServices.isEmpty &&
             state.selectedServicesPackages.isEmpty &&
             state.isDone;
 
@@ -632,8 +636,8 @@ final class NewReservationHelpers {
 
         final bool isServiceRequiredButNotSelected =
             !(salonSettings.enableBookWithoutService) &&
-                state.selectedServices.isEmpty &&
-                state.selectedServicesPackages.isEmpty;
+            state.selectedServices.isEmpty &&
+            state.selectedServicesPackages.isEmpty;
 
         final bool isClientPhoneMissing =
             state.isClintDataEnabled && clientPhoneController.text.isEmpty;
@@ -644,9 +648,7 @@ final class NewReservationHelpers {
               isEdit
                   ? _eventTags.reservationUpdateFailure
                   : _eventTags.reservationCreateFailure,
-              properties: <String, dynamic>{
-                'reason': 'client_phone_missing',
-              },
+              properties: <String, dynamic>{'reason': 'client_phone_missing'},
             ),
           );
           CustomSnackBar.warning(
@@ -797,15 +799,14 @@ final class NewReservationHelpers {
           return;
         }
 
-        final double totalPrice = state.selectedServices.getTotalPrice +
+        final double totalPrice =
+            state.selectedServices.getTotalPrice +
             state.selectedServicesPackages.getTotalPrice;
         Reservation newReservation = state.reservation != null
             ? state.reservation!.copyWith(
                 specialistId: state.selectedSpecialistId,
                 startTime: state.selectedTime,
-                finishTime: state.selectedTime.add(
-                  const Duration(minutes: 10),
-                ),
+                finishTime: state.selectedTime.add(const Duration(minutes: 10)),
                 paidPrice: totalPrice,
                 status: state.isDone
                     ? ElementStatus.completed
@@ -826,9 +827,7 @@ final class NewReservationHelpers {
                 totalTax: totalPrice * 0.15,
                 tax: 0.15,
                 startTime: state.selectedTime,
-                finishTime: state.selectedTime.add(
-                  const Duration(minutes: 10),
-                ),
+                finishTime: state.selectedTime.add(const Duration(minutes: 10)),
                 status: state.isDone
                     ? ElementStatus.completed
                     : ElementStatus.active,
@@ -856,10 +855,8 @@ final class NewReservationHelpers {
               .read<NewReservationCubit>()
               .isCurrentDevicePos()
               .then(
-                (Either<String, bool> value) => value.fold(
-                  (String error) => false,
-                  (bool isPos) => isPos,
-                ),
+                (Either<String, bool> value) =>
+                    value.fold((String error) => false, (bool isPos) => isPos),
               );
 
           if (!context.mounted) {
@@ -869,13 +866,13 @@ final class NewReservationHelpers {
 
           final Tuple4<PaymentMethod, double, double, bool>? paymentResult =
               await CustomBottomSheet.showPaymentSheet(
-            context: context,
-            currency: currency,
-            actualPrice: actualPrice,
-            defaultPaymentMethod: defaultPaymentMethod,
-            enableNearpay: enableNearpay,
-            timeout: enableNearpay ? const Duration(minutes: 3) : null,
-          );
+                context: context,
+                currency: currency,
+                actualPrice: actualPrice,
+                defaultPaymentMethod: defaultPaymentMethod,
+                enableNearpay: enableNearpay,
+                timeout: enableNearpay ? const Duration(minutes: 3) : null,
+              );
 
           if (paymentResult == null) {
             _updateRequestStatus(context, RequestStatus.ready);
@@ -914,22 +911,19 @@ final class NewReservationHelpers {
                   compareWithOriginal: true,
                   payViaNearpay: useNearpay,
                 )
-                .then(
-              (Either<String, Reservation> value) {
-                value.fold(
-                  (String message) => context.showErrorSnackBar(
-                    message: message,
-                  ),
-                  (Reservation reservation) {
-                    isSuccess = true;
-                    newReservation = reservation;
-                    if (useNearpay) {
-                      handleCreatedReservation(reservation);
-                    }
-                  },
-                );
-              },
-            );
+                .then((Either<String, Reservation> value) {
+                  value.fold(
+                    (String message) =>
+                        context.showErrorSnackBar(message: message),
+                    (Reservation reservation) {
+                      isSuccess = true;
+                      newReservation = reservation;
+                      if (useNearpay) {
+                        handleCreatedReservation(reservation);
+                      }
+                    },
+                  );
+                });
           } else {
             await context
                 .read<NewReservationCubit>()
@@ -944,22 +938,19 @@ final class NewReservationHelpers {
                   ),
                   payViaNearpay: useNearpay,
                 )
-                .then(
-              (Either<String, Reservation> value) {
-                value.fold(
-                  (String message) => context.showErrorSnackBar(
-                    message: message,
-                  ),
-                  (Reservation reservation) {
-                    isSuccess = true;
-                    newReservation = reservation;
-                    if (useNearpay) {
-                      handleCreatedReservation(reservation);
-                    }
-                  },
-                );
-              },
-            );
+                .then((Either<String, Reservation> value) {
+                  value.fold(
+                    (String message) =>
+                        context.showErrorSnackBar(message: message),
+                    (Reservation reservation) {
+                      isSuccess = true;
+                      newReservation = reservation;
+                      if (useNearpay) {
+                        handleCreatedReservation(reservation);
+                      }
+                    },
+                  );
+                });
           }
 
           if (isSuccess && context.mounted) {
@@ -990,20 +981,20 @@ final class NewReservationHelpers {
                 },
                 onSendTransactionCompleted:
                     (TransactionResponse response) async {
-                  if (context.mounted) {
-                    await handleConfirmedReservation(
-                      context: context,
-                      reservation: newReservation.copyWith(
-                        status: ElementStatus.completed,
-                        paymentStatus: PaymentStatus.succeeded,
-                      ),
-                      appRouter: appRouter,
-                      onReservationCreated: onReservationCreated,
-                      currency: currency,
-                      specialist: specialist,
-                    );
-                  }
-                },
+                      if (context.mounted) {
+                        await handleConfirmedReservation(
+                          context: context,
+                          reservation: newReservation.copyWith(
+                            status: ElementStatus.completed,
+                            paymentStatus: PaymentStatus.succeeded,
+                          ),
+                          appRouter: appRouter,
+                          onReservationCreated: onReservationCreated,
+                          currency: currency,
+                          specialist: specialist,
+                        );
+                      }
+                    },
               );
             } else {
               // Handle non-NearPay payment
@@ -1028,13 +1019,9 @@ final class NewReservationHelpers {
                   payViaNearpay: false,
                 )
                 .then(
-                  (
-                    Either<String, Reservation> value,
-                  ) =>
-                      value.fold(
-                    (String message) => context.showErrorSnackBar(
-                      message: message,
-                    ),
+                  (Either<String, Reservation> value) => value.fold(
+                    (String message) =>
+                        context.showErrorSnackBar(message: message),
                     (Reservation reservation) => handleConfirmedReservation(
                       context: context,
                       reservation: reservation,
@@ -1050,13 +1037,9 @@ final class NewReservationHelpers {
                 .read<NewReservationCubit>()
                 .createReservation(newReservation, payViaNearpay: false)
                 .then(
-                  (
-                    Either<String, Reservation> value,
-                  ) =>
-                      value.fold(
-                    (String message) => context.showErrorSnackBar(
-                      message: message,
-                    ),
+                  (Either<String, Reservation> value) => value.fold(
+                    (String message) =>
+                        context.showErrorSnackBar(message: message),
                     (Reservation reservation) => handleConfirmedReservation(
                       context: context,
                       reservation: reservation,
@@ -1109,8 +1092,9 @@ final class NewReservationHelpers {
 
     String searchQuery = '';
     final List<Service> selectedService = state.selectedServices.toList();
-    final List<ServicesPackage> selectedServicesPackages =
-        state.selectedServicesPackages.toList();
+    final List<ServicesPackage> selectedServicesPackages = state
+        .selectedServicesPackages
+        .toList();
     final List<Service> availableServices = state.availableServices;
     final List<ServicesPackage> availableServicesPackages =
         state.availableServicesPackages;
@@ -1124,12 +1108,10 @@ final class NewReservationHelpers {
       height: size.height * 0.8,
       title: LocaleKeys.select_service_and_package.tr(),
       widget: (BuildContext sheetContext) => StatefulBuilder(
-        builder: (
-          BuildContext context,
-          setter,
-        ) {
-          final List<Service> foundedServices =
-              availableServices.search(searchQuery);
+        builder: (BuildContext context, setter) {
+          final List<Service> foundedServices = availableServices.search(
+            searchQuery,
+          );
           final List<ServicesPackage> foundedServicesPackages =
               availableServicesPackages.search(searchQuery);
           final bool hasPackagesWithNegativeDiscount = foundedServicesPackages
@@ -1138,48 +1120,38 @@ final class NewReservationHelpers {
           return Column(
             children: <Widget>[
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 12.0,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 12.0),
                 child: LayoutBuilder(
-                  builder: (
-                    BuildContext context,
-                    BoxConstraints constraints,
-                  ) =>
+                  builder: (BuildContext context, BoxConstraints constraints) =>
                       ToggleButtons(
-                    isSelected: <bool>[
-                      pageIndex == 0,
-                      pageIndex == 1,
-                    ],
-                    constraints: BoxConstraints.expand(
-                      width: constraints.maxWidth * 0.45,
-                    ),
-                    onPressed: (int selected) {
-                      pageIndex = selected;
-                      // searchQuery = selected == 0 ? '' : searchQuery;
-                      pageController.animateToPage(
-                        selected,
-                        duration: kThemeAnimationDuration,
-                        curve: Curves.easeInOut,
-                      );
-                    },
-                    children: <Widget>[
-                      ToggleOption(
-                        isSelected: pageIndex == 0,
-                        title: LocaleKeys.services.tr(),
+                        isSelected: <bool>[pageIndex == 0, pageIndex == 1],
+                        constraints: BoxConstraints.expand(
+                          width: constraints.maxWidth * 0.45,
+                        ),
+                        onPressed: (int selected) {
+                          pageIndex = selected;
+                          // searchQuery = selected == 0 ? '' : searchQuery;
+                          pageController.animateToPage(
+                            selected,
+                            duration: kThemeAnimationDuration,
+                            curve: Curves.easeInOut,
+                          );
+                        },
+                        children: <Widget>[
+                          ToggleOption(
+                            isSelected: pageIndex == 0,
+                            title: LocaleKeys.services.tr(),
+                          ),
+                          ToggleOption(
+                            isSelected: pageIndex == 1,
+                            title: LocaleKeys.services_packages.tr(),
+                          ),
+                        ],
                       ),
-                      ToggleOption(
-                        isSelected: pageIndex == 1,
-                        title: LocaleKeys.services_packages.tr(),
-                      ),
-                    ],
-                  ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 18.0,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 18.0),
                 child: BorderlessTextField(
                   labelWidget: Text(
                     LocaleKeys.search_by_service_or_package_name.tr(),
@@ -1188,9 +1160,8 @@ final class NewReservationHelpers {
                       fontSize: 17,
                     ),
                   ),
-                  onChanged: (String value) => setter(
-                    () => searchQuery = value,
-                  ),
+                  onChanged: (String value) =>
+                      setter(() => searchQuery = value),
                   suffixWidget: state.searchQuery.isNotEmpty
                       ? IconButton(
                           onPressed: () {
@@ -1199,15 +1170,9 @@ final class NewReservationHelpers {
                                 .updateSearchQuery('');
                             searchController.clear();
                           },
-                          icon: const Icon(
-                            Icons.close,
-                            color: kBlackColor,
-                          ),
+                          icon: const Icon(Icons.close, color: kBlackColor),
                         )
-                      : const Icon(
-                          Icons.search,
-                          color: kBlackColor,
-                        ),
+                      : const Icon(Icons.search, color: kBlackColor),
                 ),
               ),
 
@@ -1249,87 +1214,79 @@ final class NewReservationHelpers {
                   child: PageView(
                     controller: pageController,
                     onPageChanged: (int page) {
-                      setter(
-                        () {
-                          pageIndex = page;
-                          // searchQuery = page == 0 ? '' : searchQuery;
-                        },
-                      );
+                      setter(() {
+                        pageIndex = page;
+                        // searchQuery = page == 0 ? '' : searchQuery;
+                      });
                     },
                     children: <Widget>[
                       ListView(
-                        children: foundedServices.map(
-                          (Service service) {
-                            final bool isSelected = selectedService.any(
-                              (Service s) => s.id == service.id,
-                            );
-                            return ServiceListTile(
-                              currency: currency,
-                              service: service,
-                              isSelected: isSelected,
-                              onTap: () => setter(
-                                () => isSelected
-                                    ? selectedService.removeWhere(
-                                        (Service s) => s.id == service.id,
-                                      )
-                                    : selectedService.add(service),
-                              ),
-                            );
-                          },
-                        ).toList(),
+                        children: foundedServices.map((Service service) {
+                          final bool isSelected = selectedService.any(
+                            (Service s) => s.id == service.id,
+                          );
+                          return ServiceListTile(
+                            currency: currency,
+                            service: service,
+                            isSelected: isSelected,
+                            onTap: () => setter(
+                              () => isSelected
+                                  ? selectedService.removeWhere(
+                                      (Service s) => s.id == service.id,
+                                    )
+                                  : selectedService.add(service),
+                            ),
+                          );
+                        }).toList(),
                       ),
                       ListView(
-                        children: foundedServicesPackages.map(
-                          (ServicesPackage servicePackage) {
-                            final bool isSelected =
-                                selectedServicesPackages.any(
-                              (ServicesPackage s) => s.id == servicePackage.id,
-                            );
-                            return ServiceListTile(
-                              currency: currency,
-                              service: servicePackage,
-                              isSelected: isSelected,
-                              onTap: () => setter(
-                                () => isSelected
-                                    ? selectedServicesPackages.removeWhere(
-                                        (ServicesPackage s) =>
-                                            s.id == servicePackage.id,
-                                      )
-                                    : selectedServicesPackages
-                                        .add(servicePackage),
+                        children: foundedServicesPackages.map((
+                          ServicesPackage servicePackage,
+                        ) {
+                          final bool isSelected = selectedServicesPackages.any(
+                            (ServicesPackage s) => s.id == servicePackage.id,
+                          );
+                          return ServiceListTile(
+                            currency: currency,
+                            service: servicePackage,
+                            isSelected: isSelected,
+                            onTap: () => setter(
+                              () => isSelected
+                                  ? selectedServicesPackages.removeWhere(
+                                      (ServicesPackage s) =>
+                                          s.id == servicePackage.id,
+                                    )
+                                  : selectedServicesPackages.add(
+                                      servicePackage,
+                                    ),
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              side: BorderSide(
+                                color: servicePackage.hasNegativeDiscount
+                                    ? Colors.orange
+                                    : Colors.white,
+                                width: servicePackage.hasNegativeDiscount
+                                    ? 1
+                                    : 0,
                               ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                side: BorderSide(
-                                  color: servicePackage.hasNegativeDiscount
-                                      ? Colors.orange
-                                      : Colors.white,
-                                  width: servicePackage.hasNegativeDiscount
-                                      ? 1
-                                      : 0,
-                                ),
-                              ),
-                            );
-                          },
-                        ).toList(),
+                            ),
+                          );
+                        }).toList(),
                       ),
                     ],
                   ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 18.0,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 18.0),
                 child: ElevatedButton(
-                  child: Text(
-                    LocaleKeys.save_options.tr(),
-                  ),
+                  child: Text(LocaleKeys.save_options.tr()),
                   onPressed: () =>
                       Navigator.pop(context, <String, List<Object>>{
-                    'selectedServices': selectedService,
-                    'selectedServicesPackages': selectedServicesPackages,
-                  }),
+                        'selectedServices': selectedService,
+                        'selectedServicesPackages': selectedServicesPackages,
+                      }),
                 ),
               ),
             ],
@@ -1343,11 +1300,11 @@ final class NewReservationHelpers {
       final Map<String, List<Object>>? data = value;
       if (data != null) {
         context.read<NewReservationCubit>().updateSelectedServices(
-              data['selectedServices'] as List<Service>,
-            );
+          data['selectedServices'] as List<Service>,
+        );
         context.read<NewReservationCubit>().updateSelectedServicesPackages(
-              data['selectedServicesPackages'] as List<ServicesPackage>,
-            );
+          data['selectedServicesPackages'] as List<ServicesPackage>,
+        );
       }
     });
   }
@@ -1361,6 +1318,12 @@ final class NewReservationHelpers {
     if (context.mounted) {
       try {
         final NewReservationCubit cubit = context.read<NewReservationCubit>();
+
+        if (cubit.state.reservation == null ||
+            cubit.state.reservation?.paymentStatus != PaymentStatus.succeeded) {
+          return;
+        }
+
         final Reservation updatedReservation = reservation.copyWith(
           paymentStatus: status,
         );
@@ -1377,10 +1340,7 @@ final class NewReservationHelpers {
   }
 
   /// Updates the request status in the cubit state
-  static void _updateRequestStatus(
-    BuildContext context,
-    RequestStatus status,
-  ) {
+  static void _updateRequestStatus(BuildContext context, RequestStatus status) {
     if (context.mounted) {
       try {
         final NewReservationCubit cubit = context.read<NewReservationCubit>();

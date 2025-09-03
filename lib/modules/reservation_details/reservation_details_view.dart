@@ -482,53 +482,63 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                   // Edit button
                   BlocBuilder<ReservationDetailsCubit, ReservationDetailsState>(
                     builder:
-                        (
-                          BuildContext context,
-                          ReservationDetailsState state,
-                        ) => state.reservation?.status.isActive == true
-                        ? GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => isFunctionActionAccessible()
-                                ? appRouter.push(
-                                    NewReservationRoute(
-                                      initReservation: state.reservation,
-                                      onReservationCreated:
-                                          (Reservation reservation) {
-                                            context
-                                                .read<ReservationDetailsCubit>()
-                                                .setReservation(reservation);
-                                            widget.onReservationUpdated?.call(
-                                              reservation,
-                                            );
-                                          },
-                                    ),
-                                  )
-                                : null,
-                            child: RichText(
-                              text: TextSpan(
-                                children: <InlineSpan>[
-                                  const WidgetSpan(
-                                    child: Padding(
-                                      padding: EdgeInsetsDirectional.only(
-                                        end: 8.0,
+                        (BuildContext context, ReservationDetailsState state) {
+                          final bool canEdit =
+                              state.reservation?.status.isActive == true;
+                          if (!canEdit) return kEmptyWidget;
+                          final bool isLoading = state.requestStatus.isLoading;
+                          return Opacity(
+                            opacity: isLoading ? 0.5 : 1.0,
+                            child: IgnorePointer(
+                              ignoring: isLoading,
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => isFunctionActionAccessible()
+                                    ? appRouter.push(
+                                        NewReservationRoute(
+                                          initReservation: state.reservation,
+                                          onReservationCreated:
+                                              (Reservation reservation) {
+                                                context
+                                                    .read<
+                                                      ReservationDetailsCubit
+                                                    >()
+                                                    .setReservation(
+                                                      reservation,
+                                                    );
+                                                widget.onReservationUpdated
+                                                    ?.call(reservation);
+                                              },
+                                        ),
+                                      )
+                                    : null,
+                                child: RichText(
+                                  text: TextSpan(
+                                    children: <InlineSpan>[
+                                      const WidgetSpan(
+                                        child: Padding(
+                                          padding: EdgeInsetsDirectional.only(
+                                            end: 8.0,
+                                          ),
+                                          child: Icon(
+                                            Icons.edit_outlined,
+                                            color: kDarkWhiteColor500,
+                                          ),
+                                        ),
                                       ),
-                                      child: Icon(
-                                        Icons.edit_outlined,
-                                        color: kDarkWhiteColor500,
+                                      TextSpan(
+                                        text: LocaleKeys.edit.tr(),
+                                        style: textTheme.bodyLarge?.copyWith(
+                                          color: kDarkWhiteColor500,
+                                        ),
                                       ),
-                                    ),
+                                    ],
                                   ),
-                                  TextSpan(
-                                    text: LocaleKeys.edit.tr(),
-                                    style: textTheme.bodyLarge?.copyWith(
-                                      color: kDarkWhiteColor500,
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
                             ),
-                          )
-                        : kEmptyWidget,
+                          );
+                        },
                   ),
                   kHorizontalSpace,
                 ],
@@ -990,21 +1000,25 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                   flex: 2,
                                   child: ElevatedButton(
                                     style: kRedElevatedOutlinedButtonTheme,
-                                    onPressed: () {
-                                      _eventSender?.addItemClickEvent(
-                                        properties: <String, dynamic>{
-                                          'item_type': 'reservation_action',
-                                          'action': 'cancel',
-                                          'reservation_id': reservation.id,
-                                          'specialist_id':
-                                              reservation.specialistId,
-                                        },
-                                      );
+                                    onPressed: state.requestStatus.isLoading
+                                        ? null
+                                        : () {
+                                            _eventSender?.addItemClickEvent(
+                                              properties: <String, dynamic>{
+                                                'item_type':
+                                                    'reservation_action',
+                                                'action': 'cancel',
+                                                'reservation_id':
+                                                    reservation.id,
+                                                'specialist_id':
+                                                    reservation.specialistId,
+                                              },
+                                            );
 
-                                      if (isFunctionActionAccessible()) {
-                                        onCancel(context);
-                                      }
-                                    },
+                                            if (isFunctionActionAccessible()) {
+                                              onCancel(context);
+                                            }
+                                          },
                                     child: Text(
                                       LocaleKeys.cancel_reservation.tr(),
                                       textAlign: TextAlign.center,
@@ -1162,8 +1176,12 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                           text: LocaleKeys.confirm.tr(),
                                           onLoadingText: LocaleKeys.confirming
                                               .tr(),
-                                          isLoading: false,
+                                          isLoading:
+                                              state.requestStatus.isLoading,
                                           onPressed: () {
+                                            if (state.requestStatus.isLoading) {
+                                              return;
+                                            }
                                             _eventSender?.addItemClickEvent(
                                               properties: <String, dynamic>{
                                                 'item_type':
@@ -1175,11 +1193,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                                     reservation.specialistId,
                                               },
                                             );
-
-                                            if (isFunctionActionAccessible() &&
-                                                !state
-                                                    .requestStatus
-                                                    .isLoading) {
+                                            if (isFunctionActionAccessible()) {
                                               onConfirmReservation(context);
                                             }
                                           },
