@@ -1059,4 +1059,20 @@ abstract class LocaleKeys {
   static const only_salon_manager_can_show_subscriptions_history = 'only_salon_manager_can_show_subscriptions_history';
   static const payment_canceled = 'payment_canceled';
   static const you_cannot_use_card_scanner = 'you_cannot_use_card_scanner';
+  static const premium_feature = 'premium_feature';
+  static const get_the_feature = 'get_the_feature';
+  static const premium_supervisor_assignment = 'premium_supervisor_assignment';
+  static const premium_contract_termination = 'premium_contract_termination';
+  static const premium_contract_editing = 'premium_contract_editing';
+  static const premium_contract_details = 'premium_contract_details';
+  static const premium_incentives_management = 'premium_incentives_management';
+  static const premium_contract_history = 'premium_contract_history';
+  static const premium_service_packages = 'premium_service_packages';
+  static const premium_service_package_creation = 'premium_service_package_creation';
+  static const premium_account_switching = 'premium_account_switching';
+  static const premium_financial_management = 'premium_financial_management';
+  static const premium_financial_filtering = 'premium_financial_filtering';
+  static const premium_purchase_analytics = 'premium_purchase_analytics';
+  static const premium_specialist_editing_supervisor = 'premium_specialist_editing_supervisor';
+  static const premium_contract_creation = 'premium_contract_creation';
 }

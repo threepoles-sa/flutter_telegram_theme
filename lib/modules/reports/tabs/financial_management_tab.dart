@@ -181,6 +181,9 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
                   ),
                 ),
               ],
+            ).withPremiumOverlay(
+              description:
+                  LocaleKeys.premium_financial_management.tr(),
             ),
           ),
         ),
@@ -207,8 +210,7 @@ class _FinancialFilterHeader extends StatelessWidget {
     required this.easyRefreshController,
     required this.eventTags,
     this.eventSender,
-    Key? key,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -248,61 +250,65 @@ class _FinancialFilterHeader extends StatelessWidget {
               title: filter.periodFilter != null
                   ? filter.periodFilter!.title.tr()
                   : '${startDate.formatDate(dateFormat: dateFormat)} - ${endDate.formatDate(dateFormat: dateFormat)}',
-              onTap: () {
-                eventSender?.addEvent(
-                  AnalyticsEvent(
-                    eventTags.itemClicked,
-                    properties: <String, dynamic>{
-                      'item_type': 'report_filter',
-                      'filter_type': 'financial',
-                      'filter': filter.toString(),
+              onTap: () => PremiumHelper.wrapMethodWithPremium(
+                () {
+                  eventSender?.addEvent(
+                    AnalyticsEvent(
+                      eventTags.itemClicked,
+                      properties: <String, dynamic>{
+                        'item_type': 'report_filter',
+                        'filter_type': 'financial',
+                        'filter': filter.toString(),
+                      },
+                    ),
+                  );
+
+                  CustomBottomSheet.filterDatePicker(
+                    context: context,
+                    showPredefinedRanges: true,
+                    maxDate: DateTime.now(),
+                    isDateFilterFixed: filter.isDateFilterFixed,
+                    periodFilter: filter.periodFilter,
+                    startDate: filter.startDate,
+                    endDate: filter.endDate,
+                    onConfirm: (
+                      DateTime? startDate,
+                      DateTime? endDate,
+                      PeriodFilter? periodFilter,
+                      bool isDateFilterFixed,
+                      bool isAllMonthsSelected,
+                    ) {
+                      final DateTime? startDateX = periodFilter != null
+                          ? periodFilter.startDate
+                          : startDate;
+                      final DateTime? endDateX =
+                          periodFilter != null ? periodFilter.endDate : endDate;
+
+                      final int difference = (endDateX ?? DateTime.now())
+                          .difference(startDateX ?? DateTime.now())
+                          .inDays;
+
+                      context.read<ReportsCubit>().setFinancialReportFilterData(
+                            state.financialTabFilterData.copyWith(
+                              startDate: startDate,
+                              endDate: endDate,
+                              isDateFilterFixed: isDateFilterFixed,
+                              isAllMonthsSelected: isAllMonthsSelected,
+                              periodFilter: periodFilter,
+                              clearPeriodFilter: periodFilter == null,
+                              groupBy:
+                                  difference > 30 ? GroupBy.month : GroupBy.day,
+                            ),
+                          );
+
+                      // Call refresh
+                      easyRefreshController.callRefresh();
                     },
-                  ),
-                );
-
-                return CustomBottomSheet.filterDatePicker(
-                  context: context,
-                  showPredefinedRanges: true,
-                  maxDate: DateTime.now(),
-                  isDateFilterFixed: filter.isDateFilterFixed,
-                  periodFilter: filter.periodFilter,
-                  startDate: filter.startDate,
-                  endDate: filter.endDate,
-                  onConfirm: (
-                    DateTime? startDate,
-                    DateTime? endDate,
-                    PeriodFilter? periodFilter,
-                    bool isDateFilterFixed,
-                    bool isAllMonthsSelected,
-                  ) {
-                    final DateTime? startDateX = periodFilter != null
-                        ? periodFilter.startDate
-                        : startDate;
-                    final DateTime? endDateX =
-                        periodFilter != null ? periodFilter.endDate : endDate;
-
-                    final int difference = (endDateX ?? DateTime.now())
-                        .difference(startDateX ?? DateTime.now())
-                        .inDays;
-
-                    context.read<ReportsCubit>().setFinancialReportFilterData(
-                          state.financialTabFilterData.copyWith(
-                            startDate: startDate,
-                            endDate: endDate,
-                            isDateFilterFixed: isDateFilterFixed,
-                            isAllMonthsSelected: isAllMonthsSelected,
-                            periodFilter: periodFilter,
-                            clearPeriodFilter: periodFilter == null,
-                            groupBy:
-                                difference > 30 ? GroupBy.month : GroupBy.day,
-                          ),
-                        );
-
-                    // Call refresh
-                    easyRefreshController.callRefresh();
-                  },
-                );
-              },
+                  );
+                },
+                context: context,
+                description: LocaleKeys.premium_financial_filtering.tr(),
+              ),
             ),
           ),
         );
@@ -323,8 +329,7 @@ class _FinancialBarChart extends StatelessWidget {
     required this.currency,
     required this.chartsTextStyle,
     required this.textDirection,
-    Key? key,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) => BlocBuilder<ReportsCubit, ReportsState>(
@@ -457,10 +462,11 @@ class _FinancialBarChart extends StatelessWidget {
                         int rodIndex,
                       ) {
                         String dateLabel = '';
-                        final dates = groupToDates[group.x] ?? [];
+                        final List<DateTime> dates =
+                            groupToDates[group.x] ?? <DateTime>[];
                         if (dates.isNotEmpty) {
                           // Show only the date for the selected bar (rodIndex)
-                          final date = dates.length > rodIndex
+                          final DateTime date = dates.length > rodIndex
                               ? dates[rodIndex]
                               : dates.first;
                           dateLabel = date.formatDate(dateFormat: dateFormat);
@@ -500,8 +506,7 @@ class _FinancialBarChart extends StatelessWidget {
 /// Widget for the most revenue specialists card list.
 class _MostRevenueSpecialistsCard extends StatelessWidget {
   final String currency;
-  const _MostRevenueSpecialistsCard({required this.currency, Key? key})
-      : super(key: key);
+  const _MostRevenueSpecialistsCard({required this.currency});
 
   @override
   Widget build(BuildContext context) {

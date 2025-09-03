@@ -20,11 +20,13 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/cubit/services_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -40,8 +42,8 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
-part 'services_tab.dart';
 part 'services_packages_tab.dart';
+part 'services_tab.dart';
 
 @RoutePage()
 class ServicesManagementView extends StatefulWidget {
@@ -365,7 +367,9 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                 context
                                     .read<ServicesManagementCubit>()
                                     .setServiceStatus(
-                                        service, !service.isActive);
+                                      service,
+                                      !service.isActive,
+                                    );
                                 _eventSender?.addEvent(
                                   AnalyticsEvent(
                                     _eventTags.itemClicked,
@@ -432,7 +436,9 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                 context
                                     .read<ServicesManagementCubit>()
                                     .setServicePackageStatus(
-                                        package, !package.isActive);
+                                      package,
+                                      !package.isActive,
+                                    );
                                 _eventSender?.addEvent(
                                   AnalyticsEvent(
                                     _eventTags.itemClicked,
@@ -456,7 +462,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                               loadingWidget: loadingWidget(),
                               appRouter: appRouter,
                               onServicesChanged: widget.onServicesChanged,
-                            ),
+                            ).withPremiumOverlay(description: LocaleKeys.premium_service_packages.tr()),
                           ),
                         ],
                       ),
@@ -516,21 +522,30 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                         ),
                                       );
                                     } else {
-                                      await appRouter.push(
-                                        ServicesPackageEditingRoute(
-                                          availableServices:
-                                              state.selectedServices,
-                                          onPackageCreated:
-                                              (ServicesPackage? value) {
-                                            if (value != null) {
-                                              context
-                                                  .read<
-                                                      ServicesManagementCubit>()
-                                                  .addNewServicePackage(value);
-                                              widget.onServicesChanged?.call();
-                                            }
-                                          },
-                                        ),
+                                      PremiumHelper.wrapMethodWithPremium(
+                                        () {
+                                          appRouter.push(
+                                            ServicesPackageEditingRoute(
+                                              availableServices:
+                                                  state.selectedServices,
+                                              onPackageCreated:
+                                                  (ServicesPackage? value) {
+                                                if (value != null) {
+                                                  context
+                                                      .read<
+                                                          ServicesManagementCubit>()
+                                                      .addNewServicePackage(
+                                                        value,
+                                                      );
+                                                  widget.onServicesChanged
+                                                      ?.call();
+                                                }
+                                              },
+                                            ),
+                                          );
+                                        },
+                                        context: context,
+                                        description: LocaleKeys.premium_service_package_creation.tr(),
                                       );
                                     }
                                   }

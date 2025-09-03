@@ -17,6 +17,7 @@ import 'package:salon_template/helper/auth_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/switch_account/cubit/switch_account_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -119,7 +120,7 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                       physics: const NeverScrollableScrollPhysics(),
                       gridDelegate: gridSettings,
                       children: List<Widget>.generate(
-                        6,
+                        12,
                         (int index) => Container(
                           width: 100,
                           // height: 100,
@@ -438,7 +439,7 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                           )
                           .toList(),
                     ),
-            ),
+            ).withPremiumOverlay(description: LocaleKeys.premium_account_switching.tr()),
           ),
         ),
       ),

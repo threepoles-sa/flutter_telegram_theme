@@ -61,6 +61,7 @@ final class AppStrings {
   static const String faceIdImage = 'assets/images/face_id.svg';
   static const String googleMapBGImage = 'assets/images/google_maps.png';
   static const String successLottie = 'assets/images/success_lottie.json';
+  static const String premiumLottie = 'assets/lottie/premium.json';
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';
   static const String almaraiBoldFontPath =

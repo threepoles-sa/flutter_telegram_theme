@@ -606,20 +606,16 @@ class ListsView extends StatelessWidget {
                             getRowItem(
                               onTap: () async {
                                 final int initialIndex =
-                                    (state.salon.status == SalonStatus.active)
-                                        ? 1
-                                        : 0;
-                                final bool? shouldRefresh = await context
-                                    .pushRoute(
+                                    (state.salon.subscription != null) ? 1 : 0;
+                                final bool? shouldRefresh =
+                                    await context.pushRoute(
                                   SubscriptionsRoute(
                                     initialIndex: initialIndex,
                                   ),
                                 );
-                                
+
                                 if (context.mounted && shouldRefresh == true) {
-                                  context
-                                      .read<ListsCubit>()
-                                      .refreshUserData();
+                                  context.read<ListsCubit>().refreshUserData();
                                 }
                               },
                               title: LocaleKeys.subscriptions.tr(),

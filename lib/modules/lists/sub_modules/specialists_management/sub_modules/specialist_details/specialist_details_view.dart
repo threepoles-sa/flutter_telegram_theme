@@ -19,10 +19,12 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/cubit/specialist_details_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
@@ -469,31 +471,56 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                   ),
                                 ),
                                 trailing: Switch(
+                                  thumbIcon:
+                                      WidgetStateProperty.resolveWith<Icon?>(
+                                    (Set<WidgetState> states) => Icon(
+                                      Icons.workspace_premium,
+                                      color:
+                                          states.contains(WidgetState.selected)
+                                              ? kPrimaryColor
+                                              : Colors.white,
+                                      size: 16,
+                                    ),
+                                  ),
+                                  thumbColor:
+                                      WidgetStateProperty.resolveWith<Color>(
+                                    (Set<WidgetState> states) =>
+                                        states.contains(WidgetState.selected)
+                                            ? kWhiteColor
+                                            : Colors.grey.shade400,
+                                  ),
                                   value: state.specialist.role.isSupervisor,
-                                  onChanged: (bool value) {
-                                    if (!isFunctionActionAccessible()) {
-                                      return;
-                                    }
-                                    context
-                                        .read<SpecialistDetailsCubit>()
-                                        .changeSupervisorStatus(
-                                          isSupervisor: value,
-                                        )
-                                        .then(
-                                          (
-                                            Either<ApiException, User> value,
-                                          ) =>
-                                              value.fold(
-                                            (ApiException l) =>
-                                                context.showErrorSnackBar(
-                                              message: l.message,
+                                  onChanged: (bool value) =>
+                                      PremiumHelper.wrapMethodWithPremium(
+                                    () {
+                                      if (!isFunctionActionAccessible()) {
+                                        return;
+                                      }
+                                      context
+                                          .read<SpecialistDetailsCubit>()
+                                          .changeSupervisorStatus(
+                                            isSupervisor: value,
+                                          )
+                                          .then(
+                                            (
+                                              Either<ApiException, User> value,
+                                            ) =>
+                                                value.fold(
+                                              (ApiException l) =>
+                                                  context.showErrorSnackBar(
+                                                message: l.message,
+                                              ),
+                                              (User r) => widget
+                                                  .onSpecialistUpdated
+                                                  ?.call(r),
                                             ),
-                                            (User r) => widget
-                                                .onSpecialistUpdated
-                                                ?.call(r),
-                                          ),
-                                        );
-                                  },
+                                          );
+                                    },
+                                    context: context,
+                                    description: LocaleKeys
+                                        .premium_supervisor_assignment
+                                        .tr(),
+                                  ),
                                 ),
                               ),
                             ),
@@ -716,12 +743,20 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                         if (isDeactivateContractsEnabled)
                                           GestureDetector(
                                             behavior: HitTestBehavior.opaque,
-                                            onTap: () =>
+                                            onTap: () => PremiumHelper
+                                                .wrapMethodWithPremium(
+                                              () {
                                                 _showDeleteContractConfirmation(
+                                                  context: context,
+                                                  textTheme: textTheme,
+                                                  elevatedButtonStyle:
+                                                      elevatedButtonStyle,
+                                                );
+                                              },
                                               context: context,
-                                              textTheme: textTheme,
-                                              elevatedButtonStyle:
-                                                  elevatedButtonStyle,
+                                              description: LocaleKeys
+                                                  .premium_contract_termination
+                                                  .tr(),
                                             ),
                                             child: Row(
                                               children: <Widget>[
@@ -751,37 +786,45 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                         if (isActive)
                                           GestureDetector(
                                             behavior: HitTestBehavior.opaque,
-                                            onTap: () async {
-                                              if (!isFunctionActionAccessible()) {
-                                                return;
-                                              }
-                                              await appRouter.push<Contract?>(
-                                                NewContractRoute(
-                                                  specialistId:
-                                                      widget.specialist.id ??
-                                                          '',
+                                            onTap: () => PremiumHelper
+                                                .wrapMethodWithPremium(
+                                              () async {
+                                                if (!isFunctionActionAccessible()) {
+                                                  return;
+                                                }
+                                                await appRouter.push<Contract?>(
+                                                  NewContractRoute(
+                                                    specialistId:
+                                                        widget.specialist.id ??
+                                                            '',
 
-                                                  // Only active contract
-                                                  latestContract:
-                                                      latestContract,
-                                                  onContractAdded: (
-                                                    Contract contract,
-                                                  ) {
-                                                    context
-                                                        .read<
-                                                            SpecialistDetailsCubit>()
-                                                        .addContract(
-                                                          contract,
-                                                        );
-                                                    context.showSuccessSnackBar(
-                                                      message: LocaleKeys
-                                                          .updated_successfully
-                                                          .tr(),
-                                                    );
-                                                  },
-                                                ),
-                                              );
-                                            },
+                                                    // Only active contract
+                                                    latestContract:
+                                                        latestContract,
+                                                    onContractAdded: (
+                                                      Contract contract,
+                                                    ) {
+                                                      context
+                                                          .read<
+                                                              SpecialistDetailsCubit>()
+                                                          .addContract(
+                                                            contract,
+                                                          );
+                                                      context
+                                                          .showSuccessSnackBar(
+                                                        message: LocaleKeys
+                                                            .updated_successfully
+                                                            .tr(),
+                                                      );
+                                                    },
+                                                  ),
+                                                );
+                                              },
+                                              context: context,
+                                              description: LocaleKeys
+                                                  .premium_contract_editing
+                                                  .tr(),
+                                            ),
                                             child: Row(
                                               children: <Widget>[
                                                 const Icon(
@@ -960,6 +1003,9 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                             timeFormat: timeFormat,
                                             dateFormat: dateFormat,
                                           ),
+                              ).withPremiumOverlay(
+                                description:
+                                    LocaleKeys.premium_contract_details.tr(),
                               ),
                             );
                           },
@@ -1157,6 +1203,9 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                 ],
                               );
                             },
+                          ).withPremiumOverlay(
+                            description:
+                                LocaleKeys.premium_incentives_management.tr(),
                           ),
                         ),
                         kVerticalSpace,
@@ -1344,6 +1393,9 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                           ],
                                         );
                             },
+                          ).withPremiumOverlay(
+                            description:
+                                LocaleKeys.premium_contract_history.tr(),
                           ),
                         ),
                       ],
