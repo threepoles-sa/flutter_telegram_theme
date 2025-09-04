@@ -13,10 +13,13 @@ class PosReadinessCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final bool isReady = state.posProfile?.status.isActive == true &&
+    final bool isCountrySupported = state.posProfile?.nearPayCountry != null;
+    final bool isReady =
+        state.posProfile?.status.isActive == true &&
         state.hasNfc &&
         state.hasNecessaryPermissions &&
-        state.isDeviceActivated;
+        state.isDeviceActivated &&
+        isCountrySupported;
 
     final bool isLoading = state.posReadinessStatus.isLoading;
 
@@ -66,67 +69,76 @@ class PosReadinessCard extends StatelessWidget {
             child: isReady
                 ? const SizedBox.shrink(key: Key('ready_state'))
                 : isLoading
-                    ? LoadingAnimationWidget.fourRotatingDots(
-                        key: const Key('loading_animation'),
-                        size: 40,
-                        color: context.appTheme.primaryColor,
-                      )
-                    : IconButton(
-                        onPressed: () async {
-                          final String? error = await context
-                              .read<NewReservationCubit>()
-                              .checkPosReadiness(
-                                onPermissionDenied: () =>
-                                    CustomSnackBar.warning(
-                                  context,
-                                  clearOldSnack: true,
-                                  message: LocaleKeys
-                                      .you_need_to_grant_permissions_to_enable_smart_pay
-                                      .tr(),
-                                  duration: const Duration(seconds: 30),
-                                  actionText: LocaleKeys.open_settings.tr(),
-                                  onPressed: () => openAppSettings(),
-                                ),
-                              );
+                ? LoadingAnimationWidget.fourRotatingDots(
+                    key: const Key('loading_animation'),
+                    size: 40,
+                    color: context.appTheme.primaryColor,
+                  )
+                : IconButton(
+                    onPressed: () async {
+                      final String? error = await context
+                          .read<NewReservationCubit>()
+                          .checkPosReadiness(
+                            onPermissionDenied: () => CustomSnackBar.warning(
+                              context,
+                              clearOldSnack: true,
+                              message: LocaleKeys
+                                  .you_need_to_grant_permissions_to_enable_smart_pay
+                                  .tr(),
+                              duration: const Duration(seconds: 30),
+                              actionText: LocaleKeys.open_settings.tr(),
+                              onPressed: () => openAppSettings(),
+                            ),
+                          );
 
-                          if (error != null && context.mounted) {
-                            context.showErrorSnackBar(
-                              message: error,
-                            );
-                          }
-                        },
-                        icon: const Icon(
-                          Icons.refresh,
-                          color: kPrimaryColor,
-                          size: 20,
-                        ),
-                        tooltip: LocaleKeys.check_again.tr(),
-                      ),
+                      if (error != null && context.mounted) {
+                        context.showErrorSnackBar(message: error);
+                      }
+                    },
+                    icon: const Icon(
+                      Icons.refresh,
+                      color: kPrimaryColor,
+                      size: 20,
+                    ),
+                    tooltip: LocaleKeys.check_again.tr(),
+                  ),
           ),
         ],
       ),
       body: !isReady
           ? Column(
               spacing: 16,
-              children: (state.posProfile != null &&
+              children:
+                  (state.posProfile != null &&
                       state.posProfile?.status.isActive != true)
                   ? <Widget>[
                       _buildIssueChip(
                         context,
                         icon: Icons.account_circle,
-                        title: LocaleKeys.smart_pay_inactive_for_your_salon.tr(),
+                        title: LocaleKeys.smart_pay_inactive_for_your_salon
+                            .tr(),
                         onTap: isCurrentUserAdmin
                             ? () => context.router.push(
-                                  PosManagementRoute(
-                                    deviceSelectionCallback:
-                                        (DeviceModel device) async =>
-                                            context
-                                                .read<NewReservationCubit>()
-                                                .isCurrentPosActivated(),
-                                  ),
-                                )
+                                PosManagementRoute(
+                                  deviceSelectionCallback:
+                                      (DeviceModel device) async => context
+                                          .read<NewReservationCubit>()
+                                          .isCurrentPosActivated(),
+                                ),
+                              )
                             : null,
-                      )
+                      ),
+                    ]
+                  : !isCountrySupported
+                  ? <Widget>[
+                      _buildIssueChip(
+                        context,
+                        icon: Icons.public_off,
+                        title: LocaleKeys
+                            .sorry_the_current_version_doesnt_support_smart_pay_in_your_country
+                            .tr(),
+                        onTap: null, // Not actionable by user
+                      ),
                     ]
                   : <Widget>[
                       if (!state.hasNfc)
@@ -155,8 +167,7 @@ class PosReadinessCard extends StatelessWidget {
                           onTap: () => context
                               .read<NewReservationCubit>()
                               .hasPosPermissions(
-                                onPermissionDenied: () =>
-                                    CustomSnackBar.warning(
+                                onPermissionDenied: () => CustomSnackBar.warning(
                                   context,
                                   clearOldSnack: true,
                                   message: LocaleKeys
@@ -175,13 +186,13 @@ class PosReadinessCard extends StatelessWidget {
                           title: LocaleKeys.this_device_not_activated.tr(),
                           onTap: isCurrentUserAdmin
                               ? () => context.router.push(
-                                    PosManagementRoute(
-                                      deviceSelectionCallback:
-                                          (DeviceModel device) async => context
-                                              .read<NewReservationCubit>()
-                                              .isCurrentPosActivated(),
-                                    ),
-                                  )
+                                  PosManagementRoute(
+                                    deviceSelectionCallback:
+                                        (DeviceModel device) async => context
+                                            .read<NewReservationCubit>()
+                                            .isCurrentPosActivated(),
+                                  ),
+                                )
                               : null,
                         ),
                     ],
@@ -235,11 +246,7 @@ class PosReadinessCard extends StatelessWidget {
                 ),
               ),
               if (isClickable)
-                const Icon(
-                  Icons.arrow_forward_ios,
-                  size: 12,
-                  color: kRedColor,
-                ),
+                const Icon(Icons.arrow_forward_ios, size: 12, color: kRedColor),
             ],
           ),
         ),

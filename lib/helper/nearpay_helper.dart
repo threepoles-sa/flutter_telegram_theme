@@ -14,6 +14,7 @@ import 'package:flutter_terminal_sdk/models/terminal_response.dart';
 import 'package:get_it/get_it.dart';
 import 'package:nfc_manager/nfc_manager.dart';
 import 'package:salon_template/constants/env.dart';
+import 'package:salon_template/data/extensions/pos_profile_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -197,19 +198,16 @@ class NearpayHelperImpl implements NearpayHelper {
     VoidCallback? onLocationPermissionDenied,
   }) async {
     try {
-      // // Available only in SA.
-      // Country? supportedCountry;
-      // for (final Country country in Country.values) {
-      //   if (posProfile.countryCode == country.name) {
-      //     supportedCountry = country;
-      //   }
-      // }
+      // Available only in SA.
+      Country? supportedCountry = posProfile.nearPayCountry;
 
-      // if (supportedCountry == null) {
-      //   return Left<String, NearpayHelper?>(
-      //     LocaleKeys.error_happened.tr(),
-      //   );
-      // }
+      if (supportedCountry == null) {
+        return Left<String, NearpayHelper?>(
+          LocaleKeys
+              .sorry_the_current_version_doesnt_support_smart_pay_in_your_country
+              .tr(),
+        );
+      }
 
       // If the SDK is already initialized, avoid re-initialization and ensure
       // our helper is registered in GetIt. If a different instance was
@@ -267,7 +265,7 @@ class NearpayHelperImpl implements NearpayHelper {
             : Environment.sandbox,
         googleCloudProjectNumber: Env.googleCloudProjectNumber,
         huaweiSafetyDetectApiKey: 'your_api_key',
-        country: Country.sa,
+        country: supportedCountry,
       );
 
       return Right<String, NearpayHelper?>(this);

@@ -123,8 +123,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     } else {
       // Need POS profile to initialize NearPay
       try {
-        final Either<ApiException, PosProfile> posResult = await _posRepository
-            .getPosProfile();
+        final Either<ApiException, PosProfile> posResult =
+            await getPosProfile();
 
         posResult.fold(
           (ApiException err) {
@@ -209,7 +209,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       // Concurrently get profile and check device activation; capture any ApiException messages
       await Future.wait(<Future<void>>[
         // Get POS profile
-        _posRepository.getPosProfile().then(
+        getPosProfile().then(
           (Either<ApiException, PosProfile> value) => value.fold(
             (ApiException error) => errorMessage ??= error.message,
             (PosProfile profile) => posProfile = profile,
@@ -443,7 +443,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             ),
           ),
 
-      _posRepository.getPosProfile().then(
+      getPosProfile().then(
         (Either<ApiException, PosProfile> value) => value.fold(
           (ApiException l) => logger.e('Get POS profile error: ${l.message}'),
           (PosProfile r) => posProfile = r,

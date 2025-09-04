@@ -27,6 +27,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
+import 'package:salon_template/data/extensions/pos_profile_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_package_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
@@ -112,8 +113,9 @@ class _NewReservationViewState extends State<NewReservationView> {
     ),
   );
 
-  late final TextEditingController clientNameController =
-      TextEditingController(text: widget.initReservation?.client?.name);
+  late final TextEditingController clientNameController = TextEditingController(
+    text: widget.initReservation?.client?.name,
+  );
 
   late final TextEditingController clientPhoneController =
       TextEditingController(text: widget.initReservation?.client?.phoneNumber);
@@ -169,8 +171,10 @@ class _NewReservationViewState extends State<NewReservationView> {
 
   @override
   Widget build(BuildContext context) {
-    const EdgeInsetsGeometry widgetPadding =
-        EdgeInsets.symmetric(vertical: 12, horizontal: 26);
+    const EdgeInsetsGeometry widgetPadding = EdgeInsets.symmetric(
+      vertical: 12,
+      horizontal: 26,
+    );
     final Size size = context.mediaQuery.size;
 
     return Container(
@@ -191,9 +195,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                 final NewReservationCubit cubit = NewReservationCubit(
                   appServices,
                   userSettingsCubit,
-                  PosRepository(
-                    apiBaseHelper: apiBaseHelper,
-                  ),
+                  PosRepository(apiBaseHelper: apiBaseHelper),
                   ReservationRepository(
                     salonId: appServices.salon?.id,
                     userId: appServices.user?.id,
@@ -213,20 +215,23 @@ class _NewReservationViewState extends State<NewReservationView> {
                   isDemoMode: isDemoMode,
                   reservation: widget.initReservation,
                   client: widget.initReservation?.client,
-                  availableServices:
-                      isDemoMode ? DummyData.services : <Service>[],
+                  availableServices: isDemoMode
+                      ? DummyData.services
+                      : <Service>[],
                   availableServicesPackages: isDemoMode
                       ? DummyData.servicesPackages
                       : <ServicesPackage>[],
-                  availableUsers:
-                      isDemoMode ? DummyData.usersWithoutAdmin : <User>[],
+                  availableUsers: isDemoMode
+                      ? DummyData.usersWithoutAdmin
+                      : <User>[],
                 );
                 cubit
                     .insertSalonData(
                       userPreferences:
                           GetIt.I<UserSettingsCubit>().state.userPreferences,
-                      currentSpecialistId:
-                          user.role.isSpecialist ? user.id : null,
+                      currentSpecialistId: user.role.isSpecialist
+                          ? user.id
+                          : null,
                     )
                     .then(
                       (Either<String, NewReservationState> value) => value.fold(
@@ -247,11 +252,13 @@ class _NewReservationViewState extends State<NewReservationView> {
                           final Reservation? reservation = state.reservation;
                           if (reservation != null) {
                             // Set client data, if it exists
-                            dateFieldController.text =
-                                reservation.startTime.formatDate(
-                              dateFormat: userSettingsCubit
-                                  .state.userPreferences.dateFormat,
-                            );
+                            dateFieldController.text = reservation.startTime
+                                .formatDate(
+                                  dateFormat: userSettingsCubit
+                                      .state
+                                      .userPreferences
+                                      .dateFormat,
+                                );
                             if (reservation.client != null) {
                               clientNameController.text =
                                   reservation.client?.name ?? '';
@@ -274,40 +281,44 @@ class _NewReservationViewState extends State<NewReservationView> {
             ),
             BlocProvider<UserSettingsCubit>.value(value: userSettingsCubit),
           ],
-          child: BlocSelector<UserSettingsCubit, UserSettingsState,
-              Tuple2<String, SalonSettings>>(
-            selector: (UserSettingsState state) =>
-                Tuple2<String, SalonSettings>(
-              state.userPreferences.dateFormat,
-              state.salonSettings ?? const SalonSettings(),
-            ),
-            builder: (
-              BuildContext context,
-              Tuple2<String, SalonSettings> settings,
-            ) {
-              final String dateFormat = settings.value1;
-              final SalonSettings salonSettings = settings.value2;
-              final String currency =
-                  salonSettings.currency.symbol ?? salonSettings.currency.code;
+          child:
+              BlocSelector<
+                UserSettingsCubit,
+                UserSettingsState,
+                Tuple2<String, SalonSettings>
+              >(
+                selector: (UserSettingsState state) =>
+                    Tuple2<String, SalonSettings>(
+                      state.userPreferences.dateFormat,
+                      state.salonSettings ?? const SalonSettings(),
+                    ),
+                builder: (BuildContext context, Tuple2<String, SalonSettings> settings) {
+                  final String dateFormat = settings.value1;
+                  final SalonSettings salonSettings = settings.value2;
+                  final String currency =
+                      salonSettings.currency.symbol ??
+                      salonSettings.currency.code;
 
-              return BlocBuilder<NewReservationCubit, NewReservationState>(
-                buildWhen: (
-                  NewReservationState previous,
-                  NewReservationState current,
-                ) =>
-                    previous.moduleStatus != current.moduleStatus,
-                builder: (BuildContext context, NewReservationState state) =>
-                    state.moduleStatus.isLoading
-                        ? const Center(
-                            child: CircularProgressIndicator(),
-                          )
+                  return BlocBuilder<NewReservationCubit, NewReservationState>(
+                    buildWhen:
+                        (
+                          NewReservationState previous,
+                          NewReservationState current,
+                        ) => previous.moduleStatus != current.moduleStatus,
+                    builder:
+                        (
+                          BuildContext context,
+                          NewReservationState state,
+                        ) => state.moduleStatus.isLoading
+                        ? const Center(child: CircularProgressIndicator())
                         : NewReservationMainLayout(
                             isEdit: isEdit,
                             dateFormat: dateFormat,
                             isFunctionActionAccessible:
                                 isFunctionActionAccessible,
-                            isTablet: ResponsiveBreakpoints.of(context)
-                                .largerOrEqualTo(TABLET),
+                            isTablet: ResponsiveBreakpoints.of(
+                              context,
+                            ).largerOrEqualTo(TABLET),
                             state: state,
                             user: user,
                             currency: currency,
@@ -325,91 +336,96 @@ class _NewReservationViewState extends State<NewReservationView> {
                             servicesKey: servicesKey,
                             specialistKey: specialistKey,
                             clientKey: clientKey,
-                            pickServices: ({
-                              required BuildContext context,
-                              required String currency,
-                              required NewReservationState state,
-                            }) =>
-                                NewReservationHelpers.pickServices(
-                              context: context,
-                              state: state,
-                              currency: currency,
-                              clientNameController: clientNameController,
-                              clientPhoneController: clientPhoneController,
-                            ),
-                            onConfirmReservation: (
-                              BuildContext ctx,
-                              SalonSettings salonSettings, {
-                              bool isRetrying = false,
-                            }) =>
-                                NewReservationHelpers.onConfirmReservation(
-                              context: ctx,
-                              salonSettings: salonSettings,
-                              isEdit: isEdit,
-                              appServices: appServices,
-                              clientNameController: clientNameController,
-                              clientPhoneController: clientPhoneController,
-                              clientPhoneFocusNode: clientPhoneFocusNode,
-                              clientFormKey: clientFormKey,
-                              dateFieldController: dateFieldController,
-                              defaultPaymentMethod: userSettingsCubit
-                                  .state.userPreferences.defaultPaymentMethod,
-                              isRetrying: isRetrying,
-                              itemScrollController: itemScrollController,
-                              servicesKey: servicesKey,
-                              specialistKey: specialistKey,
-                              clientKey: clientKey,
-                              handleCreatedReservation:
-                                  (Reservation createdReservation) =>
-                                      widget.onReservationCreated?.call(
-                                createdReservation,
-                              ),
-                              handleConfirmedReservation: ({
-                                required BuildContext context,
-                                required StackRouter appRouter,
-                                required User specialist,
-                                required String currency,
-                                required Reservation reservation,
-                                Function(Reservation)? onReservationCreated,
-                              }) =>
-                                  NewReservationHelpers
-                                      .handleConfirmedReservation(
-                                context: context,
-                                appRouter: appRouter,
-                                specialist: specialist,
-                                currency: currency,
-                                reservation: reservation,
-                                isEdit: isEdit,
-                                onReservationCreated: (
-                                  Reservation reservation,
-                                ) async {
-                                  if (reservation.paymentStatus != null &&
-                                      reservation.paymentStatus !=
-                                          PaymentStatus.unknown) {
-                                    logger.i(
-                                        'Waiting for order confirmation... ${reservation.paymentStatus}, ID: ${reservation.id}');
-                                    // Wait for confirm order in the database
-                                    await Future.delayed(
-                                      const Duration(seconds: 2),
-                                    );
-                                  }
-                                  widget.onReservationCreated?.call(
-                                    reservation,
-                                  );
+                            pickServices:
+                                ({
+                                  required BuildContext context,
+                                  required String currency,
+                                  required NewReservationState state,
+                                }) => NewReservationHelpers.pickServices(
+                                  context: context,
+                                  state: state,
+                                  currency: currency,
+                                  clientNameController: clientNameController,
+                                  clientPhoneController: clientPhoneController,
+                                ),
+                            onConfirmReservation:
+                                (
+                                  BuildContext ctx,
+                                  SalonSettings salonSettings, {
+                                  bool isRetrying = false,
+                                }) => NewReservationHelpers.onConfirmReservation(
+                                  context: ctx,
+                                  salonSettings: salonSettings,
+                                  isEdit: isEdit,
+                                  appServices: appServices,
+                                  clientNameController: clientNameController,
+                                  clientPhoneController: clientPhoneController,
+                                  clientPhoneFocusNode: clientPhoneFocusNode,
+                                  clientFormKey: clientFormKey,
+                                  dateFieldController: dateFieldController,
+                                  defaultPaymentMethod: userSettingsCubit
+                                      .state
+                                      .userPreferences
+                                      .defaultPaymentMethod,
+                                  isRetrying: isRetrying,
+                                  itemScrollController: itemScrollController,
+                                  servicesKey: servicesKey,
+                                  specialistKey: specialistKey,
+                                  clientKey: clientKey,
+                                  handleCreatedReservation:
+                                      (Reservation createdReservation) => widget
+                                          .onReservationCreated
+                                          ?.call(createdReservation),
+                                  handleConfirmedReservation:
+                                      ({
+                                        required BuildContext context,
+                                        required StackRouter appRouter,
+                                        required User specialist,
+                                        required String currency,
+                                        required Reservation reservation,
+                                        Function(Reservation)?
+                                        onReservationCreated,
+                                      }) => NewReservationHelpers.handleConfirmedReservation(
+                                        context: context,
+                                        appRouter: appRouter,
+                                        specialist: specialist,
+                                        currency: currency,
+                                        reservation: reservation,
+                                        isEdit: isEdit,
+                                        onReservationCreated:
+                                            (Reservation reservation) async {
+                                              if (reservation.paymentStatus !=
+                                                      null &&
+                                                  reservation.paymentStatus !=
+                                                      PaymentStatus.unknown) {
+                                                logger.i(
+                                                  'Waiting for order confirmation... ${reservation.paymentStatus}, ID: ${reservation.id}',
+                                                );
+                                                // Wait for confirm order in the database
+                                                await Future.delayed(
+                                                  const Duration(seconds: 2),
+                                                );
+                                              }
+                                              widget.onReservationCreated?.call(
+                                                reservation,
+                                              );
 
-                                  isEdit = false;
-                                },
-                                appServices: appServices,
-                                clientNameController: clientNameController,
-                                clientPhoneController: clientPhoneController,
-                                clientPhoneFocusNode: clientPhoneFocusNode,
-                                clientFormKey: clientFormKey,
-                              ),
-                            ),
+                                              isEdit = false;
+                                            },
+                                        appServices: appServices,
+                                        clientNameController:
+                                            clientNameController,
+                                        clientPhoneController:
+                                            clientPhoneController,
+                                        clientPhoneFocusNode:
+                                            clientPhoneFocusNode,
+                                        clientFormKey: clientFormKey,
+                                      ),
+                                ),
                           ),
-              );
-            },
-          ),
+                  );
+                },
+              ),
         ),
       ),
     );

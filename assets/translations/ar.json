@@ -1017,5 +1017,6 @@
   "smart_pay_inactive_for_your_salon": "الدفع الذكي غير مفعل لصالونك",
   "in_use": "قيد الاستخدام",
   "this_device_in_use_error": "هذا الجهاز قيد الاستخدام, يرجى إعادة المحاولة لاحقاً",
-  "there_is_a_device_in_use": "هناك جهاز قيد الاستخدام, يرجى إعادة المحاولة لاحقاً"
+  "there_is_a_device_in_use": "هناك جهاز قيد الاستخدام, يرجى إعادة المحاولة لاحقاً",
+  "sorry_the_current_version_doesnt_support_smart_pay_in_your_country": "عذراً، النسخة الحالية من التطبيق لا تدعم الدفع الذكي في بلدك"
 }

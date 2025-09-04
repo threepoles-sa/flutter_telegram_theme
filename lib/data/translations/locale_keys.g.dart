@@ -1018,5 +1018,6 @@ abstract class  LocaleKeys {
   static const in_use = 'in_use';
   static const this_device_in_use_error = 'this_device_in_use_error';
   static const there_is_a_device_in_use = 'there_is_a_device_in_use';
+  static const sorry_the_current_version_doesnt_support_smart_pay_in_your_country = 'sorry_the_current_version_doesnt_support_smart_pay_in_your_country';
 
 }
