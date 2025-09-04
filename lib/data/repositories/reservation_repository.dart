@@ -375,34 +375,33 @@ class ReservationRepository extends AbstractRepository {
           });
 
       if (response['data'] != null) {
-        await Future.wait(<Future<Object?>>[
-          // Add services and packages to the reservation.
-          addServicesToReservation(
-            reservationId: newReservation?.id.toString() ?? '',
-            servicesIds: reservation.services.ids,
-            servicesPackagesIds: reservation.servicesPackage.ids,
-          ),
+        // First, add services and packages to the reservation.
+        await addServicesToReservation(
+          reservationId: newReservation?.id.toString() ?? '',
+          servicesIds: reservation.services.ids,
+          servicesPackagesIds: reservation.servicesPackage.ids,
+        );
 
-          // Confirm reservation if it's completed.
-          if (reservation.status.isCompleted && !payViaNearpay)
-            confirmReservation(newReservation?.id.toString() ?? '').then(
-              (Either<ApiException, void> value) => value.fold(
-                (ApiException l) => null,
-                (void r) => newReservation = newReservation?.copyWith(
-                  status: ElementStatus.completed,
-                ),
+        // Then confirm reservation if it's completed and not paying via Nearpay.
+        if (reservation.status.isCompleted && !payViaNearpay) {
+          await confirmReservation(newReservation?.id.toString() ?? '').then(
+            (Either<ApiException, void> value) => value.fold(
+              (ApiException l) => null,
+              (void r) => newReservation = newReservation?.copyWith(
+                status: ElementStatus.completed,
               ),
             ),
-        ]).then((List<Object?> value) async {
-          // Retrieve the reservation again to get the updated data.
-          await getReservation(newReservation?.id.toString() ?? '').then(
-            (Either<ApiException, Reservation> value) => value.fold(
-              (ApiException l) => null,
-              (Reservation r) =>
-                  newReservation = r.copyWith(client: r.client ?? newClient),
-            ),
           );
-        });
+        }
+
+        // Finally, retrieve the reservation again to get the updated data.
+        await getReservation(newReservation?.id.toString() ?? '').then(
+          (Either<ApiException, Reservation> value) => value.fold(
+            (ApiException l) => null,
+            (Reservation r) =>
+                newReservation = r.copyWith(client: r.client ?? newClient),
+          ),
+        );
       }
 
       return Right<ApiException, Tuple2<Reservation, Client?>>(
@@ -504,19 +503,20 @@ class ReservationRepository extends AbstractRepository {
               (Response<dynamic> value) => newReservation =
                   Reservation.fromResponse(value.data?['data']),
             ),
-      ]).then((List<Object> value) async {
-        // Confirm reservation if it's completed.
-        if (reservation.status.isCompleted && !payViaNearpay) {
-          await confirmReservation(reservation.id).then(
-            (Either<ApiException, void> value) => value.fold(
-              (ApiException l) => null,
-              (void r) => newReservation = newReservation!.copyWith(
-                status: ElementStatus.completed,
-              ),
+      ]);
+
+      // Confirm reservation if it's completed and not paying via Nearpay.
+      // This happens after all services are added/removed and reservation is updated.
+      if (reservation.status.isCompleted && !payViaNearpay) {
+        await confirmReservation(reservation.id).then(
+          (Either<ApiException, void> value) => value.fold(
+            (ApiException l) => null,
+            (void r) => newReservation = newReservation!.copyWith(
+              status: ElementStatus.completed,
             ),
-          );
-        }
-      });
+          ),
+        );
+      }
 
       return Right<ApiException, Tuple2<Reservation, Client?>>(
         Tuple2<Reservation, Client?>(
