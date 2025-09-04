@@ -90,8 +90,10 @@ class CustomBottomSheet {
       horizontal: 0,
       vertical: 15.0,
     );
-    const EdgeInsets sheetPadding =
-        EdgeInsets.symmetric(horizontal: 15, vertical: 8);
+    const EdgeInsets sheetPadding = EdgeInsets.symmetric(
+      horizontal: 15,
+      vertical: 8,
+    );
 
     return showModalBottomSheet<void>(
       isDismissible: isDismissible ?? true,
@@ -104,7 +106,8 @@ class CustomBottomSheet {
       isScrollControlled: isScrollControlled ?? true,
       routeSettings: settings,
       builder: (BuildContext context) => Container(
-        margin: margin ??
+        margin:
+            margin ??
             EdgeInsets.fromLTRB(
               0,
               8,
@@ -189,18 +192,17 @@ class CustomBottomSheet {
     RouteSettings? settings,
     Color? backgroundColor,
     bool isScrollControlled = true,
-  }) async =>
-      showModalBottomSheet(
-        isDismissible: isDismissible,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        useSafeArea: true,
-        context: context,
-        enableDrag: true,
-        isScrollControlled: isScrollControlled,
-        routeSettings: settings,
-        builder: (BuildContext context) => widget.call(context),
-      );
+  }) async => showModalBottomSheet(
+    isDismissible: isDismissible,
+    backgroundColor: Colors.transparent,
+    elevation: 0,
+    useSafeArea: true,
+    context: context,
+    enableDrag: true,
+    isScrollControlled: isScrollControlled,
+    routeSettings: settings,
+    builder: (BuildContext context) => widget.call(context),
+  );
 
   /// Shows a reusable payment sheet and returns a [Tuple4<PaymentMethod, double, double, bool>]
   /// - [PaymentMethod] is the selected payment method.
@@ -223,12 +225,13 @@ class CustomBottomSheet {
     PaymentMethod selectedPaymentMethod =
         defaultPaymentMethod ?? PaymentMethod.credit;
     final TextEditingController cashController = TextEditingController();
-    final TextEditingController creditController =
-        TextEditingController(text: actualPrice.toString());
+    final TextEditingController creditController = TextEditingController(
+      text: actualPrice.toString(),
+    );
     final FocusNode creditFocusNode = FocusNode();
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-    double cash = 0;
-    double credit = actualPrice;
+    double cash = selectedPaymentMethod.isCash ? actualPrice : 0;
+    double credit = selectedPaymentMethod.isCredit ? actualPrice : 0;
     bool useNearpay = false;
     // tracks whether user confirmed; handled by the returned value from Navigator.pop
 
@@ -273,8 +276,9 @@ class CustomBottomSheet {
                       padding: const EdgeInsets.only(top: 30.0, bottom: 8),
                       child: Column(
                         spacing: 12,
-                        children: PaymentMethod.values
-                            .map((PaymentMethod paymentMethod) {
+                        children: PaymentMethod.values.map((
+                          PaymentMethod paymentMethod,
+                        ) {
                           final bool isSelected =
                               selectedPaymentMethod == paymentMethod;
                           return AnimatedContainer(
@@ -335,173 +339,193 @@ class CustomBottomSheet {
                     // Smart Pay section (only show when enabled)
                     if (enableNearpay) ...<Widget>[
                       StatefulBuilder(
-                        builder: (
-                          BuildContext context,
-                          void Function(void Function()) setLocalState,
-                        ) {
-                          final bool isEnabled =
-                              selectedPaymentMethod.hasCredit;
+                        builder:
+                            (
+                              BuildContext context,
+                              void Function(void Function()) setLocalState,
+                            ) {
+                              final bool isEnabled =
+                                  selectedPaymentMethod.hasCredit;
 
-                          return AnimatedContainer(
-                            duration: kAnimationDuration,
-                            curve: Curves.easeInOut,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: kDefaultRadius,
-                                border: Border.all(
-                                  color: isEnabled && useNearpay
-                                      ? kPrimaryColor
-                                      : isEnabled
+                              return AnimatedContainer(
+                                duration: kAnimationDuration,
+                                curve: Curves.easeInOut,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: kDefaultRadius,
+                                    border: Border.all(
+                                      color: isEnabled && useNearpay
+                                          ? kPrimaryColor
+                                          : isEnabled
                                           ? kDarkWhiteColor400
                                           : kDarkWhiteColor400.withOpacity(0.5),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(16),
-                                  onTap: isEnabled
-                                      ? () {
-                                          HapticFeedback.lightImpact();
-                                          setLocalState(
-                                            () => useNearpay = !useNearpay,
-                                          );
-                                        }
-                                      : null,
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(16),
-                                    child: Row(
-                                      spacing: 16,
-                                      children: <Widget>[
-                                        // Smart Pay Icon
-                                        AnimatedContainer(
-                                          duration: kAnimationDuration,
-                                          curve: Curves.linear,
-                                          padding: const EdgeInsets.all(12),
-                                          decoration: isEnabled && useNearpay
-                                              ? const BoxDecoration(
-                                                  shape: BoxShape.circle,
-                                                  color: kPrimaryColor,
-                                                )
-                                              : BoxDecoration(
-                                                  shape: BoxShape.circle,
-                                                  color: isEnabled
-                                                      ? kDarkWhiteColor400
-                                                      : kDarkWhiteColor400
-                                                          .withOpacity(0.5),
-                                                ),
-                                          child: SvgPicture.asset(
-                                            AppStrings.contactlessPaymentImage,
-                                            height: 32,
-                                            width: 32,
-                                            colorFilter: ColorFilter.mode(
-                                              isEnabled && useNearpay
-                                                  ? kWhiteColor
-                                                  : isEnabled
-                                                      ? kBlackColor
-                                                      : kBlackColor
-                                                          .withOpacity(0.5),
-                                              BlendMode.srcIn,
-                                            ),
-                                          ),
-                                        ),
-
-                                        // Content section
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: <Widget>[
-                                              // Title
-                                              AnimatedDefaultTextStyle(
-                                                duration: kAnimationDuration,
-                                                style: context
-                                                        .textTheme.titleLarge
-                                                        ?.copyWith(
-                                                      color: isEnabled &&
-                                                              useNearpay
-                                                          ? kPrimaryColor
-                                                          : isEnabled
-                                                              ? kBlackColor
-                                                              : kBlackColor
-                                                                  .withOpacity(
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Material(
+                                    color: Colors.transparent,
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(16),
+                                      onTap: isEnabled
+                                          ? () {
+                                              HapticFeedback.lightImpact();
+                                              setLocalState(
+                                                () => useNearpay = !useNearpay,
+                                              );
+                                            }
+                                          : null,
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(16),
+                                        child: Row(
+                                          spacing: 16,
+                                          children: <Widget>[
+                                            // Smart Pay Icon
+                                            AnimatedContainer(
+                                              duration: kAnimationDuration,
+                                              curve: Curves.linear,
+                                              padding: const EdgeInsets.all(12),
+                                              decoration:
+                                                  isEnabled && useNearpay
+                                                  ? const BoxDecoration(
+                                                      shape: BoxShape.circle,
+                                                      color: kPrimaryColor,
+                                                    )
+                                                  : BoxDecoration(
+                                                      shape: BoxShape.circle,
+                                                      color: isEnabled
+                                                          ? kDarkWhiteColor400
+                                                          : kDarkWhiteColor400
+                                                                .withOpacity(
                                                                   0.5,
                                                                 ),
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                    ) ??
-                                                    const TextStyle(),
-                                                child: Text(
-                                                  LocaleKeys.pay_via_smart_pay
-                                                      .tr(),
+                                                    ),
+                                              child: SvgPicture.asset(
+                                                AppStrings
+                                                    .contactlessPaymentImage,
+                                                height: 32,
+                                                width: 32,
+                                                colorFilter: ColorFilter.mode(
+                                                  isEnabled && useNearpay
+                                                      ? kWhiteColor
+                                                      : isEnabled
+                                                      ? kBlackColor
+                                                      : kBlackColor.withOpacity(
+                                                          0.5,
+                                                        ),
+                                                  BlendMode.srcIn,
                                                 ),
                                               ),
-
-                                              const SizedBox(height: 4),
-
-                                              // Subtitle
-                                              AnimatedDefaultTextStyle(
-                                                duration: kAnimationDuration,
-                                                style: context
-                                                        .textTheme.bodyMedium
-                                                        ?.copyWith(
-                                                      color: isEnabled
-                                                          ? kDarkWhiteColor500
-                                                          : kDarkWhiteColor500
-                                                              .withOpacity(0.5),
-                                                    ) ??
-                                                    const TextStyle(),
-                                                child: Text(
-                                                  isEnabled
-                                                      ? LocaleKeys
-                                                          .smart_pay_contactless
-                                                          .tr()
-                                                      : LocaleKeys
-                                                          .smart_pay_credit_only
-                                                          .tr(),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-
-                                        // Toggle switch
-                                        AnimatedScale(
-                                          scale: isEnabled ? 1.0 : 0.8,
-                                          duration: kAnimationDuration,
-                                          child: Transform.scale(
-                                            scale: 1.2,
-                                            child: Switch(
-                                              value: useNearpay && isEnabled,
-                                              onChanged: isEnabled
-                                                  ? (bool val) {
-                                                      HapticFeedback
-                                                          .lightImpact();
-                                                      setLocalState(
-                                                        () => useNearpay = val,
-                                                      );
-                                                    }
-                                                  : null,
-                                              activeColor: kPrimaryColor,
-                                              activeTrackColor: kPrimaryColor
-                                                  .withOpacity(0.3),
-                                              inactiveThumbColor:
-                                                  kDarkWhiteColor400,
-                                              inactiveTrackColor:
-                                                  kDarkWhiteColor400
-                                                      .withOpacity(0.3),
                                             ),
-                                          ),
+
+                                            // Content section
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: <Widget>[
+                                                  // Title
+                                                  AnimatedDefaultTextStyle(
+                                                    duration:
+                                                        kAnimationDuration,
+                                                    style:
+                                                        context
+                                                            .textTheme
+                                                            .titleLarge
+                                                            ?.copyWith(
+                                                              color:
+                                                                  isEnabled &&
+                                                                      useNearpay
+                                                                  ? kPrimaryColor
+                                                                  : isEnabled
+                                                                  ? kBlackColor
+                                                                  : kBlackColor
+                                                                        .withOpacity(
+                                                                          0.5,
+                                                                        ),
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                            ) ??
+                                                        const TextStyle(),
+                                                    child: Text(
+                                                      LocaleKeys
+                                                          .pay_via_smart_pay
+                                                          .tr(),
+                                                    ),
+                                                  ),
+
+                                                  const SizedBox(height: 4),
+
+                                                  // Subtitle
+                                                  AnimatedDefaultTextStyle(
+                                                    duration:
+                                                        kAnimationDuration,
+                                                    style:
+                                                        context
+                                                            .textTheme
+                                                            .bodyMedium
+                                                            ?.copyWith(
+                                                              color: isEnabled
+                                                                  ? kDarkWhiteColor500
+                                                                  : kDarkWhiteColor500
+                                                                        .withOpacity(
+                                                                          0.5,
+                                                                        ),
+                                                            ) ??
+                                                        const TextStyle(),
+                                                    child: Text(
+                                                      isEnabled
+                                                          ? LocaleKeys
+                                                                .smart_pay_contactless
+                                                                .tr()
+                                                          : LocaleKeys
+                                                                .smart_pay_credit_only
+                                                                .tr(),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+
+                                            // Toggle switch
+                                            AnimatedScale(
+                                              scale: isEnabled ? 1.0 : 0.8,
+                                              duration: kAnimationDuration,
+                                              child: Transform.scale(
+                                                scale: 1.2,
+                                                child: Switch(
+                                                  value:
+                                                      useNearpay && isEnabled,
+                                                  onChanged: isEnabled
+                                                      ? (bool val) {
+                                                          HapticFeedback.lightImpact();
+                                                          setLocalState(
+                                                            () => useNearpay =
+                                                                val,
+                                                          );
+                                                        }
+                                                      : null,
+                                                  activeColor: kPrimaryColor,
+                                                  activeTrackColor:
+                                                      kPrimaryColor.withOpacity(
+                                                        0.3,
+                                                      ),
+                                                  inactiveThumbColor:
+                                                      kDarkWhiteColor400,
+                                                  inactiveTrackColor:
+                                                      kDarkWhiteColor400
+                                                          .withOpacity(0.3),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                      ],
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            ),
-                          );
-                        },
+                              );
+                            },
                       ),
                       kGap30,
                     ],
@@ -548,8 +572,8 @@ class CustomBottomSheet {
                                             text: LocaleKeys.cash.tr(),
                                             style: context.textTheme.titleMedium
                                                 ?.copyWith(
-                                              color: kDarkWhiteColor500,
-                                            ),
+                                                  color: kDarkWhiteColor500,
+                                                ),
                                           ),
                                           kMandatoryField,
                                         ],
@@ -562,8 +586,8 @@ class CustomBottomSheet {
                                     ),
                                     keyboardType:
                                         const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
+                                          decimal: true,
+                                        ),
                                     textInputAction: TextInputAction.next,
                                     onEditingComplete: () =>
                                         creditFocusNode.requestFocus(),
@@ -581,9 +605,9 @@ class CustomBottomSheet {
                                     ],
                                     validator: (String? value) =>
                                         FormValidator.required(
-                                      value,
-                                      LocaleKeys.enter_total_cash_cost.tr(),
-                                    ),
+                                          value,
+                                          LocaleKeys.enter_total_cash_cost.tr(),
+                                        ),
                                   ),
                                 ),
                                 kHorizontalSpace,
@@ -599,8 +623,8 @@ class CustomBottomSheet {
                                             text: LocaleKeys.credit.tr(),
                                             style: context.textTheme.titleMedium
                                                 ?.copyWith(
-                                              color: kDarkWhiteColor500,
-                                            ),
+                                                  color: kDarkWhiteColor500,
+                                                ),
                                           ),
                                           kMandatoryField,
                                         ],
@@ -613,8 +637,8 @@ class CustomBottomSheet {
                                     ),
                                     keyboardType:
                                         const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
+                                          decimal: true,
+                                        ),
                                     onChanged: (String value) {
                                       final double creditValue =
                                           double.tryParse(value) ?? 0;
@@ -629,9 +653,10 @@ class CustomBottomSheet {
                                     ],
                                     validator: (String? value) =>
                                         FormValidator.required(
-                                      value,
-                                      LocaleKeys.enter_total_credit_cost.tr(),
-                                    ),
+                                          value,
+                                          LocaleKeys.enter_total_credit_cost
+                                              .tr(),
+                                        ),
                                   ),
                                 ),
                               ],
@@ -661,12 +686,13 @@ class CustomBottomSheet {
                               },
                               keyboardType:
                                   const TextInputType.numberWithOptions(
-                                decimal: true,
-                              ),
+                                    decimal: true,
+                                  ),
                               suffixWidget: Text(
                                 currency,
-                                style: context.textTheme.titleMedium
-                                    ?.copyWith(color: kDarkWhiteColor500),
+                                style: context.textTheme.titleMedium?.copyWith(
+                                  color: kDarkWhiteColor500,
+                                ),
                               ),
                               inputFormatters: <TextInputFormatter>[
                                 PriceInputFormatter(),
@@ -677,11 +703,12 @@ class CustomBottomSheet {
                               ],
                               validator: (String? value) =>
                                   FormValidator.required(
-                                value,
-                                selectedPaymentMethod.isCash
-                                    ? LocaleKeys.enter_total_cash_cost.tr()
-                                    : LocaleKeys.enter_total_credit_cost.tr(),
-                              ),
+                                    value,
+                                    selectedPaymentMethod.isCash
+                                        ? LocaleKeys.enter_total_cash_cost.tr()
+                                        : LocaleKeys.enter_total_credit_cost
+                                              .tr(),
+                                  ),
                             ),
                     ),
                   ],
@@ -758,7 +785,7 @@ class CustomBottomSheet {
       selectedPaymentMethod,
       selectedPaymentMethod.hasCash ? cash : 0,
       selectedPaymentMethod.hasCredit ? credit : 0,
-      useNearpay,
+      selectedPaymentMethod.hasCredit ? useNearpay : false,
     );
   }
 
@@ -785,11 +812,7 @@ class CustomBottomSheet {
             // Warning image.
             const Spacer(),
             const Center(
-              child: Icon(
-                Icons.error_outline,
-                size: 80,
-                color: kOrangeColor,
-              ),
+              child: Icon(Icons.error_outline, size: 80, color: kOrangeColor),
             ),
             const Spacer(),
 
@@ -808,18 +831,14 @@ class CustomBottomSheet {
             Text(
               LocaleKeys.demo_mode_explanation.tr(),
               maxLines: 3,
-              style: textTheme.bodyLarge?.copyWith(
-                color: kDarkWhiteColor500,
-              ),
+              style: textTheme.bodyLarge?.copyWith(color: kDarkWhiteColor500),
             ),
 
             // Contact us
             Text(
               LocaleKeys.start_real_mode.tr(),
               maxLines: 3,
-              style: textTheme.bodyLarge?.copyWith(
-                color: kDarkWhiteColor500,
-              ),
+              style: textTheme.bodyLarge?.copyWith(color: kDarkWhiteColor500),
             ),
             const Spacer(),
           ],
@@ -847,11 +866,7 @@ class CustomBottomSheet {
             // Warning image.
             const Spacer(),
             const Center(
-              child: Icon(
-                Icons.error_outline,
-                size: 80,
-                color: kOrangeColor,
-              ),
+              child: Icon(Icons.error_outline, size: 80, color: kOrangeColor),
             ),
             const Spacer(),
 
@@ -870,9 +885,7 @@ class CustomBottomSheet {
             Text(
               LocaleKeys.inactive_description.tr(),
               maxLines: 3,
-              style: textTheme.bodyLarge?.copyWith(
-                color: kDarkWhiteColor500,
-              ),
+              style: textTheme.bodyLarge?.copyWith(color: kDarkWhiteColor500),
             ),
             const Spacer(),
           ],
@@ -906,11 +919,7 @@ class CustomBottomSheet {
             // Warning image.
             const Spacer(),
             const Center(
-              child: Icon(
-                Icons.error_outline,
-                size: 80,
-                color: kOrangeColor,
-              ),
+              child: Icon(Icons.error_outline, size: 80, color: kOrangeColor),
             ),
             const Spacer(),
 
@@ -928,9 +937,7 @@ class CustomBottomSheet {
             Text(
               LocaleKeys.please_contact_us_to_renew_your_subscription.tr(),
               maxLines: 3,
-              style: textTheme.bodyLarge?.copyWith(
-                color: kDarkWhiteColor500,
-              ),
+              style: textTheme.bodyLarge?.copyWith(color: kDarkWhiteColor500),
             ),
             const Spacer(),
           ],
@@ -954,7 +961,8 @@ class CustomBottomSheet {
       PeriodFilter? periodFilter,
       bool isDateFilterFixed,
       bool isAllMonthsSelected,
-    )? onConfirm,
+    )?
+    onConfirm,
   }) async {
     PickerDateRange? dateRange = PickerDateRange(startDate, endDate);
 
@@ -978,11 +986,7 @@ class CustomBottomSheet {
       title: LocaleKeys.date.tr(),
       height: 600,
       widget: (BuildContext sheetContext) => StatefulBuilder(
-        builder: (
-          BuildContext setStateContext,
-          setState,
-        ) =>
-            Column(
+        builder: (BuildContext setStateContext, setState) => Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             kVerticalSpace,
@@ -1049,10 +1053,9 @@ class CustomBottomSheet {
                           dateRange = value;
                         }
                       },
-                      onSelectionChanged: (
-                        DateRangePickerSelectionChangedArgs args,
-                      ) =>
-                          args.value is PickerDateRange
+                      onSelectionChanged:
+                          (DateRangePickerSelectionChangedArgs args) =>
+                              args.value is PickerDateRange
                               ? dateRange = args.value
                               : null,
                     ),
@@ -1136,55 +1139,52 @@ class CustomBottomSheet {
                                   setStateContext,
                                   height: 350,
                                   confirmText: LocaleKeys.choose.tr(),
-                                  onConfirm: (
-                                    BuildContext context,
-                                  ) {
-                                    Navigator.of(
-                                      context,
-                                    ).maybePop();
+                                  onConfirm: (BuildContext context) {
+                                    Navigator.of(context).maybePop();
                                   },
-                                  widget: (
-                                    BuildContext sheetContext,
-                                  ) =>
+                                  widget: (BuildContext sheetContext) =>
                                       SfDateRangePicker(
-                                    selectionMode:
-                                        DateRangePickerSelectionMode.single,
-                                    view: DateRangePickerView.decade,
-                                    confirmText: LocaleKeys.choose.tr(),
-                                    cancelText: LocaleKeys.cancel.tr(),
-                                    showActionButtons: false,
-                                    initialSelectedDate: dateRange?.startDate,
-                                    allowViewNavigation: false,
-                                    onSelectionChanged: (
-                                      DateRangePickerSelectionChangedArgs?
-                                          dateTimeRange,
-                                    ) {
-                                      if (dateTimeRange != null) {
-                                        final int year =
-                                            (dateTimeRange.value as DateTime)
-                                                .year;
-                                        selectedYear.text = year.toString();
-                                        dateRange = PickerDateRange(
-                                          dateRange?.startDate?.copyWith(
-                                            year: year,
-                                          ),
-                                          dateRange?.endDate?.copyWith(
-                                            year: year,
-                                          ),
-                                        );
-                                        Navigator.of(
-                                          setStateContext,
-                                        ).maybePop();
-                                      }
-                                    },
-                                    onCancel: () {
-                                      Navigator.of(
-                                        setStateContext,
-                                      ).maybePop();
-                                    },
-                                    rangeTextStyle: textTheme.bodyMedium,
-                                    maxDate: DateTime.now(),
-                                  ),
+                                        selectionMode:
+                                            DateRangePickerSelectionMode.single,
+                                        view: DateRangePickerView.decade,
+                                        confirmText: LocaleKeys.choose.tr(),
+                                        cancelText: LocaleKeys.cancel.tr(),
+                                        showActionButtons: false,
+                                        initialSelectedDate:
+                                            dateRange?.startDate,
+                                        allowViewNavigation: false,
+                                        onSelectionChanged:
+                                            (
+                                              DateRangePickerSelectionChangedArgs?
+                                              dateTimeRange,
+                                            ) {
+                                              if (dateTimeRange != null) {
+                                                final int year =
+                                                    (dateTimeRange.value
+                                                            as DateTime)
+                                                        .year;
+                                                selectedYear.text = year
+                                                    .toString();
+                                                dateRange = PickerDateRange(
+                                                  dateRange?.startDate
+                                                      ?.copyWith(year: year),
+                                                  dateRange?.endDate?.copyWith(
+                                                    year: year,
+                                                  ),
+                                                );
+                                                Navigator.of(
+                                                  setStateContext,
+                                                ).maybePop();
+                                              }
+                                            },
+                                        onCancel: () {
+                                          Navigator.of(
+                                            setStateContext,
+                                          ).maybePop();
+                                        },
+                                        rangeTextStyle: textTheme.bodyMedium,
+                                        maxDate: DateTime.now(),
+                                      ),
                                 ),
                               ),
                             ),
@@ -1197,22 +1197,19 @@ class CustomBottomSheet {
                               itemCount: 12,
                               gridDelegate:
                                   const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 4,
-                                mainAxisSpacing: 1,
-                                crossAxisSpacing: 8,
-                                childAspectRatio: 16 / 9,
-                              ),
-                              itemBuilder: (
-                                BuildContext context,
-                                int index,
-                              ) {
+                                    crossAxisCount: 4,
+                                    mainAxisSpacing: 1,
+                                    crossAxisSpacing: 8,
+                                    childAspectRatio: 16 / 9,
+                                  ),
+                              itemBuilder: (BuildContext context, int index) {
                                 final String month =
                                     DateTimeUtils.months[index];
                                 final bool isCurrentMonth =
                                     DateTime.now().month == index + 1;
                                 final bool isSelected =
                                     dateRange?.startDate?.month == index + 1 &&
-                                        !currentIsAllMonthsSelected;
+                                    !currentIsAllMonthsSelected;
 
                                 return GestureDetector(
                                   onTap: () {
@@ -1220,16 +1217,12 @@ class CustomBottomSheet {
                                       DateTime.now().copyWith(
                                         month: index + 1,
                                         day: 1,
-                                        year: int.parse(
-                                          selectedYear.text,
-                                        ),
+                                        year: int.parse(selectedYear.text),
                                       ),
                                       DateTime.now().copyWith(
                                         month: index + 1,
                                         day: 30,
-                                        year: int.parse(
-                                          selectedYear.text,
-                                        ),
+                                        year: int.parse(selectedYear.text),
                                       ),
                                     );
 
@@ -1243,8 +1236,8 @@ class CustomBottomSheet {
                                           ? BoxDecoration(
                                               borderRadius:
                                                   BorderRadius.circular(
-                                                kBorderRadius,
-                                              ),
+                                                    kBorderRadius,
+                                                  ),
                                               color: kPrimaryColor,
                                               border: Border.all(
                                                 color: kPrimaryColor,
@@ -1253,8 +1246,8 @@ class CustomBottomSheet {
                                           : BoxDecoration(
                                               borderRadius:
                                                   BorderRadius.circular(
-                                                kBorderRadius,
-                                              ),
+                                                    kBorderRadius,
+                                                  ),
                                               color: kWhiteColor100,
                                               border: isCurrentMonth
                                                   ? Border.all(
@@ -1276,8 +1269,8 @@ class CustomBottomSheet {
                                             color: isSelected
                                                 ? kWhiteColor
                                                 : isCurrentMonth
-                                                    ? kPrimaryColor
-                                                    : kDarkWhiteColor500,
+                                                ? kPrimaryColor
+                                                : kDarkWhiteColor500,
                                           ),
                                         ),
                                       ),
@@ -1293,17 +1286,13 @@ class CustomBottomSheet {
                                 decoration: currentIsAllMonthsSelected
                                     ? BoxDecoration(
                                         borderRadius: const BorderRadius.all(
-                                          Radius.circular(
-                                            kBorderRadius,
-                                          ),
+                                          Radius.circular(kBorderRadius),
                                         ),
                                         color: kPrimaryColor,
                                         border: Border.all(
                                           color: currentIsAllMonthsSelected
                                               ? kPrimaryColor
-                                              : kBlackColor.withOpacity(
-                                                  0.8,
-                                                ),
+                                              : kBlackColor.withOpacity(0.8),
                                         ),
                                       )
                                     : BoxDecoration(
@@ -1319,16 +1308,8 @@ class CustomBottomSheet {
                                     );
                                     setState(() {
                                       dateRange = PickerDateRange(
-                                        DateTime(
-                                          year,
-                                          1,
-                                          1,
-                                        ),
-                                        DateTime(
-                                          year,
-                                          12,
-                                          31,
-                                        ),
+                                        DateTime(year, 1, 1),
+                                        DateTime(year, 12, 31),
                                       );
                                       currentIsAllMonthsSelected =
                                           !currentIsAllMonthsSelected;
@@ -1375,8 +1356,9 @@ class CustomBottomSheet {
                           DateTime? endDate =
                               dateRangeController.selectedRange?.endDate;
 
-                          logger
-                              .i('Start date: $startDate\nEnd date: $endDate');
+                          logger.i(
+                            'Start date: $startDate\nEnd date: $endDate',
+                          );
 
                           // if (startDate == null && endDate != null) {
                           //   startDate = endDate.add(const Duration(days: 1));
@@ -1395,9 +1377,7 @@ class CustomBottomSheet {
                           );
                         }
                       },
-                      child: Text(
-                        LocaleKeys.show_results.tr(),
-                      ),
+                      child: Text(LocaleKeys.show_results.tr()),
                     ),
                   ),
                   kHorizontalSpace,
@@ -1414,13 +1394,12 @@ class CustomBottomSheet {
                       child: Text(
                         LocaleKeys.reset.tr(),
                         style: context
-                            .appTheme.elevatedButtonTheme.style?.textStyle
-                            ?.resolve(
-                              WidgetState.values.toSet(),
-                            )
-                            ?.copyWith(
-                              color: kDarkWhiteColor500,
-                            ),
+                            .appTheme
+                            .elevatedButtonTheme
+                            .style
+                            ?.textStyle
+                            ?.resolve(WidgetState.values.toSet())
+                            ?.copyWith(color: kDarkWhiteColor500),
                       ),
                     ),
                   ),
@@ -1528,110 +1507,113 @@ class CustomBottomSheet {
         builder:
             (BuildContext context, void Function(void Function()) setState) =>
                 Column(
-          spacing: 24,
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            const Spacer(),
-            // // Title
-            // Text(
-            //   LocaleKeys.otp.tr(),
-            //   style: textTheme.headlineSmall?.copyWith(
-            //     fontWeight: FontWeight.bold,
-            //     color: kBlackColor,
-            //   ),
-            // ),
-            if (header != null) header,
+                  spacing: 24,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    const Spacer(),
+                    // // Title
+                    // Text(
+                    //   LocaleKeys.otp.tr(),
+                    //   style: textTheme.headlineSmall?.copyWith(
+                    //     fontWeight: FontWeight.bold,
+                    //     color: kBlackColor,
+                    //   ),
+                    // ),
+                    if (header != null) header,
 
-            // Subtitle
-            Text(
-              LocaleKeys.please_enter_otp.tr(),
-              style: textTheme.bodyLarge?.copyWith(
-                color: kDarkWhiteColor500,
-              ),
-            ),
-
-            // OTP input field
-            Center(
-              child: Directionality(
-                textDirection: TextDirection.ltr,
-                child: Pinput(
-                  closeKeyboardWhenCompleted: true,
-                  callOnCompletedOnlyOnUnfocus: true,
-                  enableEditingInMiddle: true,
-                  showCursor: true,
-                  autofocus: true,
-                  controller: otpController,
-                  length: 6,
-                  defaultPinTheme: kDefaultPinTheme,
-                  focusedPinTheme: kFocusedPinTheme,
-                  onChanged: (String value) {
-                    // Clear error when user starts typing
-                    if (errorMessage != null) {
-                      setState(() => errorMessage = null);
-                    }
-                  },
-                  onCompleted: (String value) =>
-                      handleConfirm(context, setState),
-                ),
-              ),
-            ),
-
-            AnimatedSlidingSwitcher(
-              child: errorMessage.isNotBlank
-                  ? Container(
-                      key: const Key('error_message'),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
+                    // Subtitle
+                    Text(
+                      LocaleKeys.please_enter_otp.tr(),
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: kDarkWhiteColor500,
                       ),
-                      decoration: BoxDecoration(
-                        color: Colors.red.shade50,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: Colors.red.shade200,
-                          width: 1,
+                    ),
+
+                    // OTP input field
+                    Center(
+                      child: Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Pinput(
+                          closeKeyboardWhenCompleted: true,
+                          callOnCompletedOnlyOnUnfocus: true,
+                          enableEditingInMiddle: true,
+                          showCursor: true,
+                          autofocus: true,
+                          controller: otpController,
+                          length: 6,
+                          defaultPinTheme: kDefaultPinTheme,
+                          focusedPinTheme: kFocusedPinTheme,
+                          onChanged: (String value) {
+                            // Clear error when user starts typing
+                            if (errorMessage != null) {
+                              setState(() => errorMessage = null);
+                            }
+                          },
+                          onCompleted: (String value) =>
+                              handleConfirm(context, setState),
                         ),
                       ),
-                      child: Row(
-                        spacing: 8,
-                        children: <Widget>[
-                          Icon(
-                            Icons.error_outline,
-                            color: Colors.red.shade600,
-                            size: 20,
-                          ),
-                          Expanded(
-                            child: Text(
-                              errorMessage!,
-                              style: textTheme.bodyMedium
-                                  ?.copyWith(color: kRedColor),
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : const SizedBox.shrink(key: Key('error_placeholder')),
-            ),
-            const Spacer(),
+                    ),
 
-            // Confirm button
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Center(
-                  child: IndicatorButton(
-                    onPressed: () => handleConfirm(context, setState),
-                    isLoading: isLoading,
-                    onLoadingText: LocaleKeys.confirming.tr(),
-                    text: confirmText ?? LocaleKeys.confirm.tr(),
-                  ),
+                    AnimatedSlidingSwitcher(
+                      child: errorMessage.isNotBlank
+                          ? Container(
+                              key: const Key('error_message'),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.red.shade50,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: Colors.red.shade200,
+                                  width: 1,
+                                ),
+                              ),
+                              child: Row(
+                                spacing: 8,
+                                children: <Widget>[
+                                  Icon(
+                                    Icons.error_outline,
+                                    color: Colors.red.shade600,
+                                    size: 20,
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      errorMessage!,
+                                      style: textTheme.bodyMedium?.copyWith(
+                                        color: kRedColor,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : const SizedBox.shrink(
+                              key: Key('error_placeholder'),
+                            ),
+                    ),
+                    const Spacer(),
+
+                    // Confirm button
+                    SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Center(
+                          child: IndicatorButton(
+                            onPressed: () => handleConfirm(context, setState),
+                            isLoading: isLoading,
+                            onLoadingText: LocaleKeys.confirming.tr(),
+                            text: confirmText ?? LocaleKeys.confirm.tr(),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ),
-          ],
-        ),
       ),
     ).whenComplete(() async {
       // Prevent any further callback execution
@@ -1639,29 +1621,29 @@ class CustomBottomSheet {
 
       // Clean up OTP controller when bottom sheet is dismissed
       if (isAndroid && otpController is OTPTextEditController) {
-        Future.delayed(
-          const Duration(seconds: 1),
-          () async {
-            {
-              try {
-                await (otpController as OTPTextEditController).stopListen();
-                otpController.dispose();
-              } catch (error, stackTrace) {
-                logger.e(
-                  'Error stopping OTP controller listener',
-                  error: error,
-                  stackTrace: stackTrace,
-                );
-              }
+        Future.delayed(const Duration(seconds: 1), () async {
+          {
+            try {
+              await (otpController as OTPTextEditController).stopListen();
+              otpController.dispose();
+            } catch (error, stackTrace) {
+              logger.e(
+                'Error stopping OTP controller listener',
+                error: error,
+                stackTrace: stackTrace,
+              );
             }
-          },
-        );
+          }
+        });
       } else {
         try {
           otpController.dispose();
         } catch (error, stackTrace) {
-          logger.e('Error disposing OTP controller',
-              error: error, stackTrace: stackTrace);
+          logger.e(
+            'Error disposing OTP controller',
+            error: error,
+            stackTrace: stackTrace,
+          );
         }
       }
     });
@@ -1765,9 +1747,8 @@ class CustomBottomSheet {
                         reservation.status.isCompleted
                             ? LocaleKeys.reservation_confirmed_successfully.tr()
                             : isEdit
-                                ? LocaleKeys.reservation_updated.tr()
-                                : LocaleKeys.reservation_created_successfully
-                                    .tr(),
+                            ? LocaleKeys.reservation_updated.tr()
+                            : LocaleKeys.reservation_created_successfully.tr(),
                         style: context.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: kGreenColor,
@@ -1807,9 +1788,7 @@ class CustomBottomSheet {
                           child: ElevatedButton(
                             style: kElevatedOutlinedButtonTheme,
                             onPressed: () => appRouter.maybePop(),
-                            child: Text(
-                              LocaleKeys.close.tr(),
-                            ),
+                            child: Text(LocaleKeys.close.tr()),
                           ),
                         ),
 
@@ -1826,9 +1805,7 @@ class CustomBottomSheet {
                                   if (isGeneratingInvoice) {
                                     return;
                                   }
-                                  setState(
-                                    () => isGeneratingInvoice = true,
-                                  );
+                                  setState(() => isGeneratingInvoice = true);
                                   final InvoiceData invoiceData = InvoiceData(
                                     salonName: appServices.salon?.name ?? '',
                                     creatorName: specialist.name,
@@ -1838,23 +1815,26 @@ class CustomBottomSheet {
                                   );
                                   final InvoiceHelper invoiceHelper =
                                       await InvoiceHelper.init(
-                                    invoiceData: invoiceData,
-                                    salonImage: appServices
-                                                .salon?.imagePath.isNotBlank ??
-                                            false
-                                        ? NetworkImage(
-                                            appServices.salon!.imagePath!,
-                                          )
-                                        : null,
-                                  );
+                                        invoiceData: invoiceData,
+                                        salonImage:
+                                            appServices
+                                                    .salon
+                                                    ?.imagePath
+                                                    .isNotBlank ??
+                                                false
+                                            ? NetworkImage(
+                                                appServices.salon!.imagePath!,
+                                              )
+                                            : null,
+                                      );
                                   if (context.mounted) {
                                     await invoiceHelper
                                         .buildPdfReservationInvoice(
-                                      context,
-                                      invoiceData: invoiceData,
-                                      language: kArLocale.languageCode,
-                                      printDirectly: true,
-                                    );
+                                          context,
+                                          invoiceData: invoiceData,
+                                          language: kArLocale.languageCode,
+                                          printDirectly: true,
+                                        );
                                   }
                                   if (context.mounted) {
                                     await context.maybePop();
@@ -1870,9 +1850,7 @@ class CustomBottomSheet {
                                     );
                                   }
                                 } finally {
-                                  setState(
-                                    () => isGeneratingInvoice = false,
-                                  );
+                                  setState(() => isGeneratingInvoice = false);
                                 }
                               },
                               child: AnimatedSlidingSwitcher(
@@ -1901,9 +1879,7 @@ class CustomBottomSheet {
                                         ],
                                       )
                                     : Row(
-                                        key: const Key(
-                                          'generate_invoice',
-                                        ),
+                                        key: const Key('generate_invoice'),
                                         spacing: 8,
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
@@ -1919,9 +1895,9 @@ class CustomBottomSheet {
                                             LocaleKeys.print_invoice.tr(),
                                             style: context.textTheme.titleMedium
                                                 ?.copyWith(
-                                              color: kWhiteColor,
-                                              fontWeight: FontWeight.bold,
-                                            ),
+                                                  color: kWhiteColor,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
                                           ),
                                         ],
                                       ),
