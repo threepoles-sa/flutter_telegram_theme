@@ -108,7 +108,6 @@ class PosManagementCubit extends Cubit<PosManagementState> {
   /// Refresh the devices list and check for device usage
   Future<Tuple2<String?, QueryList<DeviceModel>?>> retrieveDevices({
     bool refresh = false,
-    // QueryList<DeviceModel>? oldQueryList,
     int? perPage,
   }) async {
     emit(state.copyWith(moduleStatus: RequestStatus.loading));

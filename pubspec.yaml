@@ -109,6 +109,7 @@ dependencies:
   simple_animations: ^5.2.0
   page_view_dot_indicator: ^2.3.0
   scrollable_positioned_list: ^0.3.8
+  slide_countdown: ^2.0.3-dev.2
 
   # Networking Libraries
   dio: ^5.7.0

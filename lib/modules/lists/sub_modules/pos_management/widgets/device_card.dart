@@ -1,4 +1,4 @@
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -6,6 +6,7 @@ import 'package:sharik_app_core/constants/app_constants.dart';
 import 'package:sharik_app_core/data/models/device_model.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:slide_countdown/slide_countdown.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 class DeviceCard extends StatelessWidget {
@@ -18,6 +19,7 @@ class DeviceCard extends StatelessWidget {
   final bool isShimmering;
   final bool isCurrentDevice;
   final bool isInUse;
+  final Duration? remaining;
 
   const DeviceCard({
     required this.device,
@@ -29,6 +31,7 @@ class DeviceCard extends StatelessWidget {
     this.isShimmering = false,
     this.isCurrentDevice = false,
     this.isInUse = false,
+    this.remaining,
     super.key,
   });
 
@@ -93,8 +96,9 @@ class DeviceCard extends StatelessWidget {
                               if (device.model.isNotBlank)
                                 Text(
                                   device.model ?? '',
-                                  style: theme.textTheme.bodyLarge
-                                      ?.copyWith(color: kGrayColor),
+                                  style: theme.textTheme.bodyLarge?.copyWith(
+                                    color: kGrayColor,
+                                  ),
                                   overflow: TextOverflow.ellipsis,
                                   softWrap: true,
                                   maxLines: 3,
@@ -113,11 +117,11 @@ class DeviceCard extends StatelessWidget {
                                     ),
                                     child: Text(
                                       LocaleKeys.current_device.tr(),
-                                      style:
-                                          theme.textTheme.bodySmall?.copyWith(
-                                        color: kGreenColor,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            color: kGreenColor,
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                     ),
                                   ),
                                 ),
@@ -134,6 +138,7 @@ class DeviceCard extends StatelessWidget {
                                       border: Border.all(color: kOrangeColor),
                                     ),
                                     child: Row(
+                                      spacing: 8,
                                       mainAxisSize: MainAxisSize.min,
                                       crossAxisAlignment:
                                           CrossAxisAlignment.center,
@@ -142,14 +147,13 @@ class DeviceCard extends StatelessWidget {
                                           color: kOrangeColor,
                                           size: 14,
                                         ),
-                                        const SizedBox(width: 8),
                                         Text(
                                           LocaleKeys.in_use.tr(),
                                           style: theme.textTheme.bodySmall
                                               ?.copyWith(
-                                            color: kOrangeColor,
-                                            fontWeight: FontWeight.w600,
-                                          ),
+                                                color: kOrangeColor,
+                                                fontWeight: FontWeight.w600,
+                                              ),
                                         ),
                                       ],
                                     ),
@@ -171,8 +175,9 @@ class DeviceCard extends StatelessWidget {
                         ? () {}
                         : (isConnected ? onDisconnect : onConnect),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor:
-                          isConnected ? kRedColor : theme.primaryColor,
+                      backgroundColor: isConnected
+                          ? kRedColor
+                          : theme.primaryColor,
                       foregroundColor: kWhiteColor,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
@@ -210,10 +215,7 @@ class DeviceCard extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               spacing: 8,
                               children: <Widget>[
-                                Icon(
-                                  isConnected ? Icons.link_off : Icons.link,
-                                  size: 16,
-                                ),
+                                Icon(isConnected ? Icons.link_off : Icons.link),
                                 Text(
                                   isConnected
                                       ? LocaleKeys.disconnect.tr()
@@ -223,6 +225,27 @@ class DeviceCard extends StatelessWidget {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
+                                if (isInUse && remaining != null)
+                                  Skeleton.ignore(
+                                    child: Directionality(
+                                      textDirection: TextDirection.ltr,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: <Widget>[
+                                          const Text('('),
+                                          SlideCountdown(
+                                            key: UniqueKey(),
+                                            duration: remaining!,
+                                            slideDirection: SlideDirection.down,
+                                            padding: EdgeInsets.zero,
+                                            // separatorPadding: EdgeInsets.zero,
+                                            decoration: const BoxDecoration(),
+                                          ),
+                                          const Text(')'),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
                               ],
                             ),
                     ),
@@ -263,11 +286,7 @@ class DeviceCard extends StatelessWidget {
         color: statusColor.withAlpha(25),
         shape: BoxShape.circle,
       ),
-      child: Icon(
-        statusIcon,
-        color: statusColor,
-        size: 16,
-      ),
+      child: Icon(statusIcon, color: statusColor, size: 16),
     );
   }
 }

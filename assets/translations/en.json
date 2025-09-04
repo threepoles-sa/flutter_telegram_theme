@@ -1016,5 +1016,7 @@
   "connecting": "Connecting...",
   "smart_pay_inactive_for_your_salon": "Smart Pay is inactive for your salon",
   "in_use": "In use",
-  "connect": "Connect"
+  "connect": "Connect",
+  "this_device_in_use_error": "This device is in use, please try again later",
+  "there_is_a_device_in_use": "There is a device in use, please try again later"
 }

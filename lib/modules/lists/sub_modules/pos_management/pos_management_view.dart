@@ -24,6 +24,7 @@ import 'package:sharik_app_core/data/extensions/build_context_x.dart';
 import 'package:sharik_app_core/data/models/device_model.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
@@ -41,7 +42,8 @@ class PosManagementView extends StatefulWidget {
 }
 
 class _PosManagementViewState extends State<PosManagementView> {
-  final ApiBaseHelper _apiBaseHelper = GetIt.I.getSafe<ApiBaseHelper>() ??
+  final ApiBaseHelper _apiBaseHelper =
+      GetIt.I.getSafe<ApiBaseHelper>() ??
       ApiBaseHelper.light(Dio(BaseOptions(baseUrl: Env.apiUrl)));
   final AppServices? _appServices = GetIt.I.getSafe<AppServices>();
   final String userPhoneNumber =
@@ -82,9 +84,7 @@ class _PosManagementViewState extends State<PosManagementView> {
       body: BlocProvider<PosManagementCubit>(
         create: (BuildContext context) => PosManagementCubit(
           _appServices,
-          PosRepository(
-            apiBaseHelper: _apiBaseHelper,
-          ),
+          PosRepository(apiBaseHelper: _apiBaseHelper),
         )..initModule(),
         child: BlocBuilder<PosManagementCubit, PosManagementState>(
           buildWhen:
@@ -96,7 +96,7 @@ class _PosManagementViewState extends State<PosManagementView> {
           builder: (BuildContext context, PosManagementState state) {
             final bool showShimmer =
                 state.moduleStatus == RequestStatus.loading &&
-                    state.profile == null;
+                state.profile == null;
             if (state.moduleStatus == RequestStatus.failure &&
                 (state.devices?.data.isEmpty ?? true)) {
               return ErrorStateWidget(
@@ -110,43 +110,46 @@ class _PosManagementViewState extends State<PosManagementView> {
               spacing: 18,
               children: <Widget>[
                 BlocBuilder<PosManagementCubit, PosManagementState>(
-                  buildWhen: (
-                    PosManagementState previous,
-                    PosManagementState current,
-                  ) =>
-                      previous.profile != current.profile ||
-                      previous.moduleStatus != current.moduleStatus ||
-                      previous.hasNFC != current.hasNFC ||
-                      previous.hasLocationPermission !=
-                          current.hasLocationPermission ||
-                      previous.hasPhoneStatePermission !=
-                          current.hasPhoneStatePermission,
+                  buildWhen:
+                      (
+                        PosManagementState previous,
+                        PosManagementState current,
+                      ) =>
+                          previous.profile != current.profile ||
+                          previous.moduleStatus != current.moduleStatus ||
+                          previous.hasNFC != current.hasNFC ||
+                          previous.hasLocationPermission !=
+                              current.hasLocationPermission ||
+                          previous.hasPhoneStatePermission !=
+                              current.hasPhoneStatePermission,
                   builder: (BuildContext context, PosManagementState state) =>
                       PosProfileHeaderCard(
-                    phoneNumber: userPhoneNumber,
-                    profile: showShimmer ? DummyData.posProfile : state.profile,
-                    isShimmering: showShimmer,
-                    contactNumber: AppStrings.whatsappContactUrl,
-                    salonName: _appServices?.salon?.name ?? '',
-                    hasNFC: state.hasNFC,
-                    hasLocationPermission: state.hasLocationPermission,
-                    hasPhoneStatePermission: state.hasPhoneStatePermission,
-                    isAndroid: Platform.isAndroid,
-                    // bottomWidget: state.profile != null &&
-                    //         (state.profile?.status.isActive != true)
-                    //     ? Padding(
-                    //         padding:
-                    //             const EdgeInsets.symmetric(horizontal: 16.0),
-                    //         child: Text(
-                    //           LocaleKeys.pos_profile_inactive.tr(),
-                    //           style: textTheme.bodyMedium?.copyWith(
-                    //             color: kRedColor,
-                    //             fontWeight: FontWeight.w500,
-                    //           ),
-                    //         ),
-                    //       )
-                    //     : null,
-                  ),
+                        phoneNumber: userPhoneNumber,
+                        profile: showShimmer
+                            ? DummyData.posProfile
+                            : state.profile,
+                        isShimmering: showShimmer,
+                        contactNumber: AppStrings.whatsappContactUrl,
+                        salonName: _appServices?.salon?.name ?? '',
+                        hasNFC: state.hasNFC,
+                        hasLocationPermission: state.hasLocationPermission,
+                        hasPhoneStatePermission: state.hasPhoneStatePermission,
+                        isAndroid: Platform.isAndroid,
+                        // bottomWidget: state.profile != null &&
+                        //         (state.profile?.status.isActive != true)
+                        //     ? Padding(
+                        //         padding:
+                        //             const EdgeInsets.symmetric(horizontal: 16.0),
+                        //         child: Text(
+                        //           LocaleKeys.pos_profile_inactive.tr(),
+                        //           style: textTheme.bodyMedium?.copyWith(
+                        //             color: kRedColor,
+                        //             fontWeight: FontWeight.w500,
+                        //           ),
+                        //         ),
+                        //       )
+                        //     : null,
+                      ),
                 ),
 
                 // Registered Devices Title
@@ -199,6 +202,9 @@ class _PosManagementViewState extends State<PosManagementView> {
                       }
                     },
                     onLoad: () async {
+                      if (state.devices?.isLastPage ?? false) {
+                        return IndicatorResult.noMore;
+                      }
                       final Tuple2<String?, QueryList<DeviceModel>?> result =
                           await context
                               .read<PosManagementCubit>()
@@ -222,22 +228,20 @@ class _PosManagementViewState extends State<PosManagementView> {
                       clamping: false,
                       spacing: 0,
                       triggerOffset: 24,
-                      textBuilder: (
-                        BuildContext context,
-                        IndicatorState state,
-                        String text,
-                      ) =>
-                          Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                        ),
-                        child: Text(
-                          text,
-                          style: textTheme.titleMedium?.copyWith(
-                            color: kDarkWhiteColor500,
+                      textBuilder:
+                          (
+                            BuildContext context,
+                            IndicatorState state,
+                            String text,
+                          ) => Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              text,
+                              style: textTheme.titleMedium?.copyWith(
+                                color: kDarkWhiteColor500,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
                       dragText: LocaleKeys.pull_to_refresh.tr(),
                       armedText: LocaleKeys.drop_to_refresh.tr(),
                       readyText: LocaleKeys.refreshing.tr(),
@@ -250,22 +254,20 @@ class _PosManagementViewState extends State<PosManagementView> {
                     footer: ClassicFooter(
                       position: IndicatorPosition.locator,
                       triggerOffset: 50,
-                      textBuilder: (
-                        BuildContext context,
-                        IndicatorState state,
-                        String text,
-                      ) =>
-                          Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                        ),
-                        child: Text(
-                          text,
-                          style: textTheme.titleMedium?.copyWith(
-                            color: kDarkWhiteColor500,
+                      textBuilder:
+                          (
+                            BuildContext context,
+                            IndicatorState state,
+                            String text,
+                          ) => Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              text,
+                              style: textTheme.titleMedium?.copyWith(
+                                color: kDarkWhiteColor500,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
                       dragText: LocaleKeys.pull_to_refresh.tr(),
                       armedText: LocaleKeys.drop_to_refresh.tr(),
                       readyText: LocaleKeys.refreshing.tr(),
@@ -275,11 +277,9 @@ class _PosManagementViewState extends State<PosManagementView> {
                       noMoreText: LocaleKeys.no_more_data.tr(),
                       showMessage: false,
                     ),
-                    childBuilder: (
-                      BuildContext context,
-                      ScrollPhysics physics,
-                    ) =>
-                        _buildDeviceList(context, physics),
+                    childBuilder:
+                        (BuildContext context, ScrollPhysics physics) =>
+                            _buildDeviceList(context, physics),
                   ),
                 ),
               ],
@@ -290,15 +290,9 @@ class _PosManagementViewState extends State<PosManagementView> {
     );
   }
 
-  Widget _buildDeviceList(
-    BuildContext context,
-    ScrollPhysics physics,
-  ) =>
+  Widget _buildDeviceList(BuildContext context, ScrollPhysics physics) =>
       BlocBuilder<PosManagementCubit, PosManagementState>(
-        buildWhen: (
-          PosManagementState previous,
-          PosManagementState current,
-        ) =>
+        buildWhen: (PosManagementState previous, PosManagementState current) =>
             previous.profile != current.profile ||
             previous.connectionStatus != current.connectionStatus ||
             previous.currentDevice != current.currentDevice ||
@@ -325,71 +319,94 @@ class _PosManagementViewState extends State<PosManagementView> {
                           kSliverChildBuilderDelegateOptionsRGL,
                       verticalGridMargin: kVerticalGridMargin,
                       horizontalGridMargin: 5,
-                      children: devices.map(
-                        (DeviceModel device) {
-                          final RequestStatus connectionStatus =
-                              state.connectionStatus.value2 == device.id
-                                  ? state.connectionStatus.value1
-                                  : device.isSelected
-                                      ? RequestStatus.success
-                                      : RequestStatus.initial;
+                      children: devices.map((DeviceModel device) {
+                        final RequestStatus connectionStatus =
+                            state.connectionStatus.value2 == device.id
+                            ? state.connectionStatus.value1
+                            : device.isSelected
+                            ? RequestStatus.success
+                            : RequestStatus.initial;
 
-                          return DeviceCard(
-                            key: ValueKey<String>(device.id),
-                            device: device,
-                            isCurrentDevice:
-                                state.currentDevice?.id == device.id,
-                            isInUse: state.deviceInUse?.id == device.id,
-                            isShimmering: showShimmer,
-                            connectionStatus: connectionStatus,
-                            isConnected: device.isSelected,
-                            isSelectable:
-                                state.profile?.status.isActive ?? false,
-                            onConnect: () async {
-                              if (state.connectionStatus.value1.isLoading ||
-                                  state.moduleStatus.isLoading) {
-                                return;
-                              }
-
-                              final String? error = await context
-                                  .read<PosManagementCubit>()
-                                  .setDeviceConnection(
-                                    deviceId: device.id,
-                                    connect: true,
-                                  );
-
-                              if (error != null) {
-                                if (context.mounted) {
-                                  context.showErrorSnackBar(message: error);
-                                }
-                              } else {
-                                widget.deviceSelectionCallback?.call(device);
-                              }
-                            },
-                            onDisconnect: () async {
-                              if (state.connectionStatus.value1.isLoading ||
-                                  state.moduleStatus.isLoading) {
-                                return;
-                              }
-
-                              final String? error = await context
-                                  .read<PosManagementCubit>()
-                                  .setDeviceConnection(
-                                    deviceId: device.id,
-                                    connect: false,
-                                  );
-
-                              if (error != null) {
-                                if (context.mounted) {
-                                  context.showErrorSnackBar(message: error);
-                                }
-                              } else {
-                                widget.deviceSelectionCallback?.call(device);
-                              }
-                            },
+                        // Calculate remaining time for in-use device
+                        Duration? remaining;
+                        if (state.deviceInUse?.id == device.id &&
+                            state.lastUsedAt != null) {
+                          const Duration total = Duration(minutes: 5);
+                          final Duration elapsed = DateTime.now().difference(
+                            state.lastUsedAt!,
                           );
-                        },
-                      ).toList(),
+                          final Duration computed = total - elapsed;
+                          remaining = computed.inMilliseconds > 0
+                              ? computed
+                              : Duration.zero;
+                        }
+
+                        return DeviceCard(
+                          key: ValueKey<String>(device.id),
+                          device: device,
+                          isCurrentDevice: state.currentDevice?.id == device.id,
+                          isInUse: state.deviceInUse?.id == device.id,
+                          remaining: remaining,
+                          isShimmering: showShimmer,
+                          connectionStatus: connectionStatus,
+                          isConnected: device.isSelected,
+                          isSelectable: state.profile?.status.isActive ?? false,
+                          onConnect: () async {
+                            if (state.connectionStatus.value1.isLoading ||
+                                state.moduleStatus.isLoading) {
+                              return;
+                            }
+
+                            if (state.deviceInUse != null &&
+                                state.deviceInUse?.id != device.id) {
+                              CustomSnackBar.error(
+                                context,
+                                message: state.deviceInUse?.id == device.id
+                                    ? LocaleKeys.this_device_in_use_error.tr()
+                                    : LocaleKeys.there_is_a_device_in_use.tr(),
+                                clearOldSnack: true,
+                              );
+                              return;
+                            }
+
+                            final String? error = await context
+                                .read<PosManagementCubit>()
+                                .setDeviceConnection(
+                                  deviceId: device.id,
+                                  connect: true,
+                                );
+
+                            if (error != null) {
+                              if (context.mounted) {
+                                context.showErrorSnackBar(message: error);
+                              }
+                            } else {
+                              widget.deviceSelectionCallback?.call(device);
+                            }
+                          },
+                          onDisconnect: () async {
+                            if (state.connectionStatus.value1.isLoading ||
+                                state.moduleStatus.isLoading) {
+                              return;
+                            }
+
+                            final String? error = await context
+                                .read<PosManagementCubit>()
+                                .setDeviceConnection(
+                                  deviceId: device.id,
+                                  connect: false,
+                                );
+
+                            if (error != null) {
+                              if (context.mounted) {
+                                context.showErrorSnackBar(message: error);
+                              }
+                            } else {
+                              widget.deviceSelectionCallback?.call(device);
+                            }
+                          },
+                        );
+                      }).toList(),
                     ),
                     const FooterLocator.sliver(clearExtent: false),
                   ],
@@ -400,12 +417,7 @@ class _PosManagementViewState extends State<PosManagementView> {
                   slivers: <Widget>[
                     const HeaderLocator.sliver(clearExtent: false),
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        40,
-                        100,
-                        40,
-                        0,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(40, 100, 40, 0),
                       sliver: SliverToBoxAdapter(
                         child: Column(
                           spacing: 16,
@@ -419,21 +431,13 @@ class _PosManagementViewState extends State<PosManagementView> {
                             ),
                             Text(
                               LocaleKeys.no_devices_found.tr(),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(
-                                    color: Colors.grey[600],
-                                  ),
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(color: Colors.grey[600]),
                             ),
                             Text(
                               LocaleKeys.pull_to_refresh.tr(),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(
-                                    color: Colors.grey[500],
-                                  ),
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(color: Colors.grey[500]),
                             ),
                           ],
                         ),
@@ -462,10 +466,10 @@ class _PosManagementViewState extends State<PosManagementView> {
       widget: (BuildContext context) => ListView(
         padding: const EdgeInsets.only(top: 30, bottom: 60),
         physics: const BouncingScrollPhysics(),
+
         // spacing: 16,
         // mainAxisSize: MainAxisSize.min,
         // crossAxisAlignment: CrossAxisAlignment.start,
-
         children: <Widget>[
           // How to select device
           _buildHelpSection(
@@ -513,9 +517,7 @@ class _PosManagementViewState extends State<PosManagementView> {
             decoration: BoxDecoration(
               color: kGrayColor500.withAlpha(25),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: kGrayColor500.withAlpha(51),
-              ),
+              border: Border.all(color: kGrayColor500.withAlpha(51)),
             ),
             child: Column(
               spacing: 12,
@@ -579,11 +581,7 @@ class _PosManagementViewState extends State<PosManagementView> {
             color: color.withAlpha(25),
             shape: BoxShape.circle,
           ),
-          child: Icon(
-            icon,
-            color: color,
-            size: 20,
-          ),
+          child: Icon(icon, color: color, size: 20),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -620,18 +618,12 @@ class _PosManagementViewState extends State<PosManagementView> {
 
     return Row(
       children: <Widget>[
-        Icon(
-          icon,
-          color: kGrayColor500,
-          size: 20,
-        ),
+        Icon(icon, color: kGrayColor500, size: 20),
         const SizedBox(width: 12),
         Expanded(
           child: Text(
             text,
-            style: textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w500,
-            ),
+            style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
           ),
         ),
       ],
