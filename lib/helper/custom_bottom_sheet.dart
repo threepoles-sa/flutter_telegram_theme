@@ -215,6 +215,7 @@ class CustomBottomSheet {
     required String currency,
     required double actualPrice,
     bool enableNearpay = false,
+    bool initUseNearpay = false,
 
     /// If provided, the sheet will auto-dismiss after [timeout] elapses.
     /// The sheet will be dismissed with no result (null) which matches
@@ -232,7 +233,7 @@ class CustomBottomSheet {
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
     double cash = selectedPaymentMethod.isCash ? actualPrice : 0;
     double credit = selectedPaymentMethod.isCredit ? actualPrice : 0;
-    bool useNearpay = false;
+    bool useNearpay = initUseNearpay;
     // tracks whether user confirmed; handled by the returned value from Navigator.pop
 
     void changePaymentMethod(PaymentMethod paymentMethod) {

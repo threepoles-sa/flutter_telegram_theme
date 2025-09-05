@@ -434,8 +434,9 @@ final class NewReservationHelpers {
                   context: context,
                   currency: currency,
                   actualPrice: actualPrice,
-                  defaultPaymentMethod: defaultPaymentMethod,
+                  defaultPaymentMethod: finalReservation.paymentMethod,
                   enableNearpay: enableNearpay,
+                  initUseNearpay: true,
                   timeout: enableNearpay ? const Duration(minutes: 3) : null,
                 );
 
