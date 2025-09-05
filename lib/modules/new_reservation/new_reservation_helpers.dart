@@ -1320,7 +1320,7 @@ final class NewReservationHelpers {
         final NewReservationCubit cubit = context.read<NewReservationCubit>();
 
         if (cubit.state.reservation == null ||
-            cubit.state.reservation?.paymentStatus != PaymentStatus.succeeded) {
+            cubit.state.reservation?.paymentStatus == PaymentStatus.succeeded) {
           return;
         }
 
@@ -1328,9 +1328,9 @@ final class NewReservationHelpers {
           paymentStatus: status,
         );
 
-        // Force a state update by calling validateForm with the updated reservation
-        cubit.validateForm(
-          cubit.state.copyWith(reservation: updatedReservation),
+        // Force a state update by calling setReservation with the updated reservation
+        cubit.setReservation(
+          updatedReservation,
         );
       } catch (e) {
         // Silently handle any errors to avoid breaking the payment flow

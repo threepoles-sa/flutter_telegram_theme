@@ -1129,6 +1129,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   Future<Either<ApiException, PosProfile>> getPosProfile() async =>
       _posRepository.getPosProfile();
 
+  void setReservation(Reservation reservation) => emit(state.copyWith(reservation: reservation));
+
   @override
   Future<void> close() {
     _timer?.cancel();
