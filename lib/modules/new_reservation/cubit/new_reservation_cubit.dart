@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
@@ -1099,6 +1100,15 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   ///
   /// Returns [Right] with true if the device is a POS, [Left] with an error message otherwise.
   Future<Either<String, bool>> isCurrentDevicePos() async {
+    if(!Platform.isAndroid){
+      return const Right<String, bool>(false);
+    }
+
+    final PosProfile? posProfile = state.posProfile;
+    if(posProfile != null && !posProfile.status.isActive){
+      return const Right<String, bool>(false);
+    }
+
     await checkPosReadiness();
     final bool posReadinessOk =
         state.hasNfc &&
