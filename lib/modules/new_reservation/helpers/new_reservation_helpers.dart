@@ -1011,7 +1011,7 @@ final class NewReservationHelpers {
         } else {
           // Unconfirmed reservation
           if (isEdit) {
-            context
+            await context
                 .read<NewReservationCubit>()
                 .updateReservation(
                   newReservation,
@@ -1033,7 +1033,7 @@ final class NewReservationHelpers {
                   ),
                 );
           } else {
-            context
+            await context
                 .read<NewReservationCubit>()
                 .createReservation(newReservation, payViaNearpay: false)
                 .then(
