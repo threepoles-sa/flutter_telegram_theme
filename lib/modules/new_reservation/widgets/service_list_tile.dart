@@ -14,6 +14,7 @@ class ServiceListTile extends StatelessWidget {
   final bool? isSelected;
   final String currency;
   final ShapeBorder shape;
+  final Widget? trailing;
 
   const ServiceListTile({
     required this.service,
@@ -24,6 +25,7 @@ class ServiceListTile extends StatelessWidget {
       side: BorderSide.none,
       borderRadius: BorderRadius.zero,
     ),
+    this.trailing,
     super.key,
   });
 
@@ -89,13 +91,14 @@ class ServiceListTile extends StatelessWidget {
           fontWeight: FontWeight.w400,
         ),
       ),
-      trailing: isSelected == null
-          ? null
-          : Checkbox(
-              value: isSelected,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              onChanged: (bool? value) => onTap?.call(),
-            ),
+      trailing: trailing ??
+          (isSelected == null
+              ? null
+              : Checkbox(
+                  value: isSelected,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  onChanged: (bool? value) => onTap?.call(),
+                )),
     );
   }
 }

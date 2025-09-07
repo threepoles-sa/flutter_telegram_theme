@@ -1022,5 +1022,7 @@ abstract class  LocaleKeys {
   static const nfc_not_available_title = 'nfc_not_available_title';
   static const scheduled = 'scheduled';
   static const coming_up = 'coming_up';
+  static const auto = 'auto';
+  static const total_payment_cannot_exceed = 'total_payment_cannot_exceed';
 
 }

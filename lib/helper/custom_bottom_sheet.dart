@@ -234,6 +234,12 @@ class CustomBottomSheet {
     double credit = selectedPaymentMethod.isCredit ? actualPrice : 0;
     bool useNearpay = true; // NFC payment (Smart Pay)
 
+    // Flags to track auto-filled state
+    bool cashAutoFilled = false;
+    bool creditAutoFilled = false;
+    bool cashUserEdited = false;
+    bool creditUserEdited = false;
+
     // Initialize fields
     cashController.text = cash > 0 ? cash.toString() : '';
     creditController.text = credit > 0 ? credit.toString() : '';
@@ -249,6 +255,12 @@ class CustomBottomSheet {
       cash = 0;
       credit = 0;
       selectedPaymentMethod = paymentMethod;
+
+      // Reset auto-fill flags when payment method changes
+      cashAutoFilled = false;
+      creditAutoFilled = false;
+      cashUserEdited = false;
+      creditUserEdited = false;
 
       // If only one method is available, auto-fill the appropriate field with the full amount.
       if (!selectedPaymentMethod.isCashAndCredit) {
@@ -276,6 +288,8 @@ class CustomBottomSheet {
                   : (actualPrice - credit);
               cashController.text = suggestCash.toString();
               cash = suggestCash;
+              cashAutoFilled = true;
+              cashUserEdited = false;
             }
 
             final String text = cashController.text;
@@ -295,6 +309,8 @@ class CustomBottomSheet {
                   : (actualPrice - cash);
               creditController.text = suggestCredit.toString();
               credit = suggestCredit;
+              creditAutoFilled = true;
+              creditUserEdited = false;
             }
 
             final String text = creditController.text;
@@ -306,6 +322,102 @@ class CustomBottomSheet {
         });
       } catch (_) {}
       _focusListenersAttached = true;
+    }
+
+    // Helper function to handle real-time auto-filling
+    void _handleCashChange(
+      String value,
+      void Function(void Function()) setState,
+    ) {
+      final double cashValue = double.tryParse(value) ?? 0;
+
+      // Ensure cash doesn't exceed actual price or leave room for existing credit
+      final double maxCashAllowed = creditUserEdited
+          ? (actualPrice - credit).clamp(0.0, actualPrice)
+          : actualPrice;
+      final double constrainedCashValue = cashValue.clamp(0.0, maxCashAllowed);
+
+      setState(() {
+        cash = constrainedCashValue;
+        cashUserEdited =
+            value.isNotEmpty; // Only mark as edited if there's actual content
+
+        // Update controller if value was constrained
+        if (constrainedCashValue != cashValue && cashValue > 0) {
+          cashController.text = constrainedCashValue.toStringAsFixed(2);
+          cashController.selection = TextSelection.fromPosition(
+            TextPosition(offset: cashController.text.length),
+          );
+        }
+
+        // Real-time auto-fill credit field if not manually edited
+        if (!creditUserEdited && selectedPaymentMethod.isCashAndCredit) {
+          final double remainingCredit = (actualPrice - constrainedCashValue)
+              .clamp(0.0, actualPrice);
+          credit = remainingCredit;
+
+          // Only fill if there's a meaningful remainder and the field is empty
+          if (remainingCredit > 0 && creditController.text.isEmpty) {
+            creditController.text = remainingCredit.toStringAsFixed(2);
+            creditAutoFilled = true;
+          } else if (remainingCredit == 0) {
+            creditController.text = '';
+            creditAutoFilled = false;
+          } else if (creditAutoFilled) {
+            // Update auto-filled value in real-time
+            creditController.text = remainingCredit.toStringAsFixed(2);
+          }
+        }
+      });
+    }
+
+    void _handleCreditChange(
+      String value,
+      void Function(void Function()) setState,
+    ) {
+      final double creditValue = double.tryParse(value) ?? 0;
+
+      // Ensure credit doesn't exceed actual price or leave room for existing cash
+      final double maxCreditAllowed = cashUserEdited
+          ? (actualPrice - cash).clamp(0.0, actualPrice)
+          : actualPrice;
+      final double constrainedCreditValue = creditValue.clamp(
+        0.0,
+        maxCreditAllowed,
+      );
+
+      setState(() {
+        credit = constrainedCreditValue;
+        creditUserEdited =
+            value.isNotEmpty; // Only mark as edited if there's actual content
+
+        // Update controller if value was constrained
+        if (constrainedCreditValue != creditValue && creditValue > 0) {
+          creditController.text = constrainedCreditValue.toStringAsFixed(2);
+          creditController.selection = TextSelection.fromPosition(
+            TextPosition(offset: creditController.text.length),
+          );
+        }
+
+        // Real-time auto-fill cash field if not manually edited
+        if (!cashUserEdited && selectedPaymentMethod.isCashAndCredit) {
+          final double remainingCash = (actualPrice - constrainedCreditValue)
+              .clamp(0.0, actualPrice);
+          cash = remainingCash;
+
+          // Only fill if there's a meaningful remainder and the field is empty
+          if (remainingCash > 0 && cashController.text.isEmpty) {
+            cashController.text = remainingCash.toStringAsFixed(2);
+            cashAutoFilled = true;
+          } else if (remainingCash == 0) {
+            cashController.text = '';
+            cashAutoFilled = false;
+          } else if (cashAutoFilled) {
+            // Update auto-filled value in real-time
+            cashController.text = remainingCash.toStringAsFixed(2);
+          }
+        }
+      });
     }
 
     Timer? autoCloseTimer;
@@ -338,72 +450,9 @@ class CustomBottomSheet {
             children: <Widget>[
               Expanded(
                 child: ListView(
+                  padding: const EdgeInsets.only(top: 30, bottom: 20),
                   physics: const BouncingScrollPhysics(),
                   children: <Widget>[
-                    Padding(
-                      padding: const EdgeInsets.only(top: 30.0, bottom: 8),
-                      child: Column(
-                        spacing: 12,
-                        children: PaymentMethod.values.map((
-                          PaymentMethod paymentMethod,
-                        ) {
-                          final bool isSelected =
-                              selectedPaymentMethod == paymentMethod;
-                          return AnimatedContainer(
-                            duration: kAnimationDuration,
-                            curve: Curves.easeInOut,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: isSelected
-                                    ? kPrimaryColor
-                                    : kDarkWhiteColor400,
-                                width: 1,
-                              ),
-                              color: isSelected
-                                  ? kPrimaryColor.withOpacity(0.1)
-                                  : Colors.transparent,
-                            ),
-                            child: ListTile(
-                              leading: AnimatedOpacity(
-                                duration: kFastAnimationDuration,
-                                opacity: isSelected ? 1.0 : 0.6,
-                                child: Icon(
-                                  paymentMethod.icon,
-                                  color: isSelected
-                                      ? kPrimaryColor
-                                      : kDarkWhiteColor500,
-                                ),
-                              ),
-                              title: Text(
-                                paymentMethod.name.tr(),
-                                style: context.textTheme.titleMedium?.copyWith(
-                                  color: isSelected
-                                      ? kPrimaryColor
-                                      : kDarkWhiteColor500,
-                                ),
-                              ),
-                              trailing: OutlineRadioButton<PaymentMethod>(
-                                value: paymentMethod,
-                                groupValue: selectedPaymentMethod,
-                                onChanged: (PaymentMethod? paymentMethod) {
-                                  if (paymentMethod != null) {
-                                    setState(
-                                      () => changePaymentMethod(paymentMethod),
-                                    );
-                                  }
-                                },
-                              ),
-                              onTap: () => setState(
-                                () => changePaymentMethod(paymentMethod),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                    kGap15,
-
                     // Smart Pay section (only show when enabled)
                     if (enableNearpay) ...<Widget>[
                       StatefulBuilder(
@@ -418,6 +467,7 @@ class CustomBottomSheet {
                               return AnimatedContainer(
                                 duration: kAnimationDuration,
                                 curve: Curves.easeInOut,
+
                                 child: Container(
                                   decoration: BoxDecoration(
                                     borderRadius: kDefaultRadius,
@@ -599,6 +649,69 @@ class CustomBottomSheet {
                     ],
 
                     Padding(
+                      padding: const EdgeInsets.only(top: 10.0),
+                      child: Column(
+                        spacing: 12,
+                        children: PaymentMethod.values.map((
+                          PaymentMethod paymentMethod,
+                        ) {
+                          final bool isSelected =
+                              selectedPaymentMethod == paymentMethod;
+                          return AnimatedContainer(
+                            duration: kAnimationDuration,
+                            curve: Curves.easeInOut,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: isSelected
+                                    ? kPrimaryColor
+                                    : kDarkWhiteColor400,
+                                width: 1,
+                              ),
+                              color: isSelected
+                                  ? kPrimaryColor.withOpacity(0.1)
+                                  : Colors.transparent,
+                            ),
+                            child: ListTile(
+                              leading: AnimatedOpacity(
+                                duration: kFastAnimationDuration,
+                                opacity: isSelected ? 1.0 : 0.6,
+                                child: Icon(
+                                  paymentMethod.icon,
+                                  color: isSelected
+                                      ? kPrimaryColor
+                                      : kDarkWhiteColor500,
+                                ),
+                              ),
+                              title: Text(
+                                paymentMethod.name.tr(),
+                                style: context.textTheme.titleMedium?.copyWith(
+                                  color: isSelected
+                                      ? kPrimaryColor
+                                      : kDarkWhiteColor500,
+                                ),
+                              ),
+                              trailing: OutlineRadioButton<PaymentMethod>(
+                                value: paymentMethod,
+                                groupValue: selectedPaymentMethod,
+                                onChanged: (PaymentMethod? paymentMethod) {
+                                  if (paymentMethod != null) {
+                                    setState(
+                                      () => changePaymentMethod(paymentMethod),
+                                    );
+                                  }
+                                },
+                              ),
+                              onTap: () => setState(
+                                () => changePaymentMethod(paymentMethod),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+
+                    Padding(
                       padding: const EdgeInsets.symmetric(vertical: 16.0),
                       child: InfoCard(
                         bodyPadding: EdgeInsets.zero,
@@ -606,10 +719,14 @@ class CustomBottomSheet {
                         body: Column(
                           children: <Widget>[
                             SimpleTableRow(
-                              title: LocaleKeys.discount.tr(),
+                              title: (cash + credit) > actualPrice
+                                  ? 'Total Payment (Exceeds Price!)'
+                                  : LocaleKeys.discount.tr(),
                               valueWidget: MoneyText(
                                 currency: currency,
-                                value: actualPrice - (cash + credit),
+                                value: (cash + credit) > actualPrice
+                                    ? (cash + credit)
+                                    : actualPrice - (cash + credit),
                               ),
                             ),
                             SimpleTableRow(
@@ -645,6 +762,16 @@ class CustomBottomSheet {
                                                 ),
                                           ),
                                           kMandatoryField,
+                                          if (cashAutoFilled && !cashUserEdited)
+                                            TextSpan(
+                                              text:
+                                                  ' (${LocaleKeys.auto.tr()})',
+                                              style: context.textTheme.bodySmall
+                                                  ?.copyWith(
+                                                    color: kPrimaryColor,
+                                                    fontStyle: FontStyle.italic,
+                                                  ),
+                                            ),
                                         ],
                                       ),
                                     ),
@@ -665,33 +792,75 @@ class CustomBottomSheet {
                                             cashController.text,
                                           ) ??
                                           0;
+
+                                      // Ensure cash doesn't exceed actual price considering existing credit
+                                      final double maxCashAllowed =
+                                          (actualPrice - credit).clamp(
+                                            0.0,
+                                            actualPrice,
+                                          );
+                                      final double constrainedCashValue =
+                                          cashValue.clamp(0.0, maxCashAllowed);
+
                                       setState(() {
-                                        cash = cashValue;
+                                        cash = constrainedCashValue;
+                                        cashUserEdited = true;
+
+                                        // Update controller if value was constrained
+                                        if (constrainedCashValue != cashValue) {
+                                          cashController.text =
+                                              constrainedCashValue
+                                                  .toStringAsFixed(2);
+                                        }
+
                                         if (creditController.text.isEmpty) {
-                                          credit = (actualPrice - cash);
+                                          credit =
+                                              (actualPrice -
+                                              constrainedCashValue);
                                           creditController.text = credit
                                               .toString();
+                                          creditAutoFilled = true;
+                                          creditUserEdited = false;
                                         }
                                       });
                                       creditFocusNode.requestFocus();
                                     },
                                     onChanged: (String value) {
-                                      final double cashValue =
-                                          double.tryParse(value) ?? 0;
-                                      setState(() => cash = cashValue);
+                                      _handleCashChange(value, setState);
                                     },
                                     inputFormatters: <TextInputFormatter>[
                                       PriceInputFormatter(),
-                                      NumericalRangeFormatter(
-                                        min: 0,
-                                        max: actualPrice - credit,
-                                      ),
                                     ],
-                                    validator: (String? value) =>
-                                        FormValidator.required(
-                                          value,
-                                          LocaleKeys.enter_total_cash_cost.tr(),
-                                        ),
+                                    validator: (String? value) {
+                                      final String? requiredError =
+                                          FormValidator.required(
+                                            value,
+                                            LocaleKeys.enter_total_cash_cost
+                                                .tr(),
+                                          );
+                                      if (requiredError != null)
+                                        return requiredError;
+
+                                      // Check if total exceeds actual price
+                                      final double currentCash =
+                                          double.tryParse(value ?? '') ?? 0;
+                                      if (selectedPaymentMethod
+                                              .isCashAndCredit &&
+                                          (currentCash + credit) >
+                                              actualPrice) {
+                                        return LocaleKeys
+                                            .total_payment_cannot_exceed
+                                            .tr(
+                                              namedArgs: <String, String>{
+                                                'actualPrice': actualPrice
+                                                    .toStringAsFixed(2),
+                                                'currency': currency,
+                                              },
+                                            );
+                                      }
+
+                                      return null;
+                                    },
                                   ),
                                 ),
                                 kHorizontalSpace,
@@ -711,6 +880,17 @@ class CustomBottomSheet {
                                                 ),
                                           ),
                                           kMandatoryField,
+                                          if (creditAutoFilled &&
+                                              !creditUserEdited)
+                                            TextSpan(
+                                              text:
+                                                  ' (${LocaleKeys.auto.tr()})',
+                                              style: context.textTheme.bodySmall
+                                                  ?.copyWith(
+                                                    color: kPrimaryColor,
+                                                    fontStyle: FontStyle.italic,
+                                                  ),
+                                            ),
                                         ],
                                       ),
                                     ),
@@ -729,32 +909,77 @@ class CustomBottomSheet {
                                             creditController.text,
                                           ) ??
                                           0;
+
+                                      // Ensure credit doesn't exceed actual price considering existing cash
+                                      final double maxCreditAllowed =
+                                          (actualPrice - cash).clamp(
+                                            0.0,
+                                            actualPrice,
+                                          );
+                                      final double constrainedCreditValue =
+                                          creditValue.clamp(
+                                            0.0,
+                                            maxCreditAllowed,
+                                          );
+
                                       setState(() {
-                                        credit = creditValue;
+                                        credit = constrainedCreditValue;
+                                        creditUserEdited = true;
+
+                                        // Update controller if value was constrained
+                                        if (constrainedCreditValue !=
+                                            creditValue) {
+                                          creditController.text =
+                                              constrainedCreditValue
+                                                  .toStringAsFixed(2);
+                                        }
+
                                         if (cashController.text.isEmpty) {
-                                          cash = (actualPrice - credit);
+                                          cash =
+                                              (actualPrice -
+                                              constrainedCreditValue);
                                           cashController.text = cash.toString();
+                                          cashAutoFilled = true;
+                                          cashUserEdited = false;
                                         }
                                       });
                                     },
                                     onChanged: (String value) {
-                                      final double creditValue =
-                                          double.tryParse(value) ?? 0;
-                                      setState(() => credit = creditValue);
+                                      _handleCreditChange(value, setState);
                                     },
                                     inputFormatters: <TextInputFormatter>[
                                       PriceInputFormatter(),
-                                      NumericalRangeFormatter(
-                                        min: 0,
-                                        max: actualPrice - cash,
-                                      ),
                                     ],
-                                    validator: (String? value) =>
-                                        FormValidator.required(
-                                          value,
-                                          LocaleKeys.enter_total_credit_cost
-                                              .tr(),
-                                        ),
+                                    validator: (String? value) {
+                                      final String? requiredError =
+                                          FormValidator.required(
+                                            value,
+                                            LocaleKeys.enter_total_credit_cost
+                                                .tr(),
+                                          );
+                                      if (requiredError != null)
+                                        return requiredError;
+
+                                      // Check if total exceeds actual price
+                                      final double currentCredit =
+                                          double.tryParse(value ?? '') ?? 0;
+                                      if (selectedPaymentMethod
+                                              .isCashAndCredit &&
+                                          (cash + currentCredit) >
+                                              actualPrice) {
+                                        return LocaleKeys
+                                            .total_payment_cannot_exceed
+                                            .tr(
+                                              namedArgs: <String, String>{
+                                                'actualPrice': actualPrice
+                                                    .toStringAsFixed(2),
+                                                'currency': currency,
+                                              },
+                                            );
+                                      }
+
+                                      return null;
+                                    },
                                   ),
                                 ),
                               ],
@@ -831,6 +1056,11 @@ class CustomBottomSheet {
                         child: ElevatedButton(
                           onPressed: () {
                             if (formKey.currentState!.validate()) {
+                              // Additional validation to ensure total doesn't exceed actual price
+                              if ((cash + credit) > actualPrice) {
+                                // Show error message or handle appropriately
+                                return;
+                              }
                               Navigator.pop(context, true);
                             }
                           },

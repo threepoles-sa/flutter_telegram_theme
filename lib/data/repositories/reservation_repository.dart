@@ -726,9 +726,11 @@ class ReservationRepository extends AbstractRepository {
   ///
   /// - [reservationId] the ID of the reservation to bind.
   /// - [transactionId] the transaction UUID to bind to the reservation.
+  /// - [deviceId] the device ID to bind to the reservation.
   Future<Either<ApiException, void>> bindReservationToTransaction({
     required String reservationId,
     required String transactionId,
+    required String deviceId,
   }) async {
     final String endpoint = Endpoints.posOrder;
     try {
@@ -737,6 +739,7 @@ class ReservationRepository extends AbstractRepository {
         body: <String, dynamic>{
           'order_id': reservationId,
           'pos_id': transactionId,
+          'device_id': deviceId,
         },
       );
       return result.isSuccessful

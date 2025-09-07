@@ -1008,14 +1008,17 @@ class NewReservationMainLayout extends StatelessWidget {
     currency: currency,
     service: service,
     isSelected: true,
-    onTap: readOnly
-        ? null
-        : () => service is Service
-              ? context.read<NewReservationCubit>().onSelectService(service)
-              : service is ServicesPackage
-              ? context.read<NewReservationCubit>().onSelectServicesPackage(
-                  service,
-                )
-              : null,
+    trailing: IconButton(
+      icon: const Icon(Icons.remove_circle, color: kRedColor),
+      onPressed: readOnly
+          ? null
+          : () => service is Service
+                ? context.read<NewReservationCubit>().onSelectService(service)
+                : service is ServicesPackage
+                ? context.read<NewReservationCubit>().onSelectServicesPackage(
+                    service,
+                  )
+                : null,
+    ),
   );
 }

@@ -1021,5 +1021,7 @@
   "sorry_the_current_version_doesnt_support_smart_pay_in_your_country": "عذراً، النسخة الحالية من التطبيق لا تدعم الدفع الذكي في بلدك",
   "nfc_not_available_title": "NFC غير متاح",
   "scheduled": "مجدول",
-  "coming_up": "قادم"
+  "coming_up": "قادم",
+  "auto": "تلقائي",
+  "total_payment_cannot_exceed": "لا يمكن أن يتجاوز إجمالي الدفع {actualPrice} {currency}"
 }

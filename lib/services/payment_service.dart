@@ -306,6 +306,7 @@ class PaymentService {
           .bindReservationToTransaction(
             reservationId: reservationId,
             transactionId: transactionId,
+            deviceId: _appServices.deviceId ?? '',
           )
           .then(
             (Either<ApiException, void> value) => value.fold(

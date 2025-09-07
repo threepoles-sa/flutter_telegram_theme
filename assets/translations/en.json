@@ -1022,5 +1022,7 @@
   "sorry_the_current_version_doesnt_support_smart_pay_in_your_country": "Sorry, the current version of the app does not support Smart Pay in your country",
   "nfc_not_available_title": "NFC Not Available",
   "scheduled": "Scheduled",
-  "coming_up": "Coming Up"
+  "coming_up": "Coming Up",
+  "auto": "Automatic",
+  "total_payment_cannot_exceed": "Total payment cannot exceed {actualPrice} {currency}"
 }
