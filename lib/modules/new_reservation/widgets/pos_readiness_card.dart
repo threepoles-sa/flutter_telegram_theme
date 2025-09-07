@@ -145,7 +145,7 @@ class PosReadinessCard extends StatelessWidget {
                         _buildIssueChip(
                           context,
                           icon: Icons.nfc,
-                          title: LocaleKeys.nfc_enabled.tr(),
+                          title: LocaleKeys.nfc_not_available_title.tr(),
                           onTap: () => CustomSnackBar.warning(
                             context,
                             clearOldSnack: true,

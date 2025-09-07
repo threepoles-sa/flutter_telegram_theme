@@ -436,7 +436,6 @@ final class NewReservationHelpers {
                   actualPrice: actualPrice,
                   defaultPaymentMethod: finalReservation.paymentMethod,
                   enableNearpay: enableNearpay,
-                  initUseNearpay: true,
                   timeout: enableNearpay ? const Duration(minutes: 3) : null,
                 );
 
@@ -1221,59 +1220,69 @@ final class NewReservationHelpers {
                       });
                     },
                     children: <Widget>[
-                      ListView(
-                        children: foundedServices.map((Service service) {
+                      ListView.builder(
+                        itemCount: foundedServices.length,
+                        itemBuilder: (BuildContext context, int index) {
+                          final Service service = foundedServices[index];
                           final bool isSelected = selectedService.any(
                             (Service s) => s.id == service.id,
                           );
-                          return ServiceListTile(
-                            currency: currency,
-                            service: service,
-                            isSelected: isSelected,
-                            onTap: () => setter(
-                              () => isSelected
-                                  ? selectedService.removeWhere(
-                                      (Service s) => s.id == service.id,
-                                    )
-                                  : selectedService.add(service),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                      ListView(
-                        children: foundedServicesPackages.map((
-                          ServicesPackage servicePackage,
-                        ) {
-                          final bool isSelected = selectedServicesPackages.any(
-                            (ServicesPackage s) => s.id == servicePackage.id,
-                          );
-                          return ServiceListTile(
-                            currency: currency,
-                            service: servicePackage,
-                            isSelected: isSelected,
-                            onTap: () => setter(
-                              () => isSelected
-                                  ? selectedServicesPackages.removeWhere(
-                                      (ServicesPackage s) =>
-                                          s.id == servicePackage.id,
-                                    )
-                                  : selectedServicesPackages.add(
-                                      servicePackage,
-                                    ),
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              side: BorderSide(
-                                color: servicePackage.hasNegativeDiscount
-                                    ? Colors.orange
-                                    : Colors.white,
-                                width: servicePackage.hasNegativeDiscount
-                                    ? 1
-                                    : 0,
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: ServiceListTile(
+                              currency: currency,
+                              service: service,
+                              isSelected: isSelected,
+                              onTap: () => setter(
+                                () => isSelected
+                                    ? selectedService.removeWhere(
+                                        (Service s) => s.id == service.id,
+                                      )
+                                    : selectedService.add(service),
                               ),
                             ),
                           );
-                        }).toList(),
+                        },
+                      ),
+
+                      ListView.builder(
+                        itemCount: foundedServicesPackages.length,
+                        itemBuilder: (BuildContext context, int index) {
+                          final ServicesPackage servicePackage =
+                              foundedServicesPackages[index];
+                          final bool isSelected = selectedServicesPackages.any(
+                            (ServicesPackage s) => s.id == servicePackage.id,
+                          );
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: ServiceListTile(
+                              currency: currency,
+                              service: servicePackage,
+                              isSelected: isSelected,
+                              onTap: () => setter(
+                                () => isSelected
+                                    ? selectedServicesPackages.removeWhere(
+                                        (ServicesPackage s) =>
+                                            s.id == servicePackage.id,
+                                      )
+                                    : selectedServicesPackages.add(
+                                        servicePackage,
+                                      ),
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                side: BorderSide(
+                                  color: servicePackage.hasNegativeDiscount
+                                      ? Colors.orange
+                                      : Colors.white,
+                                  width: servicePackage.hasNegativeDiscount
+                                      ? 1
+                                      : 0,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -1330,9 +1339,7 @@ final class NewReservationHelpers {
         );
 
         // Force a state update by calling setReservation with the updated reservation
-        cubit.setReservation(
-          updatedReservation,
-        );
+        cubit.setReservation(updatedReservation);
       } catch (e) {
         // Silently handle any errors to avoid breaking the payment flow
         logger.w('Failed to update reservation payment status: $e');

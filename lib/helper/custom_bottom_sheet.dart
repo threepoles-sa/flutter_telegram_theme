@@ -1,11 +1,13 @@
-import 'package:auto_route/auto_route.dart';
+import 'dart:async';
 import 'dart:io' show Platform;
+
+import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:lottie/lottie.dart';
 import 'package:otp_autofill/otp_autofill.dart';
 import 'package:pinput/pinput.dart';
@@ -17,28 +19,27 @@ import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/invoice_helper.dart';
+import 'package:salon_template/helper/numerical_range_formatter.dart';
+import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/sheet_header.dart';
+import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
-import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:sharik_app_core/widgets/outline_radio_button.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
-import 'package:three_poles_core_app/helper/form_validator.dart';
-import 'package:salon_template/helper/price_input_formatter.dart';
-import 'package:salon_template/helper/numerical_range_formatter.dart';
-import 'package:syncfusion_flutter_datepicker/datepicker.dart';
-import 'package:three_poles_core_app/global.dart';
-import 'dart:async';
 import 'package:url_launcher/url_launcher.dart';
 
 /// A custom bottom sheet widget that can be shown as a modal bottom sheet.
@@ -215,7 +216,6 @@ class CustomBottomSheet {
     required String currency,
     required double actualPrice,
     bool enableNearpay = false,
-    bool initUseNearpay = false,
 
     /// If provided, the sheet will auto-dismiss after [timeout] elapses.
     /// The sheet will be dismissed with no result (null) which matches
@@ -230,18 +230,81 @@ class CustomBottomSheet {
       text: actualPrice.toString(),
     );
     final FocusNode creditFocusNode = FocusNode();
+    final FocusNode cashFocusNode = FocusNode();
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
     double cash = selectedPaymentMethod.isCash ? actualPrice : 0;
     double credit = selectedPaymentMethod.isCredit ? actualPrice : 0;
-    bool useNearpay = initUseNearpay;
+    bool useNearpay = true; // NFC payment (Smart Pay)
     // tracks whether user confirmed; handled by the returned value from Navigator.pop
 
     void changePaymentMethod(PaymentMethod paymentMethod) {
+      double currentValue = selectedPaymentMethod.isCash ? cash : credit;
+      if (currentValue < 1) {
+        currentValue = actualPrice;
+      }
+
       cashController.clear();
       creditController.clear();
       cash = 0;
       credit = 0;
       selectedPaymentMethod = paymentMethod;
+
+      // If only one method is available, auto-fill the appropriate field with the full amount.
+      if (!selectedPaymentMethod.isCashAndCredit) {
+        if (selectedPaymentMethod.isCash) {
+          cash = currentValue;
+          cashController.text = cash.toString();
+        } else {
+          credit = currentValue;
+          creditController.text = credit.toString();
+        }
+      }
+    }
+
+    bool _focusListenersAttached = false;
+
+    void _attachFocusListeners() {
+      if (_focusListenersAttached) return;
+      try {
+        cashFocusNode.addListener(() {
+          if (cashFocusNode.hasFocus) {
+            // Fill cash with remaining amount
+            if (credit > 1 && cashController.text.isEmpty) {
+              final double suggestCash = (actualPrice - credit) < 1
+                  ? 0
+                  : (actualPrice - credit);
+              cashController.text = suggestCash.toString();
+              cash = suggestCash;
+            } else {
+              final String text = cashController.text;
+              cashController.selection = TextSelection(
+                baseOffset: 0,
+                extentOffset: text.length,
+              );
+            }
+          }
+        });
+
+        creditFocusNode.addListener(() {
+          if (creditFocusNode.hasFocus) {
+            // Fill credit with remaining amount
+            if (cash > 1 && creditController.text.isEmpty) {
+              final double suggestCredit = (actualPrice - cash) < 1
+                  ? 0
+                  : (actualPrice - cash);
+              creditController.text = suggestCredit.toString();
+              credit = suggestCredit;
+            } else {
+              final String text = creditController.text;
+              creditController.selection = TextSelection(
+                baseOffset: 0,
+                extentOffset: text.length,
+              );
+            }
+          }
+        });
+      } catch (_) {}
+      _focusListenersAttached = true;
     }
 
     Timer? autoCloseTimer;
@@ -253,6 +316,9 @@ class CustomBottomSheet {
       height: 800,
       widget: (BuildContext sheetContext) => StatefulBuilder(
         builder: (BuildContext context, setState) {
+          // ensure focus listeners are attached once for select-all-on-focus behavior
+          _attachFocusListeners();
+
           // Start an auto-close timer once the sheet is built so we have a
           // valid sheet BuildContext to call Navigator.of(sheetContext).
           if (timeout != null && !_autoCloseStarted) {
@@ -565,6 +631,7 @@ class CustomBottomSheet {
                                 Expanded(
                                   flex: 1,
                                   child: BorderlessTextField(
+                                    focusNode: cashFocusNode,
                                     controller: cashController,
                                     labelWidget: RichText(
                                       text: TextSpan(
@@ -590,8 +657,23 @@ class CustomBottomSheet {
                                           decimal: true,
                                         ),
                                     textInputAction: TextInputAction.next,
-                                    onEditingComplete: () =>
-                                        creditFocusNode.requestFocus(),
+                                    onEditingComplete: () {
+                                      // when done editing cash, if credit is empty auto-fill remaining
+                                      final double cashValue =
+                                          double.tryParse(
+                                            cashController.text,
+                                          ) ??
+                                          0;
+                                      setState(() {
+                                        cash = cashValue;
+                                        if (creditController.text.isEmpty) {
+                                          credit = (actualPrice - cash);
+                                          creditController.text = credit
+                                              .toString();
+                                        }
+                                      });
+                                      creditFocusNode.requestFocus();
+                                    },
                                     onChanged: (String value) {
                                       final double cashValue =
                                           double.tryParse(value) ?? 0;
@@ -640,6 +722,20 @@ class CustomBottomSheet {
                                         const TextInputType.numberWithOptions(
                                           decimal: true,
                                         ),
+                                    onEditingComplete: () {
+                                      final double creditValue =
+                                          double.tryParse(
+                                            creditController.text,
+                                          ) ??
+                                          0;
+                                      setState(() {
+                                        credit = creditValue;
+                                        if (cashController.text.isEmpty) {
+                                          cash = (actualPrice - credit);
+                                          cashController.text = cash.toString();
+                                        }
+                                      });
+                                    },
                                     onChanged: (String value) {
                                       final double creditValue =
                                           double.tryParse(value) ?? 0;
@@ -663,7 +759,12 @@ class CustomBottomSheet {
                               ],
                             )
                           : BorderlessTextField(
-                              controller: creditController,
+                              focusNode: selectedPaymentMethod.isCash
+                                  ? cashFocusNode
+                                  : creditFocusNode,
+                              controller: selectedPaymentMethod.isCash
+                                  ? cashController
+                                  : creditController,
                               labelWidget: RichText(
                                 text: TextSpan(
                                   children: <InlineSpan>[
@@ -775,6 +876,8 @@ class CustomBottomSheet {
     // programmatically before the timer fired.
     try {
       autoCloseTimer?.cancel();
+      cashController.dispose();
+      creditController.dispose();
     } catch (_) {}
 
     if (result == null) {
@@ -786,7 +889,7 @@ class CustomBottomSheet {
       selectedPaymentMethod,
       selectedPaymentMethod.hasCash ? cash : 0,
       selectedPaymentMethod.hasCredit ? credit : 0,
-      selectedPaymentMethod.hasCredit ? useNearpay : false,
+      selectedPaymentMethod.hasCredit && enableNearpay ? useNearpay : false,
     );
   }
 

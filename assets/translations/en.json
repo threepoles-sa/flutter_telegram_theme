@@ -1019,5 +1019,7 @@
   "connect": "Connect",
   "this_device_in_use_error": "This device is in use, please try again later",
   "there_is_a_device_in_use": "There is a device in use, please try again later",
-  "sorry_the_current_version_doesnt_support_smart_pay_in_your_country": "Sorry, the current version of the app does not support Smart Pay in your country"
+  "sorry_the_current_version_doesnt_support_smart_pay_in_your_country": "Sorry, the current version of the app does not support Smart Pay in your country",
+  "nfc_not_available_title": "NFC Not Available",
+  "scheduled": "Scheduled"
 }

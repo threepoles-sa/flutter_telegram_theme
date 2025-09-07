@@ -2,16 +2,16 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/services_package_x.dart';
+// ...existing code...
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
-import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 
 class ServiceListTile extends StatelessWidget {
   final Function()? onTap;
   final AbstractService service;
-  final bool isSelected;
+  final bool? isSelected;
   final String currency;
   final ShapeBorder shape;
 
@@ -19,7 +19,7 @@ class ServiceListTile extends StatelessWidget {
     required this.service,
     required this.currency,
     this.onTap,
-    this.isSelected = false,
+    this.isSelected,
     this.shape = const RoundedRectangleBorder(
       side: BorderSide.none,
       borderRadius: BorderRadius.zero,
@@ -31,94 +31,71 @@ class ServiceListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: ListTile(
-        tileColor: kTransparent,
-        shape: shape,
-        contentPadding: EdgeInsets.zero,
-        title: Row(
-          children: <Widget>[
-            Checkbox(
+    return CustomListTile(
+      selectable: false,
+      padding: EdgeInsets.zero,
+      elevation: 0,
+      onPress: onTap,
+      leadingHeight: 80,
+      borderColor: isSelected == true ? kPrimaryColor : kCardBorderColor,
+      trailingMargin: 0,
+      imageWidget: CircleAvatar(
+        radius: 24,
+        backgroundColor: kWhiteColor200,
+        backgroundImage: service.imgUrl != null && service.imgUrl!.isNotEmpty
+            ? CachedNetworkImageProvider(service.imgUrl ?? '')
+            : null,
+        child: (service.imgUrl == null || service.imgUrl!.isEmpty)
+            ? kServicePlaceholder
+            : null,
+      ),
+      title: Flexible(
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              service is ServicesPackage
+                  ? const Icon(
+                      Icons.redeem_rounded,
+                      color: kPrimaryColor,
+                      size: 24,
+                    )
+                  : const Icon(
+                      Icons.content_cut_rounded,
+                      color: kBlueColor,
+                      size: 24,
+                    ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  service.name,
+                  textAlign: TextAlign.start,
+                  softWrap: true,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
+                  style: textTheme.titleMedium,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      subTitle1: MoneyText(
+        currency: currency,
+        value: service.price,
+        valueStyle: textTheme.titleMedium?.copyWith(
+          color: kDarkWhiteColor400,
+          fontWeight: FontWeight.w400,
+        ),
+      ),
+      trailing: isSelected == null
+          ? null
+          : Checkbox(
               value: isSelected,
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               onChanged: (bool? value) => onTap?.call(),
             ),
-
-            // image
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 8.0),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: SizedBox(
-                  width: 32,
-                  height: 32,
-                  child: service.imgUrl.isBlank
-                      ? Container(
-                          color: kWhiteColor200,
-                          child: kServicePlaceholder,
-                        )
-                      : CachedNetworkImage(
-                          imageUrl: service.imgUrl ?? '',
-                          fit: BoxFit.cover,
-                        ),
-                ),
-              ),
-            ),
-
-            // Service name
-            Flexible(
-              child: Text(
-                service.name,
-                softWrap: true,
-                style: textTheme.bodyLarge,
-              ),
-            ),
-          ],
-        ),
-        subtitle: service.description == null
-            ? null
-            : Text(
-                service.description ?? '',
-                style: textTheme.bodySmall?.copyWith(
-                  color: kDarkWhiteColor500,
-                ),
-              ),
-        trailing: Padding(
-          padding: const EdgeInsetsDirectional.only(
-            end: 8.0,
-          ),
-          child: service is ServicesPackage
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    MoneyText(
-                      currency: currency,
-                      value: service.price,
-                      valueStyle: textTheme.bodyLarge?.copyWith(
-                        color: (service as ServicesPackage).hasNegativeDiscount
-                            ? Colors.orange
-                            : null,
-                      ),
-                    ),
-                    if ((service as ServicesPackage).hasNegativeDiscount) ...<Widget>[
-                      const SizedBox(width: 8),
-                      const Icon(
-                        Icons.warning_rounded,
-                        color: Colors.orange,
-                        size: 16,
-                      ),
-                    ],
-                  ],
-                )
-              : MoneyText(
-                  currency: currency,
-                  value: service.price,
-                  valueStyle: textTheme.bodyLarge,
-                ),
-        ),
-      ),
     );
   }
 }

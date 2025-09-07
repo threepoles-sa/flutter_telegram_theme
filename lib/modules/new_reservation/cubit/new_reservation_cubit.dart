@@ -562,7 +562,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 foundedServicesPackages: state.searchQuery.isEmpty
                     ? servicesPackages
                     : servicesPackages.search(state.searchQuery),
-                selectedSpecialistId: currentSpecialistId,
+                selectedSpecialistId: currentSpecialistId ?? (specialists.length == 1
+                        ? specialists.first.id
+                        : null),
                 posProfile: posProfile,
               ),
       );
