@@ -33,8 +33,9 @@ class PurchaseCard extends StatelessWidget {
     this.onTap,
   });
 
-  final EdgeInsets horizontalPadding =
-      const EdgeInsets.symmetric(horizontal: 8.0);
+  final EdgeInsets horizontalPadding = const EdgeInsets.symmetric(
+    horizontal: 8.0,
+  );
   final EdgeInsets defaultPadding = const EdgeInsets.all(8.0);
 
   @override
@@ -75,7 +76,12 @@ class PurchaseCard extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: Container(
-                  color: kWhiteColor100,
+                  decoration: const BoxDecoration(
+                    color: kPrimaryColor200,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(kRadius),
+                    ),
+                  ),
                   padding: const EdgeInsets.all(12),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -89,18 +95,15 @@ class PurchaseCard extends StatelessWidget {
                           text: TextSpan(
                             style: textTheme.titleLarge!,
                             children: <InlineSpan>[
-                              TextSpan(
-                                text: purchase.id ?? '',
-                              ),
+                              TextSpan(text: purchase.id ?? ''),
                               const TextSpan(text: '#'),
                               const TextSpan(text: '  -  '),
 
                               if (showDate)
                                 // Reservation date
                                 TextSpan(
-                                  text: '${boughtAt.formatDate(
-                                    dateFormat: dateFormat,
-                                  )} / ',
+                                  text:
+                                      '${boughtAt.formatDate(dateFormat: dateFormat)} / ',
                                 ),
 
                               // Reservation time
@@ -155,7 +158,7 @@ class PurchaseCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: <Widget>[
-                      // Services title
+                      // Products title
                       SizedBox(
                         width: size.width * 0.7,
                         child: Row(
@@ -165,41 +168,94 @@ class PurchaseCard extends StatelessWidget {
                               child: OverflowView.flexible(
                                 spacing: 6,
                                 direction: Axis.horizontal,
-                                children: <Widget>[
-                                  for (Product product in purchase.products)
-                                    Container(
-                                      padding: const EdgeInsets.all(4),
+                                children: purchase.products
+                                    .map(
+                                      (Product product) => Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: kPrimaryColor.withAlpha(25),
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                          border: Border.all(
+                                            color: kPrimaryColor.withAlpha(25),
+                                            width: 1,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          spacing: 4,
+                                          children: <Widget>[
+                                            const Icon(
+                                              Icons.local_offer,
+                                              size: 14,
+                                              color: kPrimaryColor,
+                                            ),
+                                            Text(
+                                              product.name,
+                                              style: textTheme.labelLarge!
+                                                  .copyWith(
+                                                    color: kPrimaryColor,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      int remainingItemCount,
+                                    ) => Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 6,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: kWhiteColor50,
-                                        borderRadius: BorderRadius.circular(50),
+                                        gradient: LinearGradient(
+                                          colors: <Color>[
+                                            kGrayColor500.withAlpha(25),
+                                            kGrayColor500.withAlpha(13),
+                                          ],
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        ),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
+                                          color: kGrayColor500.withAlpha(77),
+                                          width: 1,
+                                        ),
+                                        boxShadow: <BoxShadow>[
+                                          BoxShadow(
+                                            color: kGrayColor500.withAlpha(20),
+                                            blurRadius: 4,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ],
                                       ),
-                                      child: Text(
-                                        product.name,
-                                        style: textTheme.labelLarge!
-                                            .copyWith(color: kGrayColor500),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: <Widget>[
+                                          const Icon(
+                                            Icons.more_horiz,
+                                            size: 14,
+                                            color: kGrayColor500,
+                                          ),
+                                          const SizedBox(width: 2),
+                                          Text(
+                                            '+$remainingItemCount',
+                                            style: textTheme.labelMedium
+                                                ?.copyWith(
+                                                  color: kGrayColor500,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                ],
-                                builder: (
-                                  BuildContext context,
-                                  int remainingItemCount,
-                                ) =>
-                                    Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: BoxDecoration(
-                                    color: kWhiteColor,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: kCardBorderColor,
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    '+$remainingItemCount',
-                                    style: textTheme.labelLarge!
-                                        .copyWith(color: kGrayColor500),
-                                  ),
-                                ),
                               ),
                             ),
                           ],
@@ -221,9 +277,7 @@ class PurchaseCard extends StatelessWidget {
                                 backgroundColor: kWhiteColor100,
                                 backgroundImage: user.imgUrl.isBlank
                                     ? kPersonPlaceholder.image
-                                    : CachedNetworkImageProvider(
-                                        user.imgUrl!,
-                                      ),
+                                    : CachedNetworkImageProvider(user.imgUrl!),
                               ),
                             ),
 
@@ -231,10 +285,7 @@ class PurchaseCard extends StatelessWidget {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
-                                Text(
-                                  user.name,
-                                  style: textTheme.bodyLarge,
-                                ),
+                                Text(user.name, style: textTheme.bodyLarge),
 
                                 // Specialist position
                                 Text(
