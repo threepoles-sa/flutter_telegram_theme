@@ -897,11 +897,9 @@ class NewReservationMainLayout extends StatelessWidget {
                           child: OutlinedButton(
                             onPressed: () => state.requestStatus.isLoading
                                 ? null
-                                : state.cashierMode
-                                ? context
+                                : context
                                       .read<NewReservationCubit>()
-                                      .resetForm()
-                                : context.appRouter.maybePop(),
+                                      .resetForm(),
                             child: Text(
                               LocaleKeys.create_new_appointment.tr(),
                               textAlign: TextAlign.center,

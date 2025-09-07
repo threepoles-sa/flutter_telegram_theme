@@ -1020,5 +1020,6 @@
   "there_is_a_device_in_use": "هناك جهاز قيد الاستخدام, يرجى إعادة المحاولة لاحقاً",
   "sorry_the_current_version_doesnt_support_smart_pay_in_your_country": "عذراً، النسخة الحالية من التطبيق لا تدعم الدفع الذكي في بلدك",
   "nfc_not_available_title": "NFC غير متاح",
-  "scheduled": "مجدول"
+  "scheduled": "مجدول",
+  "coming_up": "قادم"
 }

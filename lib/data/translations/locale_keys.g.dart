@@ -1021,5 +1021,6 @@ abstract class  LocaleKeys {
   static const sorry_the_current_version_doesnt_support_smart_pay_in_your_country = 'sorry_the_current_version_doesnt_support_smart_pay_in_your_country';
   static const nfc_not_available_title = 'nfc_not_available_title';
   static const scheduled = 'scheduled';
+  static const coming_up = 'coming_up';
 
 }

@@ -1,4 +1,4 @@
-part of 'new_reservation_view.dart';
+part of '../new_reservation_view.dart';
 
 final class NewReservationHelpers {
   NewReservationHelpers._();

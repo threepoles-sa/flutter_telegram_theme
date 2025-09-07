@@ -62,7 +62,7 @@ class ReservationCard extends StatelessWidget {
           badgeString = LocaleKeys.late.tr();
         } else {
           badgeColor = kBlueColor;
-          badgeString = LocaleKeys.new_word.tr();
+          badgeString = LocaleKeys.coming_up.tr();
         }
         break;
       case ElementStatus.completed:

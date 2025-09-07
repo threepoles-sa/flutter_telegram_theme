@@ -77,7 +77,7 @@ import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 
-part 'new_reservation_helpers.dart';
+part 'helpers/new_reservation_helpers.dart';
 part 'widgets/client_form.dart';
 part 'widgets/new_reservation_main_layout.dart';
 part 'widgets/pos_readiness_card.dart';
