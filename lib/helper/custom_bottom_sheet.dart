@@ -233,7 +233,10 @@ class CustomBottomSheet {
     double cash = selectedPaymentMethod.isCash ? actualPrice : 0;
     double credit = selectedPaymentMethod.isCredit ? actualPrice : 0;
     bool useNearpay = true; // NFC payment (Smart Pay)
-    // tracks whether user confirmed; handled by the returned value from Navigator.pop
+
+    // Initialize fields
+    cashController.text = cash > 0 ? cash.toString() : '';
+    creditController.text = credit > 0 ? credit.toString() : '';
 
     void changePaymentMethod(PaymentMethod paymentMethod) {
       double currentValue = selectedPaymentMethod.isCash ? cash : credit;
