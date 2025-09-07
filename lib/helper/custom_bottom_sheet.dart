@@ -226,9 +226,7 @@ class CustomBottomSheet {
     PaymentMethod selectedPaymentMethod =
         defaultPaymentMethod ?? PaymentMethod.credit;
     final TextEditingController cashController = TextEditingController();
-    final TextEditingController creditController = TextEditingController(
-      text: actualPrice.toString(),
-    );
+    final TextEditingController creditController = TextEditingController();
     final FocusNode creditFocusNode = FocusNode();
     final FocusNode cashFocusNode = FocusNode();
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
@@ -275,13 +273,13 @@ class CustomBottomSheet {
                   : (actualPrice - credit);
               cashController.text = suggestCash.toString();
               cash = suggestCash;
-            } else {
-              final String text = cashController.text;
-              cashController.selection = TextSelection(
-                baseOffset: 0,
-                extentOffset: text.length,
-              );
             }
+
+            final String text = cashController.text;
+            cashController.selection = TextSelection(
+              baseOffset: 0,
+              extentOffset: text.length,
+            );
           }
         });
 
@@ -294,13 +292,13 @@ class CustomBottomSheet {
                   : (actualPrice - cash);
               creditController.text = suggestCredit.toString();
               credit = suggestCredit;
-            } else {
-              final String text = creditController.text;
-              creditController.selection = TextSelection(
-                baseOffset: 0,
-                extentOffset: text.length,
-              );
             }
+
+            final String text = creditController.text;
+            creditController.selection = TextSelection(
+              baseOffset: 0,
+              extentOffset: text.length,
+            );
           }
         });
       } catch (_) {}
@@ -876,8 +874,10 @@ class CustomBottomSheet {
     // programmatically before the timer fired.
     try {
       autoCloseTimer?.cancel();
-      cashController.dispose();
-      creditController.dispose();
+      Future.delayed(const Duration(seconds: 2), () {
+        cashController.dispose();
+        creditController.dispose();
+      });
     } catch (_) {}
 
     if (result == null) {
