@@ -245,11 +245,16 @@ class CustomBottomSheet {
     creditController.text = credit > 0 ? credit.toString() : '';
 
     void changePaymentMethod(PaymentMethod paymentMethod) {
-      double currentValue = selectedPaymentMethod.isCash ? cash : credit;
-      if (currentValue < 1) {
-        currentValue = actualPrice;
-      }
+      // Capture previous values & edited flags before clearing
+      final double prevCash = cash;
+      final double prevCredit = credit;
+      final bool prevCashUserEdited = cashUserEdited;
+      final bool prevCreditUserEdited = creditUserEdited;
 
+      // Capture previous selected payment method before we overwrite it
+      final PaymentMethod prevSelectedPaymentMethod = selectedPaymentMethod;
+
+      // Clear controllers and state
       cashController.clear();
       creditController.clear();
       cash = 0;
@@ -262,14 +267,118 @@ class CustomBottomSheet {
       cashUserEdited = false;
       creditUserEdited = false;
 
-      // If only one method is available, auto-fill the appropriate field with the full amount.
+      // If only one method is available, decide cleanly what value to show.
       if (!selectedPaymentMethod.isCashAndCredit) {
-        if (selectedPaymentMethod.isCash) {
-          cash = currentValue;
-          cashController.text = cash.toString();
+        final bool toCash = selectedPaymentMethod.isCash;
+        final bool prevWasCombined = prevSelectedPaymentMethod.isCashAndCredit;
+        final bool prevWasCashOnly = prevSelectedPaymentMethod.isCash;
+        final bool prevWasCreditOnly = prevSelectedPaymentMethod.isCredit;
+
+        // small helpers to set values + flags consistently
+        void setCashValue(
+          double value, {
+          required bool userEdited,
+          required bool autoFilled,
+        }) {
+          cash = value;
+          cashController.text = value > 0 ? value.toString() : '';
+          cashUserEdited = userEdited;
+          cashAutoFilled = autoFilled;
+        }
+
+        void setCreditValue(
+          double value, {
+          required bool userEdited,
+          required bool autoFilled,
+        }) {
+          credit = value;
+          creditController.text = value > 0 ? value.toString() : '';
+          creditUserEdited = userEdited;
+          creditAutoFilled = autoFilled;
+        }
+
+        if (toCash) {
+          if (prevWasCombined) {
+            // From combined -> set to the sum of previous cash+credit (clamped to actualPrice)
+            final double combinedTotal = (prevCash + prevCredit).clamp(
+              0.0,
+              actualPrice,
+            );
+            if (combinedTotal > 0) {
+              setCashValue(combinedTotal, userEdited: false, autoFilled: true);
+            } else {
+              // if sum is zero, leave empty
+              setCashValue(0, userEdited: false, autoFilled: false);
+            }
+          } else if (prevWasCashOnly) {
+            // Restore previous cash as-is (even empty)
+            if (prevCash > 0) {
+              setCashValue(
+                prevCash,
+                userEdited: prevCashUserEdited,
+                autoFilled: !prevCashUserEdited,
+              );
+            } else {
+              setCashValue(
+                0,
+                userEdited: prevCashUserEdited,
+                autoFilled: false,
+              );
+            }
+          } else if (prevWasCreditOnly) {
+            // Use previous credit as starting cash; fall back to actualPrice when empty
+            if (prevCredit > 0) {
+              setCashValue(
+                prevCredit,
+                userEdited: prevCreditUserEdited,
+                autoFilled: !prevCreditUserEdited,
+              );
+            } else {
+              setCashValue(actualPrice, userEdited: false, autoFilled: true);
+            }
+          }
         } else {
-          credit = currentValue;
-          creditController.text = credit.toString();
+          // switching to credit-only
+          if (prevWasCombined) {
+            // From combined -> set to the sum of previous cash+credit (clamped to actualPrice)
+            final double combinedTotal = (prevCash + prevCredit).clamp(
+              0.0,
+              actualPrice,
+            );
+            if (combinedTotal > 0) {
+              setCreditValue(
+                combinedTotal,
+                userEdited: false,
+                autoFilled: true,
+              );
+            } else {
+              setCreditValue(0, userEdited: false, autoFilled: false);
+            }
+          } else if (prevWasCreditOnly) {
+            if (prevCredit > 0) {
+              setCreditValue(
+                prevCredit,
+                userEdited: prevCreditUserEdited,
+                autoFilled: !prevCreditUserEdited,
+              );
+            } else {
+              setCreditValue(
+                0,
+                userEdited: prevCreditUserEdited,
+                autoFilled: false,
+              );
+            }
+          } else if (prevWasCashOnly) {
+            if (prevCash > 0) {
+              setCreditValue(
+                prevCash,
+                userEdited: prevCashUserEdited,
+                autoFilled: !prevCashUserEdited,
+              );
+            } else {
+              setCreditValue(actualPrice, userEdited: false, autoFilled: true);
+            }
+          }
         }
       }
     }
@@ -344,7 +453,7 @@ class CustomBottomSheet {
 
         // Update controller if value was constrained
         if (constrainedCashValue != cashValue && cashValue > 0) {
-          cashController.text = constrainedCashValue.toStringAsFixed(2);
+          cashController.text = constrainedCashValue.toString();
           cashController.selection = TextSelection.fromPosition(
             TextPosition(offset: cashController.text.length),
           );
@@ -358,14 +467,14 @@ class CustomBottomSheet {
 
           // Only fill if there's a meaningful remainder and the field is empty
           if (remainingCredit > 0 && creditController.text.isEmpty) {
-            creditController.text = remainingCredit.toStringAsFixed(2);
+            creditController.text = remainingCredit.toString();
             creditAutoFilled = true;
           } else if (remainingCredit == 0) {
             creditController.text = '';
             creditAutoFilled = false;
           } else if (creditAutoFilled) {
             // Update auto-filled value in real-time
-            creditController.text = remainingCredit.toStringAsFixed(2);
+            creditController.text = remainingCredit.toString();
           }
         }
       });
@@ -393,7 +502,7 @@ class CustomBottomSheet {
 
         // Update controller if value was constrained
         if (constrainedCreditValue != creditValue && creditValue > 0) {
-          creditController.text = constrainedCreditValue.toStringAsFixed(2);
+          creditController.text = constrainedCreditValue.toString();
           creditController.selection = TextSelection.fromPosition(
             TextPosition(offset: creditController.text.length),
           );
@@ -407,14 +516,14 @@ class CustomBottomSheet {
 
           // Only fill if there's a meaningful remainder and the field is empty
           if (remainingCash > 0 && cashController.text.isEmpty) {
-            cashController.text = remainingCash.toStringAsFixed(2);
+            cashController.text = remainingCash.toString();
             cashAutoFilled = true;
           } else if (remainingCash == 0) {
             cashController.text = '';
             cashAutoFilled = false;
           } else if (cashAutoFilled) {
             // Update auto-filled value in real-time
-            cashController.text = remainingCash.toStringAsFixed(2);
+            cashController.text = remainingCash.toString();
           }
         }
       });
@@ -461,8 +570,7 @@ class CustomBottomSheet {
                               BuildContext context,
                               void Function(void Function()) setLocalState,
                             ) {
-                              final bool isEnabled =
-                                  selectedPaymentMethod.hasCredit;
+                              final bool isEnabled = true;
 
                               return AnimatedContainer(
                                 duration: kAnimationDuration,
@@ -474,9 +582,7 @@ class CustomBottomSheet {
                                     border: Border.all(
                                       color: isEnabled && useNearpay
                                           ? kPrimaryColor
-                                          : isEnabled
-                                          ? kDarkWhiteColor400
-                                          : kDarkWhiteColor400.withOpacity(0.5),
+                                          : kDarkWhiteColor400,
                                       width: 1,
                                     ),
                                   ),
@@ -484,14 +590,12 @@ class CustomBottomSheet {
                                     color: Colors.transparent,
                                     child: InkWell(
                                       borderRadius: BorderRadius.circular(16),
-                                      onTap: isEnabled
-                                          ? () {
-                                              HapticFeedback.lightImpact();
-                                              setLocalState(
-                                                () => useNearpay = !useNearpay,
-                                              );
-                                            }
-                                          : null,
+                                      onTap: () {
+                                        HapticFeedback.lightImpact();
+                                        setLocalState(
+                                          () => useNearpay = !useNearpay,
+                                        );
+                                      },
                                       child: Padding(
                                         padding: const EdgeInsets.all(16),
                                         child: Row(
@@ -508,14 +612,9 @@ class CustomBottomSheet {
                                                       shape: BoxShape.circle,
                                                       color: kPrimaryColor,
                                                     )
-                                                  : BoxDecoration(
+                                                  : const BoxDecoration(
                                                       shape: BoxShape.circle,
-                                                      color: isEnabled
-                                                          ? kDarkWhiteColor400
-                                                          : kDarkWhiteColor400
-                                                                .withOpacity(
-                                                                  0.5,
-                                                                ),
+                                                      color: kDarkWhiteColor400,
                                                     ),
                                               child: SvgPicture.asset(
                                                 AppStrings
@@ -525,11 +624,7 @@ class CustomBottomSheet {
                                                 colorFilter: ColorFilter.mode(
                                                   isEnabled && useNearpay
                                                       ? kWhiteColor
-                                                      : isEnabled
-                                                      ? kBlackColor
-                                                      : kBlackColor.withOpacity(
-                                                          0.5,
-                                                        ),
+                                                      : kBlackColor,
                                                   BlendMode.srcIn,
                                                 ),
                                               ),
@@ -554,12 +649,7 @@ class CustomBottomSheet {
                                                                   isEnabled &&
                                                                       useNearpay
                                                                   ? kPrimaryColor
-                                                                  : isEnabled
-                                                                  ? kBlackColor
-                                                                  : kBlackColor
-                                                                        .withOpacity(
-                                                                          0.5,
-                                                                        ),
+                                                                  : kBlackColor,
                                                               fontWeight:
                                                                   FontWeight
                                                                       .bold,
@@ -583,22 +673,14 @@ class CustomBottomSheet {
                                                             .textTheme
                                                             .bodyMedium
                                                             ?.copyWith(
-                                                              color: isEnabled
-                                                                  ? kDarkWhiteColor500
-                                                                  : kDarkWhiteColor500
-                                                                        .withOpacity(
-                                                                          0.5,
-                                                                        ),
+                                                              color:
+                                                                  kDarkWhiteColor500,
                                                             ) ??
                                                         const TextStyle(),
                                                     child: Text(
-                                                      isEnabled
-                                                          ? LocaleKeys
-                                                                .smart_pay_contactless
-                                                                .tr()
-                                                          : LocaleKeys
-                                                                .smart_pay_credit_only
-                                                                .tr(),
+                                                      LocaleKeys
+                                                          .smart_pay_contactless
+                                                          .tr(),
                                                     ),
                                                   ),
                                                 ],
@@ -607,23 +689,21 @@ class CustomBottomSheet {
 
                                             // Toggle switch
                                             AnimatedScale(
-                                              scale: isEnabled ? 1.0 : 0.8,
+                                              scale: 1.0,
                                               duration: kAnimationDuration,
                                               child: Transform.scale(
                                                 scale: 1.2,
                                                 child: Switch(
                                                   value:
                                                       useNearpay && isEnabled,
-                                                  onChanged: isEnabled
-                                                      ? (bool val) {
-                                                          HapticFeedback.lightImpact();
-                                                          setLocalState(
-                                                            () => useNearpay =
-                                                                val,
-                                                          );
-                                                        }
-                                                      : null,
-                                                  activeColor: kPrimaryColor,
+                                                  onChanged: (bool val) {
+                                                    HapticFeedback.lightImpact();
+                                                    setLocalState(
+                                                      () => useNearpay = val,
+                                                    );
+                                                  },
+                                                  activeThumbColor:
+                                                      kPrimaryColor,
                                                   activeTrackColor:
                                                       kPrimaryColor.withOpacity(
                                                         0.3,
@@ -809,8 +889,7 @@ class CustomBottomSheet {
                                         // Update controller if value was constrained
                                         if (constrainedCashValue != cashValue) {
                                           cashController.text =
-                                              constrainedCashValue
-                                                  .toStringAsFixed(2);
+                                              constrainedCashValue.toString();
                                         }
 
                                         if (creditController.text.isEmpty) {
@@ -838,8 +917,9 @@ class CustomBottomSheet {
                                             LocaleKeys.enter_total_cash_cost
                                                 .tr(),
                                           );
-                                      if (requiredError != null)
+                                      if (requiredError != null) {
                                         return requiredError;
+                                      }
 
                                       // Check if total exceeds actual price
                                       final double currentCash =
@@ -853,7 +933,7 @@ class CustomBottomSheet {
                                             .tr(
                                               namedArgs: <String, String>{
                                                 'actualPrice': actualPrice
-                                                    .toStringAsFixed(2),
+                                                    .toString(),
                                                 'currency': currency,
                                               },
                                             );
@@ -930,8 +1010,7 @@ class CustomBottomSheet {
                                         if (constrainedCreditValue !=
                                             creditValue) {
                                           creditController.text =
-                                              constrainedCreditValue
-                                                  .toStringAsFixed(2);
+                                              constrainedCreditValue.toString();
                                         }
 
                                         if (cashController.text.isEmpty) {
@@ -957,8 +1036,9 @@ class CustomBottomSheet {
                                             LocaleKeys.enter_total_credit_cost
                                                 .tr(),
                                           );
-                                      if (requiredError != null)
+                                      if (requiredError != null) {
                                         return requiredError;
+                                      }
 
                                       // Check if total exceeds actual price
                                       final double currentCredit =
@@ -972,7 +1052,7 @@ class CustomBottomSheet {
                                             .tr(
                                               namedArgs: <String, String>{
                                                 'actualPrice': actualPrice
-                                                    .toStringAsFixed(2),
+                                                    .toString(),
                                                 'currency': currency,
                                               },
                                             );
@@ -1067,32 +1147,6 @@ class CustomBottomSheet {
                           child: Text(LocaleKeys.confirm.tr()),
                         ),
                       ),
-                      // if (!selectedPaymentMethod.isCash)
-                      //   Flexible(
-                      //     child: ElevatedButton(
-                      //       onPressed: () {
-                      //         if (formKey.currentState!.validate()) {
-                      //           Navigator.pop(context, true);
-                      //         }
-                      //       },
-                      //       child: Row(
-                      //         mainAxisAlignment: MainAxisAlignment.center,
-                      //         crossAxisAlignment: CrossAxisAlignment.center,
-                      //         spacing: 8,
-                      //         children: <Widget>[
-                      //           SvgPicture.asset(
-                      //             AppStrings.contactlessPaymentImage,
-                      //             height: 30,
-                      //             colorFilter: const ColorFilter.mode(
-                      //               kWhiteColor,
-                      //               BlendMode.srcIn,
-                      //             ),
-                      //           ),
-                      //           Text(LocaleKeys.pay_via_nfc.tr()),
-                      //         ],
-                      //       ),
-                      //     ),
-                      //   ),
                     ],
                   ),
                 ),

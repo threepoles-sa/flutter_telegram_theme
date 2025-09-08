@@ -1041,12 +1041,14 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       reservation: null,
       moduleStatus: RequestStatus.ready,
       selectedTime: DateTime.now(),
-      selectedSpecialistId: null,
       selectedServices: <Service>[],
       selectedServicesPackages: <ServicesPackage>[],
       client: null,
       isDone: true,
       isClintDataEnabled: false,
+      selectedSpecialistId: state.availableUsers.length == 1
+          ? state.availableUsers.first.id
+          : null,
       availableServices: state.availableServices,
       availableServicesPackages: state.availableServicesPackages,
       foundedServices: List<Service>.from(state.availableServices),
