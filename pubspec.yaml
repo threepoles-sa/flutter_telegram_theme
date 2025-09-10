@@ -187,6 +187,7 @@ flutter:
     - assets/translations/
     - assets/images/
     - assets/templates/
+    - assets/lottie/
 
   fonts:
     - family: Almarai

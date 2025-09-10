@@ -220,9 +220,7 @@ PODS:
   - nanopb/encode (3.30910.0)
   - network_info_plus (0.0.1):
     - Flutter
-  - nfc_manager (0.0.1):
-    - Flutter
-  - onesignal_flutter (5.3.4):
+  - onesignal_flutter (5.3.2):
     - Flutter
     - OneSignalXCFramework (= 5.2.14)
   - OneSignalXCFramework (5.2.14):
@@ -280,7 +278,7 @@ PODS:
     - FlutterMacOS
   - permission_handler_apple (9.3.0):
     - Flutter
-  - PostHog (3.31.0)
+  - PostHog (3.30.0)
   - posthog_flutter (0.0.1):
     - Flutter
     - FlutterMacOS
@@ -295,11 +293,11 @@ PODS:
   - SDWebImageWebPCoder (0.14.6):
     - libwebp (~> 1.0)
     - SDWebImage/Core (~> 5.17)
-  - Sentry/HybridSDK (8.46.0)
-  - sentry_flutter (8.14.2):
+  - Sentry/HybridSDK (8.52.1)
+  - sentry_flutter (9.6.0):
     - Flutter
     - FlutterMacOS
-    - Sentry/HybridSDK (= 8.46.0)
+    - Sentry/HybridSDK (= 8.52.1)
   - share_plus (0.0.1):
     - Flutter
   - shared_preferences_foundation (0.0.1):
@@ -506,22 +504,21 @@ SPEC CHECKSUMS:
   Mantle: c5aa8794a29a022dfbbfc9799af95f477a69b62d
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
   network_info_plus: 6613d9d7cdeb0e6f366ed4dbe4b3c51c52d567a9
-  nfc_manager: 9d49960b3c679848c16877766b7fa1f27f180d6b
-  onesignal_flutter: f69ff09eeaf41cea4b7a841de5a61e79e7fd9a5a
-  OneSignalXCFramework: 7112f3e89563e41ebc23fe807788f11985ac541c
+  onesignal_flutter: 54f47cbad4163ad00abd672846080ecf4055c524
+  OneSignalXCFramework: 1a3b28dfbff23aabce585796d23c1bef37772774
   otp_autofill: 93bcc21475705d35445927cb9aef24e818bbf083
   package_info_plus: c0502532a26c7662a62a356cebe2692ec5fe4ec4
   path_provider_foundation: 2b6b4c569c0fb62ec74538f866245ac84301af46
   permission_handler_apple: 9878588469a2b0d0fc1e048d9f43605f92e6cec2
-  PostHog: fcb0bc4425a69a2b0ee0ff5782b298a23aedcc83
-  posthog_flutter: f2c1cdb7c772fa0fd92732a9d13c1650dd7d0d1e
+  PostHog: 716bb0e65134459b7d3955b02be2a420c574b914
+  posthog_flutter: 6d1041c7da77eb2032c27b72df103439af64cb8c
   printing: 233e1b73bd1f4a05615548e9b5a324c98588640b
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   SAMKeychain: 483e1c9f32984d50ca961e26818a534283b4cd5c
   SDWebImage: 9f177d83116802728e122410fb25ad88f5c7608a
   SDWebImageWebPCoder: e38c0a70396191361d60c092933e22c20d5b1380
-  Sentry: da60d980b197a46db0b35ea12cb8f39af48d8854
-  sentry_flutter: 2df8b0aab7e4aba81261c230cbea31c82a62dd1b
+  Sentry: 2cbbe3592f30050c60e916c63c7f5a2fa584005e
+  sentry_flutter: feb376a4d8fd37387898b94e00da2060eeab2a41
   share_plus: 8b6f8b3447e494cca5317c8c3073de39b3600d1f
   shared_preferences_foundation: fcdcbc04712aee1108ac7fda236f363274528f78
   sqflite_darwin: 5a7236e3b501866c1c9befc6771dfd73ffb8702d

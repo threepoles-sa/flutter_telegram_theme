@@ -199,7 +199,7 @@
   "new_client": "عميل جديد",
   "app_settings": "إعدادات التطبيق",
   "to_change_language_you_should_restart_app": "لتغيير اللغة يجب إعادة تشغيل التطبيق.",
-  "restart_now": "أعد تشغيل التطبيق الأن",
+  "restart_now": "أعد التشغيل الآن",
   "i_will_restart_later": "سأعيد تشغيل التطبيق لاحقًا",
   "app_language": "لغة التطبيق",
   "change_app_language": "تغيير لغة التطبيق",
@@ -1023,5 +1023,9 @@
   "scheduled": "مجدول",
   "coming_up": "قادم",
   "auto": "تلقائي",
-  "total_payment_cannot_exceed": "لا يمكن أن يتجاوز إجمالي الدفع {actualPrice} {currency}"
+  "total_payment_cannot_exceed": "لا يمكن أن يتجاوز إجمالي الدفع {actualPrice} {currency}",
+  "update_ready": "التحديث جاهز",
+  "update_available": "تحديث متوفر",
+  "update_ready_desc": "تم تنزيل التحديث الجديد وهو جاهز للتثبيت. يرجى إعادة تشغيل التطبيق للاستمتاع بأحدث إصدار.",
+  "update_available_desc": "يتوفر إصدار جديد على متجر التطبيقات."
 }
