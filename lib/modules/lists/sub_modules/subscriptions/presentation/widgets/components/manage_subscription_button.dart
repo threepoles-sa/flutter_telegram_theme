@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class ManageSubscriptionButton extends StatelessWidget {
   const ManageSubscriptionButton({
@@ -15,11 +16,13 @@ class ManageSubscriptionButton extends StatelessWidget {
   final bool isLoading;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: ElevatedButton(
-          onPressed: enabled && !isLoading ? onPressed : null,
-          child: isLoading ? const CircularProgressIndicator() : Text(label),
+  Widget build(BuildContext context) => Skeleton.leaf(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: ElevatedButton(
+            onPressed: enabled && !isLoading ? onPressed : null,
+            child: isLoading ? const CircularProgressIndicator() : Text(label),
+          ),
         ),
       );
 }

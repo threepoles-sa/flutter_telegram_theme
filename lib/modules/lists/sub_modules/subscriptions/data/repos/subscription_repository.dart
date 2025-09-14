@@ -26,6 +26,14 @@ class SubscriptionRepository extends AbstractRepository {
           savePercent: 0,
           status: SubscriptionStatus.canceled,
           currency: 'SAR',
+          benefits: <String>[
+            'صلاحيات إشرافية متقدمة وإدارة الأدوار',
+            'إدارة شاملة للعقود وتتبع التوظيف',
+            'تقارير مالية مفصلة وتحليلات',
+            'حزم خدمات مخصصة وحزم تسعير',
+            'إدارة حسابات متعددة للصالونات',
+            'تقارير متقدمة وتصفية تواريخ مخصصة',
+          ],
         ),
         SubscriptionModel(
           id: '2',
@@ -37,6 +45,14 @@ class SubscriptionRepository extends AbstractRepository {
           savePercent: 15,
           status: SubscriptionStatus.expired,
           currency: 'SAR',
+          benefits: <String>[
+            'صلاحيات إشرافية متقدمة وإدارة الأدوار',
+            'إدارة شاملة للعقود وتتبع التوظيف',
+            'تقارير مالية مفصلة وتحليلات',
+            'حزم خدمات مخصصة وحزم تسعير',
+            'إدارة حسابات متعددة للصالونات',
+            'تقارير متقدمة وتصفية تواريخ مخصصة',
+          ],
         ),
         SubscriptionModel(
           id: '3',
@@ -48,6 +64,14 @@ class SubscriptionRepository extends AbstractRepository {
           savePercent: 30,
           status: SubscriptionStatus.expired,
           currency: 'SAR',
+          benefits: <String>[
+            'صلاحيات إشرافية متقدمة وإدارة الأدوار',
+            'إدارة شاملة للعقود وتتبع التوظيف',
+            'تقارير مالية مفصلة وتحليلات',
+            'حزم خدمات مخصصة وحزم تسعير',
+            'إدارة حسابات متعددة للصالونات',
+            'تقارير متقدمة وتصفية تواريخ مخصصة',
+          ],
         ),
         SubscriptionModel(
           id: '3',
@@ -59,6 +83,14 @@ class SubscriptionRepository extends AbstractRepository {
           savePercent: 30,
           status: SubscriptionStatus.active,
           currency: 'SAR',
+          benefits: <String>[
+            'صلاحيات إشرافية متقدمة وإدارة الأدوار',
+            'إدارة شاملة للعقود وتتبع التوظيف',
+            'تقارير مالية مفصلة وتحليلات',
+            'حزم خدمات مخصصة وحزم تسعير',
+            'إدارة حسابات متعددة للصالونات',
+            'تقارير متقدمة وتصفية تواريخ مخصصة',
+          ],
         ),
       ].reversed.toList();
       return Right<ApiException, List<SubscriptionModel>>(subscriptions);
@@ -86,6 +118,14 @@ class SubscriptionRepository extends AbstractRepository {
           savePercent: 0,
           status: SubscriptionStatus.active,
           currency: 'EGP',
+          benefits: <String>[
+            'صلاحيات إشرافية متقدمة وإدارة الأدوار',
+            'إدارة شاملة للعقود وتتبع التوظيف',
+            'تقارير مالية مفصلة وتحليلات',
+            'حزم خدمات مخصصة وحزم تسعير',
+            'إدارة حسابات متعددة للصالونات',
+            'تقارير متقدمة وتصفية تواريخ مخصصة',
+          ],
         ),
         SubscriptionModel(
           id: 'plan_2',
@@ -97,6 +137,14 @@ class SubscriptionRepository extends AbstractRepository {
           savePercent: 15,
           status: SubscriptionStatus.active,
           currency: 'USD',
+          benefits: <String>[
+            'صلاحيات إشرافية متقدمة وإدارة الأدوار',
+            'إدارة شاملة للعقود وتتبع التوظيف',
+            'تقارير مالية مفصلة وتحليلات',
+            'حزم خدمات مخصصة وحزم تسعير',
+            'إدارة حسابات متعددة للصالونات',
+            'تقارير متقدمة وتصفية تواريخ مخصصة',
+          ],
         ),
         SubscriptionModel(
           id: 'plan_3',
@@ -108,6 +156,26 @@ class SubscriptionRepository extends AbstractRepository {
           savePercent: 30,
           status: SubscriptionStatus.active,
           currency: 'SAR',
+          benefits: <String>[
+            'صلاحيات إشرافية متقدمة وإدارة الأدوار',
+            'إدارة شاملة للعقود وتتبع التوظيف',
+            'تقارير مالية مفصلة وتحليلات',
+            'حزم خدمات مخصصة وحزم تسعير',
+            'إدارة حسابات متعددة للصالونات',
+            'تقارير متقدمة وتصفية تواريخ مخصصة',
+            'صلاحيات إشرافية متقدمة وإدارة الأدوار',
+            'إدارة شاملة للعقود وتتبع التوظيف',
+            'تقارير مالية مفصلة وتحليلات',
+            'حزم خدمات مخصصة وحزم تسعير',
+            'إدارة حسابات متعددة للصالونات',
+            'تقارير متقدمة وتصفية تواريخ مخصصة',
+            'صلاحيات إشرافية متقدمة وإدارة الأدوار',
+            'إدارة شاملة للعقود وتتبع التوظيف',
+            'تقارير مالية مفصلة وتحليلات',
+            'حزم خدمات مخصصة وحزم تسعير',
+            'إدارة حسابات متعددة للصالونات',
+            'تقارير متقدمة وتصفية تواريخ مخصصة',
+          ],
         ),
       ];
       return Right<ApiException, List<SubscriptionModel>>(plans);

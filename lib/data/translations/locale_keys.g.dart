@@ -1056,7 +1056,6 @@ abstract class LocaleKeys {
   static const most_popular = 'most_popular';
   static const month = 'month';
   static const months_single = 'months_single';
-  static const premium_feature = 'premium_feature';
   static const get_the_feature = 'get_the_feature';
   static const premium_supervisor_assignment = 'premium_supervisor_assignment';
   static const premium_contract_termination = 'premium_contract_termination';
@@ -1074,4 +1073,5 @@ abstract class LocaleKeys {
   static const premium_specialist_editing_supervisor =
       'premium_specialist_editing_supervisor';
   static const premium_contract_creation = 'premium_contract_creation';
+  static const premium_benefits_header = 'premium_benefits_header';
 }

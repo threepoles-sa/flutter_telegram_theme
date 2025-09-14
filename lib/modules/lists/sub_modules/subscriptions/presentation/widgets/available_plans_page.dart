@@ -9,64 +9,121 @@ import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentat
 import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:sharik_app_core/data/models/subscription_model.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-class AvailablePlansPage extends StatelessWidget {
+class AvailablePlansPage extends StatefulWidget {
   const AvailablePlansPage({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<SubscriptionsCubit, SubscriptionsState>(
-        builder: (BuildContext context, SubscriptionsState state) {
-          if (state.availablePlansStatus.isFailure &&
-              state.errorMessage != null &&
-              state.availablePlans.isEmpty) {
-            return ErrorStateWidget(
-              errorTitle: state.errorMessage!,
-              errorMessage: '',
-              onRetry: () =>
-                  context.read<SubscriptionsCubit>().getAvailablePlans(),
-            );
-          } else {
-            final List<SubscriptionModel> plans =
-                state.availablePlansStatus.isLoading
-                    ? SubscriptionModel.fakeSubscriptions
-                    : state.availablePlans;
-            return Skeletonizer(
-              enabled: state.availablePlansStatus.isLoading,
-              child: SafeArea(
+  State<AvailablePlansPage> createState() => _AvailablePlansPageState();
+}
+
+class _AvailablePlansPageState extends State<AvailablePlansPage>
+    with AutomaticKeepAliveClientMixin {
+  late PageController _pageController;
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(
+      viewportFraction: 0.85,
+      initialPage: 0,
+    );
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return BlocBuilder<SubscriptionsCubit, SubscriptionsState>(
+      builder: (BuildContext context, SubscriptionsState state) {
+        if (state.availablePlansStatus.isFailure &&
+            state.errorMessage != null &&
+            state.availablePlans.isEmpty) {
+          return ErrorStateWidget(
+            errorTitle: state.errorMessage!,
+            errorMessage: '',
+            onRetry: () =>
+                context.read<SubscriptionsCubit>().getAvailablePlans(),
+          );
+        } else {
+          final List<SubscriptionModel> plans =
+              state.availablePlansStatus.isLoading
+                  ? SubscriptionModel.fakeSubscriptions
+                  : state.availablePlans;
+
+          return Skeletonizer(
+            enabled: state.availablePlansStatus.isLoading,
+            child: SafeArea(
+              child: RefreshIndicator(
+                onRefresh: () async {
+                  context.read<SubscriptionsCubit>().getAvailablePlans();
+                },
                 child: Column(
                   children: <Widget>[
+                    const SizedBox(height: 16),
+                    // Plans carousel
                     Expanded(
-                      child: RefreshIndicator(
-                        onRefresh: () async {
-                          context
-                              .read<SubscriptionsCubit>()
-                              .getAvailablePlans();
-                        },
-                        child: ListView.separated(
-                          padding: const EdgeInsets.all(16),
-                          itemCount: plans.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(height: 24),
-                          itemBuilder: (BuildContext context, int index) => PlanItemCard(
-                              subscriptionModel: plans[index],
+                      child: Column(
+                        children: <Widget>[
+                          Expanded(
+                            child: PageView.builder(
+                              key: const PageStorageKey<String>(
+                                'available_plans_page_view',
+                              ),
+                              controller: _pageController,
+                              itemCount: plans.length,
+                              itemBuilder: (BuildContext context, int index) {
+                                final SubscriptionModel plan = plans[index];
+                                return GestureDetector(
+                                  onTap: () {
+                                    _pageController.animateToPage(
+                                      index,
+                                      duration:
+                                          const Duration(milliseconds: 300),
+                                      curve: Curves.easeInOut,
+                                    );
+                                  },
+                                  child: PlanItemCard(
+                                    subscriptionModel: plan,
+                                  ),
+                                );
+                              },
                             ),
-                        ),
+                          ),
+                        ],
                       ),
                     ),
-                    ManageSubscriptionButton(
-                      label: LocaleKeys.manage_subscription.tr(),
-                      isLoading: state.subscribeStatus.isLoading,
-                      onPressed: () {
-                        // TODO : Implement manage subscription
-                      },
+
+                    // Subscribe button
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: ManageSubscriptionButton(
+                        label: LocaleKeys.manage_subscription.tr(),
+                        isLoading: state.subscribeStatus.isLoading,
+                        onPressed: () {
+                          launchUrl(
+                            Uri.parse('https://shariktech.com'),
+                            mode: LaunchMode.externalApplication,
+                          );
+                        },
+                      ),
                     ),
-                    const SizedBox(height: 16),
                   ],
                 ),
               ),
-            );
-          }
-        },
-      );
+            ),
+          );
+        }
+      },
+    );
+  }
 }

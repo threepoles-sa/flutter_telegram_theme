@@ -944,7 +944,6 @@
   "most_popular": "Most Popular",
   "month": "Month",
   "months_single": "Months",
-  "premium_feature": "Premium Feature",
   "get_the_feature": "Get the feature",
   "premium_supervisor_assignment": "Upgrade to Premium to assign supervisory privileges and manage advanced role permissions for your specialists.",
   "premium_contract_termination": "Unlock Premium to terminate and manage specialist contracts with advanced workforce management tools.",
@@ -959,5 +958,6 @@
   "premium_financial_filtering": "Unlock Premium to access advanced date filtering and custom reporting periods for financial analytics.",
   "premium_purchase_analytics": "You can view advanced purchase analytics with a premium subscription.",
   "premium_specialist_editing_supervisor": "Upgrade to Premium to grant supervisory privileges and advanced role management capabilities.",
-  "premium_contract_creation": "Unlock Premium to create detailed employment contracts and set compensation terms for your specialists."
+  "premium_contract_creation": "Unlock Premium to create detailed employment contracts and set compensation terms for your specialists.",
+  "premium_benefits_header": "What you'll get when you subscribe:"
 }

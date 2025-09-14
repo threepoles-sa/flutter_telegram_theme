@@ -18,7 +18,7 @@ class MostPopularFlag extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
             color: theme.colorScheme.primary,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
             LocaleKeys.most_popular.tr(),
