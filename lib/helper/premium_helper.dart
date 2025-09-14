@@ -150,27 +150,27 @@ class PremiumHelper {
     } catch (_) {}
 
     if (benefits.isEmpty) {
-      final String currentLocale = context.locale.languageCode;
-
-      if (currentLocale == 'ar') {
-        benefits = <String>[
-          'صلاحيات إشرافية متقدمة وإدارة الأدوار',
-          'إدارة شاملة للعقود وتتبع التوظيف',
-          'تقارير مالية مفصلة وتحليلات',
-          'حزم خدمات مخصصة وحزم تسعير',
-          'إدارة حسابات متعددة للصالونات',
-          'تقارير متقدمة وتصفية تواريخ مخصصة',
-        ];
-      } else {
-        benefits = <String>[
+      final Map<String, List<String>> fallbackBenefits = <String, List<String>>{
+        'en': <String>[
           'Advanced supervisory permissions and role management',
           'Comprehensive contract management and recruitment tracking',
           'Detailed financial reports and analytics',
           'Custom service packages and pricing bundles',
           'Multi-account management for salons',
           'Advanced reports and custom date filtering',
-        ];
-      }
+        ],
+        'ar': <String>[
+          'صلاحيات إشرافية متقدمة وإدارة الأدوار',
+          'إدارة شاملة للعقود وتتبع التوظيف',
+          'تقارير مالية مفصلة وتحليلات',
+          'حزم خدمات مخصصة وحزم تسعير',
+          'إدارة حسابات متعددة للصالونات',
+          'تقارير متقدمة وتصفية تواريخ مخصصة',
+        ],
+      };
+
+      final String currentLocale = context.locale.languageCode;
+      benefits = fallbackBenefits[currentLocale] ?? fallbackBenefits['en']!;
     }
 
     return benefits
