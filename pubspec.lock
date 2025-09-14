@@ -61,10 +61,10 @@ packages:
     dependency: "direct main"
     description:
       name: app_settings
-      sha256: "476df1d85cec143c3d27dd1c7451629a59c0c5ccf70a0adcbfa92a0a2d928705"
+      sha256: "3e46c561441e5820d3a25339bf8b51b9e45a5f686873851a20c257a530917795"
       url: "https://pub.dev"
     source: hosted
-    version: "5.2.0"
+    version: "6.1.1"
   archive:
     dependency: transitive
     description:
@@ -491,7 +491,7 @@ packages:
     source: hosted
     version: "3.2.4"
   device_info_plus:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: device_info_plus
       sha256: "98f28b42168cc509abc92f88518882fd58061ea372d7999aecc424345c7bff6a"
@@ -805,14 +805,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.9+2"
-  flutter_dotenv:
-    dependency: transitive
-    description:
-      name: flutter_dotenv
-      sha256: b7c7be5cd9f6ef7a78429cabd2774d3c4af50e79cb2b7593e3d5d763ef95c61b
-      url: "https://pub.dev"
-    source: hosted
-    version: "5.2.1"
   flutter_google_maps_webservices:
     dependency: transitive
     description:
@@ -994,6 +986,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.13"
+  flutter_terminal_sdk:
+    dependency: "direct main"
+    description:
+      path: "../flutter-terminal-sdk"
+      relative: true
+    source: path
+    version: "0.0.1"
   flutter_test:
     dependency: "direct dev"
     description: flutter
@@ -1357,14 +1356,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.2.2+1"
-  jni:
-    dependency: transitive
-    description:
-      name: jni
-      sha256: d2c361082d554d4593c3012e26f6b188f902acd291330f13d6427641a92b3da1
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.14.2"
   js:
     dependency: transitive
     description:
@@ -1574,6 +1565,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.1"
+  ndef_record:
+    dependency: transitive
+    description:
+      name: ndef_record
+      sha256: "0c72dfac0d5c16fc264846d103ee5d8249cd3858261a5a537b455a24c1bd5857"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.2.1"
   nested:
     dependency: transitive
     description:
@@ -1598,6 +1597,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.2"
+  nfc_manager:
+    dependency: "direct main"
+    description:
+      name: nfc_manager
+      sha256: "164cc0223dee528d4d05a542da921f0b3a31ca0312400701c93ebf4ce757f676"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.0.2"
   nm:
     dependency: transitive
     description:
@@ -1864,30 +1871,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.6"
-  playx_core:
-    dependency: transitive
-    description:
-      name: playx_core
-      sha256: "2ec52210e11918d2d4d86580ee9f859da434346ffb2fecbb3f903d931414f369"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.7.3"
-  playx_network:
-    dependency: transitive
-    description:
-      name: playx_network
-      sha256: a4f42b930fc20adbc9e128f98cf8d59a88d7a66150d35f5d47441f92e22de2c7
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.5.1"
-  playx_version_update:
-    dependency: "direct main"
-    description:
-      name: playx_version_update
-      sha256: "87f702bdbb62af9c91225a366264bcfaf763a042884df58b86a62aa4a4a3a114"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.0.0"
   plugin_platform_interface:
     dependency: transitive
     description:
@@ -2048,6 +2031,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.0"
+  scrollable_positioned_list:
+    dependency: "direct main"
+    description:
+      name: scrollable_positioned_list
+      sha256: "1b54d5f1329a1e263269abc9e2543d90806131aa14fe7c6062a8054d57249287"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.8"
   sealed_countries:
     dependency: transitive
     description:
@@ -2077,26 +2068,18 @@ packages:
     dependency: transitive
     description:
       name: sentry
-      sha256: d9f3dcf1ecdd600cf9ce134f622383adde5423ecfdaf0ca9b20fbc1c44849337
+      sha256: "599701ca0693a74da361bc780b0752e1abc98226cf5095f6b069648116c896bb"
       url: "https://pub.dev"
     source: hosted
-    version: "9.6.0"
-  sentry_dio:
-    dependency: transitive
-    description:
-      name: sentry_dio
-      sha256: "136ea2ac41291862b5433e1f1725322a851c2b082fe5ecaeec7904c5cae1d5f5"
-      url: "https://pub.dev"
-    source: hosted
-    version: "9.6.0"
+    version: "8.14.2"
   sentry_flutter:
-    dependency: "direct main"
+    dependency: "direct dev"
     description:
       name: sentry_flutter
-      sha256: "37deb4ef8837d10b5c1f527ec18591f8d2d2da9c34f19b3d97ccbbe7f84077c0"
+      sha256: "5ba2cf40646a77d113b37a07bd69f61bb3ec8a73cbabe5537b05a7c89d2656f8"
       url: "https://pub.dev"
     source: hosted
-    version: "9.6.0"
+    version: "8.14.2"
   share_plus:
     dependency: "direct main"
     description:
@@ -2237,6 +2220,14 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  slide_countdown:
+    dependency: "direct main"
+    description:
+      name: slide_countdown
+      sha256: ed41d672d2210665025059fac97614ee9972308896223cd57bb7dd8675e1024a
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.0.3-dev.2"
   source_gen:
     dependency: "direct dev"
     description:
@@ -2445,30 +2436,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.4.0"
-  talker:
-    dependency: transitive
+  system_settings_2:
+    dependency: "direct main"
     description:
-      name: talker
-      sha256: "028a753874d98df39f210cb74f0ee09a0a95e28f8bc2dc975c3c328e24fde23d"
+      name: system_settings_2
+      sha256: d0f6c6ef87d31e9ff5b3a928f49f398bcfb9d92cacd31f0af505d5ad951b4313
       url: "https://pub.dev"
     source: hosted
-    version: "4.9.3"
-  talker_dio_logger:
-    dependency: transitive
-    description:
-      name: talker_dio_logger
-      sha256: dcf784f1841e248c270ef741f8a07ca9cf562c6424ee43fc6e598c4eb7f18238
-      url: "https://pub.dev"
-    source: hosted
-    version: "4.9.3"
-  talker_logger:
-    dependency: transitive
-    description:
-      name: talker_logger
-      sha256: "778ec673f1b71a6516e5576ae8d90ea23bbbcf9f405a97cc30e8ccdc33e26d27"
-      url: "https://pub.dev"
-    source: hosted
-    version: "4.9.3"
+    version: "3.0.1"
   term_glyph:
     dependency: transitive
     description:
@@ -2748,14 +2723,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.0"
-  worker_manager:
-    dependency: transitive
-    description:
-      name: worker_manager
-      sha256: af3db5e6c6c8a74ab8f72e25e9d305f8ff60984ca55551397e3c8828ebf30509
-      url: "https://pub.dev"
-    source: hosted
-    version: "7.2.6"
   world_countries:
     dependency: "direct main"
     description:

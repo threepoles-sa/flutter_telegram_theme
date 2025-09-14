@@ -6,6 +6,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -39,8 +40,9 @@ class ReservationCard extends StatelessWidget {
     this.onPress,
   });
 
-  final EdgeInsets horizontalPadding =
-      const EdgeInsets.symmetric(horizontal: 8.0);
+  final EdgeInsets horizontalPadding = const EdgeInsets.symmetric(
+    horizontal: 8.0,
+  );
   final EdgeInsets defaultPadding = const EdgeInsets.all(8.0);
 
   @override
@@ -59,8 +61,8 @@ class ReservationCard extends StatelessWidget {
           badgeColor = kRedColor;
           badgeString = LocaleKeys.late.tr();
         } else {
-          badgeColor = kPrimaryColorBrighter;
-          badgeString = LocaleKeys.new_word.tr();
+          badgeColor = kBlueColor;
+          badgeString = LocaleKeys.coming_up.tr();
         }
         break;
       case ElementStatus.completed:
@@ -88,7 +90,12 @@ class ReservationCard extends StatelessWidget {
           children: <Widget>[
             // Header
             Container(
-              color: kPrimaryColor100,
+              decoration: const BoxDecoration(
+                color: kPrimaryColor200,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(kRadius),
+                ),
+              ),
               padding: const EdgeInsets.all(12),
               child: Row(
                 spacing: 8,
@@ -103,25 +110,48 @@ class ReservationCard extends StatelessWidget {
                       text: TextSpan(
                         style: textTheme.titleLarge!,
                         children: <InlineSpan>[
-                          TextSpan(
-                            text: reservation.id.toString(),
-                          ),
+                          TextSpan(text: reservation.id.toString()),
                           const TextSpan(text: '#'),
                           const TextSpan(text: '  -  '),
 
                           if (showDate)
                             // Reservation date
                             TextSpan(
-                              text: '${reservation.startTime.formatDate(
-                                dateFormat: dateFormat,
-                              )} / ',
+                              text:
+                                  '${reservation.startTime.formatDate(dateFormat: dateFormat)} / ',
                             ),
 
                           // Reservation time
                           TextSpan(
-                            text: reservation.startTime
-                                .formatDateToTime(timeFormat: timeFormat),
+                            text: reservation.startTime.formatDateToTime(
+                              timeFormat: timeFormat,
+                            ),
                           ),
+
+                          if (reservation.isPaidSmart)
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.middle,
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  start: 8,
+                                ),
+                                child: CustomTooltip(
+                                  message: LocaleKeys.smart_payment_tooltip
+                                      .tr(),
+                                  preferBelow: false,
+                                  showDuration: const Duration(seconds: 10),
+                                  size: 16,
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                  ),
+                                  icon: const Icon(
+                                    Icons.verified_rounded,
+                                    size: 16,
+                                    color: kPrimaryColor,
+                                  ),
+                                ),
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -147,10 +177,7 @@ class ReservationCard extends StatelessWidget {
                       // Status text
                       Padding(
                         padding: const EdgeInsetsDirectional.only(start: 6),
-                        child: Text(
-                          badgeString,
-                          style: textTheme.titleSmall!,
-                        ),
+                        child: Text(badgeString, style: textTheme.titleSmall!),
                       ),
                     ],
                   ),
@@ -201,109 +228,111 @@ class ReservationCard extends StatelessWidget {
                             child: OverflowView.flexible(
                               spacing: 8,
                               direction: Axis.horizontal,
-                              children: <AbstractService>[
-                                ...servicesPackages,
-                                ...services,
-                              ].map((AbstractService service) {
-                                final bool isPackage =
-                                    service is ServicesPackage;
+                              children:
+                                  <AbstractService>[
+                                    ...servicesPackages,
+                                    ...services,
+                                  ].map((AbstractService service) {
+                                    final bool isPackage =
+                                        service is ServicesPackage;
 
-                                return Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isPackage
-                                        ? kPrimaryColor.withAlpha(25)
-                                        : kBlueColor.withAlpha(25),
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(
-                                      color: isPackage
-                                          ? kPrimaryColor.withAlpha(25)
-                                          : kBlueColor.withAlpha(51),
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    spacing: 4,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: <Widget>[
-                                      isPackage
-                                          ? const Icon(
-                                              Icons.redeem_rounded,
-                                              size: 14,
-                                              color: kPrimaryColor,
-                                            )
-                                          : const Icon(
-                                              Icons.content_cut_rounded,
-                                              size: 14,
-                                              color: kBlueColor,
-                                            ),
-                                      Text(
-                                        service.name,
-                                        style: textTheme.labelMedium?.copyWith(
+                                    return Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isPackage
+                                            ? kPrimaryColor.withAlpha(25)
+                                            : kBlueColor.withAlpha(25),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
                                           color: isPackage
-                                              ? kPrimaryColor
-                                              : kBlueColor,
-                                          fontWeight: FontWeight.w500,
+                                              ? kPrimaryColor.withAlpha(25)
+                                              : kBlueColor.withAlpha(51),
+                                          width: 1,
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                );
-                              }).toList(),
-                              builder: (
-                                BuildContext context,
-                                int remainingItemCount,
-                              ) =>
-                                  AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: <Color>[
-                                      kGrayColor500.withAlpha(25),
-                                      kGrayColor500.withAlpha(13),
-                                    ],
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                  ),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: kGrayColor500.withAlpha(77),
-                                    width: 1,
-                                  ),
-                                  boxShadow: <BoxShadow>[
-                                    BoxShadow(
-                                      color: kGrayColor500.withAlpha(20),
-                                      blurRadius: 4,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    const Icon(
-                                      Icons.more_horiz,
-                                      size: 14,
-                                      color: kGrayColor500,
-                                    ),
-                                    const SizedBox(width: 2),
-                                    Text(
-                                      '+$remainingItemCount',
-                                      style: textTheme.labelMedium?.copyWith(
-                                        color: kGrayColor500,
-                                        fontWeight: FontWeight.w500,
+                                      child: Row(
+                                        spacing: 4,
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: <Widget>[
+                                          isPackage
+                                              ? const Icon(
+                                                  Icons.redeem_rounded,
+                                                  size: 14,
+                                                  color: kPrimaryColor,
+                                                )
+                                              : const Icon(
+                                                  Icons.content_cut_rounded,
+                                                  size: 14,
+                                                  color: kBlueColor,
+                                                ),
+                                          Text(
+                                            service.name,
+                                            style: textTheme.labelMedium
+                                                ?.copyWith(
+                                                  color: isPackage
+                                                      ? kPrimaryColor
+                                                      : kBlueColor,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                          ),
+                                        ],
                                       ),
+                                    );
+                                  }).toList(),
+                              builder:
+                                  (
+                                    BuildContext context,
+                                    int remainingItemCount,
+                                  ) => Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
                                     ),
-                                  ],
-                                ),
-                              ),
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        colors: <Color>[
+                                          kGrayColor500.withAlpha(25),
+                                          kGrayColor500.withAlpha(13),
+                                        ],
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                      ),
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
+                                        color: kGrayColor500.withAlpha(77),
+                                        width: 1,
+                                      ),
+                                      boxShadow: <BoxShadow>[
+                                        BoxShadow(
+                                          color: kGrayColor500.withAlpha(20),
+                                          blurRadius: 4,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: <Widget>[
+                                        const Icon(
+                                          Icons.more_horiz,
+                                          size: 14,
+                                          color: kGrayColor500,
+                                        ),
+                                        const SizedBox(width: 2),
+                                        Text(
+                                          '+$remainingItemCount',
+                                          style: textTheme.labelMedium
+                                              ?.copyWith(
+                                                color: kGrayColor500,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                             ),
                           ),
                         ],
@@ -335,10 +364,7 @@ class ReservationCard extends StatelessWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Text(
-                              specialist.name,
-                              style: textTheme.bodyLarge,
-                            ),
+                            Text(specialist.name, style: textTheme.bodyLarge),
 
                             // Specialist position
                             Text(

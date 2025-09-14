@@ -36,6 +36,7 @@ void main() async {
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   Directory? appDocDir;
 
+
   // Ensure that the necessary dependencies are initialized.
   await Future.wait(
     <Future<void>>[

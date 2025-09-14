@@ -219,7 +219,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                           refreshOnStart: true,
                           scrollController: scrollController,
                           resetAfterRefresh: true,
-                          callRefreshOverOffset: 50,
+                          callRefreshOverOffset: 100,
                           scrollBehaviorBuilder: (ScrollPhysics? physics) =>
                               const BouncingScrollBehavior(),
                           onRefresh: () async => context

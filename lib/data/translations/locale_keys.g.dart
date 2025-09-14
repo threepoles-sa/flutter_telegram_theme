@@ -438,6 +438,8 @@ abstract class LocaleKeys {
   static const there_are_no_purchase_invoices =
       'there_are_no_purchase_invoices';
   static const cancel_this_invoice = 'cancel_this_invoice';
+  static const only_one_active_device_title = 'only_one_active_device_title';
+  static const only_one_active_device_description = 'only_one_active_device_description';
   static const invoice_canceled_successfully = 'invoice_canceled_successfully';
   static const status = 'status';
   static const cause_of_cancelled = 'cause_of_cancelled';
@@ -776,7 +778,6 @@ abstract class LocaleKeys {
   static const enter_your_name = 'enter_your_name';
   static const enter_your_salon_name = 'enter_your_salon_name';
   static const logging_in = 'logging_in';
-  static const beard_shaving = 'beard_shaving';
   static const cheeks_wax = 'cheeks_wax';
   static const detox_for_hair_and_scalp = 'detox_for_hair_and_scalp';
   static const dye_long_hair = 'dye_long_hair';
@@ -931,12 +932,9 @@ abstract class LocaleKeys {
   static const products_count = 'products_count';
   static const financial_record = 'financial_record';
   static const update_contract_hint = 'update_contract_hint';
-  static const add_value_less_than_or_equal_100 =
-      'add_value_less_than_or_equal_100';
-  static const supervisor_permission_list_hint =
-      'supervisor_permission_list_hint';
-  static const total_group_services_price_must_be_less =
-      'total_group_services_price_must_be_less';
+  static const add_value_less_than_or_equal_100 = 'add_value_less_than_or_equal_100';
+  static const supervisor_permission_list_hint = 'supervisor_permission_list_hint';
+  static const total_group_services_price_must_be_less = 'total_group_services_price_must_be_less';
   static const cashier_mode = 'cashier_mode';
   static const cashier_mode_description = 'cashier_mode_description';
   static const no_incentives_or_deductions_in_this_period =
@@ -1037,7 +1035,13 @@ abstract class LocaleKeys {
   static const welcome_customize_salon_desc = 'welcome_customize_salon_desc';
   static const welcome_get_started = 'welcome_get_started';
   static const step_of = 'step_of';
+  static const pay_via_smart_pay = 'pay_via_smart_pay';
+  static const enter_otp = 'enter_otp';
+  static const you_cant_use_this_tool = 'you_cant_use_this_tool';
   static const password_specifications = 'password_specifications';
+  static const connecting_to_terminal = 'connecting_to_terminal';
+  static const no_terminals_available = 'no_terminals_available';
+  static const error_connecting_terminal = 'error_connecting_terminal';
   static const password_requirements = 'password_requirements';
   static const password_min_length = 'password_min_length';
   static const password_has_characters = 'password_has_characters';
@@ -1045,8 +1049,5 @@ abstract class LocaleKeys {
   static const password_has_lowercase = 'password_has_lowercase';
   static const password_has_number = 'password_has_number';
   static const password_has_special = 'password_has_special';
-  static const update_ready = 'update_ready';
-  static const update_available = 'update_available';
-  static const update_ready_desc = 'update_ready_desc';
-  static const update_available_desc = 'update_available_desc';
+
 }

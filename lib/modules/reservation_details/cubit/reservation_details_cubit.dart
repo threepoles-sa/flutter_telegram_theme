@@ -393,7 +393,9 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
   /// Update the reservation.
   /// Return the updated reservation if the request is successful.
   /// Return String if the request is failed.
-  Future<Either<String, Reservation>> completeReservation() async {
+  Future<Either<String, Reservation>> completeReservation({
+    required bool payViaNearpay,
+  }) async {
     // Early return if reservation is not available
     if (state.reservation == null) {
       return const Left('Reservation data not available');
@@ -414,7 +416,8 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
     final double totalPaid = cash + credit;
 
     final Reservation reservation = state.reservation!.copyWith(
-      status: ElementStatus.completed,
+      // Wait for payment confirmation
+      status: payViaNearpay ? null : ElementStatus.completed,
       paymentMethod: state.paymentMethod,
       totalPriceCash: state.cashValue,
       totalPriceCredit: state.creditValue,
@@ -432,6 +435,7 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
 
     return _reservationRepository
         .updateReservation(
+          payViaNearpay: payViaNearpay,
           reservation: reservation,
         )
         .then(
@@ -541,4 +545,7 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
           }),
         );
   }
+
+  /// Updates the request status
+  void updateRequestStatus(RequestStatus status) => emit(state.copyWith(requestStatus: status));
 }

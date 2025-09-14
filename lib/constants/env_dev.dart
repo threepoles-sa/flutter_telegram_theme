@@ -25,6 +25,9 @@ final class EnvDev {
   @EnviedField(varName: 'GOOGLE_MAPS_PLACES_KEY_WEB')
   static String googleMapsPlacesKeyWeb = _EnvDev.googleMapsPlacesKeyWeb;
 
+  @EnviedField(varName: 'GOOGLE_CLOUD_PROJECT_NUMBER')
+  static int googleCloudProjectNumber = _EnvDev.googleCloudProjectNumber;
+
   @EnviedField(varName: 'POSTHOG_API_KEY')
   static String postHogApiKey = _EnvDev.postHogApiKey;
 

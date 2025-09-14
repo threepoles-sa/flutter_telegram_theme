@@ -1,9 +1,11 @@
+import 'dart:io';
+
 import 'package:auto_route/auto_route.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
-import 'package:firebase_remote_config/firebase_remote_config.dart';
+import 'package:event_tracker/data/analytics_event.dart';
+import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -11,72 +13,74 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_terminal_sdk/models/data/transaction_response.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:lottie/lottie.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/constants/app_strings.dart';
-import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
+import 'package:salon_template/data/extensions/pos_profile_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_package_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/pos_repository.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
-import 'package:salon_template/helper/invoice_helper.dart';
-import 'package:salon_template/helper/numerical_range_formatter.dart';
-import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/helper/salon_setup_helper.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
+import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/services/payment_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/custom_auto_complete_text_field/custom_auto_complete_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:salon_template/widgets/outline_radio_button.dart';
-import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:salon_template/widgets/payment_retry_bottom_sheet.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
+import 'package:sharik_app_core/data/models/device_model.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
-import 'package:sharik_app_core/data/models/invoice_data.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
-import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+import 'package:system_settings_2/system_settings_2.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
-import 'package:event_tracker/data/analytics_event.dart';
-import 'package:event_tracker/helper/event_sender.dart';
-import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 
-part 'new_reservation_helpers.dart';
+part 'helpers/new_reservation_helpers.dart';
 part 'widgets/client_form.dart';
 part 'widgets/new_reservation_main_layout.dart';
+part 'widgets/pos_readiness_card.dart';
 part 'widgets/services_picker_widget.dart';
 
 @RoutePage()
@@ -107,8 +111,9 @@ class _NewReservationViewState extends State<NewReservationView> {
     ),
   );
 
-  late final TextEditingController clientNameController =
-      TextEditingController(text: widget.initReservation?.client?.name);
+  late final TextEditingController clientNameController = TextEditingController(
+    text: widget.initReservation?.client?.name,
+  );
 
   late final TextEditingController clientPhoneController =
       TextEditingController(text: widget.initReservation?.client?.phoneNumber);
@@ -125,6 +130,18 @@ class _NewReservationViewState extends State<NewReservationView> {
 
   final GlobalKey<FormState> clientFormKey = GlobalKey<FormState>();
 
+  // Keys for scrolling to specific sections
+  final GlobalKey servicesKey = GlobalKey();
+  final GlobalKey specialistKey = GlobalKey();
+  final GlobalKey clientKey = GlobalKey();
+
+  // Scroll controller for the main list
+  final ItemScrollController itemScrollController = ItemScrollController();
+  final ScrollOffsetController scrollOffsetController =
+      ScrollOffsetController();
+  final ItemPositionsListener itemPositionsListener =
+      ItemPositionsListener.create();
+
   late bool isEdit = widget.isEdit;
 
   @override
@@ -133,6 +150,7 @@ class _NewReservationViewState extends State<NewReservationView> {
     clientNameController.dispose();
     clientPhoneController.dispose();
     clientPhoneFocusNode.dispose();
+    // ItemScrollController doesn't need explicit disposal
 
     super.dispose();
   }
@@ -151,8 +169,10 @@ class _NewReservationViewState extends State<NewReservationView> {
 
   @override
   Widget build(BuildContext context) {
-    const EdgeInsetsGeometry widgetPadding =
-        EdgeInsets.symmetric(vertical: 12, horizontal: 26);
+    const EdgeInsetsGeometry widgetPadding = EdgeInsets.symmetric(
+      vertical: 12,
+      horizontal: 26,
+    );
     final Size size = context.mediaQuery.size;
 
     return Container(
@@ -173,6 +193,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                 final NewReservationCubit cubit = NewReservationCubit(
                   appServices,
                   userSettingsCubit,
+                  PosRepository(apiBaseHelper: apiBaseHelper),
                   ReservationRepository(
                     salonId: appServices.salon?.id,
                     userId: appServices.user?.id,
@@ -192,20 +213,23 @@ class _NewReservationViewState extends State<NewReservationView> {
                   isDemoMode: isDemoMode,
                   reservation: widget.initReservation,
                   client: widget.initReservation?.client,
-                  availableServices:
-                      isDemoMode ? DummyData.services : <Service>[],
+                  availableServices: isDemoMode
+                      ? DummyData.services
+                      : <Service>[],
                   availableServicesPackages: isDemoMode
                       ? DummyData.servicesPackages
                       : <ServicesPackage>[],
-                  availableUsers:
-                      isDemoMode ? DummyData.usersWithoutAdmin : <User>[],
+                  availableUsers: isDemoMode
+                      ? DummyData.usersWithoutAdmin
+                      : <User>[],
                 );
                 cubit
                     .insertSalonData(
                       userPreferences:
                           GetIt.I<UserSettingsCubit>().state.userPreferences,
-                      currentSpecialistId:
-                          user.role.isSpecialist ? user.id : null,
+                      currentSpecialistId: user.role.isSpecialist
+                          ? user.id
+                          : null,
                     )
                     .then(
                       (Either<String, NewReservationState> value) => value.fold(
@@ -226,14 +250,13 @@ class _NewReservationViewState extends State<NewReservationView> {
                           final Reservation? reservation = state.reservation;
                           if (reservation != null) {
                             // Set client data, if it exists
-                            dateFieldController.text =
-                                reservation.startTime.formatDate(
-                              dateFormat: context
-                                  .read<UserSettingsCubit>()
-                                  .state
-                                  .userPreferences
-                                  .dateFormat,
-                            );
+                            dateFieldController.text = reservation.startTime
+                                .formatDate(
+                                  dateFormat: userSettingsCubit
+                                      .state
+                                      .userPreferences
+                                      .dateFormat,
+                                );
                             if (reservation.client != null) {
                               clientNameController.text =
                                   reservation.client?.name ?? '';
@@ -256,40 +279,44 @@ class _NewReservationViewState extends State<NewReservationView> {
             ),
             BlocProvider<UserSettingsCubit>.value(value: userSettingsCubit),
           ],
-          child: BlocSelector<UserSettingsCubit, UserSettingsState,
-              Tuple2<String, SalonSettings>>(
-            selector: (UserSettingsState state) =>
-                Tuple2<String, SalonSettings>(
-              state.userPreferences.dateFormat,
-              state.salonSettings ?? const SalonSettings(),
-            ),
-            builder: (
-              BuildContext context,
-              Tuple2<String, SalonSettings> settings,
-            ) {
-              final String dateFormat = settings.value1;
-              final SalonSettings salonSettings = settings.value2;
-              final String currency =
-                  salonSettings.currency.symbol ?? salonSettings.currency.code;
+          child:
+              BlocSelector<
+                UserSettingsCubit,
+                UserSettingsState,
+                Tuple2<String, SalonSettings>
+              >(
+                selector: (UserSettingsState state) =>
+                    Tuple2<String, SalonSettings>(
+                      state.userPreferences.dateFormat,
+                      state.salonSettings ?? const SalonSettings(),
+                    ),
+                builder: (BuildContext context, Tuple2<String, SalonSettings> settings) {
+                  final String dateFormat = settings.value1;
+                  final SalonSettings salonSettings = settings.value2;
+                  final String currency =
+                      salonSettings.currency.symbol ??
+                      salonSettings.currency.code;
 
-              return BlocBuilder<NewReservationCubit, NewReservationState>(
-                buildWhen: (
-                  NewReservationState previous,
-                  NewReservationState current,
-                ) =>
-                    previous.moduleStatus != current.moduleStatus,
-                builder: (BuildContext context, NewReservationState state) =>
-                    state.moduleStatus.isLoading
-                        ? const Center(
-                            child: CircularProgressIndicator(),
-                          )
+                  return BlocBuilder<NewReservationCubit, NewReservationState>(
+                    buildWhen:
+                        (
+                          NewReservationState previous,
+                          NewReservationState current,
+                        ) => previous.moduleStatus != current.moduleStatus,
+                    builder:
+                        (
+                          BuildContext context,
+                          NewReservationState state,
+                        ) => state.moduleStatus.isLoading
+                        ? const Center(child: CircularProgressIndicator())
                         : NewReservationMainLayout(
                             isEdit: isEdit,
                             dateFormat: dateFormat,
                             isFunctionActionAccessible:
                                 isFunctionActionAccessible,
-                            isTablet: ResponsiveBreakpoints.of(context)
-                                .largerOrEqualTo(TABLET),
+                            isTablet: ResponsiveBreakpoints.of(
+                              context,
+                            ).largerOrEqualTo(TABLET),
                             state: state,
                             user: user,
                             currency: currency,
@@ -301,70 +328,102 @@ class _NewReservationViewState extends State<NewReservationView> {
                             clientPhoneController: clientPhoneController,
                             clientPhoneFocusNode: clientPhoneFocusNode,
                             clientFormKey: clientFormKey,
-                            pickServices: ({
-                              required BuildContext context,
-                              required String currency,
-                              required NewReservationState state,
-                            }) =>
-                                NewReservationHelpers.pickServices(
-                              context: context,
-                              state: state,
-                              currency: currency,
-                              clientNameController: clientNameController,
-                              clientPhoneController: clientPhoneController,
-                            ),
-                            onConfirmReservation: (
-                              BuildContext ctx,
-                              SalonSettings salonSettings,
-                            ) =>
-                                NewReservationHelpers.onConfirmReservation(
-                              context: ctx,
-                              salonSettings: salonSettings,
-                              isEdit: isEdit,
-                              appServices: appServices,
-                              clientNameController: clientNameController,
-                              clientPhoneController: clientPhoneController,
-                              clientPhoneFocusNode: clientPhoneFocusNode,
-                              clientFormKey: clientFormKey,
-                              dateFieldController: dateFieldController,
-                              defaultPaymentMethod: userSettingsCubit
-                                  .state.userPreferences.defaultPaymentMethod,
-                              handleReservationCreated: ({
-                                required BuildContext context,
-                                required StackRouter appRouter,
-                                required User specialist,
-                                required String currency,
-                                required Reservation reservation,
-                                Function(Reservation)? onReservationCreated,
-                              }) =>
-                                  NewReservationHelpers
-                                      .handleReservationCreated(
-                                context: context,
-                                appRouter: appRouter,
-                                specialist: specialist,
-                                currency: currency,
-                                reservation: reservation,
-                                isEdit: isEdit,
-                                onReservationCreated: (
-                                  Reservation reservation,
-                                ) {
-                                  widget.onReservationCreated?.call(
-                                    reservation,
-                                  );
+                            itemScrollController: itemScrollController,
+                            scrollOffsetController: scrollOffsetController,
+                            itemPositionsListener: itemPositionsListener,
+                            servicesKey: servicesKey,
+                            specialistKey: specialistKey,
+                            clientKey: clientKey,
+                            pickServices:
+                                ({
+                                  required BuildContext context,
+                                  required String currency,
+                                  required NewReservationState state,
+                                }) => NewReservationHelpers.pickServices(
+                                  context: context,
+                                  state: state,
+                                  currency: currency,
+                                  clientNameController: clientNameController,
+                                  clientPhoneController: clientPhoneController,
+                                ),
+                            onConfirmReservation:
+                                (
+                                  BuildContext ctx,
+                                  SalonSettings salonSettings, {
+                                  bool isRetrying = false,
+                                }) => NewReservationHelpers.onConfirmReservation(
+                                  context: ctx,
+                                  salonSettings: salonSettings,
+                                  isEdit: isEdit,
+                                  appServices: appServices,
+                                  clientNameController: clientNameController,
+                                  clientPhoneController: clientPhoneController,
+                                  clientPhoneFocusNode: clientPhoneFocusNode,
+                                  clientFormKey: clientFormKey,
+                                  dateFieldController: dateFieldController,
+                                  defaultPaymentMethod: userSettingsCubit
+                                      .state
+                                      .userPreferences
+                                      .defaultPaymentMethod,
+                                  isRetrying: isRetrying,
+                                  itemScrollController: itemScrollController,
+                                  servicesKey: servicesKey,
+                                  specialistKey: specialistKey,
+                                  clientKey: clientKey,
+                                  handleCreatedReservation:
+                                      (Reservation createdReservation) => widget
+                                          .onReservationCreated
+                                          ?.call(createdReservation),
+                                  handleConfirmedReservation:
+                                      ({
+                                        required BuildContext context,
+                                        required StackRouter appRouter,
+                                        required User specialist,
+                                        required String currency,
+                                        required Reservation reservation,
+                                        Function(Reservation)?
+                                        onReservationCreated,
+                                      }) => NewReservationHelpers.handleConfirmedReservation(
+                                        context: context,
+                                        appRouter: appRouter,
+                                        specialist: specialist,
+                                        currency: currency,
+                                        reservation: reservation,
+                                        isEdit: isEdit,
+                                        onReservationCreated:
+                                            (Reservation reservation) async {
+                                              if (reservation.paymentStatus !=
+                                                      null &&
+                                                  reservation.paymentStatus !=
+                                                      PaymentStatus.unknown) {
+                                                logger.i(
+                                                  'Waiting for order confirmation... ${reservation.paymentStatus}, ID: ${reservation.id}',
+                                                );
+                                                // Wait for confirm order in the database
+                                                await Future.delayed(
+                                                  const Duration(seconds: 2),
+                                                );
+                                              }
+                                              widget.onReservationCreated?.call(
+                                                reservation,
+                                              );
 
-                                  isEdit = false;
-                                },
-                                appServices: appServices,
-                                clientNameController: clientNameController,
-                                clientPhoneController: clientPhoneController,
-                                clientPhoneFocusNode: clientPhoneFocusNode,
-                                clientFormKey: clientFormKey,
-                              ),
-                            ),
+                                              isEdit = false;
+                                            },
+                                        appServices: appServices,
+                                        clientNameController:
+                                            clientNameController,
+                                        clientPhoneController:
+                                            clientPhoneController,
+                                        clientPhoneFocusNode:
+                                            clientPhoneFocusNode,
+                                        clientFormKey: clientFormKey,
+                                      ),
+                                ),
                           ),
-              );
-            },
-          ),
+                  );
+                },
+              ),
         ),
       ),
     );

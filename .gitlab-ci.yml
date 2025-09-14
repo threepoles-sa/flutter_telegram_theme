@@ -59,6 +59,11 @@ cache:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
       when: always
 
+.rules_production_only: &rules_production_only
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production"'
+      when: always
+
 prepare:
   stage: prepare
   image: $IMAGE
@@ -75,6 +80,23 @@ prepare:
       - .pub-cache/
     expire_in: 1 hour
   <<: *rules_release_only
+
+prepare_production:
+  stage: prepare
+  image: $IMAGE
+  script:
+    - echo "Cloning tp_flutter_packages for production..."
+    - rm -rf ../tp_flutter_packages
+    - git clone -b ahmed https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_packages.git ../tp_flutter_packages
+    - flutter pub get
+    # Pre-warm SDK components for faster builds
+    - yes | sdkmanager --licenses || true
+    - sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;27.2.12479018" || true
+  artifacts:
+    paths:
+      - .pub-cache/
+    expire_in: 1 hour
+  <<: *rules_production_only
 
 build:
   stage: build
@@ -120,6 +142,50 @@ build:
     expire_in: 1 day
   <<: *rules_release_only
 
+build_production:
+  stage: build
+  image: $IMAGE
+  dependencies:
+    - prepare_production
+  before_script: *common_before_script
+  script:
+    - infisical export --env=production --token=$INFISICAL_TOKEN --domain=$INFISICAL_URL --format=dotenv > .env
+    - cp .env .env.dev
+    - cp .env .env.staging
+    - cp .env .env.prod
+
+    # Setup Keystore for production
+    - echo "$ANDROID_KEYSTORE" | base64 --decode > android/app/upload-keystore.jks
+    - |
+      cat <<EOF > android/key.properties
+      storePassword=$(echo "$KEYSTORE_PASSWORD" | base64 --decode)
+      keyPassword=$(echo "$KEY_PASSWORD" | base64 --decode)
+      keyAlias=$(echo "$KEYSTORE_ALIAS" | base64 --decode)
+      storeFile=upload-keystore.jks
+      EOF
+
+    # Optimize Gradle performance for production
+    - echo "" >> android/gradle.properties
+    - echo "# CI/CD Performance Optimizations" >> android/gradle.properties
+    - grep -q "org.gradle.parallel" android/gradle.properties || echo "org.gradle.parallel=true" >> android/gradle.properties
+    - grep -q "org.gradle.configureondemand" android/gradle.properties || echo "org.gradle.configureondemand=true" >> android/gradle.properties
+    - grep -q "org.gradle.daemon" android/gradle.properties || echo "org.gradle.daemon=false" >> android/gradle.properties
+    - grep -q "org.gradle.workers.max" android/gradle.properties || echo "org.gradle.workers.max=3" >> android/gradle.properties
+    - grep -q "org.gradle.caching" android/gradle.properties || echo "org.gradle.caching=true" >> android/gradle.properties
+    - echo "Final gradle.properties content:"
+    - cat android/gradle.properties
+
+    # Generate code and build production app bundle
+    - flutter pub get
+    - dart run build_runner build --delete-conflicting-outputs
+    - flutter build appbundle -t lib/main_staging.dart --release --flavor production --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true
+
+  artifacts:
+    paths:
+      - build/app/outputs/bundle/productionRelease/app-production-release.aab
+    expire_in: 1 day
+  <<: *rules_production_only
+
 deploy:
   stage: deploy
   image: $DEPLOY_IMAGE
@@ -128,6 +194,19 @@ deploy:
     - firebase appdistribution:distribute build/app/outputs/flutter-apk/app-staging-release.apk --app "$FIREBASE_APP_ID" --groups tp-company --release-notes "$RELEASE_NOTES" --token "$FIREBASE_TOKEN"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
+      when: on_success
+
+deploy_production:
+  stage: deploy
+  image: $DEPLOY_IMAGE
+  dependencies:
+    - build_production
+  script:
+    - RELEASE_NOTES=$(awk '/^## [0-9]+\.[0-9]+\.[0-9]+/ { if (found) exit; found=1 } found && !/^###/ { print }' CHANGELOG.md || echo "No release notes.")
+    - echo "Deploying production app bundle to Firebase App Distribution..."
+    - firebase appdistribution:distribute build/app/outputs/bundle/productionRelease/app-production-release.aab --app "$FIREBASE_APP_ID_PRODUCTION" --groups tp-company --release-notes "$RELEASE_NOTES" --token "$FIREBASE_TOKEN"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production"'
       when: on_success
 
 merge_request:
@@ -158,6 +237,34 @@ merge_request:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
       when: on_success
 
+merge_request_production:
+  stage: merge_request
+  image: alpine:latest
+  script:
+    - apk add jq curl
+    - echo "Production Merge Request ID:" "$CI_MERGE_REQUEST_IID"
+    - echo "Project ID:" "$CI_PROJECT_ID"
+    - |
+      response=$(curl -s -w "%{http_code}" --request PUT \
+        --url "https://gitlab.hser.xyz/api/v4/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/merge" \
+        --header "PRIVATE-TOKEN: $REPO_ACCESS" \
+        --form "merge_when_pipeline_succeeds=true")
+
+      http_code="${response: -3}"
+      response_body="${response%???}"
+
+      echo "HTTP Code:" "$http_code"
+      echo "Response:" "$response_body"
+
+      if [ "$http_code" != "200" ]; then
+        echo "Failed to enable auto-merge for production. HTTP Code:" "$http_code"
+        echo "Response:" "$response_body"
+        exit 1
+      fi
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production"'
+      when: on_success
+
 notify-build-success:
   extends: .notify-gotify-template
   stage: notify
@@ -180,4 +287,28 @@ notify-build-failure:
     EXTRACT_VERSION: true
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
+      when: on_failure
+
+notify-production-success:
+  extends: .notify-gotify-template
+  stage: notify
+  variables:
+    NOTIFICATION_TITLE: "Shareek Production Deployment Success"
+    NOTIFICATION_PRIORITY: "8"
+    NOTIFICATION_ICON: "🎉"
+    EXTRACT_VERSION: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production"'
+      when: on_success
+
+notify-production-failure:
+  extends: .notify-gotify-template
+  stage: notify
+  variables:
+    NOTIFICATION_TITLE: "Shareek Production Deployment Failure"
+    NOTIFICATION_PRIORITY: "10"
+    NOTIFICATION_ICON: "🚨"
+    EXTRACT_VERSION: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production"'
       when: on_failure

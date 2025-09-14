@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
@@ -34,19 +35,7 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
         super(const ServicesManagementState());
 
   Future<void> init(UserPreferences userPreferences) async {
-    // Initialize commonServices
-    const List<String> defaultCommonServices = <String>[
-      'hair_cutting',
-      'beard_shaving',
-      'hair_dry',
-      'face_mask',
-      'full_beard_dye',
-      'mustache_dye',
-      'cheeks_wax',
-      'hair_cutting_with_machine',
-    ];
-
-    emit(state.copyWith(commonServices: defaultCommonServices));
+    emit(state.copyWith(commonServices: AppStrings.servicesTypes));
     await getAllServices(userPreferences);
   }
 

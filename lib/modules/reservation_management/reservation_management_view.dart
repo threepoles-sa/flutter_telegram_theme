@@ -19,6 +19,7 @@ import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/pos_repository.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -143,6 +144,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                     salonId: salon.id,
                     userId: user.id ?? '0',
                   ),
+                  PosRepository(apiBaseHelper: apiBaseHelper),
+                  appServices,
                   appServices.appSettingsCache,
                   isDemoMode: salon.status.isDemo,
                   currentUser: user,

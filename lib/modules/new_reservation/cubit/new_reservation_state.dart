@@ -39,6 +39,16 @@ class NewReservationState extends Equatable {
   final List<ServicesPackage> foundedServicesPackages;
   final int servicesPageIndex;
 
+  // POS Data
+  final PosProfile? posProfile;
+  final RequestStatus posReadinessStatus;
+  final bool isDeviceActivated;
+  final bool hasNfc;
+  final bool isLocationPermissionGranted;
+  final bool isPhonePermissionGranted;
+  bool get hasNecessaryPermissions =>
+      isLocationPermissionGranted && isPhonePermissionGranted;
+
   const NewReservationState({
     required this.selectedTime,
     required this.selectedCountry,
@@ -55,6 +65,12 @@ class NewReservationState extends Equatable {
     this.availableUsers = const <User>[],
     this.reservation,
     this.clients = const <Client>[],
+    this.posProfile,
+    this.posReadinessStatus = RequestStatus.initial,
+    this.isDeviceActivated = false,
+    this.hasNfc = false,
+    this.isLocationPermissionGranted = false,
+    this.isPhonePermissionGranted = false,
     this.originalReservation,
     this.originalSelectedTime,
     this.originalSpecialistId,
@@ -99,6 +115,12 @@ class NewReservationState extends Equatable {
     List<Service>? foundedServices,
     List<ServicesPackage>? foundedServicesPackages,
     int? servicesPageIndex,
+    PosProfile? posProfile,
+    RequestStatus? posReadinessStatus,
+    bool? isDeviceActivated,
+    bool? hasNfc,
+    bool? isLocationPermissionGranted,
+    bool? isPhonePermissionGranted,
   }) =>
       NewReservationState(
         moduleStatus: moduleStatus ?? this.moduleStatus,
@@ -134,6 +156,14 @@ class NewReservationState extends Equatable {
         foundedServicesPackages:
             foundedServicesPackages ?? this.foundedServicesPackages,
         servicesPageIndex: servicesPageIndex ?? this.servicesPageIndex,
+        posProfile: posProfile ?? this.posProfile,
+        posReadinessStatus: posReadinessStatus ?? this.posReadinessStatus,
+        isDeviceActivated: isDeviceActivated ?? this.isDeviceActivated,
+        hasNfc: hasNfc ?? this.hasNfc,
+        isLocationPermissionGranted:
+            isLocationPermissionGranted ?? this.isLocationPermissionGranted,
+        isPhonePermissionGranted:
+            isPhonePermissionGranted ?? this.isPhonePermissionGranted,
       );
 
   // If no data is selected, set time to now, otherwise keep as is
@@ -205,6 +235,72 @@ class NewReservationState extends Equatable {
         hasClientChanged;
   }
 
+  /// Compare a given [targetReservation] with the current `state.reservation`.
+  /// Returns true if they differ. If there is no `state.reservation`, returns true.
+  bool isDifferentFromStateReservation(
+    Reservation targetReservation, {
+    bool ignoreStatus = false,
+  }) {
+    if (reservation == null) {
+      return true;
+    }
+
+    final Reservation current = reservation!;
+
+    // Specialist
+    final bool specialistDiff =
+        current.specialistId != targetReservation.specialistId;
+
+    // Time
+    final bool timeDiff = !current.startTime
+        .isInSameDayMonthYearHourAndMinute(targetReservation.startTime);
+
+    // Status
+    final bool statusDiff = ignoreStatus
+        ? false
+        : current.status.isCompleted != targetReservation.status.isCompleted;
+
+    // Services compare by ids
+    final List<String> currentServiceIds =
+        current.services.map((Service s) => s.id).toList();
+    final List<String> targetServiceIds =
+        targetReservation.services.map((Service s) => s.id).toList();
+    final bool servicesDiff = currentServiceIds.length !=
+            targetServiceIds.length ||
+        currentServiceIds.any((String id) => !targetServiceIds.contains(id)) ||
+        targetServiceIds.any((String id) => !currentServiceIds.contains(id));
+
+    // Packages
+    final List<String> currentPackageIds =
+        current.servicesPackage.map((ServicesPackage p) => p.id).toList();
+    final List<String> targetPackageIds = targetReservation.servicesPackage
+        .map((ServicesPackage p) => p.id)
+        .toList();
+    final bool packagesDiff = currentPackageIds.length !=
+            targetPackageIds.length ||
+        currentPackageIds.any((String id) => !targetPackageIds.contains(id)) ||
+        targetPackageIds.any((String id) => !currentPackageIds.contains(id));
+
+    // Client
+    final Client? currentClient = current.client;
+    final Client? targetClient = targetReservation.client;
+    bool clientDiff = false;
+    if (currentClient != null && targetClient != null) {
+      clientDiff = currentClient.name != targetClient.name ||
+          currentClient.phoneNumber != targetClient.phoneNumber;
+    } else if ((currentClient == null) != (targetClient == null)) {
+      clientDiff = true;
+    }
+
+    final bool result = specialistDiff ||
+        timeDiff ||
+        statusDiff ||
+        servicesDiff ||
+        packagesDiff ||
+        clientDiff;
+    return result;
+  }
+
   @override
   List<Object?> get props => <Object?>[
         moduleStatus,
@@ -235,5 +331,11 @@ class NewReservationState extends Equatable {
         foundedServices,
         foundedServicesPackages,
         servicesPageIndex,
+        posProfile,
+        posReadinessStatus,
+        isDeviceActivated,
+        hasNfc,
+        isLocationPermissionGranted,
+        isPhonePermissionGranted,
       ];
 }
