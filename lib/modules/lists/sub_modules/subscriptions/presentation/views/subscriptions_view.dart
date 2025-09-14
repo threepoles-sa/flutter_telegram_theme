@@ -6,17 +6,15 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_repository.dart';
-import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/services/tap_payment_service.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/cubit/subscriptions_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/cubit/subscriptions_state.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/available_plans_page.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/subscriptions_history_page.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/helper/app_permission_helper.dart';
 
 @RoutePage()
-class SubscriptionsView extends StatefulWidget {
+class SubscriptionsView extends StatelessWidget {
   const SubscriptionsView({
     @QueryParam('initialIndex') this.initialIndex = 0,
     super.key,
@@ -24,37 +22,10 @@ class SubscriptionsView extends StatefulWidget {
   final int initialIndex;
 
   @override
-  State<SubscriptionsView> createState() => _SubscriptionsViewState();
-}
-
-class _SubscriptionsViewState extends State<SubscriptionsView> {
-  @override
-  void initState() {
-    super.initState();
-    AppPermissionHelper.requestPermission(
-      appPermission: AppPermission.camera,
-      onGranted: () {},
-      onDenied: () {
-        CustomSnackBar.warning(
-          context,
-          message: LocaleKeys.you_cannot_use_card_scanner.tr(),
-        );
-      },
-      onPermanentlyDenied: () {
-        CustomSnackBar.warning(
-          context,
-          message: LocaleKeys.you_cannot_use_card_scanner.tr(),
-        );
-      },
-    );
-  }
-
-  @override
   Widget build(BuildContext context) => BlocProvider<SubscriptionsCubit>(
         create: (BuildContext context) => SubscriptionsCubit(
           subscriptionRepository: SubscriptionRepository(
             apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-            paymentService: TapPaymentService(),
           ),
         )..init(),
         child: BlocListener<SubscriptionsCubit, SubscriptionsState>(
@@ -87,8 +58,8 @@ class _SubscriptionsViewState extends State<SubscriptionsView> {
               child: DefaultTabController(
                 length: 2,
                 initialIndex:
-                    (widget.initialIndex == 0 || widget.initialIndex == 1)
-                        ? widget.initialIndex
+                    (initialIndex == 0 || initialIndex == 1)
+                        ? initialIndex
                         : 0,
                 child: Container(
                   decoration: kLinearGradientDecoration,

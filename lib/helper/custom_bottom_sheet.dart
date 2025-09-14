@@ -299,7 +299,7 @@ class CustomBottomSheet {
       context,
       height: 350,
       title: '',
-      confirmText: LocaleKeys.subscribe_now.tr(),
+      confirmText: LocaleKeys.manage_subscription.tr(),
       onConfirm: (BuildContext context) async {
         await context.pushRoute(SubscriptionsRoute());
         if (context.mounted) {

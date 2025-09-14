@@ -11,7 +11,6 @@ class SubscriptionsState extends Equatable {
   final String? errorMessage;
   final bool hasSubscriptionChanged;
 
-  final String? selectedPlanId;
 
   const SubscriptionsState({
     this.subscriptionsHistoryStatus = RequestStatus.initial,
@@ -21,7 +20,6 @@ class SubscriptionsState extends Equatable {
     this.subscribeStatus = RequestStatus.initial,
     this.errorMessage,
     this.hasSubscriptionChanged = false,
-    this.selectedPlanId,
   });
 
   SubscriptionsState copyWith({
@@ -32,8 +30,6 @@ class SubscriptionsState extends Equatable {
     RequestStatus? subscribeStatus,
     String? errorMessage,
     bool? hasSubscriptionChanged,
-    String? selectedPlanId,
-    bool clearSelectedPlan = false,
   }) =>
       SubscriptionsState(
         subscriptionsHistoryStatus:
@@ -44,11 +40,8 @@ class SubscriptionsState extends Equatable {
         availablePlans: availablePlans ?? this.availablePlans,
         subscribeStatus: subscribeStatus ?? this.subscribeStatus,
         hasSubscriptionChanged: hasSubscriptionChanged ?? this.hasSubscriptionChanged,
-        selectedPlanId:
-            clearSelectedPlan ? null : selectedPlanId ?? this.selectedPlanId,
       );
 
-  bool isSelected(String id) => selectedPlanId == id;
 
   @override
   List<Object?> get props => <Object?>[
@@ -59,6 +52,5 @@ class SubscriptionsState extends Equatable {
         availablePlans,
         subscribeStatus,
         hasSubscriptionChanged,
-        selectedPlanId,
       ];
 }

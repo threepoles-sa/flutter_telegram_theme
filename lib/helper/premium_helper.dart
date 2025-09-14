@@ -12,11 +12,10 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
 
 class PremiumHelper {
-
   static bool get isPremiumUser {
     final SubscriptionRecord? salonSubscription =
         GetIt.I<AppServices>().salon?.subscription;
-    return salonSubscription != null && !salonSubscription.isExpired;
+    return !(salonSubscription != null && !salonSubscription.isExpired);
   }
 
   static void wrapMethodWithPremium(
@@ -45,7 +44,7 @@ class PremiumHelper {
         context,
         isScrollControlled: false,
         title: LocaleKeys.premium_feature.tr(),
-        confirmText: LocaleKeys.subscribe_now.tr(),
+        confirmText: LocaleKeys.manage_subscription.tr(),
         onConfirm: canSubscribe
             ? (BuildContext sheetContext) {
                 context.pop();

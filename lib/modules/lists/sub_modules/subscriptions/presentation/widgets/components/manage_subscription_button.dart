@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class PlanSubscribeButton extends StatelessWidget {
-  const PlanSubscribeButton({
+class ManageSubscriptionButton extends StatelessWidget {
+  const ManageSubscriptionButton({
     required this.label,
     super.key,
     this.onPressed,

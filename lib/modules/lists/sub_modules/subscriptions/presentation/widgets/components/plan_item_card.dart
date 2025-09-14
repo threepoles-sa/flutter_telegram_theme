@@ -9,11 +9,9 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 class PlanItemCard extends StatelessWidget {
   final SubscriptionModel subscriptionModel;
-  final bool isSelected;
 
   const PlanItemCard({
     required this.subscriptionModel,
-    required this.isSelected,
     super.key,
   });
 
@@ -29,9 +27,7 @@ class PlanItemCard extends StatelessWidget {
             borderRadius: kDefaultRadius,
             color: theme.colorScheme.surface,
             border: Border.all(
-              color: isSelected
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.outline.withValues(alpha: 0.1),
+              color: theme.colorScheme.outline.withValues(alpha: 0.1),
               width: 2,
             ),
           ),
