@@ -15,9 +15,7 @@ class RemoteTermsDataSource extends AbstractRepository {
           await apiBaseHelper.get(endpoint: Endpoints.termsPage);
 
       final List<WidgetData> widgets =
-          (response.data?['data'][0]['attributes']['items'] as List)
-              .map((map) => DynamicWidgetHelper.fromMap(map))
-              .toList();
+          DynamicWidgetHelper.fromResponseData(response.data);
 
       return Right<ApiException, List<WidgetData>>(
         widgets,
