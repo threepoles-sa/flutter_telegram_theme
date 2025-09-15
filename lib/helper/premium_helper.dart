@@ -66,9 +66,9 @@ class PremiumHelper {
                 Center(
                   child: Lottie.asset(
                     AppStrings.premiumLottie,
-                    height: 100,
-                    width: 100,
-                    repeat: true,
+                    height: 150,
+                    width: 150,
+                    repeat: false,
                     frameRate: FrameRate.max,
                   ),
                 ),
