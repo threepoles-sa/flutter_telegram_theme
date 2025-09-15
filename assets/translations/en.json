@@ -1024,5 +1024,9 @@
   "scheduled": "Scheduled",
   "coming_up": "Coming Up",
   "auto": "Automatic",
-  "total_payment_cannot_exceed": "Total payment cannot exceed {actualPrice} {currency}"
+  "total_payment_cannot_exceed": "Total payment cannot exceed {actualPrice} {currency}",
+  "update_ready": "Update ready",
+  "update_available": "Update available",
+  "update_ready_desc": "The new update has been downloaded and is ready to install. Please restart the app to enjoy the latest version.",
+  "update_available_desc": "A new version is available on the app store."
 }
