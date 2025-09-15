@@ -300,6 +300,7 @@ class CustomBottomSheet {
         if (toCash) {
           if (prevWasCombined) {
             // From combined -> set to the sum of previous cash+credit (clamped to actualPrice)
+            // If both were empty (sum == 0) then fill the full amount (actualPrice)
             final double combinedTotal = (prevCash + prevCredit).clamp(
               0.0,
               actualPrice,
@@ -307,8 +308,8 @@ class CustomBottomSheet {
             if (combinedTotal > 0) {
               setCashValue(combinedTotal, userEdited: false, autoFilled: true);
             } else {
-              // if sum is zero, leave empty
-              setCashValue(0, userEdited: false, autoFilled: false);
+              // if sum is zero (both empty), fill full actualPrice
+              setCashValue(actualPrice, userEdited: false, autoFilled: true);
             }
           } else if (prevWasCashOnly) {
             // Restore previous cash as-is (even empty)
@@ -341,6 +342,7 @@ class CustomBottomSheet {
           // switching to credit-only
           if (prevWasCombined) {
             // From combined -> set to the sum of previous cash+credit (clamped to actualPrice)
+            // If both were empty (sum == 0) then fill the full amount (actualPrice)
             final double combinedTotal = (prevCash + prevCredit).clamp(
               0.0,
               actualPrice,
@@ -352,7 +354,7 @@ class CustomBottomSheet {
                 autoFilled: true,
               );
             } else {
-              setCreditValue(0, userEdited: false, autoFilled: false);
+              setCreditValue(actualPrice, userEdited: false, autoFilled: true);
             }
           } else if (prevWasCreditOnly) {
             if (prevCredit > 0) {
