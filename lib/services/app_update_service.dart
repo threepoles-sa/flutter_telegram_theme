@@ -43,6 +43,8 @@ enum AppUpdateType {
 /// - Fallback mechanisms when navigation context is not immediately available
 class AppUpdateService {
   static const String _updateLottieAsset = 'assets/lottie/update.json';
+  static const String _forceUpdateLottieAsset =
+      'assets/lottie/force_update.json';
   static const String _defaultMinimumVersion = '1.0.0';
 
   // Whether to show the sheet when flexible update reaches the 'downloaded' state (recommended for flexible updates)
@@ -54,6 +56,10 @@ class AppUpdateService {
 
   StreamSubscription<PlayxDownloadInfo?>? _downloadSub;
   bool _hasShownInstalledSheet = false;
+  bool _hasShownForceUpdatePage = false;
+  // Debug-only flag to force show the custom force update page without
+  // relying on store checks. Set by simulateImmediateUpdate().
+  bool _debugForceShowForcePage = false;
   bool _isCheckingForUpdate = false;
   Timer? _showSheetTimer;
   StreamController<PlayxDownloadInfo?>? _fakeDownloadController;
@@ -65,7 +71,6 @@ class AppUpdateService {
 
   Future<void> checkAndShowPlayInAppUpdate() async {
     if (_isCheckingForUpdate) {
-      debugPrint('Update check already in progress, skipping.');
       return;
     }
     _isCheckingForUpdate = true;
@@ -74,12 +79,16 @@ class AppUpdateService {
       // Determine update type based on version comparison
       await _determineUpdateType();
 
+      // Centralized debug simulation toggle
+      if (kDebugMode) {
+        _debugForceShowForcePage = _updateType == AppUpdateType.immediate;
+      } else {
+        _debugForceShowForcePage = false;
+      }
+
       // Try to get context with retry mechanism
       final BuildContext? ctx = await _getValidContext();
       if (ctx == null) {
-        debugPrint(
-          'No navigator context available for in-app update after retries.',
-        );
         if (!kDebugMode) {
           await Sentry.captureException(
             'No navigator context available for in-app update after retries.',
@@ -93,15 +102,11 @@ class AppUpdateService {
       } else if (defaultTargetPlatform == TargetPlatform.iOS) {
         await _handleIosUpdateFlow(ctx);
       } else {
-        debugPrint(
-          'In-app updates not specifically handled for this platform.',
-        );
         if (!kDebugMode) {
           await Sentry.captureException('Not supported platform for updates');
         }
       }
     } catch (e, st) {
-      debugPrint('Exception while checking/showing in-app update: $e\n$st');
       if (!kDebugMode) {
         await Sentry.captureException(e, stackTrace: st);
       }
@@ -118,19 +123,15 @@ class AppUpdateService {
       final String currentVersion = packageInfo.version;
 
       // Get minimum required version from Firebase Remote Config (already fetched)
-      final String minimumVersion = await _getMinimumVersionFromRemoteConfig();
+      final String minimumVersion = _getMinimumVersionFromRemoteConfig();
 
       // Validate versions before comparison
       if (currentVersion.isEmpty) {
-        debugPrint('Current version is empty, defaulting to flexible update');
         _updateType = AppUpdateType.flexible;
         return;
       }
 
       if (minimumVersion.isEmpty || minimumVersion == _defaultMinimumVersion) {
-        debugPrint(
-          'Minimum version not set or is default, using flexible update',
-        );
         _updateType = AppUpdateType.flexible;
         return;
       }
@@ -141,16 +142,10 @@ class AppUpdateService {
         minimumVersion: minimumVersion,
       );
 
-
       _updateType = isVersionBelowMinimum
           ? AppUpdateType.immediate
           : AppUpdateType.flexible;
-
-      debugPrint('📱 Current version: $currentVersion');
-      debugPrint('⚠️  Minimum required version: $minimumVersion');
-      debugPrint('🔄 Update type: ${_updateType!.name.toUpperCase()}');
     } catch (e) {
-      debugPrint('❌ Error determining update type: $e');
       // Default to flexible update if there's an error
       _updateType = AppUpdateType.flexible;
     }
@@ -163,11 +158,12 @@ class AppUpdateService {
           ? RemoteConfigKeys.minimumAppVersionAndroid
           : RemoteConfigKeys.minimumAppVersionIOS;
       // Get the minimum version (should already be fetched and activated)
-      final String minimumVersion = FirebaseRemoteConfig.instance.getString(key);
+      final String minimumVersion = FirebaseRemoteConfig.instance.getString(
+        key,
+      );
 
       return minimumVersion.isEmpty ? _defaultMinimumVersion : minimumVersion;
     } catch (e) {
-      debugPrint('Error getting minimum version from Remote Config: $e');
       return _defaultMinimumVersion;
     }
   }
@@ -176,12 +172,11 @@ class AppUpdateService {
   /// Call this method in debug mode to test the immediate update flow
   void simulateImmediateUpdate() {
     if (!kDebugMode) {
-      debugPrint('⚠️ simulateImmediateUpdate() only works in debug mode');
       return;
     }
 
-    debugPrint('🧪 TESTING: Forcing immediate update simulation');
     _updateType = AppUpdateType.immediate;
+    _debugForceShowForcePage = true;
 
     // Trigger update check
     checkForUpdateWhenReady();
@@ -190,11 +185,8 @@ class AppUpdateService {
   /// FOR TESTING ONLY: Force flexible update simulation
   void simulateFlexibleUpdate() {
     if (!kDebugMode) {
-      debugPrint('⚠️ simulateFlexibleUpdate() only works in debug mode');
       return;
     }
-
-    debugPrint('🧪 TESTING: Forcing flexible update simulation');
     _updateType = AppUpdateType.flexible;
 
     // Trigger update check
@@ -258,16 +250,10 @@ class AppUpdateService {
       final BuildContext? ctx = globalAppRouter.navigatorKey.currentContext;
 
       if (ctx != null && ctx.mounted) {
-        debugPrint(
-          'Valid context found on attempt ${_contextRetryAttempts + 1}',
-        );
         return ctx;
       }
 
       _contextRetryAttempts++;
-      debugPrint(
-        'Context not ready, attempt $_contextRetryAttempts/$_maxContextRetryAttempts',
-      );
 
       // Wait with exponential backoff
       final int delayMs = _contextRetryAttempts <= 5
@@ -279,10 +265,6 @@ class AppUpdateService {
 
       await Future.delayed(Duration(milliseconds: delayMs));
     }
-
-    debugPrint(
-      'Failed to get valid context after $_maxContextRetryAttempts attempts',
-    );
     return null;
   }
 
@@ -311,21 +293,16 @@ class AppUpdateService {
 
   Future<void> _handleAndroidUpdateFlow(BuildContext ctx) async {
     if (!ctx.mounted) {
-      debugPrint('Context not mounted for Android update flow');
       return;
     }
 
-    debugPrint('🤖 Starting Android ${_updateType!.name} update flow');
-
-    // Only start listening to download for flexible updates
-    // Immediate updates are handled entirely by Play Core
+    // For flexible updates: native Play Core UI + our sheet on download
+    // For immediate (force) updates: show custom full-screen page (Flutter UI)
     if (_updateType == AppUpdateType.flexible) {
-      debugPrint('📥 Setting up flexible update download listener');
       _startListeningToFlexibleDownload(ctx);
     } else {
-      debugPrint(
-        '🚀 Immediate update - Play Core will handle everything (no custom UI needed)',
-      );
+      await _showForceUpdatePage(ctx);
+      return; // Do not proceed to native dialog for immediate
     }
 
     try {
@@ -335,12 +312,7 @@ class AppUpdateService {
                 ? await _showFakeInAppUpdateDialog(ctx)
                 : await PlayxVersionUpdate.showInAppUpdateDialog(
                     context: ctx,
-                    type: _updateType == AppUpdateType.immediate
-                        ? PlayxAppUpdateType.immediate
-                        : PlayxAppUpdateType.flexible,
-                    iosOptions: const PlayxUpdateOptions(
-                      iosBundleId: 'com.threepoles.shareek',
-                    ),
+                    type: PlayxAppUpdateType.flexible,
                   )
           : PlayxVersionUpdateResult<bool>.error(
               PlayxVersionUpdateError.fromInAppUpdateErrorCode(
@@ -351,42 +323,10 @@ class AppUpdateService {
 
       result.when(
         success: (bool isShown) {
-          if (isShown) {
-            debugPrint('✅ Native Play Core dialog shown successfully');
-            if (_updateType == AppUpdateType.immediate) {
-              debugPrint(
-                '🚀 Immediate update: Play Core now handles everything (download, install, restart)',
-              );
-              debugPrint('📱 User will see full-screen native update UI');
-            } else {
-              debugPrint(
-                '📥 Flexible update: User can accept/decline in native dialog',
-              );
-              debugPrint('⏳ If accepted, download happens in background');
-              debugPrint(
-                '🔔 Our custom sheet will show when download completes',
-              );
-            }
-          } else {
-            debugPrint(
-              '❌ Native dialog was not shown (no update available or error)',
-            );
-            if (_updateType == AppUpdateType.immediate) {
-              debugPrint('🚨 CRITICAL: Immediate update dialog failed to show');
-              _scheduleRetryForCriticalUpdate();
-            }
-          }
+          // No-op; native dialog handled by Play Core
         },
         error: (PlayxVersionUpdateError error) async {
-          debugPrint('❌ Native update dialog error: ${error.message}');
-
-          if (_updateType == AppUpdateType.immediate) {
-            debugPrint(
-              '🚨 CRITICAL: Immediate update failed - handling gracefully',
-            );
-            await _handleCriticalUpdateFailure(error);
-          } else {
-            debugPrint('⚠️ Flexible update failed - user can continue');
+          if (_updateType == AppUpdateType.flexible) {
             if (!kDebugMode) {
               await Sentry.captureException(error);
             }
@@ -394,7 +334,6 @@ class AppUpdateService {
         },
       );
     } catch (e, st) {
-      debugPrint('Exception while invoking showInAppUpdateDialog: $e\n$st');
       if (!kDebugMode) {
         await Sentry.captureException(e, stackTrace: st);
       }
@@ -402,7 +341,6 @@ class AppUpdateService {
   }
 
   Future<void> _handleIosUpdateFlow(BuildContext context) async {
-    debugPrint('Checking for iOS update...');
     try {
       final PlayxVersionUpdateResult<PlayxVersionUpdateInfo> updateInfoResult =
           await PlayxVersionUpdate.checkVersion();
@@ -410,38 +348,113 @@ class AppUpdateService {
       await updateInfoResult.when(
         success: (PlayxVersionUpdateInfo updateInfo) async {
           if (updateInfo.canUpdate) {
-            debugPrint('iOS Update available: ${updateInfo.newVersion}');
-            _hasShownInstalledSheet = true;
-
-            // For ALL iOS updates (both flexible and immediate), show the modal
-            // The difference is whether the user can dismiss it or not
-            _scheduleSheetDisplay(storeUrl: updateInfo.storeUrl);
-
             if (_updateType == AppUpdateType.immediate) {
-              debugPrint(
-                '🍎 iOS immediate update: User MUST update to continue using app',
-              );
-              debugPrint(
-                '🔒 Modal cannot be dismissed - user trapped until they update',
-              );
+              await _showForceUpdatePage(context);
             } else {
-              debugPrint(
-                '🍎 iOS flexible update: User can dismiss and update later',
-              );
+              _hasShownInstalledSheet = true;
+              // Flexible update: show our bottom sheet with link to App Store
+              _scheduleSheetDisplay(storeUrl: updateInfo.storeUrl);
             }
           } else {
-            debugPrint('No iOS update available.');
+            // No update available
           }
         },
         error: (PlayxVersionUpdateError error) async {
-          debugPrint('Failed to check for iOS update: ${error.message}');
           if (!kDebugMode) {
             await Sentry.captureException(error);
           }
         },
       );
     } catch (e, st) {
-      debugPrint('Exception while checking iOS update: $e\n$st');
+      if (!kDebugMode) {
+        await Sentry.captureException(e, stackTrace: st);
+      }
+    }
+  }
+
+  /// Shows a custom full-screen force update page (Flutter UI) on both Android and iOS.
+  /// Uses PlayxUpdatePage with non-dismissible options and blocks back navigation.
+  Future<void> _showForceUpdatePage(BuildContext context) async {
+    if (_hasShownForceUpdatePage) {
+      return;
+    }
+
+    try {
+      final String minVersion = _getMinimumVersionFromRemoteConfig();
+
+      // In debug simulation we want to always show the page, even if the store
+      // doesn't have a higher version yet. We can do that by overriding
+      // checkVersion inputs to guarantee canUpdate=true.
+      final PlayxVersionUpdateResult<PlayxVersionUpdateInfo>
+      result = await PlayxVersionUpdate.checkVersion(
+        options: PlayxUpdateOptions(
+          // Use the real minVersion in release; in debug we still include it.
+          minVersion: minVersion.isNotEmpty ? minVersion : null,
+          // If we are simulating, force a higher newVersion and forceUpdate.
+          // This makes canUpdate true and the page will render without Play Store.
+          newVersion: kDebugMode && _debugForceShowForcePage ? '999.0.0' : null,
+          forceUpdate: kDebugMode && _debugForceShowForcePage ? true : null,
+        ),
+      );
+
+      await result.when(
+        success: (PlayxVersionUpdateInfo info) async {
+          if (!info.canUpdate) {
+            return;
+          }
+
+          _hasShownForceUpdatePage = true;
+          if (!context.mounted) {
+            return;
+          }
+          await Navigator.of(context)
+              .push(
+                MaterialPageRoute<void>(
+                  fullscreenDialog: true,
+                  builder: (BuildContext ctx) => PopScope(
+                    canPop: false,
+                    child: PlayxUpdatePage(
+                      versionUpdateInfo: info,
+                      uiOptions: PlayxUpdateUIOptions(
+                        displayType: PlayxUpdateDisplayType.pageOnForceUpdate,
+                        isDismissible: false,
+                        showDismissButtonOnForceUpdate: false,
+                        leading: Padding(
+                          padding: const EdgeInsets.all(80.0),
+                          child: RotatedBox(
+                            quarterTurns: 2,
+                            child: Lottie.asset(
+                              _forceUpdateLottieAsset,
+                              height: 250,
+                              repeat: true,
+                              frameRate: FrameRate.max,
+                            ),
+                          ),
+                        ),
+                        title: (PlayxVersionUpdateInfo i) =>
+                            LocaleKeys.update_available.tr(),
+                        description: (PlayxVersionUpdateInfo i) =>
+                            LocaleKeys.update_available_desc.tr(),
+                        updateButtonText: LocaleKeys.update_now.tr(),
+                        updateButtonStyle: ElevatedButton.styleFrom(),
+                      ),
+                    ),
+                  ),
+                ),
+              )
+              .then((_) {
+                // reset flags to allow re-simulation if needed in debug
+                _hasShownForceUpdatePage = false;
+                _debugForceShowForcePage = false;
+              });
+        },
+        error: (PlayxVersionUpdateError error) async {
+          if (!kDebugMode) {
+            await Sentry.captureException(error);
+          }
+        },
+      );
+    } catch (e, st) {
       if (!kDebugMode) {
         await Sentry.captureException(e, stackTrace: st);
       }
@@ -449,29 +462,10 @@ class AppUpdateService {
   }
 
   Future<PlayxVersionUpdateResult<bool>> _showFakeInAppUpdateDialog(
-    BuildContext context,
+    BuildContext _,
   ) async {
-    debugPrint('🧪 SIMULATING: Native ${_updateType!.name} update dialog');
+    // Simulate a short delay, then report that the dialog was shown successfully
     await Future<void>.delayed(const Duration(seconds: 1));
-
-    // For immediate updates, simulate the full Play Core takeover
-    if (_updateType == AppUpdateType.immediate) {
-      debugPrint(
-        '🧪 SIMULATING: Play Core immediate update (full-screen native UI)',
-      );
-      debugPrint(
-        '🚀 In real app: Play Core would show full-screen update, handle download, install, and restart',
-      );
-      debugPrint(
-        '✅ Returning success - no custom sheet needed for immediate updates',
-      );
-      return const PlayxVersionUpdateResult<bool>.success(true);
-    }
-
-    // For flexible updates, simulate user accepting the native dialog
-    debugPrint('🧪 SIMULATING: User accepted flexible update in native dialog');
-    debugPrint('📥 Download will start in background');
-    debugPrint('🔔 Our custom sheet will show when download completes');
     return const PlayxVersionUpdateResult<bool>.success(true);
   }
 
@@ -483,7 +477,6 @@ class AppUpdateService {
         _downloadSub = null;
       }
     } catch (e, st) {
-      debugPrint('Error cancelling download subscription: $e');
       if (!kDebugMode) {
         Sentry.captureException(e, stackTrace: st);
       }
@@ -500,7 +493,6 @@ class AppUpdateService {
         _showSheetTimer = null;
       }
     } catch (e, st) {
-      debugPrint('Error cancelling timer: $e');
       if (!kDebugMode) {
         Sentry.captureException(e, stackTrace: st);
       }
@@ -519,19 +511,18 @@ class AppUpdateService {
           StreamController<PlayxDownloadInfo?>.broadcast();
       _downloadSub = _fakeDownloadController!.stream.listen(
         (PlayxDownloadInfo? info) {
-          if (info == null) return;
-          debugPrint('Fake download status update: ${info.status}');
+          if (info == null) {
+            return;
+          }
           switch (info.status) {
             case PlayxDownloadStatus.installed:
               // 'installed' generally means the update has been applied (after restart), no sheet needed.
-              debugPrint('Update status: installed (no sheet expected).');
               _safelyCancelDownloadSubscription();
               break;
             case PlayxDownloadStatus.downloaded:
               if (showOnDownloaded) {
                 _safelyCancelDownloadSubscription();
                 if (_hasShownInstalledSheet) {
-                  debugPrint('Downloaded sheet already shown, skipping.');
                   return;
                 }
                 _hasShownInstalledSheet = true;
@@ -545,7 +536,6 @@ class AppUpdateService {
               break;
             case PlayxDownloadStatus.failed:
             case PlayxDownloadStatus.canceled:
-              debugPrint('Flexible update failed or canceled: ${info.status}');
               if (!kDebugMode) {
                 Sentry.captureException(
                   Exception(
@@ -560,7 +550,6 @@ class AppUpdateService {
           }
         },
         onError: (err) async {
-          debugPrint('Flexible download stream error: $err');
           if (!kDebugMode) {
             await Sentry.captureException(err);
           }
@@ -572,18 +561,17 @@ class AppUpdateService {
     } else {
       _downloadSub = PlayxVersionUpdate.listenToFlexibleDownloadUpdate().listen(
         (PlayxDownloadInfo? info) async {
-          if (info == null) return;
-          debugPrint('Download status update: ${info.status}');
+          if (info == null) {
+            return;
+          }
           switch (info.status) {
             case PlayxDownloadStatus.installed:
-              debugPrint('Update status: installed (post-restart).');
               _safelyCancelDownloadSubscription();
               break;
             case PlayxDownloadStatus.downloaded:
               if (showOnDownloaded) {
                 _safelyCancelDownloadSubscription();
                 if (_hasShownInstalledSheet) {
-                  debugPrint('Downloaded sheet already shown, skipping.');
                   return;
                 }
                 _hasShownInstalledSheet = true;
@@ -596,7 +584,6 @@ class AppUpdateService {
               break;
             case PlayxDownloadStatus.failed:
             case PlayxDownloadStatus.canceled:
-              debugPrint('Flexible update failed or canceled: ${info.status}');
               if (!kDebugMode) {
                 await Sentry.captureException(
                   Exception(
@@ -611,7 +598,6 @@ class AppUpdateService {
           }
         },
         onError: (err) async {
-          debugPrint('Flexible download stream error: $err');
           if (!kDebugMode) {
             await Sentry.captureException(err);
           }
@@ -663,9 +649,7 @@ class AppUpdateService {
   }
 
   void _scheduleSheetDisplay({String? storeUrl}) {
-    debugPrint('Scheduling sheet display...');
     if (_userDeferredUpdate && _updateType == AppUpdateType.flexible) {
-      debugPrint('User deferred flexible update; skipping sheet scheduling.');
       return;
     }
     if (!_hasShownInstalledSheet) {
@@ -688,12 +672,7 @@ class AppUpdateService {
     int maxAttempts = 10,
     String? storeUrl,
   }) async {
-    debugPrint('Attempting to show sheet (attempt $attempt/$maxAttempts)');
-
     if (_userDeferredUpdate && _updateType == AppUpdateType.flexible) {
-      debugPrint(
-        'User deferred flexible update; aborting further sheet attempts.',
-      );
       return;
     }
 
@@ -701,15 +680,11 @@ class AppUpdateService {
     final BuildContext? navCtx = await _getValidContext();
 
     if (navCtx != null && navCtx.mounted) {
-      debugPrint('Context is valid, showing sheet now');
-      if (navCtx.mounted) {
-        showInstalledSheet(navCtx, storeUrl: storeUrl);
-      }
+      showInstalledSheet(navCtx, storeUrl: storeUrl);
       return;
     }
 
     if (attempt < maxAttempts) {
-      debugPrint('Context not ready, scheduling retry in ${attempt * 500}ms');
       _showSheetTimer = Timer(Duration(milliseconds: attempt * 500), () {
         _attemptToShowSheet(
           attempt: attempt + 1,
@@ -718,7 +693,6 @@ class AppUpdateService {
         );
       });
     } else {
-      debugPrint('Failed to show sheet after $maxAttempts attempts');
       if (!kDebugMode) {
         Sentry.captureException(
           Exception(
@@ -737,7 +711,6 @@ class AppUpdateService {
       final BuildContext navCtx =
           globalAppRouter.navigatorKey.currentContext ?? context;
       if (!navCtx.mounted) {
-        debugPrint('No valid navigator context to show installed sheet.');
         if (!kDebugMode) {
           Sentry.captureException(
             'No valid navigator context to show installed sheet.',
@@ -746,8 +719,6 @@ class AppUpdateService {
         _hasShownInstalledSheet = false;
         return;
       }
-
-      debugPrint('Showing installed sheet now');
       final bool isPermanentUpdate = _updateType == AppUpdateType.immediate;
 
       CustomBottomSheet.show(
@@ -767,18 +738,13 @@ class AppUpdateService {
         onCancel: isPermanentUpdate
             ? (_) {
                 // Prevent closing for permanent updates - do nothing
-                debugPrint(
-                  'Attempted to close permanent update sheet - prevented',
-                );
               }
             : null, // Allow normal closing for flexible updates
         widget: (BuildContext ctx) => PopScope(
           canPop:
               !isPermanentUpdate, // Prevent back navigation for immediate updates
           onPopInvokedWithResult: (bool didPop, Object? result) {
-            if (!didPop && isPermanentUpdate) {
-              debugPrint('🚫 Back navigation blocked during immediate update');
-            }
+            // Back blocked when permanent
           },
           child: SafeArea(
             child: Column(
@@ -883,7 +849,6 @@ class AppUpdateService {
         _safelyCancelTimer();
       });
     } catch (e, st) {
-      debugPrint('Failed to show installed sheet: $e');
       if (!kDebugMode) {
         Sentry.captureException(e, stackTrace: st);
       }
@@ -909,7 +874,6 @@ class AppUpdateService {
         },
       );
     } catch (e, st) {
-      debugPrint('Exception opening store: $e\n$st');
       if (!kDebugMode) {
         await Sentry.captureException(e, stackTrace: st);
       }
@@ -929,18 +893,15 @@ class AppUpdateService {
           await PlayxVersionUpdate.completeFlexibleUpdate();
       res.when(
         success: (bool started) {
-          debugPrint('completeFlexibleUpdate() result: $started');
           _userDeferredUpdate = false;
         },
         error: (PlayxVersionUpdateError error) async {
-          debugPrint('completeFlexibleUpdate error: ${error.message}');
           if (!kDebugMode) {
             await Sentry.captureException(error);
           }
         },
       );
     } catch (e, st) {
-      debugPrint('Exception on completeFlexibleUpdate: $e\n$st');
       if (!kDebugMode) {
         await Sentry.captureException(e, stackTrace: st);
       }
@@ -959,7 +920,6 @@ class AppUpdateService {
     if (navCtx == null || !navCtx.mounted) {
       navCtx = context;
       if (!navCtx.mounted) {
-        debugPrint('No valid context available for pending update check.');
         if (!kDebugMode) {
           await Sentry.captureException(
             'No valid context available for pending update check.',
@@ -978,20 +938,16 @@ class AppUpdateService {
             _hasShownInstalledSheet = true;
             _scheduleSheetDisplay();
           } else if (needsInstall && _hasShownInstalledSheet) {
-            debugPrint(
-              'Pending update found but sheet already shown, skipping.',
-            );
+            // Already shown
           }
         },
         error: (PlayxVersionUpdateError err) async {
-          debugPrint('isFlexibleUpdateNeedToBeInstalled error: ${err.message}');
           if (!kDebugMode) {
             await Sentry.captureException(err);
           }
         },
       );
     } catch (e, st) {
-      debugPrint('Error checking pending flexible update: $e');
       if (!kDebugMode) {
         await Sentry.captureException(e, stackTrace: st);
       }
@@ -1008,7 +964,6 @@ class AppUpdateService {
     try {
       _fakeDownloadController?.close();
     } catch (e, st) {
-      debugPrint('Error closing fake download controller: $e');
       if (!kDebugMode) {
         Sentry.captureException(e, stackTrace: st);
       }
@@ -1021,41 +976,5 @@ class AppUpdateService {
     if (GetIt.I.isRegistered<AppUpdateService>()) {
       GetIt.I.unregister<AppUpdateService>();
     }
-  }
-
-  /// Handles critical immediate update failures with retry logic
-  Future<void> _handleCriticalUpdateFailure(
-    PlayxVersionUpdateError error,
-  ) async {
-    debugPrint('🚨 Handling critical update failure: ${error.message}');
-
-    // Log to Sentry for monitoring
-    if (!kDebugMode) {
-      await Sentry.captureException(error);
-    }
-
-    // For immediate updates, we need to try alternative approaches
-    if (_updateType == AppUpdateType.immediate) {
-      debugPrint('🔄 Attempting fallback for immediate update...');
-
-      // Wait a bit and try again (maybe a temporary network issue)
-      await Future.delayed(const Duration(seconds: 3));
-
-      // Try showing the update flow again with reduced frequency
-      _scheduleRetryForCriticalUpdate();
-    }
-  }
-
-  /// Schedules a retry for critical immediate updates that failed
-  void _scheduleRetryForCriticalUpdate() {
-    debugPrint('📅 Scheduling retry for critical update...');
-
-    // For critical updates, retry after a longer delay but still persistent
-    Timer(const Duration(seconds: 30), () async {
-      if (_updateType == AppUpdateType.immediate) {
-        debugPrint('🔄 Retrying critical immediate update...');
-        await checkForUpdateWhenReady();
-      }
-    });
   }
 }
