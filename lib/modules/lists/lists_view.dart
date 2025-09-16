@@ -589,7 +589,18 @@ class ListsView extends StatelessWidget {
                             icon: Icons.shopping_cart_outlined,
                           ),
 
-                          // 6.3- Financial record
+                          // 6.3- POS Management
+                          if (userRole.isAdmin)
+                            getRowItem(
+                              onTap: () => appRouter.push(
+                                PosManagementRoute(),
+                              ),
+                              title: LocaleKeys.pos_management.tr(),
+                              textStyle: titleStyle,
+                              icon: Icons.point_of_sale_outlined,
+                            ),
+
+                          // 6.4- Financial record
                           if (!user.role.isAdmin)
                             getRowItem(
                               onTap: () => appRouter.push(

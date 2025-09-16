@@ -49,7 +49,7 @@ class FinancialHistoryContractsPage extends StatelessWidget {
           refreshOnStart: false,
           scrollController: scrollController,
           resetAfterRefresh: true,
-          callRefreshOverOffset: 50,
+          callRefreshOverOffset: 100,
           scrollBehaviorBuilder: (ScrollPhysics? physics) =>
               const BouncingScrollBehavior(),
           onRefresh: () async {

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:event_tracker/data/analytics_event.dart';
@@ -7,12 +9,17 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/reservation_list_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/pos_repository.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/client.dart';
+import 'package:sharik_app_core/data/models/device_model.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -22,15 +29,19 @@ import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/global.dart';
 
+import 'package:device_info_plus/device_info_plus.dart';
 part 'reservation_management_state.dart';
 
 class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   final ReservationRepository _reservationRepository;
   final ServicesRepository _servicesRepository;
   final UserRepository _userRepository;
+  final PosRepository _posRepository;
+  final AppServices _appServices;
   final AppSettingsCache _appSettingsCache;
   final User currentUser;
   final bool isDemoMode;
@@ -43,6 +54,8 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     this._reservationRepository,
     this._servicesRepository,
     this._userRepository,
+    this._posRepository,
+    this._appServices,
     this._appSettingsCache, {
     required this.isDemoMode,
     required this.currentUser,
@@ -75,6 +88,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         },
       ),
     );
+
+    registerDevice();
+
     // Only initialize if we don't have data yet
     if (state.requestStatus == RequestStatus.loading &&
         state.reservations.data.isEmpty) {
@@ -406,6 +422,81 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         specialists: specialists,
       ),
     );
+  }
+
+  /// Register a device with the backend via [PosRepository].
+  ///
+  /// Returns `true` when registration succeeds, otherwise `false`.
+  Future<bool> registerDevice() async {
+    try {
+      // Check if already registered
+      final String? salonId = _appServices.salon?.id;
+      if (salonId == null) {
+        return false;
+      }
+
+      final AuthSettings? authSettings = _appServices.authSettings;
+      final bool isRegistered =
+          authSettings?.registeredPosDevices.containsKey(salonId) ?? false;
+      if (isRegistered) {
+        return true;
+      }
+
+      // Check Requirements
+      // Ensure the platform is Android
+      if (!Platform.isAndroid) {
+        return false;
+      }
+
+      // Check NFC availability
+      final bool hasNfc =
+          await (GetIt.I.getSafe<NearpayHelperImpl>() ?? NearpayHelperImpl())
+              .isNfcEnabled();
+
+      if (!hasNfc) {
+        return false;
+      }
+
+      final String? deviceId = _appServices.deviceId;
+
+      if (deviceId == null) {
+        return false;
+      }
+
+      final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+      final AndroidDeviceInfo info = await deviceInfo.androidInfo;
+      final DeviceModel device = DeviceModel(
+        id: '',
+        name: info.name,
+        model: '${info.manufacturer} ${info.model}',
+        deviceId: deviceId,
+      );
+
+      final Either<ApiException, void> result =
+          await _posRepository.registerDevice(device: device);
+      logger.i('Register device result: $result');
+      return result.fold(
+        (ApiException error) {
+          logger.e('Register device failed: $error');
+          return false;
+        },
+        (_) async {
+          await _appServices.updateAuthSettings(
+            authSettings!.copyWith(
+              registeredPosDevices: <String, String>{
+                ...authSettings.registeredPosDevices,
+                salonId: deviceId,
+              },
+            ),
+          );
+
+          return true;
+        },
+      );
+    } catch (e, s) {
+      logger.e('Error registering device', error: e, stackTrace: s);
+      return false;
+    }
   }
 
   /// Update filter data.

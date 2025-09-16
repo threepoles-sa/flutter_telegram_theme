@@ -1,5 +1,5 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -281,49 +281,53 @@ class AuthHelper {
                   // Password
                   Padding(
                     padding: itemPadding,
-                    child: BorderlessTextField(
-                      autofocus: true,
-                      isTextObscure: !isPasswordVisible,
-                      textInputAction: TextInputAction.done,
-                      controller: passwordController,
-                      enabled: !(requestStatus.isLoading ||
-                          otpRequestStatus.isLoading),
-                      labelWidget: RichText(
-                        text: TextSpan(
-                          text: LocaleKeys.password.tr(),
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: kBlackColor900,
-                          ),
-                          children: <TextSpan>[
-                            TextSpan(
-                              text: ' *',
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: kRedColor,
-                              ),
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: BorderlessTextField(
+                        autofocus: true,
+                        isTextObscure: !isPasswordVisible,
+                        textDirection: TextDirection.ltr,
+                        textInputAction: TextInputAction.done,
+                        controller: passwordController,
+                        enabled: !(requestStatus.isLoading ||
+                            otpRequestStatus.isLoading),
+                        labelWidget: RichText(
+                          text: TextSpan(
+                            text: LocaleKeys.password.tr(),
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: kBlackColor900,
                             ),
-                          ],
+                            children: <TextSpan>[
+                              TextSpan(
+                                text: ' *',
+                                style: textTheme.bodyMedium?.copyWith(
+                                  color: kRedColor,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      suffixWidget: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            isPasswordVisible = !isPasswordVisible;
-                          });
+                        suffixWidget: GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              isPasswordVisible = !isPasswordVisible;
+                            });
+                          },
+                          child: Icon(
+                            isPasswordVisible
+                                ? Icons.visibility
+                                : Icons.visibility_off,
+                            color: kBlackColor,
+                          ),
+                        ),
+                        validator: (String? value) {
+                          if (value.isBlank) {
+                            return LocaleKeys.please_enter_account_password.tr();
+                          }
+                          return null;
                         },
-                        child: Icon(
-                          isPasswordVisible
-                              ? Icons.visibility
-                              : Icons.visibility_off,
-                          color: kBlackColor,
-                        ),
+                        onEditingComplete: handleSubmit,
                       ),
-                      validator: (String? value) {
-                        if (value.isBlank) {
-                          return LocaleKeys.please_enter_account_password.tr();
-                        }
-                        return null;
-                      },
-                      onEditingComplete: handleSubmit,
                     ),
                   ),
                   const Spacer(),

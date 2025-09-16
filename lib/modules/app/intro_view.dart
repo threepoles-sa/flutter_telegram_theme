@@ -20,6 +20,8 @@ import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/pos_repository.dart';
+import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -323,6 +325,19 @@ class _IntroViewState extends State<IntroView> {
           appServices,
         );
 
+        // Register repositories
+        GetIt.I.registerSingleton<PosRepository>(
+          PosRepository(
+            apiBaseHelper: apiBaseHelper,
+          ),
+        );
+        GetIt.I.registerSingleton<ReservationRepository>(
+          ReservationRepository(
+            salonId: appServices.salon?.id,
+            userId: appServices.user?.id,
+            apiBaseHelper: apiBaseHelper,
+          ),
+        );
         // Register AppUpdateService if not already registered
         if (!GetIt.I.isRegistered<AppUpdateService>()) {
           GetIt.I.registerSingleton<AppUpdateService>(

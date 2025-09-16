@@ -120,6 +120,8 @@ PODS:
     - Flutter
   - flutter_secure_storage (6.0.0):
     - Flutter
+  - flutter_terminal_sdk (0.0.1):
+    - Flutter
   - flutter_udid (0.0.1):
     - Flutter
     - SAMKeychain
@@ -218,7 +220,7 @@ PODS:
   - nanopb/encode (3.30910.0)
   - network_info_plus (0.0.1):
     - Flutter
-  - onesignal_flutter (5.3.4):
+  - onesignal_flutter (5.3.2):
     - Flutter
     - OneSignalXCFramework (= 5.2.14)
   - OneSignalXCFramework (5.2.14):
@@ -276,7 +278,7 @@ PODS:
     - FlutterMacOS
   - permission_handler_apple (9.3.0):
     - Flutter
-  - PostHog (3.30.1)
+  - PostHog (3.30.0)
   - posthog_flutter (0.0.1):
     - Flutter
     - FlutterMacOS
@@ -285,9 +287,9 @@ PODS:
     - Flutter
   - PromisesObjC (2.4.0)
   - SAMKeychain (1.5.3)
-  - SDWebImage (5.21.1):
-    - SDWebImage/Core (= 5.21.1)
-  - SDWebImage/Core (5.21.1)
+  - SDWebImage (5.21.2):
+    - SDWebImage/Core (= 5.21.2)
+  - SDWebImage/Core (5.21.2)
   - SDWebImageWebPCoder (0.14.6):
     - libwebp (~> 1.0)
     - SDWebImage/Core (~> 5.17)
@@ -306,6 +308,8 @@ PODS:
     - FlutterMacOS
   - SwiftyGif (5.4.5)
   - syncfusion_flutter_pdfviewer (0.0.1):
+    - Flutter
+  - system_settings_2 (3.0.0):
     - Flutter
   - url_launcher_ios (0.0.1):
     - Flutter
@@ -326,12 +330,14 @@ DEPENDENCIES:
   - flutter_image_compress_common (from `.symlinks/plugins/flutter_image_compress_common/ios`)
   - flutter_native_splash (from `.symlinks/plugins/flutter_native_splash/ios`)
   - flutter_secure_storage (from `.symlinks/plugins/flutter_secure_storage/ios`)
+  - flutter_terminal_sdk (from `.symlinks/plugins/flutter_terminal_sdk/ios`)
   - flutter_udid (from `.symlinks/plugins/flutter_udid/ios`)
   - geocoding_ios (from `.symlinks/plugins/geocoding_ios/ios`)
   - geolocator_apple (from `.symlinks/plugins/geolocator_apple/darwin`)
   - google_maps_flutter_ios (from `.symlinks/plugins/google_maps_flutter_ios/ios`)
   - local_auth_darwin (from `.symlinks/plugins/local_auth_darwin/darwin`)
   - network_info_plus (from `.symlinks/plugins/network_info_plus/ios`)
+  - nfc_manager (from `.symlinks/plugins/nfc_manager/ios`)
   - onesignal_flutter (from `.symlinks/plugins/onesignal_flutter/ios`)
   - OneSignalXCFramework (< 6.0, >= 5.0.0)
   - otp_autofill (from `.symlinks/plugins/otp_autofill/ios`)
@@ -345,6 +351,7 @@ DEPENDENCIES:
   - shared_preferences_foundation (from `.symlinks/plugins/shared_preferences_foundation/darwin`)
   - sqflite_darwin (from `.symlinks/plugins/sqflite_darwin/darwin`)
   - syncfusion_flutter_pdfviewer (from `.symlinks/plugins/syncfusion_flutter_pdfviewer/ios`)
+  - system_settings_2 (from `.symlinks/plugins/system_settings_2/ios`)
   - url_launcher_ios (from `.symlinks/plugins/url_launcher_ios/ios`)
 
 SPEC REPOS:
@@ -409,6 +416,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/flutter_native_splash/ios"
   flutter_secure_storage:
     :path: ".symlinks/plugins/flutter_secure_storage/ios"
+  flutter_terminal_sdk:
+    :path: ".symlinks/plugins/flutter_terminal_sdk/ios"
   flutter_udid:
     :path: ".symlinks/plugins/flutter_udid/ios"
   geocoding_ios:
@@ -421,6 +430,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/local_auth_darwin/darwin"
   network_info_plus:
     :path: ".symlinks/plugins/network_info_plus/ios"
+  nfc_manager:
+    :path: ".symlinks/plugins/nfc_manager/ios"
   onesignal_flutter:
     :path: ".symlinks/plugins/onesignal_flutter/ios"
   otp_autofill:
@@ -445,6 +456,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/sqflite_darwin/darwin"
   syncfusion_flutter_pdfviewer:
     :path: ".symlinks/plugins/syncfusion_flutter_pdfviewer/ios"
+  system_settings_2:
+    :path: ".symlinks/plugins/system_settings_2/ios"
   url_launcher_ios:
     :path: ".symlinks/plugins/url_launcher_ios/ios"
 
@@ -475,6 +488,7 @@ SPEC CHECKSUMS:
   flutter_image_compress_common: ec1d45c362c9d30a3f6a0426c297f47c52007e3e
   flutter_native_splash: df59bb2e1421aa0282cb2e95618af4dcb0c56c29
   flutter_secure_storage: d33dac7ae2ea08509be337e775f6b59f1ff45f12
+  flutter_terminal_sdk: 4b27ef63f8ad5e4698a090c61e5b738f4158030d
   flutter_udid: b2417673f287ee62817a1de3d1643f47b9f508ab
   geocoding_ios: eafacae6ad11a1eb56681f7d11df602a5fd49416
   geolocator_apple: 66b711889fd333205763b83c9dcf0a57a28c7afd
@@ -490,18 +504,18 @@ SPEC CHECKSUMS:
   Mantle: c5aa8794a29a022dfbbfc9799af95f477a69b62d
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
   network_info_plus: 6613d9d7cdeb0e6f366ed4dbe4b3c51c52d567a9
-  onesignal_flutter: f69ff09eeaf41cea4b7a841de5a61e79e7fd9a5a
-  OneSignalXCFramework: 7112f3e89563e41ebc23fe807788f11985ac541c
+  onesignal_flutter: 54f47cbad4163ad00abd672846080ecf4055c524
+  OneSignalXCFramework: 1a3b28dfbff23aabce585796d23c1bef37772774
   otp_autofill: 93bcc21475705d35445927cb9aef24e818bbf083
   package_info_plus: c0502532a26c7662a62a356cebe2692ec5fe4ec4
   path_provider_foundation: 2b6b4c569c0fb62ec74538f866245ac84301af46
   permission_handler_apple: 9878588469a2b0d0fc1e048d9f43605f92e6cec2
-  PostHog: 0667b41aa60982bd45abe5290e7806b7280dffdb
-  posthog_flutter: f2c1cdb7c772fa0fd92732a9d13c1650dd7d0d1e
+  PostHog: 716bb0e65134459b7d3955b02be2a420c574b914
+  posthog_flutter: 6d1041c7da77eb2032c27b72df103439af64cb8c
   printing: 233e1b73bd1f4a05615548e9b5a324c98588640b
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   SAMKeychain: 483e1c9f32984d50ca961e26818a534283b4cd5c
-  SDWebImage: f29024626962457f3470184232766516dee8dfea
+  SDWebImage: 9f177d83116802728e122410fb25ad88f5c7608a
   SDWebImageWebPCoder: e38c0a70396191361d60c092933e22c20d5b1380
   Sentry: 2cbbe3592f30050c60e916c63c7f5a2fa584005e
   sentry_flutter: feb376a4d8fd37387898b94e00da2060eeab2a41
@@ -510,6 +524,7 @@ SPEC CHECKSUMS:
   sqflite_darwin: 5a7236e3b501866c1c9befc6771dfd73ffb8702d
   SwiftyGif: 706c60cf65fa2bc5ee0313beece843c8eb8194d4
   syncfusion_flutter_pdfviewer: bb9998884b864cfedf72628df3503bdf57e397c0
+  system_settings_2: ea074ae2afcb3f02edae89acb53db07acd9b5aa5
   url_launcher_ios: 5334b05cef931de560670eeae103fd3e431ac3fe
 
 PODFILE CHECKSUM: e6a98ae0063661d9496ea94dbd265c64167c0d55

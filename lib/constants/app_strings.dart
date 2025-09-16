@@ -8,8 +8,9 @@ final class AppStrings {
 
   static const String appId = 'com.threepoles.sharik';
   static String get whatsappContactUrl {
-    final String supportNumber =
-        FirebaseRemoteConfig.instance.getString(RemoteConfigKeys.supportNumber);
+    final String supportNumber = FirebaseRemoteConfig.instance.getString(
+      RemoteConfigKeys.supportNumber,
+    );
 
     return 'https://wa.me/${supportNumber.isNotBlank ? supportNumber : '201034065358'}';
   }
@@ -61,6 +62,10 @@ final class AppStrings {
   static const String faceIdImage = 'assets/images/face_id.svg';
   static const String googleMapBGImage = 'assets/images/google_maps.png';
   static const String successLottie = 'assets/images/success_lottie.json';
+  static const String errorLottie = 'assets/images/error_lottie.json';
+  static const String contactlessPaymentImage =
+      'assets/images/contactlesspayment-svgrepo-com.svg';
+
   static const String premiumLottie = 'assets/lottie/premium.json';
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';
@@ -96,8 +101,14 @@ final class AppStrings {
   ];
 
   static const List<String> servicesTypes = <String>[
-    'beard_shaving',
+    'hair_cutting',
+    'hair_cutting_with_a_razor',
+    'hair_cutting_with_machine',
+    'hair_dry',
+    'hair_trimmer',
     'cheeks_wax',
+    'mustache_dye',
+    'nose_patch',
     'detox_for_hair_and_scalp',
     'dye_long_hair',
     'dye_med_hair',
@@ -108,19 +119,11 @@ final class AppStrings {
     'full_beard_dye',
     'full_face_wax',
     'goatee_dye',
-    'hair_cutting',
-    'hair_cutting_with_a_razor',
-    'hair_cutting_with_machine',
-    'hair_dry',
-    'hair_trimmer',
-    'mustache_dye',
-    'nose_patch',
     'straightening_hair_with_protein',
   ];
 
   static const Map<String, String> arServicesType = <String, String>{
     'beard_shaving': 'حلاقة الذقن',
-    'cheeks_wax': 'شمع وجه - الخدين',
     'detox_for_hair_and_scalp': 'ديتوكس الشعر وفروة الرأس',
     'dye_long_hair': 'صبغة الشعر الطويل',
     'dye_med_hair': 'صبغة الشعر الوسط',
@@ -227,6 +230,7 @@ final class AppStrings {
   static const String purchasesBarChartDataKey = 'purchasesBarChartData';
   static const String revenueBarChartDataKey = 'revenueBarChartData';
 
+  static const String deviceEncryptionKey = 'assets/device_encryption_key.pem';
   static const String invitationUrl = 'https://onelink.to/a378a7';
 
   // Period-aware cache key helpers
@@ -238,7 +242,8 @@ final class AppStrings {
   }
 
   static String periodAwareGeneralPurchasesReportKey(
-      PeriodFilter? periodFilter) {
+    PeriodFilter? periodFilter,
+  ) {
     if (periodFilter == null) {
       return '${generalPurchasesReportKey}_custom';
     }
@@ -246,7 +251,8 @@ final class AppStrings {
   }
 
   static String periodAwarePurchasesBarChartDataKey(
-      PeriodFilter? periodFilter) {
+    PeriodFilter? periodFilter,
+  ) {
     if (periodFilter == null) {
       return '${purchasesBarChartDataKey}_custom';
     }

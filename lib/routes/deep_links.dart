@@ -42,6 +42,7 @@ final class DeepLinks {
   static const String helpCenter = 'help_center';
   static const String switchAccount = 'switch_account';
   static const String setupSalon = 'setup_salon';
+  static const String posManagement = 'pos_management';
   static const String subscriptions = 'subscriptions';
 
   // **************************
