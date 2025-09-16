@@ -24,13 +24,13 @@ class HistoryItemCard extends StatelessWidget {
     final Color statusColor = isActive
         ? theme.colorScheme.primary
         : isExpired
-            ? theme.colorScheme.outline
-            : theme.colorScheme.error;
+        ? theme.colorScheme.outline
+        : theme.colorScheme.error;
     final String statusText = isActive
         ? LocaleKeys.active.tr()
         : isExpired
-            ? LocaleKeys.expired.tr()
-            : LocaleKeys.canceled.tr();
+        ? LocaleKeys.expired.tr()
+        : LocaleKeys.canceled.tr();
 
     final String dateRange =
         '${subscriptionModel.startDate.formatDateToNumbersType}'
@@ -62,7 +62,7 @@ class HistoryItemCard extends StatelessWidget {
                       const Icon(Icons.access_time),
                       const SizedBox(width: 8),
                       Text(
-                        '${subscriptionModel.months} ${subscriptionModel.months > 10?LocaleKeys.month.tr():LocaleKeys.months_single.tr()}',
+                        '${subscriptionModel.months} ${subscriptionModel.months > 10 ? LocaleKeys.month.tr() : LocaleKeys.months_single.tr()}',
                         style: theme.textTheme.titleLarge?.copyWith(
                           color: theme.colorScheme.onSurface,
                           fontWeight: FontWeight.w600,
@@ -78,8 +78,9 @@ class HistoryItemCard extends StatelessWidget {
                       Text(
                         dateRange,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.65),
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.65,
+                          ),
                         ),
                       ),
                     ],
@@ -105,8 +106,9 @@ class HistoryItemCard extends StatelessWidget {
                       ),
                       child: Text(
                         statusText,
-                        style: theme.textTheme.labelLarge
-                            ?.copyWith(color: statusColor),
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: statusColor,
+                        ),
                       ),
                     ),
                   ),
