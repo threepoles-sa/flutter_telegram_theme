@@ -1225,82 +1225,60 @@ class CustomBottomSheet {
                     spacing: 16,
                     children: <Widget>[
                       Flexible(
-                        child: ElevatedButton(
-                          onPressed: isProcessing
-                              ? null
-                              : () async {
-                                  if (!formKey.currentState!.validate()) {
-                                    return;
-                                  }
+                        child: IndicatorButton(
+                          bgColor: Theme.of(context).colorScheme.primary,
+                          isLoading: isProcessing,
+                          text: LocaleKeys.confirm.tr(),
+                          onPressed: () async {
+                            if (!formKey.currentState!.validate()) {
+                              return;
+                            }
 
-                                  // Additional validation to ensure total doesn't exceed actual price
-                                  if ((cash + credit) > actualPrice) {
-                                    return;
-                                  }
+                            // Additional validation to ensure total doesn't exceed actual price
+                            if ((cash + credit) > actualPrice) {
+                              return;
+                            }
 
-                                  if (onConfirmAsync != null) {
-                                    setState(() {
-                                      asyncErrorMessage = null;
-                                      isProcessing = true;
-                                    });
+                            if (onConfirmAsync != null) {
+                              setState(() {
+                                asyncErrorMessage = null;
+                                isProcessing = true;
+                              });
 
-                                    final String? error = await onConfirmAsync(
-                                      PaymentSheetResult(
-                                        method: selectedPaymentMethod,
-                                        cash: selectedPaymentMethod.hasCash
-                                            ? cash
-                                            : 0,
-                                        credit: selectedPaymentMethod.hasCredit
-                                            ? credit
-                                            : 0,
-                                        useNearpay:
-                                            selectedPaymentMethod.hasCredit &&
-                                            enableNearpay &&
-                                            useNearpay,
-                                      ),
-                                    );
+                              final String? error = await onConfirmAsync(
+                                PaymentSheetResult(
+                                  method: selectedPaymentMethod,
+                                  cash: selectedPaymentMethod.hasCash
+                                      ? cash
+                                      : 0,
+                                  credit: selectedPaymentMethod.hasCredit
+                                      ? credit
+                                      : 0,
+                                  useNearpay:
+                                      selectedPaymentMethod.hasCredit &&
+                                      enableNearpay &&
+                                      useNearpay,
+                                ),
+                              );
 
-                                    if (error == null) {
-                                      if (context.mounted) {
-                                        Navigator.pop(context, null);
-                                      }
-                                    } else {
-                                      setState(() {
-                                        asyncErrorMessage = error;
-                                        isProcessing = false;
-                                      });
-                                    }
-                                    return;
-                                  }
+                              if (error == null) {
+                                if (context.mounted) {
+                                  Navigator.pop(context, null);
+                                }
+                              } else {
+                                setState(() {
+                                  asyncErrorMessage = error;
+                                  isProcessing = false;
+                                });
+                              }
+                              return;
+                            }
 
-                                  // Default behavior (no async handler): close immediately
-                                  if (context.mounted) {
-                                    Navigator.pop(context, true);
-                                  }
-                                },
-                          child: isProcessing
-                              ? Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        valueColor:
-                                            AlwaysStoppedAnimation<Color>(
-                                              Theme.of(
-                                                context,
-                                              ).colorScheme.onPrimary,
-                                            ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(LocaleKeys.confirm.tr()),
-                                  ],
-                                )
-                              : Text(LocaleKeys.confirm.tr()),
+                            // Default behavior (no async handler): close immediately
+                            if (context.mounted) {
+                              Navigator.pop(context, true);
+                            }
+                          },
                         ),
                       ),
                     ],

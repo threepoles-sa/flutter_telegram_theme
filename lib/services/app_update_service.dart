@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
@@ -14,6 +15,7 @@ import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 /// Enum to specify the type of in-app update behavior
@@ -43,8 +45,6 @@ enum AppUpdateType {
 /// - Fallback mechanisms when navigation context is not immediately available
 class AppUpdateService {
   static const String _updateLottieAsset = 'assets/lottie/update.json';
-  static const String _forceUpdateLottieAsset =
-      'assets/lottie/force_update.json';
   static const String _defaultMinimumVersion = '1.0.0';
 
   // Whether to show the sheet when flexible update reaches the 'downloaded' state (recommended for flexible updates)
@@ -392,7 +392,7 @@ class AppUpdateService {
           minVersion: minVersion.isNotEmpty ? minVersion : null,
           // If we are simulating, force a higher newVersion and forceUpdate.
           // This makes canUpdate true and the page will render without Play Store.
-          newVersion: kDebugMode && _debugForceShowForcePage ? '999.0.0' : null,
+          newVersion: kDebugMode && _debugForceShowForcePage ? '5.2.1' : null,
           forceUpdate: kDebugMode && _debugForceShowForcePage ? true : null,
         ),
       );
@@ -407,46 +407,11 @@ class AppUpdateService {
           if (!context.mounted) {
             return;
           }
-          await Navigator.of(context)
-              .push(
-                MaterialPageRoute<void>(
-                  fullscreenDialog: true,
-                  builder: (BuildContext ctx) => PopScope(
-                    canPop: false,
-                    child: PlayxUpdatePage(
-                      versionUpdateInfo: info,
-                      uiOptions: PlayxUpdateUIOptions(
-                        displayType: PlayxUpdateDisplayType.pageOnForceUpdate,
-                        isDismissible: false,
-                        showDismissButtonOnForceUpdate: false,
-                        leading: Padding(
-                          padding: const EdgeInsets.all(80.0),
-                          child: RotatedBox(
-                            quarterTurns: 2,
-                            child: Lottie.asset(
-                              _forceUpdateLottieAsset,
-                              height: 250,
-                              repeat: true,
-                              frameRate: FrameRate.max,
-                            ),
-                          ),
-                        ),
-                        title: (PlayxVersionUpdateInfo i) =>
-                            LocaleKeys.update_available.tr(),
-                        description: (PlayxVersionUpdateInfo i) =>
-                            LocaleKeys.update_available_desc.tr(),
-                        updateButtonText: LocaleKeys.update_now.tr(),
-                        updateButtonStyle: ElevatedButton.styleFrom(),
-                      ),
-                    ),
-                  ),
-                ),
-              )
-              .then((_) {
-                // reset flags to allow re-simulation if needed in debug
-                _hasShownForceUpdatePage = false;
-                _debugForceShowForcePage = false;
-              });
+          await context.pushRoute(ForceUpdateRoute(info: info)).then((_) {
+            // reset flags to allow re-simulation if needed in debug
+            _hasShownForceUpdatePage = false;
+            _debugForceShowForcePage = false;
+          });
         },
         error: (PlayxVersionUpdateError error) async {
           if (!kDebugMode) {
