@@ -2,6 +2,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:playx_version_update/playx_version_update.dart';
+import 'package:salon_template/modules/app/force_update_view.dart';
 import 'package:salon_template/modules/app/intro_view.dart';
 import 'package:salon_template/modules/authentication/login/login_view.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
@@ -68,6 +70,10 @@ part 'app_router.gr.dart';
 class AppRouter extends RootStackRouter {
   @override
   List<AutoRoute> get routes => <AutoRoute>[
+        AutoRoute(
+          page: ForceUpdateRoute.page,
+          path: DeepLinks.forceUpdateScreen,
+        ),
         AutoRoute(
           page: IntroRoute.page,
           path: DeepLinks.introScreen,
