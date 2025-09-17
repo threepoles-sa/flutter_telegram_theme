@@ -5,10 +5,10 @@ import 'package:overflow_view/overflow_view.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/reservation_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
-import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
@@ -52,30 +52,8 @@ class ReservationCard extends StatelessWidget {
     const BorderRadius radius = BorderRadius.all(Radius.circular(kRadius));
 
     // badge variables
-    Color badgeColor = kGreenColor;
-    String badgeString = LocaleKeys.completed.tr();
-
-    switch (reservation.status) {
-      case ElementStatus.active:
-        if (reservation.isLate()) {
-          badgeColor = kRedColor;
-          badgeString = LocaleKeys.late.tr();
-        } else {
-          badgeColor = kBlueColor;
-          badgeString = LocaleKeys.coming_up.tr();
-        }
-        break;
-      case ElementStatus.completed:
-        badgeColor = kGreenColor;
-        badgeString = LocaleKeys.completed.tr();
-        break;
-      case ElementStatus.canceled:
-        badgeColor = kRed300;
-        badgeString = LocaleKeys.cancelled.tr();
-        break;
-      default:
-        break;
-    }
+    final Color badgeColor = reservation.badgeColor;
+    final String badgeString = reservation.badgeString;
 
     return GestureDetector(
       onTap: onPress ?? () {},
