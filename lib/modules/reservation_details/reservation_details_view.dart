@@ -15,6 +15,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/reservation_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -235,13 +236,19 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
         reservation.servicesPackage.getTotalPrice;
     final double actualPrice = totalServicesPrice + totalServicesPackagePrice;
 
-    // Check if device supports NearPay
+    // Check if device supports NearPay. Mark request status loading while checking
     bool enableNearpay = false;
     try {
-      enableNearpay = true;
-      // await PaymentService.instance.isCurrentDevicePos(context: context);
+      cubit.updateRequestStatus(RequestStatus.loading);
+      enableNearpay = await PaymentService.instance.isCurrentDevicePos(
+        context: context,
+      );
     } catch (e) {
       enableNearpay = false;
+    } finally {
+      if (context.mounted) {
+        cubit.updateRequestStatus(RequestStatus.ready);
+      }
     }
 
     if (!context.mounted) {
@@ -667,28 +674,8 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                             reservation.paymentMethod.isCashAndCredit;
 
                         // badge variables
-                        Color badgeColor = kGreenColor;
-                        String badgeString = LocaleKeys.completed.tr();
-
-                        // Check the reservation status
-                        if (reservation.status.isActive) {
-                          // Check if reservation is late
-                          if (reservation.isLate()) {
-                            badgeColor = kRedColor;
-                            badgeString = LocaleKeys.late.tr();
-                          } else {
-                            // The reservation is active and not late.
-                            badgeColor = kPrimaryColorBrighter;
-                            badgeString = LocaleKeys.new_word.tr();
-                          }
-                        } else {
-                          // The reservation is not active
-                          // Check if the reservation is accepted (is done)
-                          if (reservation.status.isCanceled) {
-                            badgeColor = kRed300;
-                            badgeString = LocaleKeys.cancelled.tr();
-                          }
-                        }
+                        final Color badgeColor = reservation.badgeColor;
+                        final String badgeString = reservation.badgeString;
 
                         return ListView(
                           padding: const EdgeInsets.fromLTRB(14, 14, 14, 110),
