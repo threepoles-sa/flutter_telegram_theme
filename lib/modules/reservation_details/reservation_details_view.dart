@@ -254,16 +254,105 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     }
 
     // Show the unified payment sheet used in new_reservation_helpers
-    final Tuple4<PaymentMethod, double, double, bool>? result =
-        await CustomBottomSheet.showPaymentSheet(
-          context: context,
-          currency: currency,
-          actualPrice: actualPrice,
-          defaultPaymentMethod:
-              userSettingsCubit.state.userPreferences.defaultPaymentMethod,
-          enableNearpay: enableNearpay,
-          timeout: enableNearpay ? const Duration(minutes: 3) : null,
-        );
+    final Tuple4<PaymentMethod, double, double, bool>?
+    result = await CustomBottomSheet.showPaymentSheet(
+      context: context,
+      currency: currency,
+      actualPrice: actualPrice,
+      defaultPaymentMethod:
+          userSettingsCubit.state.userPreferences.defaultPaymentMethod,
+      enableNearpay: enableNearpay,
+      timeout: enableNearpay ? const Duration(minutes: 3) : null,
+      onConfirmAsync: (PaymentSheetResult r) async {
+        // Persist the chosen payment method/amounts
+        cubit.changePaymentMethod(r.method);
+        cubit.updateCashValue(r.cash);
+        cubit.updateCreditValue(r.credit);
+
+        // If Nearpay is chosen, run it while keeping the sheet open
+        if (r.useNearpay) {
+          final Either<String, Reservation> reservationResult = await cubit
+              .completeReservation(payViaNearpay: true);
+
+          final String? nearpayError = await reservationResult.fold(
+            (String error) async => error,
+            (Reservation reservation) async {
+              final String? flowError = await _handleNearPayPayment(
+                context: context,
+                reservation: reservation,
+                onSendTransactionCompleted: (TransactionResponse result) async {
+                  final Reservation completedReservation = reservation.copyWith(
+                    status: ElementStatus.completed,
+                    paymentStatus: PaymentStatus.succeeded,
+                  );
+
+                  // Payment succeeded
+                  CustomBottomSheet.showReservationSuccessSheet(
+                    context: context,
+                    isEdit: false,
+                    appRouter: context.router,
+                    appServices: appServices,
+                    specialist: state.specialist ?? kNullUser,
+                    currency: currency,
+                    reservation: completedReservation,
+                  );
+
+                  // Reload the reservation details
+                  await context.read<ReservationDetailsCubit>().init(
+                    id: completedReservation.id,
+                  );
+                  if (context.mounted &&
+                      !context.read<ReservationDetailsCubit>().isClosed) {
+                    widget.onReservationUpdated?.call(
+                      context
+                              .read<ReservationDetailsCubit>()
+                              .state
+                              .reservation ??
+                          completedReservation,
+                    );
+                  } else {
+                    widget.onReservationUpdated?.call(completedReservation);
+                  }
+                },
+                onSendTransactionFailure: (String message) {
+                  // Return message so sheet shows inline error and stays open
+                  return message;
+                },
+              );
+              return flowError;
+            },
+          );
+          return nearpayError; // null on success
+        }
+
+        // Non-Nearpay: complete and show success snackbar, then refresh
+        final Either<String, Reservation> reservationResult = await cubit
+            .completeReservation(payViaNearpay: false);
+        return await reservationResult.fold((String err) async => err, (
+          Reservation reservation,
+        ) async {
+          if (context.mounted) {
+            context.showSuccessSnackBar(
+              message: LocaleKeys.reservation_confirmed.tr(),
+            );
+          }
+          // Reload the reservation details to show updated status
+          await context.read<ReservationDetailsCubit>().init(
+            id: reservation.id,
+          );
+          if (context.mounted &&
+              !context.read<ReservationDetailsCubit>().isClosed) {
+            widget.onReservationUpdated?.call(
+              context.read<ReservationDetailsCubit>().state.reservation ??
+                  reservation,
+            );
+          } else {
+            widget.onReservationUpdated?.call(reservation);
+          }
+          return null;
+        });
+      },
+    );
 
     if (result == null) {
       return; // User cancelled
@@ -348,9 +437,11 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
           );
         } else {
           // Normal payment (non-NearPay) - show success
-          context.showSuccessSnackBar(
-            message: LocaleKeys.reservation_confirmed.tr(),
-          );
+          if (context.mounted) {
+            context.showSuccessSnackBar(
+              message: LocaleKeys.reservation_confirmed.tr(),
+            );
+          }
           widget.onReservationUpdated?.call(reservation);
         }
       },
