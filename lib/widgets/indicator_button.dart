@@ -41,71 +41,57 @@ class IndicatorButton extends StatelessWidget {
 
     return Align(
       alignment: alignment,
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) {
-          final double available = constraints.maxWidth.isFinite
-              ? constraints.maxWidth
-              : MediaQuery.of(context).size.width;
-          final double fullWidth = math.min(available, maxWidth);
-
-          const int dotsCount = 5;
-          const double dotSize = 6;
-          const double gap = 5;
-          final bool canTap = isEnabled && !isLoading;
-
-          return AnimatedContainer(
-            width: fullWidth,
-            height: kButtonHeight,
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeInOut,
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(buttonRadius),
-            ),
-            child: Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(buttonRadius),
-                onTap: canTap ? onPressed : null,
-                child: Center(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 300),
-                    switchInCurve: Curves.easeOutCubic,
-                    layoutBuilder:
-                        (Widget? currentChild, List<Widget> previousChildren) =>
-                            currentChild ?? const SizedBox.shrink(),
-                    transitionBuilder:
-                        (Widget child, Animation<double> animation) =>
-                            FadeTransition(
-                              opacity: animation,
-                              child: ScaleTransition(
-                                scale: Tween<double>(
-                                  begin: 0.98,
-                                  end: 1.0,
-                                ).animate(animation),
-                                child: child,
-                              ),
-                            ),
-                    child: isLoading
-                        ? const _DotsLoader(
-                            key: ValueKey('loader'),
-                            count: dotsCount,
-                            dotSize: dotSize,
-                            gap: gap,
-                          )
-                        : Text(
-                            key: const ValueKey('label'),
-                            text,
-                            textAlign: TextAlign.center,
-                            overflow: TextOverflow.ellipsis,
-                            style: textStyle,
+      child: AnimatedContainer(
+        // width: fullWidth,
+        height: kButtonHeight,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeInOut,
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(buttonRadius),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(buttonRadius),
+            onTap: isEnabled && !isLoading ? onPressed : null,
+            child: Center(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                switchInCurve: Curves.easeOutCubic,
+                layoutBuilder:
+                    (Widget? currentChild, List<Widget> previousChildren) =>
+                        currentChild ?? const SizedBox.shrink(),
+                transitionBuilder:
+                    (Widget child, Animation<double> animation) =>
+                        FadeTransition(
+                          opacity: animation,
+                          child: ScaleTransition(
+                            scale: Tween<double>(
+                              begin: 0.98,
+                              end: 1.0,
+                            ).animate(animation),
+                            child: child,
                           ),
-                  ),
-                ),
+                        ),
+                child: isLoading
+                    ? const _DotsLoader(
+                        key: ValueKey('loader'),
+                        count: 5,
+                        dotSize: 6,
+                        gap: 5,
+                      )
+                    : Text(
+                        key: const ValueKey('label'),
+                        text,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: textStyle,
+                      ),
               ),
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }

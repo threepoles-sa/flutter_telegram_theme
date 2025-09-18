@@ -563,9 +563,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 foundedServicesPackages: state.searchQuery.isEmpty
                     ? servicesPackages
                     : servicesPackages.search(state.searchQuery),
-                selectedSpecialistId: currentSpecialistId ?? (specialists.length == 1
-                        ? specialists.first.id
-                        : null),
+                selectedSpecialistId:
+                    currentSpecialistId ??
+                    (specialists.length == 1 ? specialists.first.id : null),
                 posProfile: posProfile,
               ),
       );
@@ -575,6 +575,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   void updateReservationStatus(bool isDone) =>
       validateForm(state.copyWith(isDone: isDone));
+
+  void updateTimeMode(bool isQuickTimeMode) =>
+      validateForm(state.copyWith(isQuickTimeMode: isQuickTimeMode));
 
   /// Update [state.selectedTime] with the given [time].
   void updateSelectedTime(DateTime time) {
@@ -1102,12 +1105,12 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   ///
   /// Returns [Right] with true if the device is a POS, [Left] with an error message otherwise.
   Future<Either<String, bool>> isCurrentDevicePos() async {
-    if(!Platform.isAndroid){
+    if (!Platform.isAndroid) {
       return const Right<String, bool>(false);
     }
 
     final PosProfile? posProfile = state.posProfile;
-    if(posProfile != null && !posProfile.status.isActive){
+    if (posProfile != null && !posProfile.status.isActive) {
       return const Right<String, bool>(false);
     }
 
@@ -1143,7 +1146,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   Future<Either<ApiException, PosProfile>> getPosProfile() async =>
       _posRepository.getPosProfile();
 
-  void setReservation(Reservation reservation) => emit(state.copyWith(reservation: reservation));
+  void setReservation(Reservation reservation) =>
+      emit(state.copyWith(reservation: reservation));
 
   @override
   Future<void> close() {

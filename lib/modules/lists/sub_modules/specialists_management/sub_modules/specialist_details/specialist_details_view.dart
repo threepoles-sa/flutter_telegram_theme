@@ -390,7 +390,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
               final String dateFormat = settings.value2;
 
               final String currency =
-                  settings.value3?.symbol ?? settings.value3?.code ?? '';
+                  settings.value3?.code ?? '';
 
               return BlocBuilder<SpecialistDetailsCubit,
                   SpecialistDetailsState>(

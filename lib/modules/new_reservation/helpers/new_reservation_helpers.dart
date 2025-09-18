@@ -326,8 +326,7 @@ final class NewReservationHelpers {
         ),
       );
 
-      final String currency =
-          salonSettings.currency.symbol ?? salonSettings.currency.code;
+      final String currency = salonSettings.currency.code;
       final StackRouter appRouter = context.appRouter;
 
       // Handle retry case for failed payment
