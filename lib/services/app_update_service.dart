@@ -79,12 +79,12 @@ class AppUpdateService {
       // Determine update type based on version comparison
       await _determineUpdateType();
 
-      // Centralized debug simulation toggle
-      if (kDebugMode) {
-        _debugForceShowForcePage = _updateType == AppUpdateType.immediate;
-      } else {
-        _debugForceShowForcePage = false;
-      }
+      // // Centralized debug simulation toggle
+      // if (kDebugMode) {
+      //   _debugForceShowForcePage = _updateType == AppUpdateType.immediate;
+      // } else {
+      //   _debugForceShowForcePage = false;
+      // }
 
       // Try to get context with retry mechanism
       final BuildContext? ctx = await _getValidContext();

@@ -26,61 +26,19 @@ final class NewReservationHelpers {
     }
 
     try {
-      // Calculate dynamic index based on actual widget order
-      int targetIndex;
-      String? sectionName;
-
-      // Use object reference comparison to identify which key is being targeted
-      if (widgetKey == servicesKey) {
-        final int? calculatedIndex = _calculateServicesIndex(
-          isEdit: isEdit ?? false,
-          isAndroid: isAndroid ?? true,
-          isTablet: isTablet ?? false,
-          isNotSpecialist: isNotSpecialist ?? true,
-        );
-        if (calculatedIndex == null || calculatedIndex < 0) {
-          logger.w('Services section is not available for scrolling');
-          return;
-        }
-        targetIndex = calculatedIndex;
-        sectionName = 'services';
-      } else if (widgetKey == specialistKey) {
-        final int? calculatedIndex = _calculateSpecialistIndex(
-          isEdit: isEdit ?? false,
-          isAndroid: isAndroid ?? true,
-          isNotSpecialist: isNotSpecialist ?? true,
-        );
-        if (calculatedIndex == null || calculatedIndex < 0) {
-          logger.w('Specialist section is not available for scrolling');
-          return;
-        }
-        targetIndex = calculatedIndex;
-        sectionName = 'specialist';
-      } else if (widgetKey == clientKey) {
-        targetIndex = _calculateClientIndex(
-          isEdit: isEdit ?? false,
-          isAndroid: isAndroid ?? true,
-        );
-        sectionName = 'client';
-      } else {
-        // Fallback: if no key reference provided, try to identify by context
-        logger.w(
-          'No key references provided for comparison, using fallback logic',
-        );
-        // Default to client section
-        targetIndex = _calculateClientIndex(
-          isEdit: isEdit ?? false,
-          isAndroid: isAndroid ?? true,
-        );
-        sectionName = 'default-client';
-      }
+      // Compute a sensible default target index using helper calculators.
+      final int targetIndex = _calculateClientIndex(
+        isEdit: isEdit ?? false,
+        isAndroid: isAndroid ?? true,
+      );
+      final String sectionName = 'client';
 
       logger.i('Scrolling to $sectionName section at index: $targetIndex');
       await itemScrollController.scrollTo(
         index: targetIndex,
         duration: kTransitionDuration,
         curve: Curves.easeInOut,
-        alignment: 0.2, // Position the item 20% from the top of the viewport
+        alignment: 0.2,
       );
     } catch (e, s) {
       logger.e('Failed to scroll to widget', error: e, stackTrace: s);
@@ -224,9 +182,221 @@ final class NewReservationHelpers {
     isEdit: isEdit,
   );
 
+  /// Centralized handler for payment-sheet confirmations.
+  ///
+  /// This method encapsulates creation/update of the reservation and
+  /// orchestrates NearPay or non-NearPay payment flows. It returns `true`
+  /// when the sheet should close (payment succeeded), or `false` when it
+  /// should remain open (failure or cancellation).
+  static Future<bool> _onPaymentSheetConfirm({
+    required BuildContext sheetContext,
+    required BuildContext outerContext,
+    required NewReservationCubit cubit,
+    required Reservation newReservation,
+    required double actualPrice,
+    required bool isEdit,
+    required StackRouter appRouter,
+    required User specialist,
+    required String currency,
+    required void Function(Reservation reservation) handleCreatedReservation,
+    required Future<void> Function({
+      required BuildContext context,
+      required StackRouter appRouter,
+      required User specialist,
+      required String currency,
+      required Reservation reservation,
+      Function(Reservation)? onReservationCreated,
+    })
+    handleConfirmedReservation,
+    required Tuple4<PaymentMethod, double, double, bool> result,
+    Function(Reservation)? onReservationCreated,
+  }) async {
+    final NewReservationState state = cubit.state;
+    Reservation createdReservation = state.reservation ?? newReservation;
+    final Completer<bool> flowCompleter = Completer<bool>();
+
+    if (!sheetContext.mounted) {
+      if (!flowCompleter.isCompleted) {
+        flowCompleter.complete(false);
+      }
+      return false;
+    }
+
+    final PaymentMethod selectedPaymentMethod = result.value1;
+    final double cash = result.value2;
+    final double credit = result.value3;
+    final bool useNearpay = result.value4;
+
+    final Reservation reservationWithPayment = createdReservation.copyWith(
+      paymentMethod: selectedPaymentMethod,
+      totalPriceCash: cash,
+      totalPriceCredit: credit,
+      totalPrice: cash + credit,
+      paidPrice: actualPrice,
+      discount: actualPrice - (cash + credit),
+    );
+
+    bool opSuccess = false;
+
+    // Persist reservation: update when editing or when existing reservation
+    // needs changes; otherwise create a new reservation.
+    Future<Either<String, Reservation>>? operation;
+
+    // Helper to fold result and update state variables consistently
+    Future<void> handleOperationResult(
+      Future<Either<String, Reservation>> op,
+    ) async {
+      final Either<String, Reservation> value = await op;
+      value.fold(
+        (String message) => sheetContext.showErrorSnackBar(message: message),
+        (Reservation reservation) {
+          opSuccess = true;
+          // Always use the server-returned reservation going forward
+          createdReservation = reservation;
+          if (useNearpay) {
+            handleCreatedReservation(reservation);
+          }
+        },
+      );
+    }
+
+    if (isEdit) {
+      operation = cubit.updateReservation(
+        reservationWithPayment,
+        compareWithOriginal: true,
+        payViaNearpay: useNearpay,
+      );
+      await handleOperationResult(operation);
+    } else {
+      if (createdReservation.id != null) {
+        // If payment-related fields changed, update existing reservation.
+        final Reservation? existing = state.reservation;
+        final bool paymentChanged = existing == null
+            ? true
+            : (existing.paymentMethod != reservationWithPayment.paymentMethod ||
+                  existing.totalPriceCash !=
+                      reservationWithPayment.totalPriceCash ||
+                  existing.totalPriceCredit !=
+                      reservationWithPayment.totalPriceCredit ||
+                  existing.totalPrice != reservationWithPayment.totalPrice);
+
+        if (paymentChanged) {
+          operation = cubit.updateReservation(
+            reservationWithPayment,
+            compareWithOriginal: false,
+            payViaNearpay: useNearpay,
+          );
+          await handleOperationResult(operation);
+        } else {
+          // No payment-related changes -> treat as success
+          opSuccess = true;
+          if (useNearpay) {
+            // Ensure created handler runs with the latest object
+            handleCreatedReservation(createdReservation);
+          }
+        }
+      } else {
+        operation = cubit.createReservation(
+          reservationWithPayment,
+          payViaNearpay: useNearpay,
+        );
+        await handleOperationResult(operation);
+      }
+    }
+
+    if (!opSuccess) {
+      if (!flowCompleter.isCompleted) {
+        flowCompleter.complete(false);
+      }
+      return false;
+    }
+
+    // Payment orchestration
+    if (useNearpay) {
+      handleNearPayPayment(
+        context: outerContext,
+        reservation: createdReservation,
+        onReaderFinished: () {
+          Future<void>.delayed(const Duration(seconds: 2), () {
+            if (!flowCompleter.isCompleted) {
+              flowCompleter.complete(false);
+            }
+          });
+        },
+        onSendTransactionCompleted: (TransactionResponse response) async {
+          if (!flowCompleter.isCompleted) {
+            flowCompleter.complete(true);
+          }
+
+          await Future<void>.delayed(kTransitionDuration, () {});
+
+          if (outerContext.mounted) {
+            final Reservation completedReservation = createdReservation
+                .copyWith(
+                  status: ElementStatus.completed,
+                  paymentStatus: PaymentStatus.succeeded,
+                );
+
+            await handleConfirmedReservation(
+              context: outerContext,
+              reservation: completedReservation,
+              appRouter: appRouter,
+              onReservationCreated: onReservationCreated,
+              currency: currency,
+              specialist: specialist,
+            );
+          }
+        },
+        onSendTransactionFailure: (String message) async {
+          if (!flowCompleter.isCompleted) {
+            flowCompleter.complete(false);
+          }
+          if (sheetContext.mounted) {
+            PaymentRetryBottomSheet.show(
+              context: sheetContext,
+              reservation: createdReservation,
+              errorMessage: message,
+              onSuccess: () => handleConfirmedReservation(
+                context: outerContext,
+                reservation: createdReservation.copyWith(
+                  status: ElementStatus.completed,
+                  paymentStatus: PaymentStatus.succeeded,
+                ),
+                appRouter: appRouter,
+                onReservationCreated: onReservationCreated,
+                currency: currency,
+                specialist: specialist,
+              ),
+            );
+          }
+        },
+      );
+    } else {
+      if (outerContext.mounted) {
+        await handleConfirmedReservation(
+          context: outerContext,
+          reservation: createdReservation,
+          appRouter: appRouter,
+          onReservationCreated: onReservationCreated,
+          currency: currency,
+          specialist: specialist,
+        );
+      }
+
+      if (!flowCompleter.isCompleted) {
+        flowCompleter.complete(false);
+      }
+    }
+
+    final bool flowResult = await flowCompleter.future;
+    logger.i('Flow result: $flowResult');
+    return flowResult;
+  }
+
   static Future<String?> handleNearPayPayment({
     required BuildContext context,
     required Reservation reservation,
+    Function()? onReaderFinished,
     Function(String message)? onSendTransactionFailure,
     Function(TransactionResponse response)? onSendTransactionCompleted,
   }) async {
@@ -239,6 +409,7 @@ final class NewReservationHelpers {
         context: context,
         reservation: reservation,
         onReaderFinished: () {
+          onReaderFinished?.call();
           // Update reservation payment status to failed when reader finishes
           _updateReservationPaymentStatus(
             context,
@@ -413,15 +584,10 @@ final class NewReservationHelpers {
                 totalServicesPrice + totalServicesPackagePrice;
 
             // Check if device supports NearPay
-            final bool enableNearpay = await context
-                .read<NewReservationCubit>()
-                .isCurrentDevicePos()
-                .then(
-                  (Either<String, bool> value) => value.fold(
-                    (String error) => false,
-                    (bool isPos) => isPos,
-                  ),
-                );
+            final bool enableNearpay = await cubit.isCurrentDevicePos().then(
+              (Either<String, bool> value) =>
+                  value.fold((String error) => false, (bool isPos) => isPos),
+            );
 
             if (!context.mounted) {
               _updateRequestStatus(context, RequestStatus.ready);
@@ -429,210 +595,38 @@ final class NewReservationHelpers {
             }
 
             // Ask for payment information again since there are changes
-            final Tuple4<PaymentMethod, double, double, bool>? paymentResult =
-                await CustomBottomSheet.showPaymentSheet(
-                  context: context,
-                  currency: currency,
-                  actualPrice: actualPrice,
-                  defaultPaymentMethod: finalReservation.paymentMethod,
-                  enableNearpay: enableNearpay,
-                  timeout: enableNearpay ? const Duration(minutes: 3) : null,
-                  onConfirmAsync: (PaymentSheetResult r) async {
-                    // Update reservation with new payment information first
-                    final Reservation paymentUpdatedReservation =
-                        finalReservation.copyWith(
-                          paymentMethod: r.method,
-                          totalPriceCash: r.cash,
-                          totalPriceCredit: r.credit,
-                          totalPrice: r.cash + r.credit,
-                          paidPrice: actualPrice,
-                          discount: actualPrice - (r.cash + r.credit),
-                        );
-
-                    bool paymentUpdateSuccess = false;
-                    await context
-                        .read<NewReservationCubit>()
-                        .updateReservation(
-                          paymentUpdatedReservation,
-                          compareWithOriginal: false,
-                          payViaNearpay: r.useNearpay,
-                        )
-                        .then((Either<String, Reservation> result) {
-                          result.fold(
-                            (String error) {
-                              context.showErrorSnackBar(message: error);
-                              paymentUpdateSuccess = false;
-                            },
-                            (Reservation reservation) {
-                              paymentUpdateSuccess = true;
-                            },
-                          );
-                        });
-
-                    if (!paymentUpdateSuccess || !context.mounted) {
-                      return LocaleKeys.error_happened.tr();
-                    }
-
-                    final Reservation finalUpdatedReservation = context
-                        .read<NewReservationCubit>()
-                        .state
-                        .reservation!;
-
-                    if (r.useNearpay) {
-                      final String? error = await handleNearPayPayment(
-                        context: context,
-                        reservation: finalUpdatedReservation,
-                        onSendTransactionFailure: (String message) {
-                          // Let the sheet show inline error
-                          return;
-                        },
-                        onSendTransactionCompleted:
-                            (TransactionResponse response) async {
-                              if (context.mounted) {
-                                await handleConfirmedReservation(
-                                  context: context,
-                                  reservation: finalUpdatedReservation.copyWith(
-                                    status: ElementStatus.completed,
-                                    paymentStatus: PaymentStatus.succeeded,
-                                  ),
-                                  appRouter: appRouter,
-                                  onReservationCreated: onReservationCreated,
-                                  currency: currency,
-                                  specialist: specialist,
-                                );
-                              }
-                            },
-                      );
-                      return error; // null on success
-                    }
-                    // Non-Nearpay success
-                    await handleConfirmedReservation(
-                      context: context,
-                      reservation: finalUpdatedReservation,
-                      appRouter: appRouter,
-                      onReservationCreated: onReservationCreated,
-                      currency: currency,
-                      specialist: specialist,
-                    );
-                    return null;
-                  },
-                );
-
-            if (paymentResult == null) {
-              _updateRequestStatus(context, RequestStatus.ready);
-              return;
-            }
-
-            // Extract payment information
-            final PaymentMethod selectedPaymentMethod = paymentResult.value1;
-            final double cash = paymentResult.value2;
-            final double credit = paymentResult.value3;
-            final bool useNearpay = paymentResult.value4;
-            final double totalPaid = cash + credit;
+            await CustomBottomSheet.showPaymentSheet(
+              context: context,
+              currency: currency,
+              actualPrice: actualPrice,
+              defaultPaymentMethod: finalReservation.paymentMethod,
+              enableNearpay: enableNearpay,
+              timeout: enableNearpay ? const Duration(minutes: 3) : null,
+              onConfirm:
+                  (
+                    BuildContext sheetContext,
+                    Tuple4<PaymentMethod, double, double, bool> result,
+                  ) async => _onPaymentSheetConfirm(
+                    sheetContext: sheetContext,
+                    outerContext: context,
+                    cubit: cubit,
+                    newReservation: finalReservation,
+                    actualPrice: actualPrice,
+                    isEdit: isRetrying || isEdit,
+                    appRouter: appRouter,
+                    specialist: specialist,
+                    currency: currency,
+                    handleCreatedReservation: handleCreatedReservation,
+                    handleConfirmedReservation: handleConfirmedReservation,
+                    onReservationCreated: onReservationCreated,
+                    result: result,
+                  ),
+            );
 
             if (!context.mounted) {
-              _updateRequestStatus(context, RequestStatus.ready);
               return;
             }
-
-            // Update reservation with new payment information
-            final Reservation paymentUpdatedReservation = finalReservation
-                .copyWith(
-                  paymentMethod: selectedPaymentMethod,
-                  totalPriceCash: cash,
-                  totalPriceCredit: credit,
-                  totalPrice: totalPaid,
-                  paidPrice: actualPrice,
-                  discount: actualPrice - (cash + credit),
-                );
-
-            // Update the reservation with payment information
-            bool paymentUpdateSuccess = false;
-            await context
-                .read<NewReservationCubit>()
-                .updateReservation(
-                  paymentUpdatedReservation,
-                  compareWithOriginal: false,
-                  payViaNearpay: useNearpay,
-                )
-                .then((Either<String, Reservation> result) {
-                  result.fold(
-                    (String error) {
-                      context.showErrorSnackBar(message: error);
-                      paymentUpdateSuccess = false;
-                    },
-                    (Reservation reservation) {
-                      paymentUpdateSuccess = true;
-                    },
-                  );
-                });
-
-            if (!paymentUpdateSuccess || !context.mounted) {
-              if (context.mounted) {
-                _updateRequestStatus(context, RequestStatus.ready);
-              }
-              return;
-            }
-
-            // Get the final updated reservation
-            final Reservation finalUpdatedReservation = context
-                .read<NewReservationCubit>()
-                .state
-                .reservation!;
-
-            if (useNearpay) {
-              // Handle NearPay payment
-              await handleNearPayPayment(
-                context: context,
-                reservation: finalUpdatedReservation,
-                onSendTransactionFailure: (String message) {
-                  if (context.mounted) {
-                    PaymentRetryBottomSheet.show(
-                      context: context,
-                      reservation: finalUpdatedReservation,
-                      errorMessage: message,
-                      onSuccess: () => handleConfirmedReservation(
-                        context: context,
-                        reservation: finalUpdatedReservation.copyWith(
-                          status: ElementStatus.completed,
-                          paymentStatus: PaymentStatus.succeeded,
-                        ),
-                        appRouter: appRouter,
-                        onReservationCreated: onReservationCreated,
-                        currency: currency,
-                        specialist: specialist,
-                      ),
-                    );
-                  }
-                },
-                onSendTransactionCompleted:
-                    (TransactionResponse response) async {
-                      if (context.mounted) {
-                        await handleConfirmedReservation(
-                          context: context,
-                          reservation: finalUpdatedReservation.copyWith(
-                            status: ElementStatus.completed,
-                            paymentStatus: PaymentStatus.succeeded,
-                          ),
-                          appRouter: appRouter,
-                          onReservationCreated: onReservationCreated,
-                          currency: currency,
-                          specialist: specialist,
-                        );
-                      }
-                    },
-              );
-            } else {
-              // Handle non-NearPay payment (direct completion)
-              await handleConfirmedReservation(
-                context: context,
-                reservation: finalUpdatedReservation,
-                appRouter: appRouter,
-                onReservationCreated: onReservationCreated,
-                currency: currency,
-                specialist: specialist,
-              );
-            }
+            _updateRequestStatus(context, RequestStatus.ready);
           } else {
             // Get the specialist info
             final User specialist = state.availableUsers.firstWhere(
@@ -682,7 +676,7 @@ final class NewReservationHelpers {
           }
         }
       } else {
-        if (isEdit && !state.isThereAnyChanges) {
+        if (isEdit && !state.isThereAnyChanges && !state.isDone) {
           // Send reservation create/update failure event (no changes)
           _eventSender?.addEvent(
             AnalyticsEvent(
@@ -701,6 +695,8 @@ final class NewReservationHelpers {
           );
           return;
         }
+
+        // Validate form fields
         final User specialist = state.availableUsers.firstWhere(
           (User user) => user.id == state.selectedSpecialistId,
           orElse: () => kNullUser,
@@ -894,7 +890,6 @@ final class NewReservationHelpers {
                 servicesPackage: state.selectedServicesPackages,
               )
             : Reservation(
-                id: '0',
                 createdBy: appServices.user?.id ?? '0',
                 specialistId: state.selectedSpecialistId ?? '0',
                 closingCause: '',
@@ -925,257 +920,50 @@ final class NewReservationHelpers {
           final double actualPrice =
               totalServicesPrice + totalServicesPackagePrice;
 
-          PaymentMethod selectedPaymentMethod =
-              defaultPaymentMethod ?? PaymentMethod.credit;
-          double cash = 0;
-          double credit = actualPrice;
-
-          final bool enableNearpay = await context
-              .read<NewReservationCubit>()
-              .isCurrentDevicePos()
-              .then(
-                (Either<String, bool> value) =>
-                    value.fold((String error) => false, (bool isPos) => isPos),
-              );
+          // payment values will be collected inside the payment sheet callback
+          final bool enableNearpay = await cubit.isCurrentDevicePos().then(
+            (Either<String, bool> value) =>
+                value.fold((String error) => false, (bool isPos) => isPos),
+          );
 
           if (!context.mounted) {
             _updateRequestStatus(context, RequestStatus.ready);
             return;
           }
 
-          // Track async confirm result so we can show success after the sheet closes
-          bool asyncFlowSucceeded = false;
-          bool asyncFlowUsedNearpay = false;
-
-          final Tuple4<PaymentMethod, double, double, bool>?
-          paymentResult = await CustomBottomSheet.showPaymentSheet(
+          await CustomBottomSheet.showPaymentSheet(
             context: context,
             currency: currency,
             actualPrice: actualPrice,
             defaultPaymentMethod: defaultPaymentMethod,
             enableNearpay: enableNearpay,
             timeout: enableNearpay ? const Duration(minutes: 3) : null,
-            // Keep the payment sheet open until the operation (and Nearpay if any)
-            // completes. Close it only on success, then show the success sheet
-            // and navigate back.
-            onConfirmAsync: (PaymentSheetResult r) async {
-              // Map selected values to local vars to reuse below if needed
-              selectedPaymentMethod = r.method;
-              cash = r.cash;
-              credit = r.credit;
-              final bool useNearpay = r.useNearpay;
-              asyncFlowUsedNearpay = useNearpay;
-
-              // We will set this flag on success and handle the success sheet
-              // after the payment sheet is closed (see below).
-              bool opSucceeded = false;
-
-              // Proceed with reservation creation/update (same logic as before)
-              if (isEdit) {
-                bool updateOk = false;
-                await context
-                    .read<NewReservationCubit>()
-                    .updateReservation(
-                      newReservation.copyWith(
-                        paymentMethod: selectedPaymentMethod,
-                        totalPriceCash: cash,
-                        totalPriceCredit: credit,
-                        totalPrice: cash + credit,
-                        paidPrice: actualPrice,
-                        discount: actualPrice - (cash + credit),
-                      ),
-                      compareWithOriginal: true,
-                      payViaNearpay: useNearpay,
-                    )
-                    .then((Either<String, Reservation> value) {
-                      value.fold(
-                        (String message) {
-                          updateOk = false;
-                          // Return inline error to keep sheet open
-                        },
-                        (Reservation reservation) {
-                          updateOk = true;
-                          newReservation = reservation;
-                          if (useNearpay) {
-                            handleCreatedReservation(reservation);
-                          }
-                        },
-                      );
-                    });
-
-                if (!updateOk) {
-                  return LocaleKeys.error_happened.tr();
-                }
-              } else {
-                bool createOk = false;
-                await context
-                    .read<NewReservationCubit>()
-                    .createReservation(
-                      newReservation.copyWith(
-                        paymentMethod: selectedPaymentMethod,
-                        totalPriceCash: cash,
-                        totalPriceCredit: credit,
-                        totalPrice: cash + credit,
-                        paidPrice: actualPrice,
-                        discount: actualPrice - (cash + credit),
-                      ),
-                      payViaNearpay: useNearpay,
-                    )
-                    .then((Either<String, Reservation> value) {
-                      value.fold(
-                        (String message) {
-                          createOk = false;
-                          // Return inline error to keep sheet open
-                        },
-                        (Reservation reservation) {
-                          createOk = true;
-                          newReservation = reservation;
-                          if (useNearpay) {
-                            handleCreatedReservation(reservation);
-                          }
-                        },
-                      );
-                    });
-
-                if (!createOk) {
-                  return LocaleKeys.error_happened.tr();
-                }
-              }
-
-              if (useNearpay) {
-                // Run Nearpay and keep the sheet open until it finishes.
-                final String? error = await handleNearPayPayment(
-                  context: context,
-                  reservation: newReservation,
-                  onSendTransactionFailure: (String message) {
-                    // Show inline error through the sheet
-                    return;
-                  },
-                  onSendTransactionCompleted:
-                      (TransactionResponse response) async {
-                        opSucceeded = true;
-                      },
-                );
-
-                if (error != null) {
-                  return error; // keep sheet open with error
-                }
-                if (!opSucceeded) {
-                  return LocaleKeys.error_happened.tr();
-                }
-              } else {
-                // Non-Nearpay path: operation already completed successfully
-                opSucceeded = true;
-              }
-
-              // Mark success; we'll show the success sheet after the payment
-              // sheet is closed (handled below after awaiting showPaymentSheet).
-              if (opSucceeded) {
-                asyncFlowSucceeded = true;
-                return null; // triggers sheet close
-              }
-              return LocaleKeys.error_happened.tr();
-            },
+            onConfirm:
+                (
+                  BuildContext sheetContext,
+                  Tuple4<PaymentMethod, double, double, bool> result,
+                ) async => _onPaymentSheetConfirm(
+                  sheetContext: sheetContext,
+                  outerContext: context,
+                  cubit: cubit,
+                  newReservation: newReservation,
+                  actualPrice: actualPrice,
+                  isEdit: isEdit,
+                  appRouter: appRouter,
+                  specialist: specialist,
+                  currency: currency,
+                  handleCreatedReservation: handleCreatedReservation,
+                  handleConfirmedReservation: handleConfirmedReservation,
+                  onReservationCreated: onReservationCreated,
+                  result: result,
+                ),
           );
 
-          // If async flow succeeded, show success now (sheet is closed already)
-          if (asyncFlowSucceeded) {
-            if (context.mounted) {
-              await handleConfirmedReservation(
-                context: context,
-                reservation: asyncFlowUsedNearpay
-                    ? newReservation.copyWith(
-                        status: ElementStatus.completed,
-                        paymentStatus: PaymentStatus.succeeded,
-                      )
-                    : newReservation,
-                appRouter: appRouter,
-                onReservationCreated: onReservationCreated,
-                currency: currency,
-                specialist: specialist,
-              );
-            }
-            return;
-          }
-
-          // If user dismissed the sheet or async failed returning an error (and kept it open),
-          // this call returns null; just reset and exit.
-          if (paymentResult == null) {
-            _updateRequestStatus(context, RequestStatus.ready);
-            return;
-          }
-
-          // Map returned values back to local variables used below
-          selectedPaymentMethod = paymentResult.value1;
-          cash = paymentResult.value2;
-          credit = paymentResult.value3;
-          final bool useNearpay = paymentResult.value4;
-          final double totalPaid = cash + credit;
-
+          // After the payment sheet closes, ensure context is still mounted
           if (!context.mounted) {
-            if (context.mounted) {
-              _updateRequestStatus(context, RequestStatus.ready);
-            }
             return;
           }
-
-          // Proceed with reservation creation/update (same logic as before)
-          if (isEdit) {
-            await context
-                .read<NewReservationCubit>()
-                .updateReservation(
-                  newReservation.copyWith(
-                    paymentMethod: selectedPaymentMethod,
-                    totalPriceCash: cash,
-                    totalPriceCredit: credit,
-                    totalPrice: totalPaid,
-                    paidPrice: actualPrice,
-                    discount: actualPrice - (cash + credit),
-                  ),
-                  compareWithOriginal: true,
-                  payViaNearpay: useNearpay,
-                )
-                .then((Either<String, Reservation> value) {
-                  value.fold(
-                    (String message) =>
-                        context.showErrorSnackBar(message: message),
-                    (Reservation reservation) {
-                      newReservation = reservation;
-                      if (useNearpay) {
-                        handleCreatedReservation(reservation);
-                      }
-                    },
-                  );
-                });
-          } else {
-            await context
-                .read<NewReservationCubit>()
-                .createReservation(
-                  newReservation.copyWith(
-                    paymentMethod: selectedPaymentMethod,
-                    totalPriceCash: cash,
-                    totalPriceCredit: credit,
-                    totalPrice: totalPaid,
-                    paidPrice: actualPrice,
-                    discount: actualPrice - (cash + credit),
-                  ),
-                  payViaNearpay: useNearpay,
-                )
-                .then((Either<String, Reservation> value) {
-                  value.fold(
-                    (String message) =>
-                        context.showErrorSnackBar(message: message),
-                    (Reservation reservation) {
-                      newReservation = reservation;
-                      if (useNearpay) {
-                        handleCreatedReservation(reservation);
-                      }
-                    },
-                  );
-                });
-          }
-
-          // Legacy immediate-close path continues below when paymentResult != null
+          _updateRequestStatus(context, RequestStatus.ready);
         } else {
           // Unconfirmed reservation
           if (isEdit) {
@@ -1201,23 +989,69 @@ final class NewReservationHelpers {
                   ),
                 );
           } else {
-            await context
-                .read<NewReservationCubit>()
-                .createReservation(newReservation, payViaNearpay: false)
-                .then(
-                  (Either<String, Reservation> value) => value.fold(
-                    (String message) =>
-                        context.showErrorSnackBar(message: message),
-                    (Reservation reservation) => handleConfirmedReservation(
-                      context: context,
-                      reservation: reservation,
-                      appRouter: appRouter,
-                      onReservationCreated: onReservationCreated,
-                      currency: currency,
-                      specialist: specialist,
-                    ),
-                  ),
+            // If reservation exists, update it when payment-related fields changed
+            if (newReservation.id != null) {
+              final Reservation? existing = state.reservation;
+              final bool paymentChanged = existing == null
+                  ? true
+                  : (existing.paymentMethod != newReservation.paymentMethod ||
+                        existing.totalPriceCash !=
+                            newReservation.totalPriceCash ||
+                        existing.totalPriceCredit !=
+                            newReservation.totalPriceCredit ||
+                        existing.totalPrice != newReservation.totalPrice);
+
+              if (paymentChanged) {
+                await context
+                    .read<NewReservationCubit>()
+                    .updateReservation(
+                      newReservation,
+                      compareWithOriginal: true,
+                      payViaNearpay: false,
+                    )
+                    .then(
+                      (Either<String, Reservation> value) => value.fold(
+                        (String message) =>
+                            context.showErrorSnackBar(message: message),
+                        (Reservation reservation) => handleConfirmedReservation(
+                          context: context,
+                          reservation: reservation,
+                          appRouter: appRouter,
+                          onReservationCreated: onReservationCreated,
+                          currency: currency,
+                          specialist: specialist,
+                        ),
+                      ),
+                    );
+              } else {
+                await handleConfirmedReservation(
+                  context: context,
+                  reservation: newReservation,
+                  appRouter: appRouter,
+                  onReservationCreated: onReservationCreated,
+                  currency: currency,
+                  specialist: specialist,
                 );
+              }
+            } else {
+              await context
+                  .read<NewReservationCubit>()
+                  .createReservation(newReservation, payViaNearpay: false)
+                  .then(
+                    (Either<String, Reservation> value) => value.fold(
+                      (String message) =>
+                          context.showErrorSnackBar(message: message),
+                      (Reservation reservation) => handleConfirmedReservation(
+                        context: context,
+                        reservation: reservation,
+                        appRouter: appRouter,
+                        onReservationCreated: onReservationCreated,
+                        currency: currency,
+                        specialist: specialist,
+                      ),
+                    ),
+                  );
+            }
           }
         }
       }
@@ -1239,9 +1073,7 @@ final class NewReservationHelpers {
     } finally {
       // Ensure request status is reset even if there's an early return
       if (context.mounted) {
-        final NewReservationState currentState = context
-            .read<NewReservationCubit>()
-            .state;
+        final currentState = context.read<NewReservationCubit>().state;
         if (currentState.requestStatus.isLoading) {
           _updateRequestStatus(context, RequestStatus.ready);
         }
