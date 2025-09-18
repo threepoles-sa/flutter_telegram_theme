@@ -128,7 +128,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
               final String timeFormat = settings.value1;
               final String dateFormat = settings.value2;
               final String currency =
-                  settings.value3?.symbol ?? settings.value3?.code ?? '';
+                  settings.value3?.code ?? '';
 
               return BlocBuilder<PurchaseDetailsCubit, PurchaseDetailsState>(
                 builder: (BuildContext context, PurchaseDetailsState state) {

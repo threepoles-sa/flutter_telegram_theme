@@ -1,11 +1,11 @@
 import 'package:auto_route/annotations.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:event_tracker/event_tracking.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -21,6 +21,7 @@ import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/num_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
@@ -48,26 +49,27 @@ class _NewContractViewState extends State<NewContractView> {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
   final List<TextInputFormatter> _inputFormatters = <TextInputFormatter>[
-    FilteringTextInputFormatter.allow(
-      RegExp(r'^\d*\.?\d*'),
-    ),
+    FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
   ];
 
   final ShareekEventTags _eventTags = ShareekEventTags.instance;
-  final EventSender? _eventSender =
-      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+  final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
+      ? GetIt.I<EventSender>()
+      : null;
 
   @override
   void initState() {
     super.initState();
     salaryController = TextEditingController(
-      text: widget.latestContract?.salary == null ||
+      text:
+          widget.latestContract?.salary == null ||
               (widget.latestContract?.salary ?? 0) < 1
           ? null
           : widget.latestContract!.salary.toString(),
     );
     percentageController = TextEditingController(
-      text: widget.latestContract?.percentage == null ||
+      text:
+          widget.latestContract?.percentage == null ||
               (widget.latestContract?.percentage ?? 0) <= 0
           ? null
           : (widget.latestContract!.percentage.decimalMultiply(100)).toString(),
@@ -86,8 +88,6 @@ class _NewContractViewState extends State<NewContractView> {
     final TextTheme textTheme = context.textTheme;
     final Size size = MediaQuery.of(context).size;
     final double width = size.width;
-
-
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -218,7 +218,8 @@ class _NewContractViewState extends State<NewContractView> {
                                     title: LocaleKeys
                                         .salary_percentage_of_income
                                         .tr(),
-                                    isSelected: state.contractType
+                                    isSelected: state
+                                        .contractType
                                         .isSalaryPercentageOfIncome,
                                     minWidth: width / 3,
                                   ),
@@ -232,30 +233,34 @@ class _NewContractViewState extends State<NewContractView> {
                               children: <Widget>[
                                 // Salary input
                                 if (state.contractType.isSalaryOnly ||
-                                    state.contractType
-                                        .isSalaryPercentageOfIncome) ...<Widget>[
+                                    state
+                                        .contractType
+                                        .isSalaryPercentageOfIncome) ...<
+                                  Widget
+                                >[
                                   Expanded(
                                     child: Directionality(
                                       textDirection: TextDirection.ltr,
                                       child: BorderlessTextField(
                                         controller: salaryController,
                                         enabled: isEditingEnabled,
-                                        keyboardType: const TextInputType
-                                            .numberWithOptions(
-                                          decimal: true,
-                                        ),
+                                        keyboardType:
+                                            const TextInputType.numberWithOptions(
+                                              decimal: true,
+                                            ),
                                         inputFormatters: _inputFormatters,
                                         textAlign: TextAlign.start,
                                         autofocus: false,
-                                        suffixWidget: salaryController
-                                                .text.isEmpty
+                                        suffixWidget:
+                                            salaryController.text.isEmpty
                                             ? null
                                             : GestureDetector(
                                                 onTap: () {
                                                   if (isEditingEnabled) {
                                                     context
                                                         .read<
-                                                            NewContractCubit>()
+                                                          NewContractCubit
+                                                        >()
                                                         .setSalary(0);
                                                     salaryController.clear();
                                                   }
@@ -268,67 +273,76 @@ class _NewContractViewState extends State<NewContractView> {
                                         labelWidget: RichText(
                                           text: TextSpan(
                                             text: LocaleKeys.salary.tr(),
-                                            style:
-                                                textTheme.titleMedium?.copyWith(
-                                              color: kBlackColor900,
-                                            ),
+                                            style: textTheme.titleMedium
+                                                ?.copyWith(
+                                                  color: kBlackColor900,
+                                                ),
                                             children: const <InlineSpan>[
                                               kMandatoryField,
                                             ],
                                           ),
                                         ),
-                                        prefixWidget: BlocSelector<
-                                            UserSettingsCubit,
-                                            UserSettingsState,
-                                            Currency?>(
-                                          selector: (UserSettingsState state) =>
-                                              state.salonSettings?.currency,
-                                          builder: (
-                                            BuildContext context,
-                                            Currency? currency,
-                                          ) =>
-                                              Padding(
-                                            padding: const EdgeInsetsDirectional
-                                                .only(
-                                              end: 8.0,
+                                        prefixWidget:
+                                            BlocSelector<
+                                              UserSettingsCubit,
+                                              UserSettingsState,
+                                              Currency?
+                                            >(
+                                              selector:
+                                                  (UserSettingsState state) =>
+                                                      state
+                                                          .salonSettings
+                                                          ?.currency,
+                                              builder:
+                                                  (
+                                                    BuildContext context,
+                                                    Currency? currency,
+                                                  ) => Padding(
+                                                    padding:
+                                                        const EdgeInsetsDirectional.only(
+                                                          end: 8.0,
+                                                        ),
+                                                    child: MoneyText(
+                                                      currency:
+                                                          currency?.code ?? '',
+                                                      value: null,
+                                                      currencyStyle: textTheme
+                                                          .headlineLarge
+                                                          ?.copyWith(
+                                                            color:
+                                                                kDarkWhiteColor500,
+                                                          ),
+                                                    ),
+                                                  ),
                                             ),
-                                            child: Text(
-                                              currency?.symbol ??
-                                                  currency?.code ??
-                                                  '',
-                                              style: textTheme.titleMedium
-                                                  ?.copyWith(
-                                                color: kBlackColor900,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
                                         onChanged: (String? value) => context
                                             .read<NewContractCubit>()
                                             .setSalary(
                                               double.tryParse(value ?? '') ?? 0,
                                             ),
-                                        validator: (String? value) => value
-                                                .isBlank
+                                        validator: (String? value) =>
+                                            value.isBlank
                                             ? LocaleKeys.enter_the_amount.tr()
                                             : (double.tryParse(value ?? '') ??
-                                                        0) <
-                                                    1
-                                                ? LocaleKeys
-                                                    .add_value_greater_than_zero
-                                                    .tr()
-                                                : null,
+                                                      0) <
+                                                  1
+                                            ? LocaleKeys
+                                                  .add_value_greater_than_zero
+                                                  .tr()
+                                            : null,
                                       ),
                                     ),
                                   ),
                                   if (state
-                                      .contractType.isSalaryPercentageOfIncome)
+                                      .contractType
+                                      .isSalaryPercentageOfIncome)
                                     kHorizontalSpace,
                                 ],
 
                                 // Percentage input
                                 if (state.contractType.isPercentageOnly ||
-                                    state.contractType
+                                    state
+                                        .contractType
                                         .isSalaryPercentageOfIncome)
                                   Expanded(
                                     child: Directionality(
@@ -336,10 +350,10 @@ class _NewContractViewState extends State<NewContractView> {
                                       child: BorderlessTextField(
                                         controller: percentageController,
                                         enabled: isEditingEnabled,
-                                        keyboardType: const TextInputType
-                                            .numberWithOptions(
-                                          decimal: true,
-                                        ),
+                                        keyboardType:
+                                            const TextInputType.numberWithOptions(
+                                              decimal: true,
+                                            ),
                                         inputFormatters: _inputFormatters,
                                         textAlign: TextAlign.start,
                                         textDirection: TextDirection.ltr,
@@ -347,31 +361,32 @@ class _NewContractViewState extends State<NewContractView> {
                                         autofocus: false,
                                         suffixWidget:
                                             percentageController.text.isEmpty
-                                                ? null
-                                                : GestureDetector(
-                                                    onTap: () {
-                                                      if (isEditingEnabled) {
-                                                        context
-                                                            .read<
-                                                                NewContractCubit>()
-                                                            .setPercentage(0);
-                                                        percentageController
-                                                            .clear();
-                                                      }
-                                                    },
-                                                    child: const Icon(
-                                                      Icons.close,
-                                                      color: kDarkWhiteColor500,
-                                                    ),
-                                                  ),
+                                            ? null
+                                            : GestureDetector(
+                                                onTap: () {
+                                                  if (isEditingEnabled) {
+                                                    context
+                                                        .read<
+                                                          NewContractCubit
+                                                        >()
+                                                        .setPercentage(0);
+                                                    percentageController
+                                                        .clear();
+                                                  }
+                                                },
+                                                child: const Icon(
+                                                  Icons.close,
+                                                  color: kDarkWhiteColor500,
+                                                ),
+                                              ),
                                         labelWidget: RichText(
                                           text: TextSpan(
-                                            text:
-                                                LocaleKeys.percentage_only.tr(),
-                                            style:
-                                                textTheme.titleMedium?.copyWith(
-                                              color: kBlackColor900,
-                                            ),
+                                            text: LocaleKeys.percentage_only
+                                                .tr(),
+                                            style: textTheme.titleMedium
+                                                ?.copyWith(
+                                                  color: kBlackColor900,
+                                                ),
                                             children: const <InlineSpan>[
                                               kMandatoryField,
                                             ],
@@ -387,14 +402,14 @@ class _NewContractViewState extends State<NewContractView> {
                                         prefixWidget: Padding(
                                           padding:
                                               const EdgeInsetsDirectional.only(
-                                            end: 8.0,
-                                          ),
+                                                end: 8.0,
+                                              ),
                                           child: Text(
                                             '%',
-                                            style:
-                                                textTheme.titleMedium?.copyWith(
-                                              color: kBlackColor900,
-                                            ),
+                                            style: textTheme.titleMedium
+                                                ?.copyWith(
+                                                  color: kBlackColor900,
+                                                ),
                                           ),
                                         ),
                                         validator: (String? value) {
@@ -491,43 +506,39 @@ class _NewContractViewState extends State<NewContractView> {
                         }
                         await context
                             .read<NewContractCubit>()
-                            .confirm(
-                              specialistId: widget.specialistId,
-                            )
-                            .then(
-                          (Either<String, Contract> value) {
-                            value.fold(
-                              (String l) {
-                                context.showErrorSnackBar(message: l);
-                                _eventSender?.addEvent(
-                                  AnalyticsEvent(
-                                    _eventTags.formSubmissionFailed,
-                                    properties: <String, dynamic>{
-                                      'item_name': 'new_contract',
-                                      'result': 'create_failed',
-                                      'reason': l,
-                                      'specialist_id': widget.specialistId,
-                                    },
-                                  ),
-                                );
-                              },
-                              (Contract r) async {
-                                widget.onContractAdded?.call(r);
-                                await context.appRouter.maybePop();
-                                _eventSender?.addEvent(
-                                  AnalyticsEvent(
-                                    _eventTags.formSubmissionSuccess,
-                                    properties: <String, dynamic>{
-                                      'item_name': 'new_contract',
-                                      'result': 'create_success',
-                                      'specialist_id': widget.specialistId,
-                                    },
-                                  ),
-                                );
-                              },
-                            );
-                          },
-                        );
+                            .confirm(specialistId: widget.specialistId)
+                            .then((Either<String, Contract> value) {
+                              value.fold(
+                                (String l) {
+                                  context.showErrorSnackBar(message: l);
+                                  _eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      _eventTags.formSubmissionFailed,
+                                      properties: <String, dynamic>{
+                                        'item_name': 'new_contract',
+                                        'result': 'create_failed',
+                                        'reason': l,
+                                        'specialist_id': widget.specialistId,
+                                      },
+                                    ),
+                                  );
+                                },
+                                (Contract r) async {
+                                  widget.onContractAdded?.call(r);
+                                  await context.appRouter.maybePop();
+                                  _eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      _eventTags.formSubmissionSuccess,
+                                      properties: <String, dynamic>{
+                                        'item_name': 'new_contract',
+                                        'result': 'create_success',
+                                        'specialist_id': widget.specialistId,
+                                      },
+                                    ),
+                                  );
+                                },
+                              );
+                            });
                       },
                       isLoading: state.requestStatus.isLoading,
                       text: LocaleKeys.confirm_adding.tr(),

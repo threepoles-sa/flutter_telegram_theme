@@ -103,7 +103,7 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
             final String timeFormat = settings.value1;
             final SalonSettings salonSettings = settings.value2;
             final String currency =
-                salonSettings.currency.symbol ?? salonSettings.currency.code;
+                salonSettings.currency.code;
 
             return BlocBuilder<ReservationConfirmCubit,
                 ReservationConfirmState>(

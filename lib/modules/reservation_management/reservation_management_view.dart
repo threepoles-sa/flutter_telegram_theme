@@ -177,7 +177,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
               final String timeFormat = userPreferences.timeFormat;
               final String dateFormat = userPreferences.dateFormat;
               final String currency =
-                  settings.value2?.symbol ?? settings.value2?.code ?? '';
+                  settings.value2?.code ?? settings.value2?.code ?? '';
 
               return Column(
                 children: <Widget>[
