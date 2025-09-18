@@ -678,11 +678,13 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                         servicesPackages,
                                                     onPress: () {
                                                       sendReservationCardClickEvent(
-                                                        reservation.id,
+                                                        reservation.id ?? '',
                                                       );
                                                       return appRouter.push(
                                                         ReservationDetailsRoute(
-                                                          id: reservation.id,
+                                                          id:
+                                                              reservation.id ??
+                                                              '',
                                                           reservation:
                                                               reservation,
                                                           specialist:
@@ -760,12 +762,12 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                   servicesPackages,
                                               onPress: () {
                                                 sendReservationCardClickEvent(
-                                                  reservation.id,
+                                                  reservation.id ?? '',
                                                 );
 
                                                 return appRouter.push(
                                                   ReservationDetailsRoute(
-                                                    id: reservation.id,
+                                                    id: reservation.id ?? '',
                                                     reservation: reservation,
                                                     specialist: specialist,
                                                     createdBy: createdBy,

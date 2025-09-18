@@ -513,7 +513,7 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
         properties: <String, dynamic>{'reservation_id': reservation.id},
       ),
     );
-    return _reservationRepository.cancelReservation(reservation.id).then(
+    return _reservationRepository.cancelReservation(reservation.id??'').then(
           (Either<ApiException, void> value) => value.fold((ApiException l) {
             safeEmit(state.copyWith(requestStatus: RequestStatus.failure));
             _eventSender?.addEvent(

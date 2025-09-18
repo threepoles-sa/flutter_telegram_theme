@@ -134,7 +134,7 @@ class PaymentService {
       // Step 4: Bind reservation ID with Transaction UUID
       final Either<String, String> transactionIdResult =
           await _bindTransactionUuidWithReservation(
-            reservationId: reservation.id,
+            reservationId: reservation.id ?? '',
           );
 
       if (transactionIdResult.isLeft()) {

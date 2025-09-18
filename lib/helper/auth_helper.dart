@@ -24,7 +24,7 @@ class AuthHelper {
     required BiometricAuthHelper biometricAuthHelper,
     required StackRouter appRouter,
     required Future<void> Function(String? password, bool isViaQuickLogin)
-        onSubmitForm,
+    onSubmitForm,
   }) async {
     final bool isAuthorized = await biometricAuthHelper.isAuthorizedToLogin();
     if (isAuthorized) {
@@ -57,7 +57,7 @@ class AuthHelper {
     /// param:
     /// - [String?] password: The entered password.
     required Future<void> Function(String? password, bool isViaQuickLogin)
-        onSubmitForm,
+    onSubmitForm,
     dynamic Function(BuildContext context)? onCancel,
     AuthSettings? authSettings,
   }) async {
@@ -163,9 +163,7 @@ class AuthHelper {
                                     onSubmitForm: onSubmitForm,
                                   );
                                 },
-                                child: Text(
-                                  LocaleKeys.using_password.tr(),
-                                ),
+                                child: Text(LocaleKeys.using_password.tr()),
                               )
                             : ElevatedButton(
                                 onPressed: () async {
@@ -178,9 +176,7 @@ class AuthHelper {
                                 style: kElevatedOutlinedButtonTheme,
                                 child: Text(
                                   LocaleKeys.send_verification_code.tr(),
-                                  style: const TextStyle(
-                                    color: Colors.grey,
-                                  ),
+                                  style: const TextStyle(color: Colors.grey),
                                 ),
                               ),
                       ),
@@ -215,7 +211,7 @@ class AuthHelper {
 
     /// This function will be called after the user successfully logged in using the quick login feature or the password.
     required Future<void> Function(String? password, bool isViaQuickLogin)
-        onSubmitForm,
+    onSubmitForm,
     dynamic Function(BuildContext context)? onCancel,
   }) async {
     final TextTheme textTheme = context.textTheme;
@@ -244,11 +240,7 @@ class AuthHelper {
       onCancel: onCancel,
       widget: (BuildContext sheetContext) => Center(
         child: StatefulBuilder(
-          builder: (
-            BuildContext _,
-            setState,
-          ) {
-            
+          builder: (BuildContext _, setState) {
             Future<void> handleSubmit() async {
               if (otpRequestStatus.isLoading || requestStatus.isLoading) {
                 return;
@@ -289,8 +281,9 @@ class AuthHelper {
                         textDirection: TextDirection.ltr,
                         textInputAction: TextInputAction.done,
                         controller: passwordController,
-                        enabled: !(requestStatus.isLoading ||
-                            otpRequestStatus.isLoading),
+                        enabled:
+                            !(requestStatus.isLoading ||
+                                otpRequestStatus.isLoading),
                         labelWidget: RichText(
                           text: TextSpan(
                             text: LocaleKeys.password.tr(),
@@ -322,7 +315,8 @@ class AuthHelper {
                         ),
                         validator: (String? value) {
                           if (value.isBlank) {
-                            return LocaleKeys.please_enter_account_password.tr();
+                            return LocaleKeys.please_enter_account_password
+                                .tr();
                           }
                           return null;
                         },
@@ -331,7 +325,7 @@ class AuthHelper {
                     ),
                   ),
                   const Spacer(),
-                  
+
                   // Confirm and Cancel buttons
                   SafeArea(
                     top: false,
@@ -362,7 +356,8 @@ class AuthHelper {
                             Expanded(
                               child: ElevatedButton(
                                 style: kElevatedOutlinedButtonTheme,
-                                onPressed: otpRequestStatus.isLoading ||
+                                onPressed:
+                                    otpRequestStatus.isLoading ||
                                         requestStatus.isLoading
                                     ? null
                                     : () async {
@@ -373,9 +368,9 @@ class AuthHelper {
                                           () => otpRequestStatus =
                                               RequestStatus.loading,
                                         );
-                                        await onMoveToOTP
-                                            .call()
-                                            .then((bool value) {
+                                        await onMoveToOTP.call().then((
+                                          bool value,
+                                        ) {
                                           if (value) {
                                             appRouter.maybePop();
                                           }
@@ -391,7 +386,7 @@ class AuthHelper {
                                 child: Text(
                                   otpRequestStatus.isLoading
                                       ? LocaleKeys.sending_verification_code
-                                          .tr()
+                                            .tr()
                                       : LocaleKeys.confirm_by_otp.tr(),
                                   textAlign: TextAlign.center,
                                 ),
