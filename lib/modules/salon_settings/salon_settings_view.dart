@@ -28,15 +28,13 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/multi_select_dropdown.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/list_extension.dart';
-import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class SalonSettingsView extends StatefulWidget {
-  const SalonSettingsView({
-    super.key,
-  });
+  const SalonSettingsView({super.key});
 
   @override
   State<SalonSettingsView> createState() => _SalonSettingsViewState();
@@ -107,53 +105,46 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
     final String currentLanguage = context.languageCode;
     final TextTheme textTheme = context.textTheme;
 
-    const EdgeInsetsDirectional tooltipPadding =
-        EdgeInsetsDirectional.only(start: 6.0);
+    const EdgeInsetsDirectional tooltipPadding = EdgeInsetsDirectional.only(
+      start: 6.0,
+    );
     const BoxConstraints toggleButtonConstraints = BoxConstraints(
       maxHeight: 36.0,
     );
 
     bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
-          action: FunctionAction.other,
-          showSheet: true,
-          context: context,
-        );
+      action: FunctionAction.other,
+      showSheet: true,
+      context: context,
+    );
 
     Widget getSettingItem({
       required Widget trailing,
       String? title,
       Widget? titleWidget,
-    }) =>
-        Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 10.0),
-                  child: titleWidget ??
-                      Text(
-                        title ?? '',
-                        style: textTheme.bodyLarge,
-                        maxLines: 2,
-                      ),
-                ),
-              ),
-              // const Spacer(),
-              trailing,
-            ],
+    }) => Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: 10.0),
+              child:
+                  titleWidget ??
+                  Text(title ?? '', style: textTheme.bodyLarge, maxLines: 2),
+            ),
           ),
-        );
+          // const Spacer(),
+          trailing,
+        ],
+      ),
+    );
 
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            LocaleKeys.salon_settings.tr(),
-          ),
-        ),
+        appBar: AppBar(title: Text(LocaleKeys.salon_settings.tr())),
         body: BlocProvider<SalonSettingsCubit>(
           create: (BuildContext context) => SalonSettingsCubit(
             salonSettings: salonSettings,
@@ -185,12 +176,8 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                     Container(
                       decoration: kContainerDecoration,
                       margin: const EdgeInsets.symmetric(horizontal: 12.0),
-                      child:
-                          BlocBuilder<SalonSettingsCubit, SalonSettingsState>(
-                        builder: (
-                          BuildContext context,
-                          SalonSettingsState state,
-                        ) {
+                      child: BlocBuilder<SalonSettingsCubit, SalonSettingsState>(
+                        builder: (BuildContext context, SalonSettingsState state) {
                           final bool isEditingEnabled =
                               !state.requestStatus.isLoading;
                           return Column(
@@ -203,8 +190,8 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                     value: state.salonSettings.isAvailable,
                                     onChanged: (bool value) => isEditingEnabled
                                         ? context
-                                            .read<SalonSettingsCubit>()
-                                            .updateSalonAvailability(value)
+                                              .read<SalonSettingsCubit>()
+                                              .updateSalonAvailability(value)
                                         : null,
                                   ),
                                 ),
@@ -223,14 +210,14 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                       ],
                                       onChanged: (String value) =>
                                           isEditingEnabled
-                                              ? context
-                                                  .read<SalonSettingsCubit>()
-                                                  .updateTax(
-                                                    (double.tryParse(value) ??
-                                                            0) /
-                                                        100,
-                                                  )
-                                              : null,
+                                          ? context
+                                                .read<SalonSettingsCubit>()
+                                                .updateTax(
+                                                  (double.tryParse(value) ??
+                                                          0) /
+                                                      100,
+                                                )
+                                          : null,
                                       style: textTheme.bodyLarge?.copyWith(
                                         color: kBlackColor900,
                                       ),
@@ -268,8 +255,8 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                     value: state.salonSettings.autoCheckTax,
                                     onChanged: (bool value) => isEditingEnabled
                                         ? context
-                                            .read<SalonSettingsCubit>()
-                                            .updateAutoTaxCheckStatus(value)
+                                              .read<SalonSettingsCubit>()
+                                              .updateAutoTaxCheckStatus(value)
                                         : null,
                                   ),
                                 ),
@@ -312,13 +299,14 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                   ),
                                   trailing: Switch(
                                     value: state
-                                        .salonSettings.enableBookWithoutService,
+                                        .salonSettings
+                                        .enableBookWithoutService,
                                     onChanged: (bool value) => isEditingEnabled
                                         ? context
-                                            .read<SalonSettingsCubit>()
-                                            .changeEnableBookWithoutService(
-                                              value,
-                                            )
+                                              .read<SalonSettingsCubit>()
+                                              .changeEnableBookWithoutService(
+                                                value,
+                                              )
                                         : null,
                                   ),
                                 ),
@@ -329,8 +317,8 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                 titleWidget: RichText(
                                   maxLines: 2,
                                   text: TextSpan(
-                                    text:
-                                        LocaleKeys.way_to_arrange_services.tr(),
+                                    text: LocaleKeys.way_to_arrange_services
+                                        .tr(),
                                     style: textTheme.bodyLarge,
                                     children: <InlineSpan>[
                                       // Tooltip
@@ -350,33 +338,41 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                 trailing: ToggleButtons(
                                   constraints: toggleButtonConstraints,
                                   onPressed: (int index) => isEditingEnabled
-                                        ? context
+                                      ? context
                                             .read<SalonSettingsCubit>()
                                             .updateServicesOrderOption(
                                               index == 0
                                                   ? ServicesOrderOption
-                                                      .mostSelling
+                                                        .mostSelling
                                                   : ServicesOrderOption.custom,
                                             )
-                                        : null,
+                                      : null,
                                   isSelected: <bool>[
-                                    state.userPreferences.servicesOrderOption
+                                    state
+                                        .userPreferences
+                                        .servicesOrderOption
                                         .isMostSelling,
-                                    state.userPreferences.servicesOrderOption
+                                    state
+                                        .userPreferences
+                                        .servicesOrderOption
                                         .isCustom,
                                   ],
                                   children: <Widget>[
                                     ToggleOption(
                                       title: LocaleKeys.most_selling.tr(),
                                       minWidth: 100.0,
-                                      isSelected: state.userPreferences
-                                          .servicesOrderOption.isMostSelling,
+                                      isSelected: state
+                                          .userPreferences
+                                          .servicesOrderOption
+                                          .isMostSelling,
                                     ),
                                     ToggleOption(
                                       title: LocaleKeys.manual.tr(),
                                       minWidth: 100.0,
-                                      isSelected: state.userPreferences
-                                          .servicesOrderOption.isCustom,
+                                      isSelected: state
+                                          .userPreferences
+                                          .servicesOrderOption
+                                          .isCustom,
                                     ),
                                   ],
                                 ),
@@ -403,89 +399,87 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                           .map(
                                             (
                                               Currency currency,
-                                            ) =>
-                                                DropdownItem<Currency>(
+                                            ) => DropdownItem<Currency>(
                                               value: currency,
                                               label:
                                                   '${currency.code} ${context.maybeLocale?.currencyTranslations[currency] ?? ''}',
                                             ),
                                           )
                                           .toList(),
-                                      optionsBuilder: (
-                                        DropdownItem<Currency> item,
-                                        bool isSelected,
-                                      ) =>
-                                          Row(
-                                        spacing: 8,
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: <Widget>[
-                                          Text(
-                                            item.value.symbol.isNotBlank
-                                                ? item.value.symbol ??
-                                                    item.value.code
-                                                : item.value.code,
-                                            style:
-                                                textTheme.bodyLarge?.copyWith(
-                                              fontWeight: FontWeight.bold,
-                                              color: isSelected
-                                                  ? kWhiteColor
-                                                  : kBlackColor,
-                                            ),
-                                            locale: kEnLocale,
-                                          ),
-                                          Text(
-                                            context.maybeLocale
-                                                        ?.currencyTranslations[
-                                                    item.value] ??
-                                                '',
-                                            style:
-                                                textTheme.bodyLarge?.copyWith(
-                                              color: isSelected
-                                                  ? kWhiteColor
-                                                  : kBlackColor,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      selectedItemBuilder: (
-                                        DropdownItem<Currency> item,
-                                      ) =>
-                                          RichText(
-                                        text: TextSpan(
-                                          children: <InlineSpan>[
-                                            TextSpan(
-                                              text: item.value.symbol.isNotBlank
-                                                  ? item.value.symbol ??
-                                                      item.value.code
-                                                  : item.value.code,
-                                              style:
-                                                  textTheme.bodyLarge?.copyWith(
-                                                fontWeight: FontWeight.bold,
+                                      optionsBuilder:
+                                          (
+                                            DropdownItem<Currency> item,
+                                            bool isSelected,
+                                          ) => Row(
+                                            spacing: 8,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              MoneyText(
+                                                currency: item.value.code,
+                                                value: null,
+                                                currencyStyle: textTheme
+                                                    .bodyLarge
+                                                    ?.copyWith(
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      color: isSelected
+                                                          ? kWhiteColor
+                                                          : kBlackColor,
+                                                    ),
                                               ),
-                                            ),
-                                            TextSpan(
-                                              text:
+                                              Text(
+                                                context
+                                                        .maybeLocale
+                                                        ?.currencyTranslations[item
+                                                        .value] ??
+                                                    '',
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                      color: isSelected
+                                                          ? kWhiteColor
+                                                          : kBlackColor,
+                                                    ),
+                                              ),
+                                            ],
+                                          ),
+                                      selectedItemBuilder:
+                                          (DropdownItem<Currency> item) => Row(
+                                            children: <Widget>[
+                                              MoneyText(
+                                                currency: item.value.code,
+                                                value: null,
+                                                currencyStyle: textTheme
+                                                    .bodyLarge
+                                                    ?.copyWith(
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                              ),
+                                              Expanded(
+                                                child: Text(
                                                   ' ${context.maybeLocale?.currencyTranslations[item.value] ?? ''}',
-                                              style: textTheme.bodyLarge,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      onSelectionChange: (
-                                        List<Currency> value,
-                                      ) =>
-                                          isEditingEnabled && value.isNotEmpty
+                                                  style: textTheme.bodyLarge,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                      onSelectionChange:
+                                          (List<Currency> value) =>
+                                              isEditingEnabled &&
+                                                  value.isNotEmpty
                                               ? context
-                                                  .read<SalonSettingsCubit>()
-                                                  .updateCurrency(value.first)
+                                                    .read<SalonSettingsCubit>()
+                                                    .updateCurrency(value.first)
                                               : null,
-                                      validator: (
-                                        List<DropdownItem<Currency>>?
+                                      validator:
+                                          (
+                                            List<DropdownItem<Currency>>?
                                             selectedOptions,
-                                      ) =>
-                                          selectedOptions.isBlank
-                                              ? LocaleKeys.select_currency.tr()
-                                              : null,
+                                          ) => selectedOptions.isBlank
+                                          ? LocaleKeys.select_currency.tr()
+                                          : null,
                                     ),
                                   ),
                                 ),
@@ -509,29 +503,30 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                   child: BlocBuilder<SalonSettingsCubit, SalonSettingsState>(
                     builder: (BuildContext context, SalonSettingsState state) =>
                         IndicatorButton(
-                      text: LocaleKeys.confirm.tr(),
-                      alignment: Alignment.bottomCenter,
-                      isLoading: state.requestStatus.isLoading,
-                      onLoadingText: LocaleKeys.saving_changes.tr(),
-                      onPressed: () async {
-                        if (isFunctionActionAccessible()) {
-                          // Check if there are any changes to save
-                          if (!state.isThereAnyChanges) {
-                            CustomSnackBar.warning(
-                              context,
-                              message:
-                                  LocaleKeys.there_are_no_changes_to_save.tr(),
-                            );
-                            return;
-                          }
-                
-                          // Proceed with submission
-                          context
-                              .read<SalonSettingsCubit>()
-                              .submit(context: context);
-                        }
-                      },
-                    ),
+                          text: LocaleKeys.confirm.tr(),
+                          alignment: Alignment.bottomCenter,
+                          isLoading: state.requestStatus.isLoading,
+                          onLoadingText: LocaleKeys.saving_changes.tr(),
+                          onPressed: () async {
+                            if (isFunctionActionAccessible()) {
+                              // Check if there are any changes to save
+                              if (!state.isThereAnyChanges) {
+                                CustomSnackBar.warning(
+                                  context,
+                                  message: LocaleKeys
+                                      .there_are_no_changes_to_save
+                                      .tr(),
+                                );
+                                return;
+                              }
+
+                              // Proceed with submission
+                              context.read<SalonSettingsCubit>().submit(
+                                context: context,
+                              );
+                            }
+                          },
+                        ),
                   ),
                 ),
               ),

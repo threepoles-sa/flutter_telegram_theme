@@ -398,7 +398,7 @@ class _ReportsViewState extends State<ReportsView>
                       (BuildContext context, Tuple2<String, Currency?> state) {
                     final String dateFormat = state.value1;
                     final String currency =
-                        state.value2?.symbol ?? state.value2?.code ?? '';
+                        state.value2?.code ?? '';
 
                     return Padding(
                       padding: const EdgeInsets.fromLTRB(0, 16, 0, 0),

@@ -200,7 +200,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
               final String timeFormat = settings.value1;
               final String dateFormat = settings.value2;
               final String currency =
-                  settings.value3?.symbol ?? settings.value3?.code ?? '';
+                  settings.value3?.code ?? '';
 
               return Column(
                 children: <Widget>[

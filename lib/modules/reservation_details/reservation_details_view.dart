@@ -206,7 +206,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
         .state
         .salonSettings;
     final String currency =
-        salonSettings?.currency.symbol ?? salonSettings?.currency.code ?? '';
+        salonSettings?.currency.code ?? '';
 
     final Reservation? reservation = state.reservation;
 
@@ -572,7 +572,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
             final String dateFormat = settings.value2;
 
             final String currency =
-                settings.value3?.symbol ?? settings.value3?.code ?? '';
+                settings.value3?.code ?? settings.value3?.code ?? '';
             return Scaffold(
               appBar: AppBar(
                 title: Text(LocaleKeys.reservation_details.tr()),

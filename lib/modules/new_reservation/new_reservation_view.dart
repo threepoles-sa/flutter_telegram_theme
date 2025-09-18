@@ -291,7 +291,6 @@ class _NewReservationViewState extends State<NewReservationView> {
                   final String dateFormat = settings.value1;
                   final SalonSettings salonSettings = settings.value2;
                   final String currency =
-                      salonSettings.currency.symbol ??
                       salonSettings.currency.code;
 
                   return BlocBuilder<NewReservationCubit, NewReservationState>(
