@@ -1029,5 +1029,7 @@
   "update_available": "Update available",
   "update_ready_desc": "The new update has been downloaded and is ready to install. Please restart the app to enjoy the latest version.",
   "update_available_desc": "A new version is available on the app store.",
-  "force_update_desc": "Critical update required to continue using the app. This version includes important security improvements, performance enhancements, and fixes for known issues. Please update now to keep your data secure and ensure the app works properly."
+  "force_update_desc": "Critical update required to continue using the app. This version includes important security improvements, performance enhancements, and fixes for known issues. Please update now to keep your data secure and ensure the app works properly.",
+  "quick_time": "Quick time",
+  "advanced_time": "Advanced time"
 }
