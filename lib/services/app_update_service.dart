@@ -69,31 +69,25 @@ class AppUpdateService {
   // immediately re-show the sheet in the same session / until next update cycle.
   bool _userDeferredUpdate = false;
 
+  // For flow tracing
+  final List<String> _flowLogs = [];
+
   Future<void> checkAndShowPlayInAppUpdate() async {
     if (_isCheckingForUpdate) {
       return;
     }
     _isCheckingForUpdate = true;
+    _flowLogs.clear(); // Reset logs for this flow
+    _flowLogs.add('Started update check | Platform: $defaultTargetPlatform');
 
     try {
       // Determine update type based on version comparison
       await _determineUpdateType();
 
-      // // Centralized debug simulation toggle
-      // if (kDebugMode) {
-      //   _debugForceShowForcePage = _updateType == AppUpdateType.immediate;
-      // } else {
-      //   _debugForceShowForcePage = false;
-      // }
-
       // Try to get context with retry mechanism
       final BuildContext? ctx = await _getValidContext();
       if (ctx == null) {
-        if (!kDebugMode) {
-          await Sentry.captureException(
-            'No navigator context available for in-app update after retries.',
-          );
-        }
+        _flowLogs.add('Failed to get context');
         return;
       }
 
@@ -102,16 +96,19 @@ class AppUpdateService {
       } else if (defaultTargetPlatform == TargetPlatform.iOS) {
         await _handleIosUpdateFlow(ctx);
       } else {
-        if (!kDebugMode) {
-          await Sentry.captureException('Not supported platform for updates');
-        }
+        _flowLogs.add('Unsupported platform');
       }
     } catch (e, st) {
       if (!kDebugMode) {
-        await Sentry.captureException(e, stackTrace: st);
+        Sentry.captureException(e, stackTrace: st);
       }
+      _flowLogs.add('Exception: ${e.toString()}');
     } finally {
       _isCheckingForUpdate = false;
+      if (!kDebugMode) {
+        Sentry.captureMessage('Update flow (type: ${_updateType?.name ?? 'none'}): ${_flowLogs.join(' -> ')}', level: SentryLevel.info);
+      }
+      _flowLogs.clear();
     }
   }
 
@@ -121,18 +118,22 @@ class AppUpdateService {
       // Get current app version
       final PackageInfo packageInfo = await PackageInfo.fromPlatform();
       final String currentVersion = packageInfo.version;
+      _flowLogs.add('Current version: $currentVersion');
 
       // Get minimum required version from Firebase Remote Config (already fetched)
       final String minimumVersion = _getMinimumVersionFromRemoteConfig();
+      _flowLogs.add('Minimum version: $minimumVersion');
 
       // Validate versions before comparison
       if (currentVersion.isEmpty) {
         _updateType = AppUpdateType.flexible;
+        _flowLogs.add('Current version empty, default flexible');
         return;
       }
 
       if (minimumVersion.isEmpty || minimumVersion == _defaultMinimumVersion) {
         _updateType = AppUpdateType.flexible;
+        _flowLogs.add('Minimum version invalid, default flexible');
         return;
       }
 
@@ -145,9 +146,11 @@ class AppUpdateService {
       _updateType = isVersionBelowMinimum
           ? AppUpdateType.immediate
           : AppUpdateType.flexible;
+      _flowLogs.add('Below minimum: $isVersionBelowMinimum | Type: ${_updateType?.name}');
     } catch (e) {
       // Default to flexible update if there's an error
       _updateType = AppUpdateType.flexible;
+      _flowLogs.add('Determine type error: ${e.toString()}');
     }
   }
 
@@ -162,8 +165,13 @@ class AppUpdateService {
         key,
       );
 
-      return minimumVersion.isEmpty ? _defaultMinimumVersion : minimumVersion;
+      final String result = minimumVersion.isEmpty ? _defaultMinimumVersion : minimumVersion;
+      return result;
     } catch (e) {
+      if (!kDebugMode) {
+        Sentry.captureException(e);
+      }
+      _flowLogs.add('Get min version error: ${e.toString()}');
       return _defaultMinimumVersion;
     }
   }
@@ -218,6 +226,7 @@ class AppUpdateService {
     } catch (e) {
       debugPrint('Error comparing versions: $e');
       // Default to false (flexible update) if comparison fails
+      _flowLogs.add('Version compare error: ${e.toString()}');
       return false;
     }
   }
@@ -250,6 +259,7 @@ class AppUpdateService {
       final BuildContext? ctx = globalAppRouter.navigatorKey.currentContext;
 
       if (ctx != null && ctx.mounted) {
+        _flowLogs.add('Context obtained after $_contextRetryAttempts attempts');
         return ctx;
       }
 
@@ -265,6 +275,7 @@ class AppUpdateService {
 
       await Future.delayed(Duration(milliseconds: delayMs));
     }
+    _flowLogs.add('Failed context after max attempts');
     return null;
   }
 
@@ -283,60 +294,62 @@ class AppUpdateService {
 
     if (_isAppReadyForUpdates()) {
       await checkAndShowPlayInAppUpdate();
+      _flowLogs.add('App ready, starting check');
     } else {
       // Schedule check for later
       Timer(const Duration(seconds: 2), () async {
         await checkAndShowPlayInAppUpdate();
       });
+      _flowLogs.add('App not ready, scheduled check');
     }
   }
 
   Future<void> _handleAndroidUpdateFlow(BuildContext ctx) async {
     if (!ctx.mounted) {
+      _flowLogs.add('Context not mounted for Android');
       return;
     }
 
-    // For flexible updates: native Play Core UI + our sheet on download
-    // For immediate (force) updates: show custom full-screen page (Flutter UI)
     if (_updateType == AppUpdateType.flexible) {
       _startListeningToFlexibleDownload(ctx);
+      _flowLogs.add('Started flexible listener for Android');
+
+      try {
+        // Show native Play Core dialog (this is the main update prompt)
+        final PlayxVersionUpdateResult<bool> result = ctx.mounted
+            ? kDebugMode
+                  ? await _showFakeInAppUpdateDialog(ctx)
+                  : await PlayxVersionUpdate.showInAppUpdateDialog(
+                      context: ctx,
+                      type: PlayxAppUpdateType.flexible,
+                    )
+            : PlayxVersionUpdateResult<bool>.error(
+                PlayxVersionUpdateError.fromInAppUpdateErrorCode(
+                  'context_not_mounted',
+                  'Context not mounted when calling update dialog.',
+                ),
+              );
+
+        result.when(
+          success: (bool isShown) {
+            _flowLogs.add('Native flexible dialog shown: $isShown');
+            // No-op; native dialog handled by Play Core
+          },
+          error: (PlayxVersionUpdateError error) {
+            if (_updateType == AppUpdateType.flexible) {
+              _flowLogs.add('Flexible dialog error: ${error.message}');
+            }
+          },
+        );
+      } catch (e, st) {
+        if (!kDebugMode) {
+          Sentry.captureException(e, stackTrace: st);
+        }
+        _flowLogs.add('Android flexible try-catch error: ${e.toString()}');
+      }
     } else {
       await _showForceUpdatePage(ctx);
-      return; // Do not proceed to native dialog for immediate
-    }
-
-    try {
-      // Show native Play Core dialog (this is the main update prompt)
-      final PlayxVersionUpdateResult<bool> result = ctx.mounted
-          ? kDebugMode
-                ? await _showFakeInAppUpdateDialog(ctx)
-                : await PlayxVersionUpdate.showInAppUpdateDialog(
-                    context: ctx,
-                    type: PlayxAppUpdateType.flexible,
-                  )
-          : PlayxVersionUpdateResult<bool>.error(
-              PlayxVersionUpdateError.fromInAppUpdateErrorCode(
-                'context_not_mounted',
-                'Context not mounted when calling update dialog.',
-              ),
-            );
-
-      result.when(
-        success: (bool isShown) {
-          // No-op; native dialog handled by Play Core
-        },
-        error: (PlayxVersionUpdateError error) async {
-          if (_updateType == AppUpdateType.flexible) {
-            if (!kDebugMode) {
-              await Sentry.captureException(error);
-            }
-          }
-        },
-      );
-    } catch (e, st) {
-      if (!kDebugMode) {
-        await Sentry.captureException(e, stackTrace: st);
-      }
+      _flowLogs.add('Showing force page for Android');
     }
   }
 
@@ -347,6 +360,7 @@ class AppUpdateService {
 
       await updateInfoResult.when(
         success: (PlayxVersionUpdateInfo updateInfo) async {
+          _flowLogs.add('iOS check success: canUpdate=${updateInfo.canUpdate}');
           if (updateInfo.canUpdate) {
             if (_updateType == AppUpdateType.immediate) {
               await _showForceUpdatePage(context);
@@ -354,21 +368,25 @@ class AppUpdateService {
               _hasShownInstalledSheet = true;
               // Flexible update: show our bottom sheet with link to App Store
               _scheduleSheetDisplay(storeUrl: updateInfo.storeUrl);
+              _flowLogs.add('Scheduled flexible sheet for iOS');
             }
           } else {
             // No update available
+            _flowLogs.add('No iOS update available');
           }
         },
-        error: (PlayxVersionUpdateError error) async {
+        error: (PlayxVersionUpdateError error) {
           if (!kDebugMode) {
-            await Sentry.captureException(error);
+            Sentry.captureException(error);
           }
+          _flowLogs.add('iOS check error: ${error.message}');
         },
       );
     } catch (e, st) {
       if (!kDebugMode) {
-        await Sentry.captureException(e, stackTrace: st);
+        Sentry.captureException(e, stackTrace: st);
       }
+      _flowLogs.add('iOS flow try-catch error: ${e.toString()}');
     }
   }
 
@@ -376,11 +394,13 @@ class AppUpdateService {
   /// Uses PlayxUpdatePage with non-dismissible options and blocks back navigation.
   Future<void> _showForceUpdatePage(BuildContext context) async {
     if (_hasShownForceUpdatePage) {
+      _flowLogs.add('Force page already shown, skipped');
       return;
     }
 
     try {
       final String minVersion = _getMinimumVersionFromRemoteConfig();
+      _flowLogs.add('Min version for force: $minVersion');
 
       // In debug simulation we want to always show the page, even if the store
       // doesn't have a higher version yet. We can do that by overriding
@@ -400,29 +420,34 @@ class AppUpdateService {
       await result.when(
         success: (PlayxVersionUpdateInfo info) async {
           if (!info.canUpdate) {
+            _flowLogs.add('No force needed: canUpdate=false');
             return;
           }
 
           _hasShownForceUpdatePage = true;
           if (!context.mounted) {
+            _flowLogs.add('Context not mounted for force page');
             return;
           }
           await context.pushRoute(ForceUpdateRoute(info: info)).then((_) {
             // reset flags to allow re-simulation if needed in debug
             _hasShownForceUpdatePage = false;
             _debugForceShowForcePage = false;
+            _flowLogs.add('Force route pushed and returned');
           });
         },
-        error: (PlayxVersionUpdateError error) async {
+        error: (PlayxVersionUpdateError error) {
           if (!kDebugMode) {
-            await Sentry.captureException(error);
+            Sentry.captureException(error);
           }
+          _flowLogs.add('Force check error: ${error.message}');
         },
       );
     } catch (e, st) {
       if (!kDebugMode) {
-        await Sentry.captureException(e, stackTrace: st);
+        Sentry.captureException(e, stackTrace: st);
       }
+      _flowLogs.add('Force page try-catch error: ${e.toString()}');
     }
   }
 
@@ -440,11 +465,13 @@ class AppUpdateService {
       if (_downloadSub != null) {
         _downloadSub!.cancel();
         _downloadSub = null;
+        _flowLogs.add('Download sub canceled');
       }
     } catch (e, st) {
       if (!kDebugMode) {
         Sentry.captureException(e, stackTrace: st);
       }
+      _flowLogs.add('Cancel sub error: ${e.toString()}');
       // Ensure the subscription is nullified even if cancellation fails
       _downloadSub = null;
     }
@@ -456,11 +483,13 @@ class AppUpdateService {
       if (_showSheetTimer != null) {
         _showSheetTimer!.cancel();
         _showSheetTimer = null;
+        _flowLogs.add('Sheet timer canceled');
       }
     } catch (e, st) {
       if (!kDebugMode) {
         Sentry.captureException(e, stackTrace: st);
       }
+      _flowLogs.add('Cancel timer error: ${e.toString()}');
       // Ensure the timer is nullified even if cancellation fails
       _showSheetTimer = null;
     }
@@ -479,6 +508,7 @@ class AppUpdateService {
           if (info == null) {
             return;
           }
+          _flowLogs.add('Fake download: ${info.status}');
           switch (info.status) {
             case PlayxDownloadStatus.installed:
               // 'installed' generally means the update has been applied (after restart), no sheet needed.
@@ -501,23 +531,15 @@ class AppUpdateService {
               break;
             case PlayxDownloadStatus.failed:
             case PlayxDownloadStatus.canceled:
-              if (!kDebugMode) {
-                Sentry.captureException(
-                  Exception(
-                    'Flexible update failed or canceled: ${info.status}',
-                  ),
-                );
-              }
+              _flowLogs.add('Flexible failed/canceled: ${info.status}');
               _safelyCancelDownloadSubscription();
               break;
             default:
               break;
           }
         },
-        onError: (err) async {
-          if (!kDebugMode) {
-            await Sentry.captureException(err);
-          }
+        onError: (err) {
+          _flowLogs.add('Fake listener error: ${err.toString()}');
           _safelyCancelDownloadSubscription();
         },
       );
@@ -525,10 +547,11 @@ class AppUpdateService {
       _simulateDownloadFlow();
     } else {
       _downloadSub = PlayxVersionUpdate.listenToFlexibleDownloadUpdate().listen(
-        (PlayxDownloadInfo? info) async {
+        (PlayxDownloadInfo? info) {
           if (info == null) {
             return;
           }
+          _flowLogs.add('Download status: ${info.status}');
           switch (info.status) {
             case PlayxDownloadStatus.installed:
               _safelyCancelDownloadSubscription();
@@ -549,23 +572,15 @@ class AppUpdateService {
               break;
             case PlayxDownloadStatus.failed:
             case PlayxDownloadStatus.canceled:
-              if (!kDebugMode) {
-                await Sentry.captureException(
-                  Exception(
-                    'Flexible update failed or canceled: ${info.status}',
-                  ),
-                );
-              }
+              _flowLogs.add('Flexible failed/canceled: ${info.status}');
               _safelyCancelDownloadSubscription();
               break;
             default:
               break;
           }
         },
-        onError: (err) async {
-          if (!kDebugMode) {
-            await Sentry.captureException(err);
-          }
+        onError: (err) {
+          _flowLogs.add('Listener error: ${err.toString()}');
           _safelyCancelDownloadSubscription();
         },
       );
@@ -630,6 +645,7 @@ class AppUpdateService {
     });
 
     SchedulerBinding.instance.scheduleFrame();
+    _flowLogs.add('Scheduled sheet display');
   }
 
   Future<void> _attemptToShowSheet({
@@ -646,6 +662,7 @@ class AppUpdateService {
 
     if (navCtx != null && navCtx.mounted) {
       showInstalledSheet(navCtx, storeUrl: storeUrl);
+      _flowLogs.add('Showing sheet after $attempt attempts');
       return;
     }
 
@@ -658,13 +675,7 @@ class AppUpdateService {
         );
       });
     } else {
-      if (!kDebugMode) {
-        Sentry.captureException(
-          Exception(
-            'Failed to show installed sheet after $maxAttempts attempts',
-          ),
-        );
-      }
+      _flowLogs.add('Failed sheet after $maxAttempts attempts');
       _hasShownInstalledSheet = false;
     }
   }
@@ -676,11 +687,7 @@ class AppUpdateService {
       final BuildContext navCtx =
           globalAppRouter.navigatorKey.currentContext ?? context;
       if (!navCtx.mounted) {
-        if (!kDebugMode) {
-          Sentry.captureException(
-            'No valid navigator context to show installed sheet.',
-          );
-        }
+        _flowLogs.add('No context for sheet');
         _hasShownInstalledSheet = false;
         return;
       }
@@ -768,6 +775,7 @@ class AppUpdateService {
                             if (ctx.mounted) {
                               Navigator.of(ctx).pop();
                             }
+                            _flowLogs.add('User deferred update');
                           },
                           child: Text(LocaleKeys.later.tr()),
                         ),
@@ -812,11 +820,13 @@ class AppUpdateService {
         }
         // Cancel any pending timer retries.
         _safelyCancelTimer();
+        _flowLogs.add('Sheet completed');
       });
     } catch (e, st) {
       if (!kDebugMode) {
         Sentry.captureException(e, stackTrace: st);
       }
+      _flowLogs.add('Show sheet error: ${e.toString()}');
       _hasShownInstalledSheet = false;
     }
   }
@@ -830,18 +840,21 @@ class AppUpdateService {
           debugPrint('openStore result: $opened');
           // Reset deferral state since user opted to update.
           _userDeferredUpdate = false;
+          _flowLogs.add('iOS store opened: $opened');
         },
-        error: (PlayxVersionUpdateError err) async {
+        error: (PlayxVersionUpdateError err) {
           debugPrint('openStore error: ${err.message}');
           if (!kDebugMode) {
-            await Sentry.captureException(err);
+            Sentry.captureException(err);
           }
+          _flowLogs.add('iOS open error: ${err.message}');
         },
       );
     } catch (e, st) {
       if (!kDebugMode) {
-        await Sentry.captureException(e, stackTrace: st);
+        Sentry.captureException(e, stackTrace: st);
       }
+      _flowLogs.add('Complete iOS error: ${e.toString()}');
     } finally {
       _hasShownInstalledSheet = false;
     }
@@ -850,6 +863,7 @@ class AppUpdateService {
   Future<void> _completeAndroidUpdate() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
       debugPrint('completeFlexibleUpdate not applicable on this platform.');
+      _flowLogs.add('Android complete skipped: wrong platform');
       return;
     }
 
@@ -859,17 +873,20 @@ class AppUpdateService {
       res.when(
         success: (bool started) {
           _userDeferredUpdate = false;
+          _flowLogs.add('Android complete: started=$started');
         },
-        error: (PlayxVersionUpdateError error) async {
+        error: (PlayxVersionUpdateError error) {
           if (!kDebugMode) {
-            await Sentry.captureException(error);
+            Sentry.captureException(error);
           }
+          _flowLogs.add('Android complete error: ${error.message}');
         },
       );
     } catch (e, st) {
       if (!kDebugMode) {
-        await Sentry.captureException(e, stackTrace: st);
+        Sentry.captureException(e, stackTrace: st);
       }
+      _flowLogs.add('Complete Android try-catch error: ${e.toString()}');
     } finally {
       _hasShownInstalledSheet = false;
     }
@@ -885,11 +902,7 @@ class AppUpdateService {
     if (navCtx == null || !navCtx.mounted) {
       navCtx = context;
       if (!navCtx.mounted) {
-        if (!kDebugMode) {
-          await Sentry.captureException(
-            'No valid context available for pending update check.',
-          );
-        }
+        _flowLogs.add('No context for pending check');
         return;
       }
     }
@@ -899,23 +912,26 @@ class AppUpdateService {
           await PlayxVersionUpdate.isFlexibleUpdateNeedToBeInstalled();
       pending.when(
         success: (bool needsInstall) {
+          _flowLogs.add('Pending check: needsInstall=$needsInstall');
           if (needsInstall && !_hasShownInstalledSheet) {
             _hasShownInstalledSheet = true;
             _scheduleSheetDisplay();
           } else if (needsInstall && _hasShownInstalledSheet) {
-            // Already shown
+            _flowLogs.add('Pending already shown');
           }
         },
-        error: (PlayxVersionUpdateError err) async {
+        error: (PlayxVersionUpdateError err) {
           if (!kDebugMode) {
-            await Sentry.captureException(err);
+            Sentry.captureException(err);
           }
+          _flowLogs.add('Pending error: ${err.message}');
         },
       );
     } catch (e, st) {
       if (!kDebugMode) {
-        await Sentry.captureException(e, stackTrace: st);
+        Sentry.captureException(e, stackTrace: st);
       }
+      _flowLogs.add('Pending try-catch error: ${e.toString()}');
     }
   }
 
@@ -928,10 +944,12 @@ class AppUpdateService {
     // Safely close fake download controller
     try {
       _fakeDownloadController?.close();
+      _flowLogs.add('Fake controller closed');
     } catch (e, st) {
       if (!kDebugMode) {
         Sentry.captureException(e, stackTrace: st);
       }
+      _flowLogs.add('Close fake error: ${e.toString()}');
     } finally {
       _fakeDownloadController = null;
     }
@@ -940,6 +958,7 @@ class AppUpdateService {
 
     if (GetIt.I.isRegistered<AppUpdateService>()) {
       GetIt.I.unregister<AppUpdateService>();
+      _flowLogs.add('Service unregistered');
     }
   }
 }
