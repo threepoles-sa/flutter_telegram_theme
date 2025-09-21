@@ -149,19 +149,21 @@ final class NewReservationHelpers {
       return;
     }
 
-    await appRouter.maybePop().then((bool value) {
-      context.mounted
-          ? _showReservationSuccessSheet(
-              context: context,
-              isEdit: isEdit,
-              appRouter: appRouter,
-              appServices: appServices,
-              specialist: specialist,
-              currency: currency,
-              reservation: reservation,
-            )
-          : null;
-    });
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => appRouter.maybePop().then(
+        (bool value) => context.mounted
+            ? _showReservationSuccessSheet(
+                context: context,
+                isEdit: isEdit,
+                appRouter: appRouter,
+                appServices: appServices,
+                specialist: specialist,
+                currency: currency,
+                reservation: reservation,
+              )
+            : null,
+      ),
+    );
   }
 
   static Future<void> _showReservationSuccessSheet({
@@ -384,7 +386,7 @@ final class NewReservationHelpers {
       }
 
       if (!flowCompleter.isCompleted) {
-        flowCompleter.complete(false);
+        flowCompleter.complete(true);
       }
     }
 

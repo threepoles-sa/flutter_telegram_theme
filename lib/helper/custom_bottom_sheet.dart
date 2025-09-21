@@ -393,7 +393,9 @@ class CustomBottomSheet {
     bool _focusListenersAttached = false;
 
     void _attachFocusListeners() {
-      if (_focusListenersAttached) return;
+      if (_focusListenersAttached) {
+        return;
+      }
       try {
         cashFocusNode.addListener(() {
           if (cashFocusNode.hasFocus) {
@@ -580,151 +582,155 @@ class CustomBottomSheet {
                             ) {
                               final bool isEnabled = true;
 
-                              return AnimatedContainer(
-                                duration: kAnimationDuration,
-                                curve: Curves.easeInOut,
-
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: kDefaultRadius,
-                                    border: Border.all(
-                                      color: isEnabled && useNearpay
-                                          ? kPrimaryColor
-                                          : kDarkWhiteColor400,
-                                      width: 1,
+                              return IgnorePointer(
+                                ignoring: isLoading,
+                                child: AnimatedContainer(
+                                  duration: kAnimationDuration,
+                                  curve: Curves.easeInOut,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: kDefaultRadius,
+                                      border: Border.all(
+                                        color: isEnabled && useNearpay
+                                            ? kPrimaryColor
+                                            : kDarkWhiteColor400,
+                                        width: 1,
+                                      ),
                                     ),
-                                  ),
-                                  child: Material(
-                                    color: Colors.transparent,
-                                    child: InkWell(
-                                      borderRadius: BorderRadius.circular(16),
-                                      onTap: () {
-                                        HapticFeedback.lightImpact();
-                                        setLocalState(
-                                          () => useNearpay = !useNearpay,
-                                        );
-                                      },
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(16),
-                                        child: Row(
-                                          spacing: 16,
-                                          children: <Widget>[
-                                            // Smart Pay Icon
-                                            AnimatedContainer(
-                                              duration: kAnimationDuration,
-                                              curve: Curves.linear,
-                                              padding: const EdgeInsets.all(12),
-                                              decoration:
-                                                  isEnabled && useNearpay
-                                                  ? const BoxDecoration(
-                                                      shape: BoxShape.circle,
-                                                      color: kPrimaryColor,
-                                                    )
-                                                  : const BoxDecoration(
-                                                      shape: BoxShape.circle,
-                                                      color: kDarkWhiteColor400,
-                                                    ),
-                                              child: SvgPicture.asset(
-                                                AppStrings
-                                                    .contactlessPaymentImage,
-                                                height: 32,
-                                                width: 32,
-                                                colorFilter: ColorFilter.mode(
-                                                  isEnabled && useNearpay
-                                                      ? kWhiteColor
-                                                      : kBlackColor,
-                                                  BlendMode.srcIn,
+                                    child: Material(
+                                      color: Colors.transparent,
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(16),
+                                        onTap: () {
+                                          HapticFeedback.lightImpact();
+                                          setLocalState(
+                                            () => useNearpay = !useNearpay,
+                                          );
+                                        },
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(16),
+                                          child: Row(
+                                            spacing: 16,
+                                            children: <Widget>[
+                                              // Smart Pay Icon
+                                              AnimatedContainer(
+                                                duration: kAnimationDuration,
+                                                curve: Curves.linear,
+                                                padding: const EdgeInsets.all(
+                                                  12,
                                                 ),
-                                              ),
-                                            ),
-
-                                            // Content section
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: <Widget>[
-                                                  // Title
-                                                  AnimatedDefaultTextStyle(
-                                                    duration:
-                                                        kAnimationDuration,
-                                                    style:
-                                                        context
-                                                            .textTheme
-                                                            .titleLarge
-                                                            ?.copyWith(
-                                                              color:
-                                                                  isEnabled &&
-                                                                      useNearpay
-                                                                  ? kPrimaryColor
-                                                                  : kBlackColor,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .bold,
-                                                            ) ??
-                                                        const TextStyle(),
-                                                    child: Text(
-                                                      LocaleKeys
-                                                          .pay_via_smart_pay
-                                                          .tr(),
-                                                    ),
-                                                  ),
-
-                                                  const SizedBox(height: 4),
-
-                                                  // Subtitle
-                                                  AnimatedDefaultTextStyle(
-                                                    duration:
-                                                        kAnimationDuration,
-                                                    style:
-                                                        context
-                                                            .textTheme
-                                                            .bodyMedium
-                                                            ?.copyWith(
-                                                              color:
-                                                                  kDarkWhiteColor500,
-                                                            ) ??
-                                                        const TextStyle(),
-                                                    child: Text(
-                                                      LocaleKeys
-                                                          .smart_pay_contactless
-                                                          .tr(),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-
-                                            // Toggle switch
-                                            AnimatedScale(
-                                              scale: 1.0,
-                                              duration: kAnimationDuration,
-                                              child: Transform.scale(
-                                                scale: 1.2,
-                                                child: Switch(
-                                                  value:
-                                                      useNearpay && isEnabled,
-                                                  onChanged: (bool val) {
-                                                    HapticFeedback.lightImpact();
-                                                    setLocalState(
-                                                      () => useNearpay = val,
-                                                    );
-                                                  },
-                                                  activeThumbColor:
-                                                      kPrimaryColor,
-                                                  activeTrackColor:
-                                                      kPrimaryColor.withOpacity(
-                                                        0.3,
+                                                decoration:
+                                                    isEnabled && useNearpay
+                                                    ? const BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        color: kPrimaryColor,
+                                                      )
+                                                    : const BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        color:
+                                                            kDarkWhiteColor400,
                                                       ),
-                                                  inactiveThumbColor:
-                                                      kDarkWhiteColor400,
-                                                  inactiveTrackColor:
-                                                      kDarkWhiteColor400
-                                                          .withOpacity(0.3),
+                                                child: SvgPicture.asset(
+                                                  AppStrings
+                                                      .contactlessPaymentImage,
+                                                  height: 32,
+                                                  width: 32,
+                                                  colorFilter: ColorFilter.mode(
+                                                    isEnabled && useNearpay
+                                                        ? kWhiteColor
+                                                        : kBlackColor,
+                                                    BlendMode.srcIn,
+                                                  ),
                                                 ),
                                               ),
-                                            ),
-                                          ],
+
+                                              // Content section
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: <Widget>[
+                                                    // Title
+                                                    AnimatedDefaultTextStyle(
+                                                      duration:
+                                                          kAnimationDuration,
+                                                      style:
+                                                          context
+                                                              .textTheme
+                                                              .titleLarge
+                                                              ?.copyWith(
+                                                                color:
+                                                                    isEnabled &&
+                                                                        useNearpay
+                                                                    ? kPrimaryColor
+                                                                    : kBlackColor,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold,
+                                                              ) ??
+                                                          const TextStyle(),
+                                                      child: Text(
+                                                        LocaleKeys
+                                                            .pay_via_smart_pay
+                                                            .tr(),
+                                                      ),
+                                                    ),
+
+                                                    const SizedBox(height: 4),
+
+                                                    // Subtitle
+                                                    AnimatedDefaultTextStyle(
+                                                      duration:
+                                                          kAnimationDuration,
+                                                      style:
+                                                          context
+                                                              .textTheme
+                                                              .bodyMedium
+                                                              ?.copyWith(
+                                                                color:
+                                                                    kDarkWhiteColor500,
+                                                              ) ??
+                                                          const TextStyle(),
+                                                      child: Text(
+                                                        LocaleKeys
+                                                            .smart_pay_contactless
+                                                            .tr(),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+
+                                              // Toggle switch
+                                              AnimatedScale(
+                                                scale: 1.0,
+                                                duration: kAnimationDuration,
+                                                child: Transform.scale(
+                                                  scale: 1.2,
+                                                  child: Switch(
+                                                    value:
+                                                        useNearpay && isEnabled,
+                                                    onChanged: (bool val) {
+                                                      HapticFeedback.lightImpact();
+                                                      setLocalState(
+                                                        () => useNearpay = val,
+                                                      );
+                                                    },
+                                                    activeThumbColor:
+                                                        kPrimaryColor,
+                                                    activeTrackColor:
+                                                        kPrimaryColor
+                                                            .withOpacity(0.3),
+                                                    inactiveThumbColor:
+                                                        kDarkWhiteColor400,
+                                                    inactiveTrackColor:
+                                                        kDarkWhiteColor400
+                                                            .withOpacity(0.3),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -783,6 +789,9 @@ class CustomBottomSheet {
                                 value: paymentMethod,
                                 groupValue: selectedPaymentMethod,
                                 onChanged: (PaymentMethod? paymentMethod) {
+                                  if (isLoading) {
+                                    return;
+                                  }
                                   if (paymentMethod != null) {
                                     setState(
                                       () => changePaymentMethod(paymentMethod),
@@ -790,9 +799,11 @@ class CustomBottomSheet {
                                   }
                                 },
                               ),
-                              onTap: () => setState(
-                                () => changePaymentMethod(paymentMethod),
-                              ),
+                              onTap: isLoading
+                                  ? null
+                                  : () => setState(
+                                      () => changePaymentMethod(paymentMethod),
+                                    ),
                             ),
                           );
                         }).toList(),
@@ -837,6 +848,7 @@ class CustomBottomSheet {
                                 Expanded(
                                   flex: 1,
                                   child: BorderlessTextField(
+                                    readOnly: isLoading,
                                     focusNode: cashFocusNode,
                                     controller: cashController,
                                     labelWidget: RichText(
@@ -863,9 +875,12 @@ class CustomBottomSheet {
                                         ],
                                       ),
                                     ),
-                                    suffixWidget: Text(
-                                      currency,
-                                      style: context.textTheme.titleMedium
+                                    suffixWidget: MoneyText(
+                                      currency: currency,
+                                      value: null,
+                                      currencyStyle: context
+                                          .textTheme
+                                          .titleMedium
                                           ?.copyWith(color: kDarkWhiteColor500),
                                     ),
                                     keyboardType:
@@ -955,6 +970,7 @@ class CustomBottomSheet {
                                 Expanded(
                                   flex: 1,
                                   child: BorderlessTextField(
+                                    readOnly: isLoading,
                                     focusNode: creditFocusNode,
                                     controller: creditController,
                                     labelWidget: RichText(
@@ -982,9 +998,12 @@ class CustomBottomSheet {
                                         ],
                                       ),
                                     ),
-                                    suffixWidget: Text(
-                                      currency,
-                                      style: context.textTheme.titleMedium
+                                    suffixWidget: MoneyText(
+                                      currency: currency,
+                                      value: null,
+                                      currencyStyle: context
+                                          .textTheme
+                                          .titleMedium
                                           ?.copyWith(color: kDarkWhiteColor500),
                                     ),
                                     keyboardType:
@@ -1073,6 +1092,7 @@ class CustomBottomSheet {
                               ],
                             )
                           : BorderlessTextField(
+                              readOnly: isLoading,
                               focusNode: selectedPaymentMethod.isCash
                                   ? cashFocusNode
                                   : creditFocusNode,
@@ -1104,11 +1124,11 @@ class CustomBottomSheet {
                                   const TextInputType.numberWithOptions(
                                     decimal: true,
                                   ),
-                              suffixWidget: Text(
-                                currency,
-                                style: context.textTheme.titleMedium?.copyWith(
-                                  color: kDarkWhiteColor500,
-                                ),
+                              suffixWidget: MoneyText(
+                                currency: currency,
+                                value: null,
+                                currencyStyle: context.textTheme.titleMedium
+                                    ?.copyWith(color: kDarkWhiteColor500),
                               ),
                               inputFormatters: <TextInputFormatter>[
                                 PriceInputFormatter(),
