@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:country_picker/country_picker.dart';
@@ -6,13 +7,9 @@ import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_terminal_sdk/models/data/transaction_response.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
@@ -40,6 +37,7 @@ import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/helper/salon_setup_helper.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
+import 'package:salon_template/modules/new_reservation/widgets/time_picker_section.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/payment_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -294,7 +292,6 @@ class _NewReservationViewState extends State<NewReservationView> {
                   final String dateFormat = settings.value1;
                   final SalonSettings salonSettings = settings.value2;
                   final String currency =
-                      salonSettings.currency.symbol ??
                       salonSettings.currency.code;
 
                   return BlocBuilder<NewReservationCubit, NewReservationState>(

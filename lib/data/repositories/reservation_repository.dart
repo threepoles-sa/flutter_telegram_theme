@@ -467,7 +467,7 @@ class ReservationRepository extends AbstractRepository {
         if ((newServices?.isNotEmpty ?? false) ||
             (newServicesPackages?.isNotEmpty ?? false))
           addServicesToReservation(
-            reservationId: reservation.id,
+            reservationId: reservation.id??'',
             servicesIds: newServices?.ids ?? <String>[],
             servicesPackagesIds: newServicesPackages?.ids ?? <String>[],
           ),
@@ -476,7 +476,7 @@ class ReservationRepository extends AbstractRepository {
         if ((removedServices?.isNotEmpty ?? false) ||
             (removedServicesPackages?.isNotEmpty ?? false))
           detachServicesFromReservation(
-            reservationId: reservation.id,
+            reservationId: reservation.id??'',
             servicesIds: removedServices?.ids ?? <String>[],
             servicesPackagesIds: removedServicesPackages?.ids ?? <String>[],
           ),
@@ -508,7 +508,7 @@ class ReservationRepository extends AbstractRepository {
       // Confirm reservation if it's completed and not paying via Nearpay.
       // This happens after all services are added/removed and reservation is updated.
       if (reservation.status.isCompleted && !payViaNearpay) {
-        await confirmReservation(reservation.id).then(
+        await confirmReservation(reservation.id??'').then(
           (Either<ApiException, void> value) => value.fold(
             (ApiException l) => null,
             (void r) => newReservation = newReservation!.copyWith(

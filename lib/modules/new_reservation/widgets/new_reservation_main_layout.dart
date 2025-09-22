@@ -281,80 +281,87 @@ class NewReservationMainLayout extends StatelessWidget {
                     previous.selectedSpecialistId !=
                         current.selectedSpecialistId ||
                     previous.requestStatus != current.requestStatus,
-            builder: (BuildContext context, NewReservationState state) =>
-                state.availableUsers.isBlank
-                ? Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Column(
-                      spacing: 16,
-                      children: <Widget>[
-                        Text(
-                          LocaleKeys.you_dont_have_specialists_in_your_salon
-                              .tr(),
-                          softWrap: true,
-                          maxLines: 3,
-                          textAlign: TextAlign.center,
-                          style: textTheme.titleMedium?.copyWith(
-                            color: kGrayColor500,
+            builder: (BuildContext context, NewReservationState state) {
+              print(
+                '-=-=-=-=-=-= ${state.availableUsers.where((User u) => u.id == state.selectedSpecialistId).firstOrNull?.aveTime}',
+              );
+              print('-=-=-=-=-=-= ${GetIt.I<AppServices>().salon?.weekDays}');
+              return state.availableUsers.isBlank
+                  ? Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Column(
+                        spacing: 16,
+                        children: <Widget>[
+                          Text(
+                            LocaleKeys.you_dont_have_specialists_in_your_salon
+                                .tr(),
+                            softWrap: true,
+                            maxLines: 3,
+                            textAlign: TextAlign.center,
+                            style: textTheme.titleMedium?.copyWith(
+                              color: kGrayColor500,
+                            ),
                           ),
-                        ),
 
-                        // Show specialists setup sheet
-                        BlocBuilder<NewReservationCubit, NewReservationState>(
-                          buildWhen:
-                              (
-                                NewReservationState previous,
-                                NewReservationState current,
-                              ) =>
-                                  previous.availableUsers !=
-                                      current.availableUsers ||
-                                  previous.availableServices !=
-                                      current.availableServices,
-                          builder:
-                              (
-                                BuildContext context,
-                                NewReservationState state,
-                              ) => ElevatedButton.icon(
-                                onPressed: () =>
-                                    SalonSetupHelper.showNewSalonSetupSheet(
-                                      context,
-                                      availableServices:
-                                          state.availableServices,
-                                      availableUsers: <User>[],
-                                    ),
-                                icon: const Icon(
-                                  Icons.person_add_alt_1_outlined,
+                          // Show specialists setup sheet
+                          BlocBuilder<NewReservationCubit, NewReservationState>(
+                            buildWhen:
+                                (
+                                  NewReservationState previous,
+                                  NewReservationState current,
+                                ) =>
+                                    previous.availableUsers !=
+                                        current.availableUsers ||
+                                    previous.availableServices !=
+                                        current.availableServices,
+                            builder:
+                                (
+                                  BuildContext context,
+                                  NewReservationState state,
+                                ) => ElevatedButton.icon(
+                                  onPressed: () =>
+                                      SalonSetupHelper.showNewSalonSetupSheet(
+                                        context,
+                                        availableServices:
+                                            state.availableServices,
+                                        availableUsers: <User>[],
+                                      ),
+                                  icon: const Icon(
+                                    Icons.person_add_alt_1_outlined,
+                                  ),
+                                  label: Text(LocaleKeys.add_specialists.tr()),
                                 ),
-                                label: Text(LocaleKeys.add_specialists.tr()),
-                              ),
-                        ),
-                      ],
-                    ),
-                  )
-                : ResponsiveGridList(
-                    listViewBuilderOptions: kStaticListViewOptionsRGL,
-                    minItemWidth: 120,
-                    horizontalGridMargin: 0,
-                    verticalGridMargin: 0,
-                    verticalGridSpacing: 12,
-                    horizontalGridSpacing: 12,
-                    maxItemsPerRow: 2,
-                    children: state.availableUsers
-                        .map(
-                          (User specialist) => SmallSpecialistCard(
-                            margin: EdgeInsets.zero,
-                            specialist: specialist,
-                            isSelected:
-                                state.selectedSpecialistId == specialist.id,
-                            onTap: state.requestStatus.isLoading
-                                ? null
-                                : () => context
-                                      .read<NewReservationCubit>()
-                                      .onSelectSpecialist(specialist.id ?? '0'),
                           ),
-                        )
-                        .toList(),
-                  ),
+                        ],
+                      ),
+                    )
+                  : ResponsiveGridList(
+                      listViewBuilderOptions: kStaticListViewOptionsRGL,
+                      minItemWidth: 120,
+                      horizontalGridMargin: 0,
+                      verticalGridMargin: 0,
+                      verticalGridSpacing: 12,
+                      horizontalGridSpacing: 12,
+                      maxItemsPerRow: 2,
+                      children: state.availableUsers
+                          .map(
+                            (User specialist) => SmallSpecialistCard(
+                              margin: EdgeInsets.zero,
+                              specialist: specialist,
+                              isSelected:
+                                  state.selectedSpecialistId == specialist.id,
+                              onTap: state.requestStatus.isLoading
+                                  ? null
+                                  : () => context
+                                        .read<NewReservationCubit>()
+                                        .onSelectSpecialist(
+                                          specialist.id ?? '0',
+                                        ),
+                            ),
+                          )
+                          .toList(),
+                    );
+            },
           ),
         ),
       ),
@@ -673,188 +680,118 @@ class NewReservationMainLayout extends StatelessWidget {
         title: Text(LocaleKeys.reservation_date.tr()),
         body: Column(
           children: <Widget>[
-            // Reservation status is done or not
-            Center(
-              child: BlocBuilder<NewReservationCubit, NewReservationState>(
-                buildWhen:
-                    (
-                      NewReservationState previous,
-                      NewReservationState current,
-                    ) =>
-                        previous.isDone != current.isDone ||
-                        previous.requestStatus != current.requestStatus,
-                builder: (BuildContext context, NewReservationState state) =>
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      child: ToggleButtons(
-                        isSelected: <bool>[state.isDone, !state.isDone],
-                        onPressed: state.requestStatus.isLoading
-                            ? null
-                            : (int selected) => context
-                                  .read<NewReservationCubit>()
-                                  .updateReservationStatus(selected == 0),
-                        children: <Widget>[
-                          ToggleOption(
-                            isSelected: state.isDone,
-                            title: LocaleKeys.completed.tr(),
-                            minWidth: size.width * .25,
-                          ),
-                          ToggleOption(
-                            isSelected: !state.isDone,
-                            title: LocaleKeys.scheduled.tr(),
-                            minWidth: size.width * .25,
-                          ),
-                        ],
-                      ),
-                    ),
-              ),
-            ),
-
             // Reservation date
-            Padding(
-              padding: widgetPadding,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  BlocBuilder<NewReservationCubit, NewReservationState>(
-                    builder: (BuildContext context, NewReservationState state) {
-                      final DateTime startDate = state.selectedTime;
-                      return BorderlessTextField(
-                        enabled: false,
-                        controller: dateFieldController,
-                        onTap: () async {
-                          if (state.requestStatus.isLoading) {
-                            return; // Block edits while loading
-                          }
-                          final DateTime? pickedDate =
-                              await DateTimeHelper.datePicker(
-                                context: context,
-                                title: LocaleKeys.reservation_date.tr(),
-                                initialDate: startDate,
-                                maxDate: DateTime.now(),
-                              );
-                          dateFieldController.text =
-                              pickedDate?.formatDate(dateFormat: dateFormat) ??
-                              dateFieldController.text;
-
-                          if (pickedDate != null && context.mounted) {
-                            context
-                                .read<NewReservationCubit>()
-                                .updateSelectedDate(
-                                  DateTime(
-                                    pickedDate.year,
-                                    pickedDate.month,
-                                    pickedDate.day,
-                                  ),
-                                );
-                          }
-                        },
-                        labelWidget: RichText(
-                          text: TextSpan(
-                            text: LocaleKeys.reservation_date.tr(),
-                            style: textTheme.titleSmall?.copyWith(
-                              color: kBlackColor900,
-                            ),
-                            children: const <InlineSpan>[kMandatoryField],
-                          ),
-                        ),
-                        suffixWidget: const Icon(
-                          Icons.calendar_today_rounded,
-                          color: kBlackColor,
-                        ),
-                        validator: (String? value) => value.isBlank
-                            ? LocaleKeys.add_purchase_date.tr()
-                            : null,
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-
-            // Time
-            Theme(
-              data: ThemeData(
-                cupertinoOverrideTheme: CupertinoThemeData(
-                  primaryColor: kPrimaryColor,
-                  brightness: Brightness.light,
-                  textTheme: CupertinoTextThemeData(
-                    textStyle: textTheme.titleLarge?.copyWith(color: kRedColor),
-                    dateTimePickerTextStyle: textTheme.titleLarge?.copyWith(
-                      color: kPrimaryColor,
-                      decorationColor: kPrimaryColor,
-                    ),
-                  ),
-                ),
-              ),
-              child: Localizations(
-                locale: kEnLocale,
-                delegates: const <LocalizationsDelegate<dynamic>>[
-                  GlobalMaterialLocalizations.delegate,
-                  GlobalWidgetsLocalizations.delegate,
-                  GlobalCupertinoLocalizations.delegate,
-                ],
-                child: SizedBox(
-                  height: 300,
-                  child: ScrollConfiguration(
-                    behavior: kIsWeb
-                        ? const ScrollBehavior().copyWith(
-                            dragDevices: <PointerDeviceKind>{
-                              PointerDeviceKind.mouse,
-                            },
-                          )
-                        : const ScrollBehavior(),
-                    child:
-                        BlocBuilder<NewReservationCubit, NewReservationState>(
-                          buildWhen:
-                              (
-                                NewReservationState previous,
-                                NewReservationState current,
-                              ) =>
-                                  previous.selectedTime !=
-                                      current.selectedTime ||
-                                  previous.isSelectedTimeAuto !=
-                                      current.isSelectedTimeAuto ||
-                                  previous.requestStatus !=
-                                      current.requestStatus,
-                          builder:
-                              (
-                                BuildContext context,
-                                NewReservationState state,
-                              ) => NotificationListener<ScrollNotification>(
-                                child: CupertinoDatePicker(
-                                  key: state.isSelectedTimeAuto
-                                      ? ValueKey<DateTime>(state.selectedTime)
-                                      : const ValueKey<String>('timePicker'),
-                                  initialDateTime: state.selectedTime,
-                                  use24hFormat: false,
-                                  mode: CupertinoDatePickerMode.time,
-                                  onDateTimeChanged: (DateTime dateTime) {
-                                    if (state.requestStatus.isLoading) {
-                                      return; // Block edits while loading
-                                    }
-                                    context
-                                        .read<NewReservationCubit>()
-                                        .updateSelectedTime(dateTime);
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                // Reservation status is done or not
+                Center(
+                  child: BlocBuilder<NewReservationCubit, NewReservationState>(
+                    buildWhen:
+                        (
+                          NewReservationState previous,
+                          NewReservationState current,
+                        ) =>
+                            previous.isDone != current.isDone ||
+                            previous.requestStatus != current.requestStatus,
+                    builder:
+                        (BuildContext context, NewReservationState state) =>
+                            LayoutBuilder(
+                              builder:
+                                  (
+                                    BuildContext context,
+                                    BoxConstraints constraints,
+                                  ) {
+                                    final double buttonWidth =
+                                        (constraints.maxWidth / 2) - 1.5;
+                                    return ToggleButtons(
+                                      constraints: BoxConstraints(
+                                        minWidth: buttonWidth,
+                                        maxWidth: buttonWidth,
+                                      ),
+                                      isSelected: <bool>[
+                                        state.isDone,
+                                        !state.isDone,
+                                      ],
+                                      onPressed: state.requestStatus.isLoading
+                                          ? null
+                                          : (int selected) => context
+                                                .read<NewReservationCubit>()
+                                                .updateReservationStatus(
+                                                  selected == 0,
+                                                ),
+                                      children: <Widget>[
+                                        ToggleOption(
+                                          isSelected: state.isDone,
+                                          title: LocaleKeys.completed.tr(),
+                                        ),
+                                        ToggleOption(
+                                          isSelected: !state.isDone,
+                                          title: LocaleKeys.scheduled.tr(),
+                                        ),
+                                      ],
+                                    );
                                   },
-                                ),
-                                onNotification: (ScrollNotification value) {
-                                  value is ScrollUpdateNotification ||
-                                          value is ScrollStartNotification ||
-                                          value is OverscrollNotification
-                                      ? context
-                                            .read<NewReservationCubit>()
-                                            .onTimeChange()
-                                      : context
-                                            .read<NewReservationCubit>()
-                                            .validateForm(null);
-                                  return false;
-                                },
-                              ),
-                        ),
+                            ),
                   ),
                 ),
-              ),
+                const SizedBox(height: kDefaultPadding),
+                BlocBuilder<NewReservationCubit, NewReservationState>(
+                  builder: (BuildContext context, NewReservationState state) {
+                    final DateTime startDate = state.selectedTime;
+                    return BorderlessTextField(
+                      enabled: false,
+                      controller: dateFieldController,
+                      onTap: () async {
+                        if (state.requestStatus.isLoading) {
+                          return; // Block edits while loading
+                        }
+                        final DateTime? pickedDate =
+                            await DateTimeHelper.datePicker(
+                              context: context,
+                              title: LocaleKeys.reservation_date.tr(),
+                              initialDate: startDate,
+                              maxDate: DateTime.now(),
+                            );
+                        dateFieldController.text =
+                            pickedDate?.formatDate(dateFormat: dateFormat) ??
+                            dateFieldController.text;
+
+                        if (pickedDate != null && context.mounted) {
+                          context
+                              .read<NewReservationCubit>()
+                              .updateSelectedDate(
+                                DateTime(
+                                  pickedDate.year,
+                                  pickedDate.month,
+                                  pickedDate.day,
+                                ),
+                              );
+                        }
+                      },
+                      labelWidget: RichText(
+                        text: TextSpan(
+                          text: LocaleKeys.reservation_date.tr(),
+                          style: textTheme.titleSmall?.copyWith(
+                            color: kBlackColor900,
+                          ),
+                          children: const <InlineSpan>[kMandatoryField],
+                        ),
+                      ),
+                      suffixWidget: const Icon(
+                        Icons.calendar_today_rounded,
+                        color: kBlackColor,
+                      ),
+                      validator: (String? value) => value.isBlank
+                          ? LocaleKeys.add_purchase_date.tr()
+                          : null,
+                    );
+                  },
+                ),
+                const SizedBox(height: kDefaultPadding),
+                // Time mode switcher (Quick vs Advanced)
+                const TimePickerSection(),
+              ],
             ),
           ],
         ),

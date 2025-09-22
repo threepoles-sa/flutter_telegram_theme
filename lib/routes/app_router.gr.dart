@@ -19,10 +19,10 @@ class AccountInformationRoute
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-          AccountInformationRoute.name,
-          args: AccountInformationRouteArgs(onUpdated: onUpdated, key: key),
-          initialChildren: children,
-        );
+         AccountInformationRoute.name,
+         args: AccountInformationRouteArgs(onUpdated: onUpdated, key: key),
+         initialChildren: children,
+       );
 
   static const String name = 'AccountInformationRoute';
 
@@ -64,7 +64,7 @@ class AccountInformationRouteArgs {
 /// [AppSettingsView]
 class AppSettingsRoute extends PageRouteInfo<void> {
   const AppSettingsRoute({List<PageRouteInfo>? children})
-      : super(AppSettingsRoute.name, initialChildren: children);
+    : super(AppSettingsRoute.name, initialChildren: children);
 
   static const String name = 'AppSettingsRoute';
 
@@ -80,7 +80,7 @@ class AppSettingsRoute extends PageRouteInfo<void> {
 /// [BaseView]
 class BaseRoute extends PageRouteInfo<void> {
   const BaseRoute({List<PageRouteInfo>? children})
-      : super(BaseRoute.name, initialChildren: children);
+    : super(BaseRoute.name, initialChildren: children);
 
   static const String name = 'BaseRoute';
 
@@ -103,17 +103,17 @@ class FinancialHistoryRoute extends PageRouteInfo<FinancialHistoryRouteArgs> {
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-          FinancialHistoryRoute.name,
-          args: FinancialHistoryRouteArgs(
-            specialistId: specialistId,
-            initQueryContracts: initQueryContracts,
-            initQueryIncentives: initQueryIncentives,
-            onIncentiveUpdated: onIncentiveUpdated,
-            key: key,
-          ),
-          rawPathParams: {'id': specialistId},
-          initialChildren: children,
-        );
+         FinancialHistoryRoute.name,
+         args: FinancialHistoryRouteArgs(
+           specialistId: specialistId,
+           initQueryContracts: initQueryContracts,
+           initQueryIncentives: initQueryIncentives,
+           onIncentiveUpdated: onIncentiveUpdated,
+           key: key,
+         ),
+         rawPathParams: {'id': specialistId},
+         initialChildren: children,
+       );
 
   static const String name = 'FinancialHistoryRoute';
 
@@ -179,6 +179,53 @@ class FinancialHistoryRouteArgs {
 }
 
 /// generated route for
+/// [ForceUpdateView]
+class ForceUpdateRoute extends PageRouteInfo<ForceUpdateRouteArgs> {
+  ForceUpdateRoute({
+    required PlayxVersionUpdateInfo info,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         ForceUpdateRoute.name,
+         args: ForceUpdateRouteArgs(info: info, key: key),
+         initialChildren: children,
+       );
+
+  static const String name = 'ForceUpdateRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<ForceUpdateRouteArgs>();
+      return ForceUpdateView(info: args.info, key: args.key);
+    },
+  );
+}
+
+class ForceUpdateRouteArgs {
+  const ForceUpdateRouteArgs({required this.info, this.key});
+
+  final PlayxVersionUpdateInfo info;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'ForceUpdateRouteArgs{info: $info, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ForceUpdateRouteArgs) return false;
+    return info == other.info && key == other.key;
+  }
+
+  @override
+  int get hashCode => info.hashCode ^ key.hashCode;
+}
+
+/// generated route for
 /// [HelpCenterView]
 class HelpCenterRoute extends PageRouteInfo<HelpCenterRouteArgs> {
   HelpCenterRoute({
@@ -187,11 +234,11 @@ class HelpCenterRoute extends PageRouteInfo<HelpCenterRouteArgs> {
     String? query,
     List<PageRouteInfo>? children,
   }) : super(
-          HelpCenterRoute.name,
-          args: HelpCenterRouteArgs(key: key, title: title, query: query),
-          rawQueryParams: {'title': title, 'query': query},
-          initialChildren: children,
-        );
+         HelpCenterRoute.name,
+         args: HelpCenterRouteArgs(key: key, title: title, query: query),
+         rawQueryParams: {'title': title, 'query': query},
+         initialChildren: children,
+       );
 
   static const String name = 'HelpCenterRoute';
 
@@ -243,11 +290,11 @@ class HelpCenterRouteArgs {
 /// [IntroView]
 class IntroRoute extends PageRouteInfo<IntroRouteArgs> {
   IntroRoute({Key? key, String? routeTo, List<PageRouteInfo>? children})
-      : super(
-          IntroRoute.name,
-          args: IntroRouteArgs(key: key, routeTo: routeTo),
-          initialChildren: children,
-        );
+    : super(
+        IntroRoute.name,
+        args: IntroRouteArgs(key: key, routeTo: routeTo),
+        initialChildren: children,
+      );
 
   static const String name = 'IntroRoute';
 
@@ -289,11 +336,11 @@ class IntroRouteArgs {
 /// [ListsView]
 class ListsRoute extends PageRouteInfo<ListsRouteArgs> {
   ListsRoute({Key? key, List<PageRouteInfo>? children})
-      : super(
-          ListsRoute.name,
-          args: ListsRouteArgs(key: key),
-          initialChildren: children,
-        );
+    : super(
+        ListsRoute.name,
+        args: ListsRouteArgs(key: key),
+        initialChildren: children,
+      );
 
   static const String name = 'ListsRoute';
 
@@ -333,7 +380,7 @@ class ListsRouteArgs {
 /// [ListsViewBaseView]
 class ListsViewBaseRoute extends PageRouteInfo<void> {
   const ListsViewBaseRoute({List<PageRouteInfo>? children})
-      : super(ListsViewBaseRoute.name, initialChildren: children);
+    : super(ListsViewBaseRoute.name, initialChildren: children);
 
   static const String name = 'ListsViewBaseRoute';
 
@@ -349,7 +396,7 @@ class ListsViewBaseRoute extends PageRouteInfo<void> {
 /// [LoginView]
 class LoginRoute extends PageRouteInfo<void> {
   const LoginRoute({List<PageRouteInfo>? children})
-      : super(LoginRoute.name, initialChildren: children);
+    : super(LoginRoute.name, initialChildren: children);
 
   static const String name = 'LoginRoute';
 
@@ -369,10 +416,10 @@ class NavigationBarRoute extends PageRouteInfo<NavigationBarRouteArgs> {
     dynamic Function()? onInit,
     List<PageRouteInfo>? children,
   }) : super(
-          NavigationBarRoute.name,
-          args: NavigationBarRouteArgs(key: key, onInit: onInit),
-          initialChildren: children,
-        );
+         NavigationBarRoute.name,
+         args: NavigationBarRouteArgs(key: key, onInit: onInit),
+         initialChildren: children,
+       );
 
   static const String name = 'NavigationBarRoute';
 
@@ -420,15 +467,15 @@ class NewContractRoute extends PageRouteInfo<NewContractRouteArgs> {
     void Function(Contract)? onContractAdded,
     List<PageRouteInfo>? children,
   }) : super(
-          NewContractRoute.name,
-          args: NewContractRouteArgs(
-            specialistId: specialistId,
-            latestContract: latestContract,
-            key: key,
-            onContractAdded: onContractAdded,
-          ),
-          initialChildren: children,
-        );
+         NewContractRoute.name,
+         args: NewContractRouteArgs(
+           specialistId: specialistId,
+           latestContract: latestContract,
+           key: key,
+           onContractAdded: onContractAdded,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'NewContractRoute';
 
@@ -490,14 +537,14 @@ class NewIncentiveRoute extends PageRouteInfo<NewIncentiveRouteArgs> {
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-          NewIncentiveRoute.name,
-          args: NewIncentiveRouteArgs(
-            specialistId: specialistId,
-            onIncentiveAdded: onIncentiveAdded,
-            key: key,
-          ),
-          initialChildren: children,
-        );
+         NewIncentiveRoute.name,
+         args: NewIncentiveRouteArgs(
+           specialistId: specialistId,
+           onIncentiveAdded: onIncentiveAdded,
+           key: key,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'NewIncentiveRoute';
 
@@ -551,11 +598,10 @@ class NewPurchaseRoute extends PageRouteInfo<NewPurchaseRouteArgs> {
     dynamic Function(Purchase)? onPurchaseAdded,
     List<PageRouteInfo>? children,
   }) : super(
-          NewPurchaseRoute.name,
-          args:
-              NewPurchaseRouteArgs(key: key, onPurchaseAdded: onPurchaseAdded),
-          initialChildren: children,
-        );
+         NewPurchaseRoute.name,
+         args: NewPurchaseRouteArgs(key: key, onPurchaseAdded: onPurchaseAdded),
+         initialChildren: children,
+       );
 
   static const String name = 'NewPurchaseRoute';
 
@@ -606,15 +652,15 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
     void Function(Reservation)? onReservationCreated,
     List<PageRouteInfo>? children,
   }) : super(
-          NewReservationRoute.name,
-          args: NewReservationRouteArgs(
-            key: key,
-            reservationId: reservationId,
-            initReservation: initReservation,
-            onReservationCreated: onReservationCreated,
-          ),
-          initialChildren: children,
-        );
+         NewReservationRoute.name,
+         args: NewReservationRouteArgs(
+           key: key,
+           reservationId: reservationId,
+           initReservation: initReservation,
+           onReservationCreated: onReservationCreated,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'NewReservationRoute';
 
@@ -677,13 +723,13 @@ class OpeningHoursRoute extends PageRouteInfo<OpeningHoursRouteArgs> {
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-          OpeningHoursRoute.name,
-          args: OpeningHoursRouteArgs(
-            onWeekDaysChanged: onWeekDaysChanged,
-            key: key,
-          ),
-          initialChildren: children,
-        );
+         OpeningHoursRoute.name,
+         args: OpeningHoursRouteArgs(
+           onWeekDaysChanged: onWeekDaysChanged,
+           key: key,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'OpeningHoursRoute';
 
@@ -740,21 +786,21 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-          OtpRoute.name,
-          args: OtpRouteArgs(
-            dialCode: dialCode,
-            phoneNumber: phoneNumber,
-            otp: otp,
-            verificationPurpose: verificationPurpose,
-            objectId: objectId,
-            newAccountPassword: newAccountPassword,
-            registrationRequestBody: registrationRequestBody,
-            onOtpValidated: onOtpValidated,
-            confirmPassword: confirmPassword,
-            key: key,
-          ),
-          initialChildren: children,
-        );
+         OtpRoute.name,
+         args: OtpRouteArgs(
+           dialCode: dialCode,
+           phoneNumber: phoneNumber,
+           otp: otp,
+           verificationPurpose: verificationPurpose,
+           objectId: objectId,
+           newAccountPassword: newAccountPassword,
+           registrationRequestBody: registrationRequestBody,
+           onOtpValidated: onOtpValidated,
+           confirmPassword: confirmPassword,
+           key: key,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'OtpRoute';
 
@@ -858,15 +904,15 @@ class PlacePickerRoute extends PageRouteInfo<PlacePickerRouteArgs> {
     void Function(Map<String, dynamic>)? onPlacePicked,
     List<PageRouteInfo>? children,
   }) : super(
-          PlacePickerRoute.name,
-          args: PlacePickerRouteArgs(
-            key: key,
-            initialPosition: initialPosition,
-            isPickOpeningHours: isPickOpeningHours,
-            onPlacePicked: onPlacePicked,
-          ),
-          initialChildren: children,
-        );
+         PlacePickerRoute.name,
+         args: PlacePickerRouteArgs(
+           key: key,
+           initialPosition: initialPosition,
+           isPickOpeningHours: isPickOpeningHours,
+           onPlacePicked: onPlacePicked,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'PlacePickerRoute';
 
@@ -929,13 +975,13 @@ class PosManagementRoute extends PageRouteInfo<PosManagementRouteArgs> {
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-          PosManagementRoute.name,
-          args: PosManagementRouteArgs(
-            deviceSelectionCallback: deviceSelectionCallback,
-            key: key,
-          ),
-          initialChildren: children,
-        );
+         PosManagementRoute.name,
+         args: PosManagementRouteArgs(
+           deviceSelectionCallback: deviceSelectionCallback,
+           key: key,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'PosManagementRoute';
 
@@ -986,16 +1032,16 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-          PurchaseDetailsRoute.name,
-          args: PurchaseDetailsRouteArgs(
-            id: id,
-            purchase: purchase,
-            onPurchaseUpdated: onPurchaseUpdated,
-            key: key,
-          ),
-          rawPathParams: {'id': id},
-          initialChildren: children,
-        );
+         PurchaseDetailsRoute.name,
+         args: PurchaseDetailsRouteArgs(
+           id: id,
+           purchase: purchase,
+           onPurchaseUpdated: onPurchaseUpdated,
+           key: key,
+         ),
+         rawPathParams: {'id': id},
+         initialChildren: children,
+       );
 
   static const String name = 'PurchaseDetailsRoute';
 
@@ -1052,7 +1098,7 @@ class PurchaseDetailsRouteArgs {
 /// [PurchasesManagementBaseView]
 class PurchasesManagementBaseRoute extends PageRouteInfo<void> {
   const PurchasesManagementBaseRoute({List<PageRouteInfo>? children})
-      : super(PurchasesManagementBaseRoute.name, initialChildren: children);
+    : super(PurchasesManagementBaseRoute.name, initialChildren: children);
 
   static const String name = 'PurchasesManagementBaseRoute';
 
@@ -1068,7 +1114,7 @@ class PurchasesManagementBaseRoute extends PageRouteInfo<void> {
 /// [PurchasesManagementView]
 class PurchasesManagementRoute extends PageRouteInfo<void> {
   const PurchasesManagementRoute({List<PageRouteInfo>? children})
-      : super(PurchasesManagementRoute.name, initialChildren: children);
+    : super(PurchasesManagementRoute.name, initialChildren: children);
 
   static const String name = 'PurchasesManagementRoute';
 
@@ -1084,7 +1130,7 @@ class PurchasesManagementRoute extends PageRouteInfo<void> {
 /// [RegisterView]
 class RegisterRoute extends PageRouteInfo<void> {
   const RegisterRoute({List<PageRouteInfo>? children})
-      : super(RegisterRoute.name, initialChildren: children);
+    : super(RegisterRoute.name, initialChildren: children);
 
   static const String name = 'RegisterRoute';
 
@@ -1100,7 +1146,7 @@ class RegisterRoute extends PageRouteInfo<void> {
 /// [ReportsView]
 class ReportsRoute extends PageRouteInfo<void> {
   const ReportsRoute({List<PageRouteInfo>? children})
-      : super(ReportsRoute.name, initialChildren: children);
+    : super(ReportsRoute.name, initialChildren: children);
 
   static const String name = 'ReportsRoute';
 
@@ -1124,16 +1170,16 @@ class ReservationConfirmRoute
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-          ReservationConfirmRoute.name,
-          args: ReservationConfirmRouteArgs(
-            reservation: reservation,
-            services: services,
-            servicesPackages: servicesPackages,
-            specialist: specialist,
-            key: key,
-          ),
-          initialChildren: children,
-        );
+         ReservationConfirmRoute.name,
+         args: ReservationConfirmRouteArgs(
+           reservation: reservation,
+           services: services,
+           servicesPackages: servicesPackages,
+           specialist: specialist,
+           key: key,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'ReservationConfirmRoute';
 
@@ -1209,18 +1255,18 @@ class ReservationDetailsRoute
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-          ReservationDetailsRoute.name,
-          args: ReservationDetailsRouteArgs(
-            id: id,
-            reservation: reservation,
-            specialist: specialist,
-            createdBy: createdBy,
-            onReservationUpdated: onReservationUpdated,
-            key: key,
-          ),
-          rawPathParams: {'id': id},
-          initialChildren: children,
-        );
+         ReservationDetailsRoute.name,
+         args: ReservationDetailsRouteArgs(
+           id: id,
+           reservation: reservation,
+           specialist: specialist,
+           createdBy: createdBy,
+           onReservationUpdated: onReservationUpdated,
+           key: key,
+         ),
+         rawPathParams: {'id': id},
+         initialChildren: children,
+       );
 
   static const String name = 'ReservationDetailsRoute';
 
@@ -1295,7 +1341,7 @@ class ReservationDetailsRouteArgs {
 /// [ReservationManagementBaseView]
 class ReservationManagementBaseRoute extends PageRouteInfo<void> {
   const ReservationManagementBaseRoute({List<PageRouteInfo>? children})
-      : super(ReservationManagementBaseRoute.name, initialChildren: children);
+    : super(ReservationManagementBaseRoute.name, initialChildren: children);
 
   static const String name = 'ReservationManagementBaseRoute';
 
@@ -1311,7 +1357,7 @@ class ReservationManagementBaseRoute extends PageRouteInfo<void> {
 /// [ReservationManagementView]
 class ReservationManagementRoute extends PageRouteInfo<void> {
   const ReservationManagementRoute({List<PageRouteInfo>? children})
-      : super(ReservationManagementRoute.name, initialChildren: children);
+    : super(ReservationManagementRoute.name, initialChildren: children);
 
   static const String name = 'ReservationManagementRoute';
 
@@ -1327,7 +1373,7 @@ class ReservationManagementRoute extends PageRouteInfo<void> {
 /// [SalonSettingsView]
 class SalonSettingsRoute extends PageRouteInfo<void> {
   const SalonSettingsRoute({List<PageRouteInfo>? children})
-      : super(SalonSettingsRoute.name, initialChildren: children);
+    : super(SalonSettingsRoute.name, initialChildren: children);
 
   static const String name = 'SalonSettingsRoute';
 
@@ -1350,16 +1396,16 @@ class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
     bool isSetupFlow = false,
     List<PageRouteInfo>? children,
   }) : super(
-          ServiceEditingRoute.name,
-          args: ServiceEditingRouteArgs(
-            key: key,
-            service: service,
-            onServiceCreated: onServiceCreated,
-            onServiceUpdated: onServiceUpdated,
-            isSetupFlow: isSetupFlow,
-          ),
-          initialChildren: children,
-        );
+         ServiceEditingRoute.name,
+         args: ServiceEditingRouteArgs(
+           key: key,
+           service: service,
+           onServiceCreated: onServiceCreated,
+           onServiceUpdated: onServiceUpdated,
+           isSetupFlow: isSetupFlow,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'ServiceEditingRoute';
 
@@ -1426,13 +1472,13 @@ class ServicesManagementRoute
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-          ServicesManagementRoute.name,
-          args: ServicesManagementRouteArgs(
-            onServicesChanged: onServicesChanged,
-            key: key,
-          ),
-          initialChildren: children,
-        );
+         ServicesManagementRoute.name,
+         args: ServicesManagementRouteArgs(
+           onServicesChanged: onServicesChanged,
+           key: key,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'ServicesManagementRoute';
 
@@ -1485,16 +1531,16 @@ class ServicesPackageEditingRoute
     dynamic Function(ServicesPackage)? onPackageUpdated,
     List<PageRouteInfo>? children,
   }) : super(
-          ServicesPackageEditingRoute.name,
-          args: ServicesPackageEditingRouteArgs(
-            availableServices: availableServices,
-            key: key,
-            servicesPackage: servicesPackage,
-            onPackageCreated: onPackageCreated,
-            onPackageUpdated: onPackageUpdated,
-          ),
-          initialChildren: children,
-        );
+         ServicesPackageEditingRoute.name,
+         args: ServicesPackageEditingRouteArgs(
+           availableServices: availableServices,
+           key: key,
+           servicesPackage: servicesPackage,
+           onPackageCreated: onPackageCreated,
+           onPackageUpdated: onPackageUpdated,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'ServicesPackageEditingRoute';
 
@@ -1564,13 +1610,13 @@ class SetupSalonRoute extends PageRouteInfo<SetupSalonRouteArgs> {
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-          SetupSalonRoute.name,
-          args: SetupSalonRouteArgs(
-            onSetupCompleted: onSetupCompleted,
-            key: key,
-          ),
-          initialChildren: children,
-        );
+         SetupSalonRoute.name,
+         args: SetupSalonRouteArgs(
+           onSetupCompleted: onSetupCompleted,
+           key: key,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'SetupSalonRoute';
 
@@ -1624,18 +1670,18 @@ class SpecialistDetailsRoute extends PageRouteInfo<SpecialistDetailsRouteArgs> {
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-          SpecialistDetailsRoute.name,
-          args: SpecialistDetailsRouteArgs(
-            specialist: specialist,
-            userContracts: userContracts,
-            userIncentives: userIncentives,
-            onSpecialistUpdated: onSpecialistUpdated,
-            onContractAdded: onContractAdded,
-            onIncentiveAdded: onIncentiveAdded,
-            key: key,
-          ),
-          initialChildren: children,
-        );
+         SpecialistDetailsRoute.name,
+         args: SpecialistDetailsRouteArgs(
+           specialist: specialist,
+           userContracts: userContracts,
+           userIncentives: userIncentives,
+           onSpecialistUpdated: onSpecialistUpdated,
+           onContractAdded: onContractAdded,
+           onIncentiveAdded: onIncentiveAdded,
+           key: key,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'SpecialistDetailsRoute';
 
@@ -1715,16 +1761,16 @@ class SpecialistEditingRoute extends PageRouteInfo<SpecialistEditingRouteArgs> {
     bool isSetupFlow = false,
     List<PageRouteInfo>? children,
   }) : super(
-          SpecialistEditingRoute.name,
-          args: SpecialistEditingRouteArgs(
-            specialist: specialist,
-            key: key,
-            onSpecialistAdded: onSpecialistAdded,
-            onSpecialistUpdated: onSpecialistUpdated,
-            isSetupFlow: isSetupFlow,
-          ),
-          initialChildren: children,
-        );
+         SpecialistEditingRoute.name,
+         args: SpecialistEditingRouteArgs(
+           specialist: specialist,
+           key: key,
+           onSpecialistAdded: onSpecialistAdded,
+           onSpecialistUpdated: onSpecialistUpdated,
+           isSetupFlow: isSetupFlow,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'SpecialistEditingRoute';
 
@@ -1792,14 +1838,14 @@ class SpecialistsManagementRoute
     dynamic Function()? onSpecialistAdded,
     List<PageRouteInfo>? children,
   }) : super(
-          SpecialistsManagementRoute.name,
-          args: SpecialistsManagementRouteArgs(
-            key: key,
-            isSetup: isSetup,
-            onSpecialistAdded: onSpecialistAdded,
-          ),
-          initialChildren: children,
-        );
+         SpecialistsManagementRoute.name,
+         args: SpecialistsManagementRouteArgs(
+           key: key,
+           isSetup: isSetup,
+           onSpecialistAdded: onSpecialistAdded,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'SpecialistsManagementRoute';
 
@@ -1851,7 +1897,7 @@ class SpecialistsManagementRouteArgs {
 /// [StoreView]
 class StoreRoute extends PageRouteInfo<void> {
   const StoreRoute({List<PageRouteInfo>? children})
-      : super(StoreRoute.name, initialChildren: children);
+    : super(StoreRoute.name, initialChildren: children);
 
   static const String name = 'StoreRoute';
 
@@ -1920,7 +1966,7 @@ class SubscriptionsRouteArgs {
 /// [SuspendedView]
 class SuspendedRoute extends PageRouteInfo<void> {
   const SuspendedRoute({List<PageRouteInfo>? children})
-      : super(SuspendedRoute.name, initialChildren: children);
+    : super(SuspendedRoute.name, initialChildren: children);
 
   static const String name = 'SuspendedRoute';
 
@@ -1936,7 +1982,7 @@ class SuspendedRoute extends PageRouteInfo<void> {
 /// [SwitchAccountView]
 class SwitchAccountRoute extends PageRouteInfo<void> {
   const SwitchAccountRoute({List<PageRouteInfo>? children})
-      : super(SwitchAccountRoute.name, initialChildren: children);
+    : super(SwitchAccountRoute.name, initialChildren: children);
 
   static const String name = 'SwitchAccountRoute';
 
@@ -1952,7 +1998,7 @@ class SwitchAccountRoute extends PageRouteInfo<void> {
 /// [TermsAndConditionsView]
 class TermsAndConditionsRoute extends PageRouteInfo<void> {
   const TermsAndConditionsRoute({List<PageRouteInfo>? children})
-      : super(TermsAndConditionsRoute.name, initialChildren: children);
+    : super(TermsAndConditionsRoute.name, initialChildren: children);
 
   static const String name = 'TermsAndConditionsRoute';
 
@@ -1972,13 +2018,13 @@ class UpdatePhoneNumberRoute extends PageRouteInfo<UpdatePhoneNumberRouteArgs> {
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-          UpdatePhoneNumberRoute.name,
-          args: UpdatePhoneNumberRouteArgs(
-            onPhoneNumberUpdated: onPhoneNumberUpdated,
-            key: key,
-          ),
-          initialChildren: children,
-        );
+         UpdatePhoneNumberRoute.name,
+         args: UpdatePhoneNumberRouteArgs(
+           onPhoneNumberUpdated: onPhoneNumberUpdated,
+           key: key,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'UpdatePhoneNumberRoute';
 

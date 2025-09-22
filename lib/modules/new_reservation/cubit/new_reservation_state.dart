@@ -39,6 +39,9 @@ class NewReservationState extends Equatable {
   final List<ServicesPackage> foundedServicesPackages;
   final int servicesPageIndex;
 
+  // Time picker mode
+  final bool isQuickTimeMode;
+
   // POS Data
   final PosProfile? posProfile;
   final RequestStatus posReadinessStatus;
@@ -80,6 +83,7 @@ class NewReservationState extends Equatable {
     this.originalIsDone,
     this.cashierMode = false,
     this.isSelectedTimeAuto = false,
+    this.isQuickTimeMode = true,
     this.searchQuery = '',
     this.foundedServices = const <Service>[],
     this.foundedServicesPackages = const <ServicesPackage>[],
@@ -111,6 +115,7 @@ class NewReservationState extends Equatable {
     bool? originalIsDone,
     bool? cashierMode,
     bool? isSelectedTimeAuto,
+    bool? isQuickTimeMode,
     String? searchQuery,
     List<Service>? foundedServices,
     List<ServicesPackage>? foundedServicesPackages,
@@ -121,50 +126,51 @@ class NewReservationState extends Equatable {
     bool? hasNfc,
     bool? isLocationPermissionGranted,
     bool? isPhonePermissionGranted,
-  }) =>
-      NewReservationState(
-        moduleStatus: moduleStatus ?? this.moduleStatus,
-        requestStatus: requestStatus ?? this.requestStatus,
-        selectedTime: selectedTime ?? this.selectedTime,
-        selectedSpecialistId: selectedSpecialistId ?? this.selectedSpecialistId,
-        selectedServices: selectedServices ?? this.selectedServices,
-        selectedServicesPackages:
-            selectedServicesPackages ?? this.selectedServicesPackages,
-        client: client ?? this.client,
-        isDone: isDone ?? this.isDone,
-        availableServices: availableServices ?? this.availableServices,
-        availableServicesPackages:
-            availableServicesPackages ?? this.availableServicesPackages,
-        availableUsers: availableUsers ?? this.availableUsers,
-        isClintDataEnabled: isClintDataEnabled ?? this.isClintDataEnabled,
-        reservation: reservation ?? this.reservation,
-        selectedCountry: selectedCountry ?? this.selectedCountry,
-        clients: clients ?? this.clients,
-        originalReservation: originalReservation ?? this.originalReservation,
-        originalSelectedTime: originalSelectedTime ?? this.originalSelectedTime,
-        originalSpecialistId: originalSpecialistId ?? this.originalSpecialistId,
-        originalSelectedServices:
-            originalSelectedServices ?? this.originalSelectedServices,
-        originalSelectedServicesPackages: originalSelectedServicesPackages ??
-            this.originalSelectedServicesPackages,
-        originalClient: originalClient ?? this.originalClient,
-        originalIsDone: originalIsDone ?? this.originalIsDone,
-        cashierMode: cashierMode ?? this.cashierMode,
-        isSelectedTimeAuto: isSelectedTimeAuto ?? this.isSelectedTimeAuto,
-        searchQuery: searchQuery ?? this.searchQuery,
-        foundedServices: foundedServices ?? this.foundedServices,
-        foundedServicesPackages:
-            foundedServicesPackages ?? this.foundedServicesPackages,
-        servicesPageIndex: servicesPageIndex ?? this.servicesPageIndex,
-        posProfile: posProfile ?? this.posProfile,
-        posReadinessStatus: posReadinessStatus ?? this.posReadinessStatus,
-        isDeviceActivated: isDeviceActivated ?? this.isDeviceActivated,
-        hasNfc: hasNfc ?? this.hasNfc,
-        isLocationPermissionGranted:
-            isLocationPermissionGranted ?? this.isLocationPermissionGranted,
-        isPhonePermissionGranted:
-            isPhonePermissionGranted ?? this.isPhonePermissionGranted,
-      );
+  }) => NewReservationState(
+    moduleStatus: moduleStatus ?? this.moduleStatus,
+    requestStatus: requestStatus ?? this.requestStatus,
+    selectedTime: selectedTime ?? this.selectedTime,
+    selectedSpecialistId: selectedSpecialistId ?? this.selectedSpecialistId,
+    selectedServices: selectedServices ?? this.selectedServices,
+    selectedServicesPackages:
+        selectedServicesPackages ?? this.selectedServicesPackages,
+    client: client ?? this.client,
+    isDone: isDone ?? this.isDone,
+    availableServices: availableServices ?? this.availableServices,
+    availableServicesPackages:
+        availableServicesPackages ?? this.availableServicesPackages,
+    availableUsers: availableUsers ?? this.availableUsers,
+    isClintDataEnabled: isClintDataEnabled ?? this.isClintDataEnabled,
+    reservation: reservation ?? this.reservation,
+    selectedCountry: selectedCountry ?? this.selectedCountry,
+    clients: clients ?? this.clients,
+    originalReservation: originalReservation ?? this.originalReservation,
+    originalSelectedTime: originalSelectedTime ?? this.originalSelectedTime,
+    originalSpecialistId: originalSpecialistId ?? this.originalSpecialistId,
+    originalSelectedServices:
+        originalSelectedServices ?? this.originalSelectedServices,
+    originalSelectedServicesPackages:
+        originalSelectedServicesPackages ??
+        this.originalSelectedServicesPackages,
+    originalClient: originalClient ?? this.originalClient,
+    originalIsDone: originalIsDone ?? this.originalIsDone,
+    cashierMode: cashierMode ?? this.cashierMode,
+    isSelectedTimeAuto: isSelectedTimeAuto ?? this.isSelectedTimeAuto,
+    isQuickTimeMode: isQuickTimeMode ?? this.isQuickTimeMode,
+    searchQuery: searchQuery ?? this.searchQuery,
+    foundedServices: foundedServices ?? this.foundedServices,
+    foundedServicesPackages:
+        foundedServicesPackages ?? this.foundedServicesPackages,
+    servicesPageIndex: servicesPageIndex ?? this.servicesPageIndex,
+    posProfile: posProfile ?? this.posProfile,
+    posReadinessStatus: posReadinessStatus ?? this.posReadinessStatus,
+    isDeviceActivated: isDeviceActivated ?? this.isDeviceActivated,
+    hasNfc: hasNfc ?? this.hasNfc,
+    isLocationPermissionGranted:
+        isLocationPermissionGranted ?? this.isLocationPermissionGranted,
+    isPhonePermissionGranted:
+        isPhonePermissionGranted ?? this.isPhonePermissionGranted,
+  );
 
   // If no data is selected, set time to now, otherwise keep as is
   bool get hasSelectedData =>
@@ -180,7 +186,8 @@ class NewReservationState extends Equatable {
     }
 
     bool hasSpecialistChanged = selectedSpecialistId != originalSpecialistId;
-    bool hasTimeChanged = originalSelectedTime != null &&
+    bool hasTimeChanged =
+        originalSelectedTime != null &&
         selectedTime.toString() != originalSelectedTime.toString();
     bool hasStatusChanged = originalIsDone != null && isDone != originalIsDone;
 
@@ -189,14 +196,19 @@ class NewReservationState extends Equatable {
       if (selectedServices.length != originalSelectedServices!.length) {
         haveServicesChanged = true;
       } else {
-        final List<String> currentServiceIds =
-            selectedServices.map((Service s) => s.id).toList();
-        final List<String> originalServiceIds =
-            originalSelectedServices!.map((Service s) => s.id).toList();
-        haveServicesChanged = currentServiceIds
-                .any((String id) => !originalServiceIds.contains(id)) ||
-            originalServiceIds
-                .any((String id) => !currentServiceIds.contains(id));
+        final List<String> currentServiceIds = selectedServices
+            .map((Service s) => s.id)
+            .toList();
+        final List<String> originalServiceIds = originalSelectedServices!
+            .map((Service s) => s.id)
+            .toList();
+        haveServicesChanged =
+            currentServiceIds.any(
+              (String id) => !originalServiceIds.contains(id),
+            ) ||
+            originalServiceIds.any(
+              (String id) => !currentServiceIds.contains(id),
+            );
       }
     }
 
@@ -206,22 +218,27 @@ class NewReservationState extends Equatable {
           originalSelectedServicesPackages!.length) {
         havePackagesChanged = true;
       } else {
-        final List<String> currentPackageIds =
-            selectedServicesPackages.map((ServicesPackage p) => p.id).toList();
+        final List<String> currentPackageIds = selectedServicesPackages
+            .map((ServicesPackage p) => p.id)
+            .toList();
         final List<String> originalPackageIds =
             originalSelectedServicesPackages!
                 .map((ServicesPackage p) => p.id)
                 .toList();
-        havePackagesChanged = currentPackageIds
-                .any((String id) => !originalPackageIds.contains(id)) ||
-            originalPackageIds
-                .any((String id) => !currentPackageIds.contains(id));
+        havePackagesChanged =
+            currentPackageIds.any(
+              (String id) => !originalPackageIds.contains(id),
+            ) ||
+            originalPackageIds.any(
+              (String id) => !currentPackageIds.contains(id),
+            );
       }
     }
 
     bool hasClientChanged = false;
     if (originalClient != null && client != null) {
-      hasClientChanged = client!.name != originalClient!.name ||
+      hasClientChanged =
+          client!.name != originalClient!.name ||
           client!.phoneNumber != originalClient!.phoneNumber;
     } else if ((originalClient == null) != (client == null)) {
       hasClientChanged = true;
@@ -252,8 +269,9 @@ class NewReservationState extends Equatable {
         current.specialistId != targetReservation.specialistId;
 
     // Time
-    final bool timeDiff = !current.startTime
-        .isInSameDayMonthYearHourAndMinute(targetReservation.startTime);
+    final bool timeDiff = !current.startTime.isInSameDayMonthYearHourAndMinute(
+      targetReservation.startTime,
+    );
 
     // Status
     final bool statusDiff = ignoreStatus
@@ -261,23 +279,26 @@ class NewReservationState extends Equatable {
         : current.status.isCompleted != targetReservation.status.isCompleted;
 
     // Services compare by ids
-    final List<String> currentServiceIds =
-        current.services.map((Service s) => s.id).toList();
-    final List<String> targetServiceIds =
-        targetReservation.services.map((Service s) => s.id).toList();
-    final bool servicesDiff = currentServiceIds.length !=
-            targetServiceIds.length ||
+    final List<String> currentServiceIds = current.services
+        .map((Service s) => s.id)
+        .toList();
+    final List<String> targetServiceIds = targetReservation.services
+        .map((Service s) => s.id)
+        .toList();
+    final bool servicesDiff =
+        currentServiceIds.length != targetServiceIds.length ||
         currentServiceIds.any((String id) => !targetServiceIds.contains(id)) ||
         targetServiceIds.any((String id) => !currentServiceIds.contains(id));
 
     // Packages
-    final List<String> currentPackageIds =
-        current.servicesPackage.map((ServicesPackage p) => p.id).toList();
+    final List<String> currentPackageIds = current.servicesPackage
+        .map((ServicesPackage p) => p.id)
+        .toList();
     final List<String> targetPackageIds = targetReservation.servicesPackage
         .map((ServicesPackage p) => p.id)
         .toList();
-    final bool packagesDiff = currentPackageIds.length !=
-            targetPackageIds.length ||
+    final bool packagesDiff =
+        currentPackageIds.length != targetPackageIds.length ||
         currentPackageIds.any((String id) => !targetPackageIds.contains(id)) ||
         targetPackageIds.any((String id) => !currentPackageIds.contains(id));
 
@@ -286,13 +307,15 @@ class NewReservationState extends Equatable {
     final Client? targetClient = targetReservation.client;
     bool clientDiff = false;
     if (currentClient != null && targetClient != null) {
-      clientDiff = currentClient.name != targetClient.name ||
+      clientDiff =
+          currentClient.name != targetClient.name ||
           currentClient.phoneNumber != targetClient.phoneNumber;
     } else if ((currentClient == null) != (targetClient == null)) {
       clientDiff = true;
     }
 
-    final bool result = specialistDiff ||
+    final bool result =
+        specialistDiff ||
         timeDiff ||
         statusDiff ||
         servicesDiff ||
@@ -303,39 +326,40 @@ class NewReservationState extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-        moduleStatus,
-        requestStatus,
-        selectedTime,
-        selectedSpecialistId,
-        selectedServices,
-        selectedServicesPackages,
-        client,
-        isDone,
-        isClintDataEnabled,
-        availableServices,
-        availableServicesPackages,
-        availableUsers,
-        reservation,
-        selectedCountry,
-        clients,
-        originalReservation,
-        originalSelectedTime,
-        originalSpecialistId,
-        originalSelectedServices,
-        originalSelectedServicesPackages,
-        originalClient,
-        originalIsDone,
-        cashierMode,
-        isSelectedTimeAuto,
-        searchQuery,
-        foundedServices,
-        foundedServicesPackages,
-        servicesPageIndex,
-        posProfile,
-        posReadinessStatus,
-        isDeviceActivated,
-        hasNfc,
-        isLocationPermissionGranted,
-        isPhonePermissionGranted,
-      ];
+    moduleStatus,
+    requestStatus,
+    selectedTime,
+    selectedSpecialistId,
+    selectedServices,
+    selectedServicesPackages,
+    client,
+    isDone,
+    isClintDataEnabled,
+    availableServices,
+    availableServicesPackages,
+    availableUsers,
+    reservation,
+    selectedCountry,
+    clients,
+    originalReservation,
+    originalSelectedTime,
+    originalSpecialistId,
+    originalSelectedServices,
+    originalSelectedServicesPackages,
+    originalClient,
+    originalIsDone,
+    cashierMode,
+    isSelectedTimeAuto,
+    isQuickTimeMode,
+    searchQuery,
+    foundedServices,
+    foundedServicesPackages,
+    servicesPageIndex,
+    posProfile,
+    posReadinessStatus,
+    isDeviceActivated,
+    hasNfc,
+    isLocationPermissionGranted,
+    isPhonePermissionGranted,
+  ];
 }

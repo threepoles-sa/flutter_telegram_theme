@@ -25,12 +25,14 @@ class Payments extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final EdgeInsets pagePadding = const EdgeInsets.symmetric(horizontal: 0.0);
-    final EdgeInsets rowPadding =
-        const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0);
+    final EdgeInsets rowPadding = const EdgeInsets.symmetric(
+      vertical: 8.0,
+      horizontal: 16.0,
+    );
     final TextTheme textTheme = context.textTheme;
 
-    final TextStyle? fieldLabelTextStyle =
-        context.textTheme.bodyLarge?.copyWith(color: kBlackColor900);
+    final TextStyle? fieldLabelTextStyle = context.textTheme.bodyLarge
+        ?.copyWith(color: kBlackColor900);
 
     return Padding(
       padding: pagePadding,
@@ -52,105 +54,97 @@ class Payments extends StatelessWidget {
                 child: SizedBox(
                   height: 60,
                   child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
-                    buildWhen: (
-                      NewPurchaseState previous,
-                      NewPurchaseState current,
-                    ) =>
-                        previous.requestStatus != current.requestStatus ||
-                        previous.paymentMethod != current.paymentMethod,
-                    builder: (
-                      BuildContext context,
-                      NewPurchaseState state,
-                    ) =>
+                    buildWhen:
+                        (NewPurchaseState previous, NewPurchaseState current) =>
+                            previous.requestStatus != current.requestStatus ||
+                            previous.paymentMethod != current.paymentMethod,
+                    builder: (BuildContext context, NewPurchaseState state) =>
                         ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: PaymentMethod.values.map((
-                        PaymentMethod paymentMethod,
-                      ) {
-                        final bool isSelected =
-                            paymentMethod == state.paymentMethod;
-                        return GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () {
-                            if (!state.requestStatus.isLoading) {
-                              cashController.clear();
-                              creditController.clear();
-                              context
-                                  .read<NewPurchaseCubit>()
-                                  .selectPaymentMethod(paymentMethod);
-                              // Analytics event for payment method selection
-                              eventSender?.addEvent(
-                                AnalyticsEvent(
-                                  eventTags.itemClicked,
-                                  properties: <String, dynamic>{
-                                    'item_name': 'payment_method',
-                                    'action': 'select',
-                                    'method': paymentMethod.name,
-                                  },
-                                ),
-                              );
-                            }
-                          },
-                          child: Container(
-                            margin: const EdgeInsetsDirectional.only(
-                              bottom: 12.0,
-                              end: 8,
-                            ),
-                            decoration: kContainerDecoration.copyWith(
-                              color:
-                                  isSelected ? kPrimaryColor100 : kWhiteColor,
-                              border: Border.all(
-                                color:
-                                    isSelected ? kPrimaryColor : kWhiteColor200,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                // CheckBox widget
-                                IgnorePointer(
-                                  child: OutlineRadioButton<PaymentMethod>(
-                                    value: paymentMethod,
-                                    groupValue: state.paymentMethod,
-                                    onChanged:
-                                        (PaymentMethod? paymentMethod) {},
-                                  ),
-                                ),
-
-                                Padding(
-                                  padding: const EdgeInsetsDirectional.only(
-                                    end: 8.0,
-                                  ),
-                                  child: Text(
-                                    paymentMethod.name.tr(),
-                                    style: textTheme.titleMedium?.copyWith(
-                                      color: kDarkWhiteColor500,
+                          scrollDirection: Axis.horizontal,
+                          children: PaymentMethod.values.map((
+                            PaymentMethod paymentMethod,
+                          ) {
+                            final bool isSelected =
+                                paymentMethod == state.paymentMethod;
+                            return GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                if (!state.requestStatus.isLoading) {
+                                  cashController.clear();
+                                  creditController.clear();
+                                  context
+                                      .read<NewPurchaseCubit>()
+                                      .selectPaymentMethod(paymentMethod);
+                                  // Analytics event for payment method selection
+                                  eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      eventTags.itemClicked,
+                                      properties: <String, dynamic>{
+                                        'item_name': 'payment_method',
+                                        'action': 'select',
+                                        'method': paymentMethod.name,
+                                      },
                                     ),
+                                  );
+                                }
+                              },
+                              child: Container(
+                                margin: const EdgeInsetsDirectional.only(
+                                  bottom: 12.0,
+                                  end: 8,
+                                ),
+                                decoration: kContainerDecoration.copyWith(
+                                  color: isSelected
+                                      ? kPrimaryColor100
+                                      : kWhiteColor,
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? kPrimaryColor
+                                        : kWhiteColor200,
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    // CheckBox widget
+                                    IgnorePointer(
+                                      child: OutlineRadioButton<PaymentMethod>(
+                                        value: paymentMethod,
+                                        groupValue: state.paymentMethod,
+                                        onChanged:
+                                            (PaymentMethod? paymentMethod) {},
+                                      ),
+                                    ),
+
+                                    Padding(
+                                      padding: const EdgeInsetsDirectional.only(
+                                        end: 8.0,
+                                      ),
+                                      child: Text(
+                                        paymentMethod.name.tr(),
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: kDarkWhiteColor500,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
                   ),
                 ),
               ),
 
               // Cost and discount table
               BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
-                buildWhen: (
-                  NewPurchaseState previous,
-                  NewPurchaseState current,
-                ) =>
-                    previous.credit != current.credit ||
-                    previous.cash != current.cash ||
-                    previous.products != current.products,
-                builder: (
-                  BuildContext context,
-                  NewPurchaseState state,
-                ) {
+                buildWhen:
+                    (NewPurchaseState previous, NewPurchaseState current) =>
+                        previous.credit != current.credit ||
+                        previous.cash != current.cash ||
+                        previous.products != current.products,
+                builder: (BuildContext context, NewPurchaseState state) {
                   final double cash = state.cash;
                   final double credit = state.credit;
                   return Column(
@@ -211,24 +205,23 @@ class Payments extends StatelessWidget {
                       Form(
                         key: costForm,
                         child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
-                          buildWhen: (
-                            NewPurchaseState previous,
-                            NewPurchaseState current,
-                          ) =>
-                              previous.paymentMethod != current.paymentMethod ||
-                              previous.credit != current.credit ||
-                              previous.cash != current.cash,
-                          builder: (
-                            BuildContext context,
-                            NewPurchaseState state,
-                          ) {
+                          buildWhen:
+                              (
+                                NewPurchaseState previous,
+                                NewPurchaseState current,
+                              ) =>
+                                  previous.paymentMethod !=
+                                      current.paymentMethod ||
+                                  previous.credit != current.credit ||
+                                  previous.cash != current.cash,
+                          builder: (BuildContext context, NewPurchaseState state) {
                             final double actualPrice = state.cost;
                             final bool showCashField =
                                 state.paymentMethod.isCashAndCredit ||
-                                    state.paymentMethod.isCash;
+                                state.paymentMethod.isCash;
                             final bool showCreditField =
                                 state.paymentMethod.isCashAndCredit ||
-                                    state.paymentMethod.isCredit;
+                                state.paymentMethod.isCredit;
                             return Row(
                               spacing: 20,
                               children: <Widget>[
@@ -258,17 +251,15 @@ class Payments extends StatelessWidget {
                                       ),
                                       keyboardType:
                                           const TextInputType.numberWithOptions(
-                                        decimal: true,
-                                      ),
+                                            decimal: true,
+                                          ),
                                       textInputAction: TextInputAction.next,
                                       onEditingComplete: () =>
                                           creditNode.requestFocus(),
                                       onChanged: (String value) {
                                         if (!state.requestStatus.isLoading) {
                                           final double? cashValue =
-                                              double.tryParse(
-                                            value,
-                                          );
+                                              double.tryParse(value);
                                           final double creditValue =
                                               state.credit;
 
@@ -289,17 +280,16 @@ class Payments extends StatelessWidget {
                                           } else {
                                             context
                                                 .read<NewPurchaseCubit>()
-                                                .updateCash(
-                                                  cashValue,
-                                                );
+                                                .updateCash(cashValue);
                                           }
                                         }
                                       },
                                       validator: (String? value) =>
                                           FormValidator.required(
-                                        value,
-                                        LocaleKeys.enter_total_cash_cost.tr(),
-                                      ),
+                                            value,
+                                            LocaleKeys.enter_total_cash_cost
+                                                .tr(),
+                                          ),
                                     ),
                                   ),
 
@@ -322,16 +312,18 @@ class Payments extends StatelessWidget {
                                           ],
                                         ),
                                       ),
-                                      suffixWidget: Text(
-                                        currency,
-                                        style: textTheme.titleMedium?.copyWith(
-                                          color: kDarkWhiteColor500,
-                                        ),
+                                      suffixWidget: MoneyText(
+                                        currency: currency,
+                                        value: null,
+                                        currencyStyle: textTheme.headlineLarge
+                                            ?.copyWith(
+                                              color: kDarkWhiteColor500,
+                                            ),
                                       ),
                                       keyboardType:
                                           const TextInputType.numberWithOptions(
-                                        decimal: true,
-                                      ),
+                                            decimal: true,
+                                          ),
                                       onChanged: (String value) {
                                         if (!state.requestStatus.isLoading) {
                                           final double? creditValue =
@@ -355,17 +347,16 @@ class Payments extends StatelessWidget {
                                           } else {
                                             context
                                                 .read<NewPurchaseCubit>()
-                                                .updateCredit(
-                                                  creditValue,
-                                                );
+                                                .updateCredit(creditValue);
                                           }
                                         }
                                       },
                                       validator: (String? value) =>
                                           FormValidator.required(
-                                        value,
-                                        LocaleKeys.enter_total_credit_cost.tr(),
-                                      ),
+                                            value,
+                                            LocaleKeys.enter_total_credit_cost
+                                                .tr(),
+                                          ),
                                     ),
                                   ),
                               ],
@@ -382,10 +373,7 @@ class Payments extends StatelessWidget {
 
           // Confirm button
           BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
-            buildWhen: (
-              NewPurchaseState previous,
-              NewPurchaseState current,
-            ) =>
+            buildWhen: (NewPurchaseState previous, NewPurchaseState current) =>
                 previous.requestStatus != current.requestStatus,
             builder: (BuildContext context, NewPurchaseState state) => Padding(
               padding: rowPadding,
@@ -422,7 +410,9 @@ class Payments extends StatelessWidget {
                             salonId: GetIt.I<AppServices>().salon!.id ?? '',
                           )
                           .then(
-                            (Either<ApiException, Purchase> value) => value.fold(
+                            (
+                              Either<ApiException, Purchase> value,
+                            ) => value.fold(
                               (ApiException l) => CustomSnackBar.error(
                                 context,
                                 message: l.message,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_terminal_sdk/models/data/transaction_response.dart';
 import 'package:flutter_terminal_sdk/models/nearpay_user_response.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/pos_profile_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/pos_repository.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
@@ -132,7 +134,7 @@ class PaymentService {
       // Step 4: Bind reservation ID with Transaction UUID
       final Either<String, String> transactionIdResult =
           await _bindTransactionUuidWithReservation(
-            reservationId: reservation.id,
+            reservationId: reservation.id ?? '',
           );
 
       if (transactionIdResult.isLeft()) {
@@ -188,19 +190,57 @@ class PaymentService {
   /// - `false` if not registered or error occurred
   Future<bool> isCurrentDevicePos({required BuildContext context}) async {
     try {
+      if (!Platform.isAndroid) {
+        return false;
+      }
+
       final String? deviceId = _appServices.deviceId;
       if (deviceId == null) {
         return false;
       }
+      // Get POS profile required by initNearPay
+      final PosProfile? posProfile = await _getPosProfile();
+      if (posProfile == null ||
+          !posProfile.status.isActive ||
+          posProfile.nearPayCountry == null) {
+        logger.w('POS profile not available for NearPay initialization');
+        return false;
+      }
 
-      return await _posRepository
-          .isCurrentDevicePos(deviceId)
-          .then(
-            (Either<ApiException, DeviceModel> value) => value.fold(
-              (ApiException error) => false,
-              (DeviceModel device) => device.isSelected,
-            ),
-          );
+      // Prepare futures: initialize NearPay (no-op if already initialized)
+      final Future<String?> initFuture =
+          (_nearpayHelper?.isNearpayInitialized == true)
+          ? Future.value(null)
+          : _ensureNearpayInitialized();
+
+      // Query repository for device POS status in parallel
+      final Future<Either<ApiException, DeviceModel>> deviceFuture =
+          _posRepository.isCurrentDevicePos(deviceId);
+
+      // Run both futures in parallel to reduce waiting time
+      final List<dynamic> results = await Future.wait<dynamic>(
+        <Future<dynamic>>[initFuture, deviceFuture],
+      );
+
+      final String? initError = results[0] as String?;
+      final Either<ApiException, DeviceModel> deviceEither =
+          results[1] as Either<ApiException, DeviceModel>;
+
+      if (initError != null) {
+        logger.i('NearPay helper initialization failed: $initError');
+        return false;
+      }
+
+      // Double-check helper initialization after the attempt
+      if (_nearpayHelper?.isNearpayInitialized != true) {
+        logger.i('NearPay helper is not initialized after attempt');
+        return false;
+      }
+
+      return deviceEither.fold(
+        (ApiException error) => false,
+        (DeviceModel device) => device.isSelected,
+      );
     } catch (e, s) {
       logger.e('Error checking POS status', error: e, stackTrace: s);
       return false;

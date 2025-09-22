@@ -309,7 +309,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
             ) {
               final UserPreferences userPreferences = settings.value1;
               final String currency =
-                  settings.value2?.symbol ?? settings.value2?.code ?? '';
+                  settings.value2?.code ?? '';
 
               return BlocBuilder<ServicesManagementCubit,
                   ServicesManagementState>(

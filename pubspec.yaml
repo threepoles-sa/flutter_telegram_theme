@@ -40,7 +40,6 @@ dependencies:
   awesome_notifications_core: ^0.10.0
   awesome_notifications: ^0.10.1
   file_picker: ^8.0.3
-  #  image_picker: ^1.1.1
   flutter_udid: ^4.0.0
   dart_geohash: ^2.1.0
   hijri: ^3.0.0
@@ -48,7 +47,6 @@ dependencies:
   permission_handler: ^12.0.0
   flutter_secure_storage: ^9.2.4
   connectivity_plus: ^6.1.4
-  # in_app_update: ^4.2.3
   world_countries:
     git:
       url: https://github.com/AHED200/sealed_world.git
