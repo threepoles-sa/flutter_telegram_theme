@@ -205,9 +205,7 @@ class LoginCubit extends Cubit<LoginState> {
                   onInit: () {
                     final Salon salon =
                         GetIt.I<AppServices>().salon ?? kNullSalon;
-                    if (salon.status.isDemo) {
-                      CustomBottomSheet.showDemoBottomSheet(context);
-                    } else if (salon.status.isSubscriptionExpired) {
+                    if (salon.status.isSubscriptionExpired) {
                       CustomBottomSheet.showSubscriptionBottomSheet(context);
                     }
                   },

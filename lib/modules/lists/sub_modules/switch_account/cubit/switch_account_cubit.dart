@@ -28,46 +28,41 @@ part 'switch_account_state.dart';
 class SwitchAccountCubit extends Cubit<SwitchAccountState> {
   final UserRepository _userRepository;
 
-  SwitchAccountCubit(
-    this._userRepository,
-  ) : super(
-          const SwitchAccountState(
-            moduleStatus: RequestStatus.loading,
-          ),
-        );
+  SwitchAccountCubit(this._userRepository)
+    : super(const SwitchAccountState(moduleStatus: RequestStatus.loading));
 
   /// Get all users.
   /// Return null if the process is successful, otherwise return the error message.
-  Future<String?> getUsers({
-    String? expectedUserId,
-  }) async {
+  Future<String?> getUsers({String? expectedUserId}) async {
     try {
       return await _userRepository
           .getFilteredUsers(
-        statuses: <String>[ElementStatus.active.name],
-        roles: <String>[],
-        forSwitchAccount: true,
-      )
+            statuses: <String>[ElementStatus.active.name],
+            roles: <String>[],
+            forSwitchAccount: true,
+          )
           .then(
-            (Either<ApiException, List<User>> value) =>
-                value.fold((ApiException l) {
-              emit(state.copyWith(moduleStatus: RequestStatus.failure));
-              return l.message;
-            }, (List<User> result) {
-              final List<User> users = result;
+            (Either<ApiException, List<User>> value) => value.fold(
+              (ApiException l) {
+                emit(state.copyWith(moduleStatus: RequestStatus.failure));
+                return l.message;
+              },
+              (List<User> result) {
+                final List<User> users = result;
 
-              if (expectedUserId != null) {
-                users.removeWhere((User user) => user.id == expectedUserId);
-              }
+                if (expectedUserId != null) {
+                  users.removeWhere((User user) => user.id == expectedUserId);
+                }
 
-              emit(
-                state.copyWith(
-                  users: users,
-                  moduleStatus: RequestStatus.success,
-                ),
-              );
-              return null;
-            }),
+                emit(
+                  state.copyWith(
+                    users: users,
+                    moduleStatus: RequestStatus.success,
+                  ),
+                );
+                return null;
+              },
+            ),
           );
     } catch (e) {
       emit(state.copyWith(moduleStatus: RequestStatus.failure));
@@ -96,26 +91,25 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
             phoneNumber: user.phoneNumber ?? '',
           )
           .then(
-            (Either<ApiException, Map<String, dynamic>> value) =>
-                value.fold((ApiException l) {
-              CustomSnackBar.error(
-                context,
-                message: l.message,
-              );
-              emit(
-                switchAccountState.copyWith(
-                  requestStatus: RequestStatus.failure,
-                ),
-              );
-              return null;
-            }, (Map<String, dynamic> data) {
-              emit(
-                switchAccountState.copyWith(
-                  requestStatus: RequestStatus.success,
-                ),
-              );
-              return data;
-            }),
+            (Either<ApiException, Map<String, dynamic>> value) => value.fold(
+              (ApiException l) {
+                CustomSnackBar.error(context, message: l.message);
+                emit(
+                  switchAccountState.copyWith(
+                    requestStatus: RequestStatus.failure,
+                  ),
+                );
+                return null;
+              },
+              (Map<String, dynamic> data) {
+                emit(
+                  switchAccountState.copyWith(
+                    requestStatus: RequestStatus.success,
+                  ),
+                );
+                return data;
+              },
+            ),
           );
     } catch (error) {
       emit(switchAccountState.copyWith(requestStatus: RequestStatus.failure));
@@ -138,57 +132,54 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
           verifyVia: isViaQuickLogin ? VerifyVia.device : VerifyVia.password,
           verifyValue: isViaQuickLogin
               ? kIsWeb
-                  ? null
-                  : await FlutterUdid.consistentUdid
-                      .then((String? value) => value ?? '')
+                    ? null
+                    : await FlutterUdid.consistentUdid.then(
+                        (String? value) => value ?? '',
+                      )
               : password,
         )
         .then(
-          (Either<ApiException, Map<String, dynamic>> value) =>
-              value.fold((ApiException l) {
-            CustomSnackBar.error(
-              context,
-              message: l.message,
-            );
-            emit(state.copyWith(requestStatus: RequestStatus.failure));
-          }, (Map<String, dynamic> data) async {
-            await GetIt.I<AppServices>()
-                .signIn(
-              context: context,
-              user: User(
-                id: data['data']['id'] ?? '',
-                phoneNumber: state.phoneNumber,
-                role: user.role,
-                name: '',
-                token: data['data']['attributes']['jwt'] ?? '',
-              ),
-              verificationPurpose: VerificationPurpose.switchAccount,
-            )
-                .then((value) async {
-              emit(state.copyWith(requestStatus: RequestStatus.success));
-
-              if (context.mounted) {
-                await context.appRouter.replaceAll(
-                  <PageRouteInfo<Object?>>[
-                    const BaseRoute(),
-                    NavigationBarRoute(
-                      onInit: () {
-                        final Salon salon =
-                            GetIt.I<AppServices>().salon ?? kNullSalon;
-                        if (salon.status.isDemo) {
-                          CustomBottomSheet.showDemoBottomSheet(context);
-                        } else if (salon.status.isSubscriptionExpired) {
-                          CustomBottomSheet.showSubscriptionBottomSheet(
-                            context,
-                          );
-                        }
-                      },
+          (Either<ApiException, Map<String, dynamic>> value) => value.fold(
+            (ApiException l) {
+              CustomSnackBar.error(context, message: l.message);
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+            },
+            (Map<String, dynamic> data) async {
+              await GetIt.I<AppServices>()
+                  .signIn(
+                    context: context,
+                    user: User(
+                      id: data['data']['id'] ?? '',
+                      phoneNumber: state.phoneNumber,
+                      role: user.role,
+                      name: '',
+                      token: data['data']['attributes']['jwt'] ?? '',
                     ),
-                  ],
-                );
-              }
-            });
-          }),
+                    verificationPurpose: VerificationPurpose.switchAccount,
+                  )
+                  .then((value) async {
+                    emit(state.copyWith(requestStatus: RequestStatus.success));
+
+                    if (context.mounted) {
+                      await context.appRouter
+                          .replaceAll(<PageRouteInfo<Object?>>[
+                            const BaseRoute(),
+                            NavigationBarRoute(
+                              onInit: () {
+                                final Salon salon =
+                                    GetIt.I<AppServices>().salon ?? kNullSalon;
+                                if (salon.status.isSubscriptionExpired) {
+                                  CustomBottomSheet.showSubscriptionBottomSheet(
+                                    context,
+                                  );
+                                }
+                              },
+                            ),
+                          ]);
+                    }
+                  });
+            },
+          ),
         );
   }
 }

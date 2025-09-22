@@ -150,9 +150,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                     salonId: salon.id ?? '0',
                     userId: user.id ?? '0',
                   ),
-                  appServices.appSettingsCache,
                   user,
-                  isDemoMode: salon.status.isDemo,
                 );
 
                 // Initialize the cubit with data when created

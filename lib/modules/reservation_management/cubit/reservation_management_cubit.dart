@@ -1,13 +1,13 @@
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:equatable/equatable.dart';
 import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
-import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/reservation_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/pos_repository.dart';
@@ -20,7 +20,6 @@ import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/device_model.dart';
-import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -33,7 +32,6 @@ import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/global.dart';
 
-import 'package:device_info_plus/device_info_plus.dart';
 part 'reservation_management_state.dart';
 
 class ReservationManagementCubit extends Cubit<ReservationManagementState> {
@@ -42,12 +40,11 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   final UserRepository _userRepository;
   final PosRepository _posRepository;
   final AppServices _appServices;
-  final AppSettingsCache _appSettingsCache;
   final User currentUser;
-  final bool isDemoMode;
 
-  final EventSender? eventSender =
-      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+  final EventSender? eventSender = GetIt.I.isRegistered<EventSender>()
+      ? GetIt.I<EventSender>()
+      : null;
   final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
 
   ReservationManagementCubit(
@@ -55,27 +52,22 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     this._servicesRepository,
     this._userRepository,
     this._posRepository,
-    this._appServices,
-    this._appSettingsCache, {
-    required this.isDemoMode,
+    this._appServices, {
     required this.currentUser,
   }) : super(
-          ReservationManagementState(
-            requestStatus: RequestStatus.loading,
-            filterData: FilterData(
-              sortBy: SortBy.newest,
-              specialistsIds: currentUser.role.isSpecialist
-                  ? <String>[currentUser.id ?? '']
-                  : <String>[],
-            ),
-          ),
-        );
+         ReservationManagementState(
+           requestStatus: RequestStatus.loading,
+           filterData: FilterData(
+             sortBy: SortBy.newest,
+             specialistsIds: currentUser.role.isSpecialist
+                 ? <String>[currentUser.id ?? '']
+                 : <String>[],
+           ),
+         ),
+       );
 
-  void setFilterData(FilterData filterData) => emit(
-        state.copyWith(
-          filterData: filterData,
-        ),
-      );
+  void setFilterData(FilterData filterData) =>
+      emit(state.copyWith(filterData: filterData));
 
   /// Initialize the cubit by loading initial data
   Future<void> init() async {
@@ -122,118 +114,90 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       );
       List<User> specialists = List<User>.from(state.specialists);
       List<Service> services = List<Service>.from(state.allServices);
-      List<ServicesPackage> servicesPackages =
-          List<ServicesPackage>.from(state.allServicesPackages);
+      List<ServicesPackage> servicesPackages = List<ServicesPackage>.from(
+        state.allServicesPackages,
+      );
 
-      if (isDemoMode) {
-        // Retrieve base data.
-        specialists = DummyData.usersWithoutAdmin;
-        services = DummyData.services;
-        servicesPackages = DummyData.servicesPackages;
-
-        // Retrieve reservations from cache.
-        final List<Reservation> reservations = _appSettingsCache
-            .getReservationList()
-            .filterReservation(state.filterData);
-        if (!isClosed) {
-          emit(
-            state.copyWith(
-              reservations: QueryList<Reservation>(data: reservations),
-              dailyReservations: reservations.groupIntoDays(
-                sortBy: state.filterData.sortBy ?? SortBy.newest,
-              ),
-              allServicesPackages: servicesPackages,
-              allServices: services,
-              specialists: specialists,
-              requestStatus: RequestStatus.success,
-              filterData: state.filterData,
+      // Retrieve base data.
+      if (reloadAllData) {
+        await Future.wait(<Future<void>>[
+          getUsers().then(
+            (List<User>? value) => specialists = value ?? <User>[],
+          ),
+          if (userPreferences != null) ...<Future<void>>[
+            getServices(
+              userPreferences,
+            ).then((List<Service>? value) => services = value ?? <Service>[]),
+            getServicesPackages(userPreferences).then(
+              (List<ServicesPackage>? value) =>
+                  servicesPackages = value ?? <ServicesPackage>[],
             ),
-          );
-        }
+          ],
+        ]);
+      }
+      // Retrieve reservations.
+      final bool result = await _reservationRepository
+          .getReservations(
+            filterData: state.filterData,
+            services: services,
+            servicesPackages: servicesPackages,
+          )
+          .then(
+            (Either<ApiException, QueryList<Reservation>> value) => value.fold(
+              (ApiException error) {
+                eventSender?.addEvent(
+                  AnalyticsEvent(
+                    shareekEventTags.reservationListLoadFailure,
+                    properties: <String, dynamic>{
+                      'error': error.message,
+                      'filter': state.filterData.toString(),
+                    },
+                  ),
+                );
+                if (!isClosed) {
+                  emit(
+                    state.copyWith(
+                      allServicesPackages: servicesPackages,
+                      allServices: services,
+                      specialists: specialists,
+                      requestStatus: RequestStatus.failure,
+                    ),
+                  );
+                }
+                return false;
+              },
+              (QueryList<Reservation> value) {
+                final Map<String, List<Reservation>> newDailyReservations =
+                    value.data.toList().groupIntoDays();
 
-        return true;
-      } else {
-        // Retrieve base data.
-        if (reloadAllData) {
-          await Future.wait(<Future<void>>[
-            getUsers()
-                .then((List<User>? value) => specialists = value ?? <User>[]),
-            if (userPreferences != null) ...<Future<void>>[
-              getServices(userPreferences).then(
-                (List<Service>? value) => services = value ?? <Service>[],
-              ),
-              getServicesPackages(userPreferences).then(
-                (List<ServicesPackage>? value) =>
-                    servicesPackages = value ?? <ServicesPackage>[],
-              ),
-            ],
-          ]);
-        }
-        // Retrieve reservations.
-        final bool result = await _reservationRepository
-            .getReservations(
-              filterData: state.filterData,
-              services: services,
-              servicesPackages: servicesPackages,
-            )
-            .then(
-              (Either<ApiException, QueryList<Reservation>> value) =>
-                  value.fold(
-                (ApiException error) {
+                if (!isClosed) {
                   eventSender?.addEvent(
                     AnalyticsEvent(
-                      shareekEventTags.reservationListLoadFailure,
+                      shareekEventTags.reservationListLoadSuccess,
                       properties: <String, dynamic>{
-                        'error': error.message,
+                        'count': value.data.length,
                         'filter': state.filterData.toString(),
                       },
                     ),
                   );
-                  if (!isClosed) {
-                    emit(
-                      state.copyWith(
-                        allServicesPackages: servicesPackages,
-                        allServices: services,
-                        specialists: specialists,
-                        requestStatus: RequestStatus.failure,
-                      ),
-                    );
-                  }
-                  return false;
-                },
-                (QueryList<Reservation> value) {
-                  final Map<String, List<Reservation>> newDailyReservations =
-                      value.data.toList().groupIntoDays();
+                  emit(
+                    state.copyWith(
+                      reservations: value,
+                      dailyReservations: newDailyReservations,
+                      allServicesPackages: servicesPackages,
+                      allServices: services,
+                      specialists: specialists,
+                      requestStatus: RequestStatus.success,
+                      filterData: state.filterData,
+                    ),
+                  );
+                }
+                return true;
+              },
+            ),
+          );
 
-                  if (!isClosed) {
-                    eventSender?.addEvent(
-                      AnalyticsEvent(
-                        shareekEventTags.reservationListLoadSuccess,
-                        properties: <String, dynamic>{
-                          'count': value.data.length,
-                          'filter': state.filterData.toString(),
-                        },
-                      ),
-                    );
-                    emit(
-                      state.copyWith(
-                        reservations: value,
-                        dailyReservations: newDailyReservations,
-                        allServicesPackages: servicesPackages,
-                        allServices: services,
-                        specialists: specialists,
-                        requestStatus: RequestStatus.success,
-                        filterData: state.filterData,
-                      ),
-                    );
-                  }
-                  return true;
-                },
-              ),
-            );
-
-        return result;
-      }
+      return result;
     } catch (e, s) {
       eventSender?.addEvent(
         AnalyticsEvent(
@@ -322,10 +286,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   }
 
   /// Retrieve all salon specialists.
-  Future<List<User>?> getUsers() async => _userRepository.getFilteredUsers(
-        statuses: <String>[],
-        roles: <String>[],
-      ).then(
+  Future<List<User>?> getUsers() async => _userRepository
+      .getFilteredUsers(statuses: <String>[], roles: <String>[])
+      .then(
         (Either<ApiException, List<User>> value) => value.fold(
           (ApiException error) {
             logger.e('Get specialists error: $error');
@@ -338,31 +301,28 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
   /// Retrieve all services.
   Future<List<Service>?> getServices(UserPreferences userPreferences) async =>
-      _servicesRepository.getAllServices(userPreferences: userPreferences).then(
-            (Either<ApiException, List<Service>> value) => value.fold(
-              (ApiException error) {
-                logger.e('Get services error: $error');
-                return null;
-              },
-              (List<Service> value) => value,
-            ),
+      _servicesRepository
+          .getAllServices(userPreferences: userPreferences)
+          .then(
+            (Either<ApiException, List<Service>> value) =>
+                value.fold((ApiException error) {
+                  logger.e('Get services error: $error');
+                  return null;
+                }, (List<Service> value) => value),
           );
 
   /// Retrieve all services packages.
   Future<List<ServicesPackage>?> getServicesPackages(
     UserPreferences userPreferences,
-  ) async =>
-      _servicesRepository
-          .getAllServicesPackages(userPreferences: userPreferences)
-          .then(
-            (Either<ApiException, List<ServicesPackage>> value) => value.fold(
-              (ApiException error) {
-                logger.e('Get services packages error: $error');
-                return null;
-              },
-              (List<ServicesPackage> value) => value,
-            ),
-          );
+  ) async => _servicesRepository
+      .getAllServicesPackages(userPreferences: userPreferences)
+      .then(
+        (Either<ApiException, List<ServicesPackage>> value) =>
+            value.fold((ApiException error) {
+              logger.e('Get services packages error: $error');
+              return null;
+            }, (List<ServicesPackage> value) => value),
+      );
 
   // /// Resort the reservations.
   // void resortReservations({SortBy? sortBy}) {
@@ -387,8 +347,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   ///
   void updateReservation(Reservation reservation) {
     final List<Reservation> allReservations = state.reservations.data.toList();
-    final int index = allReservations
-        .indexWhere((Reservation element) => element.id == reservation.id);
+    final int index = allReservations.indexWhere(
+      (Reservation element) => element.id == reservation.id,
+    );
     allReservations[index] = reservation;
     if (!isClosed) {
       emit(
@@ -401,27 +362,15 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   }
 
   void setServicesPackages(List<ServicesPackage> servicesPackages) {
-    emit(
-      state.copyWith(
-        allServicesPackages: servicesPackages,
-      ),
-    );
+    emit(state.copyWith(allServicesPackages: servicesPackages));
   }
 
   void setServices(List<Service> services) {
-    emit(
-      state.copyWith(
-        allServices: services,
-      ),
-    );
+    emit(state.copyWith(allServices: services));
   }
 
   void setSpecialists(List<User> specialists) {
-    emit(
-      state.copyWith(
-        specialists: specialists,
-      ),
-    );
+    emit(state.copyWith(specialists: specialists));
   }
 
   /// Register a device with the backend via [PosRepository].
@@ -472,8 +421,8 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         deviceId: deviceId,
       );
 
-      final Either<ApiException, void> result =
-          await _posRepository.registerDevice(device: device);
+      final Either<ApiException, void> result = await _posRepository
+          .registerDevice(device: device);
       logger.i('Register device result: $result');
       return result.fold(
         (ApiException error) {
