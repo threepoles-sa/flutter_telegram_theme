@@ -38,7 +38,6 @@ class ListsView extends StatelessWidget {
   late final bool isUserSpecialist;
   late final bool isUserAdmin;
   late final bool isSwitchUserEnable;
-  late final bool isDemoMode;
 
   ListsView({super.key}) {
     user = appServices.user ?? kNullUser;
@@ -46,7 +45,6 @@ class ListsView extends StatelessWidget {
     isUserSpecialist = user.role.isSpecialist;
     isUserAdmin = user.role.isAdmin;
     isSwitchUserEnable = appServices.authSettings?.isSwitchUserEnable ?? false;
-    isDemoMode = salon.status.isDemo;
   }
 
   bool isFunctionAccessible(BuildContext context) =>
@@ -63,72 +61,61 @@ class ListsView extends StatelessWidget {
     required IconData icon,
     bool showIndicator = false,
     Key? key,
-  }) =>
-      Padding(
-        key: key,
-        padding: const EdgeInsets.symmetric(vertical: 8.0),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Container(
-            decoration: ShapeDecoration(
-              color: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-            width: double.infinity,
-            child: Row(
-              spacing: 8,
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.end,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                Container(
-                  clipBehavior: Clip.antiAlias,
-                  padding: const EdgeInsets.all(6),
-                  decoration: const BoxDecoration(
-                    color: kWhiteColor100,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(icon, size: 20, color: kDarkWhiteColor500),
-                ),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: textStyle,
-                  ),
-                ),
-                if (showIndicator)
-                  Row(
-                    spacing: 6,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: <Widget>[
-                      LoadingAnimationWidget.beat(
-                        color: kYellow,
-                        size: 16,
-                      ),
-                      Text(
-                        LocaleKeys.setup_required.tr(),
-                        style: const TextStyle(
-                          color: kYellow,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                const Icon(
-                  Icons.arrow_forward_ios,
-                  color: kDarkWhiteColor400,
-                  size: 22,
-                ),
-              ],
-            ),
-          ),
+  }) => Padding(
+    key: key,
+    padding: const EdgeInsets.symmetric(vertical: 8.0),
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        decoration: ShapeDecoration(
+          color: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         ),
-      );
+        width: double.infinity,
+        child: Row(
+          spacing: 8,
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: <Widget>[
+            Container(
+              clipBehavior: Clip.antiAlias,
+              padding: const EdgeInsets.all(6),
+              decoration: const BoxDecoration(
+                color: kWhiteColor100,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 20, color: kDarkWhiteColor500),
+            ),
+            Expanded(child: Text(title, style: textStyle)),
+            if (showIndicator)
+              Row(
+                spacing: 6,
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  LoadingAnimationWidget.beat(color: kYellow, size: 16),
+                  Text(
+                    LocaleKeys.setup_required.tr(),
+                    style: const TextStyle(
+                      color: kYellow,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            const Icon(
+              Icons.arrow_forward_ios,
+              color: kDarkWhiteColor400,
+              size: 22,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -172,8 +159,7 @@ class ListsView extends StatelessWidget {
           child: BlocSelector<UserSettingsCubit, UserSettingsState, String>(
             selector: (UserSettingsState state) =>
                 state.userPreferences.dateFormat,
-            builder: (BuildContext context, String dateFormat) =>
-                BlocBuilder<ListsCubit, ListsState>(
+            builder: (BuildContext context, String dateFormat) => BlocBuilder<ListsCubit, ListsState>(
               builder: (BuildContext context, ListsState state) {
                 final User user = state.user;
                 final Salon salon = state.salon;
@@ -194,15 +180,13 @@ class ListsView extends StatelessWidget {
                       ),
                       image: isUserAdmin
                           ? salon.imagePath.isBlank
-                              ? kPersonPlaceholder.image
-                              : CachedNetworkImageProvider(
-                                  salon.imagePath ?? '',
-                                )
+                                ? kPersonPlaceholder.image
+                                : CachedNetworkImageProvider(
+                                    salon.imagePath ?? '',
+                                  )
                           : user.imgUrl.isBlank
-                              ? kPersonPlaceholder.image
-                              : CachedNetworkImageProvider(
-                                  user.imgUrl ?? '',
-                                ),
+                          ? kPersonPlaceholder.image
+                          : CachedNetworkImageProvider(user.imgUrl ?? ''),
                       title: Expanded(
                         child: Row(
                           spacing: 8,
@@ -260,271 +244,172 @@ class ListsView extends StatelessWidget {
                           : kEmptyWidget,
                     ),
 
-                    // Demo mode card
-                    isDemoMode
-                        ? Container(
-                            margin: const EdgeInsets.all(20),
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: kWhiteColor100,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: kWhiteColor200,
-                                width: 1,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: <Widget>[
-                                Expanded(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      // Title
-                                      Flexible(
-                                        child: AutoSizeText(
-                                          LocaleKeys.you_are_in_demo_mode.tr(),
-                                          maxLines: 3,
-                                          style:
-                                              textTheme.headlineSmall?.copyWith(
-                                            color: kBlackColor,
-                                            fontWeight: FontWeight.w500,
-                                          ),
+                    // - Completed setup if the user is owner and the setup isn't completed
+                    !isUserSpecialist
+                        ? BlocBuilder<ListsCubit, ListsState>(
+                            buildWhen:
+                                (ListsState previous, ListsState current) =>
+                                    previous.isSalonSetupDone !=
+                                        current.isSalonSetupDone ||
+                                    state.isSpecialistsCompleted !=
+                                        current.isSpecialistsCompleted ||
+                                    state.isServicesCompleted !=
+                                        current.isServicesCompleted ||
+                                    state.isWorkingHoursCompleted !=
+                                        current.isWorkingHoursCompleted,
+                            builder: (BuildContext context, ListsState state) {
+                              double progressPercentage =
+                                  (state.isSpecialistsCompleted ? 1 : 0) +
+                                  (state.isServicesCompleted ? 1 : 0) +
+                                  (state.isWorkingHoursCompleted ? 1 : 0);
+
+                              return state.isSalonSetupDone
+                                  ? kEmptyWidget
+                                  : Container(
+                                      margin: const EdgeInsets.all(20),
+                                      padding: const EdgeInsets.all(16),
+                                      decoration: BoxDecoration(
+                                        color: kWhiteColor100,
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(
+                                          color: kWhiteColor200,
+                                          width: 1,
                                         ),
                                       ),
-
-                                      // Description
-                                      Flexible(
-                                        child: AutoSizeText(
-                                          LocaleKeys.demo_mode_warning_message
-                                              .tr(),
-                                          maxLines: 3,
-                                          style: textTheme.bodyLarge?.copyWith(
-                                            color: kDarkWhiteColor500,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-
-                                // Completing data button
-                                GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: () async => launchUrl(
-                                    Uri.parse(AppStrings.whatsappContactUrl),
-                                    mode: LaunchMode.externalApplication,
-                                  ),
-                                  child: RichText(
-                                    text: TextSpan(
-                                      children: <InlineSpan>[
-                                        const WidgetSpan(
-                                          child: Padding(
-                                            padding: EdgeInsetsDirectional.only(
-                                              end: 8,
-                                            ),
-                                            child: Icon(
-                                              Icons.call_outlined,
-                                              color: kPrimaryColor,
-                                            ),
-                                          ),
-                                        ),
-                                        TextSpan(
-                                          text: LocaleKeys.contact_us.tr(),
-                                          style: textTheme.titleLarge?.copyWith(
-                                            color: kPrimaryColor,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
-                        :
-                        // - Completed setup if the user is owner and the setup isn't completed
-                        !isUserSpecialist
-                            ? BlocBuilder<ListsCubit, ListsState>(
-                                buildWhen:
-                                    (ListsState previous, ListsState current) =>
-                                        previous.isSalonSetupDone !=
-                                            current.isSalonSetupDone ||
-                                        state.isSpecialistsCompleted !=
-                                            current.isSpecialistsCompleted ||
-                                        state.isServicesCompleted !=
-                                            current.isServicesCompleted ||
-                                        state.isWorkingHoursCompleted !=
-                                            current.isWorkingHoursCompleted,
-                                builder:
-                                    (BuildContext context, ListsState state) {
-                                  double progressPercentage =
-                                      (state.isSpecialistsCompleted ? 1 : 0) +
-                                          (state.isServicesCompleted ? 1 : 0) +
-                                          (state.isWorkingHoursCompleted
-                                              ? 1
-                                              : 0);
-
-                                  return state.isSalonSetupDone
-                                      ? kEmptyWidget
-                                      : Container(
-                                          margin: const EdgeInsets.all(20),
-                                          padding: const EdgeInsets.all(16),
-                                          decoration: BoxDecoration(
-                                            color: kWhiteColor100,
-                                            borderRadius:
-                                                BorderRadius.circular(12),
-                                            border: Border.all(
-                                              color: kWhiteColor200,
-                                              width: 1,
-                                            ),
-                                          ),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: <Widget>[
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
                                             children: <Widget>[
-                                              Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: <Widget>[
-                                                  Expanded(
-                                                    child: Column(
-                                                      mainAxisSize:
-                                                          MainAxisSize.min,
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .start,
-                                                      children: <Widget>[
-                                                        // Title
-                                                        Flexible(
-                                                          child: AutoSizeText(
-                                                            LocaleKeys
-                                                                .complete_your_data
-                                                                .tr(),
-                                                            maxLines: 3,
-                                                            style: textTheme
-                                                                .headlineSmall
-                                                                ?.copyWith(
+                                              Expanded(
+                                                child: Column(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: <Widget>[
+                                                    // Title
+                                                    Flexible(
+                                                      child: AutoSizeText(
+                                                        LocaleKeys
+                                                            .complete_your_data
+                                                            .tr(),
+                                                        maxLines: 3,
+                                                        style: textTheme
+                                                            .headlineSmall
+                                                            ?.copyWith(
                                                               color:
                                                                   kBlackColor,
                                                               fontWeight:
                                                                   FontWeight
                                                                       .w500,
                                                             ),
-                                                          ),
-                                                        ),
+                                                      ),
+                                                    ),
 
-                                                        // Description
-                                                        Flexible(
-                                                          child: AutoSizeText(
-                                                            LocaleKeys
-                                                                .complete_your_data_to_improve_your_experience
-                                                                .tr(),
-                                                            maxLines: 3,
-                                                            style: textTheme
-                                                                .bodyLarge
-                                                                ?.copyWith(
+                                                    // Description
+                                                    Flexible(
+                                                      child: AutoSizeText(
+                                                        LocaleKeys
+                                                            .complete_your_data_to_improve_your_experience
+                                                            .tr(),
+                                                        maxLines: 3,
+                                                        style: textTheme
+                                                            .bodyLarge
+                                                            ?.copyWith(
                                                               color:
                                                                   kDarkWhiteColor500,
                                                             ),
-                                                          ),
-                                                        ),
-                                                      ],
+                                                      ),
                                                     ),
-                                                  ),
+                                                  ],
+                                                ),
+                                              ),
 
-                                                  // Completing data button
-                                                  GestureDetector(
-                                                    behavior:
-                                                        HitTestBehavior.opaque,
-                                                    onTap: () => context
-                                                        .read<ListsCubit>()
-                                                        .scrollToIncompleteSetup(),
-                                                    child: RichText(
-                                                      text: TextSpan(
-                                                        children: <InlineSpan>[
-                                                          const WidgetSpan(
-                                                            child: Padding(
-                                                              padding:
-                                                                  EdgeInsetsDirectional
-                                                                      .only(
+                                              // Completing data button
+                                              GestureDetector(
+                                                behavior:
+                                                    HitTestBehavior.opaque,
+                                                onTap: () => context
+                                                    .read<ListsCubit>()
+                                                    .scrollToIncompleteSetup(),
+                                                child: RichText(
+                                                  text: TextSpan(
+                                                    children: <InlineSpan>[
+                                                      const WidgetSpan(
+                                                        child: Padding(
+                                                          padding:
+                                                              EdgeInsetsDirectional.only(
                                                                 end: 8,
                                                               ),
-                                                              child: Icon(
-                                                                Icons
-                                                                    .edit_outlined,
-                                                                color:
-                                                                    kPrimaryColor,
-                                                              ),
-                                                            ),
+                                                          child: Icon(
+                                                            Icons.edit_outlined,
+                                                            color:
+                                                                kPrimaryColor,
                                                           ),
-                                                          TextSpan(
-                                                            text: LocaleKeys
-                                                                .completing
-                                                                .tr(),
-                                                            style: textTheme
-                                                                .titleLarge
-                                                                ?.copyWith(
+                                                        ),
+                                                      ),
+                                                      TextSpan(
+                                                        text: LocaleKeys
+                                                            .completing
+                                                            .tr(),
+                                                        style: textTheme
+                                                            .titleLarge
+                                                            ?.copyWith(
                                                               color:
                                                                   kPrimaryColor,
                                                               fontWeight:
                                                                   FontWeight
                                                                       .w500,
                                                             ),
-                                                          ),
-                                                        ],
                                                       ),
-                                                    ),
+                                                    ],
                                                   ),
-                                                ],
-                                              ),
-                                              kVerticalSpace,
-
-                                              // Progress bar
-                                              Row(
-                                                children: <Widget>[
-                                                  // Percentage text
-                                                  Text(
-                                                    '${(progressPercentage / 3 * 100).toStringAsFixed(0)}%',
-                                                    style: textTheme.titleLarge
-                                                        ?.copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                    ),
-                                                  ),
-                                                  kHorizontalSpace,
-
-                                                  Expanded(
-                                                    child:
-                                                        LinearProgressIndicator(
-                                                      backgroundColor:
-                                                          kWhiteColor,
-                                                      valueColor:
-                                                          const AlwaysStoppedAnimation<
-                                                              Color>(
-                                                        kPrimaryColor,
-                                                      ),
-                                                      minHeight: 10,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                        100,
-                                                      ),
-                                                      value:
-                                                          progressPercentage /
-                                                              3,
-                                                    ),
-                                                  ),
-                                                ],
+                                                ),
                                               ),
                                             ],
                                           ),
-                                        );
-                                },
-                              )
-                            : kEmptyWidget,
+                                          kVerticalSpace,
+
+                                          // Progress bar
+                                          Row(
+                                            children: <Widget>[
+                                              // Percentage text
+                                              Text(
+                                                '${(progressPercentage / 3 * 100).toStringAsFixed(0)}%',
+                                                style: textTheme.titleLarge
+                                                    ?.copyWith(
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                    ),
+                                              ),
+                                              kHorizontalSpace,
+
+                                              Expanded(
+                                                child: LinearProgressIndicator(
+                                                  backgroundColor: kWhiteColor,
+                                                  valueColor:
+                                                      const AlwaysStoppedAnimation<
+                                                        Color
+                                                      >(kPrimaryColor),
+                                                  minHeight: 10,
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                        100,
+                                                      ),
+                                                  value: progressPercentage / 3,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                            },
+                          )
+                        : kEmptyWidget,
 
                     // 5- My account title
                     Padding(
@@ -561,17 +446,17 @@ class ListsView extends StatelessWidget {
                               AccountInformationRoute(
                                 onUpdated:
                                     (User? updatedUser, Salon? updatedSalon) {
-                                  if (updatedUser != null) {
-                                    context.read<ListsCubit>().updateUser(
+                                      if (updatedUser != null) {
+                                        context.read<ListsCubit>().updateUser(
                                           updatedUser,
                                         );
-                                  }
-                                  if (updatedSalon != null) {
-                                    context.read<ListsCubit>().updateSalon(
+                                      }
+                                      if (updatedSalon != null) {
+                                        context.read<ListsCubit>().updateSalon(
                                           updatedSalon,
                                         );
-                                  }
-                                },
+                                      }
+                                    },
                               ),
                             ),
                             title: LocaleKeys.account_data.tr(),
@@ -592,9 +477,7 @@ class ListsView extends StatelessWidget {
                           // 6.3- POS Management
                           if (userRole.isAdmin)
                             getRowItem(
-                              onTap: () => appRouter.push(
-                                PosManagementRoute(),
-                              ),
+                              onTap: () => appRouter.push(PosManagementRoute()),
                               title: LocaleKeys.pos_management.tr(),
                               textStyle: titleStyle,
                               icon: Icons.point_of_sale_outlined,
@@ -678,8 +561,9 @@ class ListsView extends StatelessWidget {
                               // 8.2- Specialists management (only for owner)
                               if (user.role.isAdmin)
                                 getRowItem(
-                                  key:
-                                      context.read<ListsCubit>().specialistsKey,
+                                  key: context
+                                      .read<ListsCubit>()
+                                      .specialistsKey,
                                   onTap: () => appRouter.push(
                                     SpecialistsManagementRoute(),
                                   ),
@@ -692,9 +576,8 @@ class ListsView extends StatelessWidget {
                               // 8.3- Services management
                               getRowItem(
                                 key: context.read<ListsCubit>().servicesKey,
-                                onTap: () => appRouter.push(
-                                  ServicesManagementRoute(),
-                                ),
+                                onTap: () =>
+                                    appRouter.push(ServicesManagementRoute()),
                                 title: LocaleKeys.services_and_packages.tr(),
                                 textStyle: titleStyle,
                                 icon: Icons.playlist_add,
@@ -704,9 +587,8 @@ class ListsView extends StatelessWidget {
                               // 8.5- Opening hours
                               getRowItem(
                                 key: context.read<ListsCubit>().workingHoursKey,
-                                onTap: () => appRouter.push(
-                                  OpeningHoursRoute(),
-                                ),
+                                onTap: () =>
+                                    appRouter.push(OpeningHoursRoute()),
                                 title: LocaleKeys.opening_hours.tr(),
                                 textStyle: titleStyle,
                                 icon: Icons.access_time_outlined,
@@ -785,9 +667,8 @@ class ListsView extends StatelessWidget {
                           ),
                           // 10.4- Help Center
                           getRowItem(
-                            onTap: () async => context.pushRoute(
-                              HelpCenterRoute(),
-                            ),
+                            onTap: () async =>
+                                context.pushRoute(HelpCenterRoute()),
                             title: LocaleKeys.help_center.tr(),
                             textStyle: titleStyle,
                             icon: Icons.help_outline,
@@ -804,14 +685,18 @@ class ListsView extends StatelessWidget {
                           // 10.6- Logout
                           getRowItem(
                             onTap: () async {
-                              final TextTheme textTheme =
-                                  Theme.of(context).textTheme;
+                              final TextTheme textTheme = Theme.of(
+                                context,
+                              ).textTheme;
                               CustomBottomSheet.show(
-                                context.router.root.navigatorKey
+                                context
+                                        .router
+                                        .root
+                                        .navigatorKey
                                         .currentContext ??
                                     context,
-                                title:
-                                    LocaleKeys.logout_confirmation_title.tr(),
+                                title: LocaleKeys.logout_confirmation_title
+                                    .tr(),
                                 height: 220,
                                 widget: (BuildContext sheetContext) => Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -840,15 +725,23 @@ class ListsView extends StatelessWidget {
                                               ),
                                               onPressed: () async {
                                                 context.router.root.maybePop();
-                                                if (GetIt.I.isRegistered<
-                                                    ReservationManagementCubit>()) {
-                                                  await GetIt.I.unregister<
-                                                      ReservationManagementCubit>();
+                                                if (GetIt.I
+                                                    .isRegistered<
+                                                      ReservationManagementCubit
+                                                    >()) {
+                                                  await GetIt.I
+                                                      .unregister<
+                                                        ReservationManagementCubit
+                                                      >();
                                                 }
-                                                if (GetIt.I.isRegistered<
-                                                    OnInitialized>()) {
-                                                  await GetIt.I.unregister<
-                                                      OnInitialized>();
+                                                if (GetIt.I
+                                                    .isRegistered<
+                                                      OnInitialized
+                                                    >()) {
+                                                  await GetIt.I
+                                                      .unregister<
+                                                        OnInitialized
+                                                      >();
                                                 }
                                                 await appServices
                                                     .signOut(
@@ -858,14 +751,13 @@ class ListsView extends StatelessWidget {
                                                     .then(
                                                       (value) async =>
                                                           isSwitchUserEnable
-                                                              ? await appRouter
-                                                                  .replaceNamed(
+                                                          ? await appRouter
+                                                                .replaceNamed(
                                                                   '/${DeepLinks.switchAccount}',
                                                                 )
-                                                              : await appRouter
-                                                                  .replace(
-                                                                  const LoginRoute(),
-                                                                ),
+                                                          : await appRouter.replace(
+                                                              const LoginRoute(),
+                                                            ),
                                                     );
                                               },
                                               child: Text(
@@ -879,10 +771,12 @@ class ListsView extends StatelessWidget {
                                               style:
                                                   kElevatedOutlinedButtonTheme,
                                               onPressed: () => context
-                                                  .router.root
+                                                  .router
+                                                  .root
                                                   .maybePop(),
-                                              child:
-                                                  Text(LocaleKeys.cancel.tr()),
+                                              child: Text(
+                                                LocaleKeys.cancel.tr(),
+                                              ),
                                             ),
                                           ),
                                         ],
@@ -906,27 +800,27 @@ class ListsView extends StatelessWidget {
                           previous.appVersion != current.appVersion,
                       builder: (BuildContext context, ListsState state) =>
                           Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Row(
-                          spacing: 8,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: <Widget>[
-                            // App version title
-                            Text(
-                              LocaleKeys.app_version.tr(),
-                              style: versionTitleStyle,
-                            ),
+                            padding: const EdgeInsets.all(16),
+                            child: Row(
+                              spacing: 8,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: <Widget>[
+                                // App version title
+                                Text(
+                                  LocaleKeys.app_version.tr(),
+                                  style: versionTitleStyle,
+                                ),
 
-                            // App version from state
-                            if (state.appVersion != null)
-                              Text(
-                                state.appVersion ?? 'N/A',
-                                style: versionTitleStyle,
-                              ),
-                          ],
-                        ),
-                      ),
+                                // App version from state
+                                if (state.appVersion != null)
+                                  Text(
+                                    state.appVersion ?? 'N/A',
+                                    style: versionTitleStyle,
+                                  ),
+                              ],
+                            ),
+                          ),
                     ),
 
                     if (flavor.isNotProduction)

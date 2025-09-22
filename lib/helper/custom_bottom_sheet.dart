@@ -1221,64 +1221,6 @@ class CustomBottomSheet {
     );
   }
 
-  /// Shows subscription bottom sheet.
-  static Future<dynamic> showDemoBottomSheet(BuildContext context) {
-    final TextTheme textTheme = context.textTheme;
-    return show(
-      context,
-      height: 380,
-      confirmText: LocaleKeys.contact_us.tr(),
-      onConfirm: (BuildContext context) {
-        Navigator.of(context).pop();
-        launchUrl(
-          Uri.parse(AppStrings.whatsappContactUrl),
-          mode: LaunchMode.externalApplication,
-        );
-      },
-      widget: (BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 34.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            // Warning image.
-            const Spacer(),
-            const Center(
-              child: Icon(Icons.error_outline, size: 80, color: kOrangeColor),
-            ),
-            const Spacer(),
-
-            // Title
-            Text(
-              LocaleKeys.you_are_in_demo_mode.tr(),
-              maxLines: 3,
-              style: textTheme.headlineSmall?.copyWith(
-                color: kBlackColor,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            kVerticalSpace,
-
-            // Description
-            Text(
-              LocaleKeys.demo_mode_explanation.tr(),
-              maxLines: 3,
-              style: textTheme.bodyLarge?.copyWith(color: kDarkWhiteColor500),
-            ),
-
-            // Contact us
-            Text(
-              LocaleKeys.start_real_mode.tr(),
-              maxLines: 3,
-              style: textTheme.bodyLarge?.copyWith(color: kDarkWhiteColor500),
-            ),
-            const Spacer(),
-          ],
-        ),
-      ),
-    );
-  }
-
   /// Shows inactive bottom sheet.
   static Future<dynamic> showInactiveBottomSheet(BuildContext context) {
     final TextTheme textTheme = context.textTheme;

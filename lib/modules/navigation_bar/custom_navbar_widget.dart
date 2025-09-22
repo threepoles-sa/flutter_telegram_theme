@@ -17,7 +17,6 @@ import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class CustomSalonNavBarWidget extends StatefulWidget {
   final TabsRouter pageController;
@@ -86,7 +85,6 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
   Widget build(BuildContext context) {
     final StackRouter appRouter = context.appRouter;
     final bool isRtl = context.isRtl;
-    final TextTheme textTheme = context.textTheme;
 
     return Container(
       color: Colors.white,
@@ -241,52 +239,6 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                 ),
               ],
             ),
-
-            // Demo mode banner
-            if (salon.status.isDemo || salon.status.isSubscriptionExpired)
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                color: kYellow.withOpacity(0.07),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: <Widget>[
-                    const Icon(
-                      Icons.info_outline,
-                      color: kYellow,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      salon.status.isSubscriptionExpired
-                          ? LocaleKeys.the_subscription_has_been_expired.tr()
-                          : LocaleKeys.you_are_in_demo_mode.tr(),
-                      style: const TextStyle(
-                        color: kYellow,
-                        fontSize: 12,
-                      ),
-                    ),
-                    const Spacer(),
-
-                    // Contact us button
-                    GestureDetector(
-                      onTap: () {
-                        launchUrl(
-                          Uri.parse(AppStrings.whatsappContactUrl),
-                          mode: LaunchMode.externalApplication,
-                        );
-                      },
-                      child: Text(
-                        LocaleKeys.contact_us.tr(),
-                        style: textTheme.titleSmall?.copyWith(
-                          color: kPrimaryColor,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
           ],
         ),
       ),

@@ -197,7 +197,6 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                     salonId: salon.id,
                     apiBaseHelper: apiBaseHelper,
                   ),
-                  isDemoMode: salon.status.isDemo,
                   selectedBeneficiary:
                       currentUser.role.isSpecialist ? currentUser : null,
                 )..initModule();

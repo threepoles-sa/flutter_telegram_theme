@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -16,57 +15,37 @@ part 'specialists_management_state.dart';
 
 class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
   final UserRepository _userRepository;
-  final bool isDemoMode;
 
-  SpecialistsManagementCubit(
-    this._userRepository, {
-    required this.isDemoMode,
-    required bool isSetup,
-  }) : super(
-          SpecialistsManagementState(
-            moduleStatus:
-                isSetup ? RequestStatus.initial : RequestStatus.loading,
-          ),
-        );
+  SpecialistsManagementCubit(this._userRepository, {required bool isSetup})
+    : super(
+        SpecialistsManagementState(
+          moduleStatus: isSetup ? RequestStatus.initial : RequestStatus.loading,
+        ),
+      );
 
   Future<void> getAllSpecialists() async {
-    if (isDemoMode) {
-      emit(
-        state.copyWith(
-          specialists: DummyData.usersWithoutAdmin,
-        ),
-      );
-      return;
-    } else {
-      emit(
-        state.copyWith(
-          moduleStatus: RequestStatus.loading,
-        ),
-      );
+    emit(state.copyWith(moduleStatus: RequestStatus.loading));
 
-      return _userRepository.getFilteredUsers(
-        statuses: <String>[],
-        roles: <String>[UserRole.specialist.value, UserRole.supervisor.value],
-      ).then(
-        (Either<ApiException, List<User>> value) => value.fold(
-          (ApiException failure) => isClosed
-              ? null
-              : emit(
-                  state.copyWith(
-                    moduleStatus: RequestStatus.failure,
+    return _userRepository
+        .getFilteredUsers(
+          statuses: <String>[],
+          roles: <String>[UserRole.specialist.value, UserRole.supervisor.value],
+        )
+        .then(
+          (Either<ApiException, List<User>> value) => value.fold(
+            (ApiException failure) => isClosed
+                ? null
+                : emit(state.copyWith(moduleStatus: RequestStatus.failure)),
+            (List<User> specialists) => isClosed
+                ? null
+                : emit(
+                    state.copyWith(
+                      moduleStatus: RequestStatus.success,
+                      specialists: specialists,
+                    ),
                   ),
-                ),
-          (List<User> specialists) => isClosed
-              ? null
-              : emit(
-                  state.copyWith(
-                    moduleStatus: RequestStatus.success,
-                    specialists: specialists,
-                  ),
-                ),
-        ),
-      );
-    }
+          ),
+        );
   }
 
   Future<void> setSpecialistActiveStatus({
@@ -90,59 +69,45 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
     );
     try {
       await _userRepository
-          .updateUser(
-        userId: specialists[index].id ?? '',
-        isActive: isActive,
-      )
-          .then(
-        (Either<ApiException, void> value) {
-          final Map<String, RequestStatus> specialistAvailabilityStatus =
-              Map<String, RequestStatus>.from(
-            state.specialistAvailabilityStatus,
-          );
-          specialistAvailabilityStatus[specialists[index].id ?? ''] =
-              RequestStatus.initial;
-          emit(
-            state.copyWith(
-              specialistAvailabilityStatus: specialistAvailabilityStatus,
-            ),
-          );
+          .updateUser(userId: specialists[index].id ?? '', isActive: isActive)
+          .then((Either<ApiException, void> value) {
+            final Map<String, RequestStatus> specialistAvailabilityStatus =
+                Map<String, RequestStatus>.from(
+                  state.specialistAvailabilityStatus,
+                );
+            specialistAvailabilityStatus[specialists[index].id ?? ''] =
+                RequestStatus.initial;
+            emit(
+              state.copyWith(
+                specialistAvailabilityStatus: specialistAvailabilityStatus,
+              ),
+            );
 
-          return value.fold(
-            (ApiException l) {
+            return value.fold((ApiException l) {
               final List<User> specialists = state.specialists.toList();
               // Revert the change
-              specialists[index] =
-                  specialists[index].copyWith(isActivated: !isActive);
-              emit(
-                state.copyWith(
-                  specialists: specialists,
-                ),
+              specialists[index] = specialists[index].copyWith(
+                isActivated: !isActive,
               );
+              emit(state.copyWith(specialists: specialists));
 
               context.showErrorSnackBar(message: l.message);
-            },
-            (r) => null,
-          );
-        },
-      );
+            }, (r) => null);
+          });
     } catch (e) {
       final List<User> specialists = state.specialists.toList();
       // Revert the change
       specialists[index] = specialists[index].copyWith(isActivated: !isActive);
-      emit(
-        state.copyWith(
-          specialists: specialists,
-        ),
-      );
+      emit(state.copyWith(specialists: specialists));
       context.showErrorSnackBar(message: LocaleKeys.error_happened.tr());
     }
   }
 
   void updateSpecialist(User specialist) {
     final List<User> specialists = state.specialists.toList();
-    final int index =
-        specialists.indexWhere((User element) => element.id == specialist.id);
+    final int index = specialists.indexWhere(
+      (User element) => element.id == specialist.id,
+    );
     specialists[index] = specialist;
     emit(state.copyWith(specialists: specialists));
   }

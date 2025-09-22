@@ -232,7 +232,6 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                   salonId: salon.id,
                   userId: appServices.user!.id,
                 ),
-                isDemoMode: salon.status.isDemo,
               );
               cubit.init(GetIt.I<UserSettingsCubit>().state.userPreferences);
 

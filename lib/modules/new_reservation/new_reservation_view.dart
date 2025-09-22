@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'dart:async';
+import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:country_picker/country_picker.dart';
@@ -53,7 +53,6 @@ import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/device_model.dart';
-import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -123,8 +122,6 @@ class _NewReservationViewState extends State<NewReservationView> {
   final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
 
   late final User user = appServices.user ?? kNullUser;
-
-  late final bool isDemoMode = appServices.salon?.status.isDemo ?? false;
 
   final GlobalKey<FormState> clientFormKey = GlobalKey<FormState>();
 
@@ -208,18 +205,11 @@ class _NewReservationViewState extends State<NewReservationView> {
                     apiBaseHelper: apiBaseHelper,
                   ),
                   reservationId: widget.reservationId,
-                  isDemoMode: isDemoMode,
                   reservation: widget.initReservation,
                   client: widget.initReservation?.client,
-                  availableServices: isDemoMode
-                      ? DummyData.services
-                      : <Service>[],
-                  availableServicesPackages: isDemoMode
-                      ? DummyData.servicesPackages
-                      : <ServicesPackage>[],
-                  availableUsers: isDemoMode
-                      ? DummyData.usersWithoutAdmin
-                      : <User>[],
+                  availableServices: <Service>[],
+                  availableServicesPackages: <ServicesPackage>[],
+                  availableUsers: <User>[],
                 );
                 cubit
                     .insertSalonData(
@@ -291,8 +281,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                 builder: (BuildContext context, Tuple2<String, SalonSettings> settings) {
                   final String dateFormat = settings.value1;
                   final SalonSettings salonSettings = settings.value2;
-                  final String currency =
-                      salonSettings.currency.code;
+                  final String currency = salonSettings.currency.code;
 
                   return BlocBuilder<NewReservationCubit, NewReservationState>(
                     buildWhen:

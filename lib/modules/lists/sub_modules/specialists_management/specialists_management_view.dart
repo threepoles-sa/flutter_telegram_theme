@@ -87,7 +87,6 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
               userId: currentUser.id,
               apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
             ),
-            isDemoMode: salon.status.isDemo,
             isSetup: widget.isSetup,
           ),
           child: Stack(
