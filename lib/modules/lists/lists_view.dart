@@ -16,10 +16,10 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
+import 'package:salon_template/modules/lists/sub_modules/invitation/presentation/ui/widgets/invitation_content.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -243,7 +243,6 @@ class ListsView extends StatelessWidget {
                             )
                           : kEmptyWidget,
                     ),
-
                     // - Completed setup if the user is owner and the setup isn't completed
                     !isUserSpecialist
                         ? BlocBuilder<ListsCubit, ListsState>(
@@ -635,11 +634,16 @@ class ListsView extends StatelessWidget {
                           // 10.1 - Share app
                           getRowItem(
                             onTap: () async {
-                              SharePlus.instance.share(
-                                ShareParams(
-                                  title: LocaleKeys.share_app.tr(),
-                                  uri: Uri.parse(AppStrings.invitationUrl),
-                                ),
+                              CustomBottomSheet.show(
+                                globalAppRouter
+                                        .root
+                                        .navigatorKey
+                                        .currentContext ??
+                                    context,
+                                height: 600,
+                                title: LocaleKeys.share_app.tr(),
+                                widget: (BuildContext context) =>
+                                    const InvitationContent(iconSize: 150),
                               );
                             },
                             title: LocaleKeys.share_app.tr(),
