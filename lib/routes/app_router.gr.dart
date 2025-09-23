@@ -333,6 +333,22 @@ class IntroRouteArgs {
 }
 
 /// generated route for
+/// [InvitationView]
+class InvitationRoute extends PageRouteInfo<void> {
+  const InvitationRoute({List<PageRouteInfo>? children})
+    : super(InvitationRoute.name, initialChildren: children);
+
+  static const String name = 'InvitationRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const InvitationView();
+    },
+  );
+}
+
+/// generated route for
 /// [ListsView]
 class ListsRoute extends PageRouteInfo<ListsRouteArgs> {
   ListsRoute({Key? key, List<PageRouteInfo>? children})

@@ -275,8 +275,6 @@ class _OtpViewState extends State<OtpView> {
                       }
                     },
                   );
-                } else if (salon.status.isDemo) {
-                  CustomBottomSheet.showDemoBottomSheet(context);
                 } else if (salon.status.isSubscriptionExpired) {
                   CustomBottomSheet.showSubscriptionBottomSheet(
                     context,

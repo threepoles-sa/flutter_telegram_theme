@@ -6,7 +6,6 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/extensions/contract_list_x.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
-import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -17,42 +16,20 @@ part 'specialist_details_state.dart';
 
 class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
   final UserRepository _userRepository;
-  final bool isDemoMode;
 
-  SpecialistDetailsCubit(
-    this._userRepository, {
-    required User specialist,
-    required this.isDemoMode,
-  }) : super(
-          SpecialistDetailsState(
-            specialist: specialist,
-            moduleStatus: RequestStatus.loading,
-          ),
-        ) {
+  SpecialistDetailsCubit(this._userRepository, {required User specialist})
+    : super(
+        SpecialistDetailsState(
+          specialist: specialist,
+          moduleStatus: RequestStatus.loading,
+        ),
+      ) {
     initData();
   }
 
   Future<void> initData() async {
-    if (isDemoMode) {
-      emit(
-        state.copyWith(
-          queryContracts: QueryList<Contract>(data: DummyData.contracts),
-          queryIncentives: QueryList<Incentive>(data: DummyData.incentives),
-          requestStatus: RequestStatus.success,
-          moduleStatus: RequestStatus.success,
-        ),
-      );
-    } else {
-      await Future.wait(<Future<void>>[
-        getContracts(),
-        getIncentives(),
-      ]);
-      emit(
-        state.copyWith(
-          moduleStatus: RequestStatus.success,
-        ),
-      );
-    }
+    await Future.wait(<Future<void>>[getContracts(), getIncentives()]);
+    emit(state.copyWith(moduleStatus: RequestStatus.success));
   }
 
   Future<Either<ApiException, User>> changeSupervisorStatus({
@@ -61,42 +38,35 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     final User specialist = state.specialist.copyWith(
       role: isSupervisor ? UserRole.supervisor : UserRole.specialist,
     );
-    emit(
-      state.copyWith(
-        specialist: specialist,
-      ),
-    );
+    emit(state.copyWith(specialist: specialist));
 
     return _userRepository
-        .changeRole(
-          userId: specialist.id ?? '',
-          isUpgrade: isSupervisor,
-        )
+        .changeRole(userId: specialist.id ?? '', isUpgrade: isSupervisor)
         .then(
-          (Either<ApiException, void> value) => value.fold(
-            (ApiException l) {
-              emit(
-                state.copyWith(
-                  specialist: state.specialist.copyWith(
-                    role: UserRole.specialist,
-                  ),
+          (Either<ApiException, void> value) => value.fold((ApiException l) {
+            emit(
+              state.copyWith(
+                specialist: state.specialist.copyWith(
+                  role: UserRole.specialist,
                 ),
-              );
-              return Left<ApiException, User>(l);
-            },
-            (r) => Right<ApiException, User>(state.specialist),
-          ),
+              ),
+            );
+            return Left<ApiException, User>(l);
+          }, (r) => Right<ApiException, User>(state.specialist)),
         );
   }
 
   Future<Either<String, Incentive>> cancelIncentive(Incentive incentive) async {
     try {
-      return await _userRepository.cancelIncentive(incentive.id ?? '').then(
+      return await _userRepository
+          .cancelIncentive(incentive.id ?? '')
+          .then(
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) => Left<String, Incentive>(l.message),
               (r) {
-                final Incentive updatedIncentive =
-                    incentive.copyWith(deletedAt: DateTime.now());
+                final Incentive updatedIncentive = incentive.copyWith(
+                  deletedAt: DateTime.now(),
+                );
 
                 removeIncentive(updatedIncentive);
                 return Right<String, Incentive>(updatedIncentive);
@@ -112,8 +82,9 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
   void updateIncentive(Incentive incentive) {
     final List<Incentive> incentives =
         state.queryIncentives?.data.toList() ?? <Incentive>[];
-    final int index =
-        incentives.indexWhere((Incentive e) => e.id == incentive.id);
+    final int index = incentives.indexWhere(
+      (Incentive e) => e.id == incentive.id,
+    );
     incentives[index] = incentive;
     emit(
       state.copyWith(
@@ -141,14 +112,9 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
           .getUserContracts(userId: state.specialist.id ?? '')
           .then(
             (Either<ApiException, QueryList<Contract>> value) => value.fold(
-              (ApiException l) => emit(
-                state.copyWith(),
-              ),
-              (QueryList<Contract> r) => emit(
-                state.copyWith(
-                  queryContracts: r,
-                ),
-              ),
+              (ApiException l) => emit(state.copyWith()),
+              (QueryList<Contract> r) =>
+                  emit(state.copyWith(queryContracts: r)),
             ),
           );
     } catch (e) {
@@ -164,11 +130,8 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
           .then(
             (Either<ApiException, QueryList<Incentive>> value) => value.fold(
               (ApiException l) => null,
-              (QueryList<Incentive> r) => emit(
-                state.copyWith(
-                  queryIncentives: r,
-                ),
-              ),
+              (QueryList<Incentive> r) =>
+                  emit(state.copyWith(queryIncentives: r)),
             ),
           );
     } catch (e) {
@@ -176,14 +139,8 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     }
   }
 
-  void updateSpecialist({
-    required User specialist,
-  }) {
-    emit(
-      state.copyWith(
-        specialist: specialist,
-      ),
-    );
+  void updateSpecialist({required User specialist}) {
+    emit(state.copyWith(specialist: specialist));
   }
 
   /// Add new contract in the first index of the list
@@ -193,7 +150,8 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     contracts.insert(0, contract);
     emit(
       state.copyWith(
-        queryContracts: state.queryContracts?.copyWith(data: contracts) ??
+        queryContracts:
+            state.queryContracts?.copyWith(data: contracts) ??
             QueryList<Contract>(data: contracts),
       ),
     );
@@ -206,7 +164,8 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     incentives.insert(0, incentive);
     emit(
       state.copyWith(
-        queryIncentives: state.queryIncentives?.copyWith(data: incentives) ??
+        queryIncentives:
+            state.queryIncentives?.copyWith(data: incentives) ??
             QueryList<Incentive>(data: incentives),
       ),
     );
@@ -216,12 +175,12 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
   void updateContracts() {
     final List<Contract> contracts =
         state.queryContracts?.data.toList() ?? <Contract>[];
-    
+
     // Set all contracts to inactive
-    final List<Contract> updatedContracts = contracts.map((Contract e) => 
-        e.copyWith(isActive: false)
-    ).toList();
-    
+    final List<Contract> updatedContracts = contracts
+        .map((Contract e) => e.copyWith(isActive: false))
+        .toList();
+
     emit(
       state.copyWith(
         queryContracts: state.queryContracts?.copyWith(data: updatedContracts),
@@ -254,16 +213,14 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     if (contractIds.isNotEmpty) {
       // Call repository to delete contract using salaryId
       await _userRepository
-          .cancelContract(
-            contractIds,
-          )
+          .cancelContract(contractIds)
           .then(
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) => errorMessage = l.message,
               (_) => null,
             ),
           );
-    }else{
+    } else {
       errorMessage = LocaleKeys.error_happened.tr();
     }
 

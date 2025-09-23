@@ -48,7 +48,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   final ReservationRepository _reservationRepository;
   final ServicesRepository _servicesRepository;
   final UserRepository _userRepository;
-  final bool isDemoMode;
   final String? reservationId;
   final AppServices _appServices;
   final UserSettingsCubit _userSettingsCubit;
@@ -61,7 +60,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     this._reservationRepository,
     this._servicesRepository,
     this._userRepository, {
-    required this.isDemoMode,
     this.reservationId,
     Reservation? reservation,
     Client? client,
@@ -74,9 +72,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
            cashierMode: reservation == null
                ? _userSettingsCubit.state.userPreferences.isCashierModeEnabled
                : false,
-           moduleStatus: isDemoMode
-               ? RequestStatus.ready
-               : RequestStatus.loading,
+           moduleStatus: RequestStatus.loading,
            selectedTime: reservation?.startTime ?? DateTime.now(),
            selectedSpecialistId: reservation?.specialistId,
            selectedServices: reservation?.services ?? <Service>[],
@@ -406,10 +402,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     String? currentSpecialistId,
     VoidCallback? onPermissionDenied,
   }) async {
-    if (isDemoMode) {
-      return Right<String, NewReservationState>(state);
-    }
-
     /// Check if NearPay should be initialized
     /// If NearPay is not initialized, we need to initialize it.
     ///
@@ -819,53 +811,44 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       'Selected services: ${state.selectedServices.map((Service s) => s.id).join(', ')}',
     );
 
-    if (isDemoMode) {
-      return GetIt.I<AppServices>().appSettingsCache
-          .addReservation(newReservation)
-          .then((bool value) {
-            emit(state.copyWith(requestStatus: RequestStatus.success));
-            return Right<String, Reservation>(newReservation);
-          });
-    } else {
-      return _reservationRepository
-          .createReservation(
-            reservation: newReservation,
-            // Pass client if client data is enabled and client exists
-            client: state.isClintDataEnabled ? state.client : null,
-            payViaNearpay: payViaNearpay,
-          )
-          .then(
-            (
-              Either<ApiException, Tuple2<Reservation, Client?>> value,
-            ) => value.fold(
-              (ApiException l) {
-                emit(state.copyWith(requestStatus: RequestStatus.failure));
-                return Left<String, Reservation>(l.message);
-              },
-              (Tuple2<Reservation, Client?> result) async {
-                final Reservation newReservation = result.value1.copyWith(
-                  services: state.selectedServices,
-                  servicesPackage: state.selectedServicesPackages,
-                  paymentStatus: payViaNearpay ? PaymentStatus.pending : null,
-                );
-                final Client? client = result.value2;
-                if (client != null) {
-                  addClientIfNotExist(client);
-                }
+    return _reservationRepository
+        .createReservation(
+          reservation: newReservation,
+          // Pass client if client data is enabled and client exists
+          client: state.isClintDataEnabled ? state.client : null,
+          payViaNearpay: payViaNearpay,
+        )
+        .then(
+          (
+            Either<ApiException, Tuple2<Reservation, Client?>> value,
+          ) => value.fold(
+            (ApiException l) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+              return Left<String, Reservation>(l.message);
+            },
+            (Tuple2<Reservation, Client?> result) async {
+              final Reservation newReservation = result.value1.copyWith(
+                services: state.selectedServices,
+                servicesPackage: state.selectedServicesPackages,
+                paymentStatus: payViaNearpay ? PaymentStatus.pending : null,
+              );
+              final Client? client = result.value2;
+              if (client != null) {
+                addClientIfNotExist(client);
+              }
 
-                // Update the reservation management cubit with the new reservation
-                emit(
-                  state.copyWith(
-                    requestStatus: RequestStatus.success,
-                    reservation: newReservation,
-                  ),
-                );
+              // Update the reservation management cubit with the new reservation
+              emit(
+                state.copyWith(
+                  requestStatus: RequestStatus.success,
+                  reservation: newReservation,
+                ),
+              );
 
-                return Right<String, Reservation>(newReservation);
-              },
-            ),
-          );
-    }
+              return Right<String, Reservation>(newReservation);
+            },
+          ),
+        );
   }
 
   void addClientIfNotExist(Client client) {

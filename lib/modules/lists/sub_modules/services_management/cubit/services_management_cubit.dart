@@ -8,7 +8,6 @@ import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
-import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
@@ -22,17 +21,15 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
   final UserSettingsCubit _userSettingsCubit;
   final ServicesRepository _servicesRepository;
   final AppSettingsCache _appSettingsCache;
-  final bool isDemoMode;
 
   ServicesManagementCubit({
     required UserSettingsCubit userSettingsCubit,
     required ServicesRepository servicesRepository,
     required AppSettingsCache appSettingsCache,
-    required this.isDemoMode,
-  })  : _userSettingsCubit = userSettingsCubit,
-        _appSettingsCache = appSettingsCache,
-        _servicesRepository = servicesRepository,
-        super(const ServicesManagementState());
+  }) : _userSettingsCubit = userSettingsCubit,
+       _appSettingsCache = appSettingsCache,
+       _servicesRepository = servicesRepository,
+       super(const ServicesManagementState());
 
   Future<void> init(UserPreferences userPreferences) async {
     emit(state.copyWith(commonServices: AppStrings.servicesTypes));
@@ -40,56 +37,45 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
   }
 
   Future<void> getAllServices(UserPreferences userPreferences) async {
-    if (isDemoMode) {
-      emit(
-        state.copyWith(
-          moduleStatus: RequestStatus.success,
-          selectedServices: DummyData.services,
-          selectedServicePackages: DummyData.servicesPackages,
-        ),
-      );
-    } else {
-      emit(state.copyWith(moduleStatus: RequestStatus.loading));
+    emit(state.copyWith(moduleStatus: RequestStatus.loading));
 
-      try {
-        List<Service> services = <Service>[];
-        List<ServicesPackage> servicesPackages = <ServicesPackage>[];
+    try {
+      List<Service> services = <Service>[];
+      List<ServicesPackage> servicesPackages = <ServicesPackage>[];
 
-        // Get all services and service packages
-        await Future.wait(<Future<List<Object>?>>[
-          _servicesRepository
-              .getAllServices(userPreferences: userPreferences)
-              .then(
-                (Either<ApiException, List<Service>> value) => value.fold(
-                  (ApiException l) => null,
-                  (List<Service> r) => services = r,
-                ),
+      // Get all services and service packages
+      await Future.wait(<Future<List<Object>?>>[
+        _servicesRepository
+            .getAllServices(userPreferences: userPreferences)
+            .then(
+              (Either<ApiException, List<Service>> value) => value.fold(
+                (ApiException l) => null,
+                (List<Service> r) => services = r,
               ),
-          _servicesRepository
-              .getAllServicesPackages(userPreferences: userPreferences)
-              .then(
-                (Either<ApiException, List<ServicesPackage>> value) =>
-                    value.fold(
-                  (ApiException l) => null,
-                  (List<ServicesPackage> r) => servicesPackages = r,
-                ),
-              ),
-        ]);
-
-        if (!isClosed) {
-          emit(
-            state.copyWith(
-              moduleStatus: RequestStatus.success,
-              selectedServices: services,
-              selectedServicePackages: servicesPackages,
-              isNewSalon: services.isEmpty,
             ),
-          );
-        }
-      } catch (e) {
-        logger.e('Error getting services: $e');
-        emit(state.copyWith(moduleStatus: RequestStatus.failure));
+        _servicesRepository
+            .getAllServicesPackages(userPreferences: userPreferences)
+            .then(
+              (Either<ApiException, List<ServicesPackage>> value) => value.fold(
+                (ApiException l) => null,
+                (List<ServicesPackage> r) => servicesPackages = r,
+              ),
+            ),
+      ]);
+
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            moduleStatus: RequestStatus.success,
+            selectedServices: services,
+            selectedServicePackages: servicesPackages,
+            isNewSalon: services.isEmpty,
+          ),
+        );
       }
+    } catch (e) {
+      logger.e('Error getting services: $e');
+      emit(state.copyWith(moduleStatus: RequestStatus.failure));
     }
   }
 
@@ -102,24 +88,19 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
     updateService(newService);
 
     _servicesRepository
-        .updateService(
-          serviceId: service.id,
-          isActive: isActive,
-        )
+        .updateService(serviceId: service.id, isActive: isActive)
         .then(
-          (Either<ApiException, void> value) => value.fold(
-            (ApiException l) {
-              // Revert the change
-              updateService(service);
-            },
-            (r) => null,
-          ),
+          (Either<ApiException, void> value) => value.fold((ApiException l) {
+            // Revert the change
+            updateService(service);
+          }, (r) => null),
         );
   }
 
   void setServicePackageStatus(ServicesPackage servicePackage, bool isActive) {
-    final ServicesPackage newServicePackage =
-        servicePackage.copyWith(isActive: isActive);
+    final ServicesPackage newServicePackage = servicePackage.copyWith(
+      isActive: isActive,
+    );
 
     // Update the state
     updateServicePackage(newServicePackage);
@@ -130,13 +111,10 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
           isActive: isActive,
         )
         .then(
-          (Either<ApiException, void> value) => value.fold(
-            (ApiException l) {
-              // Revert the change
-              updateServicePackage(servicePackage);
-            },
-            (r) => null,
-          ),
+          (Either<ApiException, void> value) => value.fold((ApiException l) {
+            // Revert the change
+            updateServicePackage(servicePackage);
+          }, (r) => null),
         );
   }
 
@@ -150,7 +128,8 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
       newSelectedServices.insert(index, service);
 
       final UserPreferences newAppSettings = _userSettingsCubit
-          .state.userPreferences
+          .state
+          .userPreferences
           .copyWith(serviceOrder: newSelectedServices.getOrderMap());
 
       emit(state.copyWith(selectedServices: newSelectedServices));
@@ -169,17 +148,20 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
     try {
       final int index = newIndex < oldIndex ? newIndex : newIndex - 1;
 
-      final List<ServicesPackage> newSelectedServicePackages =
-          state.selectedServicePackages.toList();
+      final List<ServicesPackage> newSelectedServicePackages = state
+          .selectedServicePackages
+          .toList();
 
-      final ServicesPackage servicePackage =
-          newSelectedServicePackages.removeAt(oldIndex);
+      final ServicesPackage servicePackage = newSelectedServicePackages
+          .removeAt(oldIndex);
       newSelectedServicePackages.insert(index, servicePackage);
 
-      final UserPreferences newAppSettings =
-          _userSettingsCubit.state.userPreferences.copyWith(
-        servicePackageOrder: newSelectedServicePackages.getOrderMap(),
-      );
+      final UserPreferences newAppSettings = _userSettingsCubit
+          .state
+          .userPreferences
+          .copyWith(
+            servicePackageOrder: newSelectedServicePackages.getOrderMap(),
+          );
 
       emit(state.copyWith(selectedServicePackages: newSelectedServicePackages));
 
@@ -193,28 +175,25 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
     }
   }
 
-  void addNewService(Service service, {
-    String? serviceKey,
-  }) {
+  void addNewService(Service service, {String? serviceKey}) {
     final List<Service> newSelectedServices = state.selectedServices.toList();
     newSelectedServices.add(service);
 
     // If serviceKey is provided, remove it from commonServices
     if (serviceKey != null && state.commonServices.contains(serviceKey)) {
-      final List<String> updatedCommonServices =
-          state.commonServices.where((String key) => key != serviceKey).toList();
+      final List<String> updatedCommonServices = state.commonServices
+          .where((String key) => key != serviceKey)
+          .toList();
       emit(state.copyWith(commonServices: updatedCommonServices));
     }
 
     emit(state.copyWith(selectedServices: newSelectedServices));
   }
 
-
   Future<Either<String, Service>> createService(
     Service service, {
-      String? serviceKey,
-    }
-  ) async {
+    String? serviceKey,
+  }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
     return _servicesRepository
@@ -236,16 +215,18 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
   }
 
   void addNewServicePackage(ServicesPackage servicePackage) {
-    final List<ServicesPackage> newSelectedServicePackages =
-        state.selectedServicePackages.toList();
+    final List<ServicesPackage> newSelectedServicePackages = state
+        .selectedServicePackages
+        .toList();
     newSelectedServicePackages.add(servicePackage);
 
     emit(state.copyWith(selectedServicePackages: newSelectedServicePackages));
   }
 
   void updateService(Service service) {
-    final int serviceIndex = state.selectedServices
-        .indexWhere((Service element) => element.id == service.id);
+    final int serviceIndex = state.selectedServices.indexWhere(
+      (Service element) => element.id == service.id,
+    );
 
     if (serviceIndex == -1) {
       return;
@@ -266,8 +247,9 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
       return;
     }
 
-    final List<ServicesPackage> newSelectedServicePackages =
-        state.selectedServicePackages.toList();
+    final List<ServicesPackage> newSelectedServicePackages = state
+        .selectedServicePackages
+        .toList();
     newSelectedServicePackages[servicePackageIndex] = servicePackage;
 
     emit(state.copyWith(selectedServicePackages: newSelectedServicePackages));
@@ -285,31 +267,19 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
   }
 
   Future<void> _getPackages(UserPreferences userPreferences) async {
-    if (isDemoMode) {
-      emit(
-        state.copyWith(
-          selectedServicePackages: DummyData.servicesPackages,
-        ),
-      );
-    } else {
-      List<ServicesPackage> servicesPackages = <ServicesPackage>[];
+    List<ServicesPackage> servicesPackages = <ServicesPackage>[];
 
-      await _servicesRepository
-          .getAllServicesPackages(userPreferences: userPreferences)
-          .then(
-            (Either<ApiException, List<ServicesPackage>> value) => value.fold(
-              (ApiException l) => throw l,
-              (List<ServicesPackage> r) => servicesPackages = r,
-            ),
-          );
-
-      if (!isClosed) {
-        emit(
-          state.copyWith(
-            selectedServicePackages: servicesPackages,
+    await _servicesRepository
+        .getAllServicesPackages(userPreferences: userPreferences)
+        .then(
+          (Either<ApiException, List<ServicesPackage>> value) => value.fold(
+            (ApiException l) => throw l,
+            (List<ServicesPackage> r) => servicesPackages = r,
           ),
         );
-      }
+
+    if (!isClosed) {
+      emit(state.copyWith(selectedServicePackages: servicesPackages));
     }
   }
 
@@ -320,21 +290,23 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
   }
 
   void _updatePackagesLocally(Service updatedService) {
-    final List<ServicesPackage> updatedPackages =
-        state.selectedServicePackages.map((ServicesPackage package) {
-      final int serviceIndex = package.services.indexWhere(
-        (Service service) => service.id == updatedService.id,
-      );
+    final List<ServicesPackage> updatedPackages = state.selectedServicePackages
+        .map((ServicesPackage package) {
+          final int serviceIndex = package.services.indexWhere(
+            (Service service) => service.id == updatedService.id,
+          );
 
-      if (serviceIndex != -1) {
-        final List<Service> updatedServices =
-            List<Service>.from(package.services);
-        updatedServices[serviceIndex] = updatedService;
+          if (serviceIndex != -1) {
+            final List<Service> updatedServices = List<Service>.from(
+              package.services,
+            );
+            updatedServices[serviceIndex] = updatedService;
 
-        return package.setNewServices(updatedServices);
-      }
-      return package;
-    }).toList();
+            return package.setNewServices(updatedServices);
+          }
+          return package;
+        })
+        .toList();
 
     emit(state.copyWith(selectedServicePackages: updatedPackages));
   }

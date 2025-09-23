@@ -10,6 +10,6 @@ class SubscriptionGuard extends AutoRouteGuard {
     final SalonStatus salonStatus =
         appServices.salon?.status ?? SalonStatus.active;
 
-    resolver.next(salonStatus.isActive || salonStatus.isDemo);
+    resolver.next(salonStatus.isActive);
   }
 }

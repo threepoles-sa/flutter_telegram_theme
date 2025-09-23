@@ -146,8 +146,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                       ),
                       PosRepository(apiBaseHelper: apiBaseHelper),
                       appServices,
-                      appServices.appSettingsCache,
-                      isDemoMode: salon.status.isDemo,
                       currentUser: user,
                     );
 

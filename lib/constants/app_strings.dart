@@ -63,6 +63,7 @@ final class AppStrings {
   static const String googleMapBGImage = 'assets/images/google_maps.png';
   static const String successLottie = 'assets/images/success_lottie.json';
   static const String errorLottie = 'assets/images/error_lottie.json';
+  static const String shareLottie = 'assets/lottie/share.json';
   static const String contactlessPaymentImage =
       'assets/images/contactlesspayment-svgrepo-com.svg';
 

@@ -334,7 +334,6 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                   apiBaseHelper: GetIt.I<ApiBaseHelper>(),
                 ),
                 specialist: widget.specialist,
-                isDemoMode: salon.status.isDemo,
               ),
             ),
             BlocProvider<UserSettingsCubit>.value(

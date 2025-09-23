@@ -4,12 +4,10 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/products_list.dart';
-import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/product.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
@@ -24,144 +22,127 @@ part 'new_purchase_state.dart';
 class NewPurchaseCubit extends Cubit<NewPurchaseState> {
   final PurchasesRepository _purchasesRepository;
   final UserRepository _userRepository;
-  final bool isDemoMode;
 
   NewPurchaseCubit(
     this._purchasesRepository,
     this._userRepository, {
-    required this.isDemoMode,
     User? selectedBeneficiary,
   }) : super(
-          NewPurchaseState(
-            activeIndex: 0,
-            moduleStatus: RequestStatus.loading,
-            selectedBeneficiary: selectedBeneficiary,
-            purchasedTime: DateTime.now(),
-            purchasedDate: DateTime.now(),
-            selectedCountry: CountryHelper.getInitialPhoneCountry(),
-          ),
-        );
+         NewPurchaseState(
+           activeIndex: 0,
+           moduleStatus: RequestStatus.loading,
+           selectedBeneficiary: selectedBeneficiary,
+           purchasedTime: DateTime.now(),
+           purchasedDate: DateTime.now(),
+           selectedCountry: CountryHelper.getInitialPhoneCountry(),
+         ),
+       );
 
   /// Retrieve the list of suppliers & users
   Future<bool> initModule() async {
-    if (isDemoMode) {
+    try {
+      List<Supplier> suppliers = <Supplier>[];
+      List<User> users = <User>[];
+
+      await Future.wait(<Future<Either<ApiException, List<Object>>>>[
+        _purchasesRepository.getSuppliers().then(
+          (Either<ApiException, List<Supplier>> value) => value.fold(
+            (ApiException error) {
+              emit(state.copyWith(moduleStatus: RequestStatus.failure));
+              return Left<ApiException, List<Object>>(error);
+            },
+            (List<Supplier> value) {
+              suppliers = value;
+              return Right<ApiException, List<Object>>(value);
+            },
+          ),
+        ),
+        _userRepository
+            .getFilteredUsers(
+              statuses: <String>[ElementStatus.active.name],
+              roles: <String>[],
+            )
+            .then(
+              (Either<ApiException, List<User>> value) => value.fold(
+                (ApiException error) {
+                  emit(state.copyWith(moduleStatus: RequestStatus.failure));
+                  return Left<ApiException, List<Object>>(error);
+                },
+                (List<User> value) {
+                  users = value;
+                  return Right<ApiException, List<Object>>(value);
+                },
+              ),
+            ),
+      ]);
+
       emit(
         state.copyWith(
           moduleStatus: RequestStatus.success,
-          suppliers: DummyData.suppliers,
-          users: DummyData.users,
+          suppliers: suppliers,
+          users: users,
         ),
       );
-      return Future<bool>.value(true);
-    } else {
-      try {
-        List<Supplier> suppliers = <Supplier>[];
-        List<User> users = <User>[];
-
-        await Future.wait(<Future<Either<ApiException, List<Object>>>>[
-          _purchasesRepository.getSuppliers().then(
-                (Either<ApiException, List<Supplier>> value) => value.fold(
-                  (ApiException error) {
-                    emit(state.copyWith(moduleStatus: RequestStatus.failure));
-                    return Left<ApiException, List<Object>>(error);
-                  },
-                  (List<Supplier> value) {
-                    suppliers = value;
-                    return Right<ApiException, List<Object>>(value);
-                  },
-                ),
-              ),
-          _userRepository.getFilteredUsers(
-            statuses: <String>[ElementStatus.active.name],
-            roles: <String>[],
-          ).then(
-            (Either<ApiException, List<User>> value) => value.fold(
-              (ApiException error) {
-                emit(state.copyWith(moduleStatus: RequestStatus.failure));
-                return Left<ApiException, List<Object>>(error);
-              },
-              (List<User> value) {
-                users = value;
-                return Right<ApiException, List<Object>>(value);
-              },
-            ),
-          ),
-        ]);
-
-        emit(
-          state.copyWith(
-            moduleStatus: RequestStatus.success,
-            suppliers: suppliers,
-            users: users,
-          ),
-        );
-        return true;
-      } catch (e) {
-        logger.e(e);
-        emit(state.copyWith(moduleStatus: RequestStatus.failure));
-        return false;
-      }
+      return true;
+    } catch (e) {
+      logger.e(e);
+      emit(state.copyWith(moduleStatus: RequestStatus.failure));
+      return false;
     }
   }
 
   void setActiveIndex(int index) => emit(state.copyWith(activeIndex: index));
 
   void setSupplierName(String? name) => emit(
-        state.copyWith(
-          selectedSupplier: Supplier(
-            name: (name ?? '').trim(),
-            dialCode: state.selectedCountry.phoneCode,
-            phoneNumber: state.selectedSupplier?.phoneNumber ?? '',
-          ),
-        ),
-      );
+    state.copyWith(
+      selectedSupplier: Supplier(
+        name: (name ?? '').trim(),
+        dialCode: state.selectedCountry.phoneCode,
+        phoneNumber: state.selectedSupplier?.phoneNumber ?? '',
+      ),
+    ),
+  );
 
   void setSupplierPhoneNumber(String? phoneNumber) => emit(
-        state.copyWith(
-          selectedSupplier: Supplier(
-            name: state.selectedSupplier?.name ?? '',
-            dialCode: state.selectedCountry.phoneCode,
-            phoneNumber: (phoneNumber ?? '').trim(),
-          ),
-        ),
-      );
+    state.copyWith(
+      selectedSupplier: Supplier(
+        name: state.selectedSupplier?.name ?? '',
+        dialCode: state.selectedCountry.phoneCode,
+        phoneNumber: (phoneNumber ?? '').trim(),
+      ),
+    ),
+  );
 
   void setSupplierDialCode(Country country) => emit(
-        state.copyWith(
-          selectedCountry: country,
-          selectedSupplier: Supplier(
-            name: state.selectedSupplier?.name ?? '',
-            dialCode: country.phoneCode,
-            phoneNumber: state.selectedSupplier?.phoneNumber ?? '',
-          ),
-        ),
-      );
+    state.copyWith(
+      selectedCountry: country,
+      selectedSupplier: Supplier(
+        name: state.selectedSupplier?.name ?? '',
+        dialCode: country.phoneCode,
+        phoneNumber: state.selectedSupplier?.phoneNumber ?? '',
+      ),
+    ),
+  );
 
-  void setSupplier(Supplier? supplier) => emit(
-        state.copyWith(
-          selectedSupplier: supplier,
-        ),
-      );
+  void setSupplier(Supplier? supplier) =>
+      emit(state.copyWith(selectedSupplier: supplier));
 
   void setInvoiceNumber(String? invoiceNumber) => emit(
-        state.copyWith(
-          invoiceNumber: invoiceNumber?.trim(),
-          clearInvoiceNumber: invoiceNumber == null,
-        ),
-      );
+    state.copyWith(
+      invoiceNumber: invoiceNumber?.trim(),
+      clearInvoiceNumber: invoiceNumber == null,
+    ),
+  );
 
   void setPurchaseCategory(String? purchaseCategory) => emit(
-        state.copyWith(
-          purchaseCategory: purchaseCategory,
-          clearPurchaseCategory: purchaseCategory == null,
-        ),
-      );
+    state.copyWith(
+      purchaseCategory: purchaseCategory,
+      clearPurchaseCategory: purchaseCategory == null,
+    ),
+  );
 
-  void setSelectedBeneficiary(User? user) => emit(
-        state.copyWith(
-          selectedBeneficiary: user,
-        ),
-      );
+  void setSelectedBeneficiary(User? user) =>
+      emit(state.copyWith(selectedBeneficiary: user));
 
   void setPurchasedTime(DateTime time) =>
       emit(state.copyWith(purchasedTime: time));
@@ -252,38 +233,26 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       category: state.purchaseCategory ?? '',
       status: ElementStatus.completed,
     );
-
-    if (isDemoMode) {
-      return GetIt.I<AppServices>()
-          .appSettingsCache
-          .addPurchase(newPurchase)
-          .then(
-        (bool value) {
-          emit(state.copyWith(requestStatus: RequestStatus.success));
-          return Right<ApiException, Purchase>(newPurchase);
-        },
-      );
-    } else {
-      return _purchasesRepository.createPurchase(newPurchase).then(
-            (Either<ApiException, Purchase> value) => value.fold(
-              (ApiException error) {
-                emit(state.copyWith(requestStatus: RequestStatus.failure));
-                return Left<ApiException, Purchase>(error);
-              },
-              (Purchase value) {
-                emit(state.copyWith(requestStatus: RequestStatus.success));
-                return Right<ApiException, Purchase>(
-                  value,
-                );
-              },
-            ),
-          );
-    }
+    return _purchasesRepository
+        .createPurchase(newPurchase)
+        .then(
+          (Either<ApiException, Purchase> value) => value.fold(
+            (ApiException error) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+              return Left<ApiException, Purchase>(error);
+            },
+            (Purchase value) {
+              emit(state.copyWith(requestStatus: RequestStatus.success));
+              return Right<ApiException, Purchase>(value);
+            },
+          ),
+        );
   }
 
   void addUser(User user) {
-    final List<User> availableUsers =
-        state.users != null ? List<User>.from(state.users!) : <User>[];
+    final List<User> availableUsers = state.users != null
+        ? List<User>.from(state.users!)
+        : <User>[];
 
     // Check if the specialist already exists in the available users
     if (availableUsers.any((User u) => u.id == user.id)) {
@@ -294,20 +263,15 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
     // If it does not exist, add the specialist to the available users
     availableUsers.add(user);
 
-    emit(
-      state.copyWith(
-        users: availableUsers,
-      ),
-    );
+    emit(state.copyWith(users: availableUsers));
   }
-
 
   @override
   Future<void> close() {
-    if(GetIt.I.isRegistered<NewPurchaseCubit>()) {
+    if (GetIt.I.isRegistered<NewPurchaseCubit>()) {
       GetIt.I.unregister<NewPurchaseCubit>();
     }
-    
+
     return super.close();
   }
 }

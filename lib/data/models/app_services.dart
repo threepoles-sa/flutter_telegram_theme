@@ -519,33 +519,6 @@ class AppServicesImplementation extends AppServices {
           CustomBottomSheet.showSubscriptionBottomSheet(context);
         }
         break;
-
-      case SalonStatus.demo:
-        switch (action) {
-          case FunctionAction.addReservation:
-            if (appSettingsCache.getReservationList().length >= 5) {
-              isActionAccessible = false;
-            }
-            break;
-          case FunctionAction.addPurchase:
-            if (appSettingsCache.getPurchasesList().length >= 5) {
-              isActionAccessible = false;
-            }
-            break;
-          case FunctionAction.other:
-            isActionAccessible = false;
-            break;
-          case FunctionAction.localAction:
-            isActionAccessible = true;
-            break;
-          default:
-            break;
-        }
-        // Show demo mode sheet
-        if (!isActionAccessible && context != null && showSheet) {
-          CustomBottomSheet.showDemoBottomSheet(context);
-        }
-        break;
       case SalonStatus.inactive:
         isActionAccessible = false;
         // Show inactive mode sheet

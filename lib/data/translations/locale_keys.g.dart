@@ -462,7 +462,6 @@ abstract class LocaleKeys {
   static const salary_only = 'salary_only';
   static const salary = 'salary';
   static const max_value_is_100 = 'max_value_is_100';
-  static const example = 'example';
   static const total_income = 'total_income';
   static const total_purchases = 'total_purchases';
   static const income = 'income';
@@ -828,10 +827,6 @@ abstract class LocaleKeys {
       'delete_account_confirmation_message';
   static const delete_account_message = 'delete_account_message';
   static const deleted_data_includes = 'deleted_data_includes';
-  static const demo_mode_warning_title = 'demo_mode_warning_title';
-  static const demo_mode_warning_message = 'demo_mode_warning_message';
-  static const you_are_in_demo_mode = 'you_are_in_demo_mode';
-  static const demo_mode_explanation = 'demo_mode_explanation';
   static const inactive_title = 'inactive_title';
   static const inactive_description = 'inactive_description';
   static const start_real_mode = 'start_real_mode';
@@ -1156,6 +1151,9 @@ abstract class LocaleKeys {
   static const force_update_desc = 'force_update_desc';
   static const quick_time = 'quick_time';
   static const advanced_time = 'advanced_time';
+  static const invite_benefits = 'invite_benefits';
+  static const link_copied = 'link_copied';
+  static const copy_link = 'copy_link';
   static const subscriptions = 'subscriptions';
   static const manage_subscription = 'manage_subscription';
   static const most_popular = 'most_popular';

@@ -436,9 +436,7 @@ class _IntroViewState extends State<IntroView> {
                 return;
               }
 
-              if (appServices?.salon?.status.isDemo ?? false) {
-                CustomBottomSheet.showDemoBottomSheet(context);
-              } else if (appServices?.salon?.status.isSubscriptionExpired ??
+              if (appServices?.salon?.status.isSubscriptionExpired ??
                   false) {
                 CustomBottomSheet.showSubscriptionBottomSheet(context);
               } else {
