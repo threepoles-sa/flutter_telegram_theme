@@ -32,6 +32,7 @@ final class Endpoints {
   static const String workingHours = '$salons/workingHours';
   static const String updatePhoneNumber = '$users/mobileNumbers/update';
   static const String verifyNewPhoneNumber = '$users/mobileNumbers/verify';
+  static const String subscriptionPlans = '/subscriptionPlans';
 
   // POS Endpoints
   // static const String registerPosDevice = '/nearpay/devices';

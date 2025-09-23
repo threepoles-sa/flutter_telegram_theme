@@ -7,10 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:lottie/lottie.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/components/plan_benefit_item.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/benefit_category.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/components/benefits_card.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
 
@@ -24,14 +26,12 @@ class PremiumHelper {
   static void wrapMethodWithPremium(
     VoidCallback original, {
     required BuildContext context,
-    required String description,
   }) {
     if (isPremiumUser) {
       original.call();
     } else {
       showPremiumSheet(
         context,
-        description: description,
         canSubscribe: GetIt.I<AppServices>().user?.role.isAdmin ?? false,
       );
     }
@@ -40,143 +40,188 @@ class PremiumHelper {
   /// Shows the premium feature sheet
   static Future<dynamic> showPremiumSheet(
     BuildContext context, {
-    required String description,
     required bool canSubscribe,
-  }) =>
-      CustomBottomSheet.show(
-        context,
-        isScrollControlled: true,
-        title: LocaleKeys.get_the_feature.tr(),
-        confirmText: LocaleKeys.show_more.tr(),
-        onConfirm: canSubscribe
-            ? (BuildContext sheetContext) {
-                context.pop();
-                context.pushRoute(SubscriptionsRoute());
-              }
-            : null,
-        widget: (BuildContext context) => SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                // Premium icon
-                Center(
-                  child: Lottie.asset(
-                    AppStrings.premiumLottie,
-                    height: 150,
-                    width: 150,
-                    repeat: false,
-                    frameRate: FrameRate.max,
-                  ),
-                ),
+  }) => CustomBottomSheet.show(
+    context,
+    isScrollControlled: true,
+    title: LocaleKeys.get_the_feature.tr(),
+    confirmText: LocaleKeys.show_more.tr(),
+    onConfirm: canSubscribe
+        ? (BuildContext sheetContext) {
+            context.pop();
+            context.pushRoute(SubscriptionsRoute());
+          }
+        : null,
+    widget: (BuildContext context) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: <Widget>[
+        // Premium icon
+        Lottie.asset(
+          AppStrings.premiumLottie,
+          height: 150,
+          width: 150,
+          repeat: false,
+          frameRate: FrameRate.max,
+        ),
 
-                const SizedBox(height: 20),
+        const SizedBox(height: 20),
 
-                // Feature description
-                Text(
-                  description,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w500,
-                      ),
-                  textAlign: TextAlign.center,
-                ),
+        // Localized fixed description
+        Text(
+          LocaleKeys.premium_sheet_description.tr(),
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurface,
+            fontWeight: FontWeight.w500,
+          ),
+          textAlign: TextAlign.center,
+        ),
 
-                const SizedBox(height: 24),
+        const SizedBox(height: 24),
 
-                // Premium benefits header
-                Row(
-                  children: <Widget>[
-                    Icon(
-                      Icons.star_rounded,
-                      color: Theme.of(context).colorScheme.primary,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        LocaleKeys.premium_benefits_header.tr(),
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              fontWeight: FontWeight.w600,
-                            ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-
-                // Premium benefits list
-                ..._buildPremiumBenefitsList(context).map(
-                  (Widget widget) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: widget,
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-              ],
+        Expanded(
+          child: BenefitsCard(
+            categories: getBenefitCategories(
+              languageCode: context.locale.languageCode,
             ),
           ),
         ),
-      );
+      ],
+    ),
+  );
 
-  static List<Widget> _buildPremiumBenefitsList(BuildContext context) {
-    List<String> benefits = <String>[];
-
+  static List<BenefitCategory> getBenefitCategories({
+    required String languageCode,
+  }) {
     try {
-      final String benefitsJson =
-          FirebaseRemoteConfig.instance.getString('paid_plain_features');
-
-      if (benefitsJson.isNotEmpty) {
-        final Map<String, dynamic> benefitsMap = jsonDecode(benefitsJson);
-
-        final String currentLocale = context.locale.languageCode;
-
-        final List<dynamic>? localizedBenefits =
-            benefitsMap[currentLocale] ?? benefitsMap['en'];
-
-        if (localizedBenefits != null) {
-          benefits = localizedBenefits.cast<String>();
-        }
+      final Map<String, dynamic> sourceJson =
+          _tryGetRemoteBenefitsJson() ?? _fallbackBenefitsMap();
+      final List<BenefitCategory> fromRc = _buildCategoriesSafe(
+        sourceJson,
+        languageCode,
+      );
+      if (fromRc.isNotEmpty) {
+        return fromRc;
       }
     } catch (_) {}
 
-    if (benefits.isEmpty) {
-      final Map<String, List<String>> fallbackBenefits = <String, List<String>>{
-        'en': <String>[
-          'Advanced supervisory permissions and role management',
-          'Comprehensive contract management and recruitment tracking',
-          'Detailed financial reports and analytics',
-          'Custom service packages and pricing bundles',
-          'Multi-account management for salons',
-          'Advanced reports and custom date filtering',
-        ],
-        'ar': <String>[
-          'صلاحيات إشرافية متقدمة وإدارة الأدوار',
-          'إدارة شاملة للعقود وتتبع التوظيف',
-          'تقارير مالية مفصلة وتحليلات',
-          'حزم خدمات مخصصة وحزم تسعير',
-          'إدارة حسابات متعددة للصالونات',
-          'تقارير متقدمة وتصفية تواريخ مخصصة',
-        ],
-      };
+    return _buildCategoriesSafe(_fallbackBenefitsMap(), languageCode);
+  }
 
-      final String currentLocale = context.locale.languageCode;
-      benefits = fallbackBenefits[currentLocale] ?? fallbackBenefits['en']!;
+  static Map<String, dynamic> _fallbackBenefitsMap() {
+    try {
+      final Object? decoded = jsonDecode(_benefitsFallbackJson);
+      if (decoded is Map<String, dynamic>) {
+        return decoded;
+      }
+    } catch (_) {}
+    return <String, dynamic>{};
+  }
+
+  static List<BenefitCategory> _buildCategoriesSafe(
+    Map<String, dynamic> source,
+    String languageCode,
+  ) {
+    final String current = languageCode.toLowerCase();
+    final Object? raw = source[current] ?? source['en'];
+    if (raw is! Map<String, dynamic>) {
+      return <BenefitCategory>[];
     }
 
-    return benefits
-        .map(
-          (String benefit) => PlanBenefitItem(benefit: benefit),
-        )
-        .toList();
+    final Map<String, dynamic> perLang = raw;
+    final List<BenefitCategory> categories = <BenefitCategory>[];
+    perLang.forEach((String title, Object? value) {
+      if (value is Map<String, dynamic>) {
+        try {
+          categories.add(BenefitCategory.fromMap(title, value));
+        } catch (_) {}
+      }
+    });
+    return categories;
   }
+
+  static Map<String, dynamic>? _tryGetRemoteBenefitsJson() {
+    try {
+      final String value = FirebaseRemoteConfig.instance.getString(
+        RemoteConfigKeys.paidPlanFeatures,
+      );
+      if (value.isNotEmpty) {
+        final Object? decoded = jsonDecode(value);
+        if (decoded is Map<String, dynamic>) {
+          return decoded;
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  static const String _benefitsFallbackJson = '''{
+  "en": {
+    "Management": {
+      "benefits": [
+        "Supervisor Authority for Specialists",
+        "Specialist Contracts",
+        "Specialist Incentives & Deductions",
+        "Service Packages/Bundles Management"
+      ],
+      "color": "D95E3B",
+      "icon": "management_icon"
+    }, 
+    "Payments": {
+      "benefits": [
+        "Send Client Invoices via WhatsApp (Automatic Sending)"
+      ],
+      "color": "2E8B57",
+      "icon": "payments_icon"
+    }, 
+    "Reports & Analytics": {
+      "benefits": [
+        "Detailed Specialist Reports"
+      ],
+      "color": "3B6BD9",
+      "icon": "reports_icon"
+    }, 
+    "Settings": {
+      "benefits": [
+        "Quick Account Switching"
+      ],
+      "color": "C94C9C",
+      "icon": "settings_icon"
+    }
+  },
+  "ar": {
+    "الإدارة": {
+      "benefits": [
+        "صلاحيات إشرافية متقدمة وإدارة الأدوار",
+        "إدارة شاملة للعقود وتتبع التوظيف",
+        "تقارير مالية مفصلة وتحليلات",
+        "حزم خدمات مخصصة وحزم تسعير",
+        "إدارة حسابات متعددة للصالونات"
+      ],
+      "color": "D95E3B",
+      "icon": "management_icon"
+    },
+    "المدفوعات": {
+      "benefits": [
+        "إرسال فواتير العملاء عبر واتساب (إرسال تلقائي)"
+      ],
+      "color": "2E8B57",
+      "icon": "payments_icon"
+    },
+    "التقارير والتحليلات": {
+      "benefits": [
+        "تقارير متقدمة وتصفية تواريخ مخصصة"
+      ],
+      "color": "3B6BD9",
+      "icon": "reports_icon"
+    },
+    "الإعدادات": {
+      "benefits": [
+        "تبديل سريع بين الحسابات"
+      ],
+      "color": "C94C9C",
+      "icon": "settings_icon"
+    }
+  }
+}''';
 }

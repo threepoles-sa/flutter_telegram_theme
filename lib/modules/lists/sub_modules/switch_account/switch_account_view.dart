@@ -48,11 +48,11 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
 
   final SliverGridDelegateWithFixedCrossAxisCount gridSettings =
       const SliverGridDelegateWithFixedCrossAxisCount(
-    crossAxisCount: 2,
-    mainAxisSpacing: 14,
-    crossAxisSpacing: 14,
-    childAspectRatio: 12 / 9,
-  );
+        crossAxisCount: 2,
+        mainAxisSpacing: 14,
+        crossAxisSpacing: 14,
+        childAspectRatio: 12 / 9,
+      );
 
   @override
   void initState() {
@@ -75,9 +75,7 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
       decoration: kLinearGradientDecoration,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(
-            LocaleKeys.switch_account.tr(),
-          ),
+          title: Text(LocaleKeys.switch_account.tr()),
           actions: <Widget>[
             // Logout button
             // If the user is not logged in, the logout button will not be displayed.
@@ -95,26 +93,22 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
           padding: kScaffoldPadding,
           child: BlocProvider<SwitchAccountCubit>(
             create: (_) {
-              final SwitchAccountCubit cubit =
-                  SwitchAccountCubit(userRepository);
+              final SwitchAccountCubit cubit = SwitchAccountCubit(
+                userRepository,
+              );
               cubit
-                  .getUsers(
-                    expectedUserId: currentUser?.id,
-                  )
+                  .getUsers(expectedUserId: currentUser?.id)
                   .then(
                     (String? value) => value != null
-                        ? CustomSnackBar.error(
-                            context,
-                            message: value,
-                          )
+                        ? CustomSnackBar.error(context, message: value)
                         : null,
                   );
 
               return cubit;
             },
             child: BlocBuilder<SwitchAccountCubit, SwitchAccountState>(
-              builder: (BuildContext context, SwitchAccountState state) => state
-                      .moduleStatus.isLoading
+              builder: (BuildContext context, SwitchAccountState state) =>
+                  state.moduleStatus.isLoading
                   ? GridView(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
@@ -127,10 +121,7 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                           padding: const EdgeInsets.all(16),
                           decoration: const ShapeDecoration(
                             shape: RoundedRectangleBorder(
-                              side: BorderSide(
-                                width: 1,
-                                color: kWhiteColor200,
-                              ),
+                              side: BorderSide(width: 1, color: kWhiteColor200),
                               borderRadius: kDefaultRadius,
                             ),
                           ),
@@ -148,9 +139,7 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                   height: 60,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: Colors.black.withOpacity(
-                                      0.04,
-                                    ),
+                                    color: Colors.black.withOpacity(0.04),
                                   ),
                                 ),
                               ),
@@ -164,13 +153,9 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                   width: 80,
                                   height: 16,
                                   decoration: BoxDecoration(
-                                    color: Colors.black.withOpacity(
-                                      0.04,
-                                    ),
+                                    color: Colors.black.withOpacity(0.04),
                                     borderRadius: const BorderRadius.all(
-                                      Radius.circular(
-                                        6,
-                                      ),
+                                      Radius.circular(6),
                                     ),
                                   ),
                                 ),
@@ -185,13 +170,9 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                   width: 120,
                                   height: 16,
                                   decoration: BoxDecoration(
-                                    color: Colors.black.withOpacity(
-                                      0.04,
-                                    ),
+                                    color: Colors.black.withOpacity(0.04),
                                     borderRadius: const BorderRadius.all(
-                                      Radius.circular(
-                                        6,
-                                      ),
+                                      Radius.circular(6),
                                     ),
                                   ),
                                 ),
@@ -209,14 +190,11 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                       verticalGridSpacing: kVerticalGridSpacingRGL,
                       verticalGridMargin: kVerticalGridMargin,
                       horizontalGridMargin: 0,
-                      builder: (
-                        BuildContext context,
-                        List<Widget> children,
-                      ) =>
+                      builder: (BuildContext context, List<Widget> children) =>
                           ListView(
-                        physics: const BouncingScrollPhysics(),
-                        children: children,
-                      ),
+                            physics: const BouncingScrollPhysics(),
+                            children: children,
+                          ),
                       gridItems: state.users
                           .map(
                             (User user) => GestureDetector(
@@ -250,10 +228,12 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                               dialCode: user.dialCode ?? '',
                                               phoneNumber:
                                                   user.phoneNumber ?? '',
-                                              otp: data['otp'] ??
+                                              otp:
+                                                  data['otp'] ??
                                                   data['code'] as String? ??
                                                   '',
-                                              objectId: data['object_id']
+                                              objectId:
+                                                  data['object_id']
                                                       as String? ??
                                                   '',
                                             ),
@@ -263,35 +243,43 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
 
                                         return false;
                                       },
-                                      onSubmitForm: (
-                                        String? password,
-                                        bool isViaQuickLogin,
-                                      ) async {
-                                        // Unregister the cubits and onInitialized object.
-                                        if (GetIt.I.isRegistered<
-                                            ReservationManagementCubit>()) {
-                                          await GetIt.I.unregister<
-                                              ReservationManagementCubit>();
-                                        }
-                                        if (GetIt.I
-                                            .isRegistered<OnInitialized>()) {
-                                          await GetIt.I
-                                              .unregister<OnInitialized>();
-                                        }
+                                      onSubmitForm:
+                                          (
+                                            String? password,
+                                            bool isViaQuickLogin,
+                                          ) async {
+                                            // Unregister the cubits and onInitialized object.
+                                            if (GetIt.I
+                                                .isRegistered<
+                                                  ReservationManagementCubit
+                                                >()) {
+                                              await GetIt.I
+                                                  .unregister<
+                                                    ReservationManagementCubit
+                                                  >();
+                                            }
+                                            if (GetIt.I
+                                                .isRegistered<
+                                                  OnInitialized
+                                                >()) {
+                                              await GetIt.I
+                                                  .unregister<OnInitialized>();
+                                            }
 
-                                        // If the user has a password, navigate to the password screen.
-                                        if (!context.mounted) {
-                                          return;
-                                        }
-                                        await context
-                                            .read<SwitchAccountCubit>()
-                                            .login(
-                                              context: context,
-                                              user: user,
-                                              password: password ?? '',
-                                              isViaQuickLogin: isViaQuickLogin,
-                                            );
-                                      },
+                                            // If the user has a password, navigate to the password screen.
+                                            if (!context.mounted) {
+                                              return;
+                                            }
+                                            await context
+                                                .read<SwitchAccountCubit>()
+                                                .login(
+                                                  context: context,
+                                                  user: user,
+                                                  password: password ?? '',
+                                                  isViaQuickLogin:
+                                                      isViaQuickLogin,
+                                                );
+                                          },
                                     ),
                               child: Container(
                                 width: 100,
@@ -394,41 +382,41 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                                 LocaleKeys.salon_manager.tr(),
                                                 style: textTheme.bodyMedium
                                                     ?.copyWith(
-                                                  color: kOrangeColor,
-                                                ),
+                                                      color: kOrangeColor,
+                                                    ),
                                               ),
                                             ]
                                           : user.role.isSupervisor
-                                              ? <Widget>[
-                                                  Image.asset(
-                                                    AppStrings.supervisorIcon,
-                                                    width: 20,
-                                                    height: 20,
-                                                  ),
-                                                  horizontalSpace,
-                                                  Text(
-                                                    LocaleKeys.supervisor.tr(),
-                                                    style: textTheme.bodyMedium
-                                                        ?.copyWith(
+                                          ? <Widget>[
+                                              Image.asset(
+                                                AppStrings.supervisorIcon,
+                                                width: 20,
+                                                height: 20,
+                                              ),
+                                              horizontalSpace,
+                                              Text(
+                                                LocaleKeys.supervisor.tr(),
+                                                style: textTheme.bodyMedium
+                                                    ?.copyWith(
                                                       color: kRedColor,
                                                     ),
-                                                  ),
-                                                ]
-                                              : <Widget>[
-                                                  Image.asset(
-                                                    AppStrings.specialistIcon,
-                                                    width: 20,
-                                                    height: 20,
-                                                  ),
-                                                  horizontalSpace,
-                                                  Text(
-                                                    LocaleKeys.specialist.tr(),
-                                                    style: textTheme.bodyMedium
-                                                        ?.copyWith(
+                                              ),
+                                            ]
+                                          : <Widget>[
+                                              Image.asset(
+                                                AppStrings.specialistIcon,
+                                                width: 20,
+                                                height: 20,
+                                              ),
+                                              horizontalSpace,
+                                              Text(
+                                                LocaleKeys.specialist.tr(),
+                                                style: textTheme.bodyMedium
+                                                    ?.copyWith(
                                                       color: kBlackColor900,
                                                     ),
-                                                  ),
-                                                ],
+                                              ),
+                                            ],
                                     ),
 
                                     // kVerticalSpace,
@@ -439,7 +427,7 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                           )
                           .toList(),
                     ),
-            ).withPremiumOverlay(description: LocaleKeys.premium_account_switching.tr()),
+            ).withPremiumOverlay(),
           ),
         ),
       ),

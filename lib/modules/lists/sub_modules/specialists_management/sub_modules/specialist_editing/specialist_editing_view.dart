@@ -899,9 +899,6 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                             .changeSupervisorStatus(value);
                                   },
                                   context: context,
-                                  description: LocaleKeys
-                                      .premium_specialist_editing_supervisor
-                                      .tr(),
                                 ),
                               ),
                             ),
@@ -1160,10 +1157,6 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                               },
                                                               context:
                                                                   sheetContext,
-                                                              description:
-                                                                  LocaleKeys
-                                                                      .premium_contract_creation
-                                                                      .tr(),
                                                             ),
                                                             child: Text(
                                                               LocaleKeys

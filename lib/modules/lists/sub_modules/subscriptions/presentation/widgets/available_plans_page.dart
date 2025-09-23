@@ -1,9 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/cubit/subscriptions_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/cubit/subscriptions_state.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/components/benefits_card.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/components/manage_subscription_button.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/components/plan_item_card.dart';
 import 'package:salon_template/widgets/error_state_widget.dart';
@@ -28,10 +30,7 @@ class _AvailablePlansPageState extends State<AvailablePlansPage>
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(
-      viewportFraction: 0.85,
-      initialPage: 0,
-    );
+    _pageController = PageController(viewportFraction: 0.85, initialPage: 0);
   }
 
   @override
@@ -57,8 +56,8 @@ class _AvailablePlansPageState extends State<AvailablePlansPage>
         } else {
           final List<SubscriptionModel> plans =
               state.availablePlansStatus.isLoading
-                  ? SubscriptionModel.fakeSubscriptions
-                  : state.availablePlans;
+              ? SubscriptionModel.fakeSubscriptions
+              : state.availablePlans;
 
           return Skeletonizer(
             enabled: state.availablePlansStatus.isLoading,
@@ -70,36 +69,43 @@ class _AvailablePlansPageState extends State<AvailablePlansPage>
                 child: Column(
                   children: <Widget>[
                     const SizedBox(height: 16),
-                    // Plans carousel
-                    Expanded(
-                      child: Column(
-                        children: <Widget>[
-                          Expanded(
-                            child: PageView.builder(
-                              key: const PageStorageKey<String>(
-                                'available_plans_page_view',
-                              ),
-                              controller: _pageController,
-                              itemCount: plans.length,
-                              itemBuilder: (BuildContext context, int index) {
-                                final SubscriptionModel plan = plans[index];
-                                return GestureDetector(
-                                  onTap: () {
-                                    _pageController.animateToPage(
-                                      index,
-                                      duration:
-                                          const Duration(milliseconds: 300),
-                                      curve: Curves.easeInOut,
-                                    );
-                                  },
-                                  child: PlanItemCard(
-                                    subscriptionModel: plan,
-                                  ),
-                                );
-                              },
+
+                    SizedBox(
+                      height: 150,
+                      child: PageView.builder(
+                        key: const PageStorageKey<String>(
+                          'available_plans_page_view',
+                        ),
+                        controller: _pageController,
+                        itemCount: plans.length,
+                        itemBuilder: (BuildContext context, int index) {
+                          final SubscriptionModel plan = plans[index];
+                          return GestureDetector(
+                            onTap: () {
+                              _pageController.animateToPage(
+                                index,
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeInOut,
+                              );
+                            },
+                            child: PlanItemCard(
+                              subscriptionModel: plan,
+                              allPlans: plans,
                             ),
-                          ),
-                        ],
+                          );
+                        },
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // Categorized benefits
+                    Expanded(
+                      child: Padding(
+                        padding: kScaffoldPadding,
+                        child: BenefitsCard(
+                          categories: state.benefitCategories,
+                        ),
                       ),
                     ),
 
@@ -111,7 +117,7 @@ class _AvailablePlansPageState extends State<AvailablePlansPage>
                         isLoading: state.subscribeStatus.isLoading,
                         onPressed: () {
                           launchUrl(
-                            Uri.parse('https://shariktech.com'),
+                            Uri.parse('https://site.shariktech.com/'),
                             mode: LaunchMode.externalApplication,
                           );
                         },

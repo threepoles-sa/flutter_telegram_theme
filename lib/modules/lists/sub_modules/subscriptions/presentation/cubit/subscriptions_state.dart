@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/benefit_category.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/subscription_model.dart';
 
@@ -10,7 +11,7 @@ class SubscriptionsState extends Equatable {
   final RequestStatus subscribeStatus;
   final String? errorMessage;
   final bool hasSubscriptionChanged;
-
+  final List<BenefitCategory> benefitCategories;
 
   const SubscriptionsState({
     this.subscriptionsHistoryStatus = RequestStatus.initial,
@@ -20,6 +21,7 @@ class SubscriptionsState extends Equatable {
     this.subscribeStatus = RequestStatus.initial,
     this.errorMessage,
     this.hasSubscriptionChanged = false,
+    this.benefitCategories = const <BenefitCategory>[],
   });
 
   SubscriptionsState copyWith({
@@ -30,27 +32,29 @@ class SubscriptionsState extends Equatable {
     RequestStatus? subscribeStatus,
     String? errorMessage,
     bool? hasSubscriptionChanged,
-  }) =>
-      SubscriptionsState(
-        subscriptionsHistoryStatus:
-            subscriptionsHistoryStatus ?? this.subscriptionsHistoryStatus,
-        subscriptionsHistory: subscriptionsHistory ?? this.subscriptionsHistory,
-        errorMessage: errorMessage,
-        availablePlansStatus: availablePlansStatus ?? this.availablePlansStatus,
-        availablePlans: availablePlans ?? this.availablePlans,
-        subscribeStatus: subscribeStatus ?? this.subscribeStatus,
-        hasSubscriptionChanged: hasSubscriptionChanged ?? this.hasSubscriptionChanged,
-      );
-
+    List<BenefitCategory>? benefitCategories,
+  }) => SubscriptionsState(
+    subscriptionsHistoryStatus:
+        subscriptionsHistoryStatus ?? this.subscriptionsHistoryStatus,
+    subscriptionsHistory: subscriptionsHistory ?? this.subscriptionsHistory,
+    errorMessage: errorMessage,
+    availablePlansStatus: availablePlansStatus ?? this.availablePlansStatus,
+    availablePlans: availablePlans ?? this.availablePlans,
+    subscribeStatus: subscribeStatus ?? this.subscribeStatus,
+    hasSubscriptionChanged:
+        hasSubscriptionChanged ?? this.hasSubscriptionChanged,
+    benefitCategories: benefitCategories ?? this.benefitCategories,
+  );
 
   @override
   List<Object?> get props => <Object?>[
-        subscriptionsHistoryStatus,
-        subscriptionsHistory,
-        errorMessage,
-        availablePlansStatus,
-        availablePlans,
-        subscribeStatus,
-        hasSubscriptionChanged,
-      ];
+    subscriptionsHistoryStatus,
+    subscriptionsHistory,
+    errorMessage,
+    availablePlansStatus,
+    availablePlans,
+    subscribeStatus,
+    hasSubscriptionChanged,
+    benefitCategories,
+  ];
 }

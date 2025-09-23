@@ -10,17 +10,11 @@ import 'package:salon_template/helper/premium_helper.dart';
 class PremiumOverlay extends StatelessWidget {
   final Widget child;
 
-  final String description;
-
   final bool isSubscribed = PremiumHelper.isPremiumUser;
 
   final bool canSubscribe = GetIt.I<AppServices>().user?.role.isAdmin ?? false;
 
-  PremiumOverlay({
-    required this.child,
-    required this.description,
-    super.key,
-  });
+  PremiumOverlay({required this.child, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -41,10 +35,7 @@ class PremiumOverlay extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             child: ClipRect(
               child: BackdropFilter(
-                filter: ImageFilter.blur(
-                  sigmaX: 5,
-                  sigmaY: 5,
-                ),
+                filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
                 child: Center(
                   child: Container(
                     padding: const EdgeInsets.symmetric(
@@ -92,21 +83,11 @@ class PremiumOverlay extends StatelessWidget {
   }
 
   void _showPremiumSheet(BuildContext context) {
-    PremiumHelper.showPremiumSheet(
-      context,
-      description: description,
-      canSubscribe: canSubscribe,
-    );
+    PremiumHelper.showPremiumSheet(context, canSubscribe: canSubscribe);
   }
 }
 
 /// Extension to easily wrap any widget with premium overlay
 extension PremiumOverlayExtension on Widget {
-  Widget withPremiumOverlay({
-    required String description,
-  }) =>
-      PremiumOverlay(
-        description: description,
-        child: this,
-      );
+  Widget withPremiumOverlay() => PremiumOverlay(child: this);
 }

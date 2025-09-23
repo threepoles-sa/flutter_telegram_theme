@@ -1039,19 +1039,6 @@
   "month": "Month",
   "months_single": "Months",
   "get_the_feature": "Get the feature",
-  "premium_supervisor_assignment": "Upgrade to Premium to assign supervisory privileges and manage advanced role permissions for your specialists.",
-  "premium_contract_termination": "Unlock Premium to terminate and manage specialist contracts with advanced workforce management tools.",
-  "premium_contract_editing": "Upgrade to Premium to edit and modify specialist contracts, salary terms, and employment agreements.",
-  "premium_contract_details": "Access detailed contract information, salary terms, and employment history with Premium subscription.",
-  "premium_incentives_management": "Upgrade to Premium to manage bonuses, deductions, and performance-based incentives for your specialists.",
-  "premium_contract_history": "Access comprehensive contract change history and track employment modifications with Premium features.",
-  "premium_service_packages": "Access advanced service package management with custom pricing, bundling, and promotional features.",
-  "premium_service_package_creation": "Upgrade to Premium to create service packages with custom pricing and bundle multiple services together.",
-  "premium_account_switching": "Upgrade to Premium to switch between multiple salon accounts and manage different business locations.",
-  "premium_financial_management": "You can view advanced financial management features with a premium subscription.",
-  "premium_financial_filtering": "Unlock Premium to access advanced date filtering and custom reporting periods for financial analytics.",
-  "premium_purchase_analytics": "You can view advanced purchase analytics with a premium subscription.",
-  "premium_specialist_editing_supervisor": "Upgrade to Premium to grant supervisory privileges and advanced role management capabilities.",
-  "premium_contract_creation": "Unlock Premium to create detailed employment contracts and set compensation terms for your specialists.",
-  "premium_benefits_header": "What you'll get when you subscribe:"
+  "premium_benefits_header": "What you'll get when you subscribe:",
+  "premium_sheet_description": "You can get this feature when you subscribe"
 }

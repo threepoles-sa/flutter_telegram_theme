@@ -186,8 +186,6 @@ class _PurchasesTabState extends State<PurchasesTab>
                 ),
               ],
             ).withPremiumOverlay(
-              description:
-                  LocaleKeys.premium_purchase_analytics.tr(),
             ),
           ),
         ),
@@ -328,8 +326,6 @@ class _PurchasesFilterHeader extends StatelessWidget {
                   );
                 },
                 context: context,
-                description:
-                    LocaleKeys.premium_purchase_analytics.tr(),
               ),
             ),
           ),

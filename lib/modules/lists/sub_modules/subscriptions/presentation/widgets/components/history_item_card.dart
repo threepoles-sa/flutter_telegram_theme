@@ -62,7 +62,7 @@ class HistoryItemCard extends StatelessWidget {
                       const Icon(Icons.access_time),
                       const SizedBox(width: 8),
                       Text(
-                        '${subscriptionModel.months} ${subscriptionModel.months > 10 ? LocaleKeys.month.tr() : LocaleKeys.months_single.tr()}',
+                        '${subscriptionModel.billingCycle.months} ${subscriptionModel.billingCycle.months > 10 ? LocaleKeys.month.tr() : LocaleKeys.months_single.tr()}',
                         style: theme.textTheme.titleLarge?.copyWith(
                           color: theme.colorScheme.onSurface,
                           fontWeight: FontWeight.w600,

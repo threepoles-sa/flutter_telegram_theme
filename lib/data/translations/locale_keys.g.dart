@@ -1162,21 +1162,6 @@ abstract class LocaleKeys {
   static const month = 'month';
   static const months_single = 'months_single';
   static const get_the_feature = 'get_the_feature';
-  static const premium_supervisor_assignment = 'premium_supervisor_assignment';
-  static const premium_contract_termination = 'premium_contract_termination';
-  static const premium_contract_editing = 'premium_contract_editing';
-  static const premium_contract_details = 'premium_contract_details';
-  static const premium_incentives_management = 'premium_incentives_management';
-  static const premium_contract_history = 'premium_contract_history';
-  static const premium_service_packages = 'premium_service_packages';
-  static const premium_service_package_creation =
-      'premium_service_package_creation';
-  static const premium_account_switching = 'premium_account_switching';
-  static const premium_financial_management = 'premium_financial_management';
-  static const premium_financial_filtering = 'premium_financial_filtering';
-  static const premium_purchase_analytics = 'premium_purchase_analytics';
-  static const premium_specialist_editing_supervisor =
-      'premium_specialist_editing_supervisor';
-  static const premium_contract_creation = 'premium_contract_creation';
   static const premium_benefits_header = 'premium_benefits_header';
+  static const premium_sheet_description = 'premium_sheet_description';
 }
