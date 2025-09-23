@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/cubit/subscriptions_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/cubit/subscriptions_state.dart';
@@ -117,7 +118,7 @@ class _AvailablePlansPageState extends State<AvailablePlansPage>
                         isLoading: state.subscribeStatus.isLoading,
                         onPressed: () {
                           launchUrl(
-                            Uri.parse('https://site.shariktech.com/'),
+                            Uri.parse(AppStrings.subscriptionManagementUrl),
                             mode: LaunchMode.externalApplication,
                           );
                         },
