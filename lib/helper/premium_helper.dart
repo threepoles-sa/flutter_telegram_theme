@@ -20,7 +20,7 @@ class PremiumHelper {
   static bool get isPremiumUser {
     final SubscriptionRecord? salonSubscription =
         GetIt.I<AppServices>().salon?.subscription;
-    return !(salonSubscription != null && !salonSubscription.isExpired);
+    return (salonSubscription != null && !salonSubscription.isExpired);
   }
 
   static void wrapMethodWithPremium(
