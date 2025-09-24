@@ -147,12 +147,6 @@ dependencies:
       url: https://github.com/AHED200/playx_version_update.git
       ref: downgrade
 
-  # Tap Payment
-  pointycastle: ^3.9.1
-  encrypt: ^5.0.3
-  checkout_flutter: ^1.0.1
-  crypto: ^3.0.6
-
 dev_dependencies:
   flutter_test:
     sdk: flutter
