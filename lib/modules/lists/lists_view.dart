@@ -494,6 +494,27 @@ class ListsView extends StatelessWidget {
                               textStyle: titleStyle,
                               icon: Icons.account_balance_wallet_outlined,
                             ),
+                          // 6.4- Subscriptions (Admin only)
+                          if (appServices.user?.role.isAdmin ?? false)
+                            getRowItem(
+                              onTap: () async {
+                                final int initialIndex =
+                                    (state.salon.subscription != null) ? 1 : 0;
+                                final bool? shouldRefresh =
+                                    await context.pushRoute(
+                                  SubscriptionsRoute(
+                                    initialIndex: initialIndex,
+                                  ),
+                                );
+
+                                if (context.mounted && shouldRefresh == true) {
+                                  context.read<ListsCubit>().refreshUserData();
+                                }
+                              },
+                              title: LocaleKeys.subscriptions.tr(),
+                              textStyle: titleStyle,
+                              icon: Icons.subscriptions,
+                            ),
                         ],
                       ),
                     ),

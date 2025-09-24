@@ -206,7 +206,8 @@ class ServicesPackagesTab extends StatelessWidget {
                                             ),
                                           );
                                           onPackageStatusChanged(
-                                              servicePackage);
+                                            servicePackage,
+                                          );
                                         },
                                       ),
                                 onPress: () {

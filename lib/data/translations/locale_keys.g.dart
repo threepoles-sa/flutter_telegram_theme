@@ -815,8 +815,8 @@ abstract class LocaleKeys {
   static const setup_your_account = 'setup_your_account';
   static const the_subscription_has_been_expired =
       'the_subscription_has_been_expired';
-  static const please_contact_us_to_renew_your_subscription =
-      'please_contact_us_to_renew_your_subscription';
+  static const the_subscription_has_been_expired_desc =
+      'the_subscription_has_been_expired_desc';
   static const sorry_your_account_has_been_suspended =
       'sorry_your_account_has_been_suspended';
   static const please_contact_us_to_reactivate_your_account =
@@ -1152,4 +1152,12 @@ abstract class LocaleKeys {
   static const invite_benefits = 'invite_benefits';
   static const link_copied = 'link_copied';
   static const copy_link = 'copy_link';
+  static const subscriptions = 'subscriptions';
+  static const manage_subscription = 'manage_subscription';
+  static const most_popular = 'most_popular';
+  static const month = 'month';
+  static const months_single = 'months_single';
+  static const get_the_feature = 'get_the_feature';
+  static const premium_benefits_header = 'premium_benefits_header';
+  static const premium_sheet_description = 'premium_sheet_description';
 }

@@ -731,7 +731,7 @@
   "failed_refreshed": "فشل التحديث",
   "setup_your_account": "إعداد حسابك",
   "the_subscription_has_been_expired": "انتهت صلاحية الاشتراك",
-  "please_contact_us_to_renew_your_subscription": "يرجى الاتصال بنا لتجديد اشتراكك وإستكمال تجربتك مع تطبيق.",
+  "the_subscription_has_been_expired_desc": "انتهى اشتراكك. جدد للاستمرار في استخدام الميزات المميزة.",
   "sorry_your_account_has_been_suspended": "عذرا تم تعليق حسابك",
   "please_contact_us_to_reactivate_your_account": "يرجى الاتصال بنا لإعادة تنشيط حسابك وإستكمال تجربتك مع تطبيق.",
   "delete_account": "حذف الحساب",
@@ -1028,5 +1028,13 @@
   "advanced_time": "وقت متقدم",
   "invite_benefits": "فوائد المشاركة",
   "link_copied": "تم نسخ الرابط",
-  "copy_link": "نسخ الرابط"
+  "copy_link": "نسخ الرابط",
+  "subscriptions": "الاشتراكات",
+  "manage_subscription": "إدارة الاشتراك",
+  "most_popular": "الأكثر شعبية",
+  "month": "شهر",
+  "months_single": "شهور",
+  "get_the_feature": "احصل على الميزة",
+  "premium_benefits_header": "ما ستحصل عليه عند الاشتراك:",
+  "premium_sheet_description": "يمكنك الحصول على هذه الميزة عند الاشتراك"
 }

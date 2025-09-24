@@ -23,6 +23,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/cubit/specialist_editing_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -461,7 +462,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               validator: (String? value) =>
                                   FormValidator.minLength(
                                 value,
-                                ValidatorOptions(minLength: 3),
+                                const ValidatorOptions(minLength: 3),
                                 LocaleKeys
                                     .specialist_name_should_be_at_least_3_characters
                                     .tr(),
@@ -870,13 +871,35 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                     ?.copyWith(color: kDarkWhiteColor500),
                               ),
                               trailing: Switch(
+                                thumbIcon:
+                                    WidgetStateProperty.resolveWith<Icon?>(
+                                  (Set<WidgetState> states) => Icon(
+                                    Icons.workspace_premium,
+                                    color: states.contains(WidgetState.selected)
+                                        ? kPrimaryColor
+                                        : Colors.white,
+                                    size: 16,
+                                  ),
+                                ),
+                                thumbColor:
+                                    WidgetStateProperty.resolveWith<Color>(
+                                  (Set<WidgetState> states) =>
+                                      states.contains(WidgetState.selected)
+                                          ? kWhiteColor
+                                          : Colors.grey.shade400,
+                                ),
                                 value: state.isSupervisor,
                                 onChanged: (bool value) =>
+                                    PremiumHelper.wrapMethodWithPremium(
+                                  () {
                                     state.requestStatus.isLoading
                                         ? null
                                         : context
                                             .read<SpecialistEditingCubit>()
-                                            .changeSupervisorStatus(value),
+                                            .changeSupervisorStatus(value);
+                                  },
+                                  context: context,
+                                ),
                               ),
                             ),
                           ),
@@ -1119,15 +1142,22 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                         // Move to new contract view
                                                         Expanded(
                                                           child: ElevatedButton(
-                                                            onPressed: () {
-                                                              appRouter.replace(
-                                                                NewContractRoute(
-                                                                  specialistId:
-                                                                      user.id ??
-                                                                          '',
-                                                                ),
-                                                              );
-                                                            },
+                                                            onPressed: () =>
+                                                                PremiumHelper
+                                                                    .wrapMethodWithPremium(
+                                                              () {
+                                                                appRouter
+                                                                    .replace(
+                                                                  NewContractRoute(
+                                                                    specialistId:
+                                                                        user.id ??
+                                                                            '',
+                                                                  ),
+                                                                );
+                                                              },
+                                                              context:
+                                                                  sheetContext,
+                                                            ),
                                                             child: Text(
                                                               LocaleKeys
                                                                   .adding_contract
@@ -1157,7 +1187,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                                   borderRadius:
                                                                       BorderRadius
                                                                           .circular(
-                                                                              kRadius),
+                                                                    kRadius,
+                                                                  ),
                                                                   side:
                                                                       const BorderSide(
                                                                     color:
@@ -1210,7 +1241,6 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                     );
                   },
                 ),
-      
               ],
             ),
           ),

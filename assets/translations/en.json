@@ -732,7 +732,7 @@
   "failed_refreshed": "Failed refreshed",
   "setup_your_account": "Set up your account",
   "the_subscription_has_been_expired": "The subscription has been expired",
-  "please_contact_us_to_renew_your_subscription": "Please contact us to renew your subscription and continue your experience with the application.",
+  "the_subscription_has_been_expired_desc": "Your subscription has expired. Renew to continue using premium features.",
   "sorry_your_account_has_been_suspended": "Sorry, your account has been suspended",
   "please_contact_us_to_reactivate_your_account": "Please contact us to reactivate your account and continue your experience with the application.",
   "delete_account": "Delete account",
@@ -1029,5 +1029,13 @@
   "advanced_time": "Advanced time",
   "invite_benefits": "Benefits of Sharing",
   "link_copied": "Link Copied",
-  "copy_link": "Copy Link"
+  "copy_link": "Copy Link",
+  "subscriptions": "Subscriptions",
+  "manage_subscription": "Manage Subscription",
+  "most_popular": "Most Popular",
+  "month": "Month",
+  "months_single": "Months",
+  "get_the_feature": "Get the feature",
+  "premium_benefits_header": "What you'll get when you subscribe:",
+  "premium_sheet_description": "You can get this feature when you subscribe"
 }

@@ -67,6 +67,7 @@ final class AppStrings {
   static const String contactlessPaymentImage =
       'assets/images/contactlesspayment-svgrepo-com.svg';
 
+  static const String premiumLottie = 'assets/lottie/premium.json';
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';
   static const String almaraiBoldFontPath =
@@ -230,8 +231,8 @@ final class AppStrings {
   static const String purchasesBarChartDataKey = 'purchasesBarChartData';
   static const String revenueBarChartDataKey = 'revenueBarChartData';
 
-  static const String deviceEncryptionKey = 'assets/device_encryption_key.pem';
   static const String invitationUrl = 'https://onelink.to/a378a7';
+  static const String subscriptionManagementUrl = 'https://site.shariktech.com/';
 
   // Period-aware cache key helpers
   static String periodAwareGeneralReportKey(PeriodFilter? periodFilter) {
