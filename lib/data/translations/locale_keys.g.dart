@@ -1160,4 +1160,6 @@ abstract class LocaleKeys {
   static const get_the_feature = 'get_the_feature';
   static const premium_benefits_header = 'premium_benefits_header';
   static const premium_sheet_description = 'premium_sheet_description';
+  static const salon_profile_completed_successfully =
+      'salon_profile_completed_successfully';
 }
