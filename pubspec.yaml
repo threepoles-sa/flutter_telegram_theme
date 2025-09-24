@@ -189,7 +189,6 @@ flutter:
     - assets/images/
     - assets/templates/
     - assets/lottie/
-    - assets/device_encryption_key.pem
 
   fonts:
     - family: Almarai

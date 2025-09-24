@@ -231,7 +231,6 @@ final class AppStrings {
   static const String purchasesBarChartDataKey = 'purchasesBarChartData';
   static const String revenueBarChartDataKey = 'revenueBarChartData';
 
-  static const String deviceEncryptionKey = 'assets/device_encryption_key.pem';
   static const String invitationUrl = 'https://onelink.to/a378a7';
   static const String subscriptionManagementUrl = 'https://site.shariktech.com/';
 
