@@ -233,15 +233,22 @@ class ListsView extends StatelessWidget {
                         (user.fullPhoneNumber).formatPhoneNumber,
                         textDirection: TextDirection.ltr,
                       ),
-                      subTitle2: subscriptionRecord != null
-                          ? Text(
-                              '${LocaleKeys.subscription_end_date.tr()}: ${subscriptionRecord.endDate.formatDate(dateFormat: dateFormat)} (${LocaleKeys.subscription_remaining_days.plural(subscriptionRecord.remainingDays())})',
-                              style: textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w500,
-                                color: kDarkWhiteColor400,
-                              ),
-                            )
-                          : kEmptyWidget,
+                      subTitle2: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          subscriptionRecord != null
+                              ? Text(
+                                  '${LocaleKeys.subscription_end_date.tr()}: ${subscriptionRecord.endDate.formatDate(dateFormat: dateFormat)} (${LocaleKeys.subscription_remaining_days.plural(subscriptionRecord.remainingDays())})',
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w500,
+                                    color: kDarkWhiteColor400,
+                                  ),
+                                )
+                              : kEmptyWidget,
+
+                          Text('${LocaleKeys.salon.tr()}: ${salon.name}'),
+                        ],
+                      ),
                     ),
                     // - Completed setup if the user is owner and the setup isn't completed
                     !isUserSpecialist
@@ -490,7 +497,7 @@ class ListsView extends StatelessWidget {
                                   specialistId: user.id ?? '',
                                 ),
                               ),
-                              title: LocaleKeys.financial_record.tr(),
+                              title: LocaleKeys.contracts_record.tr(),
                               textStyle: titleStyle,
                               icon: Icons.account_balance_wallet_outlined,
                             ),
@@ -500,12 +507,12 @@ class ListsView extends StatelessWidget {
                               onTap: () async {
                                 final int initialIndex =
                                     (state.salon.subscription != null) ? 1 : 0;
-                                final bool? shouldRefresh =
-                                    await context.pushRoute(
-                                  SubscriptionsRoute(
-                                    initialIndex: initialIndex,
-                                  ),
-                                );
+                                final bool? shouldRefresh = await context
+                                    .pushRoute(
+                                      SubscriptionsRoute(
+                                        initialIndex: initialIndex,
+                                      ),
+                                    );
 
                                 if (context.mounted && shouldRefresh == true) {
                                   context.read<ListsCubit>().refreshUserData();
