@@ -6,7 +6,6 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
@@ -14,6 +13,7 @@ import 'package:salon_template/modules/setup_salon_complete/cubit/complete_accou
 import 'package:salon_template/modules/setup_salon_complete/widgets/commercial_register_picker.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/location_section.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/logo_picker.dart';
+import 'package:salon_template/modules/setup_salon_complete/widgets/password_section.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/salon_name_field.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/submit_button.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -128,11 +128,6 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
             final ApiBaseHelper api = GetIt.I<ApiBaseHelper>();
             final AppServices app = GetIt.I<AppServices>();
             final CompleteAccountCubit cubit = CompleteAccountCubit(
-              SalonRepository(
-                apiBaseHelper: api,
-                salonId: app.salon?.id ?? '',
-                userId: app.user?.id ?? '',
-              ),
               UserRepository(
                 apiBaseHelper: api,
                 salonId: app.salon?.id ?? '',
@@ -188,6 +183,7 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
                           CommercialRegisterPicker(
                             controller: _commercialRegisterNameController,
                           ),
+                          const PasswordSection(),
                           SubmitButton(formKey: _formKey),
                           const SizedBox(height: 60),
                         ],

@@ -13,8 +13,11 @@ class CompleteAccountState extends Equatable {
   final PlatformFile? logo;
   final PlatformFile? commercialRegister;
   final bool isCommercialRegisterImage;
-  final String? currentFocusNode; 
-  final bool isSalonNameValid; 
+  final String? currentFocusNode;
+  final bool isSalonNameValid;
+  final String? password;
+  final bool isPasswordValid;
+  final bool isPasswordObscure;
 
   const CompleteAccountState({
     this.status = RequestStatus.initial,
@@ -29,6 +32,9 @@ class CompleteAccountState extends Equatable {
     this.isCommercialRegisterImage = false,
     this.currentFocusNode,
     this.isSalonNameValid = true,
+    this.password,
+    this.isPasswordValid = false,
+    this.isPasswordObscure = true,
   });
 
   CompleteAccountState copyWith({
@@ -44,6 +50,9 @@ class CompleteAccountState extends Equatable {
     bool? isCommercialRegisterImage,
     String? currentFocusNode,
     bool? isSalonNameValid,
+    String? password,
+    bool? isPasswordValid,
+    bool? isPasswordObscure,
   }) => CompleteAccountState(
     status: status ?? this.status,
     error: error ?? this.error,
@@ -58,6 +67,9 @@ class CompleteAccountState extends Equatable {
         isCommercialRegisterImage ?? this.isCommercialRegisterImage,
     currentFocusNode: currentFocusNode ?? this.currentFocusNode,
     isSalonNameValid: isSalonNameValid ?? this.isSalonNameValid,
+    password: password ?? this.password,
+    isPasswordValid: isPasswordValid ?? this.isPasswordValid,
+    isPasswordObscure: isPasswordObscure ?? this.isPasswordObscure,
   );
 
   @override
@@ -74,5 +86,8 @@ class CompleteAccountState extends Equatable {
     isCommercialRegisterImage,
     currentFocusNode,
     isSalonNameValid,
+    password,
+    isPasswordValid,
+    isPasswordObscure,
   ];
 }
