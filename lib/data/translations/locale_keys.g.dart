@@ -1147,8 +1147,8 @@ abstract class LocaleKeys {
   static const update_ready_desc = 'update_ready_desc';
   static const update_available_desc = 'update_available_desc';
   static const force_update_desc = 'force_update_desc';
-  static const quick_time = 'quick_time';
-  static const advanced_time = 'advanced_time';
+  static const choose_time = 'choose_time';
+  static const custom_time = 'custom_time';
   static const invite_benefits = 'invite_benefits';
   static const link_copied = 'link_copied';
   static const copy_link = 'copy_link';

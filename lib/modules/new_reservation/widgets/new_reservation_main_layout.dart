@@ -678,121 +678,127 @@ class NewReservationMainLayout extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(14, isEdit ? 14 : 0, 14, 14),
       child: InfoCard(
         title: Text(LocaleKeys.reservation_date.tr()),
+        bodyPadding: EdgeInsets.zero,
         body: Column(
           children: <Widget>[
             // Reservation date
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                // Reservation status is done or not
-                Center(
-                  child: BlocBuilder<NewReservationCubit, NewReservationState>(
-                    buildWhen:
-                        (
-                          NewReservationState previous,
-                          NewReservationState current,
-                        ) =>
-                            previous.isDone != current.isDone ||
-                            previous.requestStatus != current.requestStatus,
-                    builder:
-                        (BuildContext context, NewReservationState state) =>
-                            LayoutBuilder(
-                              builder:
-                                  (
-                                    BuildContext context,
-                                    BoxConstraints constraints,
-                                  ) {
-                                    final double buttonWidth =
-                                        (constraints.maxWidth / 2) - 1.5;
-                                    return ToggleButtons(
-                                      constraints: BoxConstraints(
-                                        minWidth: buttonWidth,
-                                        maxWidth: buttonWidth,
-                                      ),
-                                      isSelected: <bool>[
-                                        state.isDone,
-                                        !state.isDone,
-                                      ],
-                                      onPressed: state.requestStatus.isLoading
-                                          ? null
-                                          : (int selected) => context
-                                                .read<NewReservationCubit>()
-                                                .updateReservationStatus(
-                                                  selected == 0,
-                                                ),
-                                      children: <Widget>[
-                                        ToggleOption(
-                                          isSelected: state.isDone,
-                                          title: LocaleKeys.completed.tr(),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  // Reservation status is done or not
+                  Center(
+                    child:
+                        BlocBuilder<NewReservationCubit, NewReservationState>(
+                          buildWhen:
+                              (
+                                NewReservationState previous,
+                                NewReservationState current,
+                              ) =>
+                                  previous.isDone != current.isDone ||
+                                  previous.requestStatus !=
+                                      current.requestStatus,
+                          builder:
+                              (
+                                BuildContext context,
+                                NewReservationState state,
+                              ) => LayoutBuilder(
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      BoxConstraints constraints,
+                                    ) {
+                                      final double buttonWidth =
+                                          (constraints.maxWidth / 2) - 1.5;
+                                      return ToggleButtons(
+                                        constraints: BoxConstraints(
+                                          minWidth: buttonWidth,
+                                          maxWidth: buttonWidth,
                                         ),
-                                        ToggleOption(
-                                          isSelected: !state.isDone,
-                                          title: LocaleKeys.scheduled.tr(),
-                                        ),
-                                      ],
-                                    );
-                                  },
-                            ),
-                  ),
-                ),
-                const SizedBox(height: kDefaultPadding),
-                BlocBuilder<NewReservationCubit, NewReservationState>(
-                  builder: (BuildContext context, NewReservationState state) {
-                    final DateTime startDate = state.selectedTime;
-                    return BorderlessTextField(
-                      enabled: false,
-                      controller: dateFieldController,
-                      onTap: () async {
-                        if (state.requestStatus.isLoading) {
-                          return; // Block edits while loading
-                        }
-                        final DateTime? pickedDate =
-                            await DateTimeHelper.datePicker(
-                              context: context,
-                              title: LocaleKeys.reservation_date.tr(),
-                              initialDate: startDate,
-                              maxDate: DateTime.now(),
-                            );
-                        dateFieldController.text =
-                            pickedDate?.formatDate(dateFormat: dateFormat) ??
-                            dateFieldController.text;
-
-                        if (pickedDate != null && context.mounted) {
-                          context
-                              .read<NewReservationCubit>()
-                              .updateSelectedDate(
-                                DateTime(
-                                  pickedDate.year,
-                                  pickedDate.month,
-                                  pickedDate.day,
-                                ),
-                              );
-                        }
-                      },
-                      labelWidget: RichText(
-                        text: TextSpan(
-                          text: LocaleKeys.reservation_date.tr(),
-                          style: textTheme.titleSmall?.copyWith(
-                            color: kBlackColor900,
-                          ),
-                          children: const <InlineSpan>[kMandatoryField],
+                                        isSelected: <bool>[
+                                          state.isDone,
+                                          !state.isDone,
+                                        ],
+                                        onPressed: state.requestStatus.isLoading
+                                            ? null
+                                            : (int selected) => context
+                                                  .read<NewReservationCubit>()
+                                                  .updateReservationStatus(
+                                                    selected == 0,
+                                                  ),
+                                        children: <Widget>[
+                                          ToggleOption(
+                                            isSelected: state.isDone,
+                                            title: LocaleKeys.completed.tr(),
+                                          ),
+                                          ToggleOption(
+                                            isSelected: !state.isDone,
+                                            title: LocaleKeys.scheduled.tr(),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                              ),
                         ),
-                      ),
-                      suffixWidget: const Icon(
-                        Icons.calendar_today_rounded,
-                        color: kBlackColor,
-                      ),
-                      validator: (String? value) => value.isBlank
-                          ? LocaleKeys.add_purchase_date.tr()
-                          : null,
-                    );
-                  },
-                ),
-                const SizedBox(height: kDefaultPadding),
-                // Time mode switcher (Quick vs Advanced)
-                const TimePickerSection(),
-              ],
+                  ),
+                  const SizedBox(height: kDefaultPadding),
+                  BlocBuilder<NewReservationCubit, NewReservationState>(
+                    builder: (BuildContext context, NewReservationState state) {
+                      final DateTime startDate = state.selectedTime;
+                      return BorderlessTextField(
+                        enabled: false,
+                        controller: dateFieldController,
+                        onTap: () async {
+                          if (state.requestStatus.isLoading) {
+                            return; // Block edits while loading
+                          }
+                          final DateTime? pickedDate =
+                              await DateTimeHelper.datePicker(
+                                context: context,
+                                title: LocaleKeys.reservation_date.tr(),
+                                initialDate: startDate,
+                                maxDate: DateTime.now(),
+                              );
+                          dateFieldController.text =
+                              pickedDate?.formatDate(dateFormat: dateFormat) ??
+                              dateFieldController.text;
+
+                          if (pickedDate != null && context.mounted) {
+                            context
+                                .read<NewReservationCubit>()
+                                .updateSelectedDate(
+                                  DateTime(
+                                    pickedDate.year,
+                                    pickedDate.month,
+                                    pickedDate.day,
+                                  ),
+                                );
+                          }
+                        },
+                        labelWidget: RichText(
+                          text: TextSpan(
+                            text: LocaleKeys.reservation_date.tr(),
+                            style: textTheme.titleSmall?.copyWith(
+                              color: kBlackColor900,
+                            ),
+                            children: const <InlineSpan>[kMandatoryField],
+                          ),
+                        ),
+                        suffixWidget: const Icon(
+                          Icons.calendar_today_rounded,
+                          color: kBlackColor,
+                        ),
+                        validator: (String? value) => value.isBlank
+                            ? LocaleKeys.add_purchase_date.tr()
+                            : null,
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
+            const TimePickerSection(),
           ],
         ),
       ),
