@@ -29,7 +29,7 @@ class IndicatorButton extends StatelessWidget {
     this.buttonRadius = kBorderRadius,
     this.onLoadingText = '',
     this.maxWidth = double.maxFinite,
-    this.bgColor = kLightGreenColor,
+    this.bgColor = kBlackColor,
   });
 
   @override

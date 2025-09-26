@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
+import 'package:gradient_borders/gradient_borders.dart';
 import 'package:overflow_view/overflow_view.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -14,9 +15,11 @@ import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 
 class ReservationCard extends StatelessWidget {
+  final RequestStatus requestState;
   final Reservation reservation;
   final List<Service> services;
   final List<ServicesPackage> servicesPackages;
@@ -36,6 +39,7 @@ class ReservationCard extends StatelessWidget {
     required this.timeFormat,
     required this.dateFormat,
     this.showDate = false,
+    this.requestState = RequestStatus.initial,
     super.key,
     this.onPress,
   });
@@ -57,11 +61,18 @@ class ReservationCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: onPress ?? () {},
-      child: Material(
-        elevation: 0,
-        shape: const RoundedRectangleBorder(
+      child: Container(
+        decoration: const BoxDecoration(
+          color: kWhiteColor,
+          border: GradientBoxBorder(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[kPrimaryColor, kPrimaryColor200],
+            ),
+            width: 1,
+          ),
           borderRadius: radius,
-          side: BorderSide(color: kCardBorderColor, width: 1),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -69,7 +80,10 @@ class ReservationCard extends StatelessWidget {
             // Header
             Container(
               decoration: const BoxDecoration(
-                color: kPrimaryColor200,
+                color: kPrimaryColor100,
+                border: Border(
+                  bottom: BorderSide(color: kPrimaryColor200, width: 1),
+                ),
                 borderRadius: BorderRadius.vertical(
                   top: Radius.circular(kRadius),
                 ),
@@ -88,8 +102,20 @@ class ReservationCard extends StatelessWidget {
                       text: TextSpan(
                         style: textTheme.titleLarge!,
                         children: <InlineSpan>[
-                          TextSpan(text: reservation.id.toString()),
-                          const TextSpan(text: '#'),
+                          ...requestState.isFailure
+                              ? <InlineSpan>[
+                                  const WidgetSpan(
+                                    child: Icon(
+                                      Icons.error_outline_rounded,
+                                      size: 30,
+                                      color: kOrangeColor,
+                                    ),
+                                  ),
+                                ]
+                              : <InlineSpan>[
+                                  TextSpan(text: reservation.id.toString()),
+                                  const TextSpan(text: '#'),
+                                ],
                           const TextSpan(text: '  -  '),
 
                           if (showDate)
@@ -125,7 +151,7 @@ class ReservationCard extends StatelessWidget {
                                   icon: const Icon(
                                     Icons.verified_rounded,
                                     size: 16,
-                                    color: kPrimaryColor,
+                                    color: kDarkGreenColor,
                                   ),
                                 ),
                               ),
@@ -136,29 +162,67 @@ class ReservationCard extends StatelessWidget {
                   ),
 
                   // Reservation status
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      // Status badge
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8.0,
-                          vertical: 4.0,
-                        ),
-                        width: 12,
-                        decoration: BoxDecoration(
-                          color: badgeColor,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
+                  requestState.isFailure
+                      ? Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 8),
+                          child: TextButton.icon(
+                            onPressed: onPress,
+                            icon: const Icon(
+                              Icons.refresh_rounded,
+                              size: 16,
+                              color: kOrangeColor,
+                            ),
+                            label: Text(
+                              LocaleKeys.retry.tr(),
+                              style: textTheme.labelSmall?.copyWith(
+                                color: kOrangeColor,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              minimumSize: const Size(0, 0),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              visualDensity: VisualDensity.compact,
+                              foregroundColor: kOrangeColor,
+                            ),
+                          ),
+                        )
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            // Status badge
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8.0,
+                                vertical: 4.0,
+                              ),
+                              width: 12,
+                              decoration: BoxDecoration(
+                                color: requestState.isFailure
+                                    ? kOrangeColor
+                                    : badgeColor,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
 
-                      // Status text
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 6),
-                        child: Text(badgeString, style: textTheme.titleSmall!),
-                      ),
-                    ],
-                  ),
+                            // Status text
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                start: 6,
+                              ),
+                              child: Text(
+                                requestState.isFailure
+                                    ? LocaleKeys.request_failed.tr()
+                                    : badgeString,
+                                style: textTheme.titleSmall!,
+                              ),
+                            ),
+                          ],
+                        ),
                 ],
               ),
             ),
@@ -176,95 +240,68 @@ class ReservationCard extends StatelessWidget {
                     Container(
                       width: size.width * 0.7,
                       padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Column(
-                        spacing: 8,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          // Services label with icon
-                          Row(
-                            spacing: 6,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              const Icon(
-                                Icons.content_cut_rounded,
-                                size: 16,
-                                color: kPrimaryColor,
-                              ),
-                              Text(
-                                LocaleKeys.services.tr(),
-                                style: textTheme.labelMedium?.copyWith(
-                                  color: kPrimaryColor,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
+                      alignment: AlignmentDirectional.topStart,
+                      child: SizedBox(
+                        height: 30,
+                        child: OverflowView.flexible(
+                          spacing: 8,
+                          direction: Axis.horizontal,
+                          children:
+                              <AbstractService>[
+                                ...servicesPackages,
+                                ...services,
+                              ].map((AbstractService service) {
+                                final bool isPackage =
+                                    service is ServicesPackage;
 
-                          // Services tags with enhanced design
-                          SizedBox(
-                            height: 30,
-                            child: OverflowView.flexible(
-                              spacing: 8,
-                              direction: Axis.horizontal,
-                              children:
-                                  <AbstractService>[
-                                    ...servicesPackages,
-                                    ...services,
-                                  ].map((AbstractService service) {
-                                    final bool isPackage =
-                                        service is ServicesPackage;
-
-                                    return Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 6,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: isPackage
-                                            ? kPrimaryColor.withAlpha(25)
-                                            : kBlueColor.withAlpha(25),
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isPackage
+                                        ? kPrimaryColor.withAlpha(25)
+                                        : kBlueColor.withAlpha(25),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color: isPackage
+                                          ? kPrimaryColor.withAlpha(25)
+                                          : kBlueColor.withAlpha(51),
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    spacing: 4,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      isPackage
+                                          ? const Icon(
+                                              Icons.redeem_rounded,
+                                              size: 14,
+                                              color: kPrimaryColor,
+                                            )
+                                          : const Icon(
+                                              Icons.content_cut_rounded,
+                                              size: 14,
+                                              color: kBlueColor,
+                                            ),
+                                      Text(
+                                        service.name,
+                                        style: textTheme.labelMedium?.copyWith(
                                           color: isPackage
-                                              ? kPrimaryColor.withAlpha(25)
-                                              : kBlueColor.withAlpha(51),
-                                          width: 1,
+                                              ? kPrimaryColor
+                                              : kBlueColor,
+                                          fontWeight: FontWeight.w500,
                                         ),
                                       ),
-                                      child: Row(
-                                        spacing: 4,
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: <Widget>[
-                                          isPackage
-                                              ? const Icon(
-                                                  Icons.redeem_rounded,
-                                                  size: 14,
-                                                  color: kPrimaryColor,
-                                                )
-                                              : const Icon(
-                                                  Icons.content_cut_rounded,
-                                                  size: 14,
-                                                  color: kBlueColor,
-                                                ),
-                                          Text(
-                                            service.name,
-                                            style: textTheme.labelMedium
-                                                ?.copyWith(
-                                                  color: isPackage
-                                                      ? kPrimaryColor
-                                                      : kBlueColor,
-                                                  fontWeight: FontWeight.w500,
-                                                ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  }).toList(),
-                              builder:
-                                  (
-                                    BuildContext context,
-                                    int remainingItemCount,
-                                  ) => Container(
+                                    ],
+                                  ),
+                                );
+                              }).toList(),
+                          builder:
+                              (BuildContext context, int remainingItemCount) =>
+                                  Container(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 10,
                                       vertical: 6,
@@ -311,9 +348,7 @@ class ReservationCard extends StatelessWidget {
                                       ],
                                     ),
                                   ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
 

@@ -165,7 +165,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     ),
     unselectedLabelColor: kBlackColor900,
     indicatorColor: kBlackColor900,
-    labelColor: kWhiteColor,
+    labelColor: kBlackColor,
     indicator: kContainerDecoration.copyWith(
       color: kPrimaryColor,
       borderRadius: isRtl

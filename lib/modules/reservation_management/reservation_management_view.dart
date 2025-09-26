@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:blurrycontainer/blurrycontainer.dart';
 import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
@@ -30,6 +31,7 @@ import 'package:salon_template/modules/reservation_management/cubit/reservation_
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/filter_box.dart';
+import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/reservation_card.dart';
 import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
@@ -119,10 +121,14 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
     final String languageCode = context.languageCode;
     final StackRouter appRouter = context.appRouter;
 
-    return Container(
-      decoration: kLinearGradientDecoration,
+    return GradientBackground(
+      color: kPrimaryColor.withAlpha(100),
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.the_reservations.tr())),
+        backgroundColor: kTransparent,
+        appBar: AppBar(
+          title: Text(LocaleKeys.the_reservations.tr()),
+          backgroundColor: Colors.transparent,
+        ),
         body: MultiBlocProvider(
           providers: <BlocProvider>[
             BlocProvider<ReservationManagementCubit>(
@@ -515,104 +521,119 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                   firstReservation =
                                                       dailyReservations[dayIndex]!
                                                           .first;
-                                                  return Container(
-                                                    width: size.width,
-                                                    color: kPrimaryColor100,
+                                                  return Padding(
                                                     padding:
-                                                        const EdgeInsets.all(
-                                                          14,
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 12,
                                                         ),
-                                                    child: Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .spaceBetween,
-                                                      children: <Widget>[
-                                                        // Date
-                                                        Column(
-                                                          mainAxisSize:
-                                                              MainAxisSize.min,
-                                                          crossAxisAlignment:
-                                                              CrossAxisAlignment
-                                                                  .start,
-                                                          children: <Widget>[
-                                                            // Day name
-                                                            Text(
-                                                              firstReservation
-                                                                  .startTime
-                                                                  .getDayName(
-                                                                    languageCode,
-                                                                  ),
-                                                              style: textTheme
-                                                                  .titleMedium
-                                                                  ?.copyWith(
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w500,
-                                                                  ),
+                                                    child: BlurryContainer(
+                                                      blur: 5,
+                                                      elevation: 0,
+                                                      width: double.infinity,
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                            14,
+                                                          ),
+                                                      borderRadius:
+                                                          const BorderRadius.all(
+                                                            Radius.circular(
+                                                              kRadius,
                                                             ),
+                                                          ),
+                                                      color: kWhiteColor
+                                                          .withOpacity(0.60),
 
-                                                            // Date
-                                                            RichText(
-                                                              text: TextSpan(
+                                                      child: Row(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .spaceBetween,
+                                                        children: <Widget>[
+                                                          // Date
+                                                          Column(
+                                                            mainAxisSize:
+                                                                MainAxisSize
+                                                                    .min,
+                                                            crossAxisAlignment:
+                                                                CrossAxisAlignment
+                                                                    .start,
+                                                            children: <Widget>[
+                                                              // Day name
+                                                              Text(
+                                                                firstReservation
+                                                                    .startTime
+                                                                    .getDayName(
+                                                                      languageCode,
+                                                                    ),
                                                                 style: textTheme
-                                                                    .bodyLarge
+                                                                    .titleMedium
                                                                     ?.copyWith(
-                                                                      color:
-                                                                          kGrayColor500,
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .w500,
                                                                     ),
-                                                                children: <InlineSpan>[
-                                                                  // Hijri date
-                                                                  TextSpan(
-                                                                    text:
-                                                                        '${firstReservation.startTime.getHijriDate(dateFormat: dateFormat, languageCode: languageCode)} ${LocaleKeys.hijri.tr()}',
-                                                                  ),
+                                                              ),
 
-                                                                  const TextSpan(
-                                                                    text: ' - ',
-                                                                  ),
-
-                                                                  // Gregorian date
-                                                                  WidgetSpan(
-                                                                    child: Text(
-                                                                      firstReservation
-                                                                          .startTime
-                                                                          .formatDate(
-                                                                            dateFormat:
-                                                                                dateFormat,
-                                                                          ),
-                                                                      style: textTheme
-                                                                          .bodyLarge
-                                                                          ?.copyWith(
-                                                                            color:
-                                                                                kGrayColor500,
-                                                                          ),
-                                                                      textDirection:
-                                                                          TextDirection
-                                                                              .ltr,
+                                                              // Date
+                                                              RichText(
+                                                                text: TextSpan(
+                                                                  style: textTheme
+                                                                      .bodyLarge
+                                                                      ?.copyWith(
+                                                                        color:
+                                                                            kGrayColor500,
+                                                                      ),
+                                                                  children: <InlineSpan>[
+                                                                    // Hijri date
+                                                                    TextSpan(
+                                                                      text:
+                                                                          '${firstReservation.startTime.getHijriDate(dateFormat: dateFormat, languageCode: languageCode)} ${LocaleKeys.hijri.tr()}',
                                                                     ),
-                                                                  ),
-                                                                  TextSpan(
-                                                                    text:
-                                                                        ' ${LocaleKeys.gregorian.tr()}',
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
 
-                                                        // Numbers of reservations in this day
-                                                        Text(
-                                                          '(${dailyReservations[dayIndex]!.length})',
-                                                          style: textTheme
-                                                              .titleMedium
-                                                              ?.copyWith(
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w500,
+                                                                    const TextSpan(
+                                                                      text:
+                                                                          ' - ',
+                                                                    ),
+
+                                                                    // Gregorian date
+                                                                    WidgetSpan(
+                                                                      child: Text(
+                                                                        firstReservation
+                                                                            .startTime
+                                                                            .formatDate(
+                                                                              dateFormat: dateFormat,
+                                                                            ),
+                                                                        style: textTheme
+                                                                            .bodyLarge
+                                                                            ?.copyWith(
+                                                                              color: kGrayColor500,
+                                                                            ),
+                                                                        textDirection:
+                                                                            TextDirection.ltr,
+                                                                      ),
+                                                                    ),
+                                                                    TextSpan(
+                                                                      text:
+                                                                          ' ${LocaleKeys.gregorian.tr()}',
+                                                                    ),
+                                                                  ],
+                                                                ),
                                                               ),
-                                                        ),
-                                                      ],
+                                                            ],
+                                                          ),
+
+                                                          // Numbers of reservations in this day
+                                                          Text(
+                                                            '(${dailyReservations[dayIndex]!.length})',
+                                                            style: textTheme
+                                                                .titleMedium
+                                                                ?.copyWith(
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w500,
+                                                                ),
+                                                          ),
+                                                        ],
+                                                      ),
                                                     ),
                                                   );
                                                 },

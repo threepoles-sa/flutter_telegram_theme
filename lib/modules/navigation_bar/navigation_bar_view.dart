@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
 import 'package:salon_template/modules/navigation_bar/custom_navbar_widget.dart';
@@ -70,46 +69,37 @@ class _NavigationBarViewState extends State<NavigationBarView> {
 
             return PopScope(
               canPop: true,
-              onPopInvoked: (bool value) =>
-                  context.read<NavigationCubit>().onPop(
-                        context: context,
-                        page: tabsRouter.pageCount,
-                      ),
+              onPopInvoked: (bool value) => context
+                  .read<NavigationCubit>()
+                  .onPop(context: context, page: tabsRouter.pageCount),
               child: Scaffold(
                 body: child,
-                bottomNavigationBar: Theme(
-                  data: context.appTheme.copyWith(
-                    splashColor: kTransparent,
-                  ),
-                  child: BlocBuilder<NavigationCubit, NavigationState>(
-                    builder: (BuildContext context, NavigationState state) =>
-                        CustomSalonNavBarWidget(
-                      salon: state.salon,
-                      user: state.user,
-                      currentIndex: index > 1 ? index + 1 : index,
-                      pageController: tabsRouter,
-                      onChanged: (int newIndex) =>
-                          context.read<NavigationCubit>().changePage(newIndex),
+                bottomNavigationBar:
+                    BlocBuilder<NavigationCubit, NavigationState>(
+                      builder: (BuildContext context, NavigationState state) =>
+                          CustomSalonNavBarWidget(
+                            salon: state.salon,
+                            user: state.user,
+                            currentIndex: index > 1 ? index + 1 : index,
+                            pageController: tabsRouter,
+                            onChanged: (int newIndex) => context
+                                .read<NavigationCubit>()
+                                .changePage(newIndex),
+                          ),
                     ),
-                  ),
-                ),
               ),
             );
           },
-        ),
-      );
+    ),
+  );
 
   @override
   void initState() {
     super.initState();
-    Future<void>.delayed(
-      const Duration(milliseconds: 100),
-      () {
-        widget.onInit?.call();
-      },
-    );
+    Future<void>.delayed(const Duration(milliseconds: 100), () {
+      widget.onInit?.call();
+    });
   }
-
 
   @override
   void dispose() {
