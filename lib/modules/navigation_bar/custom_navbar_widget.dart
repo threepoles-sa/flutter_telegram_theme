@@ -161,10 +161,18 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
 
                 // Add new reservation button
                 BottomNavyBarItem(
-                  icon: const Icon(
-                    FontAwesomeIcons.circlePlus,
-                    color: kPrimaryColor,
-                    size: 32,
+                  icon: Container(
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: kPrimaryColor,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.add_rounded,
+                      color: kBlackColor,
+                      size: 32,
+                    ),
                   ),
                   actionButton: true,
                   activeColor: activeColor,
@@ -174,9 +182,7 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
 
                 // Reports tab
                 BottomNavyBarItem(
-                  icon: const Icon(
-                    Icons.bar_chart_rounded,
-                  ),
+                  icon: const Icon(Icons.bar_chart_rounded),
                   title: LocaleKeys.the_reports.tr(),
                   activeColor: activeColor,
                   inactiveColor: inactiveColor,
@@ -189,9 +195,7 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                     children: <Widget>[
                       (!user.role.isAdmin && user.imgUrl.isBlank) ||
                               (user.role.isAdmin && salon.imagePath.isBlank)
-                          ? const Icon(
-                              Icons.person,
-                            )
+                          ? const Icon(Icons.person)
                           : CircleAvatar(
                               radius: 12,
                               backgroundColor: kWhiteColor100,

@@ -22,7 +22,7 @@ class ToggleOption extends StatelessWidget {
     this.minWidth,
     this.enableBorder = false,
     this.borderRadius,
-    this.activeTextColor = kWhiteColor,
+    this.activeTextColor = kBlackColor,
     this.inactiveTextColor = kDarkWhiteColor500,
   });
 
