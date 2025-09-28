@@ -20,6 +20,7 @@ import 'package:salon_template/modules/lists/sub_modules/invitation/presentation
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
+import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -128,10 +129,14 @@ class ListsView extends StatelessWidget {
     );
     final StackRouter appRouter = context.appRouter;
 
-    return Container(
-      decoration: kLinearGradientDecoration,
+    return GradientBackground(
+      color: kPrimaryColor.withAlpha(100),
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.the_list.tr())),
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: Text(LocaleKeys.the_list.tr()),
+          backgroundColor: Colors.transparent,
+        ),
         body: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
             BlocProvider<ListsCubit>(
@@ -172,6 +177,7 @@ class ListsView extends StatelessWidget {
                   children: <Widget>[
                     // 2- User image
                     CustomListTile(
+                      backgroundColor: kWhiteColor.withAlpha(100),
                       selectable: false,
                       leadingHeight: 100,
                       padding: const EdgeInsets.symmetric(
@@ -250,6 +256,8 @@ class ListsView extends StatelessWidget {
                         ],
                       ),
                     ),
+                   
+                   
                     // - Completed setup if the user is owner and the setup isn't completed
                     !isUserSpecialist
                         ? BlocBuilder<ListsCubit, ListsState>(

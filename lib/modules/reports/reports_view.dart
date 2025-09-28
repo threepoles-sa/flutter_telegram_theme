@@ -23,6 +23,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/reports/cubit/reports_cubit.dart';
 import 'package:salon_template/widgets/filter_box.dart';
+import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
@@ -56,38 +57,38 @@ class _ReportsViewState extends State<ReportsView>
     with TickerProviderStateMixin {
   final AppServices appServices = GetIt.I<AppServices>();
   final ShareekEventTags _eventTags = ShareekEventTags.instance;
-  final EventSender? _eventSender =
-      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+  final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
+      ? GetIt.I<EventSender>()
+      : null;
   late final bool isForSpecialist =
       appServices.user?.role.isSpecialist ?? false;
 
-  late final TabController tabController =
-      TabController(length: isForSpecialist ? 2 : 3, vsync: this);
+  late final TabController tabController = TabController(
+    length: isForSpecialist ? 2 : 3,
+    vsync: this,
+  );
 
   BarChartGroupData generateGroupData({
     required int x,
     required List<double> yValues,
     required int currentShowingTooltip,
     double? barWidth,
-  }) =>
-      BarChartGroupData(
-        x: x,
-        groupVertically: false,
-        barsSpace: 3,
-        showingTooltipIndicators:
-            currentShowingTooltip == x ? <int>[0] : <int>[],
-        barRods: yValues
-            .map(
-              (double y) => BarChartRodData(
-                toY: y,
-                color: kPrimaryColor,
-                width: barWidth,
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(2)),
-              ),
-            )
-            .toList(),
-      );
+  }) => BarChartGroupData(
+    x: x,
+    groupVertically: false,
+    barsSpace: 3,
+    showingTooltipIndicators: currentShowingTooltip == x ? <int>[0] : <int>[],
+    barRods: yValues
+        .map(
+          (double y) => BarChartRodData(
+            toY: y,
+            color: kPrimaryColor,
+            width: barWidth,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
+          ),
+        )
+        .toList(),
+  );
 
   List<BarChartGroupData> buildBarGroups({
     required Map<DateTime, double>? report,
@@ -113,25 +114,26 @@ class _ReportsViewState extends State<ReportsView>
         );
       }
     } else {
-      (report ?? DummyData.financialReport.barChartData)?.forEach(
-        (DateTime key, double value) {
-          barGroups.add(
-            (_ReportsViewState().generateGroupData)(
-              x: (report?.keys.toList().indexOf(key) ?? 0) + 1,
-              yValues: <double>[value],
-              currentShowingTooltip: showingTooltip,
-              barWidth: reportLength < 14 ? 28 : null,
-            ),
-          );
-        },
-      );
+      (report ?? DummyData.financialReport.barChartData)?.forEach((
+        DateTime key,
+        double value,
+      ) {
+        barGroups.add(
+          (_ReportsViewState().generateGroupData)(
+            x: (report?.keys.toList().indexOf(key) ?? 0) + 1,
+            yValues: <double>[value],
+            currentShowingTooltip: showingTooltip,
+            barWidth: reportLength < 14 ? 28 : null,
+          ),
+        );
+      });
     }
     return barGroups;
   }
 
   /// Returns both the bar groups and a mapping from group.x to the list of dates it represents.
   Tuple2<List<BarChartGroupData>, Map<int, List<DateTime>>>
-      buildBarGroupsWithDates({
+  buildBarGroupsWithDates({
     required Map<DateTime, double>? report,
     required int showingTooltip,
   }) {
@@ -143,10 +145,13 @@ class _ReportsViewState extends State<ReportsView>
       final List<DateTime> sortedKeys = report!.keys.toList()..sort();
       const int groupSize = 7;
       for (int i = 0; i < sortedKeys.length; i += groupSize) {
-        final List<DateTime> groupDates =
-            sortedKeys.sublist(i, (i + groupSize).clamp(0, sortedKeys.length));
-        final List<double> yValues =
-            groupDates.map((DateTime d) => report[d] ?? 0).toList();
+        final List<DateTime> groupDates = sortedKeys.sublist(
+          i,
+          (i + groupSize).clamp(0, sortedKeys.length),
+        );
+        final List<double> yValues = groupDates
+            .map((DateTime d) => report[d] ?? 0)
+            .toList();
         final int x = (i ~/ groupSize) + 1;
         barGroups.add(
           generateGroupData(
@@ -160,10 +165,11 @@ class _ReportsViewState extends State<ReportsView>
     } else {
       final List<DateTime> keys =
           (report ?? DummyData.financialReport.barChartData)?.keys.toList() ??
-              <DateTime>[];
+          <DateTime>[];
       for (int i = 0; i < keys.length; i++) {
         final DateTime key = keys[i];
-        final double value = (report != null
+        final double value =
+            (report != null
                 ? report[key]
                 : DummyData.financialReport.barChartData?[key]) ??
             0;
@@ -187,32 +193,26 @@ class _ReportsViewState extends State<ReportsView>
     String? value,
     String? currency,
     double? amount,
-  }) =>
-      Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Skeleton.keep(
-            child: Text(
-              title,
-              style: textTheme.bodyMedium?.copyWith(
-                color: kDarkWhiteColor400,
-              ),
-            ),
-          ),
-          if (amount != null && currency != null)
-            MoneyText(
-              currency: currency,
-              value: amount,
-              valueStyle: textTheme.bodyLarge,
-            )
-          else if (value != null)
-            Text(
-              value,
-              style: textTheme.bodyLarge,
-            ),
-        ],
-      );
+  }) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      Skeleton.keep(
+        child: Text(
+          title,
+          style: textTheme.bodyMedium?.copyWith(color: kDarkWhiteColor400),
+        ),
+      ),
+      if (amount != null && currency != null)
+        MoneyText(
+          currency: currency,
+          value: amount,
+          valueStyle: textTheme.bodyLarge,
+        )
+      else if (value != null)
+        Text(value, style: textTheme.bodyLarge),
+    ],
+  );
 
   BorderRadius _tabBarBorderRadius(
     BuildContext context,
@@ -250,7 +250,7 @@ class _ReportsViewState extends State<ReportsView>
       ),
       unselectedLabelColor: kBlackColor900,
       indicatorColor: kBlackColor900,
-      labelColor: kWhiteColor,
+      labelColor: kBlackColor,
       indicator: kContainerDecoration.copyWith(
         color: kPrimaryColor,
         borderRadius: _tabBarBorderRadius(context, index, lastTabIndex),
@@ -334,15 +334,16 @@ class _ReportsViewState extends State<ReportsView>
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    const EdgeInsetsGeometry horizontalPadding =
-        EdgeInsets.symmetric(horizontal: 12);
+    const EdgeInsetsGeometry horizontalPadding = EdgeInsets.symmetric(
+      horizontal: 12,
+    );
     final TextStyle? chartsTextStyle = textTheme.bodyMedium?.copyWith(
       color: kDarkWhiteColor500,
     );
     final TextDirection textDirection = context.direction;
 
-    return Container(
-      decoration: kLinearGradientDecoration,
+    return GradientBackground(
+      color: kBlue100,
       child: MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
           BlocProvider<ReportsCubit>(
@@ -368,86 +369,91 @@ class _ReportsViewState extends State<ReportsView>
           ),
         ],
         child: Scaffold(
+          backgroundColor: Colors.transparent,
           appBar: AppBar(
             title: Text(LocaleKeys.the_reports.tr()),
+            backgroundColor: Colors.transparent,
           ),
           body: Column(
             children: <Widget>[
               BlocBuilder<ReportsCubit, ReportsState>(
-                buildWhen: (
-                  ReportsState previous,
-                  ReportsState current,
-                ) =>
+                buildWhen: (ReportsState previous, ReportsState current) =>
                     previous.tabIndex != current.tabIndex,
                 builder: (BuildContext context, ReportsState state) =>
                     Container(
-                  margin: horizontalPadding,
-                  decoration: kContainerDecoration.copyWith(
-                    color: kWhiteColor,
-                  ),
-                  child: tabBar(context, state.tabIndex),
-                ),
+                      margin: horizontalPadding,
+                      decoration: kContainerDecoration.copyWith(
+                        color: kWhiteColor,
+                      ),
+                      child: tabBar(context, state.tabIndex),
+                    ),
               ),
               Expanded(
-                child: BlocSelector<UserSettingsCubit, UserSettingsState,
-                    Tuple2<String, Currency?>>(
-                  selector: (UserSettingsState state) =>
-                      Tuple2<String, Currency?>(
-                    state.userPreferences.dateFormat,
-                    state.salonSettings?.currency,
-                  ),
-                  builder:
-                      (BuildContext context, Tuple2<String, Currency?> state) {
-                    final String dateFormat = state.value1;
-                    final String currency =
-                        state.value2?.code ?? '';
+                child:
+                    BlocSelector<
+                      UserSettingsCubit,
+                      UserSettingsState,
+                      Tuple2<String, Currency?>
+                    >(
+                      selector: (UserSettingsState state) =>
+                          Tuple2<String, Currency?>(
+                            state.userPreferences.dateFormat,
+                            state.salonSettings?.currency,
+                          ),
+                      builder:
+                          (
+                            BuildContext context,
+                            Tuple2<String, Currency?> state,
+                          ) {
+                            final String dateFormat = state.value1;
+                            final String currency = state.value2?.code ?? '';
 
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
-                      child: TabBarView(
-                        controller: tabController,
-                        children: <Widget>[
-                          Padding(
-                            padding: horizontalPadding,
-                            child: GeneralReportsTab(
-                              isForSpecialist: isForSpecialist,
-                              dateFormat: dateFormat,
-                              currency: currency,
-                              eventTags: _eventTags,
-                              eventSender: _eventSender,
-                            ),
-                          ),
-                          Padding(
-                            padding: horizontalPadding,
-                            child: PurchasesTab(
-                              isForSpecialist: isForSpecialist,
-                              dateFormat: dateFormat,
-                              currency: currency,
-                              chartsTextStyle: chartsTextStyle,
-                              textDirection: textDirection,
-                              tabController: tabController,
-                              eventTags: _eventTags,
-                              eventSender: _eventSender,
-                            ),
-                          ),
-                          if (isForSpecialist == false)
-                            Padding(
-                              padding: horizontalPadding,
-                              child: FinancialManagementTab(
-                                dateFormat: dateFormat,
-                                currency: currency,
-                                chartsTextStyle: chartsTextStyle,
-                                textDirection: textDirection,
-                                tabController: tabController,
-                                eventTags: _eventTags,
-                                eventSender: _eventSender,
+                            return Padding(
+                              padding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
+                              child: TabBarView(
+                                controller: tabController,
+                                children: <Widget>[
+                                  Padding(
+                                    padding: horizontalPadding,
+                                    child: GeneralReportsTab(
+                                      isForSpecialist: isForSpecialist,
+                                      dateFormat: dateFormat,
+                                      currency: currency,
+                                      eventTags: _eventTags,
+                                      eventSender: _eventSender,
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: horizontalPadding,
+                                    child: PurchasesTab(
+                                      isForSpecialist: isForSpecialist,
+                                      dateFormat: dateFormat,
+                                      currency: currency,
+                                      chartsTextStyle: chartsTextStyle,
+                                      textDirection: textDirection,
+                                      tabController: tabController,
+                                      eventTags: _eventTags,
+                                      eventSender: _eventSender,
+                                    ),
+                                  ),
+                                  if (isForSpecialist == false)
+                                    Padding(
+                                      padding: horizontalPadding,
+                                      child: FinancialManagementTab(
+                                        dateFormat: dateFormat,
+                                        currency: currency,
+                                        chartsTextStyle: chartsTextStyle,
+                                        textDirection: textDirection,
+                                        tabController: tabController,
+                                        eventTags: _eventTags,
+                                        eventSender: _eventSender,
+                                      ),
+                                    ),
+                                ],
                               ),
-                            ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
+                            );
+                          },
+                    ),
               ),
             ],
           ),

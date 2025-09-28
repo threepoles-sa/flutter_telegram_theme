@@ -4,7 +4,7 @@ description: A new Flutter project.
 # Prevent accidental publishing to pub.dev.
 publish_to: "none"
 
-version: 1.5.0+88
+version: 1.5.0+90
 
 environment:
   sdk: ">=3.8.0 <4.0.0"
@@ -108,6 +108,8 @@ dependencies:
   page_view_dot_indicator: ^2.3.0
   scrollable_positioned_list: ^0.3.8
   slide_countdown: ^2.0.3-dev.2
+  gradient_borders: ^1.0.2
+  blurrycontainer: ^2.1.0
 
   # Networking Libraries
   dio: ^5.7.0
@@ -126,7 +128,7 @@ dependencies:
   firebase_core: ^3.13.1
   device_region: ^1.4.0
   flutter_terminal_sdk:
-    path: ../flutter-terminal-sdk 
+    path: ../flutter-terminal-sdk
 
   # Core
   three_poles_core_app:
@@ -142,7 +144,7 @@ dependencies:
     #      ref: impl
     path: ../tp_flutter_packages/packages/cores/sharik_app_core
 
-  playx_version_update: 
+  playx_version_update:
     git:
       url: https://github.com/AHED200/playx_version_update.git
       ref: downgrade

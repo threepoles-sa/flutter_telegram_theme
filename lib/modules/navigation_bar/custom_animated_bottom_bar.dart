@@ -135,7 +135,7 @@ class ItemWidget extends StatelessWidget {
                 IconTheme(
                   data: IconThemeData(
                     size: iconSize + 8,
-                    color: Colors.white,
+                    color: kBlackColor,
                   ),
                   child: item.icon,
                 ),

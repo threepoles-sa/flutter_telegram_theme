@@ -1038,5 +1038,6 @@
   "get_the_feature": "Get the feature",
   "premium_benefits_header": "What you'll get when you subscribe:",
   "premium_sheet_description": "You can get this feature when you subscribe",
-  "salon_profile_completed_successfully": "Your salon profile is completed successfully"
+  "salon_profile_completed_successfully": "Your salon profile is completed successfully",
+  "request_failed": "Request Failed"
 }

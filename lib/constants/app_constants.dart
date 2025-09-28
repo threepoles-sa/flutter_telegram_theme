@@ -78,7 +78,7 @@ const Color kLightGrayColor = Color(0xFFC8C7C7);
 const Color kLighterGrayColor = Color(0xFFEFEFF0);
 
 // Black shades
-const Color kBlackColor = Color(0xFF333333);
+const Color kBlackColor = Colors.black;
 const Color kBlackColor900 = Color(0xFF565656);
 const Color kBlackColor800 = Color(0xFF7E7E7E);
 const Color kBlackColor750 = Color(0xFFCDCDCD);
@@ -89,7 +89,9 @@ const Color kBlackColor500 = Color(0xFFF7F7F7);
 // Green shades
 const Color kGreenColor = Color(0xFF2BC761);
 const Color kGreenColor100 = Color(0xFFEAF9EF);
-const Color kLightGreenColor = Color.fromARGB(255, 89, 160, 150);
+const Color kLightGreenColor = Color(0xFFAFD3CE);
+const Color kDarkGreenColor = Color.fromARGB(255, 89, 160, 150);
+
 
 // Red shades
 const Color kRedColor = Color(0xFFFF3D35);
@@ -126,16 +128,22 @@ const Color kBrownColor = Color(0xFF3F2305);
 const Color kBrownColorBrighter = Color(0xFFF2EAD3);
 
 // Blue shades
-const Color kBlueColor = Color(0xFF00A9FF);
+const Color kBlueColor = Color(0xFF3A7BD5);
+const Color kBlueColor500 = Color(0xFF2193b0);
+const Color kBlue400 = Color.fromARGB(255, 99, 155, 219);
+const Color kBlue100 = Color(0xFFE6F0FA);
+
 
 // Purple shades
 const Color kPurpleColor = Color(0xFF5756D2);
+const Color kPurple500 = Color(0xFF7C78E6);
+const Color kPurple300 = Color(0xFF8E8AEF);
 
 // Miscellaneous
 const Color kTransparent = Colors.transparent;
 const Color kInputBackgroundColor = Color(0xFFF9F9F9);
 const Color kItemBackgroundColor = Color(0XFFF4F4F4);
-const Color kCardBorderColor = Color(0xFFEEEDED);
+const Color kCardBorderColor = kLightGrayColor;
 
 const ColorScheme kColorScheme = ColorScheme(
   brightness: Brightness.light,
@@ -155,10 +163,7 @@ const TabBarViewProperties kTabBarViewProperties = TabBarViewProperties(
 const PinTheme kDefaultPinTheme = PinTheme(
   width: 250,
   height: 56,
-  textStyle: TextStyle(
-    fontSize: 16,
-    color: kBlackColor,
-  ),
+  textStyle: TextStyle(fontSize: 16, color: kBlackColor),
   margin: EdgeInsets.symmetric(horizontal: 6),
   decoration: BoxDecoration(
     // border: Border.all(color: kGrayColor),
@@ -225,7 +230,7 @@ const MaterialColor kPrimarySwatch = MaterialColor(0xFFF04E23, <int, Color>{
 });
 const Color kCanvasColor = kWhiteColor;
 const AppBarTheme kAppBarTheme = AppBarTheme(
-  backgroundColor: kPrimaryColor100,
+  backgroundColor: kWhiteColor,
   elevation: 0,
   centerTitle: false,
   surfaceTintColor: kWhiteColor,
@@ -240,56 +245,35 @@ const AppBarTheme kAppBarTheme = AppBarTheme(
     statusBarIconBrightness: Brightness.dark,
     statusBarColor: kPrimaryColor,
   ),
-  iconTheme: IconThemeData(
-    color: Colors.black, //change your color here
-  ),
+  iconTheme: IconThemeData(color: kBlackColor),
 );
 const InputDecorationTheme kInputDecorationTheme = InputDecorationTheme(
   fillColor: Colors.transparent,
   // contentPadding: EdgeInsets.symmetric(vertical: 10.0, horizontal: 20.0),
   border: OutlineInputBorder(
     borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
-    borderSide: BorderSide(
-      color: kWhiteColor200,
-    ),
+    borderSide: BorderSide(color: kWhiteColor200),
   ),
-  outlineBorder: BorderSide(
-    color: kWhiteColor200,
-  ),
+  outlineBorder: BorderSide(color: kWhiteColor200),
   // fillColor: Color.fromRGBO(246, 246, 246, 1),
   labelStyle: TextStyle(color: kBlackColor900),
 
-  hintStyle: TextStyle(
-    color: kWhiteColor200,
-  ),
+  hintStyle: TextStyle(color: kWhiteColor200),
   enabledBorder: OutlineInputBorder(
-    borderSide: BorderSide(
-      color: kWhiteColor200,
-    ),
+    borderSide: BorderSide(color: kWhiteColor200),
     borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
   ),
   focusedBorder: OutlineInputBorder(
-    borderSide: BorderSide(
-      color: kWhiteColor200,
-    ),
+    borderSide: BorderSide(color: kWhiteColor200),
     borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
   ),
 );
-const IconThemeData kIconTheme = IconThemeData(
-  color: kPrimaryColor,
-);
+const IconThemeData kIconTheme = IconThemeData(color: kBlackColor);
 
 const BoxDecoration kContainerDecoration = BoxDecoration(
   borderRadius: kDefaultRadius,
-  border: Border.fromBorderSide(
-    BorderSide(
-      color: kWhiteColor200,
-      width: 1,
-    ),
-  ),
-  boxShadow: <BoxShadow>[
-    BoxShadow(color: kTransparent),
-  ],
+  border: Border.fromBorderSide(BorderSide(color: kWhiteColor200, width: 1)),
+  boxShadow: <BoxShadow>[BoxShadow(color: kTransparent)],
   color: kWhiteColor,
 );
 
@@ -367,24 +351,16 @@ const InputDecoration kPhoneNumberFieldDecoration = InputDecoration(
   fillColor: kLighterGrayColor,
   focusColor: kLighterGrayColor,
   border: OutlineInputBorder(
-    borderSide: BorderSide(
-      color: kLightGrayColor,
-    ),
-    borderRadius: BorderRadius.all(
-      Radius.circular(kInputBorderRadius),
-    ),
+    borderSide: BorderSide(color: kLightGrayColor),
+    borderRadius: BorderRadius.all(Radius.circular(kInputBorderRadius)),
   ),
   enabledBorder: OutlineInputBorder(
     borderSide: BorderSide(color: kLightGrayColor),
-    borderRadius: BorderRadius.all(
-      Radius.circular(kInputBorderRadius),
-    ),
+    borderRadius: BorderRadius.all(Radius.circular(kInputBorderRadius)),
   ),
   focusedBorder: OutlineInputBorder(
-    borderSide: BorderSide(color: kPurpleColor),
-    borderRadius: BorderRadius.all(
-      Radius.circular(kInputBorderRadius),
-    ),
+    borderSide: BorderSide(color: kLightGrayColor),
+    borderRadius: BorderRadius.all(Radius.circular(kInputBorderRadius)),
   ),
 );
 
@@ -448,20 +424,17 @@ Widget kFlightShuttleBuilder(
   HeroFlightDirection flightDirection,
   BuildContext fromHeroContext,
   BuildContext toHeroContext,
-) =>
-    DefaultTextStyle(
-      style: DefaultTextStyle.of(toHeroContext).style,
-      child: AnimatedBuilder(
-        animation: animation,
-        child: flightDirection == HeroFlightDirection.pop
-            ? fromHeroContext.widget
-            : toHeroContext.widget,
-        builder: (BuildContext context, Widget? child) => ClipRRect(
-          borderRadius: BorderRadius.circular(kRadius),
-          child: child,
-        ),
-      ),
-    );
+) => DefaultTextStyle(
+  style: DefaultTextStyle.of(toHeroContext).style,
+  child: AnimatedBuilder(
+    animation: animation,
+    child: flightDirection == HeroFlightDirection.pop
+        ? fromHeroContext.widget
+        : toHeroContext.widget,
+    builder: (BuildContext context, Widget? child) =>
+        ClipRRect(borderRadius: BorderRadius.circular(kRadius), child: child),
+  ),
+);
 
 final ButtonStyle kElevatedOutlinedButtonTheme = ButtonStyle(
   shadowColor: WidgetStateProperty.all(kTransparent),
@@ -474,9 +447,7 @@ final ButtonStyle kElevatedOutlinedButtonTheme = ButtonStyle(
       side: const BorderSide(color: kWhiteColor300),
     ),
   ),
-  backgroundColor: WidgetStateProperty.all<Color>(
-    kWhiteColor,
-  ),
+  backgroundColor: WidgetStateProperty.all<Color>(kBlackColor),
   textStyle: WidgetStateProperty.all<TextStyle>(
     const TextStyle(
       fontFamily: kAppFont,
@@ -489,7 +460,7 @@ final ButtonStyle kElevatedOutlinedButtonTheme = ButtonStyle(
   // shadowColor: WidgetStateProperty.all(kTransparent),
   // Text color
   foregroundColor: WidgetStateProperty.all<Color>(
-    kDarkWhiteColor500,
+    kLightGreenColor,
   ), //text (and icon)
 );
 
@@ -504,9 +475,7 @@ final ButtonStyle kDisabledElevatedButtonTheme = ButtonStyle(
       side: const BorderSide(color: kLightGrayColor),
     ),
   ),
-  backgroundColor: WidgetStateProperty.all<Color>(
-    kLightGrayColor,
-  ),
+  backgroundColor: WidgetStateProperty.all<Color>(kLightGrayColor),
   textStyle: WidgetStateProperty.all<TextStyle>(
     const TextStyle(
       fontFamily: kAppFont,
@@ -515,9 +484,7 @@ final ButtonStyle kDisabledElevatedButtonTheme = ButtonStyle(
       color: kGrayColor500,
     ),
   ),
-  foregroundColor: WidgetStateProperty.all<Color>(
-    kGrayColor500,
-  ),
+  foregroundColor: WidgetStateProperty.all<Color>(kBlackColor),
 );
 
 final ButtonStyle kRedElevatedOutlinedButtonTheme = ButtonStyle(
@@ -531,9 +498,7 @@ final ButtonStyle kRedElevatedOutlinedButtonTheme = ButtonStyle(
       side: const BorderSide(color: kRedColor),
     ),
   ),
-  backgroundColor: WidgetStateProperty.all<Color>(
-    kWhiteColor,
-  ),
+  backgroundColor: WidgetStateProperty.all<Color>(kWhiteColor),
   textStyle: WidgetStateProperty.all<TextStyle>(
     const TextStyle(
       fontFamily: kAppFont,
@@ -544,9 +509,7 @@ final ButtonStyle kRedElevatedOutlinedButtonTheme = ButtonStyle(
   ),
   // shadowColor: WidgetStateProperty.all(kTransparent),
   // Text color
-  foregroundColor: WidgetStateProperty.all<Color>(
-    kRedColor,
-  ), //text (and icon)
+  foregroundColor: WidgetStateProperty.all<Color>(kRedColor), //text (and icon)
 );
 
 /// This list for determining the available countries in [IntlPhoneField]
@@ -576,7 +539,7 @@ const List<Country> kCountries = <Country>[
       'fa': 'عربستان سعودی',
       'yue': '沙地阿拉伯',
     },
-// flag: "🇸🇦",
+    // flag: "🇸🇦",
     flag: '',
     code: 'SA',
     dialCode: '966',
@@ -593,10 +556,10 @@ const double kHorizontalGridSpacingRGL = 14.0;
 const double kVerticalGridMargin = 14;
 final ListViewBuilderOptions kListViewBuilderOptionsRGL =
     ListViewBuilderOptions(
-  shrinkWrap: true,
-  physics: const BouncingScrollPhysics(),
-  padding: const EdgeInsets.only(bottom: 50, top: 8),
-);
+      shrinkWrap: true,
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.only(bottom: 50, top: 8),
+    );
 
 final ListViewBuilderOptions kStaticListViewOptionsRGL = ListViewBuilderOptions(
   padding: EdgeInsets.zero,
@@ -607,11 +570,15 @@ final ListViewBuilderOptions kStaticListViewOptionsRGL = ListViewBuilderOptions(
 final SliverChildBuilderDelegateOptions kSliverChildBuilderDelegateOptionsRGL =
     SliverChildBuilderDelegateOptions();
 
-const ColorFilter kImageDecorationColorFilter =
-    ColorFilter.mode(kPrimaryColorBrighter, BlendMode.dstATop);
+const ColorFilter kImageDecorationColorFilter = ColorFilter.mode(
+  kPrimaryColorBrighter,
+  BlendMode.dstATop,
+);
 
-final Image kPersonPlaceholder =
-    Image.asset(AppStrings.personPlaceholder, fit: BoxFit.cover);
+final Image kPersonPlaceholder = Image.asset(
+  AppStrings.personPlaceholder,
+  fit: BoxFit.cover,
+);
 final Image kSalonPlaceholder = Image.asset(
   AppStrings.salonPlaceholder,
   fit: BoxFit.cover,
@@ -620,8 +587,10 @@ final Image kSalonBlackPlaceholder = Image.asset(
   AppStrings.salonBlackPlaceholder,
   fit: BoxFit.cover,
 );
-final Image kServicePlaceholder =
-    Image.asset(AppStrings.servicePlaceholder, fit: BoxFit.cover);
+final Image kServicePlaceholder = Image.asset(
+  AppStrings.servicePlaceholder,
+  fit: BoxFit.cover,
+);
 
 final Center kBottomSheetTopLine = Center(
   child: Padding(
@@ -655,10 +624,15 @@ const List<String> kAvailableDateTimeFormats = <String>[
   'MM.dd.yyyy',
 ];
 
-const TextStyle kBodyTitle =
-    TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: kBlackColor);
-const EdgeInsets kSheetPadding =
-    EdgeInsets.symmetric(horizontal: 15, vertical: 8);
+const TextStyle kBodyTitle = TextStyle(
+  fontSize: 15,
+  fontWeight: FontWeight.bold,
+  color: kBlackColor,
+);
+const EdgeInsets kSheetPadding = EdgeInsets.symmetric(
+  horizontal: 15,
+  vertical: 8,
+);
 
 const TextStyle kTagTextStyle = TextStyle(
   color: kPrimaryColor,
@@ -667,10 +641,7 @@ const TextStyle kTagTextStyle = TextStyle(
   fontFamily: kAppFont,
 );
 
-const Icon kEmptyIcon = Icon(
-  Icons.horizontal_rule,
-  color: kTransparent,
-);
+const Icon kEmptyIcon = Icon(Icons.horizontal_rule, color: kTransparent);
 
 final List<TextInputFormatter> kPhoneNumberFormatter = <TextInputFormatter>[
   // FilteringTextInputFormatter.allow(RegExp('[0-9]')),
@@ -686,10 +657,10 @@ const EdgeInsets kScaffoldPadding = EdgeInsets.all(14);
 /// Map of all showcases in the application
 /// Key is page page name : Value is map of showcase id inside the page and if the user saw it or not
 const Map<String, Map<String, bool>> kShowCases = <String, Map<String, bool>>{
-// ReservationsHistory.name: <String, bool>{
-//   'reservations_date_filter': false,
-//   'reservations_status_filter': false,
-// },
+  // ReservationsHistory.name: <String, bool>{
+  //   'reservations_date_filter': false,
+  //   'reservations_status_filter': false,
+  // },
   ReservationManagementRoute.name: <String, bool>{
     'services_search': false,
     'services_sort': false,
@@ -713,19 +684,14 @@ const TextSpan kMandatoryField = TextSpan(
 );
 
 const AxisTitles kEmptyAxisTitles = AxisTitles(
-  sideTitles: SideTitles(
-    showTitles: false,
-  ),
+  sideTitles: SideTitles(showTitles: false),
 );
 
 /// Default values for pagination.
 const int kPerPage = 30;
 
 /// Null [User] object.
-User kNullUser = User(
-  name: AppStrings.nullValue,
-  phoneNumber: '+966000000000',
-);
+User kNullUser = User(name: AppStrings.nullValue, phoneNumber: '+966000000000');
 
 /// Null [Salon] object.
 Salon kNullSalon = Salon(
@@ -737,10 +703,7 @@ Salon kNullSalon = Salon(
 );
 
 const EdgeInsetsDirectional kVerticalListViewPadding =
-    EdgeInsetsDirectional.only(
-  top: 20,
-  bottom: 60,
-);
+    EdgeInsetsDirectional.only(top: 20, bottom: 60);
 
 const Gap kGap0 = Gap(0);
 const Gap kGap5 = Gap(5);
