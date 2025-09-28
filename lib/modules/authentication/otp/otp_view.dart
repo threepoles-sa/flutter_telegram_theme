@@ -77,7 +77,7 @@ class OtpView extends StatefulWidget {
 class _OtpViewState extends State<OtpView> {
   late TextEditingController otpController;
   OTPInteractor? _otpInteractor;
-  final int otpLength = flavor.isProduction ? 6 : 4;
+  final int otpLength = 6;
   final ShareekEventTags eventTags = ShareekEventTags.instance;
   final EventSender? eventSender =
       GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
