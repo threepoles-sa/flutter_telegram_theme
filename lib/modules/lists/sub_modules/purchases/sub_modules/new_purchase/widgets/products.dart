@@ -6,12 +6,13 @@ class Products extends StatefulWidget {
   final EventSender? eventSender;
   final ShareekEventTags eventTags;
 
-  const Products(
-      {required this.currency,
-      required this.onNext,
-      required this.eventSender,
-      required this.eventTags,
-      super.key});
+  const Products({
+    required this.currency,
+    required this.onNext,
+    required this.eventSender,
+    required this.eventTags,
+    super.key,
+  });
 
   @override
   State<Products> createState() => _ProductsState();
@@ -19,8 +20,10 @@ class Products extends StatefulWidget {
 
 class _ProductsState extends State<Products> {
   final EdgeInsets pagePadding = const EdgeInsets.symmetric(horizontal: 0.0);
-  final EdgeInsets rowPadding =
-      const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0);
+  final EdgeInsets rowPadding = const EdgeInsets.symmetric(
+    vertical: 8.0,
+    horizontal: 16.0,
+  );
 
   late final TextEditingController nameController = TextEditingController();
   late final TextEditingController priceController = TextEditingController();
@@ -29,8 +32,8 @@ class _ProductsState extends State<Products> {
   late final FocusNode priceNode = FocusNode();
   late final FocusNode quantityNode = FocusNode();
 
-  late final TextStyle? fieldLabelTextStyle =
-      context.textTheme.bodyLarge?.copyWith(color: kBlackColor900);
+  late final TextStyle? fieldLabelTextStyle = context.textTheme.bodyLarge
+      ?.copyWith(color: kBlackColor900);
 
   @override
   void dispose() {
@@ -96,50 +99,45 @@ class _ProductsState extends State<Products> {
         );
         product == null
             ? context.read<NewPurchaseCubit>().addProduct(
-                  selectedProduct?.copyWith(
-                        name: productName ?? '',
-                        cost: price ?? 0,
-                        quantity: quantity ?? 0,
-                        totalCost: (price ?? 0) * (quantity ?? 0),
-                        category: selectedCategory,
-                      ) ??
-                      Product(
-                        name: productName ?? '',
-                        cost: price ?? 0,
-                        quantity: quantity ?? 0,
-                        totalCost: (price ?? 0) * (quantity ?? 0),
-                        category: selectedCategory,
-                      ),
-                )
+                selectedProduct?.copyWith(
+                      name: productName ?? '',
+                      cost: price ?? 0,
+                      quantity: quantity ?? 0,
+                      totalCost: (price ?? 0) * (quantity ?? 0),
+                      category: selectedCategory,
+                    ) ??
+                    Product(
+                      name: productName ?? '',
+                      cost: price ?? 0,
+                      quantity: quantity ?? 0,
+                      totalCost: (price ?? 0) * (quantity ?? 0),
+                      category: selectedCategory,
+                    ),
+              )
             : context.read<NewPurchaseCubit>().updateProduct(
-                  index: index ?? 0,
-                  product: selectedProduct?.copyWith(
-                        name: productName ?? '',
-                        cost: price ?? 0,
-                        quantity: quantity ?? 0,
-                        totalCost: (price ?? 0) * (quantity ?? 0),
-                        category: selectedCategory,
-                      ) ??
-                      Product(
-                        name: productName ?? '',
-                        cost: price ?? 0,
-                        quantity: quantity ?? 0,
-                        totalCost: (price ?? 0) * (quantity ?? 0),
-                        category: selectedCategory,
-                      ),
-                );
+                index: index ?? 0,
+                product:
+                    selectedProduct?.copyWith(
+                      name: productName ?? '',
+                      cost: price ?? 0,
+                      quantity: quantity ?? 0,
+                      totalCost: (price ?? 0) * (quantity ?? 0),
+                      category: selectedCategory,
+                    ) ??
+                    Product(
+                      name: productName ?? '',
+                      cost: price ?? 0,
+                      quantity: quantity ?? 0,
+                      totalCost: (price ?? 0) * (quantity ?? 0),
+                      category: selectedCategory,
+                    ),
+              );
         Navigator.of(sheetContext).pop();
       },
       widget: (BuildContext sheetContext) => Padding(
-        padding: const EdgeInsets.only(
-          top: 14.0,
-        ),
+        padding: const EdgeInsets.only(top: 14.0),
         child: StatefulBuilder(
-          builder: (
-            BuildContext context,
-            stater,
-          ) =>
-              Form(
+          builder: (BuildContext context, stater) => Form(
             key: formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -150,9 +148,7 @@ class _ProductsState extends State<Products> {
                     text: TextSpan(
                       text: LocaleKeys.product_type.tr(),
                       style: textTheme.titleMedium,
-                      children: const <InlineSpan>[
-                        kMandatoryField,
-                      ],
+                      children: const <InlineSpan>[kMandatoryField],
                     ),
                   ),
                 ),
@@ -192,8 +188,9 @@ class _ProductsState extends State<Products> {
                           decoration: kContainerDecoration.copyWith(
                             color: isSelected ? kPrimaryColor100 : kWhiteColor,
                             border: Border.all(
-                              color:
-                                  isSelected ? kPrimaryColor : kWhiteColor200,
+                              color: isSelected
+                                  ? kPrimaryColor
+                                  : kWhiteColor200,
                             ),
                           ),
                           child: Row(
@@ -203,14 +200,9 @@ class _ProductsState extends State<Products> {
                               OutlineRadioButton<String>(
                                 value: category,
                                 groupValue: selectedCategory,
-                                onChanged: (
-                                  String? value,
-                                ) =>
-                                    stater(
-                                  () {
-                                    selectedCategory = value;
-                                  },
-                                ),
+                                onChanged: (String? value) => stater(() {
+                                  selectedCategory = value;
+                                }),
                               ),
 
                               Flexible(
@@ -240,9 +232,7 @@ class _ProductsState extends State<Products> {
 
                 // Product name text field
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 8.0,
-                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
                   child: BorderlessTextField(
                     controller: nameController,
                     focusNode: nameNode,
@@ -252,9 +242,7 @@ class _ProductsState extends State<Products> {
                       text: TextSpan(
                         text: LocaleKeys.product_name.tr(),
                         style: fieldLabelTextStyle,
-                        children: const <InlineSpan>[
-                          kMandatoryField,
-                        ],
+                        children: const <InlineSpan>[kMandatoryField],
                       ),
                     ),
                     suffixWidget: productName.isBlank
@@ -271,9 +259,7 @@ class _ProductsState extends State<Products> {
                               color: kDarkWhiteColor500,
                             ),
                           ),
-                    onChanged: (
-                      String? value,
-                    ) {
+                    onChanged: (String? value) {
                       productName = value;
                       selectedProduct = selectedProduct?.copyWith(
                         name: value ?? '',
@@ -288,9 +274,7 @@ class _ProductsState extends State<Products> {
 
                 // Price and quantity fields
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 8,
-                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Row(
                     children: <Widget>[
                       Expanded(
@@ -307,15 +291,11 @@ class _ProductsState extends State<Products> {
                             text: TextSpan(
                               text: LocaleKeys.price.tr(),
                               style: fieldLabelTextStyle,
-                              children: const <InlineSpan>[
-                                kMandatoryField,
-                              ],
+                              children: const <InlineSpan>[kMandatoryField],
                             ),
                           ),
                           onChanged: (String? value) {
-                            price = double.tryParse(
-                              value ?? '0',
-                            );
+                            price = double.tryParse(value ?? '0');
                           },
                           validator: (String? value) => value.isBlank
                               ? LocaleKeys.enter_product_price.tr()
@@ -339,15 +319,11 @@ class _ProductsState extends State<Products> {
                             text: TextSpan(
                               text: LocaleKeys.quantity.tr(),
                               style: fieldLabelTextStyle,
-                              children: const <InlineSpan>[
-                                kMandatoryField,
-                              ],
+                              children: const <InlineSpan>[kMandatoryField],
                             ),
                           ),
                           onChanged: (String? value) {
-                            quantity = int.tryParse(
-                              value ?? '0',
-                            );
+                            quantity = int.tryParse(value ?? '0');
                           },
                           validator: (String? value) => value.isBlank
                               ? LocaleKeys.enter_product_quantity.tr()
@@ -373,16 +349,9 @@ class _ProductsState extends State<Products> {
     return Padding(
       padding: pagePadding,
       child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
-        buildWhen: (
-          NewPurchaseState previous,
-          NewPurchaseState current,
-        ) =>
+        buildWhen: (NewPurchaseState previous, NewPurchaseState current) =>
             previous.products != current.products,
-        builder: (
-          BuildContext context,
-          NewPurchaseState state,
-        ) =>
-            Column(
+        builder: (BuildContext context, NewPurchaseState state) => Column(
           children: <Widget>[
             if (state.products.isNotEmpty)
               Padding(
@@ -419,10 +388,7 @@ class _ProductsState extends State<Products> {
                     ),
                     Center(
                       child: Padding(
-                        padding: const EdgeInsets.only(
-                          bottom: 8.0,
-                          top: 16,
-                        ),
+                        padding: const EdgeInsets.only(bottom: 8.0, top: 16),
                         child: Text(
                           LocaleKeys.there_are_no_products_currently.tr(),
                           style: textTheme.headlineSmall?.copyWith(
@@ -455,10 +421,7 @@ class _ProductsState extends State<Products> {
                         //     kHorizontalGridSpacingRGL,
                         gridItems: state.products
                             .map(
-                              (
-                                Product product,
-                              ) =>
-                                  ProductCard(
+                              (Product product) => ProductCard(
                                 product: product,
                                 currency: widget.currency,
                                 onRemove: () {
@@ -501,13 +464,9 @@ class _ProductsState extends State<Products> {
                               ),
                             )
                             .toList(),
-                        builder: (
-                          BuildContext context,
-                          List<Widget> children,
-                        ) =>
-                            Column(
-                          children: children,
-                        ),
+                        builder:
+                            (BuildContext context, List<Widget> children) =>
+                                Column(children: children),
                       ),
                     ),
 
@@ -515,49 +474,43 @@ class _ProductsState extends State<Products> {
                   Padding(
                     padding: rowPadding.copyWith(top: 20),
                     child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
-                      builder: (
-                        BuildContext context,
-                        NewPurchaseState state,
-                      ) =>
+                      builder: (BuildContext context, NewPurchaseState state) =>
                           GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          if (!state.requestStatus.isLoading) {
-                            widget.eventSender?.addEvent(
-                              AnalyticsEvent(
-                                widget.eventTags.itemClicked,
-                                properties: <String, dynamic>{
-                                  'item_name': 'add_product_button',
-                                },
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              if (!state.requestStatus.isLoading) {
+                                widget.eventSender?.addEvent(
+                                  AnalyticsEvent(
+                                    widget.eventTags.itemClicked,
+                                    properties: <String, dynamic>{
+                                      'item_name': 'add_product_button',
+                                    },
+                                  ),
+                                );
+                                newProductSheet(context: context);
+                              }
+                            },
+                            child: DottedBorder(
+                              options: const RectDottedBorderOptions(
+                                strokeWidth: 1,
+                                color: kDarkGreenColor,
+                                dashPattern: <double>[8, 10],
                               ),
-                            );
-                            newProductSheet(context: context);
-                          }
-                        },
-                        child: DottedBorder(
-                          options: const RectDottedBorderOptions(
-                            strokeWidth: 1,
-                            color: kPrimaryColor,
-                            dashPattern: <double>[
-                              8,
-                              10,
-                            ],
-                          ),
-                          child: SizedBox(
-                            width: size.width,
-                            height: 60,
-                            child: Center(
-                              child: Text(
-                                LocaleKeys.add_new_product.tr(),
-                                style: textTheme.titleLarge?.copyWith(
-                                  color: kPrimaryColor,
-                                  fontWeight: FontWeight.w500,
+                              child: SizedBox(
+                                width: size.width,
+                                height: 60,
+                                child: Center(
+                                  child: Text(
+                                    LocaleKeys.add_new_product.tr(),
+                                    style: textTheme.titleLarge?.copyWith(
+                                      color: kDarkGreenColor,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
                     ),
                   ),
                 ],
@@ -568,34 +521,30 @@ class _ProductsState extends State<Products> {
             Padding(
               padding: rowPadding,
               child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
-                builder: (
-                  BuildContext context,
-                  NewPurchaseState state,
-                ) =>
+                builder: (BuildContext context, NewPurchaseState state) =>
                     Padding(
-                  padding: const EdgeInsets.only(
-                    bottom: 16,
-                  ),
-                  child: SafeArea(
-                    top: false,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        // Validate the form.
-                        if (state.products.isEmpty) {
-                          CustomSnackBar.warning(
-                            context,
-                            message: LocaleKeys.please_add_products_to_the_invoice
-                                .tr(),
-                          );
-                          return;
-                        }
-                    
-                        widget.onNext();
-                      },
-                      child: Text(LocaleKeys.next.tr()),
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: SafeArea(
+                        top: false,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            // Validate the form.
+                            if (state.products.isEmpty) {
+                              CustomSnackBar.warning(
+                                context,
+                                message: LocaleKeys
+                                    .please_add_products_to_the_invoice
+                                    .tr(),
+                              );
+                              return;
+                            }
+
+                            widget.onNext();
+                          },
+                          child: Text(LocaleKeys.next.tr()),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
               ),
             ),
           ],

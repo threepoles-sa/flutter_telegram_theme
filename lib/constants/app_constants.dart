@@ -92,7 +92,6 @@ const Color kGreenColor100 = Color(0xFFEAF9EF);
 const Color kLightGreenColor = Color(0xFFAFD3CE);
 const Color kDarkGreenColor = Color.fromARGB(255, 89, 160, 150);
 
-
 // Red shades
 const Color kRedColor = Color(0xFFFF3D35);
 const Color kRedBrighter = Color(0xB0FFB6B6);
@@ -132,7 +131,6 @@ const Color kBlueColor = Color(0xFF3A7BD5);
 const Color kBlueColor500 = Color(0xFF2193b0);
 const Color kBlue400 = Color.fromARGB(255, 99, 155, 219);
 const Color kBlue100 = Color(0xFFE6F0FA);
-
 
 // Purple shades
 const Color kPurpleColor = Color(0xFF5756D2);
@@ -230,7 +228,7 @@ const MaterialColor kPrimarySwatch = MaterialColor(0xFFF04E23, <int, Color>{
 });
 const Color kCanvasColor = kWhiteColor;
 const AppBarTheme kAppBarTheme = AppBarTheme(
-  backgroundColor: kWhiteColor,
+  backgroundColor: kPrimaryColor100,
   elevation: 0,
   centerTitle: false,
   surfaceTintColor: kWhiteColor,
@@ -444,23 +442,23 @@ final ButtonStyle kElevatedOutlinedButtonTheme = ButtonStyle(
   shape: WidgetStateProperty.all<RoundedRectangleBorder>(
     RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(kRadius),
-      side: const BorderSide(color: kWhiteColor300),
+      side: const BorderSide(color: kBlackColor),
     ),
   ),
-  backgroundColor: WidgetStateProperty.all<Color>(kBlackColor),
+  backgroundColor: WidgetStateProperty.all<Color>(kWhiteColor),
   textStyle: WidgetStateProperty.all<TextStyle>(
     const TextStyle(
       fontFamily: kAppFont,
       fontSize: 17,
       fontWeight: FontWeight.w500,
-      color: kDarkWhiteColor500,
+      color: kBlackColor,
     ),
   ),
 
   // shadowColor: WidgetStateProperty.all(kTransparent),
   // Text color
   foregroundColor: WidgetStateProperty.all<Color>(
-    kLightGreenColor,
+    kBlackColor,
   ), //text (and icon)
 );
 

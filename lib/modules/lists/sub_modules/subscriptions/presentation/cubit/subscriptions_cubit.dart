@@ -1,6 +1,5 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/benefit_category.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_repository.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/cubit/subscriptions_state.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -15,7 +14,7 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
   final SubscriptionRepository _subscriptionRepository;
 
   void init() {
-    Future.wait(<Future<void>>[getSubscriptionsHistory(), getAvailablePlans()]);
+    Future.wait(<Future<void>>[getSubscriptionsHistory()]);
   }
 
   Future<void> getSubscriptionsHistory() async {
@@ -40,35 +39,5 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
         );
       },
     );
-  }
-
-  Future<void> getAvailablePlans() async {
-    emit(state.copyWith(availablePlansStatus: RequestStatus.loading));
-    final Either<ApiException, List<SubscriptionModel>> result =
-        await _subscriptionRepository.getAvailablePlans();
-    result.fold(
-      (ApiException error) => emit(
-        state.copyWith(
-          availablePlansStatus: RequestStatus.failure,
-          errorMessage: error.message,
-        ),
-      ),
-      (List<SubscriptionModel> plans) => emit(
-        state.copyWith(
-          availablePlansStatus: RequestStatus.success,
-          availablePlans: plans,
-        ),
-      ),
-    );
-  }
-
-  Future<void> loadCategorizedBenefits({required String languageCode}) async {
-    try {
-      final List<BenefitCategory> categories = _subscriptionRepository
-          .getBenefitCategories(languageCode: languageCode);
-      emit(state.copyWith(benefitCategories: categories));
-    } catch (_) {
-      // Keep empty map if any error occurs; repository already provides fallback
-    }
   }
 }

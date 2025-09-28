@@ -281,87 +281,80 @@ class NewReservationMainLayout extends StatelessWidget {
                     previous.selectedSpecialistId !=
                         current.selectedSpecialistId ||
                     previous.requestStatus != current.requestStatus,
-            builder: (BuildContext context, NewReservationState state) {
-              print(
-                '-=-=-=-=-=-= ${state.availableUsers.where((User u) => u.id == state.selectedSpecialistId).firstOrNull?.aveTime}',
-              );
-              print('-=-=-=-=-=-= ${GetIt.I<AppServices>().salon?.weekDays}');
-              return state.availableUsers.isBlank
-                  ? Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: Column(
-                        spacing: 16,
-                        children: <Widget>[
-                          Text(
-                            LocaleKeys.you_dont_have_specialists_in_your_salon
-                                .tr(),
-                            softWrap: true,
-                            maxLines: 3,
-                            textAlign: TextAlign.center,
-                            style: textTheme.titleMedium?.copyWith(
-                              color: kGrayColor500,
-                            ),
+            builder: (BuildContext context, NewReservationState state) =>
+                state.availableUsers.isBlank
+                ? Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      spacing: 16,
+                      children: <Widget>[
+                        Text(
+                          LocaleKeys.you_dont_have_specialists_in_your_salon
+                              .tr(),
+                          softWrap: true,
+                          maxLines: 3,
+                          textAlign: TextAlign.center,
+                          style: textTheme.titleMedium?.copyWith(
+                            color: kGrayColor500,
                           ),
+                        ),
 
-                          // Show specialists setup sheet
-                          BlocBuilder<NewReservationCubit, NewReservationState>(
-                            buildWhen:
-                                (
-                                  NewReservationState previous,
-                                  NewReservationState current,
-                                ) =>
-                                    previous.availableUsers !=
-                                        current.availableUsers ||
-                                    previous.availableServices !=
-                                        current.availableServices,
-                            builder:
-                                (
-                                  BuildContext context,
-                                  NewReservationState state,
-                                ) => ElevatedButton.icon(
-                                  onPressed: () =>
-                                      SalonSetupHelper.showNewSalonSetupSheet(
-                                        context,
-                                        availableServices:
-                                            state.availableServices,
-                                        availableUsers: <User>[],
-                                      ),
-                                  icon: const Icon(
-                                    Icons.person_add_alt_1_outlined,
-                                  ),
-                                  label: Text(LocaleKeys.add_specialists.tr()),
+                        // Show specialists setup sheet
+                        BlocBuilder<NewReservationCubit, NewReservationState>(
+                          buildWhen:
+                              (
+                                NewReservationState previous,
+                                NewReservationState current,
+                              ) =>
+                                  previous.availableUsers !=
+                                      current.availableUsers ||
+                                  previous.availableServices !=
+                                      current.availableServices,
+                          builder:
+                              (
+                                BuildContext context,
+                                NewReservationState state,
+                              ) => ElevatedButton.icon(
+                                onPressed: () =>
+                                    SalonSetupHelper.showNewSalonSetupSheet(
+                                      context,
+                                      availableServices:
+                                          state.availableServices,
+                                      availableUsers: <User>[],
+                                    ),
+                                icon: const Icon(
+                                  Icons.person_add_alt_1_outlined,
                                 ),
+                                label: Text(LocaleKeys.add_specialists.tr()),
+                              ),
+                        ),
+                      ],
+                    ),
+                  )
+                : ResponsiveGridList(
+                    listViewBuilderOptions: kStaticListViewOptionsRGL,
+                    minItemWidth: 120,
+                    horizontalGridMargin: 0,
+                    verticalGridMargin: 0,
+                    verticalGridSpacing: 12,
+                    horizontalGridSpacing: 12,
+                    maxItemsPerRow: 2,
+                    children: state.availableUsers
+                        .map(
+                          (User specialist) => SmallSpecialistCard(
+                            margin: EdgeInsets.zero,
+                            specialist: specialist,
+                            isSelected:
+                                state.selectedSpecialistId == specialist.id,
+                            onTap: state.requestStatus.isLoading
+                                ? null
+                                : () => context
+                                      .read<NewReservationCubit>()
+                                      .onSelectSpecialist(specialist.id ?? '0'),
                           ),
-                        ],
-                      ),
-                    )
-                  : ResponsiveGridList(
-                      listViewBuilderOptions: kStaticListViewOptionsRGL,
-                      minItemWidth: 120,
-                      horizontalGridMargin: 0,
-                      verticalGridMargin: 0,
-                      verticalGridSpacing: 12,
-                      horizontalGridSpacing: 12,
-                      maxItemsPerRow: 2,
-                      children: state.availableUsers
-                          .map(
-                            (User specialist) => SmallSpecialistCard(
-                              margin: EdgeInsets.zero,
-                              specialist: specialist,
-                              isSelected:
-                                  state.selectedSpecialistId == specialist.id,
-                              onTap: state.requestStatus.isLoading
-                                  ? null
-                                  : () => context
-                                        .read<NewReservationCubit>()
-                                        .onSelectSpecialist(
-                                          specialist.id ?? '0',
-                                        ),
-                            ),
-                          )
-                          .toList(),
-                    );
-            },
+                        )
+                        .toList(),
+                  ),
           ),
         ),
       ),
@@ -534,14 +527,14 @@ class NewReservationMainLayout extends StatelessWidget {
                                       ),
                                       child: Icon(
                                         Icons.add_circle_outline,
-                                        color: kPrimaryColor,
+                                        color: kDarkGreenColor,
                                       ),
                                     ),
                                   ),
                                   TextSpan(
                                     text: LocaleKeys.add_services.tr(),
                                     style: textTheme.titleMedium?.copyWith(
-                                      color: kPrimaryColor,
+                                      color: kDarkGreenColor,
                                     ),
                                   ),
                                 ],

@@ -1943,55 +1943,18 @@ class StoreRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [SubscriptionsView]
-class SubscriptionsRoute extends PageRouteInfo<SubscriptionsRouteArgs> {
-  SubscriptionsRoute({
-    int initialIndex = -1,
-    Key? key,
-    List<PageRouteInfo>? children,
-  }) : super(
-          SubscriptionsRoute.name,
-          args: SubscriptionsRouteArgs(initialIndex: initialIndex, key: key),
-          rawQueryParams: {'initialIndex': initialIndex},
-          initialChildren: children,
-        );
+class SubscriptionsRoute extends PageRouteInfo<void> {
+  const SubscriptionsRoute({List<PageRouteInfo>? children})
+    : super(SubscriptionsRoute.name, initialChildren: children);
 
   static const String name = 'SubscriptionsRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final queryParams = data.queryParams;
-      final args = data.argsAs<SubscriptionsRouteArgs>(
-        orElse: () => SubscriptionsRouteArgs(
-          initialIndex: queryParams.getInt('initialIndex', -1),
-        ),
-      );
-      return SubscriptionsView(initialIndex: args.initialIndex, key: args.key);
+      return const SubscriptionsView();
     },
   );
-}
-
-class SubscriptionsRouteArgs {
-  const SubscriptionsRouteArgs({this.initialIndex = -1, this.key});
-
-  final int initialIndex;
-
-  final Key? key;
-
-  @override
-  String toString() {
-    return 'SubscriptionsRouteArgs{initialIndex: $initialIndex, key: $key}';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    if (other is! SubscriptionsRouteArgs) return false;
-    return initialIndex == other.initialIndex && key == other.key;
-  }
-
-  @override
-  int get hashCode => initialIndex.hashCode ^ key.hashCode;
 }
 
 /// generated route for

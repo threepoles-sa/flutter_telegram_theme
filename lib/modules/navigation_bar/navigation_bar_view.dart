@@ -12,10 +12,7 @@ import 'package:salon_template/routes/app_router.dart';
 class NavigationBarView extends StatefulWidget {
   final Function()? onInit;
 
-  const NavigationBarView({
-    super.key,
-    this.onInit,
-  });
+  const NavigationBarView({super.key, this.onInit});
 
   @override
   State<NavigationBarView> createState() => _NavigationBarViewState();
@@ -29,34 +26,31 @@ class _NavigationBarViewState extends State<NavigationBarView> {
 
   @override
   Widget build(BuildContext context) => BlocProvider<NavigationCubit>(
-        create: (BuildContext context) {
-          final NavigationCubit cubit = NavigationCubit(
-            user: appServices.user ?? kNullUser,
-            salon: appServices.salon ?? kNullSalon,
-          );
+    create: (BuildContext context) {
+      final NavigationCubit cubit = NavigationCubit(
+        user: appServices.user ?? kNullUser,
+        salon: appServices.salon ?? kNullSalon,
+      );
 
-          if (GetIt.I.isRegistered<NavigationCubit>()) {
-            // Unregister the previous instance
-            GetIt.I.unregister<NavigationCubit>();
-          }
-          GetIt.I.registerSingleton<NavigationCubit>(cubit);
+      if (GetIt.I.isRegistered<NavigationCubit>()) {
+        // Unregister the previous instance
+        GetIt.I.unregister<NavigationCubit>();
+      }
+      GetIt.I.registerSingleton<NavigationCubit>(cubit);
 
-          return cubit;
-        },
-        child: AutoTabsRouter.pageView(
-          homeIndex: 0,
-          physics: const NeverScrollableScrollPhysics(),
-          routes: <PageRouteInfo>[
-            const ReservationManagementBaseRoute(),
-            const StoreRoute(),
-            const ReportsRoute(),
-            ListsRoute(),
-          ],
-          builder: (
-            BuildContext context,
-            Widget child,
-            PageController pageController,
-          ) {
+      return cubit;
+    },
+    child: AutoTabsRouter.pageView(
+      homeIndex: 0,
+      physics: const NeverScrollableScrollPhysics(),
+      routes: <PageRouteInfo>[
+        const ReservationManagementBaseRoute(),
+        const PurchasesManagementBaseRoute(),
+        const ReportsRoute(),
+        ListsRoute(),
+      ],
+      builder:
+          (BuildContext context, Widget child, PageController pageController) {
             final TabsRouter tabsRouter = AutoTabsRouter.of(context);
             final int index = tabsRouter.activeIndex;
 

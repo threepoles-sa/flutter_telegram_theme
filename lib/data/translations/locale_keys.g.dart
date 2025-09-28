@@ -533,6 +533,7 @@ abstract class  LocaleKeys {
   static const total_amount = 'total_amount';
   static const my_account = 'my_account';
   static const account_data = 'account_data';
+  static const main = 'main';
   static const other_k = 'other_k';
   static const change_password = 'change_password';
   static const save_changes = 'save_changes';
@@ -1029,7 +1030,7 @@ abstract class  LocaleKeys {
   static const invite_benefits = 'invite_benefits';
   static const link_copied = 'link_copied';
   static const copy_link = 'copy_link';
-  static const subscriptions = 'subscriptions';
+  static const subscriptions_record = 'subscriptions_record';
   static const manage_subscription = 'manage_subscription';
   static const most_popular = 'most_popular';
   static const month = 'month';

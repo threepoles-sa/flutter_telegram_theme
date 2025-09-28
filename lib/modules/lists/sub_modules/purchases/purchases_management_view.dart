@@ -121,13 +121,13 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
     return Container(
       decoration: BoxDecoration(
         gradient: RadialGradient(
-          colors: [
+          colors: <Color>[
             kPrimaryColor.withAlpha(100),
             // kOrangeColor.withAlpha(1),
             // Colors.yellow.shade100.withOpacity(0.4),
             kWhiteColor,
           ],
-          stops: const [0.0, 0.3],
+          stops: const <double>[0.0, 0.3],
           center: const Alignment(0, -1),
           radius: 1.2,
         ),
@@ -138,23 +138,12 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
           backgroundColor: Colors.transparent,
           title: Text(LocaleKeys.purchases.tr()),
           automaticallyImplyLeading: true,
-          leading: BackButton(
-            onPressed: () {
-              // pops _this_ nested navigator (if possible),
-              // otherwise falls back to the root router
-              if (AutoRouter.of(context).canPop()) {
-                AutoRouter.of(context).maybePop();
-              } else {
-                context.router.maybePop();
-              }
-            },
-          ),
         ),
         body: MultiBlocProvider(
           providers: <BlocProvider>[
             BlocProvider<PurchasesManagementCubit>(
               create: (BuildContext context) {
-                final cubit = PurchasesManagementCubit(
+                final PurchasesManagementCubit cubit = PurchasesManagementCubit(
                   PurchasesRepository(
                     apiBaseHelper: apiBaseHelper,
                     salonId: salon.id ?? '0',

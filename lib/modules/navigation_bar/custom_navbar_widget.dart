@@ -2,7 +2,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -152,8 +151,8 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
 
                 // Store tab
                 BottomNavyBarItem(
-                  icon: const Icon(Icons.storefront_outlined),
-                  title: LocaleKeys.the_store.tr(),
+                  icon: const Icon(Icons.shopping_cart_outlined),
+                  title: LocaleKeys.purchases.tr(),
                   activeColor: activeColor,
                   inactiveColor: inactiveColor,
                   textAlign: TextAlign.center,
@@ -236,7 +235,7 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                         ),
                     ],
                   ),
-                  title: LocaleKeys.the_list.tr(),
+                  title: LocaleKeys.settings.tr(),
                   activeColor: activeColor,
                   inactiveColor: inactiveColor,
                   textAlign: TextAlign.center,

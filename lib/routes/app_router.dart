@@ -167,8 +167,14 @@ class AppRouter extends RootStackRouter {
               ],
             ),
 
-            // Store
-            AutoRoute(page: StoreRoute.page, path: DeepLinks.store),
+            // Main Purchases Management View
+            AutoRoute(
+              page: PurchasesManagementBaseRoute.page,
+              path: DeepLinks.purchasesManagement,
+              children: <AutoRoute>[
+                AutoRoute(page: PurchasesManagementRoute.page, initial: true),
+              ],
+            ),
 
             // Reports
             AutoRoute(page: ReportsRoute.page, path: DeepLinks.reports),
@@ -192,13 +198,6 @@ class AppRouter extends RootStackRouter {
           guards: <AutoRouteGuard>[CheckDataGuard(), AuthRouteGuard()],
         ),
 
-        // Main Purchases Management View
-        AutoRoute(
-          page: PurchasesManagementRoute.page,
-          path: DeepLinks.purchasesManagement,
-          initial: true,
-        ),
-
         AutoRoute(
           page: NewPurchaseRoute.page,
           path: DeepLinks.newPurchase,
@@ -215,7 +214,7 @@ class AppRouter extends RootStackRouter {
 
         AutoRoute(page: SetupSalonRoute.page, path: DeepLinks.setupSalon),
         AutoRoute(page: AppSettingsRoute.page, path: DeepLinks.appSettings),
-        AutoRoute(page: SalonSettingsRoute.page, path: DeepLinks.appSettings),
+        AutoRoute(page: SalonSettingsRoute.page, path: DeepLinks.salonSettings),
         AutoRoute(
           page: SpecialistsManagementRoute.page,
           path: DeepLinks.specialistsManagement,

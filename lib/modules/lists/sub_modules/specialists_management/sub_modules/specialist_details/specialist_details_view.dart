@@ -542,7 +542,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                       children: <Widget>[
                                         const Icon(
                                           Icons.edit_outlined,
-                                          color: kPrimaryColor,
+                                          color: kDarkGreenColor,
                                         ),
                                         Padding(
                                           padding:
@@ -553,7 +553,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                             LocaleKeys.edit.tr(),
                                             style: textTheme.bodyLarge
                                                 ?.copyWith(
-                                                  color: kPrimaryColor,
+                                                  color: kDarkGreenColor,
                                                 ),
                                           ),
                                         ),
@@ -783,7 +783,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                               children: <Widget>[
                                                 const Icon(
                                                   Icons.edit_outlined,
-                                                  color: kPrimaryColor,
+                                                  color: kDarkGreenColor,
                                                 ),
                                                 Padding(
                                                   padding:
@@ -794,7 +794,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                     LocaleKeys.edit.tr(),
                                                     style: textTheme.bodyLarge
                                                         ?.copyWith(
-                                                          color: kPrimaryColor,
+                                                          color:
+                                                              kDarkGreenColor,
                                                         ),
                                                   ),
                                                 ),
@@ -899,7 +900,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                           const RectDottedBorderOptions(
                                                             strokeWidth: 1,
                                                             color:
-                                                                kPrimaryColor,
+                                                                kDarkGreenColor,
                                                             dashPattern:
                                                                 <double>[8, 10],
                                                           ),
@@ -914,7 +915,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                             const Icon(
                                                               Icons.add,
                                                               color:
-                                                                  kPrimaryColor,
+                                                                  kDarkGreenColor,
                                                             ),
                                                             Padding(
                                                               padding:
@@ -929,7 +930,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                                     .titleLarge
                                                                     ?.copyWith(
                                                                       color:
-                                                                          kPrimaryColor,
+                                                                          kDarkGreenColor,
                                                                     ),
                                                               ),
                                                             ),
@@ -1097,7 +1098,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                               options:
                                                   const RectDottedBorderOptions(
                                                     strokeWidth: 1,
-                                                    color: kPrimaryColor,
+                                                    color: kDarkGreenColor,
                                                     dashPattern: <double>[
                                                       8,
                                                       10,
@@ -1112,7 +1113,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                   children: <Widget>[
                                                     const Icon(
                                                       Icons.add,
-                                                      color: kPrimaryColor,
+                                                      color: kDarkGreenColor,
                                                     ),
                                                     Padding(
                                                       padding:
@@ -1127,7 +1128,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                             .titleLarge
                                                             ?.copyWith(
                                                               color:
-                                                                  kPrimaryColor,
+                                                                  kDarkGreenColor,
                                                             ),
                                                       ),
                                                     ),
@@ -1303,14 +1304,14 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                     ),
                                                 child: Icon(
                                                   Icons.add,
-                                                  color: kPrimaryColor,
+                                                  color: kDarkGreenColor,
                                                 ),
                                               ),
                                               Text(
                                                 LocaleKeys.show_more.tr(),
                                                 style: textTheme.titleLarge
                                                     ?.copyWith(
-                                                      color: kPrimaryColor,
+                                                      color: kDarkGreenColor,
                                                       fontWeight:
                                                           FontWeight.w400,
                                                     ),
