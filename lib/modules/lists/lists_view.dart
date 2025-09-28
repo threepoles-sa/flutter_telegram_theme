@@ -520,16 +520,16 @@ class ListsView extends StatelessWidget {
                             ),
                           ),
                           PatternGridTile(
-                            icon: Icons.storefront_outlined,
-                            title: LocaleKeys.salon_settings.tr(),
-                            onTap: () =>
-                                appRouter.push(const SalonSettingsRoute()),
-                          ),
-                          PatternGridTile(
                             icon: Icons.settings_outlined,
                             title: LocaleKeys.app_settings.tr(),
                             onTap: () =>
                                 appRouter.push(const AppSettingsRoute()),
+                          ),
+                          PatternGridTile(
+                            icon: Icons.storefront_outlined,
+                            title: LocaleKeys.salon_settings.tr(),
+                            onTap: () =>
+                                appRouter.push(const SalonSettingsRoute()),
                           ),
                           if (!user.role.isAdmin)
                             PatternGridTile(
@@ -661,6 +661,21 @@ class ListsView extends StatelessWidget {
                             ),
                           ),
                           PatternGridTile(
+                            icon: Icons.gavel,
+                            title: LocaleKeys.terms_and_conditions.tr(),
+                            onTap: () => context.pushRoute(
+                              const TermsAndConditionsRoute(),
+                            ),
+                          ),
+                          PatternGridTile(
+                            icon: Icons.call_outlined,
+                            title: LocaleKeys.contact_us.tr(),
+                            onTap: () async => launchUrl(
+                              Uri.parse(AppStrings.whatsappContactUrl),
+                              mode: LaunchMode.externalApplication,
+                            ),
+                          ),
+                          PatternGridTile(
                             icon: Icons.share_outlined,
                             title: LocaleKeys.share_app.tr(),
                             onTap: () async {
@@ -676,21 +691,6 @@ class ListsView extends StatelessWidget {
                                     const InvitationContent(iconSize: 150),
                               );
                             },
-                          ),
-                          PatternGridTile(
-                            icon: Icons.call_outlined,
-                            title: LocaleKeys.contact_us.tr(),
-                            onTap: () async => launchUrl(
-                              Uri.parse(AppStrings.whatsappContactUrl),
-                              mode: LaunchMode.externalApplication,
-                            ),
-                          ),
-                          PatternGridTile(
-                            icon: Icons.gavel,
-                            title: LocaleKeys.terms_and_conditions.tr(),
-                            onTap: () => context.pushRoute(
-                              const TermsAndConditionsRoute(),
-                            ),
                           ),
                           PatternGridTile(
                             icon: Icons.help_outline,
