@@ -239,15 +239,22 @@ class ListsView extends StatelessWidget {
                         (user.fullPhoneNumber).formatPhoneNumber,
                         textDirection: TextDirection.ltr,
                       ),
-                      subTitle2: subscriptionRecord != null
-                          ? Text(
-                              '${LocaleKeys.subscription_end_date.tr()}: ${subscriptionRecord.endDate.formatDate(dateFormat: dateFormat)} (${LocaleKeys.subscription_remaining_days.plural(subscriptionRecord.remainingDays())})',
-                              style: textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w500,
-                                color: kDarkWhiteColor400,
-                              ),
-                            )
-                          : kEmptyWidget,
+                      subTitle2: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          subscriptionRecord != null
+                              ? Text(
+                                  '${LocaleKeys.subscription_end_date.tr()}: ${subscriptionRecord.endDate.formatDate(dateFormat: dateFormat)} (${LocaleKeys.subscription_remaining_days.plural(subscriptionRecord.remainingDays())})',
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w500,
+                                    color: kDarkWhiteColor400,
+                                  ),
+                                )
+                              : kEmptyWidget,
+
+                          Text('${LocaleKeys.salon.tr()}: ${salon.name}'),
+                        ],
+                      ),
                     ),
                    
                    
@@ -498,7 +505,7 @@ class ListsView extends StatelessWidget {
                                   specialistId: user.id ?? '',
                                 ),
                               ),
-                              title: LocaleKeys.financial_record.tr(),
+                              title: LocaleKeys.contracts_record.tr(),
                               textStyle: titleStyle,
                               icon: Icons.account_balance_wallet_outlined,
                             ),

@@ -828,7 +828,7 @@ abstract class  LocaleKeys {
   static const specialist_net_income_tooltip = 'specialist_net_income_tooltip';
   static const salon_net_income_tooltip = 'salon_net_income_tooltip';
   static const products_count = 'products_count';
-  static const financial_record = 'financial_record';
+  static const contracts_record = 'contracts_record';
   static const update_contract_hint = 'update_contract_hint';
   static const add_value_less_than_or_equal_100 = 'add_value_less_than_or_equal_100';
   static const supervisor_permission_list_hint = 'supervisor_permission_list_hint';
@@ -1024,8 +1024,8 @@ abstract class  LocaleKeys {
   static const update_ready_desc = 'update_ready_desc';
   static const update_available_desc = 'update_available_desc';
   static const force_update_desc = 'force_update_desc';
-  static const quick_time = 'quick_time';
-  static const advanced_time = 'advanced_time';
+  static const choose_time = 'choose_time';
+  static const custom_time = 'custom_time';
   static const invite_benefits = 'invite_benefits';
   static const link_copied = 'link_copied';
   static const copy_link = 'copy_link';
@@ -1037,6 +1037,7 @@ abstract class  LocaleKeys {
   static const get_the_feature = 'get_the_feature';
   static const premium_benefits_header = 'premium_benefits_header';
   static const premium_sheet_description = 'premium_sheet_description';
+  static const salon_profile_completed_successfully =
+      'salon_profile_completed_successfully';
   static const request_failed = 'request_failed';
-
 }

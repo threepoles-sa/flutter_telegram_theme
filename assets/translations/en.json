@@ -826,7 +826,7 @@
   "specialist_net_income_tooltip": "Net income = commissions + salary + bonuses - deductions - purchases",
   "salon_net_income_tooltip": "Net income = Total sales + total discounts - total commissions - total salaries - total bonuses - total salon purchases",
   "products_count": "Products count",
-  "financial_record": "Financial record",
+  "contracts_record": "Contracts record",
   "update_contract_hint": "The contract will be automatically calculated in your financial reports for this month, ensuring the accuracy of your salon's financial data.",
   "add_value_less_than_or_equal_100": "Add value less than or equal 100",
   "supervisor_permission_list_hint": "• Add reservations for specialists.\n• Add purchases for specialists.\n• Follow up on financial reports for your salon.\n• Manage services and packages.",
@@ -1025,8 +1025,8 @@
   "update_ready_desc": "The new update has been downloaded and is ready to install. Please restart the app to enjoy the latest version.",
   "update_available_desc": "A new version is available on the app store.",
   "force_update_desc": "Critical update required to continue using the app. This version includes important security improvements, performance enhancements, and fixes for known issues. Please update now to keep your data secure and ensure the app works properly.",
-  "quick_time": "Quick time",
-  "advanced_time": "Advanced time",
+  "choose_time": "Choose time",
+  "custom_time": "Custom time",
   "invite_benefits": "Benefits of Sharing",
   "link_copied": "Link Copied",
   "copy_link": "Copy Link",
@@ -1038,5 +1038,6 @@
   "get_the_feature": "Get the feature",
   "premium_benefits_header": "What you'll get when you subscribe:",
   "premium_sheet_description": "You can get this feature when you subscribe",
+  "salon_profile_completed_successfully": "Your salon profile is completed successfully",
   "request_failed": "Request Failed"
 }

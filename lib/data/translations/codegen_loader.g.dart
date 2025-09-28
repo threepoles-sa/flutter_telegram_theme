@@ -924,7 +924,7 @@ abstract class LocaleKeys {
   static const specialist_net_income_tooltip = 'specialist_net_income_tooltip';
   static const salon_net_income_tooltip = 'salon_net_income_tooltip';
   static const products_count = 'products_count';
-  static const financial_record = 'financial_record';
+  static const contracts_record = 'contracts_record';
   static const update_contract_hint = 'update_contract_hint';
   static const add_value_less_than_or_equal_100 =
       'add_value_less_than_or_equal_100';

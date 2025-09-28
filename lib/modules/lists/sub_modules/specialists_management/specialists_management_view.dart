@@ -17,10 +17,10 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/cubit/specialists_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -62,10 +62,10 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
   }
 
   bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
-        action: FunctionAction.other,
-        showSheet: true,
-        context: context,
-      );
+    action: FunctionAction.other,
+    showSheet: true,
+    context: context,
+  );
   @override
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
@@ -75,11 +75,7 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            LocaleKeys.specialists.tr(),
-          ),
-        ),
+        appBar: AppBar(title: Text(LocaleKeys.specialists.tr())),
         body: BlocProvider<SpecialistsManagementCubit>(
           create: (BuildContext context) => SpecialistsManagementCubit(
             UserRepository(
@@ -91,19 +87,18 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
           ),
           child: Stack(
             children: <Widget>[
-              BlocBuilder<SpecialistsManagementCubit,
-                  SpecialistsManagementState>(
-                buildWhen: (
-                  SpecialistsManagementState previous,
-                  SpecialistsManagementState current,
-                ) =>
-                    previous.moduleStatus != current.moduleStatus ||
-                    previous.specialists != current.specialists,
-                builder: (
-                  BuildContext context,
-                  SpecialistsManagementState state,
-                ) =>
-                    Padding(
+              BlocBuilder<
+                SpecialistsManagementCubit,
+                SpecialistsManagementState
+              >(
+                buildWhen:
+                    (
+                      SpecialistsManagementState previous,
+                      SpecialistsManagementState current,
+                    ) =>
+                        previous.moduleStatus != current.moduleStatus ||
+                        previous.specialists != current.specialists,
+                builder: (BuildContext context, SpecialistsManagementState state) => Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
                     children: <Widget>[
@@ -129,19 +124,16 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
 
                       // Specialists list
                       Flexible(
-                        child: BlocBuilder<SpecialistsManagementCubit,
-                            SpecialistsManagementState>(
-                          buildWhen: (
-                            SpecialistsManagementState previous,
-                            SpecialistsManagementState current,
-                          ) =>
-                              previous.moduleStatus != current.moduleStatus ||
-                              previous.specialists != current.specialists,
-                          builder: (
-                            BuildContext context,
-                            SpecialistsManagementState state,
-                          ) =>
-                              EasyRefresh.builder(
+                        child: BlocBuilder<SpecialistsManagementCubit, SpecialistsManagementState>(
+                          buildWhen:
+                              (
+                                SpecialistsManagementState previous,
+                                SpecialistsManagementState current,
+                              ) =>
+                                  previous.moduleStatus !=
+                                      current.moduleStatus ||
+                                  previous.specialists != current.specialists,
+                          builder: (BuildContext context, SpecialistsManagementState state) => EasyRefresh.builder(
                             refreshOnStart: true,
                             scrollBehaviorBuilder: (ScrollPhysics? physics) =>
                                 const BouncingScrollBehavior(),
@@ -155,44 +147,40 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                               safeArea: true,
                               clamping: true,
                               spacing: 0,
-                              textBuilder: (
-                                BuildContext context,
-                                IndicatorState state,
-                                String text,
-                              ) =>
-                                  Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                ),
-                                child: Text(
-                                  text,
-                                  style: textTheme.titleMedium?.copyWith(
-                                    color: kDarkWhiteColor500,
+                              textBuilder:
+                                  (
+                                    BuildContext context,
+                                    IndicatorState state,
+                                    String text,
+                                  ) => Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    child: Text(
+                                      text,
+                                      style: textTheme.titleMedium?.copyWith(
+                                        color: kDarkWhiteColor500,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ),
                               dragText: LocaleKeys.pull_to_refresh.tr(),
                               armedText: LocaleKeys.drop_to_refresh.tr(),
                               readyText: LocaleKeys.refreshing.tr(),
                               processingText: LocaleKeys.refreshing.tr(),
-                              processedText:
-                                  LocaleKeys.refreshed_successfully.tr(),
+                              processedText: LocaleKeys.refreshed_successfully
+                                  .tr(),
                             ),
-                            childBuilder: (
-                              BuildContext context,
-                              ScrollPhysics physics,
-                            ) =>
-                                NestedScrollView(
+                            childBuilder: (BuildContext context, ScrollPhysics physics) => NestedScrollView(
                               physics: physics,
-                              headerSliverBuilder: (
-                                BuildContext context,
-                                bool innerBoxIsScrolled,
-                              ) =>
-                                  <Widget>[
-                                const HeaderLocator.sliver(
-                                  clearExtent: false,
-                                ),
-                              ],
+                              headerSliverBuilder:
+                                  (
+                                    BuildContext context,
+                                    bool innerBoxIsScrolled,
+                                  ) => <Widget>[
+                                    const HeaderLocator.sliver(
+                                      clearExtent: false,
+                                    ),
+                                  ],
                               body: CustomScrollView(
                                 physics: physics,
                                 controller: scrollController,
@@ -223,9 +211,7 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                                   height: 80,
                                                   decoration: BoxDecoration(
                                                     color: Colors.black
-                                                        .withOpacity(
-                                                      0.04,
-                                                    ),
+                                                        .withOpacity(0.04),
                                                     shape: BoxShape.circle,
                                                   ),
                                                 ),
@@ -238,15 +224,11 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                                   height: 20,
                                                   decoration: BoxDecoration(
                                                     color: Colors.black
-                                                        .withOpacity(
-                                                      0.04,
-                                                    ),
+                                                        .withOpacity(0.04),
                                                     borderRadius:
                                                         const BorderRadius.all(
-                                                      Radius.circular(
-                                                        6,
-                                                      ),
-                                                    ),
+                                                          Radius.circular(6),
+                                                        ),
                                                   ),
                                                 ),
                                               ),
@@ -258,15 +240,11 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                                   height: 20,
                                                   decoration: BoxDecoration(
                                                     color: Colors.black
-                                                        .withOpacity(
-                                                      0.04,
-                                                    ),
+                                                        .withOpacity(0.04),
                                                     borderRadius:
                                                         const BorderRadius.all(
-                                                      Radius.circular(
-                                                        6,
-                                                      ),
-                                                    ),
+                                                          Radius.circular(6),
+                                                        ),
                                                   ),
                                                 ),
                                               ),
@@ -283,144 +261,173 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                           verticalGridMargin:
                                               kVerticalGridMargin,
                                           horizontalGridMargin: 5,
-                                          children: List<Widget>.generate(
-                                              state.specialists.length,
-                                              (int index) {
+                                          children: List<Widget>.generate(state.specialists.length, (
+                                            int index,
+                                          ) {
                                             final User specialist =
                                                 state.specialists[index];
 
-                                            return CustomListTile(
-                                              leadingHeight: 80,
-                                              selectable: false,
-                                              padding: EdgeInsets.zero,
-                                              image: specialist.imgUrl.isBlank
-                                                  ? kPersonPlaceholder.image
-                                                  : CachedNetworkImageProvider(
-                                                      specialist.imgUrl ?? '',
-                                                    ),
-                                              imageWidget: specialist
-                                                      .role.isSupervisor
-                                                  ? Container(
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                        5,
-                                                      ),
-                                                      decoration:
-                                                          const BoxDecoration(
-                                                        color: Colors.white,
-                                                        shape: BoxShape.circle,
-                                                      ),
-                                                      child: SvgPicture.asset(
-                                                        AppStrings.crown,
-                                                        height: 30,
-                                                        width: 30,
-                                                      ),
-                                                    )
-                                                  : null,
-                                              title: Text(
-                                                specialist.name,
-                                                style: textTheme.titleMedium,
-                                              ),
-                                              subTitle1: Text(
-                                                specialist.role.isSupervisor
-                                                    ? LocaleKeys.supervisor.tr()
-                                                    : LocaleKeys.specialist
-                                                        .tr(),
-                                                style: textTheme.titleMedium
-                                                    ?.copyWith(
-                                                  color: kDarkWhiteColor500,
-                                                  fontWeight: FontWeight.w400,
-                                                ),
-                                              ),
-                                              trailing: BlocBuilder<
-                                                  SpecialistsManagementCubit,
-                                                  SpecialistsManagementState>(
-                                                buildWhen: (
-                                                  SpecialistsManagementState
-                                                      previous,
-                                                  SpecialistsManagementState
-                                                      current,
-                                                ) =>
-                                                    previous.specialistAvailabilityStatus[
-                                                            specialist.id ??
-                                                                ''] !=
-                                                        current.specialistAvailabilityStatus[
-                                                            specialist.id ??
-                                                                ''] ||
-                                                    previous.moduleStatus !=
-                                                        current.moduleStatus,
-                                                builder: (
-                                                  BuildContext context,
-                                                  SpecialistsManagementState
-                                                      state,
-                                                ) =>
-                                                    currentUser.role
-                                                                .isSupervisor ||
-                                                            !currentUser.role
-                                                                .isSpecialist
-                                                        ? AnimatedSlidingSwitcher(
-                                                            child: state
-                                                                        .specialistAvailabilityStatus[
-                                                                            specialist.id ??
-                                                                                '']
-                                                                        ?.isLoading ??
-                                                                    false
-                                                                ? LoadingAnimationWidget
-                                                                    .discreteCircle(
-                                                                    key:
-                                                                        const Key(
-                                                                      'draft_loading_status',
-                                                                    ),
-                                                                    size: 30,
-                                                                    color: appTheme
-                                                                        .primaryColor,
-                                                                    secondRingColor:
-                                                                        kOrangeColor,
-                                                                    thirdRingColor:
-                                                                        kBlueColor,
+                                            return Stack(
+                                              children: <Widget>[
+                                                CustomListTile(
+                                                  leadingHeight: 80,
+                                                  selectable: false,
+                                                  padding: EdgeInsets.zero,
+                                                  image:
+                                                      specialist.imgUrl.isBlank
+                                                      ? kPersonPlaceholder.image
+                                                      : CachedNetworkImageProvider(
+                                                          specialist.imgUrl ??
+                                                              '',
+                                                        ),
+                                                  title: Text(
+                                                    specialist.name,
+                                                    style:
+                                                        textTheme.titleMedium,
+                                                  ),
+                                                  subTitle1: Text(
+                                                    specialist.role.isSupervisor
+                                                        ? LocaleKeys.supervisor
+                                                              .tr()
+                                                        : LocaleKeys.specialist
+                                                              .tr(),
+                                                    style: textTheme.titleMedium
+                                                        ?.copyWith(
+                                                          color:
+                                                              kDarkWhiteColor500,
+                                                          fontWeight:
+                                                              FontWeight.w400,
+                                                        ),
+                                                  ),
+                                                  trailing:
+                                                      BlocBuilder<
+                                                        SpecialistsManagementCubit,
+                                                        SpecialistsManagementState
+                                                      >(
+                                                        buildWhen:
+                                                            (
+                                                              SpecialistsManagementState
+                                                              previous,
+                                                              SpecialistsManagementState
+                                                              current,
+                                                            ) =>
+                                                                previous.specialistAvailabilityStatus[specialist
+                                                                            .id ??
+                                                                        ''] !=
+                                                                    current
+                                                                        .specialistAvailabilityStatus[specialist
+                                                                            .id ??
+                                                                        ''] ||
+                                                                previous.moduleStatus !=
+                                                                    current
+                                                                        .moduleStatus,
+                                                        builder:
+                                                            (
+                                                              BuildContext
+                                                              context,
+                                                              SpecialistsManagementState
+                                                              state,
+                                                            ) =>
+                                                                currentUser
+                                                                        .role
+                                                                        .isSupervisor ||
+                                                                    !currentUser
+                                                                        .role
+                                                                        .isSpecialist
+                                                                ? AnimatedSlidingSwitcher(
+                                                                    child:
+                                                                        state
+                                                                                .specialistAvailabilityStatus[specialist.id ??
+                                                                                    '']
+                                                                                ?.isLoading ??
+                                                                            false
+                                                                        ? LoadingAnimationWidget.discreteCircle(
+                                                                            key: const Key(
+                                                                              'draft_loading_status',
+                                                                            ),
+                                                                            size:
+                                                                                30,
+                                                                            color:
+                                                                                appTheme.primaryColor,
+                                                                            secondRingColor:
+                                                                                kOrangeColor,
+                                                                            thirdRingColor:
+                                                                                kBlueColor,
+                                                                          )
+                                                                        : Switch(
+                                                                            key: Key(
+                                                                              'specialist_active_switch_${specialist.id}',
+                                                                            ),
+                                                                            value:
+                                                                                specialist.isActivated,
+                                                                            onChanged:
+                                                                                (
+                                                                                  bool? value,
+                                                                                ) => isFunctionActionAccessible()
+                                                                                ? context
+                                                                                      .read<
+                                                                                        SpecialistsManagementCubit
+                                                                                      >()
+                                                                                      .setSpecialistActiveStatus(
+                                                                                        context: context,
+                                                                                        index: index,
+                                                                                        isActive:
+                                                                                            value ??
+                                                                                            false,
+                                                                                      )
+                                                                                : null,
+                                                                          ),
                                                                   )
-                                                                : Switch(
-                                                                    key: Key(
-                                                                      'specialist_active_switch_${specialist.id}',
-                                                                    ),
-                                                                    value: specialist
-                                                                        .isActivated,
-                                                                    onChanged: (
-                                                                      bool?
-                                                                          value,
-                                                                    ) =>
-                                                                        isFunctionActionAccessible()
-                                                                            ? context.read<SpecialistsManagementCubit>().setSpecialistActiveStatus(
-                                                                                  context: context,
-                                                                                  index: index,
-                                                                                  isActive: value ?? false,
-                                                                                )
-                                                                            : null,
-                                                                  ),
-                                                          )
-                                                        : kEmptyWidget,
-                                              ),
-                                              onPress: () => appRouter.push(
-                                                SpecialistDetailsRoute(
-                                                  specialist: specialist,
-                                                  onSpecialistUpdated: (
-                                                    User specialist,
-                                                  ) =>
-                                                      context
-                                                          .read<
-                                                              SpecialistsManagementCubit>()
-                                                          .updateSpecialist(
-                                                            specialist,
-                                                          ),
+                                                                : kEmptyWidget,
+                                                      ),
+                                                  onPress: () => appRouter.push(
+                                                    SpecialistDetailsRoute(
+                                                      specialist: specialist,
+                                                      onSpecialistUpdated:
+                                                          (
+                                                            User specialist,
+                                                          ) => context
+                                                              .read<
+                                                                SpecialistsManagementCubit
+                                                              >()
+                                                              .updateSpecialist(
+                                                                specialist,
+                                                              ),
+                                                    ),
+                                                  ),
                                                 ),
-                                              ),
+                                                specialist.role.isSupervisor
+                                                    ? PositionedDirectional(
+                                                        start: 25,
+                                                        top: -5,
+                                                        child: Container(
+                                                          padding:
+                                                              const EdgeInsets.all(
+                                                                5,
+                                                              ),
+                                                          decoration:
+                                                              const BoxDecoration(
+                                                                color:
+                                                                    kLighterGrayColor,
+                                                                shape: BoxShape
+                                                                    .circle,
+                                                              ),
+                                                          child:
+                                                              SvgPicture.asset(
+                                                                AppStrings
+                                                                    .crown,
+                                                                height: 15,
+                                                                width: 15,
+                                                              ),
+                                                        ),
+                                                      )
+                                                    : kEmptyWidget,
+                                              ],
                                             );
                                           }),
                                         ),
                                   const SliverToBoxAdapter(
-                                    child: SizedBox(
-                                      height: 70,
-                                    ),
+                                    child: SizedBox(height: 70),
                                   ),
                                 ],
                               ),
@@ -436,41 +443,45 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
               // Add new specialist button
               SafeArea(
                 top: false,
-                child: BlocBuilder<SpecialistsManagementCubit,
-                    SpecialistsManagementState>(
-                  builder: (
-                    BuildContext context,
-                    SpecialistsManagementState state,
-                  ) =>
-                      Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 8,
-                        horizontal: 12,
-                      ),
-                      child: ElevatedButton(
-                        onPressed: () async => isFunctionActionAccessible()
-                            ? await appRouter.push(
-                                SpecialistEditingRoute(
-                                  onSpecialistAdded: (User? specialist) {
-                                    if (specialist != null) {
-                                      context
-                                          .read<SpecialistsManagementCubit>()
-                                          .addNewSpecialist(specialist);
-                                    }
-                                    widget.onSpecialistAdded?.call();
-                                  },
-                                ),
-                              )
-                            : null,
-                        child: Text(
-                          LocaleKeys.add_new_specialist.tr(),
-                        ),
-                      ),
+                child:
+                    BlocBuilder<
+                      SpecialistsManagementCubit,
+                      SpecialistsManagementState
+                    >(
+                      builder:
+                          (
+                            BuildContext context,
+                            SpecialistsManagementState state,
+                          ) => Align(
+                            alignment: Alignment.bottomCenter,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 8,
+                                horizontal: 12,
+                              ),
+                              child: ElevatedButton(
+                                onPressed: () async =>
+                                    isFunctionActionAccessible()
+                                    ? await appRouter.push(
+                                        SpecialistEditingRoute(
+                                          onSpecialistAdded: (User? specialist) {
+                                            if (specialist != null) {
+                                              context
+                                                  .read<
+                                                    SpecialistsManagementCubit
+                                                  >()
+                                                  .addNewSpecialist(specialist);
+                                            }
+                                            widget.onSpecialistAdded?.call();
+                                          },
+                                        ),
+                                      )
+                                    : null,
+                                child: Text(LocaleKeys.add_new_specialist.tr()),
+                              ),
+                            ),
+                          ),
                     ),
-                  ),
-                ),
               ),
             ],
           ),

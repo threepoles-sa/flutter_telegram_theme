@@ -156,54 +156,101 @@ class FilterSection extends StatelessWidget {
                                 kVerticalSpace,
 
                                 // Newer
-                                RadioListTile<SortBy>(
-                                  value: SortBy.newest,
-                                  groupValue: sortBy,
-                                  shape: InputBorder.none,
-                                  onChanged: (SortBy? value) =>
-                                      setState(() => sortBy = value),
-                                  title: Text(
-                                    LocaleKeys.newest.tr(),
-                                    style: textTheme.bodyLarge,
+                                Container(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: sortBy == SortBy.newest
+                                          ? kPrimaryColor
+                                          : kLighterGrayColor,
+                                      width: 1.5,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: RadioListTile<SortBy>(
+                                    value: SortBy.newest,
+                                    groupValue: sortBy,
+                                    shape: InputBorder.none,
+                                    onChanged: (SortBy? value) =>
+                                        setState(() => sortBy = value),
+                                    title: Text(
+                                      LocaleKeys.newest.tr(),
+                                      style: textTheme.bodyLarge,
+                                    ),
                                   ),
                                 ),
 
                                 // Oldest
-                                RadioListTile<SortBy>(
-                                  value: SortBy.oldest,
-                                  groupValue: sortBy,
-                                  shape: InputBorder.none,
-                                  onChanged: (SortBy? value) =>
-                                      setState(() => sortBy = value),
-                                  title: Text(
-                                    LocaleKeys.oldest.tr(),
-                                    style: textTheme.bodyLarge,
+                                Container(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: sortBy == SortBy.oldest
+                                          ? kPrimaryColor
+                                          : kLighterGrayColor,
+                                      width: 1.5,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: RadioListTile<SortBy>(
+                                    value: SortBy.oldest,
+                                    groupValue: sortBy,
+                                    shape: InputBorder.none,
+                                    onChanged: (SortBy? value) =>
+                                        setState(() => sortBy = value),
+                                    title: Text(
+                                      LocaleKeys.oldest.tr(),
+                                      style: textTheme.bodyLarge,
+                                    ),
                                   ),
                                 ),
 
                                 // High price
-                                RadioListTile<SortBy>(
-                                  value: SortBy.highest,
-                                  groupValue: sortBy,
-                                  shape: InputBorder.none,
-                                  onChanged: (SortBy? value) =>
-                                      setState(() => sortBy = value),
-                                  title: Text(
-                                    LocaleKeys.the_highest_cost.tr(),
-                                    style: textTheme.bodyLarge,
+                                Container(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: sortBy == SortBy.highest
+                                          ? kPrimaryColor
+                                          : kLighterGrayColor,
+                                      width: 1.5,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: RadioListTile<SortBy>(
+                                    value: SortBy.highest,
+                                    groupValue: sortBy,
+                                    shape: InputBorder.none,
+                                    onChanged: (SortBy? value) =>
+                                        setState(() => sortBy = value),
+                                    title: Text(
+                                      LocaleKeys.the_highest_cost.tr(),
+                                      style: textTheme.bodyLarge,
+                                    ),
                                   ),
                                 ),
 
                                 // Low price
-                                RadioListTile<SortBy>(
-                                  value: SortBy.lowest,
-                                  groupValue: sortBy,
-                                  shape: InputBorder.none,
-                                  onChanged: (SortBy? value) =>
-                                      setState(() => sortBy = value),
-                                  title: Text(
-                                    LocaleKeys.the_lowest_cost.tr(),
-                                    style: textTheme.bodyLarge,
+                                Container(
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: sortBy == SortBy.lowest
+                                          ? kPrimaryColor
+                                          : kLighterGrayColor,
+                                      width: 1.5,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: RadioListTile<SortBy>(
+                                    value: SortBy.lowest,
+                                    groupValue: sortBy,
+                                    shape: InputBorder.none,
+                                    onChanged: (SortBy? value) =>
+                                        setState(() => sortBy = value),
+                                    title: Text(
+                                      LocaleKeys.the_lowest_cost.tr(),
+                                      style: textTheme.bodyLarge,
+                                    ),
                                   ),
                                 ),
                                 const Spacer(),
@@ -355,93 +402,138 @@ class FilterSection extends StatelessWidget {
                                 kVerticalSpace,
 
                                 // New or late
-                                GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: () {
-                                    setState(() {
-                                      reservationStatus.onSelect(
-                                        ElementStatus.active,
-                                      );
-                                    });
-                                  },
-                                  child: ListTile(
-                                    horizontalTitleGap: 0,
-                                    shape: InputBorder.none,
-                                    title: Text(
-                                      LocaleKeys.uncompleted.tr(),
-                                      style: textTheme.bodyLarge,
-                                    ),
-                                    leading: Checkbox(
-                                      value: reservationStatus.contains(
-                                        ElementStatus.active,
-                                      ),
-                                      onChanged: (bool? value) {
-                                        setState(() {
-                                          reservationStatus.onSelect(
+                                Container(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color:
+                                          reservationStatus.contains(
                                             ElementStatus.active,
-                                          );
-                                        });
-                                      },
+                                          )
+                                          ? kPrimaryColor
+                                          : kLighterGrayColor,
+                                      width: 1.5,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () {
+                                      setState(() {
+                                        reservationStatus.onSelect(
+                                          ElementStatus.active,
+                                        );
+                                      });
+                                    },
+                                    child: ListTile(
+                                      horizontalTitleGap: 0,
+                                      shape: InputBorder.none,
+                                      title: Text(
+                                        LocaleKeys.uncompleted.tr(),
+                                        style: textTheme.bodyLarge,
+                                      ),
+                                      leading: Checkbox(
+                                        value: reservationStatus.contains(
+                                          ElementStatus.active,
+                                        ),
+                                        onChanged: (bool? value) {
+                                          setState(() {
+                                            reservationStatus.onSelect(
+                                              ElementStatus.active,
+                                            );
+                                          });
+                                        },
+                                      ),
                                     ),
                                   ),
                                 ),
 
                                 // Completed
-                                GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: () {
-                                    reservationStatus.onSelect(
-                                      ElementStatus.completed,
-                                    );
-                                    setState(() {});
-                                  },
-                                  child: ListTile(
-                                    horizontalTitleGap: 0,
-                                    shape: InputBorder.none,
-                                    title: Text(
-                                      LocaleKeys.completed.tr(),
-                                      style: textTheme.bodyLarge,
+                                Container(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color:
+                                          reservationStatus.contains(
+                                            ElementStatus.completed,
+                                          )
+                                          ? kPrimaryColor
+                                          : kLighterGrayColor,
+                                      width: 1.5,
                                     ),
-                                    leading: Checkbox(
-                                      value: reservationStatus.contains(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () {
+                                      reservationStatus.onSelect(
                                         ElementStatus.completed,
+                                      );
+                                      setState(() {});
+                                    },
+                                    child: ListTile(
+                                      horizontalTitleGap: 0,
+                                      shape: InputBorder.none,
+                                      title: Text(
+                                        LocaleKeys.completed.tr(),
+                                        style: textTheme.bodyLarge,
                                       ),
-                                      onChanged: (bool? value) {
-                                        reservationStatus.onSelect(
+                                      leading: Checkbox(
+                                        value: reservationStatus.contains(
                                           ElementStatus.completed,
-                                        );
-                                        setState(() {});
-                                      },
+                                        ),
+                                        onChanged: (bool? value) {
+                                          reservationStatus.onSelect(
+                                            ElementStatus.completed,
+                                          );
+                                          setState(() {});
+                                        },
+                                      ),
                                     ),
                                   ),
                                 ),
 
                                 // Cancelled
-                                GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: () {
-                                    reservationStatus.onSelect(
-                                      ElementStatus.canceled,
-                                    );
-                                    setState(() {});
-                                  },
-                                  child: ListTile(
-                                    horizontalTitleGap: 0,
-                                    shape: InputBorder.none,
-                                    title: Text(
-                                      LocaleKeys.cancelled.tr(),
-                                      style: textTheme.bodyLarge,
+                                Container(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color:
+                                          reservationStatus.contains(
+                                            ElementStatus.canceled,
+                                          )
+                                          ? kPrimaryColor
+                                          : kLighterGrayColor,
+                                      width: 1.5,
                                     ),
-                                    leading: Checkbox(
-                                      value: reservationStatus.contains(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () {
+                                      reservationStatus.onSelect(
                                         ElementStatus.canceled,
+                                      );
+                                      setState(() {});
+                                    },
+                                    child: ListTile(
+                                      horizontalTitleGap: 0,
+                                      shape: InputBorder.none,
+                                      title: Text(
+                                        LocaleKeys.cancelled.tr(),
+                                        style: textTheme.bodyLarge,
                                       ),
-                                      onChanged: (bool? value) {
-                                        reservationStatus.onSelect(
+                                      leading: Checkbox(
+                                        value: reservationStatus.contains(
                                           ElementStatus.canceled,
-                                        );
-                                        setState(() {});
-                                      },
+                                        ),
+                                        onChanged: (bool? value) {
+                                          reservationStatus.onSelect(
+                                            ElementStatus.canceled,
+                                          );
+                                          setState(() {});
+                                        },
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -532,7 +624,7 @@ class FilterSection extends StatelessWidget {
                     CustomBottomSheet.show(
                       context,
                       title: LocaleKeys.payment_method.tr(),
-                      height: 300,
+                      height: 350,
                       widget: (BuildContext sheetContext) => StatefulBuilder(
                         builder: (BuildContext setStateContext, setState) =>
                             Column(
@@ -549,46 +641,64 @@ class FilterSection extends StatelessWidget {
                                           selectedPaymentMethods.contains(
                                             paymentMethod,
                                           );
-                                      return ListTile(
-                                        shape: InputBorder.none,
-                                        horizontalTitleGap: 0,
-                                        onTap: () {
-                                          if (isSelected) {
-                                            selectedPaymentMethods.remove(
-                                              paymentMethod,
-                                            );
-                                          } else {
-                                            selectedPaymentMethods.add(
-                                              paymentMethod,
-                                            );
-                                          }
-                                          setState(() {});
-                                        },
-                                        title: Text(
-                                          paymentMethod.name.tr(),
-                                          style: textTheme.bodyLarge,
+                                      return Container(
+                                        margin: const EdgeInsets.only(
+                                          bottom: 8,
                                         ),
-                                        leading: Checkbox(
-                                          value: isSelected,
-                                          onChanged: (bool? value) {
-                                            if (value != null) {
-                                              if (value) {
-                                                selectedPaymentMethods.add(
-                                                  paymentMethod,
-                                                );
-                                              } else {
-                                                selectedPaymentMethods.remove(
-                                                  paymentMethod,
-                                                );
-                                              }
-                                              setState(() {});
+                                        decoration: BoxDecoration(
+                                          border: Border.all(
+                                            color: isSelected
+                                                ? kPrimaryColor
+                                                : kLighterGrayColor,
+                                            width: 1.5,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                        ),
+                                        child: ListTile(
+                                          shape: InputBorder.none,
+                                          horizontalTitleGap: 0,
+                                          onTap: () {
+                                            if (isSelected) {
+                                              selectedPaymentMethods.remove(
+                                                paymentMethod,
+                                              );
+                                            } else {
+                                              selectedPaymentMethods.add(
+                                                paymentMethod,
+                                              );
                                             }
+                                            setState(() {});
                                           },
+                                          title: Text(
+                                            paymentMethod.name.tr(),
+                                            style: textTheme.bodyLarge,
+                                          ),
+                                          leading: Checkbox(
+                                            value: isSelected,
+                                            onChanged: (bool? value) {
+                                              if (value != null) {
+                                                if (value) {
+                                                  selectedPaymentMethods.add(
+                                                    paymentMethod,
+                                                  );
+                                                } else {
+                                                  selectedPaymentMethods.remove(
+                                                    paymentMethod,
+                                                  );
+                                                }
+                                                setState(() {});
+                                              }
+                                            },
+                                          ),
                                         ),
                                       );
                                     },
                                   ),
-                                ), // Buttons
+                                ),
+
+                                // Buttons
                                 SafeArea(
                                   top: false,
                                   child: Row(
@@ -694,44 +804,58 @@ class FilterSection extends StatelessWidget {
                                                 selectedSpecialistsIds.contains(
                                                   specialist.id,
                                                 );
-                                            return ListTile(
-                                              shape: InputBorder.none,
-                                              horizontalTitleGap: 0,
-                                              onTap: () {
-                                                if (isSelected) {
-                                                  selectedSpecialistsIds.remove(
-                                                    specialist.id,
-                                                  );
-                                                } else {
-                                                  selectedSpecialistsIds.add(
-                                                    specialist.id ?? 'a',
-                                                  );
-                                                }
-                                                setState(() {});
-                                              },
-                                              title: Text(
-                                                specialist.name,
-                                                style: textTheme.bodyLarge,
+                                            return Container(
+                                              margin: const EdgeInsets.only(
+                                                bottom: 8,
                                               ),
-                                              leading: Checkbox(
-                                                value: isSelected,
-                                                onChanged: (bool? value) {
-                                                  if (value != null) {
-                                                    if (value) {
-                                                      selectedSpecialistsIds
-                                                          .add(
-                                                            specialist.id ??
-                                                                'a',
-                                                          );
-                                                    } else {
-                                                      selectedSpecialistsIds
-                                                          .remove(
-                                                            specialist.id,
-                                                          );
-                                                    }
-                                                    setState(() {});
+                                              decoration: BoxDecoration(
+                                                border: Border.all(
+                                                  color: isSelected
+                                                      ? kPrimaryColor
+                                                      : kLighterGrayColor,
+                                                  width: 1.5,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                              ),
+                                              child: ListTile(
+                                                shape: InputBorder.none,
+                                                horizontalTitleGap: 0,
+                                                onTap: () {
+                                                  if (isSelected) {
+                                                    selectedSpecialistsIds
+                                                        .remove(specialist.id);
+                                                  } else {
+                                                    selectedSpecialistsIds.add(
+                                                      specialist.id ?? 'a',
+                                                    );
                                                   }
+                                                  setState(() {});
                                                 },
+                                                title: Text(
+                                                  specialist.name,
+                                                  style: textTheme.bodyLarge,
+                                                ),
+                                                leading: Checkbox(
+                                                  value: isSelected,
+                                                  onChanged: (bool? value) {
+                                                    if (value != null) {
+                                                      if (value) {
+                                                        selectedSpecialistsIds
+                                                            .add(
+                                                              specialist.id ??
+                                                                  'a',
+                                                            );
+                                                      } else {
+                                                        selectedSpecialistsIds
+                                                            .remove(
+                                                              specialist.id,
+                                                            );
+                                                      }
+                                                      setState(() {});
+                                                    }
+                                                  },
+                                                ),
                                               ),
                                             );
                                           },

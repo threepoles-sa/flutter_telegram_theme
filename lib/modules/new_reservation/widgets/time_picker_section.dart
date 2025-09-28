@@ -20,33 +20,36 @@ class TimePickerSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Center(
-              child: LayoutBuilder(
-                builder: (BuildContext context, BoxConstraints constraints) =>
-                    ToggleButtons(
-                      constraints: BoxConstraints(
-                        minWidth: (constraints.maxWidth / 2) - 1.5,
-                        maxWidth: (constraints.maxWidth / 2) - 1.5,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints constraints) =>
+                      ToggleButtons(
+                        constraints: BoxConstraints(
+                          minWidth: (constraints.maxWidth / 2) - 1.5,
+                          maxWidth: (constraints.maxWidth / 2) - 1.5,
+                        ),
+                        isSelected: <bool>[
+                          state.isQuickTimeMode,
+                          !state.isQuickTimeMode,
+                        ],
+                        onPressed: state.requestStatus.isLoading
+                            ? null
+                            : (int idx) => context
+                                  .read<NewReservationCubit>()
+                                  .updateTimeMode(idx == 0),
+                        children: <Widget>[
+                          ToggleOption(
+                            isSelected: state.isQuickTimeMode,
+                            title: LocaleKeys.choose_time.tr(),
+                          ),
+                          ToggleOption(
+                            isSelected: !state.isQuickTimeMode,
+                            title: LocaleKeys.custom_time.tr(),
+                          ),
+                        ],
                       ),
-                      isSelected: <bool>[
-                        state.isQuickTimeMode,
-                        !state.isQuickTimeMode,
-                      ],
-                      onPressed: state.requestStatus.isLoading
-                          ? null
-                          : (int idx) => context
-                                .read<NewReservationCubit>()
-                                .updateTimeMode(idx == 0),
-                      children: <Widget>[
-                        ToggleOption(
-                          isSelected: state.isQuickTimeMode,
-                          title: LocaleKeys.quick_time.tr(),
-                        ),
-                        ToggleOption(
-                          isSelected: !state.isQuickTimeMode,
-                          title: LocaleKeys.advanced_time.tr(),
-                        ),
-                      ],
-                    ),
+                ),
               ),
             ),
             const SizedBox(height: 8),

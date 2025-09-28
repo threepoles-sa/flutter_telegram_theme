@@ -38,8 +38,7 @@ final class Endpoints {
   // static const String registerPosDevice = '/nearpay/devices';
   static const String posDevices = '/nearpay/devices';
   static const String posOrder = '/nearpay/orders';
-  static const String checkCurrentActiveDevice =
-      '/nearpay/devices/check';
+  static const String checkCurrentActiveDevice = '/nearpay/devices/check';
   static const String posProfile = '/nearpay/settings';
 
   static const String authentication = '/auth';
@@ -69,6 +68,7 @@ final class Endpoints {
   static const String subscription = '$authentication/subscription';
   static const String settings = '/Settings';
   static const String logout = '$authentication/logout';
+  static const String completeAccount = '$authentication/complete-account';
 
   static const String financialReport = '/financialReports';
   static const String generalReport =
