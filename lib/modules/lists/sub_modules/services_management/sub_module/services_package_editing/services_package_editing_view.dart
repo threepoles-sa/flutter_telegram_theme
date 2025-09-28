@@ -528,7 +528,7 @@ class _ServicesPackageEditingViewState
                                                           .titleLarge
                                                           ?.copyWith(
                                                             color:
-                                                                kPrimaryColor,
+                                                                kDarkGreenColor,
                                                           ),
                                                       children: <InlineSpan>[
                                                         const WidgetSpan(
@@ -540,7 +540,7 @@ class _ServicesPackageEditingViewState
                                                             child: Icon(
                                                               Icons.add,
                                                               color:
-                                                                  kPrimaryColor,
+                                                                  kDarkGreenColor,
                                                               size: 20,
                                                             ),
                                                           ),

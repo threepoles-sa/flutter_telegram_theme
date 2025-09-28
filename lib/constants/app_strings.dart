@@ -1,6 +1,6 @@
-import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
+import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 final class AppStrings {
@@ -232,7 +232,8 @@ final class AppStrings {
   static const String revenueBarChartDataKey = 'revenueBarChartData';
 
   static const String invitationUrl = 'https://onelink.to/a378a7';
-  static const String subscriptionManagementUrl = 'https://site.shariktech.com/';
+  static const String subscriptionManagementUrl =
+      'https://site.shariktech.com/pricing';
 
   // Period-aware cache key helpers
   static String periodAwareGeneralReportKey(PeriodFilter? periodFilter) {

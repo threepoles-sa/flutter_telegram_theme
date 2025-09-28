@@ -157,7 +157,7 @@ class FilterSection extends StatelessWidget {
 
                                 // Newer
                                 Container(
-                                  margin: const EdgeInsets.only(bottom: 8),
+                                  margin: const EdgeInsets.only(bottom: 16),
                                   decoration: BoxDecoration(
                                     border: Border.all(
                                       color: sortBy == SortBy.newest
@@ -182,7 +182,7 @@ class FilterSection extends StatelessWidget {
 
                                 // Oldest
                                 Container(
-                                  margin: const EdgeInsets.only(bottom: 8),
+                                  margin: const EdgeInsets.only(bottom: 16),
                                   decoration: BoxDecoration(
                                     border: Border.all(
                                       color: sortBy == SortBy.oldest
@@ -207,7 +207,7 @@ class FilterSection extends StatelessWidget {
 
                                 // High price
                                 Container(
-                                  margin: const EdgeInsets.only(bottom: 8),
+                                  margin: const EdgeInsets.only(bottom: 16),
                                   decoration: BoxDecoration(
                                     border: Border.all(
                                       color: sortBy == SortBy.highest
@@ -232,6 +232,7 @@ class FilterSection extends StatelessWidget {
 
                                 // Low price
                                 Container(
+                                  margin: const EdgeInsets.only(bottom: 16),
                                   decoration: BoxDecoration(
                                     border: Border.all(
                                       color: sortBy == SortBy.lowest
@@ -387,7 +388,7 @@ class FilterSection extends StatelessWidget {
                     CustomBottomSheet.show(
                       context,
                       title: LocaleKeys.reservation_status.tr(),
-                      height: 350,
+                      height: 400,
                       widget: (BuildContext sheetContext) => StatefulBuilder(
                         builder: (BuildContext statefulContext, setState) =>
                             Column(
@@ -403,7 +404,7 @@ class FilterSection extends StatelessWidget {
 
                                 // New or late
                                 Container(
-                                  margin: const EdgeInsets.only(bottom: 8),
+                                  margin: const EdgeInsets.only(bottom: 16),
                                   decoration: BoxDecoration(
                                     border: Border.all(
                                       color:
@@ -450,7 +451,7 @@ class FilterSection extends StatelessWidget {
 
                                 // Completed
                                 Container(
-                                  margin: const EdgeInsets.only(bottom: 8),
+                                  margin: const EdgeInsets.only(bottom: 16),
                                   decoration: BoxDecoration(
                                     border: Border.all(
                                       color:
@@ -495,7 +496,7 @@ class FilterSection extends StatelessWidget {
 
                                 // Cancelled
                                 Container(
-                                  margin: const EdgeInsets.only(bottom: 8),
+                                  margin: const EdgeInsets.only(bottom: 16),
                                   decoration: BoxDecoration(
                                     border: Border.all(
                                       color:
@@ -630,6 +631,7 @@ class FilterSection extends StatelessWidget {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
+                                kGap15,
                                 // Payment methods list
                                 Expanded(
                                   child: ListView.builder(
@@ -643,7 +645,7 @@ class FilterSection extends StatelessWidget {
                                           );
                                       return Container(
                                         margin: const EdgeInsets.only(
-                                          bottom: 8,
+                                          bottom: 16,
                                         ),
                                         decoration: BoxDecoration(
                                           border: Border.all(
@@ -792,6 +794,7 @@ class FilterSection extends StatelessWidget {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
+                                  kGap15,
                                   // Specialists list
                                   Expanded(
                                     child: ListView.builder(
@@ -806,7 +809,7 @@ class FilterSection extends StatelessWidget {
                                                 );
                                             return Container(
                                               margin: const EdgeInsets.only(
-                                                bottom: 8,
+                                                bottom: 16,
                                               ),
                                               decoration: BoxDecoration(
                                                 border: Border.all(

@@ -1,4 +1,4 @@
-import 'package:auto_route/annotations.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,10 +12,13 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
+import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/salon_settings/cubit/salon_settings_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -70,6 +73,10 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
   final MultiSelectController<Currency> currencyController =
       MultiSelectController<Currency>();
 
+  // Track if we locally created a ListsCubit (when opened directly)
+  bool _createdLocalListsCubit = false;
+  ListsCubit get _listsCubit => GetIt.I<ListsCubit>();
+
   @override
   void initState() {
     super.initState();
@@ -98,6 +105,25 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
             currency.value.code == currentCurrencyCode,
       );
     });
+
+    if (!GetIt.I.isRegistered<ListsCubit>()) {
+      GetIt.I.registerSingleton<ListsCubit>(
+        ListsCubit(user: user, salon: salon, apiBaseHelper: apiBaseHelper),
+      );
+      _createdLocalListsCubit = true;
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_createdLocalListsCubit && GetIt.I.isRegistered<ListsCubit>()) {
+      final ListsCubit cubit = _listsCubit;
+      cubit.close();
+      if (GetIt.I.isRegistered<ListsCubit>()) {
+        GetIt.I.unregister<ListsCubit>();
+      }
+    }
+    super.dispose();
   }
 
   @override
@@ -135,7 +161,6 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                   Text(title ?? '', style: textTheme.bodyLarge, maxLines: 2),
             ),
           ),
-          // const Spacer(),
           trailing,
         ],
       ),
@@ -172,6 +197,99 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                 child: ListView(
                   padding: const EdgeInsets.only(top: 30, bottom: 120),
                   children: <Widget>[
+                    BlocBuilder<ListsCubit, ListsState>(
+                      bloc: _listsCubit,
+                      buildWhen: (ListsState prev, ListsState curr) =>
+                          prev != curr,
+                      builder: (BuildContext context, ListsState listsState) {
+                        final bool isSalonSetupDone =
+                            listsState.isSalonSetupDone;
+                        final bool showSpecialistIndicator =
+                            !isUserSpecialist &&
+                            !listsState.isSpecialistsCompleted &&
+                            !isSalonSetupDone;
+                        final bool showServicesIndicator =
+                            !listsState.isServicesCompleted &&
+                            !isSalonSetupDone;
+                        final bool showWorkingHoursIndicator =
+                            !listsState.isWorkingHoursCompleted &&
+                            !isSalonSetupDone;
+
+                        final List<Widget> quickAccessTiles = <Widget>[
+                          if (!isUserSpecialist)
+                            PatternGridTile(
+                              icon: Icons.point_of_sale_outlined,
+                              title: LocaleKeys.pos_management.tr(),
+                              onTap: () =>
+                                  context.router.push(PosManagementRoute()),
+                            ),
+                          if (!isUserSpecialist)
+                            PatternGridTile(
+                              icon: Icons.subscriptions,
+                              title: LocaleKeys.subscriptions_record.tr(),
+                              onTap: () => context.router.push(
+                                const SubscriptionsRoute(),
+                              ),
+                            ),
+
+                          PatternGridTile(
+                            icon: Icons.playlist_add,
+                            title: LocaleKeys.services_and_packages.tr(),
+                            showIndicator: showServicesIndicator,
+                            indicatorLabel: LocaleKeys.setup_required.tr(),
+                            onTap: () => context.router.push(
+                              ServicesManagementRoute(
+                                onServicesChanged: () =>
+                                    _listsCubit.checkSalonSetupStatus(
+                                      isServicesCompleted: true,
+                                    ),
+                              ),
+                            ),
+                          ),
+                          if (!isUserSpecialist)
+                            PatternGridTile(
+                              icon: Icons.person_add_alt_1_outlined,
+                              title: LocaleKeys.specialists.tr(),
+                              showIndicator: showSpecialistIndicator,
+                              indicatorLabel: LocaleKeys.setup_required.tr(),
+                              onTap: () => context.router.push(
+                                SpecialistsManagementRoute(
+                                  onSpecialistAdded: () =>
+                                      _listsCubit.checkSalonSetupStatus(
+                                        isSpecialistsCompleted: true,
+                                      ),
+                                ),
+                              ),
+                            ),
+                          PatternGridTile(
+                            icon: Icons.access_time_outlined,
+                            title: LocaleKeys.opening_hours.tr(),
+                            showIndicator: showWorkingHoursIndicator,
+                            indicatorLabel: LocaleKeys.setup_required.tr(),
+                            onTap: () => context.router.push(
+                              OpeningHoursRoute(
+                                onWeekDaysChanged: (_) =>
+                                    _listsCubit.checkSalonSetupStatus(
+                                      isWorkingHoursCompleted: true,
+                                    ),
+                              ),
+                            ),
+                          ),
+                        ];
+
+                        return Column(
+                          children: <Widget>[
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12.0,
+                              ),
+                              child: PatternGrid(children: quickAccessTiles),
+                            ),
+                            const SizedBox(height: 24),
+                          ],
+                        );
+                      },
+                    ),
                     // Salon settings list
                     Container(
                       decoration: kContainerDecoration,
@@ -537,3 +655,5 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
     );
   }
 }
+
+// Replaced custom quick access grid with shared PatternGrid / PatternGridTile for consistency

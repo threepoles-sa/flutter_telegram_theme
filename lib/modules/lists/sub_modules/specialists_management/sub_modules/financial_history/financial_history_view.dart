@@ -234,7 +234,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                               .tr(),
                                     onPressed: () => CustomBottomSheet.show(
                                       context,
-                                      height: 250,
+                                      height: 350,
                                       title: LocaleKeys.the_change.tr(),
                                       widget: (BuildContext sheetContext) => Column(
                                         crossAxisAlignment:
@@ -242,9 +242,8 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                         children: <Widget>[
                                           // Title
                                           Padding(
-                                            padding: const EdgeInsets.only(
-                                              top: 36,
-                                              bottom: 8,
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 16,
                                             ),
                                             child: Text(
                                               LocaleKeys.record_changes.tr(),
@@ -256,56 +255,91 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                           ),
 
                                           // Radio buttons for contracts and incentives
-                                          RadioListTile<bool>(
-                                            title: Text(
-                                              LocaleKeys.contract_changes.tr(),
-                                              style: textTheme.bodyLarge,
+                                          Container(
+                                            margin: const EdgeInsets.only(
+                                              bottom: 16,
                                             ),
-                                            value: true,
-                                            shape: InputBorder.none,
-                                            groupValue: state.isContractShown,
-                                            contentPadding: EdgeInsets.zero,
-                                            onChanged: (bool? value) {
-                                              appRouter.maybePop();
-                                              pageController.animateToPage(
-                                                value! ? 0 : 1,
-                                                duration:
-                                                    kThemeAnimationDuration,
-                                                curve: Curves.easeInOut,
-                                              );
+                                            decoration: BoxDecoration(
+                                              border: Border.all(
+                                                color: state.isContractShown
+                                                    ? kPrimaryColor
+                                                    : kLighterGrayColor,
+                                                width: 1.5,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            child: RadioListTile<bool>(
+                                              title: Text(
+                                                LocaleKeys.contract_changes
+                                                    .tr(),
+                                                style: textTheme.bodyLarge,
+                                              ),
+                                              value: true,
+                                              shape: InputBorder.none,
+                                              groupValue: state.isContractShown,
+                                              contentPadding: EdgeInsets.zero,
+                                              onChanged: (bool? value) {
+                                                appRouter.maybePop();
+                                                pageController.animateToPage(
+                                                  value! ? 0 : 1,
+                                                  duration:
+                                                      kThemeAnimationDuration,
+                                                  curve: Curves.easeInOut,
+                                                );
 
-                                              // Update the state
-                                              context
-                                                  .read<FinancialHistoryCubit>()
-                                                  .toggleContract(value);
-                                            },
+                                                // Update the state
+                                                context
+                                                    .read<
+                                                      FinancialHistoryCubit
+                                                    >()
+                                                    .toggleContract(value);
+                                              },
+                                            ),
                                           ),
 
-                                          RadioListTile<bool>(
-                                            title: Text(
-                                              LocaleKeys
-                                                  .incentives_and_deductions
-                                                  .tr(),
-                                              style: textTheme.bodyLarge,
+                                          Container(
+                                            margin: const EdgeInsets.only(
+                                              bottom: 16,
                                             ),
-                                            value: false,
-                                            groupValue: state.isContractShown,
-                                            contentPadding: EdgeInsets.zero,
-                                            shape: InputBorder.none,
-                                            onChanged: (bool? value) {
-                                              appRouter.maybePop();
-                                              pageController.animateToPage(
-                                                value! ? 0 : 1,
-                                                duration:
-                                                    kThemeAnimationDuration,
-                                                curve: Curves.easeInOut,
-                                              );
+                                            decoration: BoxDecoration(
+                                              border: Border.all(
+                                                color: !state.isContractShown
+                                                    ? kPrimaryColor
+                                                    : kLighterGrayColor,
+                                                width: 1.5,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            child: RadioListTile<bool>(
+                                              title: Text(
+                                                LocaleKeys
+                                                    .incentives_and_deductions
+                                                    .tr(),
+                                                style: textTheme.bodyLarge,
+                                              ),
+                                              value: false,
+                                              groupValue: state.isContractShown,
+                                              contentPadding: EdgeInsets.zero,
+                                              shape: InputBorder.none,
+                                              onChanged: (bool? value) {
+                                                appRouter.maybePop();
+                                                pageController.animateToPage(
+                                                  value! ? 0 : 1,
+                                                  duration:
+                                                      kThemeAnimationDuration,
+                                                  curve: Curves.easeInOut,
+                                                );
 
-                                              // Update the state
-                                              context
-                                                  .read<FinancialHistoryCubit>()
-                                                  .toggleContract(value);
-                                            },
+                                                // Update the state
+                                                context
+                                                    .read<
+                                                      FinancialHistoryCubit
+                                                    >()
+                                                    .toggleContract(value);
+                                              },
+                                            ),
                                           ),
                                         ],
                                       ),

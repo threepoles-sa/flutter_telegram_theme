@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lottie/lottie.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/invitation/data/repos/invitation_repository.dart';
@@ -10,9 +11,7 @@ import 'package:salon_template/modules/lists/sub_modules/invitation/presentation
 import 'package:salon_template/modules/lists/sub_modules/invitation/presentation/ui/widgets/benefits_section.dart';
 import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:salon_template/widgets/loading_indicator.dart';
-import 'package:sharik_app_core/constants/app_constants.dart';
 import 'package:sharik_app_core/helpers.dart';
-import 'package:three_poles_core_app/constants/app_constants.dart';
 
 class InvitationContent extends StatelessWidget {
   const InvitationContent({super.key, this.iconSize = 300});
@@ -85,6 +84,7 @@ class InvitationContent extends StatelessWidget {
                   kGap10,
                   Expanded(
                     child: ElevatedButton.icon(
+                      style: kElevatedOutlinedButtonTheme,
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: url));
                         // Quick feedback to the user
@@ -95,7 +95,6 @@ class InvitationContent extends StatelessWidget {
                       },
                       icon: const Icon(Icons.copy),
                       label: Text(LocaleKeys.copy_link.tr()),
-                      style: kElevatedOutlinedButtonTheme,
                     ),
                   ),
                 ],

@@ -75,7 +75,6 @@ final class AppTheme {
     primaryColorDark: kPrimaryColor,
     colorScheme: kColorScheme.copyWith(
       onSurface: kBlackColor,
-      onBackground: kBlackColor,
       onPrimary: kBlackColor,
       onSecondary: kBlackColor,
       onError: kBlackColor,
@@ -207,7 +206,7 @@ final class AppTheme {
         // shadowColor: WidgetStateProperty.all(kTransparent),
         // Text color
         foregroundColor: WidgetStateProperty.all<Color>(
-          kLightGreenColor,
+          kWhiteColor,
         ), //text (and icon)
       ),
     ),

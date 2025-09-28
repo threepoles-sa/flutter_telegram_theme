@@ -268,6 +268,7 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                                 state.specialists[index];
 
                                             return Stack(
+                                              clipBehavior: Clip.none,
                                               children: <Widget>[
                                                 CustomListTile(
                                                   leadingHeight: 80,
@@ -399,19 +400,28 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                                 specialist.role.isSupervisor
                                                     ? PositionedDirectional(
                                                         start: 25,
-                                                        top: -5,
+                                                        top: -8,
                                                         child: Container(
                                                           padding:
                                                               const EdgeInsets.all(
                                                                 5,
                                                               ),
-                                                          decoration:
-                                                              const BoxDecoration(
+                                                          decoration: const BoxDecoration(
+                                                            color: kWhiteColor,
+                                                            shape:
+                                                                BoxShape.circle,
+                                                            boxShadow: <BoxShadow>[
+                                                              BoxShadow(
                                                                 color:
-                                                                    kLighterGrayColor,
-                                                                shape: BoxShape
-                                                                    .circle,
+                                                                    kBlackColor750,
+                                                                blurRadius: 1,
+                                                                offset: Offset(
+                                                                  0,
+                                                                  0,
+                                                                ),
                                                               ),
+                                                            ],
+                                                          ),
                                                           child:
                                                               SvgPicture.asset(
                                                                 AppStrings

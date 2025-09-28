@@ -1,7 +1,11 @@
+import 'package:app_settings/app_settings.dart' as os_settings;
 import 'package:auto_route/auto_route.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:event_tracker/data/analytics_event.dart';
+import 'package:event_tracker/helper/event_sender.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -12,23 +16,31 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
+import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/invitation/presentation/ui/widgets/invitation_content.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
+import 'package:salon_template/widgets/pattern_grid.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/helper/bio_auth.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
@@ -48,6 +60,112 @@ class ListsView extends StatelessWidget {
     isSwitchUserEnable = appServices.authSettings?.isSwitchUserEnable ?? false;
   }
 
+  final BiometricAuthHelper _bioAuth = BiometricAuthHelper();
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
+      ? GetIt.I<EventSender>()
+      : null;
+
+  Future<void> _updateQuickLogin({
+    required BuildContext context,
+    required AppSettingsCubit cubit,
+    required bool newValue,
+    required String phone,
+  }) async {
+    final bool oldValue = cubit.state.authSettings.isQuickLoginEnabled(phone);
+    if (newValue) {
+      final bool isDeviceSupported = await _bioAuth.isDeviceSupported;
+      if (isDeviceSupported) {
+        final bool authorized = await _bioAuth.isAuthorizedToLogin();
+        if (!context.mounted) {
+          return;
+        }
+        if (authorized) {
+          await cubit.updateQuickLoginStatus(true).then((String? error) {
+            if (!context.mounted) {
+              return;
+            }
+            if (error.isNotBlank) {
+              _eventSender?.addEvent(
+                AnalyticsEvent(
+                  _eventTags.settingsChanged,
+                  properties: <String, dynamic>{
+                    'item_type': 'app_setting',
+                    'setting_type': 'quick_login',
+                    'old_value': oldValue,
+                    'new_value': newValue,
+                    'error': error,
+                  },
+                ),
+              );
+              CustomSnackBar.error(context, message: error ?? '');
+            } else {
+              _eventSender?.addEvent(
+                AnalyticsEvent(
+                  _eventTags.settingsChanged,
+                  properties: <String, dynamic>{
+                    'item_type': 'app_setting',
+                    'setting_type': 'quick_login',
+                    'old_value': oldValue,
+                    'new_value': newValue,
+                  },
+                ),
+              );
+              CustomSnackBar.successful(
+                context,
+                message: LocaleKeys.quick_login_enabled_successfully.tr(),
+              );
+            }
+          });
+        } else {
+          context.showWarningSnackBar(
+            message: LocaleKeys.the_auth_process_was_not_completed.tr(),
+          );
+        }
+      } else {
+        if (!context.mounted) {
+          return;
+        }
+        CustomSnackBar.warning(
+          context,
+          message: LocaleKeys.your_device_not_enabled_locking_security.tr(),
+          actionText: LocaleKeys.enable.tr(),
+          onPressed: () {
+            os_settings.AppSettings.openAppSettings(
+              type: os_settings.AppSettingsType.lockAndPassword,
+            );
+          },
+        );
+      }
+    } else {
+      await cubit.updateQuickLoginStatus(false).then((String? error) {
+        if (!context.mounted) {
+          return;
+        }
+        if (error.isNotBlank) {
+          _eventSender?.addEvent(
+            AnalyticsEvent(
+              _eventTags.settingsChanged,
+              properties: <String, dynamic>{
+                'item_type': 'app_setting',
+                'setting_type': 'quick_login',
+                'old_value': oldValue,
+                'new_value': newValue,
+                'error': error,
+              },
+            ),
+          );
+          CustomSnackBar.error(context, message: error ?? '');
+        } else {
+          CustomSnackBar.successful(
+            context,
+            message: LocaleKeys.quick_login_disabled_successfully.tr(),
+          );
+        }
+      });
+    }
+  }
+
   bool isFunctionAccessible(BuildContext context) =>
       appServices.isFunctionAccessible(
         context: context,
@@ -55,75 +173,9 @@ class ListsView extends StatelessWidget {
         action: FunctionAction.other,
       );
 
-  Widget getRowItem({
-    required Function() onTap,
-    required String title,
-    required TextStyle textStyle,
-    required IconData icon,
-    bool showIndicator = false,
-    Key? key,
-  }) => Padding(
-    key: key,
-    padding: const EdgeInsets.symmetric(vertical: 8.0),
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        decoration: ShapeDecoration(
-          color: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-        ),
-        width: double.infinity,
-        child: Row(
-          spacing: 8,
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.end,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: <Widget>[
-            Container(
-              clipBehavior: Clip.antiAlias,
-              padding: const EdgeInsets.all(6),
-              decoration: const BoxDecoration(
-                color: kWhiteColor100,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 20, color: kDarkWhiteColor500),
-            ),
-            Expanded(child: Text(title, style: textStyle)),
-            if (showIndicator)
-              Row(
-                spacing: 6,
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  LoadingAnimationWidget.beat(color: kYellow, size: 16),
-                  Text(
-                    LocaleKeys.setup_required.tr(),
-                    style: const TextStyle(
-                      color: kYellow,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            const Icon(
-              Icons.arrow_forward_ios,
-              color: kDarkWhiteColor400,
-              size: 22,
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final TextStyle titleStyle = textTheme.titleMedium!.copyWith(
-      fontWeight: FontWeight.w400,
-    );
     final TextStyle? versionTitleStyle = textTheme.bodyLarge?.copyWith(
       color: kDarkWhiteColor500,
     );
@@ -134,7 +186,7 @@ class ListsView extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: Text(LocaleKeys.the_list.tr()),
+          title: Text(LocaleKeys.settings.tr()),
           backgroundColor: Colors.transparent,
         ),
         body: MultiBlocProvider(
@@ -256,8 +308,7 @@ class ListsView extends StatelessWidget {
                         ],
                       ),
                     ),
-                   
-                   
+
                     // - Completed setup if the user is owner and the setup isn't completed
                     !isUserSpecialist
                         ? BlocBuilder<ListsCubit, ListsState>(
@@ -346,9 +397,9 @@ class ListsView extends StatelessWidget {
                                               GestureDetector(
                                                 behavior:
                                                     HitTestBehavior.opaque,
-                                                onTap: () => context
-                                                    .read<ListsCubit>()
-                                                    .scrollToIncompleteSetup(),
+                                                onTap: () => appRouter.push(
+                                                  const SalonSettingsRoute(),
+                                                ),
                                                 child: RichText(
                                                   text: TextSpan(
                                                     children: <InlineSpan>[
@@ -425,7 +476,7 @@ class ListsView extends StatelessWidget {
                           )
                         : kEmptyWidget,
 
-                    // 5- My account title
+                    // 5- Main title
                     Padding(
                       padding: const EdgeInsetsDirectional.only(
                         top: 30.0,
@@ -433,39 +484,33 @@ class ListsView extends StatelessWidget {
                         start: 16,
                       ),
                       child: Text(
-                        LocaleKeys.my_account.tr(),
+                        LocaleKeys.main.tr(),
                         style: textTheme.bodyLarge?.copyWith(
                           color: kDarkWhiteColor400,
                         ),
                       ),
                     ),
 
-                    // 6- My account list
-                    //   6.1- Account information
-                    //   6.2- Purchase
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      decoration: const BoxDecoration(color: Colors.white),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.end,
+                    // 6- Grid pattern for key sections (2 items row then 1 full width repeating)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: PatternGrid(
                         children: <Widget>[
-                          // 6.1- Account information
-                          getRowItem(
+                          PatternGridTile(
+                            icon: Icons.person_2_outlined,
+                            title: LocaleKeys.account_data.tr(),
                             onTap: () async => appRouter.push(
                               AccountInformationRoute(
                                 onUpdated:
                                     (User? updatedUser, Salon? updatedSalon) {
                                       if (updatedUser != null) {
+                                        // ignore: use_build_context_synchronously
                                         context.read<ListsCubit>().updateUser(
                                           updatedUser,
                                         );
                                       }
                                       if (updatedSalon != null) {
+                                        // ignore: use_build_context_synchronously
                                         context.read<ListsCubit>().updateSalon(
                                           updatedSalon,
                                         );
@@ -473,165 +518,30 @@ class ListsView extends StatelessWidget {
                                     },
                               ),
                             ),
-                            title: LocaleKeys.account_data.tr(),
-                            textStyle: titleStyle,
-                            icon: Icons.person_2_outlined,
                           ),
-
-                          // 6.2- Purchase
-                          getRowItem(
-                            onTap: () => appRouter.push(
-                              const PurchasesManagementRoute(),
-                            ),
-                            title: LocaleKeys.purchases.tr(),
-                            textStyle: titleStyle,
-                            icon: Icons.shopping_cart_outlined,
+                          PatternGridTile(
+                            icon: Icons.settings_outlined,
+                            title: LocaleKeys.app_settings.tr(),
+                            onTap: () =>
+                                appRouter.push(const AppSettingsRoute()),
                           ),
-
-                          // 6.3- POS Management
-                          if (userRole.isAdmin)
-                            getRowItem(
-                              onTap: () => appRouter.push(PosManagementRoute()),
-                              title: LocaleKeys.pos_management.tr(),
-                              textStyle: titleStyle,
-                              icon: Icons.point_of_sale_outlined,
-                            ),
-
-                          // 6.4- Financial record
+                          PatternGridTile(
+                            icon: Icons.storefront_outlined,
+                            title: LocaleKeys.salon_settings.tr(),
+                            onTap: () =>
+                                appRouter.push(const SalonSettingsRoute()),
+                          ),
                           if (!user.role.isAdmin)
-                            getRowItem(
+                            PatternGridTile(
+                              icon: Icons.account_balance_wallet_outlined,
+                              title: LocaleKeys.contracts_record.tr(),
                               onTap: () => appRouter.push(
                                 FinancialHistoryRoute(
                                   specialistId: user.id ?? '',
                                 ),
                               ),
-                              title: LocaleKeys.contracts_record.tr(),
-                              textStyle: titleStyle,
-                              icon: Icons.account_balance_wallet_outlined,
-                            ),
-                          // 6.4- Subscriptions (Admin only)
-                          if (appServices.user?.role.isAdmin ?? false)
-                            getRowItem(
-                              onTap: () async {
-                                final int initialIndex =
-                                    (state.salon.subscription != null) ? 1 : 0;
-                                final bool? shouldRefresh = await context
-                                    .pushRoute(
-                                      SubscriptionsRoute(
-                                        initialIndex: initialIndex,
-                                      ),
-                                    );
-
-                                if (context.mounted && shouldRefresh == true) {
-                                  context.read<ListsCubit>().refreshUserData();
-                                }
-                              },
-                              title: LocaleKeys.subscriptions.tr(),
-                              textStyle: titleStyle,
-                              icon: Icons.subscriptions,
                             ),
                         ],
-                      ),
-                    ),
-
-                    // 7- Settings title
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        top: 30.0,
-                        bottom: 12,
-                        start: 16,
-                      ),
-                      child: Text(
-                        LocaleKeys.settings.tr(),
-                        style: textTheme.bodyLarge?.copyWith(
-                          color: kDarkWhiteColor400,
-                        ),
-                      ),
-                    ),
-
-                    // 8- Settings list
-                    //   8.1- App settings
-                    //   8.2- Salon settings
-                    //   8.2- Specialists management
-                    //   8.3- Services management
-                    //   8.5- Opening hours
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      decoration: const BoxDecoration(color: Colors.white),
-                      child: BlocBuilder<ListsCubit, ListsState>(
-                        builder: (BuildContext context, ListsState state) {
-                          final bool showSpecialistSetup =
-                              state.isSpecialistsCompleted == false;
-                          final bool showServicesSetup =
-                              state.isServicesCompleted == false;
-                          final bool showWorkingHoursSetup =
-                              state.isWorkingHoursCompleted == false;
-
-                          return Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: <Widget>[
-                              // 8.1- App settings
-                              getRowItem(
-                                onTap: () =>
-                                    appRouter.push(const AppSettingsRoute()),
-                                title: LocaleKeys.settings.tr(),
-                                textStyle: titleStyle,
-                                icon: Icons.settings_outlined,
-                              ),
-
-                              // 8.2- Salon settings
-                              getRowItem(
-                                onTap: () =>
-                                    appRouter.push(const SalonSettingsRoute()),
-                                title: LocaleKeys.salon_settings.tr(),
-                                textStyle: titleStyle,
-                                icon: Icons.storefront_outlined,
-                              ),
-
-                              // 8.2- Specialists management (only for owner)
-                              if (user.role.isAdmin)
-                                getRowItem(
-                                  key: context
-                                      .read<ListsCubit>()
-                                      .specialistsKey,
-                                  onTap: () => appRouter.push(
-                                    SpecialistsManagementRoute(),
-                                  ),
-                                  title: LocaleKeys.specialists.tr(),
-                                  textStyle: titleStyle,
-                                  icon: Icons.person_add_alt_1_outlined,
-                                  showIndicator: showSpecialistSetup,
-                                ),
-
-                              // 8.3- Services management
-                              getRowItem(
-                                key: context.read<ListsCubit>().servicesKey,
-                                onTap: () =>
-                                    appRouter.push(ServicesManagementRoute()),
-                                title: LocaleKeys.services_and_packages.tr(),
-                                textStyle: titleStyle,
-                                icon: Icons.playlist_add,
-                                showIndicator: showServicesSetup,
-                              ),
-
-                              // 8.5- Opening hours
-                              getRowItem(
-                                key: context.read<ListsCubit>().workingHoursKey,
-                                onTap: () =>
-                                    appRouter.push(OpeningHoursRoute()),
-                                title: LocaleKeys.opening_hours.tr(),
-                                textStyle: titleStyle,
-                                icon: Icons.access_time_outlined,
-                                showIndicator: showWorkingHoursSetup,
-                              ),
-                            ],
-                          );
-                        },
                       ),
                     ),
 
@@ -650,25 +560,124 @@ class ListsView extends StatelessWidget {
                       ),
                     ),
 
-                    // 10- Other list
-                    //   10.1- Share app
-                    //   10.2- Contact us
-                    //   10.3- Terms and conditions
-                    //   10.4- Switch account
-                    //   10.5- Logout
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      decoration: const BoxDecoration(color: Colors.white),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.end,
+                    // 10- Other list redesigned as grid tiles
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: PatternGrid(
+                        startWithTwo: false,
                         children: <Widget>[
-                          // 10.1 - Share app
-                          getRowItem(
+                          BlocProvider<AppSettingsCubit>(
+                            create: (BuildContext ctx) {
+                              final AuthSettings? authSettings =
+                                  appServices.authSettings;
+                              final UserPreferences userPreferences =
+                                  GetIt.I<UserSettingsCubit>()
+                                      .state
+                                      .userPreferences;
+                              return AppSettingsCubit(
+                                salon: salon,
+                                user: user,
+                                authSettings: authSettings,
+                                userPreferences: userPreferences,
+                                userRepository: UserRepository(
+                                  userId: user.id,
+                                  salonId: salon.id,
+                                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                                ),
+                              );
+                            },
+                            child: Builder(
+                              builder: (BuildContext ctx) =>
+                                  BlocBuilder<
+                                    AppSettingsCubit,
+                                    AppSettingsState
+                                  >(
+                                    buildWhen:
+                                        (
+                                          AppSettingsState p,
+                                          AppSettingsState n,
+                                        ) =>
+                                            p.authSettings != n.authSettings ||
+                                            p.requestStatus != n.requestStatus,
+                                    builder: (BuildContext ctx, AppSettingsState st) {
+                                      final bool isQuickLoginEnabled = st
+                                          .authSettings
+                                          .isQuickLoginEnabled(
+                                            !kIsWeb
+                                                ? (user.phoneNumber ?? '')
+                                                : '',
+                                          );
+                                      return PatternGridTile(
+                                        icon: Icons.fingerprint,
+                                        title: LocaleKeys.enable_quick_login
+                                            .tr(),
+                                        trailing: AnimatedSwitcher(
+                                          duration: const Duration(
+                                            milliseconds: 250,
+                                          ),
+                                          child: st.requestStatus.isLoading
+                                              ? SizedBox(
+                                                  key: const Key(
+                                                    'quick_login_loading_inline',
+                                                  ),
+                                                  width: 28,
+                                                  height: 28,
+                                                  child:
+                                                      LoadingAnimationWidget.discreteCircle(
+                                                        size: 28,
+                                                        color: Theme.of(
+                                                          ctx,
+                                                        ).primaryColor,
+                                                        secondRingColor:
+                                                            kOrangeColor,
+                                                        thirdRingColor:
+                                                            kBlueColor,
+                                                      ),
+                                                )
+                                              : Switch(
+                                                  key: const Key(
+                                                    'quick_login_switch_lists',
+                                                  ),
+                                                  value: isQuickLoginEnabled,
+                                                  onChanged: (bool v) async {
+                                                    await _updateQuickLogin(
+                                                      context: ctx,
+                                                      cubit: ctx
+                                                          .read<
+                                                            AppSettingsCubit
+                                                          >(),
+                                                      newValue: v,
+                                                      phone: !kIsWeb
+                                                          ? (user.phoneNumber ??
+                                                                '')
+                                                          : '',
+                                                    );
+                                                  },
+                                                ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                            ),
+                          ),
+                          PatternGridTile(
+                            icon: Icons.gavel,
+                            title: LocaleKeys.terms_and_conditions.tr(),
+                            onTap: () => context.pushRoute(
+                              const TermsAndConditionsRoute(),
+                            ),
+                          ),
+                          PatternGridTile(
+                            icon: Icons.call_outlined,
+                            title: LocaleKeys.contact_us.tr(),
+                            onTap: () async => launchUrl(
+                              Uri.parse(AppStrings.whatsappContactUrl),
+                              mode: LaunchMode.externalApplication,
+                            ),
+                          ),
+                          PatternGridTile(
+                            icon: Icons.share_outlined,
+                            title: LocaleKeys.share_app.tr(),
                             onTap: () async {
                               CustomBottomSheet.show(
                                 globalAppRouter
@@ -682,48 +691,23 @@ class ListsView extends StatelessWidget {
                                     const InvitationContent(iconSize: 150),
                               );
                             },
-                            title: LocaleKeys.share_app.tr(),
-                            textStyle: titleStyle,
-                            icon: Icons.share_outlined,
                           ),
-                          // 10.2- Contact us
-                          getRowItem(
-                            onTap: () async => launchUrl(
-                              Uri.parse(AppStrings.whatsappContactUrl),
-                              mode: LaunchMode.externalApplication,
-                            ),
-                            title: LocaleKeys.contact_us.tr(),
-                            textStyle: titleStyle,
-                            icon: Icons.call_outlined,
-                          ),
-                          // 10.3- Terms and conditions
-                          getRowItem(
-                            onTap: () async => context.pushRoute(
-                              const TermsAndConditionsRoute(),
-                            ),
-                            title: LocaleKeys.terms_and_conditions.tr(),
-                            textStyle: titleStyle,
-                            icon: Icons.gavel,
-                          ),
-                          // 10.4- Help Center
-                          getRowItem(
-                            onTap: () async =>
-                                context.pushRoute(HelpCenterRoute()),
-                            title: LocaleKeys.help_center.tr(),
-                            textStyle: titleStyle,
+                          PatternGridTile(
                             icon: Icons.help_outline,
+                            title: LocaleKeys.help_center.tr(),
+                            onTap: () => context.pushRoute(HelpCenterRoute()),
                           ),
-                          // 10.5- Switch account
-                          getRowItem(
+                          PatternGridTile(
+                            icon: Icons.swap_horiz_outlined,
+                            title: LocaleKeys.switch_account.tr(),
                             onTap: () => isFunctionAccessible(context)
                                 ? appRouter.push(const SwitchAccountRoute())
                                 : null,
-                            title: LocaleKeys.switch_account.tr(),
-                            textStyle: titleStyle,
-                            icon: Icons.swap_horiz_outlined,
                           ),
-                          // 10.6- Logout
-                          getRowItem(
+                          PatternGridTile(
+                            icon: Icons.logout_outlined,
+                            title: LocaleKeys.sign_out.tr(),
+                            danger: true,
                             onTap: () async {
                               final TextTheme textTheme = Theme.of(
                                 context,
@@ -826,9 +810,6 @@ class ListsView extends StatelessWidget {
                                 ),
                               );
                             },
-                            title: LocaleKeys.sign_out.tr(),
-                            textStyle: titleStyle.copyWith(color: kRedColor),
-                            icon: Icons.logout_outlined,
                           ),
                         ],
                       ),
@@ -915,3 +896,7 @@ class ListsView extends StatelessWidget {
     );
   }
 }
+
+/// Grid pattern widget: renders children in repeating pattern of
+/// two half-width tiles then one full-width tile, continuing.
+// Removed legacy private grid widgets (now using shared PatternGrid & PatternGridTile)

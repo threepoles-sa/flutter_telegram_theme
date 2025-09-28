@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:auto_route/auto_route.dart';
-import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
@@ -392,10 +391,10 @@ class CustomBottomSheet {
       }
     }
 
-    bool _focusListenersAttached = false;
+    bool focusListenersAttached = false;
 
-    void _attachFocusListeners() {
-      if (_focusListenersAttached) {
+    void attachFocusListeners() {
+      if (focusListenersAttached) {
         return;
       }
       try {
@@ -441,11 +440,11 @@ class CustomBottomSheet {
           }
         });
       } catch (_) {}
-      _focusListenersAttached = true;
+      focusListenersAttached = true;
     }
 
     // Helper function to handle real-time auto-filling
-    void _handleCashChange(
+    void handleCashChange(
       String value,
       void Function(void Function()) setState,
     ) {
@@ -491,7 +490,7 @@ class CustomBottomSheet {
       });
     }
 
-    void _handleCreditChange(
+    void handleCreditChange(
       String value,
       void Function(void Function()) setState,
     ) {
@@ -541,7 +540,7 @@ class CustomBottomSheet {
     }
 
     Timer? autoCloseTimer;
-    bool _autoCloseStarted = false;
+    bool autoCloseStarted = false;
     bool isLoading = false;
 
     final result = await show(
@@ -551,12 +550,12 @@ class CustomBottomSheet {
       widget: (BuildContext sheetContext) => StatefulBuilder(
         builder: (BuildContext context, setState) {
           // ensure focus listeners are attached once for select-all-on-focus behavior
-          _attachFocusListeners();
+          attachFocusListeners();
 
           // Start an auto-close timer once the sheet is built so we have a
           // valid sheet BuildContext to call Navigator.of(sheetContext).
-          if (timeout != null && !_autoCloseStarted) {
-            _autoCloseStarted = true;
+          if (timeout != null && !autoCloseStarted) {
+            autoCloseStarted = true;
             autoCloseTimer = Timer(timeout, () {
               try {
                 // Dismiss the sheet (no result) — caller treats null as dismissal.
@@ -930,7 +929,7 @@ class CustomBottomSheet {
                                       creditFocusNode.requestFocus();
                                     },
                                     onChanged: (String value) {
-                                      _handleCashChange(value, setState);
+                                      handleCashChange(value, setState);
                                     },
                                     inputFormatters: <TextInputFormatter>[
                                       PriceInputFormatter(),
@@ -1053,7 +1052,7 @@ class CustomBottomSheet {
                                       });
                                     },
                                     onChanged: (String value) {
-                                      _handleCreditChange(value, setState);
+                                      handleCreditChange(value, setState);
                                     },
                                     inputFormatters: <TextInputFormatter>[
                                       PriceInputFormatter(),
@@ -1299,7 +1298,10 @@ class CustomBottomSheet {
       title: '',
       confirmText: LocaleKeys.manage_subscription.tr(),
       onConfirm: (BuildContext context) async {
-        await context.pushRoute(SubscriptionsRoute());
+        await launchUrl(
+          Uri.parse(AppStrings.subscriptionManagementUrl),
+          mode: LaunchMode.externalApplication,
+        );
         if (context.mounted) {
           await Navigator.of(context).maybePop();
         }
@@ -1462,56 +1464,101 @@ class CustomBottomSheet {
                           padding: const EdgeInsets.symmetric(vertical: 8.0),
                           child: Column(
                             children: <Widget>[
-                              RadioListTile<PeriodFilter>(
-                                value: PeriodFilter.currentMonth,
-                                groupValue: currentPeriodFilter,
-                                onChanged: (PeriodFilter? val) {
-                                  final DateTime start =
-                                      PeriodFilter.currentMonth.startDate;
-                                  final DateTime end =
-                                      PeriodFilter.currentMonth.endDate;
-                                  dateRange = PickerDateRange(start, end);
+                              kGap20,
+                              Container(
+                                margin: const EdgeInsets.only(bottom: 16),
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color:
+                                        currentPeriodFilter ==
+                                            PeriodFilter.currentMonth
+                                        ? kPrimaryColor
+                                        : kLighterGrayColor,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: RadioListTile<PeriodFilter>(
+                                  value: PeriodFilter.currentMonth,
+                                  groupValue: currentPeriodFilter,
+                                  onChanged: (PeriodFilter? val) {
+                                    final DateTime start =
+                                        PeriodFilter.currentMonth.startDate;
+                                    final DateTime end =
+                                        PeriodFilter.currentMonth.endDate;
+                                    dateRange = PickerDateRange(start, end);
 
-                                  currentIsAllMonthsSelected = false;
-                                  currentPeriodFilter =
-                                      PeriodFilter.currentMonth;
-                                  setState(() {});
-                                },
-                                title: Text(LocaleKeys.current_month.tr()),
+                                    currentIsAllMonthsSelected = false;
+                                    currentPeriodFilter =
+                                        PeriodFilter.currentMonth;
+                                    setState(() {});
+                                  },
+                                  title: Text(LocaleKeys.current_month.tr()),
+                                ),
                               ),
-                              RadioListTile<PeriodFilter>(
-                                value: PeriodFilter.lastThirtyDays,
-                                groupValue: currentPeriodFilter,
-                                onChanged: (PeriodFilter? val) {
-                                  final DateTime start =
-                                      PeriodFilter.lastThirtyDays.startDate;
-                                  final DateTime end =
-                                      PeriodFilter.lastThirtyDays.endDate;
-                                  dateRange = PickerDateRange(start, end);
+                              Container(
+                                margin: const EdgeInsets.only(bottom: 16),
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color:
+                                        currentPeriodFilter ==
+                                            PeriodFilter.lastThirtyDays
+                                        ? kPrimaryColor
+                                        : kLighterGrayColor,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: RadioListTile<PeriodFilter>(
+                                  value: PeriodFilter.lastThirtyDays,
+                                  groupValue: currentPeriodFilter,
+                                  onChanged: (PeriodFilter? val) {
+                                    final DateTime start =
+                                        PeriodFilter.lastThirtyDays.startDate;
+                                    final DateTime end =
+                                        PeriodFilter.lastThirtyDays.endDate;
+                                    dateRange = PickerDateRange(start, end);
 
-                                  currentIsAllMonthsSelected = false;
-                                  currentPeriodFilter =
-                                      PeriodFilter.lastThirtyDays;
-                                  setState(() {});
-                                },
-                                title: Text(LocaleKeys.previous_30_days.tr()),
+                                    currentIsAllMonthsSelected = false;
+                                    currentPeriodFilter =
+                                        PeriodFilter.lastThirtyDays;
+                                    setState(() {});
+                                  },
+                                  title: Text(LocaleKeys.previous_30_days.tr()),
+                                ),
                               ),
-                              RadioListTile<PeriodFilter>(
-                                value: PeriodFilter.lastThreeMonths,
-                                groupValue: currentPeriodFilter,
-                                onChanged: (PeriodFilter? val) {
-                                  final DateTime start =
-                                      PeriodFilter.lastThreeMonths.startDate;
-                                  final DateTime end =
-                                      PeriodFilter.lastThreeMonths.endDate;
-                                  dateRange = PickerDateRange(start, end);
+                              Container(
+                                margin: const EdgeInsets.only(bottom: 16),
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color:
+                                        currentPeriodFilter ==
+                                            PeriodFilter.lastThreeMonths
+                                        ? kPrimaryColor
+                                        : kLighterGrayColor,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: RadioListTile<PeriodFilter>(
+                                  value: PeriodFilter.lastThreeMonths,
+                                  groupValue: currentPeriodFilter,
+                                  onChanged: (PeriodFilter? val) {
+                                    final DateTime start =
+                                        PeriodFilter.lastThreeMonths.startDate;
+                                    final DateTime end =
+                                        PeriodFilter.lastThreeMonths.endDate;
+                                    dateRange = PickerDateRange(start, end);
 
-                                  currentIsAllMonthsSelected = false;
-                                  currentPeriodFilter =
-                                      PeriodFilter.lastThreeMonths;
-                                  setState(() {});
-                                },
-                                title: Text(LocaleKeys.previous_3_months.tr()),
+                                    currentIsAllMonthsSelected = false;
+                                    currentPeriodFilter =
+                                        PeriodFilter.lastThreeMonths;
+                                    setState(() {});
+                                  },
+                                  title: Text(
+                                    LocaleKeys.previous_3_months.tr(),
+                                  ),
+                                ),
                               ),
                             ],
                           ),
@@ -1829,11 +1876,11 @@ class CustomBottomSheet {
     OTPInteractor? otpInteractor;
     late TextEditingController otpController;
     // Guard to prevent callbacks running after the sheet is dismissed
-    bool _isSheetActive = true;
+    bool isSheetActive = true;
 
     // OTP code extraction function
     String extractOtpCode(String? code) {
-      if (!_isSheetActive) {
+      if (!isSheetActive) {
         return '';
       }
       final RegExp exp = RegExp(r'(\d{6})');
@@ -1848,11 +1895,11 @@ class CustomBottomSheet {
         otpInteractor: otpInteractor,
         onTimeOutException: () {
           // Handle timeout - start listening for user consent if still active
-          if (!_isSheetActive) {
+          if (!isSheetActive) {
             return;
           }
           if (otpController is OTPTextEditController) {
-            final typedController = otpController;
+            final OTPTextEditController typedController = otpController;
             typedController.startListenUserConsent(extractOtpCode);
           }
         },
@@ -1865,7 +1912,7 @@ class CustomBottomSheet {
       BuildContext context,
       void Function(void Function()) setState,
     ) {
-      if (!_isSheetActive) {
+      if (!isSheetActive) {
         return;
       }
       if (isLoading) {
@@ -2012,7 +2059,7 @@ class CustomBottomSheet {
       ),
     ).whenComplete(() async {
       // Prevent any further callback execution
-      _isSheetActive = false;
+      isSheetActive = false;
 
       // Clean up OTP controller when bottom sheet is dismissed
       if (isAndroid && otpController is OTPTextEditController) {
