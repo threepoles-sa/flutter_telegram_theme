@@ -825,12 +825,14 @@ class _SetupSegmentsRow extends StatelessWidget {
     required this.isServicesCompleted,
     required this.isWorkingHoursCompleted,
     this.showLabelsBelow = false,
+    this.makeAllSegmentsFullyRounded = false,
   });
 
   final bool isSpecialistsCompleted;
   final bool isServicesCompleted;
   final bool isWorkingHoursCompleted;
   final bool showLabelsBelow;
+  final bool makeAllSegmentsFullyRounded;
 
   @override
   Widget build(BuildContext context) {
@@ -875,18 +877,22 @@ class _SetupSegmentsRow extends StatelessWidget {
                         curve: Curves.easeInOut,
                         decoration: BoxDecoration(
                           color: metas[i].done ? kDarkGreenColor : kYellow,
-                          borderRadius: BorderRadius.only(
-                            topLeft: i == 0 ? baseRadius.topLeft : Radius.zero,
-                            bottomLeft: i == 0
-                                ? baseRadius.bottomLeft
-                                : Radius.zero,
-                            topRight: i == metas.length - 1
-                                ? baseRadius.topRight
-                                : Radius.zero,
-                            bottomRight: i == metas.length - 1
-                                ? baseRadius.bottomRight
-                                : Radius.zero,
-                          ),
+                          borderRadius: makeAllSegmentsFullyRounded
+                              ? baseRadius
+                              : BorderRadius.only(
+                                  topLeft: i == 0
+                                      ? baseRadius.topLeft
+                                      : Radius.zero,
+                                  bottomLeft: i == 0
+                                      ? baseRadius.bottomLeft
+                                      : Radius.zero,
+                                  topRight: i == metas.length - 1
+                                      ? baseRadius.topRight
+                                      : Radius.zero,
+                                  bottomRight: i == metas.length - 1
+                                      ? baseRadius.bottomRight
+                                      : Radius.zero,
+                                ),
                         ),
                       ),
                     ),
@@ -977,6 +983,39 @@ class _CompactSetupCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                TextButton.icon(
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: onTap,
+                  icon: Icon(
+                    completed == 3
+                        ? Icons.remove_red_eye_outlined
+                        : Icons.edit_outlined,
+                    size: 24,
+                    color: kPrimaryColor,
+                  ),
+                  label: Text(
+                    completed == 3
+                        ? LocaleKeys.completed.tr()
+                        : LocaleKeys.complete.tr(),
+                    style: textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: kPrimaryColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -989,14 +1028,6 @@ class _CompactSetupCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Icon(
-                        completed == 3
-                            ? Icons.check_circle
-                            : Icons.edit_outlined,
-                        size: 16,
-                        color: kPrimaryColor,
-                      ),
-                      const SizedBox(width: 4),
                       Text(
                         '${(percent * 100).toStringAsFixed(0)}%',
                         style: textTheme.labelLarge?.copyWith(
@@ -1007,14 +1038,17 @@ class _CompactSetupCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _SetupSegmentsRow(
+                    isSpecialistsCompleted: isSpecialistsCompleted,
+                    isServicesCompleted: isServicesCompleted,
+                    isWorkingHoursCompleted: isWorkingHoursCompleted,
+                    showLabelsBelow: true,
+                    makeAllSegmentsFullyRounded: true,
+                  ),
+                ),
               ],
-            ),
-            const SizedBox(height: 12),
-            _SetupSegmentsRow(
-              isSpecialistsCompleted: isSpecialistsCompleted,
-              isServicesCompleted: isServicesCompleted,
-              isWorkingHoursCompleted: isWorkingHoursCompleted,
-              showLabelsBelow: true,
             ),
           ],
         ),
