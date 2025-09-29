@@ -39,7 +39,9 @@ class ServiceListTile extends StatelessWidget {
       elevation: 0,
       onPress: onTap,
       leadingHeight: 80,
-      borderColor: isSelected == true ? kPrimaryColor : kCardBorderColor,
+      borderColor: isSelected == true
+          ? kPrimaryColor
+          : kCardBorderColor,
       trailingMargin: 0,
       imageWidget: CircleAvatar(
         radius: 24,
@@ -91,7 +93,8 @@ class ServiceListTile extends StatelessWidget {
           fontWeight: FontWeight.w400,
         ),
       ),
-      trailing: trailing ??
+      trailing:
+          trailing ??
           (isSelected == null
               ? null
               : Checkbox(

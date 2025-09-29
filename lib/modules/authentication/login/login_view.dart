@@ -53,14 +53,11 @@ class _LoginViewState extends State<LoginView> {
         // Fetch user info from the server.
         bool? isUserHasPassword;
         await context.read<LoginCubit>().checkUserPassword().then(
-              (Either<String, bool> value) => value.fold(
-                (String l) => CustomSnackBar.error(
-                  context,
-                  message: l,
-                ),
-                (bool r) => isUserHasPassword = r,
-              ),
-            );
+          (Either<String, bool> value) => value.fold(
+            (String l) => CustomSnackBar.error(context, message: l),
+            (bool r) => isUserHasPassword = r,
+          ),
+        );
 
         if (isUserHasPassword != null) {
           if (!context.mounted) {
@@ -73,11 +70,12 @@ class _LoginViewState extends State<LoginView> {
             authSettings: authSettings,
             onCancel: (_) =>
                 context.mounted && !context.read<LoginCubit>().isClosed
-                    ? context.read<LoginCubit>().endLoginProcess()
-                    : null,
+                ? context.read<LoginCubit>().endLoginProcess()
+                : null,
             onMoveToOTP: () async {
-              final Either<String, Map<String, dynamic>> result =
-                  await context.read<LoginCubit>().sendOtp();
+              final Either<String, Map<String, dynamic>> result = await context
+                  .read<LoginCubit>()
+                  .sendOtp();
 
               if (!context.mounted) {
                 return false;
@@ -100,7 +98,8 @@ class _LoginViewState extends State<LoginView> {
                         ),
                       )
                       .whenComplete(
-                        () => context.mounted &&
+                        () =>
+                            context.mounted &&
                                 !context.read<LoginCubit>().isClosed
                             ? context.read<LoginCubit>().endLoginProcess()
                             : null,
@@ -109,17 +108,14 @@ class _LoginViewState extends State<LoginView> {
                 },
               );
             },
-            onSubmitForm: (
-              String? password,
-              bool isViaQuickLogin,
-            ) async {
+            onSubmitForm: (String? password, bool isViaQuickLogin) async {
               // If the user has a password, navigate to the password screen.
               if (context.mounted) {
                 await context.read<LoginCubit>().login(
-                      context: context,
-                      password: password ?? '',
-                      isViaQuickLogin: isViaQuickLogin,
-                    );
+                  context: context,
+                  password: password ?? '',
+                  isViaQuickLogin: isViaQuickLogin,
+                );
               }
             },
           );
@@ -173,8 +169,9 @@ class _LoginViewState extends State<LoginView> {
                 padding: const EdgeInsets.only(top: 8.0, bottom: 20),
                 child: Text(
                   LocaleKeys.login_subtitle.tr(),
-                  style:
-                      textTheme.bodyLarge?.copyWith(color: kDarkWhiteColor500),
+                  style: textTheme.bodyLarge?.copyWith(
+                    color: kDarkWhiteColor500,
+                  ),
                 ),
               ),
 
@@ -182,10 +179,7 @@ class _LoginViewState extends State<LoginView> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: BlocBuilder<LoginCubit, LoginState>(
-                  buildWhen: (
-                    LoginState previous,
-                    LoginState current,
-                  ) =>
+                  buildWhen: (LoginState previous, LoginState current) =>
                       previous.loginStatus != current.loginStatus ||
                       previous.selectedCountry != current.selectedCountry ||
                       previous.phoneNumber != current.phoneNumber,
@@ -231,25 +225,25 @@ class _LoginViewState extends State<LoginView> {
                                 children: <Widget>[
                                   // Dial code
                                   BlocBuilder<LoginCubit, LoginState>(
-                                    buildWhen: (
-                                      LoginState previous,
-                                      LoginState current,
-                                    ) =>
-                                        previous.selectedCountry !=
-                                        current.selectedCountry,
-                                    builder: (
-                                      BuildContext context,
-                                      LoginState state,
-                                    ) =>
-                                        DialPicker(
-                                      selectedCountry: state.selectedCountry,
-                                      onSelectCountry: (Country country) =>
-                                          context
-                                              .read<LoginCubit>()
-                                              .setSelectedCountry(
-                                                country,
-                                              ),
-                                    ),
+                                    buildWhen:
+                                        (
+                                          LoginState previous,
+                                          LoginState current,
+                                        ) =>
+                                            previous.selectedCountry !=
+                                            current.selectedCountry,
+                                    builder:
+                                        (
+                                          BuildContext context,
+                                          LoginState state,
+                                        ) => DialPicker(
+                                          selectedCountry:
+                                              state.selectedCountry,
+                                          onSelectCountry: (Country country) =>
+                                              context
+                                                  .read<LoginCubit>()
+                                                  .setSelectedCountry(country),
+                                        ),
                                   ),
 
                                   // Divider
@@ -278,15 +272,15 @@ class _LoginViewState extends State<LoginView> {
                           onChanged: (String value) => context
                               .read<LoginCubit>()
                               .validatePhoneNumber(value),
-                            onEditingComplete: () => login(context, state),
+                          onEditingComplete: () => login(context, state),
                           validator: (String? value) =>
                               FormValidator.phoneNumber(
-                            value: value,
-                            length: selectedCountrySettings?.maxLength ?? 0,
-                            message: LocaleKeys
-                                .you_must_enter_the_phone_number_correctly
-                                .tr(),
-                          ),
+                                value: value,
+                                length: selectedCountrySettings?.maxLength ?? 0,
+                                message: LocaleKeys
+                                    .you_must_enter_the_phone_number_correctly
+                                    .tr(),
+                              ),
                         ),
                       ),
                     );
@@ -294,20 +288,20 @@ class _LoginViewState extends State<LoginView> {
                 ),
               ),
 
-                // Login button
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: BlocBuilder<LoginCubit, LoginState>(
-                    builder: (BuildContext context, LoginState state) =>
-                        IndicatorButton(
-                      text: LocaleKeys.login_short.tr(),
-                      onLoadingText: LocaleKeys.logging_in.tr(),
-                      isLoading: state.loginStatus.isLoading,
-                      onPressed: () async => login(context, state),
-                    ),
-                  ),
+              // Login button
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: BlocBuilder<LoginCubit, LoginState>(
+                  builder: (BuildContext context, LoginState state) =>
+                      IndicatorButton(
+                        text: LocaleKeys.login_short.tr(),
+                        onLoadingText: LocaleKeys.logging_in.tr(),
+                        isLoading: state.loginStatus.isLoading,
+                        onPressed: () async => login(context, state),
+                      ),
                 ),
-                const Spacer(),
+              ),
+              const Spacer(),
 
               // Change app language
               GestureDetector(
@@ -337,9 +331,7 @@ class _LoginViewState extends State<LoginView> {
                       Country.parse(
                         currentLocale.reversedLocale.isArabic ? 'SA' : 'US',
                       ).flagEmoji,
-                      style: const TextStyle(
-                        fontSize: 20,
-                      ),
+                      style: const TextStyle(fontSize: 20),
                     ),
                   ],
                 ),
@@ -368,8 +360,8 @@ class _LoginViewState extends State<LoginView> {
                           decoration: TextDecoration.underline,
                           decorationThickness: 1.5,
                           fontWeight: FontWeight.bold,
-                          color: kPrimaryColor,
-                          decorationColor: kPrimaryColor,
+                          color: kDarkGreenColor,
+                          decorationColor: kDarkGreenColor,
                         ),
                       ),
                     ),

@@ -1,6 +1,4 @@
-import 'package:app_settings/app_settings.dart' as os_settings;
 import 'package:auto_route/auto_route.dart';
-import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:event_tracker/data/analytics_event.dart';
@@ -75,86 +73,56 @@ class ListsView extends StatelessWidget {
     final bool oldValue = cubit.state.authSettings.isQuickLoginEnabled(phone);
     if (newValue) {
       final bool isDeviceSupported = await _bioAuth.isDeviceSupported;
-      if (isDeviceSupported) {
-        final bool authorized = await _bioAuth.isAuthorizedToLogin();
-        if (!context.mounted) {
-          return;
+      if (!isDeviceSupported) {
+        if (context.mounted) {
+          CustomSnackBar.error(context, message: LocaleKeys.biometric.tr());
         }
-        if (authorized) {
-          await cubit.updateQuickLoginStatus(true).then((String? error) {
-            if (!context.mounted) {
-              return;
-            }
-            if (error.isNotBlank) {
-              _eventSender?.addEvent(
-                AnalyticsEvent(
-                  _eventTags.settingsChanged,
-                  properties: <String, dynamic>{
-                    'item_type': 'app_setting',
-                    'setting_type': 'quick_login',
-                    'old_value': oldValue,
-                    'new_value': newValue,
-                    'error': error,
-                  },
-                ),
-              );
-              CustomSnackBar.error(context, message: error ?? '');
-            } else {
-              _eventSender?.addEvent(
-                AnalyticsEvent(
-                  _eventTags.settingsChanged,
-                  properties: <String, dynamic>{
-                    'item_type': 'app_setting',
-                    'setting_type': 'quick_login',
-                    'old_value': oldValue,
-                    'new_value': newValue,
-                  },
-                ),
-              );
-              CustomSnackBar.successful(
-                context,
-                message: LocaleKeys.quick_login_enabled_successfully.tr(),
-              );
-            }
-          });
-        } else {
-          context.showWarningSnackBar(
-            message: LocaleKeys.the_auth_process_was_not_completed.tr(),
-          );
-        }
-      } else {
-        if (!context.mounted) {
-          return;
-        }
-        CustomSnackBar.warning(
-          context,
-          message: LocaleKeys.your_device_not_enabled_locking_security.tr(),
-          actionText: LocaleKeys.enable.tr(),
-          onPressed: () {
-            os_settings.AppSettings.openAppSettings(
-              type: os_settings.AppSettingsType.lockAndPassword,
+        return;
+      }
+      final bool authorized = await _bioAuth.isAuthorizedToLogin();
+      if (!context.mounted) return;
+      if (authorized) {
+        await cubit.updateQuickLoginStatus(true).then((String? error) {
+          if (!context.mounted) return;
+          if (error.isNotBlank) {
+            _eventSender?.addEvent(
+              AnalyticsEvent(
+                _eventTags.settingsChanged,
+                properties: <String, dynamic>{
+                  'item_type': 'app_setting',
+                  'setting_type': 'quick_login',
+                  'old_value': oldValue,
+                  'new_value': newValue,
+                  'error': error,
+                },
+              ),
             );
-          },
-        );
+            CustomSnackBar.error(context, message: error ?? '');
+          } else {
+            _eventSender?.addEvent(
+              AnalyticsEvent(
+                _eventTags.settingsChanged,
+                properties: <String, dynamic>{
+                  'item_type': 'app_setting',
+                  'setting_type': 'quick_login',
+                  'old_value': oldValue,
+                  'new_value': newValue,
+                },
+              ),
+            );
+            CustomSnackBar.successful(
+              context,
+              message: LocaleKeys.quick_login_enabled_successfully.tr(),
+            );
+          }
+        });
+      } else {
+        CustomSnackBar.error(context, message: LocaleKeys.biometric.tr());
       }
     } else {
       await cubit.updateQuickLoginStatus(false).then((String? error) {
-        if (!context.mounted) {
-          return;
-        }
+        if (!context.mounted) return;
         if (error.isNotBlank) {
-          _eventSender?.addEvent(
-            AnalyticsEvent(
-              _eventTags.settingsChanged,
-              properties: <String, dynamic>{
-                'item_type': 'app_setting',
-                'setting_type': 'quick_login',
-                'old_value': oldValue,
-                'new_value': newValue,
-                'error': error,
-              },
-            ),
-          );
           CustomSnackBar.error(context, message: error ?? '');
         } else {
           CustomSnackBar.successful(
@@ -227,7 +195,7 @@ class ListsView extends StatelessWidget {
                 return ListView(
                   padding: const EdgeInsets.only(top: 20, bottom: 60),
                   children: <Widget>[
-                    // 2- User image
+                    // User image
                     CustomListTile(
                       backgroundColor: kWhiteColor.withAlpha(100),
                       selectable: false,
@@ -330,153 +298,37 @@ class ListsView extends StatelessWidget {
 
                               return state.isSalonSetupDone
                                   ? kEmptyWidget
-                                  : Container(
-                                      margin: const EdgeInsets.all(20),
-                                      padding: const EdgeInsets.all(16),
-                                      decoration: BoxDecoration(
-                                        color: kWhiteColor100,
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(
-                                          color: kWhiteColor200,
-                                          width: 1,
-                                        ),
-                                      ),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: <Widget>[
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: <Widget>[
-                                              Expanded(
-                                                child: Column(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: <Widget>[
-                                                    // Title
-                                                    Flexible(
-                                                      child: AutoSizeText(
-                                                        LocaleKeys
-                                                            .complete_your_data
-                                                            .tr(),
-                                                        maxLines: 3,
-                                                        style: textTheme
-                                                            .headlineSmall
-                                                            ?.copyWith(
-                                                              color:
-                                                                  kBlackColor,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w500,
-                                                            ),
-                                                      ),
-                                                    ),
-
-                                                    // Description
-                                                    Flexible(
-                                                      child: AutoSizeText(
-                                                        LocaleKeys
-                                                            .complete_your_data_to_improve_your_experience
-                                                            .tr(),
-                                                        maxLines: 3,
-                                                        style: textTheme
-                                                            .bodyLarge
-                                                            ?.copyWith(
-                                                              color:
-                                                                  kDarkWhiteColor500,
-                                                            ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-
-                                              // Completing data button
-                                              GestureDetector(
-                                                behavior:
-                                                    HitTestBehavior.opaque,
-                                                onTap: () => appRouter.push(
-                                                  const SalonSettingsRoute(),
-                                                ),
-                                                child: RichText(
-                                                  text: TextSpan(
-                                                    children: <InlineSpan>[
-                                                      const WidgetSpan(
-                                                        child: Padding(
-                                                          padding:
-                                                              EdgeInsetsDirectional.only(
-                                                                end: 8,
-                                                              ),
-                                                          child: Icon(
-                                                            Icons.edit_outlined,
-                                                            color:
-                                                                kPrimaryColor,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      TextSpan(
-                                                        text: LocaleKeys
-                                                            .completing
-                                                            .tr(),
-                                                        style: textTheme
-                                                            .titleLarge
-                                                            ?.copyWith(
-                                                              color:
-                                                                  kPrimaryColor,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w500,
-                                                            ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          kVerticalSpace,
-
-                                          // Progress bar
-                                          Row(
-                                            children: <Widget>[
-                                              // Percentage text
-                                              Text(
-                                                '${(progressPercentage / 3 * 100).toStringAsFixed(0)}%',
-                                                style: textTheme.titleLarge
-                                                    ?.copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                    ),
-                                              ),
-                                              kHorizontalSpace,
-
-                                              Expanded(
-                                                child: LinearProgressIndicator(
-                                                  backgroundColor: kWhiteColor,
-                                                  valueColor:
-                                                      const AlwaysStoppedAnimation<
-                                                        Color
-                                                      >(kPrimaryColor),
-                                                  minHeight: 10,
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                        100,
-                                                      ),
-                                                  value: progressPercentage / 3,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
+                                  : _CompactSetupCard(
+                                      progressPercentage: progressPercentage,
+                                      onTap: () {
+                                        final ListsCubit cubit = context
+                                            .read<ListsCubit>();
+                                        final ListsState st = cubit.state;
+                                        if (!st.isSpecialistsCompleted) {
+                                          cubit.scrollToIncompleteSetup(
+                                            center: true,
+                                          );
+                                        } else {
+                                          cubit
+                                              .requestCenterOnSalonSettingsOpen();
+                                          appRouter.push(
+                                            const SalonSettingsRoute(),
+                                          );
+                                        }
+                                      },
+                                      isSpecialistsCompleted:
+                                          state.isSpecialistsCompleted,
+                                      isServicesCompleted:
+                                          state.isServicesCompleted,
+                                      isWorkingHoursCompleted:
+                                          state.isWorkingHoursCompleted,
+                                      textTheme: textTheme,
                                     );
                             },
                           )
                         : kEmptyWidget,
 
-                    // 5- Main title
+                    // Main title
                     Padding(
                       padding: const EdgeInsetsDirectional.only(
                         top: 30.0,
@@ -487,11 +339,11 @@ class ListsView extends StatelessWidget {
                         LocaleKeys.main.tr(),
                         style: textTheme.bodyLarge?.copyWith(
                           color: kDarkWhiteColor400,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
 
-                    // 6- Grid pattern for key sections (2 items row then 1 full width repeating)
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16.0),
                       child: PatternGrid(
@@ -531,6 +383,26 @@ class ListsView extends StatelessWidget {
                             onTap: () =>
                                 appRouter.push(const SalonSettingsRoute()),
                           ),
+                          // Specialists management moved from Salon Settings
+                          if (!user.role.isSpecialist)
+                            PatternGridTile(
+                              key: context.read<ListsCubit>().specialistsKey,
+                              icon: Icons.person_add_alt_1_outlined,
+                              title: LocaleKeys.specialists.tr(),
+                              showIndicator:
+                                  !state.isSpecialistsCompleted &&
+                                  !state.isSalonSetupDone,
+                              indicatorLabel: LocaleKeys.setup_required.tr(),
+                              onTap: () => appRouter.push(
+                                SpecialistsManagementRoute(
+                                  onSpecialistAdded: () => context
+                                      .read<ListsCubit>()
+                                      .checkSalonSetupStatus(
+                                        isSpecialistsCompleted: true,
+                                      ),
+                                ),
+                              ),
+                            ),
                           if (!user.role.isAdmin)
                             PatternGridTile(
                               icon: Icons.account_balance_wallet_outlined,
@@ -545,22 +417,17 @@ class ListsView extends StatelessWidget {
                       ),
                     ),
 
-                    // 9- Other title
+                    // Quick Login + Share App
                     Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        top: 30.0,
-                        bottom: 12,
-                        start: 16,
-                      ),
+                      padding: const EdgeInsetsDirectional.all(16),
                       child: Text(
-                        LocaleKeys.other_k.tr(),
+                        LocaleKeys.quick_actions.tr(),
                         style: textTheme.bodyLarge?.copyWith(
                           color: kDarkWhiteColor400,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-
-                    // 10- Other list redesigned as grid tiles
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16.0),
                       child: PatternGrid(
@@ -611,6 +478,20 @@ class ListsView extends StatelessWidget {
                                         icon: Icons.fingerprint,
                                         title: LocaleKeys.enable_quick_login
                                             .tr(),
+                                        onTap: () async {
+                                          if (st.requestStatus.isLoading ||
+                                              isQuickLoginEnabled) {
+                                            return;
+                                          }
+                                          await _updateQuickLogin(
+                                            context: ctx,
+                                            cubit: ctx.read<AppSettingsCubit>(),
+                                            newValue: !isQuickLoginEnabled,
+                                            phone: !kIsWeb
+                                                ? (user.phoneNumber ?? '')
+                                                : '',
+                                          );
+                                        },
                                         trailing: AnimatedSwitcher(
                                           duration: const Duration(
                                             milliseconds: 250,
@@ -661,21 +542,6 @@ class ListsView extends StatelessWidget {
                             ),
                           ),
                           PatternGridTile(
-                            icon: Icons.gavel,
-                            title: LocaleKeys.terms_and_conditions.tr(),
-                            onTap: () => context.pushRoute(
-                              const TermsAndConditionsRoute(),
-                            ),
-                          ),
-                          PatternGridTile(
-                            icon: Icons.call_outlined,
-                            title: LocaleKeys.contact_us.tr(),
-                            onTap: () async => launchUrl(
-                              Uri.parse(AppStrings.whatsappContactUrl),
-                              mode: LaunchMode.externalApplication,
-                            ),
-                          ),
-                          PatternGridTile(
                             icon: Icons.share_outlined,
                             title: LocaleKeys.share_app.tr(),
                             onTap: () async {
@@ -692,11 +558,66 @@ class ListsView extends StatelessWidget {
                               );
                             },
                           ),
+                        ],
+                      ),
+                    ),
+
+                    // Terms & Conditions + Contact Us + Help Center
+                    Padding(
+                      padding: const EdgeInsetsDirectional.all(16),
+                      child: Text(
+                        LocaleKeys.support_and_help.tr(),
+                        style: textTheme.bodyLarge?.copyWith(
+                          color: kDarkWhiteColor400,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: PatternGrid(
+                        startWithTwo: false,
+                        children: <Widget>[
+                          PatternGridTile(
+                            icon: Icons.gavel,
+                            title: LocaleKeys.terms_and_conditions.tr(),
+                            onTap: () => context.pushRoute(
+                              const TermsAndConditionsRoute(),
+                            ),
+                          ),
+                          PatternGridTile(
+                            icon: Icons.call_outlined,
+                            title: LocaleKeys.contact_us.tr(),
+                            onTap: () async => launchUrl(
+                              Uri.parse(AppStrings.whatsappContactUrl),
+                              mode: LaunchMode.externalApplication,
+                            ),
+                          ),
                           PatternGridTile(
                             icon: Icons.help_outline,
                             title: LocaleKeys.help_center.tr(),
                             onTap: () => context.pushRoute(HelpCenterRoute()),
                           ),
+                        ],
+                      ),
+                    ),
+
+                    // Switch Account + Logout
+                    Padding(
+                      padding: const EdgeInsetsDirectional.all(16),
+                      child: Text(
+                        LocaleKeys.account_management.tr(),
+                        style: textTheme.bodyLarge?.copyWith(
+                          color: kDarkWhiteColor400,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: PatternGrid(
+                        startWithTwo: false,
+                        children: <Widget>[
                           PatternGridTile(
                             icon: Icons.swap_horiz_outlined,
                             title: LocaleKeys.switch_account.tr(),
@@ -897,6 +818,207 @@ class ListsView extends StatelessWidget {
   }
 }
 
-/// Grid pattern widget: renders children in repeating pattern of
-/// two half-width tiles then one full-width tile, continuing.
-// Removed legacy private grid widgets (now using shared PatternGrid & PatternGridTile)
+// Segmented progress bar (three contiguous pills) ---------------------------
+class _SetupSegmentsRow extends StatelessWidget {
+  const _SetupSegmentsRow({
+    required this.isSpecialistsCompleted,
+    required this.isServicesCompleted,
+    required this.isWorkingHoursCompleted,
+    this.showLabelsBelow = false,
+  });
+
+  final bool isSpecialistsCompleted;
+  final bool isServicesCompleted;
+  final bool isWorkingHoursCompleted;
+  final bool showLabelsBelow;
+
+  @override
+  Widget build(BuildContext context) {
+    List<_SegmentMeta> metas = <_SegmentMeta>[
+      _SegmentMeta(LocaleKeys.specialists.tr(), isSpecialistsCompleted),
+      _SegmentMeta(LocaleKeys.services.tr(), isServicesCompleted),
+      _SegmentMeta(LocaleKeys.working_hours.tr(), isWorkingHoursCompleted),
+    ];
+
+    metas.sort((final _SegmentMeta a, final _SegmentMeta b) {
+      if (a.done == b.done) return 0;
+      return a.done ? -1 : 1; // completed first
+    });
+
+    // Build seamless segments: use a Stack with positioned overlay to avoid visible white gaps.
+    final BorderRadius baseRadius = BorderRadius.circular(12);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final double totalWidth = constraints.maxWidth;
+            const double gap = 2; // white gap width
+            final double adjustedWidth =
+                (totalWidth - gap * (metas.length - 1)) / metas.length;
+            return Container(
+              height: 14,
+              color: kWhiteColor, // background forms the gap color
+              child: Stack(
+                children: <Widget>[
+                  for (int i = 0; i < metas.length; i++)
+                    AnimatedPositioned(
+                      key: ValueKey<String>('seg_$i-${metas[i].done}'),
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeInOut,
+                      left: i * (adjustedWidth + gap),
+                      width: adjustedWidth,
+                      top: 0,
+                      height: 14,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                        decoration: BoxDecoration(
+                          color: metas[i].done ? kDarkGreenColor : kYellow,
+                          borderRadius: BorderRadius.only(
+                            topLeft: i == 0 ? baseRadius.topLeft : Radius.zero,
+                            bottomLeft: i == 0
+                                ? baseRadius.bottomLeft
+                                : Radius.zero,
+                            topRight: i == metas.length - 1
+                                ? baseRadius.topRight
+                                : Radius.zero,
+                            bottomRight: i == metas.length - 1
+                                ? baseRadius.bottomRight
+                                : Radius.zero,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+        if (showLabelsBelow) ...<Widget>[
+          const SizedBox(height: 6),
+          Row(
+            children: <Widget>[
+              for (final _SegmentMeta m in metas)
+                Expanded(
+                  child: Text(
+                    m.label,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: m.done ? kDarkGreenColor : kYellow,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _SegmentMeta {
+  const _SegmentMeta(this.label, this.done);
+  final String label;
+  final bool done;
+}
+
+class _CompactSetupCard extends StatelessWidget {
+  const _CompactSetupCard({
+    required this.progressPercentage,
+    required this.onTap,
+    required this.isSpecialistsCompleted,
+    required this.isServicesCompleted,
+    required this.isWorkingHoursCompleted,
+    required this.textTheme,
+  });
+
+  final double progressPercentage;
+  final VoidCallback onTap;
+  final bool isSpecialistsCompleted;
+  final bool isServicesCompleted;
+  final bool isWorkingHoursCompleted;
+  final TextTheme textTheme;
+
+  @override
+  Widget build(BuildContext context) {
+    final int completed = progressPercentage.toInt();
+    final double percent =
+        progressPercentage / 3; // kept for percentage badge only
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: kWhiteColor100,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: kWhiteColor200, width: 1),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    LocaleKeys.complete_your_data.tr(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: kBlackColor,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: kPrimaryColor.withOpacity(.08),
+                    borderRadius: BorderRadius.circular(40),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(
+                        completed == 3
+                            ? Icons.check_circle
+                            : Icons.edit_outlined,
+                        size: 16,
+                        color: kPrimaryColor,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${(percent * 100).toStringAsFixed(0)}%',
+                        style: textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: kPrimaryColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            _SetupSegmentsRow(
+              isSpecialistsCompleted: isSpecialistsCompleted,
+              isServicesCompleted: isServicesCompleted,
+              isWorkingHoursCompleted: isWorkingHoursCompleted,
+              showLabelsBelow: true,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
