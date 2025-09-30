@@ -8,7 +8,7 @@ class CompleteAccountGuard extends AutoRouteGuard {
   void onNavigation(NavigationResolver resolver, StackRouter router) {
     final AppServices appServices = GetIt.I<AppServices>();
 
-    final bool shouldComplete = appServices.salon!.status.isIncomplete;
+    final bool shouldComplete = appServices.salon!.status.isUncompleted;
 
     if (!shouldComplete) {
       resolver.next(true);

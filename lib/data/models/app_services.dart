@@ -526,7 +526,7 @@ class AppServicesImplementation extends AppServices {
           CustomBottomSheet.showInactiveBottomSheet(context);
         }
         break;
-      case SalonStatus.incomplete:
+      case SalonStatus.uncompleted:
         isActionAccessible = false;
         break;
     }
