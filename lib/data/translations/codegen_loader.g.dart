@@ -541,8 +541,7 @@ abstract class LocaleKeys {
   static const the_otp_code_is_incorrect = 'the_otp_code_is_incorrect';
   static const app_version = 'app_version';
   static const location_confirmation = 'location_confirmation';
-  static const join_to_more_than = 'join_to_more_than';
-  static const trusted_salons_in_sharik = 'trusted_salons_in_sharik';
+  static const create_salon_account_subtitle = 'create_salon_account_subtitle';
   static const salon_logo = 'salon_logo';
   static const salon_owner_registration_notice =
       'salon_owner_registration_notice';

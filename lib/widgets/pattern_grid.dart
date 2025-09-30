@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:salon_template/constants/app_constants.dart';
 
 /// A reusable pattern grid that renders children in a repeating pattern:
@@ -120,6 +121,9 @@ class PatternGridTile extends StatelessWidget {
                             ),
                       ),
                 ),
+                if (showIndicator)
+                  LoadingAnimationWidget.beat(color: kYellow, size: 24),
+                kGap15,
                 if (trailing != null)
                   trailing!
                 else
@@ -136,10 +140,10 @@ class PatternGridTile extends StatelessWidget {
               top: -4,
               end: -4,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                 decoration: BoxDecoration(
                   color: danger ? kRedColor : kYellow,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(8),
                   boxShadow: const <BoxShadow>[
                     BoxShadow(
                       color: kBlackColor700,

@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
@@ -47,8 +48,9 @@ class RegisterView extends StatefulWidget {
 }
 
 class _RegisterViewState extends State<RegisterView> {
-  final EventSender? eventSender =
-      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+  final EventSender? eventSender = GetIt.I.isRegistered<EventSender>()
+      ? GetIt.I<EventSender>()
+      : null;
   final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
@@ -116,9 +118,7 @@ class _RegisterViewState extends State<RegisterView> {
                   spacing: 20,
                   children: <Widget>[
                     // Top space
-                    const SizedBox(
-                      height: 60,
-                    ),
+                    const SizedBox(height: 60),
 
                     // Page title
                     Center(
@@ -130,36 +130,20 @@ class _RegisterViewState extends State<RegisterView> {
                       ),
                     ),
 
-                    // Subtitle
+                    // Subtitle (generalized; single localized string)
                     Center(
-                      child: RichText(
-                        text: TextSpan(
-                          text: LocaleKeys.join_to_more_than.tr(),
-                          style: textTheme.bodyMedium
-                              ?.copyWith(color: kDarkWhiteColor500),
-                          children: <InlineSpan>[
-                            TextSpan(
-                              text: ' +3700 ',
-                              style: textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w500,
-                                color: kBlackColor,
-                              ),
-                            ),
-                            TextSpan(
-                              text: LocaleKeys.trusted_salons_in_sharik.tr(),
-                              style: textTheme.bodyMedium
-                                  ?.copyWith(color: kDarkWhiteColor500),
-                            ),
-                          ],
+                      child: Text(
+                        LocaleKeys.create_salon_account_subtitle.tr(),
+                        textAlign: TextAlign.center,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: kDarkWhiteColor500,
                         ),
                       ),
                     ),
 
                     // Salon owner notice
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12.0,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 12.0),
                       child: Container(
                         padding: const EdgeInsets.all(16.0),
                         decoration: BoxDecoration(
@@ -224,61 +208,58 @@ class _RegisterViewState extends State<RegisterView> {
                     Column(
                       children: <Widget>[
                         BlocBuilder<RegisterCubit, RegisterState>(
-                          buildWhen: (
-                            RegisterState previous,
-                            RegisterState current,
-                          ) =>
-                              previous.requestStatus != current.requestStatus ||
-                              previous.salonLogo != current.salonLogo,
+                          buildWhen:
+                              (RegisterState previous, RegisterState current) =>
+                                  previous.requestStatus !=
+                                      current.requestStatus ||
+                                  previous.salonLogo != current.salonLogo,
                           builder: (BuildContext context, RegisterState state) {
                             final PlatformFile? salonLogo = state.salonLogo;
 
                             return GestureDetector(
                               onTap: () async => state.requestStatus.isLoading
                                   ? null
-                                  : DeviceHelper.pickImage().then(
-                                      (
-                                        Either<String, FilePickerResult?> value,
-                                      ) {
-                                        value.fold(
-                                          (String error) =>
-                                              CustomSnackBar.error(
-                                            context,
-                                            message: error,
-                                          ),
-                                          (FilePickerResult? result) {
-                                            final PlatformFile? pickedFile =
-                                                result?.files.first;
+                                  : DeviceHelper.pickImage().then((
+                                      Either<String, FilePickerResult?> value,
+                                    ) {
+                                      value.fold(
+                                        (String error) => CustomSnackBar.error(
+                                          context,
+                                          message: error,
+                                        ),
+                                        (FilePickerResult? result) {
+                                          final PlatformFile? pickedFile =
+                                              result?.files.first;
 
-                                            if (pickedFile != null) {
-                                              DeviceHelper.compressImage(
-                                                imageFile: pickedFile.xFile,
-                                                quality: 60,
-                                              ).then((
-                                                PlatformFile? compressedImage,
-                                              ) {
-                                                if (context.mounted &&
-                                                    compressedImage != null) {
-                                                  context
-                                                      .read<RegisterCubit>()
-                                                      .salonLogoChanged(
-                                                        compressedImage,
-                                                      );
-                                                }
-                                              });
-                                            }
-                                          },
-                                        );
-                                      },
-                                    ),
+                                          if (pickedFile != null) {
+                                            DeviceHelper.compressImage(
+                                              imageFile: pickedFile.xFile,
+                                              quality: 60,
+                                            ).then((
+                                              PlatformFile? compressedImage,
+                                            ) {
+                                              if (context.mounted &&
+                                                  compressedImage != null) {
+                                                context
+                                                    .read<RegisterCubit>()
+                                                    .salonLogoChanged(
+                                                      compressedImage,
+                                                    );
+                                              }
+                                            });
+                                          }
+                                        },
+                                      );
+                                    }),
                               child: CircleAvatar(
                                 radius: 40,
                                 backgroundColor: kLighterGrayColor,
                                 backgroundImage: salonLogo != null
                                     ? kIsWeb
-                                        ? MemoryImage(salonLogo.bytes!)
-                                        : Image.file(File(salonLogo.path!))
-                                            .image
+                                          ? MemoryImage(salonLogo.bytes!)
+                                          : Image.file(
+                                              File(salonLogo.path!),
+                                            ).image
                                     : null,
                                 child: salonLogo == null
                                     ? const Icon(
@@ -306,80 +287,80 @@ class _RegisterViewState extends State<RegisterView> {
 
                     // Salon name
                     BlocBuilder<RegisterCubit, RegisterState>(
-                      buildWhen: (
-                        RegisterState previous,
-                        RegisterState current,
-                      ) =>
-                          previous.requestStatus != current.requestStatus ||
-                          previous.salonName != current.salonName ||
-                          previous.isSalonNameValid !=
-                              current.isSalonNameValid ||
-                          previous.currentFocusNode != current.currentFocusNode,
+                      buildWhen:
+                          (RegisterState previous, RegisterState current) =>
+                              previous.requestStatus != current.requestStatus ||
+                              previous.salonName != current.salonName ||
+                              previous.isSalonNameValid !=
+                                  current.isSalonNameValid ||
+                              previous.currentFocusNode !=
+                                  current.currentFocusNode,
                       builder: (BuildContext context, RegisterState state) =>
                           BorderlessTextField(
-                        focusNode: _nameFocusNode,
-                        controller: _nameController,
-                        textInputAction: TextInputAction.next,
-                        autoHideSuffix: true,
-                        enabled: !state.requestStatus.isLoading,
-                        isFocused: state.currentFocusNode == 'name',
-                        errorText: LocaleKeys.please_enter_your_salon_name.tr(),
-                        onEditingComplete: () => _phoneFocusNode.requestFocus(),
-                        onFocus: () {
-                          if (_nameFocusNode.hasPrimaryFocus) {
-                            context
-                                .read<RegisterCubit>()
-                                .updateCurrentFocusNode(
-                                  'name',
-                                );
-                          }
-                        },
-                        labelWidget: Row(
-                          children: <Widget>[
-                            Text(
-                              LocaleKeys.salon_name.tr(),
-                              style: textTheme.bodyLarge?.copyWith(
-                                color: kDarkWhiteColor500,
-                              ),
-                            ),
-                            Text(
-                              ' *',
-                              style: textTheme.bodyLarge?.copyWith(
-                                color: kRedColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                        suffixWidget: _nameController.text.isEmpty
-                            ? kEmptyWidget
-                            : Center(
-                                child: GestureDetector(
-                                  onTap: () {
-                                    _nameController.clear();
-                                    context
-                                        .read<RegisterCubit>()
-                                        .validateSalonName('');
-                                  },
-                                  child: const ClearWidget(),
+                            focusNode: _nameFocusNode,
+                            controller: _nameController,
+                            textInputAction: TextInputAction.next,
+                            autoHideSuffix: true,
+                            enabled: !state.requestStatus.isLoading,
+                            isFocused: state.currentFocusNode == 'name',
+                            errorText: LocaleKeys.please_enter_your_salon_name
+                                .tr(),
+                            onEditingComplete: () =>
+                                _phoneFocusNode.requestFocus(),
+                            onFocus: () {
+                              if (_nameFocusNode.hasPrimaryFocus) {
+                                context
+                                    .read<RegisterCubit>()
+                                    .updateCurrentFocusNode('name');
+                              }
+                            },
+                            labelWidget: Row(
+                              children: <Widget>[
+                                Text(
+                                  LocaleKeys.salon_name.tr(),
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kDarkWhiteColor500,
+                                  ),
                                 ),
-                              ),
-                        onChanged: (String value) {
-                          // Update salon name. to show suffix widget.
-                          context
-                              .read<RegisterCubit>()
-                              .validateSalonName(value);
-                        },
-                        validator: (String? value) {
-                          if (value == null || value.isEmpty) {
-                            return LocaleKeys.please_enter_your_salon_name.tr();
-                          } else if (value.length < 3) {
-                            return LocaleKeys
-                                .the_salon_name_must_be_at_least_3_characters
-                                .tr();
-                          }
-                          return null;
-                        },
-                      ),
+                                Text(
+                                  ' *',
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kRedColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            suffixWidget: _nameController.text.isEmpty
+                                ? kEmptyWidget
+                                : Center(
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        _nameController.clear();
+                                        context
+                                            .read<RegisterCubit>()
+                                            .validateSalonName('');
+                                      },
+                                      child: const ClearWidget(),
+                                    ),
+                                  ),
+                            onChanged: (String value) {
+                              // Update salon name. to show suffix widget.
+                              context.read<RegisterCubit>().validateSalonName(
+                                value,
+                              );
+                            },
+                            validator: (String? value) {
+                              if (value == null || value.isEmpty) {
+                                return LocaleKeys.please_enter_your_salon_name
+                                    .tr();
+                              } else if (value.length < 3) {
+                                return LocaleKeys
+                                    .the_salon_name_must_be_at_least_3_characters
+                                    .tr();
+                              }
+                              return null;
+                            },
+                          ),
                     ),
 
                     // Phone number
@@ -409,8 +390,9 @@ class _RegisterViewState extends State<RegisterView> {
                                     .updateCurrentFocusNode('phone');
                               }
                             },
-                            errorTextDirection:
-                                context.isRtl ? TextDirection.rtl : null,
+                            errorTextDirection: context.isRtl
+                                ? TextDirection.rtl
+                                : null,
                             labelWidget: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
@@ -439,25 +421,27 @@ class _RegisterViewState extends State<RegisterView> {
                                   children: <Widget>[
                                     // Dial code
                                     BlocBuilder<RegisterCubit, RegisterState>(
-                                      buildWhen: (
-                                        RegisterState previous,
-                                        RegisterState current,
-                                      ) =>
-                                          previous.selectedCountry !=
-                                          current.selectedCountry,
-                                      builder: (
-                                        BuildContext context,
-                                        RegisterState state,
-                                      ) =>
-                                          DialPicker(
-                                        selectedCountry: state.selectedCountry,
-                                        onSelectCountry: (Country country) =>
-                                            context
-                                                .read<RegisterCubit>()
-                                                .setSelectedCountry(
-                                                  country,
-                                                ),
-                                      ),
+                                      buildWhen:
+                                          (
+                                            RegisterState previous,
+                                            RegisterState current,
+                                          ) =>
+                                              previous.selectedCountry !=
+                                              current.selectedCountry,
+                                      builder:
+                                          (
+                                            BuildContext context,
+                                            RegisterState state,
+                                          ) => DialPicker(
+                                            selectedCountry:
+                                                state.selectedCountry,
+                                            onSelectCountry:
+                                                (Country country) => context
+                                                    .read<RegisterCubit>()
+                                                    .setSelectedCountry(
+                                                      country,
+                                                    ),
+                                          ),
                                     ),
 
                                     // Divider
@@ -494,8 +478,9 @@ class _RegisterViewState extends State<RegisterView> {
                                     .tr();
                               }
                               // Let the RegisterCubit handle complex phone validation
-                              final RegisterState state =
-                                  context.read<RegisterCubit>().state;
+                              final RegisterState state = context
+                                  .read<RegisterCubit>()
+                                  .state;
                               if (!state.isPhoneNumberValid) {
                                 return LocaleKeys
                                     .you_must_enter_the_phone_number_correctly
@@ -511,21 +496,21 @@ class _RegisterViewState extends State<RegisterView> {
                     // Location picker
                     if (!kIsWeb)
                       BlocBuilder<RegisterCubit, RegisterState>(
-                        buildWhen: (
-                          RegisterState previous,
-                          RegisterState current,
-                        ) =>
-                            previous.requestStatus != current.requestStatus ||
-                            previous.placeGeometry != current.placeGeometry ||
-                            previous.address != current.address,
-                        builder: (BuildContext context, RegisterState state) =>
-                            GestureDetector(
+                        buildWhen:
+                            (RegisterState previous, RegisterState current) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
+                                previous.placeGeometry !=
+                                    current.placeGeometry ||
+                                previous.address != current.address,
+                        builder: (BuildContext context, RegisterState state) => GestureDetector(
                           onTap: () async {
                             if (state.requestStatus.isLoading) {
                               return;
                             }
 
-                            PlaceGeometry placeGeometry = state.placeGeometry ??
+                            PlaceGeometry placeGeometry =
+                                state.placeGeometry ??
                                 PlaceGeometry(
                                   geohash: '',
                                   latitude: 24.774265,
@@ -536,16 +521,16 @@ class _RegisterViewState extends State<RegisterView> {
                               PlacePickerRoute(
                                 initialPosition: placeGeometry.getLatLng,
                                 isPickOpeningHours: true,
-                                onPlacePicked:
-                                    (Map<String, dynamic> result) async {
+                                onPlacePicked: (Map<String, dynamic> result) async {
                                   context.read<RegisterCubit>().addressChanged(
-                                        address:
-                                            result['placemark'] as Placemark,
-                                        placeGeometry: result['placeGeometry']
+                                    address: result['placemark'] as Placemark,
+                                    placeGeometry:
+                                        result['placeGeometry']
                                             as PlaceGeometry,
-                                        weekDays: result['opening_hours']
+                                    weekDays:
+                                        result['opening_hours']
                                             as List<WeekDay>?,
-                                      );
+                                  );
 
                                   // Save working hours if is it exist in cache
                                   // if (result['opening_hours'] != null) {
@@ -592,8 +577,9 @@ class _RegisterViewState extends State<RegisterView> {
                                         ),
                                         decoration: BoxDecoration(
                                           color: kWhiteColor,
-                                          borderRadius:
-                                              BorderRadius.circular(300),
+                                          borderRadius: BorderRadius.circular(
+                                            300,
+                                          ),
                                         ),
                                         child: state.address == null
                                             ? Column(
@@ -608,8 +594,9 @@ class _RegisterViewState extends State<RegisterView> {
                                                     textAlign: TextAlign.center,
                                                     style: textTheme.bodyLarge
                                                         ?.copyWith(
-                                                      color: kDarkWhiteColor500,
-                                                    ),
+                                                          color:
+                                                              kDarkWhiteColor500,
+                                                        ),
                                                   ),
                                                 ],
                                               )
@@ -623,8 +610,8 @@ class _RegisterViewState extends State<RegisterView> {
                                                   Padding(
                                                     padding:
                                                         const EdgeInsets.only(
-                                                      bottom: 3,
-                                                    ),
+                                                          bottom: 3,
+                                                        ),
                                                     child: Text(
                                                       state.address?.locality ??
                                                           '',
@@ -635,8 +622,8 @@ class _RegisterViewState extends State<RegisterView> {
                                                   Padding(
                                                     padding:
                                                         const EdgeInsets.only(
-                                                      bottom: 4,
-                                                    ),
+                                                          bottom: 4,
+                                                        ),
                                                     child: Text(
                                                       state.address?.street ??
                                                           '',
@@ -646,9 +633,9 @@ class _RegisterViewState extends State<RegisterView> {
                                                           TextOverflow.ellipsis,
                                                       style: textTheme.bodySmall
                                                           ?.copyWith(
-                                                        color:
-                                                            kDarkWhiteColor500,
-                                                      ),
+                                                            color:
+                                                                kDarkWhiteColor500,
+                                                          ),
                                                     ),
                                                   ),
                                                 ],
@@ -665,13 +652,11 @@ class _RegisterViewState extends State<RegisterView> {
 
                     // Commercial register
                     BlocBuilder<RegisterCubit, RegisterState>(
-                      buildWhen: (
-                        RegisterState previous,
-                        RegisterState current,
-                      ) =>
-                          previous.requestStatus != current.requestStatus ||
-                          previous.commercialRegister !=
-                              current.commercialRegister,
+                      buildWhen:
+                          (RegisterState previous, RegisterState current) =>
+                              previous.requestStatus != current.requestStatus ||
+                              previous.commercialRegister !=
+                                  current.commercialRegister,
                       builder: (BuildContext context, RegisterState state) {
                         final PlatformFile? commercialRegister =
                             state.commercialRegister;
@@ -680,10 +665,7 @@ class _RegisterViewState extends State<RegisterView> {
                           tag: 'commercial_register_preview',
                           flightShuttleBuilder: kFlightShuttleBuilder,
                           createRectTween: (Rect? begin, Rect? end) =>
-                              CustomRectTween(
-                            begin: begin,
-                            end: end,
-                          ),
+                              CustomRectTween(begin: begin, end: end),
                           child: BorderlessTextField(
                             readOnly: true,
                             controller: _commercialRegisterNameController,
@@ -710,7 +692,8 @@ class _RegisterViewState extends State<RegisterView> {
                                                 ? ClipRRect(
                                                     borderRadius:
                                                         kDefaultRadius,
-                                                    child: commercialRegister
+                                                    child:
+                                                        commercialRegister
                                                                 .path ==
                                                             null
                                                         ? Image.memory(
@@ -726,7 +709,8 @@ class _RegisterViewState extends State<RegisterView> {
                                                   )
                                                 : SizedBox(
                                                     height: 400,
-                                                    child: commercialRegister
+                                                    child:
+                                                        commercialRegister
                                                                 .path ==
                                                             null
                                                         ? SfPdfViewer.memory(
@@ -756,9 +740,7 @@ class _RegisterViewState extends State<RegisterView> {
                                                   mainAxisSize:
                                                       MainAxisSize.min,
                                                   children: <Widget>[
-                                                    const Icon(
-                                                      Icons.delete,
-                                                    ),
+                                                    const Icon(Icons.delete),
                                                     Text(
                                                       LocaleKeys.remove_file
                                                           .tr(),
@@ -766,7 +748,8 @@ class _RegisterViewState extends State<RegisterView> {
                                                   ],
                                                 ),
                                                 onPressed: () {
-                                                  if (state.requestStatus
+                                                  if (state
+                                                      .requestStatus
                                                       .isLoading) {
                                                     return;
                                                   }
@@ -775,22 +758,24 @@ class _RegisterViewState extends State<RegisterView> {
 
                                                   // Delete the file after the dialog is closed
                                                   Future<void>.delayed(
-                                                      kThemeAnimationDuration,
-                                                      () {
-                                                    // Clear the text field
-                                                    _commercialRegisterNameController
-                                                        .clear();
+                                                    kThemeAnimationDuration,
+                                                    () {
+                                                      // Clear the text field
+                                                      _commercialRegisterNameController
+                                                          .clear();
 
-                                                    // Remove the file from the state
-                                                    context.mounted
-                                                        ? context
-                                                            .read<
-                                                                RegisterCubit>()
-                                                            .commercialRegisterChanged(
-                                                              null,
-                                                            )
-                                                        : null;
-                                                  });
+                                                      // Remove the file from the state
+                                                      context.mounted
+                                                          ? context
+                                                                .read<
+                                                                  RegisterCubit
+                                                                >()
+                                                                .commercialRegisterChanged(
+                                                                  null,
+                                                                )
+                                                          : null;
+                                                    },
+                                                  );
                                                 },
                                               ),
                                             ),
@@ -805,8 +790,9 @@ class _RegisterViewState extends State<RegisterView> {
                                               onTap: () async =>
                                                   Navigator.of(context).pop(),
                                               child: Container(
-                                                padding:
-                                                    const EdgeInsets.all(2),
+                                                padding: const EdgeInsets.all(
+                                                  2,
+                                                ),
                                                 margin: const EdgeInsets.all(8),
                                                 decoration: const BoxDecoration(
                                                   shape: BoxShape.circle,
@@ -854,62 +840,55 @@ class _RegisterViewState extends State<RegisterView> {
                                   'jpg',
                                   'png',
                                 ],
-                              ).then(
-                                (
-                                  Either<String, FilePickerResult?> value,
-                                ) {
-                                  value.fold(
-                                    (String error) => CustomSnackBar.error(
-                                      context,
-                                      message: error,
-                                    ),
-                                    (FilePickerResult? result) async {
-                                      PlatformFile? pickedFile =
-                                          result?.files.first;
+                              ).then((Either<String, FilePickerResult?> value) {
+                                value.fold(
+                                  (String error) => CustomSnackBar.error(
+                                    context,
+                                    message: error,
+                                  ),
+                                  (FilePickerResult? result) async {
+                                    PlatformFile? pickedFile =
+                                        result?.files.first;
 
-                                      if (pickedFile == null) {
-                                        return;
-                                      }
+                                    if (pickedFile == null) {
+                                      return;
+                                    }
 
-                                      _commercialRegisterNameController.text =
-                                          pickedFile.name;
+                                    _commercialRegisterNameController.text =
+                                        pickedFile.name;
 
-                                      // Update picked file type
-                                      if (pickedFile.extension == 'pdf') {
-                                        isPickedRegisterPhoto = false;
-                                      } else {
-                                        isPickedRegisterPhoto = true;
+                                    // Update picked file type
+                                    if (pickedFile.extension == 'pdf') {
+                                      isPickedRegisterPhoto = false;
+                                    } else {
+                                      isPickedRegisterPhoto = true;
 
-                                        await DeviceHelper.compressImage(
-                                          imageFile: pickedFile.xFile,
-                                          quality: 60,
-                                        ).then((
-                                          PlatformFile? compressedImage,
-                                        ) {
-                                          if (compressedImage != null) {
-                                            pickedFile = compressedImage;
-                                          } else {
-                                            CustomSnackBar.error(
-                                              context,
-                                              message: LocaleKeys.error_happened
-                                                  .tr(),
-                                            );
-                                          }
-                                        });
-                                      }
+                                      await DeviceHelper.compressImage(
+                                        imageFile: pickedFile.xFile,
+                                        quality: 60,
+                                      ).then((PlatformFile? compressedImage) {
+                                        if (compressedImage != null) {
+                                          pickedFile = compressedImage;
+                                        } else {
+                                          CustomSnackBar.error(
+                                            context,
+                                            message: LocaleKeys.error_happened
+                                                .tr(),
+                                          );
+                                        }
+                                      });
+                                    }
 
-                                      if (context.mounted &&
-                                          pickedFile != null) {
-                                        context
-                                            .read<RegisterCubit>()
-                                            .commercialRegisterChanged(
-                                              pickedFile,
-                                            );
-                                      }
-                                    },
-                                  );
-                                },
-                              );
+                                    if (context.mounted && pickedFile != null) {
+                                      context
+                                          .read<RegisterCubit>()
+                                          .commercialRegisterChanged(
+                                            pickedFile,
+                                          );
+                                    }
+                                  },
+                                );
+                              });
                             },
                           ),
                         );
@@ -924,100 +903,96 @@ class _RegisterViewState extends State<RegisterView> {
                               previous.password != current.password,
                       builder: (BuildContext context, RegisterState state) =>
                           PasswordRequirementsWidget(
-                        password: state.password ?? '',
-                        requirements: kPasswordRequirements,
-                      ),
+                            password: state.password ?? '',
+                            requirements: kPasswordRequirements,
+                          ),
                     ),
 
                     // Password
                     BlocBuilder<RegisterCubit, RegisterState>(
-                      buildWhen: (
-                        RegisterState previous,
-                        RegisterState current,
-                      ) =>
-                          previous.requestStatus != current.requestStatus ||
-                          previous.isPasswordObscure !=
-                              current.isPasswordObscure,
+                      buildWhen:
+                          (RegisterState previous, RegisterState current) =>
+                              previous.requestStatus != current.requestStatus ||
+                              previous.isPasswordObscure !=
+                                  current.isPasswordObscure,
                       builder: (BuildContext context, RegisterState state) =>
                           BorderlessTextField(
-                        focusNode: _passwordFocusNode,
-                        controller: _passwordController,
-                        enabled: !state.requestStatus.isLoading,
-                        textInputAction: TextInputAction.done,
-                        keyboardType: TextInputType.visiblePassword,
-                        isTextObscure: state.isPasswordObscure,
-                        isFocused: state.currentFocusNode == 'password',
-                        errorText: LocaleKeys
-                            .please_enter_a_password_that_is_not_less_than_8_characters
-                            .tr(),
-                        onFocus: () {
-                          if (_passwordFocusNode.hasPrimaryFocus) {
-                            context
-                                .read<RegisterCubit>()
-                                .updateCurrentFocusNode(
-                                  'password',
-                                );
-                          }
-                        },
-                        labelWidget: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Text(
-                              LocaleKeys.password.tr(),
-                              style: textTheme.bodyLarge?.copyWith(
-                                color: kBlackColor900,
-                              ),
-                            ),
-
-                            // Red asterisk
-                            const Text(
-                              ' *',
-                              style: TextStyle(
-                                color: kRedColor,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ],
-                        ),
-                        onChanged: (String value) => context
-                            .read<RegisterCubit>()
-                            .validatePassword(value),
-                        validator: (String? value) => FormValidator.password(
-                          value,
-                          LocaleKeys
-                              .please_enter_a_password_that_is_not_less_than_8_characters
-                              .tr(),
-                          options: kPasswordValidatorOptions,
-                        ),
-                        suffixWidget: Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 6),
-                          child: state.isPasswordObscure
-                              ? GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: () => context
-                                      .read<RegisterCubit>()
-                                      .changePasswordVisibility(),
-                                  child: const Icon(
-                                    Icons.visibility_outlined,
-                                    color: kBlackColor,
-                                  ),
-                                )
-                              : GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: () => context
-                                      .read<RegisterCubit>()
-                                      .changePasswordVisibility(),
-                                  child: const Icon(
-                                    Icons.visibility_off_outlined,
-                                    color: kBlackColor,
+                            focusNode: _passwordFocusNode,
+                            controller: _passwordController,
+                            enabled: !state.requestStatus.isLoading,
+                            textInputAction: TextInputAction.done,
+                            keyboardType: TextInputType.visiblePassword,
+                            isTextObscure: state.isPasswordObscure,
+                            isFocused: state.currentFocusNode == 'password',
+                            errorText: LocaleKeys
+                                .please_enter_a_password_that_is_not_less_than_8_characters
+                                .tr(),
+                            onFocus: () {
+                              if (_passwordFocusNode.hasPrimaryFocus) {
+                                context
+                                    .read<RegisterCubit>()
+                                    .updateCurrentFocusNode('password');
+                              }
+                            },
+                            labelWidget: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Text(
+                                  LocaleKeys.password.tr(),
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kBlackColor900,
                                   ),
                                 ),
-                        ),
-                        // validator: (String? value) {
-                        //   context.read<RegisterCubit>().validatePassword(value);
-                        //   return null;
-                        // },
-                      ),
+
+                                // Red asterisk
+                                const Text(
+                                  ' *',
+                                  style: TextStyle(
+                                    color: kRedColor,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            onChanged: (String value) => context
+                                .read<RegisterCubit>()
+                                .validatePassword(value),
+                            validator: (String? value) => FormValidator.password(
+                              value,
+                              LocaleKeys
+                                  .please_enter_a_password_that_is_not_less_than_8_characters
+                                  .tr(),
+                              options: kPasswordValidatorOptions,
+                            ),
+                            suffixWidget: Padding(
+                              padding: const EdgeInsetsDirectional.only(end: 6),
+                              child: state.isPasswordObscure
+                                  ? GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () => context
+                                          .read<RegisterCubit>()
+                                          .changePasswordVisibility(),
+                                      child: const Icon(
+                                        Icons.visibility_outlined,
+                                        color: kBlackColor,
+                                      ),
+                                    )
+                                  : GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () => context
+                                          .read<RegisterCubit>()
+                                          .changePasswordVisibility(),
+                                      child: const Icon(
+                                        Icons.visibility_off_outlined,
+                                        color: kBlackColor,
+                                      ),
+                                    ),
+                            ),
+                            // validator: (String? value) {
+                            //   context.read<RegisterCubit>().validatePassword(value);
+                            //   return null;
+                            // },
+                          ),
                     ),
                     kGap0,
 
@@ -1025,32 +1000,34 @@ class _RegisterViewState extends State<RegisterView> {
                     BlocBuilder<RegisterCubit, RegisterState>(
                       builder: (BuildContext context, RegisterState state) =>
                           IndicatorButton(
-                        onPressed: () {
-                          if (state.requestStatus.isLoading) {
-                            return;
-                          }
+                            onPressed: () {
+                              if (state.requestStatus.isLoading) {
+                                return;
+                              }
 
-                          if (_formKey.currentState!.validate()) {
-                            context
-                                .read<RegisterCubit>()
-                                .registerSalon(context);
-                          } else {
-                            eventSender?.addEvent(
-                              AnalyticsEvent(
-                                ShareekEventTags.instance.registrationAttempt,
-                                properties: <String, dynamic>{
-                                  'status': 'failed',
-                                  'error': 'Form validation failed',
-                                },
-                              ),
-                            );
-                          }
-                        },
-                        text: LocaleKeys.send_verification_code.tr(),
-                        onLoadingText:
-                            LocaleKeys.sending_verification_code.tr(),
-                        isLoading: state.requestStatus.isLoading,
-                      ),
+                              if (_formKey.currentState!.validate()) {
+                                context.read<RegisterCubit>().registerSalon(
+                                  context,
+                                );
+                              } else {
+                                eventSender?.addEvent(
+                                  AnalyticsEvent(
+                                    ShareekEventTags
+                                        .instance
+                                        .registrationAttempt,
+                                    properties: <String, dynamic>{
+                                      'status': 'failed',
+                                      'error': 'Form validation failed',
+                                    },
+                                  ),
+                                );
+                              }
+                            },
+                            text: LocaleKeys.send_verification_code.tr(),
+                            onLoadingText: LocaleKeys.sending_verification_code
+                                .tr(),
+                            isLoading: state.requestStatus.isLoading,
+                          ),
                     ),
                     kGap0,
 
@@ -1074,8 +1051,8 @@ class _RegisterViewState extends State<RegisterView> {
                               decoration: TextDecoration.underline,
                               decorationThickness: 1.5,
                               fontWeight: FontWeight.bold,
-                              color: kPrimaryColor,
-                              decorationColor: kPrimaryColor,
+                              color: kDarkGreenColor,
+                              decorationColor: kDarkGreenColor,
                             ),
                           ),
                         ),
@@ -1103,8 +1080,8 @@ class _RegisterViewState extends State<RegisterView> {
                               decoration: TextDecoration.underline,
                               decorationThickness: 1.5,
                               fontWeight: FontWeight.bold,
-                              color: kPrimaryColor,
-                              decorationColor: kPrimaryColor,
+                              color: kDarkGreenColor,
+                              decorationColor: kDarkGreenColor,
                             ),
                           ),
                         ),
@@ -1112,9 +1089,7 @@ class _RegisterViewState extends State<RegisterView> {
                     ),
 
                     // Free space
-                    const SizedBox(
-                      height: 60,
-                    ),
+                    const SizedBox(height: 60),
                   ],
                 ),
               ),

@@ -425,8 +425,17 @@ class Payments extends StatelessWidget {
                                       .the_new_purchase_invoice_successfully_saved
                                       .tr(),
                                 );
-                                context.router.popUntilRouteWithName(
-                                  PurchasesManagementRoute.name,
+                                context.router.popUntilRoot();
+                                context.router.navigate(
+                                  NavigationBarRoute(
+                                    children: <PageRouteInfo<Object?>>[
+                                      const PurchasesManagementBaseRoute(
+                                        children: <PageRouteInfo<Object?>>[
+                                          PurchasesManagementRoute(),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 );
                               },
                             ),

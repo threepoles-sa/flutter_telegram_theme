@@ -220,6 +220,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
   void openCountryPicker(BuildContext context) {
     showCountryPicker(
       context: context,
+      favorite: const <String>['EG', 'SA'],
       countryListTheme: CountryListThemeData(
         flagSize: 25,
         backgroundColor: Colors.white,

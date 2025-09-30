@@ -112,6 +112,13 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
       );
       _createdLocalListsCubit = true;
     }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_listsCubit.centerSalonSettingsOnOpen) {
+        _listsCubit.centerSalonSettingsOnOpen = false;
+        _listsCubit.scrollToIncompleteSetup(center: true);
+      }
+    });
   }
 
   @override
@@ -197,99 +204,6 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                 child: ListView(
                   padding: const EdgeInsets.only(top: 30, bottom: 120),
                   children: <Widget>[
-                    BlocBuilder<ListsCubit, ListsState>(
-                      bloc: _listsCubit,
-                      buildWhen: (ListsState prev, ListsState curr) =>
-                          prev != curr,
-                      builder: (BuildContext context, ListsState listsState) {
-                        final bool isSalonSetupDone =
-                            listsState.isSalonSetupDone;
-                        final bool showSpecialistIndicator =
-                            !isUserSpecialist &&
-                            !listsState.isSpecialistsCompleted &&
-                            !isSalonSetupDone;
-                        final bool showServicesIndicator =
-                            !listsState.isServicesCompleted &&
-                            !isSalonSetupDone;
-                        final bool showWorkingHoursIndicator =
-                            !listsState.isWorkingHoursCompleted &&
-                            !isSalonSetupDone;
-
-                        final List<Widget> quickAccessTiles = <Widget>[
-                          if (!isUserSpecialist)
-                            PatternGridTile(
-                              icon: Icons.point_of_sale_outlined,
-                              title: LocaleKeys.pos_management.tr(),
-                              onTap: () =>
-                                  context.router.push(PosManagementRoute()),
-                            ),
-                          if (!isUserSpecialist)
-                            PatternGridTile(
-                              icon: Icons.subscriptions,
-                              title: LocaleKeys.subscriptions_record.tr(),
-                              onTap: () => context.router.push(
-                                const SubscriptionsRoute(),
-                              ),
-                            ),
-
-                          PatternGridTile(
-                            icon: Icons.playlist_add,
-                            title: LocaleKeys.services_and_packages.tr(),
-                            showIndicator: showServicesIndicator,
-                            indicatorLabel: LocaleKeys.setup_required.tr(),
-                            onTap: () => context.router.push(
-                              ServicesManagementRoute(
-                                onServicesChanged: () =>
-                                    _listsCubit.checkSalonSetupStatus(
-                                      isServicesCompleted: true,
-                                    ),
-                              ),
-                            ),
-                          ),
-                          if (!isUserSpecialist)
-                            PatternGridTile(
-                              icon: Icons.person_add_alt_1_outlined,
-                              title: LocaleKeys.specialists.tr(),
-                              showIndicator: showSpecialistIndicator,
-                              indicatorLabel: LocaleKeys.setup_required.tr(),
-                              onTap: () => context.router.push(
-                                SpecialistsManagementRoute(
-                                  onSpecialistAdded: () =>
-                                      _listsCubit.checkSalonSetupStatus(
-                                        isSpecialistsCompleted: true,
-                                      ),
-                                ),
-                              ),
-                            ),
-                          PatternGridTile(
-                            icon: Icons.access_time_outlined,
-                            title: LocaleKeys.opening_hours.tr(),
-                            showIndicator: showWorkingHoursIndicator,
-                            indicatorLabel: LocaleKeys.setup_required.tr(),
-                            onTap: () => context.router.push(
-                              OpeningHoursRoute(
-                                onWeekDaysChanged: (_) =>
-                                    _listsCubit.checkSalonSetupStatus(
-                                      isWorkingHoursCompleted: true,
-                                    ),
-                              ),
-                            ),
-                          ),
-                        ];
-
-                        return Column(
-                          children: <Widget>[
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12.0,
-                              ),
-                              child: PatternGrid(children: quickAccessTiles),
-                            ),
-                            const SizedBox(height: 24),
-                          ],
-                        );
-                      },
-                    ),
                     // Salon settings list
                     Container(
                       decoration: kContainerDecoration,
@@ -605,6 +519,77 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                           );
                         },
                       ),
+                    ),
+                    BlocBuilder<ListsCubit, ListsState>(
+                      bloc: _listsCubit,
+                      buildWhen: (ListsState prev, ListsState curr) =>
+                          prev != curr,
+                      builder: (BuildContext context, ListsState listsState) {
+                        final bool isSalonSetupDone =
+                            listsState.isSalonSetupDone;
+                        final bool showServicesIndicator =
+                            !listsState.isServicesCompleted &&
+                            !isSalonSetupDone;
+                        final bool showWorkingHoursIndicator =
+                            !listsState.isWorkingHoursCompleted &&
+                            !isSalonSetupDone;
+
+                        final List<Widget> quickAccessTiles = <Widget>[
+                          if (!isUserSpecialist)
+                            PatternGridTile(
+                              icon: Icons.point_of_sale_outlined,
+                              title: LocaleKeys.pos_management.tr(),
+                              onTap: () =>
+                                  context.router.push(PosManagementRoute()),
+                            ),
+                          if (!isUserSpecialist)
+                            PatternGridTile(
+                              icon: Icons.subscriptions,
+                              title: LocaleKeys.subscriptions_record.tr(),
+                              onTap: () => context.router.push(
+                                const SubscriptionsRoute(),
+                              ),
+                            ),
+                          PatternGridTile(
+                            key: _listsCubit.servicesKey,
+                            icon: Icons.playlist_add,
+                            title: LocaleKeys.services_and_packages.tr(),
+                            showIndicator: showServicesIndicator,
+                            indicatorLabel: LocaleKeys.setup_required.tr(),
+                            onTap: () => context.router.push(
+                              ServicesManagementRoute(
+                                onServicesChanged: () =>
+                                    _listsCubit.checkSalonSetupStatus(
+                                      isServicesCompleted: true,
+                                    ),
+                              ),
+                            ),
+                          ),
+                          PatternGridTile(
+                            key: _listsCubit.workingHoursKey,
+                            icon: Icons.access_time_outlined,
+                            title: LocaleKeys.opening_hours.tr(),
+                            showIndicator: showWorkingHoursIndicator,
+                            indicatorLabel: LocaleKeys.setup_required.tr(),
+                            onTap: () => context.router.push(
+                              OpeningHoursRoute(
+                                onWeekDaysChanged: (_) =>
+                                    _listsCubit.checkSalonSetupStatus(
+                                      isWorkingHoursCompleted: true,
+                                    ),
+                              ),
+                            ),
+                          ),
+                        ];
+
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12.0,
+                            vertical: 24,
+                          ),
+                          child: PatternGrid(children: quickAccessTiles),
+                        );
+                      },
                     ),
                   ],
                 ),

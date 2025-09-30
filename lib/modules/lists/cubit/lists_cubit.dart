@@ -23,21 +23,26 @@ class ListsCubit extends Cubit<ListsState> {
     required User user,
     required Salon salon,
     required ApiBaseHelper apiBaseHelper,
-  })  : _userRepository = UserRepository(
-          userId: user.id,
-          salonId: salon.id,
-          apiBaseHelper: apiBaseHelper,
-        ),
-        super(
-          ListsState(
-            user: user,
-            salon: salon,
-            isSpecialistsCompleted: salon.specialists.length > 1,
-            isServicesCompleted: salon.services.isNotEmpty,
-            isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
-          ),
-        ) {
+  }) : _userRepository = UserRepository(
+         userId: user.id,
+         salonId: salon.id,
+         apiBaseHelper: apiBaseHelper,
+       ),
+       super(
+         ListsState(
+           user: user,
+           salon: salon,
+           isSpecialistsCompleted: salon.specialists.length > 1,
+           isServicesCompleted: salon.services.isNotEmpty,
+           isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
+         ),
+       ) {
     fetchAppVersion();
+  }
+
+  bool centerSalonSettingsOnOpen = false;
+  void requestCenterOnSalonSettingsOpen() {
+    centerSalonSettingsOnOpen = true;
   }
 
   /// Update user
@@ -51,58 +56,62 @@ class ListsCubit extends Cubit<ListsState> {
     bool? isSpecialistsCompleted,
     bool? isServicesCompleted,
     bool? isWorkingHoursCompleted,
-  }) =>
-      emit(
-        state.copyWith(
-          isSpecialistsCompleted: isSpecialistsCompleted,
-          isServicesCompleted: isServicesCompleted,
-          isWorkingHoursCompleted: isWorkingHoursCompleted,
-        ),
-      );
+  }) => emit(
+    state.copyWith(
+      isSpecialistsCompleted: isSpecialistsCompleted,
+      isServicesCompleted: isServicesCompleted,
+      isWorkingHoursCompleted: isWorkingHoursCompleted,
+    ),
+  );
 
   Future<void> refreshUserData() async => _userRepository.getCurrentUser().then(
-        (Either<ApiException, Tuple2<Salon, User>> value) =>
-            value.fold((ApiException l) async {}, (Tuple2<Salon, User> r) {
+    (Either<ApiException, Tuple2<Salon, User>> value) =>
+        value.fold((ApiException l) async {}, (Tuple2<Salon, User> r) {
           final Salon salon = r.value1;
           final User user = r.value2;
 
-          emit(
-            state.copyWith(
-              user: user,
-              salon: salon,
-            ),
-          );
+          emit(state.copyWith(user: user, salon: salon));
         }),
-      );
+  );
 
-  Future<void> fetchAppVersion() => PackageInfo.fromPlatform().then(
-        (PackageInfo packageInfo) {
-          final String appVersion = packageInfo.version;
-          emit(state.copyWith(appVersion: appVersion));
-        },
-      ).catchError((error) {
+  Future<void> fetchAppVersion() => PackageInfo.fromPlatform()
+      .then((PackageInfo packageInfo) {
+        final String appVersion = packageInfo.version;
+        emit(state.copyWith(appVersion: appVersion));
+      })
+      .catchError((error) {
         // Handle error if needed
         logger.e('Error fetching app version: $error');
       });
 
-  void scrollToIncompleteSetup() {
-    if (!state.isSpecialistsCompleted) {
-      // Scroll to specialists setup
+  void scrollToIncompleteSetup({bool center = false}) {
+    final double alignment = center ? 0.5 : 0.25;
+    final Duration duration = const Duration(milliseconds: 400);
+    final Curve curve = Curves.easeInOut;
+
+    if (!state.isSpecialistsCompleted &&
+        specialistsKey.currentContext != null) {
       Scrollable.ensureVisible(
         specialistsKey.currentContext!,
-        duration: const Duration(milliseconds: 300),
+        duration: duration,
+        alignment: alignment,
+        curve: curve,
       );
-    } else if (!state.isServicesCompleted) {
-      // Scroll to services setup
+    } else if (!state.isServicesCompleted &&
+        servicesKey.currentContext != null) {
       Scrollable.ensureVisible(
         servicesKey.currentContext!,
-        duration: const Duration(milliseconds: 300),
+        duration: duration,
+        alignment: alignment,
+        curve: curve,
       );
-    } else if (!state.isWorkingHoursCompleted) {
-      // Scroll to working hours setup
+    } else if (!state.isWorkingHoursCompleted &&
+        workingHoursKey.currentContext != null) {
       Scrollable.ensureVisible(
         workingHoursKey.currentContext!,
-        duration: const Duration(milliseconds: 300),
+        duration: duration,
+        alignment: alignment,
+        curve: curve,
       );
     }
   }
