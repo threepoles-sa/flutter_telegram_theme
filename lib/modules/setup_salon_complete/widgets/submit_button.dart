@@ -27,7 +27,6 @@ class SubmitButton extends StatelessWidget {
                 }
               },
               text: LocaleKeys.save.tr(),
-              onLoadingText: LocaleKeys.saving_changes.tr(),
               isLoading: state.status.isLoading,
             ),
       );

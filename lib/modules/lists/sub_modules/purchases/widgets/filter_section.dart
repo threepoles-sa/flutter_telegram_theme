@@ -29,7 +29,7 @@ class FilterSection extends StatelessWidget {
         properties: <String, dynamic>{
           'item_type': 'purchase_filter',
           'action': 'update',
-          'filter': filterData.toJson(),
+          'filter': filterData.toMap(),
         },
       ),
     );
