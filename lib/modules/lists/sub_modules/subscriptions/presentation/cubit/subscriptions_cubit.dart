@@ -1,43 +1,9 @@
-import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_repository.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/cubit/subscriptions_state.dart';
-import 'package:sharik_app_core/data/models/request_status.dart';
-import 'package:sharik_app_core/data/models/subscription_model.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class SubscriptionsCubit extends Cubit<SubscriptionsState> {
   SubscriptionsCubit({required SubscriptionRepository subscriptionRepository})
-    : _subscriptionRepository = subscriptionRepository,
-      super(const SubscriptionsState());
+    : super(const SubscriptionsState());
 
-  final SubscriptionRepository _subscriptionRepository;
-
-  void init() {
-    Future.wait(<Future<void>>[getSubscriptionsHistory()]);
-  }
-
-  Future<void> getSubscriptionsHistory() async {
-    emit(state.copyWith(subscriptionsHistoryStatus: RequestStatus.loading));
-    final Either<ApiException, List<SubscriptionModel>> result =
-        await _subscriptionRepository.getSubscriptionsHistory();
-    result.fold(
-      (ApiException error) {
-        emit(
-          state.copyWith(
-            subscriptionsHistoryStatus: RequestStatus.failure,
-            errorMessage: error.message,
-          ),
-        );
-      },
-      (List<SubscriptionModel> subscriptions) {
-        emit(
-          state.copyWith(
-            subscriptionsHistoryStatus: RequestStatus.success,
-            subscriptionsHistory: subscriptions,
-          ),
-        );
-      },
-    );
-  }
 }
