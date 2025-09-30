@@ -1042,5 +1042,16 @@
   "premium_benefits_header": "What you'll get when you subscribe:",
   "premium_sheet_description": "You can get this feature when you subscribe",
   "salon_profile_completed_successfully": "Your salon profile is completed successfully",
-  "request_failed": "Request Failed"
+  "request_failed": "Request Failed",
+  "plan_access_reason_desc": "Centralizing plan settings on the web improves security, consistency, and access to detailed billing history.",
+  "plan_access_how_title": "Access steps",
+  "plan_access_how_step1": "1. Tap 'Manage Subscription'.",
+  "plan_access_how_step2": "2. Sign in with the same phone number.",
+  "plan_access_how_step3": "3. Open 'Plan & Billing' to view or adjust settings.",
+  "plan_access_privacy_title": "Your data is safe",
+  "plan_access_privacy_desc": "Changes are processed over encrypted connections using trusted infrastructure.",
+  "plan_access_tips_title": "Tips",
+  "plan_access_tip_monitor": "Check renewal date periodically.",
+  "plan_access_tip_update_billing": "Keep billing information accurate.",
+  "plan_access_tip_support": "Use in‑portal support for assistance."
 }
