@@ -4,11 +4,11 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -71,10 +71,14 @@ class ListsView extends StatelessWidget {
     required bool newValue,
     required String phone,
   }) async {
+    // Set loading state immediately
+    cubit.setLoadingState();
+
     final bool oldValue = cubit.state.authSettings.isQuickLoginEnabled(phone);
     if (newValue) {
       final bool isDeviceSupported = await _bioAuth.isDeviceSupported;
       if (!isDeviceSupported) {
+        cubit.resetLoadingState(); // Reset loading
         if (context.mounted) {
           CustomSnackBar.error(context, message: LocaleKeys.biometric.tr());
         }
@@ -118,6 +122,7 @@ class ListsView extends StatelessWidget {
           }
         });
       } else {
+        cubit.resetLoadingState(); // Reset loading on authorization failure
         CustomSnackBar.error(context, message: LocaleKeys.biometric.tr());
       }
     } else {
@@ -498,9 +503,9 @@ class ListsView extends StatelessWidget {
                                           first: false,
                                           second: true,
                                           spacing: 0,
-                                          height: 40,
+                                          height: 32,
                                           borderWidth: 0,
-                                          indicatorSize: const Size(40, 40),
+                                          indicatorSize: const Size(32, 32),
                                           style: ToggleStyle(
                                             borderColor: Colors.transparent,
                                             backgroundColor: isQuickLoginEnabled
@@ -509,7 +514,7 @@ class ListsView extends StatelessWidget {
                                                       .withOpacity(0.2),
                                             borderRadius:
                                                 const BorderRadius.all(
-                                                  Radius.circular(40.0),
+                                                  Radius.circular(32.0),
                                                 ),
                                             boxShadow: <BoxShadow>[
                                               BoxShadow(
@@ -520,7 +525,7 @@ class ListsView extends StatelessWidget {
                                                     : kDarkWhiteColor400
                                                           .withOpacity(0.2),
                                                 spreadRadius: 0,
-                                                blurRadius: 4,
+                                                blurRadius: 3,
                                                 offset: const Offset(0, 1),
                                               ),
                                             ],
@@ -530,11 +535,14 @@ class ListsView extends StatelessWidget {
                                                 indicatorColor: value
                                                     ? kPrimaryColor
                                                     : kDarkWhiteColor400,
+                                                backgroundColor: value
+                                                    ? kPrimaryColor
+                                                    : kDarkWhiteColor400,
                                               ),
                                           iconBuilder: (bool value) =>
                                               Container(
-                                                width: 30,
-                                                height: 30,
+                                                width: 24,
+                                                height: 24,
                                                 decoration: const BoxDecoration(
                                                   color: kWhiteColor,
                                                   shape: BoxShape.circle,
@@ -551,13 +559,15 @@ class ListsView extends StatelessWidget {
                                                 >
                                                 global,
                                               ) =>
-                                                  const CupertinoActivityIndicator(
-                                                    color: Colors.white,
+                                                  LoadingAnimationWidget.waveDots(
+                                                    color: kWhiteColor,
+                                                    size: 18,
                                                   ),
                                           onChanged: st.requestStatus.isLoading
                                               ? null
-                                              : (bool value) async {
-                                                  await _updateQuickLogin(
+                                              : (bool value) {
+                                                  // Return the future directly to show loading immediately
+                                                  return _updateQuickLogin(
                                                     context: ctx,
                                                     cubit: ctx
                                                         .read<

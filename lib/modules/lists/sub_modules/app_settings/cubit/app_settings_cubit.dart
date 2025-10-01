@@ -33,27 +33,34 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
     required User user,
     required UserRepository userRepository,
     AuthSettings? authSettings,
-  })  : _userRepository = userRepository,
-        super(
-          AppSettingsState(
-            salon: salon,
-            userPreferences: userPreferences,
-            user: user,
-            authSettings: authSettings ??
-                AuthSettings(
-                  quickLoginUserPhoneNumber: !kIsWeb
-                      ? user.id
-                      : null,
-                  activeUserId: user.id,
-                  loggedUserData: <String, UserToken>{
-                    // user.id: UserToken(
-                    //   token: user.token,
-                    //   isAbleToRefresh: true,
-                    // ),
-                  },
-                ),
-          ),
-        );
+  }) : _userRepository = userRepository,
+       super(
+         AppSettingsState(
+           salon: salon,
+           userPreferences: userPreferences,
+           user: user,
+           authSettings:
+               authSettings ??
+               AuthSettings(
+                 quickLoginUserPhoneNumber: !kIsWeb ? user.id : null,
+                 activeUserId: user.id,
+                 loggedUserData: <String, UserToken>{
+                   // user.id: UserToken(
+                   //   token: user.token,
+                   //   isAbleToRefresh: true,
+                   // ),
+                 },
+               ),
+         ),
+       );
+
+  void setLoadingState() {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+  }
+
+  void resetLoadingState() {
+    emit(state.copyWith(requestStatus: RequestStatus.initial));
+  }
 
   Future<String?> updateQuickLoginStatus(bool status) async {
     logger.i('updateQuickLoginStatus: $status');
@@ -77,7 +84,8 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
       // If the quick login feature is disabled, then remove the device id, and unregister the device from the server.
       return await _userRepository
           .updateDeviceId(
-            deviceId: updatedAuthSettings.quickLoginUserPhoneNumber !=
+            deviceId:
+                updatedAuthSettings.quickLoginUserPhoneNumber !=
                     state.user.phoneNumber
                 ? null
                 : appServices.deviceId,
@@ -92,26 +100,28 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
               (bool r) async => GetIt.I<AppServices>()
                   .updateAuthSettings(updatedAuthSettings)
                   .then(
-                (value) {
-                  emit(
-                    state.copyWith(
-                      authSettings: updatedAuthSettings,
-                      requestStatus: RequestStatus.success,
-                    ),
-                  );
+                    (value) {
+                      emit(
+                        state.copyWith(
+                          authSettings: updatedAuthSettings,
+                          requestStatus: RequestStatus.success,
+                        ),
+                      );
 
-                  return null;
-                },
-                onError: (error, stackTrace) {
-                  logger.e(
-                    'Error while updating auth settings.',
-                    error: error,
-                    stackTrace: stackTrace,
-                  );
-                  emit(state.copyWith(requestStatus: RequestStatus.failure));
-                  return LocaleKeys.error_happened.tr();
-                },
-              ),
+                      return null;
+                    },
+                    onError: (error, stackTrace) {
+                      logger.e(
+                        'Error while updating auth settings.',
+                        error: error,
+                        stackTrace: stackTrace,
+                      );
+                      emit(
+                        state.copyWith(requestStatus: RequestStatus.failure),
+                      );
+                      return LocaleKeys.error_happened.tr();
+                    },
+                  ),
             ),
           );
     } catch (e, s) {
@@ -128,9 +138,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
   Future<void> updateLanguage(BuildContext context, String language) async {
     emit(
       state.copyWith(
-        userPreferences: state.userPreferences.copyWith(
-          language: language,
-        ),
+        userPreferences: state.userPreferences.copyWith(language: language),
       ),
     );
 
@@ -163,9 +171,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
   Future<void> updateDateFormat(BuildContext context, String dateFormat) async {
     emit(
       state.copyWith(
-        userPreferences: state.userPreferences.copyWith(
-          dateFormat: dateFormat,
-        ),
+        userPreferences: state.userPreferences.copyWith(dateFormat: dateFormat),
       ),
     );
 
@@ -176,9 +182,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
   Future<void> updateTimeFormat(BuildContext context, String timeFormat) async {
     emit(
       state.copyWith(
-        userPreferences: state.userPreferences.copyWith(
-          timeFormat: timeFormat,
-        ),
+        userPreferences: state.userPreferences.copyWith(timeFormat: timeFormat),
       ),
     );
 
@@ -192,8 +196,8 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
   /// 2. Update the [UserPreferences] in the [AppServices].
   /// 3. Update Salon setting in the [AppServices] & [SalonRepository].
   Future<void> updateUserPreferences({required BuildContext context}) async {
-    final UserSettingsCubit userSettingsCubit =
-        GetIt.I.get<UserSettingsCubit>();
+    final UserSettingsCubit userSettingsCubit = GetIt.I
+        .get<UserSettingsCubit>();
 
     late final UserPreferences userPreferences =
         userSettingsCubit.state.userPreferences;
@@ -203,36 +207,36 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
         GetIt.I<AppServices>()
             .updateUserPreferences(state.userPreferences)
             .then(
-          (value) {
-            emit(
-              state.copyWith(
-                userPreferences: state.userPreferences,
-                requestStatus: RequestStatus.success,
-              ),
-            );
-          },
-          onError: (error, stackTrace) {
-            logger.e(
-              'Error while updating user preferences.',
-              error: error,
-              stackTrace: stackTrace,
-            );
-            if (context.mounted) {
-              CustomSnackBar.error(
-                context,
-                message: LocaleKeys.error_happened.tr(),
-              );
-            }
+              (value) {
+                emit(
+                  state.copyWith(
+                    userPreferences: state.userPreferences,
+                    requestStatus: RequestStatus.success,
+                  ),
+                );
+              },
+              onError: (error, stackTrace) {
+                logger.e(
+                  'Error while updating user preferences.',
+                  error: error,
+                  stackTrace: stackTrace,
+                );
+                if (context.mounted) {
+                  CustomSnackBar.error(
+                    context,
+                    message: LocaleKeys.error_happened.tr(),
+                  );
+                }
 
-            // Reset the user preferences to the old one.
-            emit(
-              state.copyWith(
-                userPreferences: userPreferences,
-                requestStatus: RequestStatus.failure,
-              ),
+                // Reset the user preferences to the old one.
+                emit(
+                  state.copyWith(
+                    userPreferences: userPreferences,
+                    requestStatus: RequestStatus.failure,
+                  ),
+                );
+              },
             );
-          },
-        );
       }
     } catch (e, s) {
       logger.e('Error while submitting the changes.', error: e, stackTrace: s);
