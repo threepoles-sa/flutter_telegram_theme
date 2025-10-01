@@ -15,6 +15,7 @@ import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/salon_settings/cubit/salon_settings_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/services/country_preferences_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -87,6 +88,48 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
 
       // Remove the Israeli currency from the list of currencies
       currencies.removeWhere((Currency currency) => currency.code == 'ILS');
+
+      // Get preferred countries from CountryPreferencesService
+      final List<String> preferredCountries =
+          CountryPreferencesService.instance.favoriteCountries;
+
+      // Dynamically map country codes to their currency codes
+      String? getCurrencyCodeForCountry(String countryCode) {
+        try {
+          final WorldCountry country = WorldCountry.fromCodeShort(countryCode);
+          final Currency? currency = country.currencies?.firstOrNull;
+          return currency?.code;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      // Create a priority map for currencies
+      final Map<String, int> currencyPriority = <String, int>{};
+      for (int i = 0; i < preferredCountries.length; i++) {
+        final String? currencyCode = getCurrencyCodeForCountry(
+          preferredCountries[i],
+        );
+        if (currencyCode != null) {
+          currencyPriority[currencyCode] = i;
+        }
+      }
+
+      // Sort currencies based on the priority map
+      currencies.sort((Currency a, Currency b) {
+        final int? priorityA = currencyPriority[a.code];
+        final int? priorityB = currencyPriority[b.code];
+
+        if (priorityA != null && priorityB != null) {
+          return priorityA.compareTo(priorityB);
+        } else if (priorityA != null) {
+          return -1;
+        } else if (priorityB != null) {
+          return 1;
+        } else {
+          return a.code.compareTo(b.code);
+        }
+      });
 
       currencyController.setItems(
         currencies

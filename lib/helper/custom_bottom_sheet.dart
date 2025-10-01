@@ -120,54 +120,56 @@ class CustomBottomSheet {
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(kRadius)),
         ),
-        child: Material(
-          color: Colors.transparent,
-          child: SizedBox(
-            height: height,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: <Widget>[
-                Flexible(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      if (title != null)
-                        Container(
-                          color: kWhiteColor,
-                          child: SheetHeader(
-                            title: title,
-                            prefixWidget: prefixWidget,
-                            onCancel: () {
-                              onCancel?.call(context);
-                              Navigator.of(context).pop();
-                            },
-                            cancelText: cancelText,
-                            actionPadding: actionPadding,
+        child: SafeArea(
+          child: Material(
+            color: Colors.transparent,
+            child: SizedBox(
+              height: height,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: <Widget>[
+                  Flexible(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        if (title != null)
+                          Container(
+                            color: kWhiteColor,
+                            child: SheetHeader(
+                              title: title,
+                              prefixWidget: prefixWidget,
+                              onCancel: () {
+                                onCancel?.call(context);
+                                Navigator.of(context).pop();
+                              },
+                              cancelText: cancelText,
+                              actionPadding: actionPadding,
+                            ),
                           ),
-                        ),
-                      Expanded(child: widget.call(context)),
-                    ],
-                  ),
-                ),
-
-                // * Dialog option
-                // */
-                // */
-                // if (enableConfirmButton) const Spacer(),
-                if (onConfirm != null)
-                  SafeArea(
-                    top: false,
-                    child: Padding(
-                      padding: actionPadding,
-                      child: ElevatedButton(
-                        onPressed: () => onConfirm.call(context),
-                        child: Text(confirmText ?? LocaleKeys.confirm.tr()),
-                      ),
+                        Expanded(child: widget.call(context)),
+                      ],
                     ),
                   ),
-              ],
+
+                  // * Dialog option
+                  // */
+                  // */
+                  // if (enableConfirmButton) const Spacer(),
+                  if (onConfirm != null)
+                    SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: actionPadding,
+                        child: ElevatedButton(
+                          onPressed: () => onConfirm.call(context),
+                          child: Text(confirmText ?? LocaleKeys.confirm.tr()),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

@@ -52,6 +52,8 @@ class PatternGridTile extends StatelessWidget {
   final VoidCallback? onTap;
   final Color? iconColor;
   final Color? backgroundColor;
+  final Color? iconBackgroundColor;
+  final Color? trailingIconColor;
   final TextStyle? textStyle;
   final bool danger;
   final bool showIndicator;
@@ -65,6 +67,8 @@ class PatternGridTile extends StatelessWidget {
     this.onTap,
     this.iconColor,
     this.backgroundColor,
+    this.iconBackgroundColor,
+    this.trailingIconColor,
     this.textStyle,
     this.danger = false,
     this.showIndicator = false,
@@ -101,8 +105,8 @@ class PatternGridTile extends StatelessWidget {
               children: <Widget>[
                 Container(
                   padding: const EdgeInsets.all(10),
-                  decoration: const BoxDecoration(
-                    color: kWhiteColor100,
+                  decoration: BoxDecoration(
+                    color: iconBackgroundColor ?? kWhiteColor100,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(icon, color: effectiveIconColor, size: 28),
@@ -130,7 +134,9 @@ class PatternGridTile extends StatelessWidget {
                   Icon(
                     Icons.arrow_forward_ios,
                     size: 16,
-                    color: danger ? kRedColor : kDarkWhiteColor400,
+                    color:
+                        trailingIconColor ??
+                        (danger ? kRedColor : kDarkWhiteColor400),
                   ),
               ],
             ),
