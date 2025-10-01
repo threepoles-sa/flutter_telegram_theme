@@ -292,15 +292,15 @@ class PurchaseCard extends StatelessWidget {
                             children: <Widget>[
                               Text(user.name, style: textTheme.bodyLarge),
 
-                              // Specialist position
-                              Text(
-                                user.fullPhoneNumber.formatPhoneNumber,
-                                textDirection: TextDirection.ltr,
-                                style: textTheme.bodyLarge?.copyWith(
-                                  color: kGrayColor500,
-                                  fontWeight: FontWeight.w300,
+                              // Supplier name
+                              if (purchase.supplier?.name != null)
+                                Text(
+                                  purchase.supplier!.name,
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: kGrayColor500,
+                                    fontWeight: FontWeight.w300,
+                                  ),
                                 ),
-                              ),
                             ],
                           ),
                           const Spacer(),

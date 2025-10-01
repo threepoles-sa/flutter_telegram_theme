@@ -20,67 +20,63 @@ class SheetHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.zero,
-        child: Column(
-          children: <Widget>[
-            // Top line
-            // Center(
-            //   child: Padding(
-            //     padding: const EdgeInsets.only(top: 13),
-            //     child: Container(
-            //       decoration: kContainerCircleDecoration.copyWith(
-            //         color: kLightGrayColor,
-            //       ),
-            //       height: 5,
-            //       width: 50,
-            //     ),
-            //   ),
-            // ),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: 10.0,
-              ),
-              child: Row(
-                spacing: 16,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  if(prefixWidget != null) prefixWidget!,
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      title,
-                      softWrap: false,
-                      style: context.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+    padding: EdgeInsets.zero,
+    child: Column(
+      children: <Widget>[
+        // Top line
+        // Center(
+        //   child: Padding(
+        //     padding: const EdgeInsets.only(top: 13),
+        //     child: Container(
+        //       decoration: kContainerCircleDecoration.copyWith(
+        //         color: kLightGrayColor,
+        //       ),
+        //       height: 5,
+        //       width: 50,
+        //     ),
+        //   ),
+        // ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10.0),
+          child: Row(
+            spacing: 16,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              if (prefixWidget != null) prefixWidget!,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  title,
+                  softWrap: false,
+                  style: context.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w500,
                   ),
-                  const Spacer(),
+                ),
+              ),
+              const Spacer(),
 
-                  GestureDetector(
-                    onTap: onCancel ??
-                        () {
-                          Navigator.pop(context);
-                        },
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: kContainerCircleDecoration.copyWith(
-                        border: Border.all(
-                          color: kRedColor,
-                          width: 1,
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.close_rounded,
-                        color: kRedColor,
-                        size: 18,
-                      ),
-                    ),
+              GestureDetector(
+                onTap:
+                    onCancel ??
+                    () {
+                      Navigator.pop(context);
+                    },
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: kContainerCircleDecoration.copyWith(
+                    color: Colors.grey,
                   ),
-                ],
+                  child: const Icon(
+                    Icons.close_rounded,
+                    color: kWhiteColor,
+                    size: 20,
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }

@@ -1,3 +1,4 @@
+import 'package:animated_toggle_switch/animated_toggle_switch.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
@@ -7,7 +8,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -70,10 +70,14 @@ class ListsView extends StatelessWidget {
     required bool newValue,
     required String phone,
   }) async {
+    // Set loading state immediately
+    cubit.setLoadingState();
+
     final bool oldValue = cubit.state.authSettings.isQuickLoginEnabled(phone);
     if (newValue) {
       final bool isDeviceSupported = await _bioAuth.isDeviceSupported;
       if (!isDeviceSupported) {
+        cubit.resetLoadingState(); // Reset loading
         if (context.mounted) {
           CustomSnackBar.error(context, message: LocaleKeys.biometric.tr());
         }
@@ -117,6 +121,7 @@ class ListsView extends StatelessWidget {
           }
         });
       } else {
+        cubit.resetLoadingState(); // Reset loading on authorization failure
         CustomSnackBar.error(context, message: LocaleKeys.biometric.tr());
       }
     } else {
@@ -262,7 +267,7 @@ class ListsView extends StatelessWidget {
                       subTitle2: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          subscriptionRecord != null
+                          subscriptionRecord != null && isUserAdmin
                               ? Text(
                                   '${LocaleKeys.subscription_end_date.tr()}: ${subscriptionRecord.endDate.formatDate(dateFormat: dateFormat)} (${LocaleKeys.subscription_remaining_days.plural(subscriptionRecord.remainingDays())})',
                                   style: textTheme.bodyMedium?.copyWith(
@@ -492,48 +497,85 @@ class ListsView extends StatelessWidget {
                                                 : '',
                                           );
                                         },
-                                        trailing: AnimatedSwitcher(
-                                          duration: const Duration(
-                                            milliseconds: 250,
+                                        trailing: AnimatedToggleSwitch<bool>.dual(
+                                          current: isQuickLoginEnabled,
+                                          first: false,
+                                          second: true,
+                                          spacing: -10,
+                                          height: 32,
+                                          borderWidth: 0,
+                                          indicatorSize: const Size(32, 32),
+                                          style: ToggleStyle(
+                                            borderColor: Colors.transparent,
+                                            backgroundColor: isQuickLoginEnabled
+                                                ? kPrimaryColor.withOpacity(0.2)
+                                                : kDarkWhiteColor400
+                                                      .withOpacity(0.2),
+                                            borderRadius:
+                                                const BorderRadius.all(
+                                                  Radius.circular(32.0),
+                                                ),
+                                            boxShadow: <BoxShadow>[
+                                              BoxShadow(
+                                                color: isQuickLoginEnabled
+                                                    ? kPrimaryColor.withOpacity(
+                                                        0.3,
+                                                      )
+                                                    : kDarkWhiteColor400
+                                                          .withOpacity(0.2),
+                                                spreadRadius: 0,
+                                                blurRadius: 3,
+                                                offset: const Offset(0, 1),
+                                              ),
+                                            ],
                                           ),
-                                          child: st.requestStatus.isLoading
-                                              ? SizedBox(
-                                                  key: const Key(
-                                                    'quick_login_loading_inline',
-                                                  ),
-                                                  width: 28,
-                                                  height: 28,
-                                                  child:
-                                                      LoadingAnimationWidget.discreteCircle(
-                                                        size: 28,
-                                                        color: Theme.of(
-                                                          ctx,
-                                                        ).primaryColor,
-                                                        secondRingColor:
-                                                            kOrangeColor,
-                                                        thirdRingColor:
-                                                            kBlueColor,
-                                                      ),
-                                                )
-                                              : Switch(
-                                                  key: const Key(
-                                                    'quick_login_switch_lists',
-                                                  ),
-                                                  value: isQuickLoginEnabled,
-                                                  onChanged: (bool v) async {
-                                                    await _updateQuickLogin(
-                                                      context: ctx,
-                                                      cubit: ctx
-                                                          .read<
-                                                            AppSettingsCubit
-                                                          >(),
-                                                      newValue: v,
-                                                      phone: !kIsWeb
-                                                          ? (user.phoneNumber ??
-                                                                '')
-                                                          : '',
-                                                    );
-                                                  },
+                                          styleBuilder: (bool value) =>
+                                              ToggleStyle(
+                                                indicatorColor: value
+                                                    ? kPrimaryColor
+                                                    : kDarkWhiteColor400,
+                                                backgroundColor: value
+                                                    ? kPrimaryColor
+                                                    : kDarkWhiteColor400,
+                                              ),
+                                          iconBuilder: (bool value) =>
+                                              Container(
+                                                width: 24,
+                                                height: 24,
+                                                decoration: const BoxDecoration(
+                                                  color: kWhiteColor,
+                                                  shape: BoxShape.circle,
+                                                ),
+                                              ),
+                                          textBuilder: (bool value) =>
+                                              const SizedBox.shrink(),
+                                          loading: st.requestStatus.isLoading,
+                                          loadingIconBuilder:
+                                              (
+                                                BuildContext context,
+                                                DetailedGlobalToggleProperties<
+                                                  bool
+                                                >
+                                                global,
+                                              ) => const Padding(
+                                                padding: EdgeInsets.all(6),
+                                                child:
+                                                    CircularProgressIndicator(
+                                                      color: kWhiteColor,
+                                                    ),
+                                              ),
+                                          onChanged: st.requestStatus.isLoading
+                                              ? null
+                                              : (
+                                                  bool value,
+                                                ) => _updateQuickLogin(
+                                                  context: ctx,
+                                                  cubit: ctx
+                                                      .read<AppSettingsCubit>(),
+                                                  newValue: value,
+                                                  phone: !kIsWeb
+                                                      ? (user.phoneNumber ?? '')
+                                                      : '',
                                                 ),
                                         ),
                                       );
@@ -543,7 +585,14 @@ class ListsView extends StatelessWidget {
                           ),
                           PatternGridTile(
                             icon: Icons.share_outlined,
-                            title: LocaleKeys.share_app.tr(),
+                            iconColor: kBlackColor,
+                            backgroundColor: kBlackColor,
+                            iconBackgroundColor: kWhiteColor,
+                            trailingIconColor: kWhiteColor,
+                            textStyle: textTheme.titleMedium?.copyWith(
+                              color: kWhiteColor,
+                            ),
+                            title: LocaleKeys.share_app_earn_reward.tr(),
                             onTap: () async {
                               CustomBottomSheet.show(
                                 globalAppRouter
@@ -579,18 +628,18 @@ class ListsView extends StatelessWidget {
                         startWithTwo: false,
                         children: <Widget>[
                           PatternGridTile(
-                            icon: Icons.gavel,
-                            title: LocaleKeys.terms_and_conditions.tr(),
-                            onTap: () => context.pushRoute(
-                              const TermsAndConditionsRoute(),
-                            ),
-                          ),
-                          PatternGridTile(
                             icon: Icons.call_outlined,
                             title: LocaleKeys.contact_us.tr(),
                             onTap: () async => launchUrl(
                               Uri.parse(AppStrings.whatsappContactUrl),
                               mode: LaunchMode.externalApplication,
+                            ),
+                          ),
+                          PatternGridTile(
+                            icon: Icons.gavel,
+                            title: LocaleKeys.terms_and_conditions.tr(),
+                            onTap: () => context.pushRoute(
+                              const TermsAndConditionsRoute(),
                             ),
                           ),
                           PatternGridTile(

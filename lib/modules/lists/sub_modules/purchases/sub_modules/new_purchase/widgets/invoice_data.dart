@@ -711,6 +711,10 @@ class _InvoiceDataState extends State<InvoiceData>
                                               BuildContext context,
                                               NewPurchaseState state,
                                             ) => DialPicker(
+                                              favoriteCountries:
+                                                  CountryPreferencesService
+                                                      .instance
+                                                      .favoriteCountries,
                                               listenable:
                                                   CountryPreferencesService
                                                       .instance,

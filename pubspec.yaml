@@ -110,6 +110,7 @@ dependencies:
   slide_countdown: ^2.0.3-dev.2
   gradient_borders: ^1.0.2
   blurrycontainer: ^2.1.0
+  animated_toggle_switch: ^0.8.5
 
   # Networking Libraries
   dio: ^5.7.0
