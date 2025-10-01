@@ -37,25 +37,20 @@ class _ClientFormState extends State<ClientForm> {
 
   @override
   Widget build(BuildContext context) {
-    late final TextStyle? fieldLabelTextStyle =
-        context.textTheme.bodyLarge?.copyWith(color: kBlackColor900);
+    late final TextStyle? fieldLabelTextStyle = context.textTheme.bodyLarge
+        ?.copyWith(color: kBlackColor900);
 
     return Form(
       key: widget.clientFormKey,
       child: BlocBuilder<NewReservationCubit, NewReservationState>(
-        buildWhen: (
-          NewReservationState previous,
-          NewReservationState current,
-        ) =>
-            previous.requestStatus != current.requestStatus ||
-            previous.selectedCountry != current.selectedCountry ||
-            previous.clients != current.clients ||
-            previous.client != current.client ||
-            previous.isClintDataEnabled != current.isClintDataEnabled,
-        builder: (
-          BuildContext context,
-          NewReservationState state,
-        ) {
+        buildWhen:
+            (NewReservationState previous, NewReservationState current) =>
+                previous.requestStatus != current.requestStatus ||
+                previous.selectedCountry != current.selectedCountry ||
+                previous.clients != current.clients ||
+                previous.client != current.client ||
+                previous.isClintDataEnabled != current.isClintDataEnabled,
+        builder: (BuildContext context, NewReservationState state) {
           final intl_countries.Country? selectedCountrySettings =
               state.selectedCountry.intlCountry;
           final bool isLoading = state.requestStatus.isLoading;
@@ -80,65 +75,63 @@ class _ClientFormState extends State<ClientForm> {
                 itemSorter: (Client? a, Client? b) => a?.name == b?.name
                     ? 0
                     : (a?.name?.length ?? 0) > (b?.name?.length ?? 0)
-                        ? -1
-                        : 1,
+                    ? -1
+                    : 1,
                 itemSubmitted: (Client? value) {
                   widget.clientNameController.text = value?.name ?? '';
                   widget.clientPhoneController.text = value?.phoneNumber ?? '';
 
                   final Country? extractedCountry =
-                      CountryParser.tryParsePhoneCode(
-                    value?.dialCode ?? '',
-                  );
+                      CountryParser.tryParsePhoneCode(value?.dialCode ?? '');
 
                   if (extractedCountry != null) {
-                    _newReservationCubit.setClientDialCode(
-                      extractedCountry,
-                    );
+                    _newReservationCubit.setClientDialCode(extractedCountry);
                   }
 
                   _newReservationCubit.setClient(value);
                   return value;
                 },
                 itemFilter: (Client? suggestion, String input) {
-                  final String namePattern =
-                      (suggestion?.name ?? '').toLowerCase();
+                  final String namePattern = (suggestion?.name ?? '')
+                      .toLowerCase();
                   input = input.toLowerCase();
 
                   return namePattern.contains(input);
                 },
                 itemBuilder: (BuildContext context, Client? suggestion) =>
                     Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 12,
-                      horizontal: 18,
-                    ),
-                    child: RichText(
                       textDirection: TextDirection.ltr,
-                      textAlign: TextAlign.left,
-                      text: TextSpan(
-                        style: context.textTheme.bodyLarge,
-                        children: <TextSpan>[
-                          TextSpan(
-                            text:
-                                suggestion?.fullPhoneNumber.formatPhoneNumber ??
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                          horizontal: 18,
+                        ),
+                        child: RichText(
+                          textDirection: TextDirection.ltr,
+                          textAlign: TextAlign.left,
+                          text: TextSpan(
+                            style: context.textTheme.bodyLarge,
+                            children: <TextSpan>[
+                              TextSpan(
+                                text:
+                                    suggestion
+                                        ?.fullPhoneNumber
+                                        .formatPhoneNumber ??
                                     '',
+                              ),
+                              TextSpan(
+                                text:
+                                    (suggestion?.phoneNumber.isNotBlank ??
+                                        false)
+                                    ? ' | '
+                                    : '',
+                              ),
+                              TextSpan(text: suggestion?.name ?? ''),
+                            ],
                           ),
-                          TextSpan(
-                            text: (suggestion?.phoneNumber.isNotBlank ?? false)
-                                ? ' | '
-                                : '',
-                          ),
-                          TextSpan(
-                            text: suggestion?.name ?? '',
-                          ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ),
                 labelWidget: RichText(
                   text: TextSpan(
                     text: LocaleKeys.client_name.tr(),
@@ -164,8 +157,9 @@ class _ClientFormState extends State<ClientForm> {
                 child: CustomAutoCompleteTextField<Client?>(
                   enabled: !state.requestStatus.isLoading,
                   maxLength: selectedCountrySettings?.maxLength ?? 0,
-                  errorText:
-                      LocaleKeys.you_must_enter_the_phone_number_correctly.tr(),
+                  errorText: LocaleKeys
+                      .you_must_enter_the_phone_number_correctly
+                      .tr(),
                   controller: widget.clientPhoneController,
                   errorTextDirection: context.isRtl ? TextDirection.rtl : null,
                   suggestions: state.clients,
@@ -188,22 +182,20 @@ class _ClientFormState extends State<ClientForm> {
                   itemSorter: (Client? a, Client? b) => a?.name == b?.name
                       ? 0
                       : (a?.name?.length ?? 0) > (b?.name?.length ?? 0)
-                          ? -1
-                          : 1,
+                      ? -1
+                      : 1,
                   itemSubmitted: (Client? value) {
                     widget.clientPhoneController.text =
                         value?.phoneNumber ?? '';
                     widget.clientNameController.text = value?.name ?? '';
 
                     final Country? extractedCountry =
-                        CountryParser.tryParsePhoneCode(
-                      value?.dialCode ?? '',
-                    );
+                        CountryParser.tryParsePhoneCode(value?.dialCode ?? '');
 
                     if (extractedCountry != null) {
                       context.read<NewReservationCubit>().setClientDialCode(
-                            extractedCountry,
-                          );
+                        extractedCountry,
+                      );
                     }
 
                     context.read<NewReservationCubit>().setClient(value);
@@ -217,37 +209,38 @@ class _ClientFormState extends State<ClientForm> {
                   },
                   itemBuilder: (BuildContext context, Client? suggestion) =>
                       Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 12,
-                        horizontal: 18,
-                      ),
-                      child: RichText(
                         textDirection: TextDirection.ltr,
-                        textAlign: TextAlign.left,
-                        text: TextSpan(
-                          style: context.textTheme.bodyLarge,
-                          children: <TextSpan>[
-                            TextSpan(
-                              text: suggestion
-                                      ?.fullPhoneNumber.formatPhoneNumber ??
-                                  '',
-                            ),
-                            TextSpan(
-                              text:
-                                  (suggestion?.phoneNumber.isNotBlank ?? false)
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 12,
+                            horizontal: 18,
+                          ),
+                          child: RichText(
+                            textDirection: TextDirection.ltr,
+                            textAlign: TextAlign.left,
+                            text: TextSpan(
+                              style: context.textTheme.bodyLarge,
+                              children: <TextSpan>[
+                                TextSpan(
+                                  text:
+                                      suggestion
+                                          ?.fullPhoneNumber
+                                          .formatPhoneNumber ??
+                                      '',
+                                ),
+                                TextSpan(
+                                  text:
+                                      (suggestion?.phoneNumber.isNotBlank ??
+                                          false)
                                       ? ' | '
                                       : '',
+                                ),
+                                TextSpan(text: suggestion?.name ?? ''),
+                              ],
                             ),
-                            TextSpan(
-                              text: suggestion?.name ?? '',
-                            ),
-                          ],
+                          ),
                         ),
                       ),
-                    ),
-                  ),
                   labelWidget: RichText(
                     text: TextSpan(
                       text: LocaleKeys.phone_number.tr(),
@@ -255,9 +248,7 @@ class _ClientFormState extends State<ClientForm> {
                       children: const <InlineSpan>[
                         TextSpan(
                           text: ' *',
-                          style: TextStyle(
-                            color: kRedColor,
-                          ),
+                          style: TextStyle(color: kRedColor),
                         ),
                       ],
                     ),
@@ -270,24 +261,32 @@ class _ClientFormState extends State<ClientForm> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: <Widget>[
                           BlocBuilder<NewReservationCubit, NewReservationState>(
-                            buildWhen: (
-                              NewReservationState previous,
-                              NewReservationState current,
-                            ) =>
-                                previous.selectedCountry !=
-                                current.selectedCountry,
-                            builder: (
-                              BuildContext context,
-                              NewReservationState state,
-                            ) =>
-                                DialPicker(
-                              selectedCountry: state.selectedCountry,
-                              onSelectCountry: (Country country) {
-                                context
-                                    .read<NewReservationCubit>()
-                                    .setClientDialCode(country);
-                              },
-                            ),
+                            buildWhen:
+                                (
+                                  NewReservationState previous,
+                                  NewReservationState current,
+                                ) =>
+                                    previous.selectedCountry !=
+                                    current.selectedCountry,
+                            builder:
+                                (
+                                  BuildContext context,
+                                  NewReservationState state,
+                                ) => DialPicker(
+                                  listenable:
+                                      CountryPreferencesService.instance,
+                                  favoriteCountries: CountryPreferencesService
+                                      .instance
+                                      .favoriteCountries,
+                                  selectedCountry: state.selectedCountry,
+                                  onSelectCountry: (Country country) {
+                                    context
+                                        .read<NewReservationCubit>()
+                                        .setClientDialCode(country);
+                                    CountryPreferencesService.instance
+                                        .moveToTop(country.countryCode);
+                                  },
+                                ),
                           ),
                           const VerticalDivider(
                             width: 3,

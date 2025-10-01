@@ -1042,15 +1042,9 @@
   "premium_sheet_description": "يمكنك الحصول على هذه الميزة عند الاشتراك",
   "salon_profile_completed_successfully": "تم إكمال ملف الصالون بنجاح",
   "request_failed": "فشل الطلب",
-  "plan_access_reason_desc": "تجميع إعدادات الخطة في الويب يحسن الأمان ويوفر عرضاً موحداً لسجل الفوترة.",
+  "plan_access_reason_desc": "إذا كان لديك اشتراك على الويب، يمكنك عرض أو إدارة اشتراكك.",
   "plan_access_how_title": "خطوات الوصول",
   "plan_access_how_step1": "1. اضغط (إدارة الاشتراك).",
   "plan_access_how_step2": "2. سجّل الدخول بنفس رقم الجوال.",
-  "plan_access_how_step3": "3. افتح قسم (الخطة والفوترة) للاطلاع أو ضبط الإعدادات.",
-  "plan_access_privacy_title": "بياناتك آمنة",
-  "plan_access_privacy_desc": "يتم تنفيذ التغييرات عبر اتصال مشفر وبنية موثوقة.",
-  "plan_access_tips_title": "نصائح",
-  "plan_access_tip_monitor": "تحقق من تاريخ التجديد دورياً.",
-  "plan_access_tip_update_billing": "حافظ على دقة معلومات الدفع.",
-  "plan_access_tip_support": "استخدم الدعم داخل البوابة عند الحاجة."
+  "plan_access_how_step3": "3. افتح قسم (إدارة الصالون) للاطلاع أو ضبط الإعدادات."
 }

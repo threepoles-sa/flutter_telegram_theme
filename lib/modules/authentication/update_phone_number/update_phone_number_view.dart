@@ -13,6 +13,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/authentication/update_phone_number/cubit/update_phone_number_cubit.dart';
+import 'package:salon_template/services/country_preferences_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -32,8 +33,9 @@ class UpdatePhoneNumberView extends StatelessWidget {
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
   final AppServices appServices = GetIt.I<AppServices>();
   late final User user = appServices.user ?? kNullUser;
-  final EventSender? eventSender =
-      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+  final EventSender? eventSender = GetIt.I.isRegistered<EventSender>()
+      ? GetIt.I<EventSender>()
+      : null;
 
   UpdatePhoneNumberView({this.onPhoneNumberUpdated, super.key});
 
@@ -48,9 +50,7 @@ class UpdatePhoneNumberView extends StatelessWidget {
         statusBarColor: Colors.transparent,
       ),
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(LocaleKeys.update_phone_number.tr()),
-        ),
+        appBar: AppBar(title: Text(LocaleKeys.update_phone_number.tr())),
         body: BlocProvider<UpdatePhoneNumberCubit>(
           create: (BuildContext context) => UpdatePhoneNumberCubit(
             user: user,
@@ -59,10 +59,7 @@ class UpdatePhoneNumberView extends StatelessWidget {
             eventSender: eventSender,
           ),
           child: Padding(
-            padding: kScaffoldPadding.copyWith(
-              top: 0,
-              bottom: 0,
-            ),
+            padding: kScaffoldPadding.copyWith(top: 0, bottom: 0),
             child: ListView(
               padding: kVerticalListViewPadding,
               children: <Widget>[
@@ -71,7 +68,7 @@ class UpdatePhoneNumberView extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 60.0),
                   child: Center(
                     child: // App logo
-                        Image.asset(
+                    Image.asset(
                       AppStrings.appLogo,
                       width: 150,
                       height: 150,
@@ -84,103 +81,126 @@ class UpdatePhoneNumberView extends StatelessWidget {
                   key: formKey,
                   child: Directionality(
                     textDirection: TextDirection.ltr,
-                    child: BlocBuilder<UpdatePhoneNumberCubit,
-                        UpdatePhoneNumberState>(
+                    child: BlocBuilder<UpdatePhoneNumberCubit, UpdatePhoneNumberState>(
                       builder:
                           (BuildContext context, UpdatePhoneNumberState state) {
-                        final intl_countries.Country? selectedCountrySettings =
-                            state.selectedCountry.intlCountry;
+                            final intl_countries.Country?
+                            selectedCountrySettings =
+                                state.selectedCountry.intlCountry;
 
-                        return BorderlessTextField(
-                          controller: phoneNumberController,
-                          keyboardType: TextInputType.phone,
-                          maxLength: selectedCountrySettings?.maxLength ?? 0,
-                          inputFormatters: kPhoneNumberFormatter,
-                          enabled: !state.status.isLoading,
-                          labelWidget: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              // Red asterisk
-                              const Text(
-                                '* ',
-                                style: TextStyle(
-                                  color: kRedColor,
-                                  fontSize: 16,
-                                ),
-                              ),
-                              Text(
-                                LocaleKeys.phone_number.tr(),
-                                style: textTheme.bodyLarge?.copyWith(
-                                  color: kBlackColor900,
-                                ),
-                              ),
-                            ],
-                          ),
-                          prefixWidget: Padding(
-                            padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
-                            child: IntrinsicHeight(
-                              child: Row(
-                                spacing: 6,
-                                crossAxisAlignment: CrossAxisAlignment.center,
+                            return BorderlessTextField(
+                              controller: phoneNumberController,
+                              keyboardType: TextInputType.phone,
+                              maxLength:
+                                  selectedCountrySettings?.maxLength ?? 0,
+                              inputFormatters: kPhoneNumberFormatter,
+                              enabled: !state.status.isLoading,
+                              labelWidget: Row(
+                                mainAxisSize: MainAxisSize.min,
                                 children: <Widget>[
-                                  // Dial code
-                                  BlocBuilder<UpdatePhoneNumberCubit,
-                                      UpdatePhoneNumberState>(
-                                    buildWhen: (
-                                      UpdatePhoneNumberState previous,
-                                      UpdatePhoneNumberState current,
-                                    ) =>
-                                        previous.selectedCountry !=
-                                        current.selectedCountry,
-                                    builder: (
-                                      BuildContext context,
-                                      UpdatePhoneNumberState state,
-                                    ) =>
-                                        DialPicker(
-                                      selectedCountry: state.selectedCountry,
-                                      onSelectCountry: (Country country) =>
-                                          context
-                                              .read<UpdatePhoneNumberCubit>()
-                                              .setSelectedCountry(
-                                                country,
-                                              ),
+                                  // Red asterisk
+                                  const Text(
+                                    '* ',
+                                    style: TextStyle(
+                                      color: kRedColor,
+                                      fontSize: 16,
                                     ),
                                   ),
-
-                                  // Divider
-                                  const VerticalDivider(
-                                    width: 3,
-                                    endIndent: 2,
-                                    indent: 2,
-                                    color: kBlackColor,
+                                  Text(
+                                    LocaleKeys.phone_number.tr(),
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: kBlackColor900,
+                                    ),
                                   ),
                                 ],
                               ),
-                            ),
-                          ),
-                          validator: (String? value) {
-                            final String? lengthError =
-                                FormValidator.phoneNumber(
-                              value: value,
-                              length: selectedCountrySettings?.maxLength ?? 0,
-                              message: LocaleKeys
-                                  .you_must_enter_the_phone_number_correctly
-                                  .tr(),
-                            );
-                            if (lengthError != null) {
-                              return lengthError;
-                            }
+                              prefixWidget: Padding(
+                                padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
+                                child: IntrinsicHeight(
+                                  child: Row(
+                                    spacing: 6,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: <Widget>[
+                                      // Dial code
+                                      BlocBuilder<
+                                        UpdatePhoneNumberCubit,
+                                        UpdatePhoneNumberState
+                                      >(
+                                        buildWhen:
+                                            (
+                                              UpdatePhoneNumberState previous,
+                                              UpdatePhoneNumberState current,
+                                            ) =>
+                                                previous.selectedCountry !=
+                                                current.selectedCountry,
+                                        builder:
+                                            (
+                                              BuildContext context,
+                                              UpdatePhoneNumberState state,
+                                            ) => DialPicker(
+                                              listenable:
+                                                  CountryPreferencesService
+                                                      .instance,
+                                              favoriteCountries:
+                                                  CountryPreferencesService
+                                                      .instance
+                                                      .favoriteCountries,
+                                              selectedCountry:
+                                                  state.selectedCountry,
+                                              onSelectCountry:
+                                                  (Country country) {
+                                                    context
+                                                        .read<
+                                                          UpdatePhoneNumberCubit
+                                                        >()
+                                                        .setSelectedCountry(
+                                                          country,
+                                                        );
+                                                    CountryPreferencesService
+                                                        .instance
+                                                        .moveToTop(
+                                                          country.countryCode,
+                                                        );
+                                                  },
+                                            ),
+                                      ),
 
-                            return value == user.phoneNumber &&
-                                    user.dialCode ==
-                                        state.selectedCountry.phoneCode
-                                ? LocaleKeys
-                                    .you_must_enter_a_different_phone_number
-                                    .tr()
-                                : null;
+                                      // Divider
+                                      const VerticalDivider(
+                                        width: 3,
+                                        endIndent: 2,
+                                        indent: 2,
+                                        color: kBlackColor,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              validator: (String? value) {
+                                final String?
+                                lengthError = FormValidator.phoneNumber(
+                                  value: value,
+                                  length:
+                                      selectedCountrySettings?.maxLength ?? 0,
+                                  message: LocaleKeys
+                                      .you_must_enter_the_phone_number_correctly
+                                      .tr(),
+                                );
+                                if (lengthError != null) {
+                                  return lengthError;
+                                }
+
+                                return value == user.phoneNumber &&
+                                        user.dialCode ==
+                                            state.selectedCountry.phoneCode
+                                    ? LocaleKeys
+                                          .you_must_enter_a_different_phone_number
+                                          .tr()
+                                    : null;
+                              },
+                            );
                           },
-                        );
-                      },
                     ),
                   ),
                 ),
@@ -188,38 +208,44 @@ class UpdatePhoneNumberView extends StatelessWidget {
                 // Submit button
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 30),
-                  child: BlocBuilder<UpdatePhoneNumberCubit,
-                      UpdatePhoneNumberState>(
-                    builder:
-                        (BuildContext context, UpdatePhoneNumberState state) =>
-                            IndicatorButton(
-                      isLoading: state.status.isLoading,
-                      onPressed: () async =>
-                          (formKey.currentState?.validate() ?? false) &&
-                                  !state.status.isLoading
-                              ? context
-                                  .read<UpdatePhoneNumberCubit>()
-                                  .sendVerificationCode(
-                                    context: context,
-                                    phoneNumber: phoneNumberController.text,
-                                    onOtpValidated: (User user) {
-                                      if (onPhoneNumberUpdated != null) {
-                                        onPhoneNumberUpdated!(user);
-                                      }
-                                      context.router.maybePop();
+                  child:
+                      BlocBuilder<
+                        UpdatePhoneNumberCubit,
+                        UpdatePhoneNumberState
+                      >(
+                        builder:
+                            (
+                              BuildContext context,
+                              UpdatePhoneNumberState state,
+                            ) => IndicatorButton(
+                              isLoading: state.status.isLoading,
+                              onPressed: () async =>
+                                  (formKey.currentState?.validate() ?? false) &&
+                                      !state.status.isLoading
+                                  ? context
+                                        .read<UpdatePhoneNumberCubit>()
+                                        .sendVerificationCode(
+                                          context: context,
+                                          phoneNumber:
+                                              phoneNumberController.text,
+                                          onOtpValidated: (User user) {
+                                            if (onPhoneNumberUpdated != null) {
+                                              onPhoneNumberUpdated!(user);
+                                            }
+                                            context.router.maybePop();
 
-                                      context.showSuccessSnackBar(
-                                        message: LocaleKeys
-                                            .phone_number_updated_successfully
-                                            .tr(),
-                                      );
-                                    },
-                                  )
-                              : null,
-                      text: LocaleKeys.send_otp.tr(),
-                      onLoadingText: LocaleKeys.sending_otp.tr(),
-                    ),
-                  ),
+                                            context.showSuccessSnackBar(
+                                              message: LocaleKeys
+                                                  .phone_number_updated_successfully
+                                                  .tr(),
+                                            );
+                                          },
+                                        )
+                                  : null,
+                              text: LocaleKeys.send_otp.tr(),
+                              onLoadingText: LocaleKeys.sending_otp.tr(),
+                            ),
+                      ),
                 ),
               ],
             ),

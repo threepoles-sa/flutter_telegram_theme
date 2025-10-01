@@ -20,6 +20,7 @@ import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/modules/app/app.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
+import 'package:salon_template/services/country_preferences_service.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/hive/hive_registrar.g.dart' as sharik_hive;
@@ -36,41 +37,33 @@ void main() async {
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   Directory? appDocDir;
 
-
   // Ensure that the necessary dependencies are initialized.
-  await Future.wait(
-    <Future<void>>[
-      EasyLocalization.ensureInitialized(),
-      AppNotificationsServices.init(),
-      getApplicationDocumentsDirectory().then(
-        (Directory directory) {
-          appDocDir = directory;
-        },
-      ),
-      Firebase.initializeApp().then(
-        (FirebaseApp value) async {
-          final FirebaseRemoteConfig remoteConfig =
-              FirebaseRemoteConfig.instance;
-          await remoteConfig.setConfigSettings(
-            RemoteConfigSettings(
-              fetchTimeout: const Duration(seconds: 10),
-              minimumFetchInterval: const Duration(minutes: 1),
-            ),
-          );
+  await Future.wait(<Future<void>>[
+    EasyLocalization.ensureInitialized(),
+    AppNotificationsServices.init(),
+    CountryPreferencesService.instance.initialize(),
+    getApplicationDocumentsDirectory().then((Directory directory) {
+      appDocDir = directory;
+    }),
+    Firebase.initializeApp().then((FirebaseApp value) async {
+      final FirebaseRemoteConfig remoteConfig = FirebaseRemoteConfig.instance;
+      await remoteConfig.setConfigSettings(
+        RemoteConfigSettings(
+          fetchTimeout: const Duration(seconds: 10),
+          minimumFetchInterval: const Duration(minutes: 1),
+        ),
+      );
 
-          final bool isConnected =
-              await ConnectivityHelper.instance.isConnected();
-          if (isConnected) {
-            try {
-              await remoteConfig.fetchAndActivate();
-            } catch (_) {}
-          }
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (isConnected) {
+        try {
+          await remoteConfig.fetchAndActivate();
+        } catch (_) {}
+      }
 
-          _setupConnectivityListener(remoteConfig);
-        },
-      ),
-    ],
-  );
+      _setupConnectivityListener(remoteConfig);
+    }),
+  ]);
 
   if (appDocDir != null) {
     Hive.init(appDocDir?.path);
@@ -98,20 +91,16 @@ void main() async {
   );
 
   void startApp() => runApp(
-        DefaultAssetBundle(
-          bundle: SentryAssetBundle(),
-          child: EasyLocalization(
-            supportedLocales: const <Locale>[kArLocale, kEnLocale],
-            fallbackLocale: kEnLocale,
-            path: 'assets/translations',
-            child: LanguageResolverInitializer(
-              child: MyApp(
-                appRouter: appRouter,
-              ),
-            ),
-          ),
-        ),
-      );
+    DefaultAssetBundle(
+      bundle: SentryAssetBundle(),
+      child: EasyLocalization(
+        supportedLocales: const <Locale>[kArLocale, kEnLocale],
+        fallbackLocale: kEnLocale,
+        path: 'assets/translations',
+        child: LanguageResolverInitializer(child: MyApp(appRouter: appRouter)),
+      ),
+    ),
+  );
 
   // If the app is in debug mode, start the app without Sentry.
   if (kDebugMode) {
@@ -146,27 +135,26 @@ void _setupConnectivityListener(FirebaseRemoteConfig remoteConfig) {
   DateTime? lastFetchAttempt;
   bool wasOffline = false;
 
-  ConnectivityHelper.instance.connectivityStream.listen(
-    (List<ConnectivityResult> results) async {
-      final bool isConnected =
-          results.isNotEmpty && !results.contains(ConnectivityResult.none);
+  ConnectivityHelper.instance.connectivityStream.listen((
+    List<ConnectivityResult> results,
+  ) async {
+    final bool isConnected =
+        results.isNotEmpty && !results.contains(ConnectivityResult.none);
 
-      if (isConnected && wasOffline) {
-        wasOffline = false;
-        await Future.delayed(const Duration(seconds: 2));
+    if (isConnected && wasOffline) {
+      wasOffline = false;
+      await Future.delayed(const Duration(seconds: 2));
 
-        final DateTime now = DateTime.now();
-        if (lastFetchAttempt == null ||
-            now.difference(lastFetchAttempt!).inMinutes >= 5) {
-          try {
-            await remoteConfig.fetchAndActivate();
-            lastFetchAttempt = now;
-          } catch (_) {}
-        }
-      } else if (!isConnected) {
-        wasOffline = true;
+      final DateTime now = DateTime.now();
+      if (lastFetchAttempt == null ||
+          now.difference(lastFetchAttempt!).inMinutes >= 5) {
+        try {
+          await remoteConfig.fetchAndActivate();
+          lastFetchAttempt = now;
+        } catch (_) {}
       }
-    },
-    onError: (_) {},
-  );
+    } else if (!isConnected) {
+      wasOffline = true;
+    }
+  }, onError: (_) {});
 }

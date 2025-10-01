@@ -711,14 +711,26 @@ class _InvoiceDataState extends State<InvoiceData>
                                               BuildContext context,
                                               NewPurchaseState state,
                                             ) => DialPicker(
+                                              listenable:
+                                                  CountryPreferencesService
+                                                      .instance,
                                               selectedCountry:
                                                   state.selectedCountry,
                                               onSelectCountry:
-                                                  (Country country) => context
-                                                      .read<NewPurchaseCubit>()
-                                                      .setSupplierDialCode(
-                                                        country,
-                                                      ),
+                                                  (Country country) {
+                                                    context
+                                                        .read<
+                                                          NewPurchaseCubit
+                                                        >()
+                                                        .setSupplierDialCode(
+                                                          country,
+                                                        );
+                                                    CountryPreferencesService
+                                                        .instance
+                                                        .moveToTop(
+                                                          country.countryCode,
+                                                        );
+                                                  },
                                             ),
                                       ),
 

@@ -69,35 +69,6 @@ class SubscriptionsBody extends StatelessWidget {
                       style: bodyStyle,
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  _SectionTitle(
-                    text: LocaleKeys.plan_access_privacy_title.tr(),
-                    style: sectionStyle,
-                  ),
-                  Text(
-                    LocaleKeys.plan_access_privacy_desc.tr(),
-                    style: bodyStyle,
-                  ),
-                  const SizedBox(height: 24),
-                  _SectionTitle(
-                    text: LocaleKeys.plan_access_tips_title.tr(),
-                    style: sectionStyle,
-                  ),
-                  _TipItem(
-                    icon: Icons.event_available,
-                    text: LocaleKeys.plan_access_tip_monitor.tr(),
-                    textStyle: bodyStyle,
-                  ),
-                  _TipItem(
-                    icon: Icons.account_balance_wallet_outlined,
-                    text: LocaleKeys.plan_access_tip_update_billing.tr(),
-                    textStyle: bodyStyle,
-                  ),
-                  _TipItem(
-                    icon: Icons.support_agent_outlined,
-                    text: LocaleKeys.plan_access_tip_support.tr(),
-                    textStyle: bodyStyle,
-                  ),
                 ],
               ),
             ),
