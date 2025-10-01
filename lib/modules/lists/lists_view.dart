@@ -860,7 +860,7 @@ class _SetupSegmentsRow extends StatelessWidget {
                 (totalWidth - gap * (metas.length - 1)) / metas.length;
             return Container(
               height: 14,
-              color: kWhiteColor, // background forms the gap color
+              color: kTransparent, // background forms the gap color
               child: Stack(
                 children: <Widget>[
                   for (int i = 0; i < metas.length; i++)

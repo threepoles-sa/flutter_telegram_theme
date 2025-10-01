@@ -21,7 +21,6 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/invoice_helper.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
-import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -1655,17 +1654,24 @@ class CustomBottomSheet {
 
                                 return GestureDetector(
                                   onTap: () {
+                                    final int year = int.parse(
+                                      selectedYear.text,
+                                    );
+                                    final int monthIndex = index + 1;
+                                    final DateTime monthStart = DateTime(
+                                      year,
+                                      monthIndex,
+                                      1,
+                                    );
+                                    final DateTime monthEnd = DateTime(
+                                      year,
+                                      monthIndex + 1,
+                                      1,
+                                    ).subtract(const Duration(days: 1));
+
                                     dateRange = PickerDateRange(
-                                      DateTime.now().copyWith(
-                                        month: index + 1,
-                                        day: 1,
-                                        year: int.parse(selectedYear.text),
-                                      ),
-                                      DateTime.now().copyWith(
-                                        month: index + 1,
-                                        day: 30,
-                                        year: int.parse(selectedYear.text),
-                                      ),
+                                      monthStart,
+                                      monthEnd,
                                     );
 
                                     currentIsAllMonthsSelected = false;
@@ -1798,6 +1804,10 @@ class CustomBottomSheet {
                           DateTime? endDate =
                               dateRangeController.selectedRange?.endDate;
 
+                          if (currentIsDateFilterFixed) {
+                            startDate = (dateRange?.startDate) ?? startDate;
+                            endDate = (dateRange?.endDate) ?? endDate;
+                          }
                           logger.i(
                             'Start date: $startDate\nEnd date: $endDate',
                           );
