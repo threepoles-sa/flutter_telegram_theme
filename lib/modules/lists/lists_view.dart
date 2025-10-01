@@ -502,7 +502,7 @@ class ListsView extends StatelessWidget {
                                           current: isQuickLoginEnabled,
                                           first: false,
                                           second: true,
-                                          spacing: 0,
+                                          spacing: -10,
                                           height: 32,
                                           borderWidth: 0,
                                           indicatorSize: const Size(32, 32),
