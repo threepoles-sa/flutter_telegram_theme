@@ -8,7 +8,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -558,28 +557,26 @@ class ListsView extends StatelessWidget {
                                                   bool
                                                 >
                                                 global,
-                                              ) =>
-                                                  LoadingAnimationWidget.waveDots(
-                                                    color: kWhiteColor,
-                                                    size: 18,
-                                                  ),
+                                              ) => const Padding(
+                                                padding: EdgeInsets.all(6),
+                                                child:
+                                                    CircularProgressIndicator(
+                                                      color: kWhiteColor,
+                                                    ),
+                                              ),
                                           onChanged: st.requestStatus.isLoading
                                               ? null
-                                              : (bool value) {
-                                                  // Return the future directly to show loading immediately
-                                                  return _updateQuickLogin(
-                                                    context: ctx,
-                                                    cubit: ctx
-                                                        .read<
-                                                          AppSettingsCubit
-                                                        >(),
-                                                    newValue: value,
-                                                    phone: !kIsWeb
-                                                        ? (user.phoneNumber ??
-                                                              '')
-                                                        : '',
-                                                  );
-                                                },
+                                              : (
+                                                  bool value,
+                                                ) => _updateQuickLogin(
+                                                  context: ctx,
+                                                  cubit: ctx
+                                                      .read<AppSettingsCubit>(),
+                                                  newValue: value,
+                                                  phone: !kIsWeb
+                                                      ? (user.phoneNumber ?? '')
+                                                      : '',
+                                                ),
                                         ),
                                       );
                                     },
