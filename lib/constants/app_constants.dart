@@ -117,7 +117,7 @@ const Color kPrimaryColor200 = Color(0xFFDEEDEB);
 const Color kPrimaryColor300 = Color(0xFFD3E7E4);
 const Color kPrimaryColorBrighterOld = Color(0xFFE3F6FA);
 const Color kPrimaryColorBrighter = kLightGreenColor;
-const Color kPrimaryColorDark = Color(0xFFAFFFCE);
+const Color kPrimaryColorDark = kDarkGreenColor;
 
 // Secondary colors
 const Color kSecondaryColor = kDarkWhiteColor;

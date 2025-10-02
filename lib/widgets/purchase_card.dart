@@ -176,10 +176,10 @@ class PurchaseCard extends StatelessWidget {
                                       vertical: 6,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: kPrimaryColor.withAlpha(25),
+                                      color: kBlueColor.withAlpha(25),
                                       borderRadius: BorderRadius.circular(20),
                                       border: Border.all(
-                                        color: kPrimaryColor.withAlpha(25),
+                                        color: kBlueColor.withAlpha(51),
                                         width: 1,
                                       ),
                                     ),
@@ -189,12 +189,12 @@ class PurchaseCard extends StatelessWidget {
                                         const Icon(
                                           Icons.local_offer,
                                           size: 14,
-                                          color: kPrimaryColor,
+                                          color: kBlueColor,
                                         ),
                                         Text(
                                           product.name,
                                           style: textTheme.labelLarge!.copyWith(
-                                            color: kPrimaryColor,
+                                            color: kBlueColor,
                                           ),
                                         ),
                                       ],
@@ -215,20 +215,20 @@ class PurchaseCard extends StatelessWidget {
                                   decoration: BoxDecoration(
                                     gradient: LinearGradient(
                                       colors: <Color>[
-                                        kGrayColor500.withAlpha(25),
-                                        kGrayColor500.withAlpha(13),
+                                        kPrimaryColor.withAlpha(25),
+                                        kBlueColor.withAlpha(13),
                                       ],
                                       begin: Alignment.topLeft,
                                       end: Alignment.bottomRight,
                                     ),
                                     borderRadius: BorderRadius.circular(1000),
                                     border: Border.all(
-                                      color: kGrayColor500.withAlpha(77),
+                                      color: kPrimaryColor.withAlpha(77),
                                       width: 1,
                                     ),
                                     boxShadow: <BoxShadow>[
                                       BoxShadow(
-                                        color: kGrayColor500.withAlpha(20),
+                                        color: kPrimaryColor.withAlpha(20),
                                         blurRadius: 4,
                                         offset: const Offset(0, 2),
                                       ),
@@ -237,7 +237,7 @@ class PurchaseCard extends StatelessWidget {
                                   child: Text(
                                     '+$remainingItemCount',
                                     style: textTheme.labelMedium?.copyWith(
-                                      color: kGrayColor500,
+                                      color: kPrimaryColorDark,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
