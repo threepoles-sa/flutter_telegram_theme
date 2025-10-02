@@ -1,9 +1,10 @@
+import 'dart:io' show Platform;
+
 import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
-import 'dart:io' show Platform;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
@@ -22,6 +23,7 @@ import 'package:salon_template/helper/salon_setup_helper.dart';
 import 'package:salon_template/helper/welcome_helper.dart';
 import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_repository.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
@@ -79,8 +81,9 @@ class _OtpViewState extends State<OtpView> {
   OTPInteractor? _otpInteractor;
   final int otpLength = 6;
   final ShareekEventTags eventTags = ShareekEventTags.instance;
-  final EventSender? eventSender =
-      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+  final EventSender? eventSender = GetIt.I.isRegistered<EventSender>()
+      ? GetIt.I<EventSender>()
+      : null;
 
   /// Check if the current platform is Android and not web
   final bool _isAndroid = Platform.isAndroid;
@@ -119,8 +122,9 @@ class _OtpViewState extends State<OtpView> {
 
   void _startListeningForUserConsent() {
     if (_isAndroid && otpController is OTPTextEditController) {
-      (otpController as OTPTextEditController)
-          .startListenUserConsent(_extractCode);
+      (otpController as OTPTextEditController).startListenUserConsent(
+        _extractCode,
+      );
     }
   }
 
@@ -153,13 +157,13 @@ class _OtpViewState extends State<OtpView> {
     );
 
     final String errorMessage = await context.read<OtpCubit>().validateOtp(
-          context: context,
-          registrationBody: widget.registrationRequestBody,
-          otp: otpController.text,
-          dialCode: widget.dialCode,
-          phoneNumber: widget.phoneNumber,
-          onSuccess: widget.onOtpValidated,
-        );
+      context: context,
+      registrationBody: widget.registrationRequestBody,
+      otp: otpController.text,
+      dialCode: widget.dialCode,
+      phoneNumber: widget.phoneNumber,
+      onSuccess: widget.onOtpValidated,
+    );
 
     if (!context.mounted) {
       return;
@@ -199,20 +203,24 @@ class _OtpViewState extends State<OtpView> {
                     onGetStarted: () async {
                       // Navigate to the lists view
                       // This will be handled by the TabsRouter in the app
-                      final TabsRouter? tabsRouter =
-                          GetIt.I.getSafe<TabsRouter>();
+                      final TabsRouter? tabsRouter = GetIt.I
+                          .getSafe<TabsRouter>();
                       tabsRouter?.globalRouterKey.currentContext?.appRouter
                           .popUntilRoot();
 
-                      if (tabsRouter?.globalRouterKey.currentContext?.appRouter
-                              .currentChild?.name ==
+                      if (tabsRouter
+                              ?.globalRouterKey
+                              .currentContext
+                              ?.appRouter
+                              .currentChild
+                              ?.name ==
                           NavigationBarRoute.name) {
                         tabsRouter?.setActiveIndex(3);
 
                         // Request focus on the lists view
                         // This is necessary to ensure the view is focused when navigating
-                        final ListsCubit? listsCubit =
-                            GetIt.I.getSafe<ListsCubit>();
+                        final ListsCubit? listsCubit = GetIt.I
+                            .getSafe<ListsCubit>();
                         if (listsCubit != null) {
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             listsCubit.scrollToIncompleteSetup();
@@ -226,20 +234,20 @@ class _OtpViewState extends State<OtpView> {
                           );
                         }
                       } else {
-                        final AppServices? appServices =
-                            GetIt.I.getSafe<AppServices>();
+                        final AppServices? appServices = GetIt.I
+                            .getSafe<AppServices>();
                         List<Service>? availableServices;
                         List<User>? availableUsers;
                         final ApiBaseHelper apiBaseHelper =
                             GetIt.I.getSafe<ApiBaseHelper>() ??
-                                ApiBaseHelper.light(Dio());
+                            ApiBaseHelper.light(Dio());
 
                         final ServicesRepository servicesRepository =
                             ServicesRepository(
-                          salonId: appServices?.salon?.id ?? '',
-                          userId: appServices?.user?.id ?? '',
-                          apiBaseHelper: apiBaseHelper,
-                        );
+                              salonId: appServices?.salon?.id ?? '',
+                              userId: appServices?.user?.id ?? '',
+                              apiBaseHelper: apiBaseHelper,
+                            );
                         final UserRepository userRepository = UserRepository(
                           salonId: appServices?.salon?.id ?? '',
                           userId: appServices?.user?.id ?? '',
@@ -247,24 +255,30 @@ class _OtpViewState extends State<OtpView> {
                         );
 
                         await Future.wait(<Future<Null>>[
-                          userRepository.getFilteredUsers(
-                            roles: <String>[
-                              UserRole.specialist.value,
-                              UserRole.supervisor.value,
-                            ],
-                            statuses: <String>[],
-                          ).then((Either<ApiException, List<User>> result) {
-                            availableUsers = result.getOrElse(() => <User>[]);
-                          }),
+                          userRepository
+                              .getFilteredUsers(
+                                roles: <String>[
+                                  UserRole.specialist.value,
+                                  UserRole.supervisor.value,
+                                ],
+                                statuses: <String>[],
+                              )
+                              .then((Either<ApiException, List<User>> result) {
+                                availableUsers = result.getOrElse(
+                                  () => <User>[],
+                                );
+                              }),
                           servicesRepository
                               .getAllServices(
-                            userPreferences: const UserPreferences(),
-                          )
-                              .then(
-                                  (Either<ApiException, List<Service>> result) {
-                            availableServices =
-                                result.getOrElse(() => <Service>[]);
-                          }),
+                                userPreferences: const UserPreferences(),
+                              )
+                              .then((
+                                Either<ApiException, List<Service>> result,
+                              ) {
+                                availableServices = result.getOrElse(
+                                  () => <Service>[],
+                                );
+                              }),
                         ]);
 
                         SalonSetupHelper.showSetupRequiredInfoSheet(
@@ -276,9 +290,7 @@ class _OtpViewState extends State<OtpView> {
                     },
                   );
                 } else if (salon.status.isSubscriptionExpired) {
-                  CustomBottomSheet.showSubscriptionBottomSheet(
-                    context,
-                  );
+                  CustomBottomSheet.showSubscriptionBottomSheet(context);
                 }
               },
             ),
@@ -288,13 +300,16 @@ class _OtpViewState extends State<OtpView> {
         case VerificationPurpose.updateAccount:
         case VerificationPurpose.updatePassword:
           await appRouter.maybePop(
-              // (Route<dynamic> route) {
-              //   logger.i(
-              //       'Route name: ${route.settings.name}\nAccountInformationRoute: ${AccountInformationRoute.name}\nNavigationBarRoute: ${NavigationBarRoute.name}');
-              //   return route.settings.name == AccountInformationRoute.name ||
-              //       route.settings.name == NavigationBarRoute.name;
-              // },
-              );
+            // (Route<dynamic> route) {
+            //   logger.i(
+            //       'Route name: ${route.settings.name}\nAccountInformationRoute: ${AccountInformationRoute.name}\nNavigationBarRoute: ${NavigationBarRoute.name}');
+            //   return route.settings.name == AccountInformationRoute.name ||
+            //       route.settings.name == NavigationBarRoute.name;
+            // },
+          );
+          break;
+        case VerificationPurpose.webAuth:
+          context.pop();
           break;
         case VerificationPurpose.deleteAccount:
           await appRouter.pushAndPopUntil(
@@ -318,10 +333,7 @@ class _OtpViewState extends State<OtpView> {
         ),
       );
       // Show error message.
-      CustomSnackBar.error(
-        context,
-        message: errorMessage,
-      );
+      CustomSnackBar.error(context, message: errorMessage);
     }
   }
 
@@ -337,10 +349,7 @@ class _OtpViewState extends State<OtpView> {
       child: Scaffold(
         appBar: AppBar(
           centerTitle: true,
-          title: Text(
-            LocaleKeys.otp.tr(),
-            textAlign: TextAlign.center,
-          ),
+          title: Text(LocaleKeys.otp.tr(), textAlign: TextAlign.center),
         ),
         body: BlocProvider<OtpCubit>(
           create: (BuildContext context) {
@@ -352,6 +361,11 @@ class _OtpViewState extends State<OtpView> {
                 userId: '',
               ),
               UserRepository(
+                apiBaseHelper: apiBaseHelper,
+                userId: '0',
+                salonId: '0',
+              ),
+              SubscriptionRepository(
                 apiBaseHelper: apiBaseHelper,
                 userId: '0',
                 salonId: '0',
@@ -389,12 +403,12 @@ class _OtpViewState extends State<OtpView> {
                       current.sentOtpCode != previous.sentOtpCode,
                   builder: (BuildContext context, OtpState state) =>
                       SelectableText(
-                    'OTP: ${state.sentOtpCode}',
-                    textAlign: TextAlign.center,
-                    style: textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                        'OTP: ${state.sentOtpCode}',
+                        textAlign: TextAlign.center,
+                        style: textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                 ),
 
               // Subtitle
@@ -461,8 +475,8 @@ class _OtpViewState extends State<OtpView> {
                       ),
                       onChanged: (String value) =>
                           context.read<OtpCubit>().changeButtonStatus(
-                                otpController.text.length == otpLength,
-                              ),
+                            otpController.text.length == otpLength,
+                          ),
                     ),
                   ),
                 ),
@@ -476,15 +490,16 @@ class _OtpViewState extends State<OtpView> {
                     current.requestStatus != previous.requestStatus,
                 builder: (BuildContext context, OtpState state) =>
                     IndicatorButton(
-                  onPressed: () async =>
-                      state.isButtonEnabled && !state.requestStatus.isLoading
+                      onPressed: () async =>
+                          state.isButtonEnabled &&
+                              !state.requestStatus.isLoading
                           ? _submitForm(context)
                           : null,
-                  isLoading: state.requestStatus.isLoading,
-                  isEnabled: state.isButtonEnabled,
-                  text: LocaleKeys.check_otp_code.tr(),
-                  onLoadingText: LocaleKeys.verifying_the_code.tr(),
-                ),
+                      isLoading: state.requestStatus.isLoading,
+                      isEnabled: state.isButtonEnabled,
+                      text: LocaleKeys.check_otp_code.tr(),
+                      onLoadingText: LocaleKeys.verifying_the_code.tr(),
+                    ),
               ),
               kVerticalSpace,
 
@@ -492,67 +507,62 @@ class _OtpViewState extends State<OtpView> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
                 child: BlocBuilder<OtpCubit, OtpState>(
-                  buildWhen: (
-                    OtpState previous,
-                    OtpState current,
-                  ) =>
+                  buildWhen: (OtpState previous, OtpState current) =>
                       current.newOtpStatus != previous.newOtpStatus ||
                       current.counterSec != previous.counterSec,
-                  builder: (
-                    BuildContext context,
-                    OtpState state,
-                  ) =>
+                  builder: (BuildContext context, OtpState state) =>
                       AnimatedSwitcher(
-                    duration: kFastAnimationDuration,
-                    transitionBuilder:
-                        (Widget child, Animation<double> animation) =>
-                            FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0, 1),
-                          end: Offset.zero,
-                        ).animate(animation),
-                        child: child,
-                      ),
-                    ),
-                    child: state.newOtpStatus.isLoading
-                        ? LoadingAnimationWidget.fourRotatingDots(
-                            key: const ValueKey<int>(0),
-                            size: 40,
-                            color: context.appTheme.primaryColor,
-                          )
-                        : state.counterSec < 1
+                        duration: kFastAnimationDuration,
+                        transitionBuilder:
+                            (Widget child, Animation<double> animation) =>
+                                FadeTransition(
+                                  opacity: animation,
+                                  child: SlideTransition(
+                                    position: Tween<Offset>(
+                                      begin: const Offset(0, 1),
+                                      end: Offset.zero,
+                                    ).animate(animation),
+                                    child: child,
+                                  ),
+                                ),
+                        child: state.newOtpStatus.isLoading
+                            ? LoadingAnimationWidget.fourRotatingDots(
+                                key: const ValueKey<int>(0),
+                                size: 40,
+                                color: context.appTheme.primaryColor,
+                              )
+                            : state.counterSec < 1
                             ? GestureDetector(
                                 key: const ValueKey<int>(1),
                                 onTap: () async => state.newOtpStatus.isLoading
                                     ? null
                                     : context
-                                        .read<OtpCubit>()
-                                        .resendOtp(
-                                          dialCode: widget.dialCode,
-                                          phoneNumber: widget.phoneNumber,
-                                        )
-                                        .then(
-                                          (Either<String, void> value) =>
-                                              value.fold(
-                                            (String l) {
-                                              CustomSnackBar.error(
-                                                context,
-                                                message: l,
-                                              );
-                                            },
-                                            (_) {
-                                              CustomSnackBar.successful(
-                                                context,
-                                                message: LocaleKeys
-                                                    .otp_sent_successfully
-                                                    .tr(),
-                                              );
-                                              _startListeningForUserConsent();
-                                            },
+                                          .read<OtpCubit>()
+                                          .resendOtp(
+                                            dialCode: widget.dialCode,
+                                            phoneNumber: widget.phoneNumber,
+                                          )
+                                          .then(
+                                            (
+                                              Either<String, void> value,
+                                            ) => value.fold(
+                                              (String l) {
+                                                CustomSnackBar.error(
+                                                  context,
+                                                  message: l,
+                                                );
+                                              },
+                                              (_) {
+                                                CustomSnackBar.successful(
+                                                  context,
+                                                  message: LocaleKeys
+                                                      .otp_sent_successfully
+                                                      .tr(),
+                                                );
+                                                _startListeningForUserConsent();
+                                              },
+                                            ),
                                           ),
-                                        ),
                                 child: Text(
                                   LocaleKeys.resend_otp.tr(),
                                   style: textTheme.bodyLarge?.copyWith(
@@ -568,7 +578,7 @@ class _OtpViewState extends State<OtpView> {
                                 DateTimeUtils.formatIntToTime(state.counterSec),
                                 style: textTheme.bodyLarge,
                               ),
-                  ),
+                      ),
                 ),
               ),
             ],
