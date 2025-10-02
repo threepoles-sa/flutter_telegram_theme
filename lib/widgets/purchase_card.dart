@@ -42,7 +42,6 @@ class PurchaseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final Size size = context.mediaQuery.size;
     const BorderRadius radius = BorderRadius.all(Radius.circular(kRadius));
     final DateTime boughtAt = purchase.boughtAt;
 
@@ -71,253 +70,222 @@ class PurchaseCard extends StatelessWidget {
           ),
           borderRadius: radius,
         ),
-        constraints: BoxConstraints(
-          minHeight: kMinCardHeight,
-          maxHeight: kMinCardHeight,
-          maxWidth: size.width - 16,
-        ),
+        height: 160,
         child: Column(
           children: <Widget>[
             // Header
-            Expanded(
-              flex: 2,
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: kPrimaryColor100,
-                  border: Border(
-                    bottom: BorderSide(color: kPrimaryColor200, width: 1),
-                  ),
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(kRadius),
-                  ),
+            Container(
+              height: 50,
+              padding: const EdgeInsets.all(12),
+              decoration: const BoxDecoration(
+                color: kPrimaryColor100,
+                border: Border(
+                  bottom: BorderSide(color: kPrimaryColor200, width: 1),
                 ),
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    // Purchase number and time
-                    Flexible(
-                      child: RichText(
-                        maxLines: 1,
-                        softWrap: true,
-                        overflow: TextOverflow.ellipsis,
-                        text: TextSpan(
-                          style: textTheme.titleLarge!,
-                          children: <InlineSpan>[
-                            TextSpan(text: purchase.id ?? ''),
-                            const TextSpan(text: '#'),
-                            const TextSpan(text: '  -  '),
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(kRadius),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  // Purchase number and time
+                  Flexible(
+                    child: RichText(
+                      maxLines: 1,
+                      softWrap: true,
+                      overflow: TextOverflow.ellipsis,
+                      text: TextSpan(
+                        style: textTheme.titleLarge!,
+                        children: <InlineSpan>[
+                          TextSpan(text: purchase.id ?? ''),
+                          const TextSpan(text: '#'),
+                          const TextSpan(text: '  -  '),
 
-                            if (showDate)
-                              // Reservation date
-                              TextSpan(
-                                text:
-                                    '${boughtAt.formatDate(dateFormat: dateFormat)} / ',
-                              ),
-
-                            // Reservation time
+                          if (showDate)
+                            // Reservation date
                             TextSpan(
-                              text: boughtAt.formatDateToTime(
-                                timeFormat: timeFormat,
-                              ),
+                              text:
+                                  '${boughtAt.formatDate(dateFormat: dateFormat)} / ',
                             ),
-                          ],
-                        ),
+
+                          // Reservation time
+                          TextSpan(
+                            text: boughtAt.formatDateToTime(
+                              timeFormat: timeFormat,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
+                  ),
 
-                    // Purchase status
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        // Status badge
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8.0,
-                            vertical: 4.0,
-                          ),
-                          width: 12,
-                          decoration: BoxDecoration(
-                            color: badgeColor,
-                            shape: BoxShape.circle,
-                          ),
+                  // Purchase status
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      // Status badge
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8.0,
+                          vertical: 4.0,
                         ),
+                        width: 12,
+                        decoration: BoxDecoration(
+                          color: badgeColor,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
 
-                        // Status text
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(start: 6),
-                          child: Text(
-                            badgeString,
-                            style: textTheme.titleSmall!,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                      // Status text
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 6),
+                        child: Text(badgeString, style: textTheme.titleSmall!),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
 
             // Body
-            Expanded(
+            Flexible(
               flex: 4,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12.0, 0, 12.0, 8.0),
+                padding: const EdgeInsets.all(12),
                 child: Column(
+                  spacing: 8,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.end,
                   children: <Widget>[
-                    // Products title
-                    SizedBox(
-                      width: size.width * 0.7,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: <Widget>[
-                          Flexible(
-                            child: OverflowView.flexible(
-                              spacing: 6,
-                              direction: Axis.horizontal,
-                              children: purchase.products
-                                  .map(
-                                    (Product product) => Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 6,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: kPrimaryColor.withAlpha(25),
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(
-                                          color: kPrimaryColor.withAlpha(25),
-                                          width: 1,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        spacing: 4,
-                                        children: <Widget>[
-                                          const Icon(
-                                            Icons.local_offer,
-                                            size: 14,
-                                            color: kPrimaryColor,
-                                          ),
-                                          Text(
-                                            product.name,
-                                            style: textTheme.labelLarge!
-                                                .copyWith(color: kPrimaryColor),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  )
-                                  .toList(),
-                              builder:
-                                  (
-                                    BuildContext context,
-                                    int remainingItemCount,
-                                  ) => Container(
+                    // Products List
+                    Row(
+                      spacing: 8,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Flexible(
+                          child: OverflowView.flexible(
+                            spacing: 6,
+                            direction: Axis.horizontal,
+                            children: purchase.products
+                                .map(
+                                  (Product product) => Container(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
+                                      horizontal: 12,
                                       vertical: 6,
                                     ),
                                     decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: <Color>[
-                                          kGrayColor500.withAlpha(25),
-                                          kGrayColor500.withAlpha(13),
-                                        ],
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                      ),
+                                      color: kPrimaryColor.withAlpha(25),
                                       borderRadius: BorderRadius.circular(20),
                                       border: Border.all(
-                                        color: kGrayColor500.withAlpha(77),
+                                        color: kPrimaryColor.withAlpha(25),
                                         width: 1,
                                       ),
-                                      boxShadow: <BoxShadow>[
-                                        BoxShadow(
-                                          color: kGrayColor500.withAlpha(20),
-                                          blurRadius: 4,
-                                          offset: const Offset(0, 2),
-                                        ),
-                                      ],
                                     ),
                                     child: Row(
-                                      mainAxisSize: MainAxisSize.min,
+                                      spacing: 4,
                                       children: <Widget>[
                                         const Icon(
-                                          Icons.more_horiz,
+                                          Icons.local_offer,
                                           size: 14,
-                                          color: kGrayColor500,
+                                          color: kPrimaryColor,
                                         ),
-                                        const SizedBox(width: 2),
                                         Text(
-                                          '+$remainingItemCount',
-                                          style: textTheme.labelMedium
-                                              ?.copyWith(
-                                                color: kGrayColor500,
-                                                fontWeight: FontWeight.w500,
-                                              ),
+                                          product.name,
+                                          style: textTheme.labelLarge!.copyWith(
+                                            color: kPrimaryColor,
+                                          ),
                                         ),
                                       ],
                                     ),
                                   ),
+                                )
+                                .toList(),
+                            builder:
+                                (
+                                  BuildContext context,
+                                  int remainingItemCount,
+                                ) => Container(
+                                  alignment: Alignment.center,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: <Color>[
+                                        kGrayColor500.withAlpha(25),
+                                        kGrayColor500.withAlpha(13),
+                                      ],
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                    ),
+                                    borderRadius: BorderRadius.circular(1000),
+                                    border: Border.all(
+                                      color: kGrayColor500.withAlpha(77),
+                                      width: 1,
+                                    ),
+                                    boxShadow: <BoxShadow>[
+                                      BoxShadow(
+                                        color: kGrayColor500.withAlpha(20),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Text(
+                                    '+$remainingItemCount',
+                                    style: textTheme.labelMedium?.copyWith(
+                                      color: kGrayColor500,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                          ),
+                        ),
+
+                        if (purchase.supplier?.name != null)
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 100),
+                            child: Text(
+                              purchase.supplier!.name,
+                              style: textTheme.bodyLarge,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
                             ),
                           ),
-                        ],
-                      ),
+                      ],
                     ),
 
                     // Specialist name
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4.0),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: <Widget>[
-                          // Specialist image
-                          Padding(
-                            padding: horizontalPadding,
-                            child: CircleAvatar(
-                              radius: 20,
-                              backgroundColor: kWhiteColor100,
-                              backgroundImage: user.imgUrl.isBlank
-                                  ? kPersonPlaceholder.image
-                                  : CachedNetworkImageProvider(user.imgUrl!),
-                            ),
-                          ),
+                    Row(
+                      spacing: 8,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: <Widget>[
+                        // Specialist image
+                        CircleAvatar(
+                          radius: 20,
+                          backgroundColor: kWhiteColor100,
+                          backgroundImage: user.imgUrl.isBlank
+                              ? kPersonPlaceholder.image
+                              : CachedNetworkImageProvider(user.imgUrl!),
+                        ),
 
-                          // Specialist data
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(user.name, style: textTheme.bodyLarge),
+                        // Specialist data
+                        Text(user.name, style: textTheme.bodyLarge),
+                        const Spacer(),
 
-                              // Supplier name
-                              if (purchase.supplier?.name != null)
-                                Text(
-                                  purchase.supplier!.name,
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: kGrayColor500,
-                                    fontWeight: FontWeight.w300,
-                                  ),
-                                ),
-                            ],
+                        // Total price
+                        MoneyText(
+                          currency: currency,
+                          value: purchase.totalPrice,
+                          valueStyle: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
                           ),
-                          const Spacer(),
-
-                          // Total price
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: MoneyText(
-                              currency: currency,
-                              value: purchase.totalPrice,
-                              valueStyle: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
