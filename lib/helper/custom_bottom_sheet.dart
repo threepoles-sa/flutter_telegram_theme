@@ -274,6 +274,10 @@ class CustomBottomSheet {
       cashUserEdited = false;
       creditUserEdited = false;
 
+      if (paymentMethod.isCash) {
+        useNearpay = false;
+      }
+
       // If only one method is available, decide cleanly what value to show.
       if (!selectedPaymentMethod.isCashAndCredit) {
         final bool toCash = selectedPaymentMethod.isCash;
@@ -519,6 +523,11 @@ class CustomBottomSheet {
           );
         }
 
+        if (selectedPaymentMethod.isCashAndCredit &&
+            constrainedCreditValue <= 0) {
+          useNearpay = false;
+        }
+
         // Real-time auto-fill cash field if not manually edited
         if (!cashUserEdited && selectedPaymentMethod.isCashAndCredit) {
           final double remainingCash = (actualPrice - constrainedCreditValue)
@@ -582,7 +591,10 @@ class CustomBottomSheet {
                               BuildContext context,
                               void Function(void Function()) setLocalState,
                             ) {
-                              final bool isEnabled = true;
+                              final bool isEnabled =
+                                  !selectedPaymentMethod.isCash &&
+                                  !(selectedPaymentMethod.isCashAndCredit &&
+                                      credit <= 0);
 
                               return IgnorePointer(
                                 ignoring: isLoading,
@@ -1179,18 +1191,23 @@ class CustomBottomSheet {
                               }
 
                               bool closeSheet = true;
+
+                              final double finalCredit =
+                                  selectedPaymentMethod.hasCredit ? credit : 0;
+
+                              final bool shouldUseNearpay =
+                                  selectedPaymentMethod.hasCredit &&
+                                  enableNearpay &&
+                                  useNearpay &&
+                                  finalCredit > 0;
+
                               Tuple4<PaymentMethod, double, double, bool>
                               resultTuple =
                                   Tuple4<PaymentMethod, double, double, bool>(
                                     selectedPaymentMethod,
                                     selectedPaymentMethod.hasCash ? cash : 0,
-                                    selectedPaymentMethod.hasCredit
-                                        ? credit
-                                        : 0,
-                                    selectedPaymentMethod.hasCredit &&
-                                            enableNearpay
-                                        ? useNearpay
-                                        : false,
+                                    finalCredit,
+                                    shouldUseNearpay,
                                   );
 
                               if (onConfirm != null) {

@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
@@ -99,7 +100,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
 
     CustomBottomSheet.show(
       context,
-      height: 350,
+      height: 400,
       title: LocaleKeys.cancel_reservation.tr(),
       widget: (BuildContext sheetContext) => Column(
         mainAxisSize: MainAxisSize.min,
@@ -113,16 +114,21 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
           const Spacer(),
 
           // Title
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 30.0),
-            child: Text(
-              LocaleKeys.are_you_sure_to_cancel_reservation.tr(),
-              maxLines: 3,
-              style: textTheme.headlineSmall?.copyWith(
-                color: kBlackColor,
-                fontWeight: FontWeight.w500,
-              ),
+          Text(
+            LocaleKeys.are_you_sure_to_cancel_reservation.tr(),
+            maxLines: 3,
+            style: textTheme.headlineSmall?.copyWith(
+              color: kBlackColor,
+              fontWeight: FontWeight.w500,
             ),
+          ),
+          const Spacer(),
+
+          // Note
+          Text(
+            LocaleKeys.cancel_reservation_note.tr(),
+            style: textTheme.titleMedium?.copyWith(color: kDarkWhiteColor400),
+            textAlign: TextAlign.start,
           ),
           const Spacer(),
 
@@ -206,8 +212,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
         .read<UserSettingsCubit>()
         .state
         .salonSettings;
-    final String currency =
-        salonSettings?.currency.code ?? '';
+    final String currency = salonSettings?.currency.code ?? '';
 
     final Reservation? reservation = state.reservation;
 
@@ -224,7 +229,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
         NewReservationRoute(
           initReservation: reservation,
           onReservationCreated: (Reservation reservation) {
-            cubit.setReservation(reservation);
+            cubit.init(id: reservation.id ?? '', reservation: reservation);
             widget.onReservationUpdated?.call(reservation);
           },
         ),
@@ -346,7 +351,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
 
                           // Reload reservation details
                           await context.read<ReservationDetailsCubit>().init(
-                            id: completedReservation.id??'',
+                            id: completedReservation.id ?? '',
                           );
 
                           if (context.mounted &&
@@ -372,7 +377,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                       if (!flowCompleter.isCompleted) {
                         flowCompleter.complete(false);
                       }
-                      
+
                       if (context.mounted) {
                         PaymentRetryBottomSheet.show(
                           context: context,
@@ -398,7 +403,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                   }
 
                   if (!flowCompleter.isCompleted) {
-                    flowCompleter.complete(false);
+                    flowCompleter.complete(true);
                   }
 
                   // Close payment sheet will be handled by caller depending on completer
@@ -566,8 +571,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                                     .read<
                                                       ReservationDetailsCubit
                                                     >()
-                                                    .setReservation(
-                                                      reservation,
+                                                    .init(
+                                                      id: reservation.id ?? '',
+                                                      reservation: reservation,
                                                     );
                                                 widget.onReservationUpdated
                                                     ?.call(reservation);

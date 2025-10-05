@@ -122,7 +122,10 @@ final class NewReservationHelpers {
     required GlobalKey<FormState> clientFormKey,
     Function(Reservation)? onReservationCreated,
   }) async {
-    onReservationCreated?.call(reservation);
+    final Reservation reservationWithSpecialist = reservation.copyWith(
+      specialistId: specialist.id,
+    );
+    onReservationCreated?.call(reservationWithSpecialist);
 
     final bool cashierMode = context
         .read<NewReservationCubit>()
@@ -214,7 +217,7 @@ final class NewReservationHelpers {
     Function(Reservation)? onReservationCreated,
   }) async {
     final NewReservationState state = cubit.state;
-    Reservation createdReservation = state.reservation ?? newReservation;
+    Reservation createdReservation = newReservation;
     final Completer<bool> flowCompleter = Completer<bool>();
 
     if (!sheetContext.mounted) {
@@ -230,6 +233,7 @@ final class NewReservationHelpers {
     final bool useNearpay = result.value4;
 
     final Reservation reservationWithPayment = createdReservation.copyWith(
+      status: useNearpay ? null : ElementStatus.completed,
       paymentMethod: selectedPaymentMethod,
       totalPriceCash: cash,
       totalPriceCredit: credit,
@@ -256,7 +260,9 @@ final class NewReservationHelpers {
           // Always use the server-returned reservation going forward
           createdReservation = reservation;
           if (useNearpay) {
-            handleCreatedReservation(reservation);
+            handleCreatedReservation(
+              reservation.copyWith(specialistId: specialist.id),
+            );
           }
         },
       );
@@ -293,8 +299,9 @@ final class NewReservationHelpers {
           // No payment-related changes -> treat as success
           opSuccess = true;
           if (useNearpay) {
-            // Ensure created handler runs with the latest object
-            handleCreatedReservation(createdReservation);
+            handleCreatedReservation(
+              createdReservation.copyWith(specialistId: specialist.id),
+            );
           }
         }
       } else {
@@ -1074,7 +1081,9 @@ final class NewReservationHelpers {
     } finally {
       // Ensure request status is reset even if there's an early return
       if (context.mounted) {
-        final currentState = context.read<NewReservationCubit>().state;
+        final NewReservationState currentState = context
+            .read<NewReservationCubit>()
+            .state;
         if (currentState.requestStatus.isLoading) {
           _updateRequestStatus(context, RequestStatus.ready);
         }

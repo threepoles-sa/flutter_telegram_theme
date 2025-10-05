@@ -6,6 +6,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 
 class ServiceListTile extends StatelessWidget {
@@ -34,25 +35,16 @@ class ServiceListTile extends StatelessWidget {
     final TextTheme textTheme = context.textTheme;
 
     return CustomListTile(
+      leadingHeight: 80,
+      image: service.imgUrl.isNotBlank
+          ? CachedNetworkImageProvider(service.imgUrl!)
+          : kServicePlaceholder.image,
       selectable: false,
       padding: EdgeInsets.zero,
       elevation: 0,
       onPress: onTap,
-      leadingHeight: 80,
-      borderColor: isSelected == true
-          ? kPrimaryColor
-          : kCardBorderColor,
+      borderColor: isSelected == true ? kPrimaryColor : kCardBorderColor,
       trailingMargin: 0,
-      imageWidget: CircleAvatar(
-        radius: 24,
-        backgroundColor: kWhiteColor200,
-        backgroundImage: service.imgUrl != null && service.imgUrl!.isNotEmpty
-            ? CachedNetworkImageProvider(service.imgUrl ?? '')
-            : null,
-        child: (service.imgUrl == null || service.imgUrl!.isEmpty)
-            ? kServicePlaceholder
-            : null,
-      ),
       title: Flexible(
         child: Align(
           alignment: Alignment.topLeft,
