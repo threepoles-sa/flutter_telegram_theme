@@ -753,6 +753,7 @@
   "last_updated_at": "Last updated at",
   "new_or_late": "New / Late",
   "cancel_reservation": "Cancel reservation",
+  "cancel_reservation_note": "You cannot change the reservation status after cancellation, you will have to create a new reservation",
   "later": "later",
   "you_dont_have_specialists_in_your_salon": "You don't have specialists in your salon.",
   "incentive_added_successfully": "Bonus added successfully",

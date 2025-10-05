@@ -289,14 +289,11 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   Future<List<User>?> getUsers() async => _userRepository
       .getFilteredUsers(statuses: <String>[], roles: <String>[])
       .then(
-        (Either<ApiException, List<User>> value) => value.fold(
-          (ApiException error) {
-            logger.e('Get specialists error: $error');
-            return null;
-          },
-          (List<User> value) =>
-              value.where((User user) => !user.role.isAdmin).toList(),
-        ),
+        (Either<ApiException, List<User>> value) =>
+            value.fold((ApiException error) {
+              logger.e('Get specialists error: $error');
+              return null;
+            }, (List<User> value) => value),
       );
 
   /// Retrieve all services.

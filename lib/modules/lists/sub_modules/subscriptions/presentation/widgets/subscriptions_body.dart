@@ -1,20 +1,14 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/cubit/subscriptions_cubit.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/cubit/subscriptions_state.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:sharik_app_core/constants/shareek_event_tags.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class SubscriptionsBody extends StatelessWidget {
-  SubscriptionsBody({super.key});
-  final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
-      ? GetIt.I<EventSender>()
-      : null;
-  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  const SubscriptionsBody({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -73,18 +67,20 @@ class SubscriptionsBody extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 32),
-            IndicatorButton(
-              text: LocaleKeys.manage_subscription.tr(),
-              isLoading: false,
-              onPressed: () {
-                _eventSender?.addEvent(
-                  AnalyticsEvent(_eventTags.manageSubscriptionClicked),
-                );
-                launchUrl(
-                  Uri.parse(AppStrings.subscriptionManagementUrl),
-                  mode: LaunchMode.externalApplication,
-                );
-              },
+            BlocBuilder<SubscriptionsCubit, SubscriptionsState>(
+              buildWhen:
+                  (SubscriptionsState previous, SubscriptionsState current) =>
+                      previous.webAuthStatus != current.webAuthStatus,
+              builder: (BuildContext context, SubscriptionsState subsState) =>
+                  IndicatorButton(
+                    text: LocaleKeys.manage_subscription.tr(),
+                    isLoading: subsState.webAuthStatus.isLoading,
+                    onPressed: () {
+                      context
+                          .read<SubscriptionsCubit>()
+                          .authenticateAndOpenSubscriptionPage(context);
+                    },
+                  ),
             ),
           ],
         ),
@@ -130,30 +126,6 @@ class _Bullet extends StatelessWidget {
           ),
         ),
         Expanded(child: child),
-      ],
-    ),
-  );
-}
-
-class _TipItem extends StatelessWidget {
-  const _TipItem({required this.icon, required this.text, this.textStyle});
-  final IconData icon;
-  final String text;
-  final TextStyle? textStyle;
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Icon(icon, size: 22, color: Theme.of(context).colorScheme.secondary),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            text,
-            style: textStyle ?? Theme.of(context).textTheme.bodyMedium,
-          ),
-        ),
       ],
     ),
   );
