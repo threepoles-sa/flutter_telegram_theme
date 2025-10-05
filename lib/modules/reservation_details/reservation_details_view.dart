@@ -245,8 +245,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     // Check if device supports NearPay
     bool enableNearpay = false;
     try {
-      enableNearpay = true;
-      // await PaymentService.instance.isCurrentDevicePos(context: context);
+      enableNearpay = await PaymentService.instance.isCurrentDevicePos(context: context);
     } catch (e) {
       enableNearpay = false;
     }
