@@ -1175,4 +1175,6 @@ abstract class LocaleKeys {
   static const plan_access_how_step1 = 'plan_access_how_step1';
   static const plan_access_how_step2 = 'plan_access_how_step2';
   static const plan_access_how_step3 = 'plan_access_how_step3';
+  static const get_the_invoice = 'get_the_invoice';
+  static const share = 'share';
 }
