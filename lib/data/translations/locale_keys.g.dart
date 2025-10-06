@@ -275,6 +275,16 @@ abstract class  LocaleKeys {
   static const clear_filter = 'clear_filter';
   static const clear = 'clear';
   static const clear_all = 'clear_all';
+  static const search_placeholder = 'search_placeholder';
+  static const filter_by_tags = 'filter_by_tags';
+  static const clear_filters = 'clear_filters';
+  static const no_feedback = 'no_feedback';
+  static const no_feedback_hint = 'no_feedback_hint';
+  static const status_open = 'status_open';
+  static const status_planned = 'status_planned';
+  static const status_started = 'status_started';
+  static const status_completed = 'status_completed';
+  static const status_declined = 'status_declined';
   static const order_tooltip = 'order_tooltip';
   static const alert = 'alert';
   static const start_date = 'start_date';
@@ -1051,5 +1061,22 @@ abstract class  LocaleKeys {
   static const plan_access_how_step3 = 'plan_access_how_step3';
   static const feedback = 'feedback';
   static const suggestions_and_complaints = 'suggestions_and_complaints';
+  static const hour_ago = 'hour_ago';
+  static const hours = 'hours';
+  static const hours_ago = 'hours_ago';
+  static const day = 'day';
+  static const day_ago = 'day_ago';
+  static const days_ago = 'days_ago';
+  static const minute_ago = 'minute_ago';
+  static const minutes = 'minutes';
+  static const minutes_ago = 'minutes_ago';
+  static const month_ago = 'month_ago';
+  static const months_ago = 'months_ago';
+  static const week_ago = 'week_ago';
+  static const weeks_ago = 'weeks_ago';
+  static const write_your_feedback = 'write_your_feedback';
+  static const writer = 'writer';
+  static const year_ago = 'year_ago';
+  static const years_ago = 'years_ago';
 
 }

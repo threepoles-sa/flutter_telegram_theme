@@ -1,62 +1,49 @@
 part of 'feedback_cubit.dart';
 
-enum FeedbackTab { features, issues }
-
 class FeedbackState extends Equatable {
-  final List<FiderPost> featurePosts;
-  final List<FiderPost> issuePosts;
+  final List<FiderPost> posts;
   final List<FiderTag> tags;
+  final List<String> selectedTagSlugs;
+  final String searchQuery;
   final RequestStatus requestStatus;
-  final FeedbackTab activeTab;
-  final int tabIndex;
-  final String? selectedFeatureTagSlug;
-  final String? selectedIssueTagSlug;
+  final bool hasMorePosts;
 
   const FeedbackState({
-    this.featurePosts = const <FiderPost>[],
-    this.issuePosts = const <FiderPost>[],
+    this.posts = const <FiderPost>[],
     this.tags = const <FiderTag>[],
+    this.selectedTagSlugs = const <String>[],
+    this.searchQuery = '',
     this.requestStatus = RequestStatus.initial,
-    this.activeTab = FeedbackTab.features,
-    this.tabIndex = 0,
-    this.selectedFeatureTagSlug,
-    this.selectedIssueTagSlug,
+    this.hasMorePosts = true,
   });
 
   FeedbackState copyWith({
-    List<FiderPost>? featurePosts,
-    List<FiderPost>? issuePosts,
+    List<FiderPost>? posts,
     List<FiderTag>? tags,
+    List<String>? selectedTagSlugs,
+    String? searchQuery,
     RequestStatus? requestStatus,
-    FeedbackTab? activeTab,
-    int? tabIndex,
-    String? selectedFeatureTagSlug,
-    String? selectedIssueTagSlug,
+    bool? hasMorePosts,
   }) => FeedbackState(
-    featurePosts: featurePosts ?? this.featurePosts,
-    issuePosts: issuePosts ?? this.issuePosts,
+    posts: posts ?? this.posts,
     tags: tags ?? this.tags,
+    selectedTagSlugs: selectedTagSlugs ?? this.selectedTagSlugs,
+    searchQuery: searchQuery ?? this.searchQuery,
     requestStatus: requestStatus ?? this.requestStatus,
-    activeTab: activeTab ?? this.activeTab,
-    tabIndex: tabIndex ?? this.tabIndex,
-    selectedFeatureTagSlug:
-        selectedFeatureTagSlug ?? this.selectedFeatureTagSlug,
-    selectedIssueTagSlug: selectedIssueTagSlug ?? this.selectedIssueTagSlug,
+    hasMorePosts: hasMorePosts ?? this.hasMorePosts,
   );
 
   @override
   List<Object?> get props => <Object?>[
-    featurePosts,
-    issuePosts,
+    posts,
     tags,
+    selectedTagSlugs,
+    searchQuery,
     requestStatus,
-    activeTab,
-    tabIndex,
-    selectedFeatureTagSlug,
-    selectedIssueTagSlug,
+    hasMorePosts,
   ];
 
   @override
   String toString() =>
-      'FeedbackState{featurePosts: $featurePosts, issuePosts: $issuePosts, tags: $tags, requestStatus: $requestStatus, activeTab: $activeTab, tabIndex: $tabIndex, selectedFeatureTagSlug: $selectedFeatureTagSlug, selectedIssueTagSlug: $selectedIssueTagSlug}';
+      'FeedbackState{posts: ${posts.length}, tags: ${tags.length}, selectedTagSlugs: $selectedTagSlugs, searchQuery: $searchQuery, requestStatus: $requestStatus, hasMorePosts: $hasMorePosts}';
 }

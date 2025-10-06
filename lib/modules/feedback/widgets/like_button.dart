@@ -1,5 +1,7 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:sharik_app_core/constants/app_constants.dart';
 
 class AnimatedLikeButton extends StatefulWidget {
   final bool initiallyLiked;
@@ -15,25 +17,50 @@ class AnimatedLikeButton extends StatefulWidget {
   State<AnimatedLikeButton> createState() => _AnimatedLikeButtonState();
 }
 
-class _AnimatedLikeButtonState extends State<AnimatedLikeButton> {
+class _AnimatedLikeButtonState extends State<AnimatedLikeButton>
+    with SingleTickerProviderStateMixin {
   bool _liked = false;
   double _scale = 1.0;
+  late AnimationController _fireworksController;
+  final List<_Particle> _particles = [];
+  final Random _random = Random();
 
   @override
   void initState() {
     super.initState();
     _liked = widget.initiallyLiked;
+    _fireworksController =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 800),
+        )..addListener(() {
+          setState(() {
+            for (var particle in _particles) {
+              particle.update();
+            }
+          });
+        });
+  }
+
+  @override
+  void dispose() {
+    _fireworksController.dispose();
+    super.dispose();
   }
 
   void _onPressed() {
-    HapticFeedback.lightImpact(); // ✅ Haptic feedback
+    HapticFeedback.lightImpact();
 
     setState(() {
       _liked = !_liked;
-      _scale = 1.3; // pulse up
+      _scale = 1.3;
     });
 
-    // Return to normal scale after short delay
+    // Trigger fireworks only when liking
+    if (_liked) {
+      _triggerFireworks();
+    }
+
     Future.delayed(const Duration(milliseconds: 150), () {
       if (mounted) {
         setState(() => _scale = 1.0);
@@ -43,19 +70,120 @@ class _AnimatedLikeButtonState extends State<AnimatedLikeButton> {
     widget.onChanged?.call(_liked);
   }
 
+  void _triggerFireworks() {
+    _particles.clear();
+
+    // Create 12 particles in a circular pattern
+    for (int i = 0; i < 12; i++) {
+      final angle = (i / 12) * 2 * pi;
+      final velocity = 50.0 + _random.nextDouble() * 30.0;
+
+      _particles.add(
+        _Particle(
+          angle: angle,
+          velocity: velocity,
+          color: _getRandomColor(),
+          size: 4.0 + _random.nextDouble() * 3.0,
+        ),
+      );
+    }
+
+    _fireworksController.forward(from: 0.0);
+  }
+
+  Color _getRandomColor() {
+    final colors = [
+      kPrimaryColor,
+      Colors.orange,
+      Colors.yellow,
+      Colors.pink,
+      Colors.purple,
+      Colors.blue,
+    ];
+    return colors[_random.nextInt(colors.length)];
+  }
+
   @override
-  Widget build(BuildContext context) => AnimatedScale(
-    scale: _scale,
-    duration: const Duration(milliseconds: 200),
-    curve: Curves.easeOut,
-    child: IconButton(
-      iconSize: 30,
-      onPressed: _onPressed,
-      icon: Icon(
-        _liked ? Icons.favorite : Icons.favorite_border,
-        color: _liked ? Colors.redAccent : Colors.grey,
-      ),
-      tooltip: _liked ? 'Liked' : 'Like',
+  Widget build(BuildContext context) => SizedBox(
+    width: 50,
+    height: 50,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        // Fireworks particles
+        if (_particles.isNotEmpty)
+          CustomPaint(
+            size: const Size(50, 50),
+            painter: _FireworksPainter(
+              particles: _particles,
+              progress: _fireworksController.value,
+            ),
+          ),
+        // Like button
+        AnimatedScale(
+          scale: _scale,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          child: IconButton(
+            iconSize: 30,
+            onPressed: _onPressed,
+            icon: Icon(
+              _liked ? Icons.thumb_up : Icons.thumb_up_off_alt,
+              color: _liked ? kPrimaryColor : kWhiteColor300,
+            ),
+            tooltip: _liked ? 'Liked' : 'Like',
+          ),
+        ),
+      ],
     ),
   );
+}
+
+class _Particle {
+  final double angle;
+  final double velocity;
+  final Color color;
+  final double size;
+  double x = 0;
+  double y = 0;
+  double opacity = 1.0;
+
+  _Particle({
+    required this.angle,
+    required this.velocity,
+    required this.color,
+    required this.size,
+  });
+
+  void update() {
+    x = cos(angle) * velocity;
+    y = sin(angle) * velocity;
+    opacity = max(0.0, 1.0 - (velocity / 80.0));
+  }
+}
+
+class _FireworksPainter extends CustomPainter {
+  final List<_Particle> particles;
+  final double progress;
+
+  _FireworksPainter({required this.particles, required this.progress});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+
+    for (var particle in particles) {
+      final paint = Paint()
+        ..color = particle.color.withOpacity(particle.opacity * (1 - progress))
+        ..style = PaintingStyle.fill;
+
+      final position =
+          center + Offset(particle.x * progress, particle.y * progress);
+
+      canvas.drawCircle(position, particle.size * (1 - progress * 0.5), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FireworksPainter oldDelegate) => true;
 }
