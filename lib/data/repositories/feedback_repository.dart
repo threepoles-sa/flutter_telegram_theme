@@ -1,706 +1,496 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
-import 'package:salon_template/data/models/astuto/astuto_board.dart';
-import 'package:salon_template/data/models/astuto/astuto_comment.dart';
-import 'package:salon_template/data/models/astuto/astuto_post.dart';
-import 'package:salon_template/data/models/astuto/astuto_post_status.dart';
-import 'package:salon_template/data/models/astuto/astuto_user.dart';
-import 'package:salon_template/data/models/astuto/astuto_vote.dart';
+import 'package:salon_template/data/models/fider/fider_comment.dart';
+import 'package:salon_template/data/models/fider/fider_post.dart';
+import 'package:salon_template/data/models/fider/fider_tag.dart';
+import 'package:salon_template/data/models/fider/fider_user.dart';
+import 'package:salon_template/data/models/fider/fider_vote.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/global.dart';
 
-/// Repository for integrating with the Astuto feedback API
-/// Documentation: https://docs.astuto.io/api/
+/// Interceptor that automatically creates users when impersonation fails
+class FiderAutoCreateUserInterceptor extends Interceptor {
+  final String _baseUrl;
+  final String _apiKey;
+  final String? _impersonateUserName;
+  final String? _impersonateUserReference;
+  final Dio? _parentDio; // the Dio instance used by the repository
+
+  bool _isCreatingUser = false;
+
+  FiderAutoCreateUserInterceptor({
+    required String baseUrl,
+    required String apiKey,
+    String? impersonateUserName,
+    String? impersonateUserReference,
+    Dio? parentDio,
+  }) : _baseUrl = baseUrl,
+       _apiKey = apiKey,
+       _impersonateUserName = impersonateUserName,
+       _impersonateUserReference = impersonateUserReference,
+       _parentDio = parentDio;
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) async {
+    // Only handle 400 errors with "User not found" message
+    if (err.response?.statusCode == 400 &&
+        _impersonateUserReference != null &&
+        !_isCreatingUser) {
+      final dynamic data = err.response?.data;
+
+      // Check if it's the "User not found for given impersonate UserID" error
+      if (data is Map<String, dynamic> && data['errors'] != null) {
+        final List<dynamic> errors = data['errors'] as List<dynamic>;
+
+        final bool isUserNotFoundError = errors.any((dynamic error) {
+          if (error is Map<String, dynamic>) {
+            final String? message = error['message'] as String?;
+            return message != null &&
+                message.toLowerCase().contains('user not found') &&
+                message.toLowerCase().contains('impersonate');
+          }
+          return false;
+        });
+
+        if (isUserNotFoundError) {
+          logger.w(
+            'User #$_impersonateUserReference not found for impersonation. '
+            'Attempting to create user...',
+          );
+
+          // Attempt to create the user
+          final int? createdUserId = await _createMissingUser();
+
+          if (createdUserId != null) {
+            logger.i(
+              'User created successfully (ID: $createdUserId). Retrying original request...',
+            );
+
+            // Update repository Dio default header so subsequent requests use the numeric ID
+            try {
+              if (_parentDio != null) {
+                _parentDio.options.headers['X-Fider-UserID'] = createdUserId
+                    .toString();
+                logger.d('Updated parent Dio X-Fider-UserID to $createdUserId');
+              }
+
+              // Retry the original request with the newly created user ID
+              final RequestOptions requestOptions = err.requestOptions;
+
+              // Prepare headers for retry: merge original headers and override X-Fider-UserID
+              final Map<String, dynamic> retryHeaders = <String, dynamic>{
+                ...requestOptions.headers,
+                'X-Fider-UserID': createdUserId.toString(),
+              };
+
+              try {
+                Response<dynamic> response;
+
+                if (_parentDio != null) {
+                  // Update parent Dio default header for future requests
+                  _parentDio.options.headers['X-Fider-UserID'] = createdUserId
+                      .toString();
+                  logger.d(
+                    'Updated parent Dio X-Fider-UserID to $createdUserId',
+                  );
+
+                  // Use parentDio to re-send the request so ApiBaseHelper (which wraps parentDio)
+                  // will use the correct headers and any repository-level interceptors.
+                  response = await _parentDio.request<dynamic>(
+                    requestOptions.path,
+                    data: requestOptions.data,
+                    queryParameters: requestOptions.queryParameters,
+                    options: Options(
+                      method: requestOptions.method,
+                      headers: retryHeaders,
+                    ),
+                  );
+                } else {
+                  // Fallback: create a temporary Dio for retry
+                  response =
+                      await Dio(
+                        BaseOptions(
+                          baseUrl: _baseUrl,
+                          headers: <String, dynamic>{
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer $_apiKey',
+                            'X-Fider-UserID': createdUserId.toString(),
+                          },
+                        ),
+                      ).request<dynamic>(
+                        requestOptions.path,
+                        data: requestOptions.data,
+                        queryParameters: requestOptions.queryParameters,
+                        options: Options(
+                          method: requestOptions.method,
+                          headers: requestOptions.headers,
+                        ),
+                      );
+                }
+
+                return handler.resolve(response);
+              } catch (e) {
+                logger.e('Failed to retry request after user creation: $e');
+                return handler.next(err);
+              }
+            } catch (e) {
+              logger.e('Failed to retry request after user creation: $e');
+              return handler.next(err);
+            }
+          } else {
+            logger.e('Failed to create missing user');
+          }
+        }
+      }
+    }
+
+    return handler.next(err);
+  }
+
+  /// Create the missing user via Fider API
+  /// Returns the created user ID on success, null on failure
+  Future<int?> _createMissingUser() async {
+    if (_isCreatingUser) {
+      return null; // Prevent infinite loops
+    }
+
+    _isCreatingUser = true;
+
+    try {
+      final Map<String, dynamic> body = <String, dynamic>{
+        'name': _impersonateUserName ?? 'User #$_impersonateUserReference',
+        if (_impersonateUserReference != null)
+          'reference': _impersonateUserReference,
+      };
+
+      final Dio dio = Dio(
+        BaseOptions(
+          baseUrl: _baseUrl,
+          headers: <String, dynamic>{
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $_apiKey',
+            // Don't include X-Fider-UserID header when creating the user
+          },
+        ),
+      );
+
+      final Response<dynamic> response = await dio.post<dynamic>(
+        '/api/v1/users',
+        data: body,
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final int? createdUserId = response.data['id'] as int?;
+        logger.i(
+          'Successfully created user: ${body['name']} '
+          '(ID: $createdUserId, Reference: ${body['reference']})',
+        );
+        return createdUserId;
+      }
+
+      return null;
+    } catch (e) {
+      logger.e('Error creating user: $e');
+      return null;
+    } finally {
+      _isCreatingUser = false;
+    }
+  }
+}
+
+/// Repository for integrating with the Fider feedback API
+/// Documentation: https://docs.fider.io/api/
 ///
-/// This repository provides complete integration with Astuto's REST API
-/// for managing feedback posts, comments, votes, boards, and users.
+/// This repository provides complete integration with Fider's REST API
+/// for managing feedback posts, comments, votes, tags, and users.
 ///
-/// Rate limits: 100 requests per 5 minutes (per API key and IP)
+/// Authentication:
+/// - Uses Bearer token in Authorization header
+/// - Optional X-Fider-UserID header for impersonation (admin/collaborator only)
+///
+/// Key Features:
+/// - Posts use 'number' (sequential) instead of 'id'
+/// - Tags replace boards for organization
+/// - Vote deletion doesn't require vote ID (auto-removes current user's vote)
+/// - Posts include hasVoted, votesCount, and commentsCount fields
+/// - **Auto-creates missing users**: If impersonation fails with "User not found",
+///   automatically creates the user and retries the request
 ///
 /// Example usage:
 /// ```dart
 /// final repository = FeedbackRepository(
-///   apiBaseHelper: apiBaseHelper,
 ///   baseUrl: 'https://feedback.yourcompany.com',
 ///   apiKey: 'your-api-key-here',
+///   impersonateUserId: 123,
+///   impersonateUserName: 'John Doe',
+///   impersonateUserReference: 'user-123',
 /// );
 ///
-/// // Get all posts
-/// final postsResult = await repository.getPosts(limit: 20);
-/// postsResult.fold(
-///   (error) => print('Error: $error'),
-///   (posts) => print('Found ${posts.length} posts'),
+/// // Get all posts with tags
+/// final postsResult = await repository.getPosts(
+///   tags: 'feature,enhancement',
+///   view: 'most-wanted',
 /// );
+///
+/// // If user 123 doesn't exist in Fider, it will be automatically created
+/// // and the request will be retried transparently
 /// ```
 class FeedbackRepository {
   final String _baseUrl;
   final String _apiKey;
-  final String _userId;
-  final String _username;
-  final String _clientEmail;
-  int? _astutoUserId;
+  // ignore: unused_field
+  final String? _impersonateUserName;
+  // ignore: unused_field
+  final String? _impersonateUserReference;
 
   static const String _apiVersion = 'v1';
-  late final ApiBaseHelper apiBaseHelper = ApiBaseHelper.light(
-    Dio(
+  late final ApiBaseHelper apiBaseHelper;
+
+  FeedbackRepository({
+    required String baseUrl,
+    required String apiKey,
+    String? impersonateUserName,
+    String? impersonateUserReference,
+  }) : _baseUrl = baseUrl,
+       _apiKey = apiKey,
+       _impersonateUserName = impersonateUserName,
+       _impersonateUserReference = impersonateUserReference {
+    // Create Dio instance with auto-create user interceptor
+    final Dio dio = Dio(
       BaseOptions(
         baseUrl: _baseUrl,
         headers: <String, dynamic>{
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $_apiKey',
+          if (impersonateUserReference != null)
+            'X-Fider-UserID': impersonateUserReference,
         },
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 10),
         sendTimeout: const Duration(seconds: 10),
       ),
-    ),
-  );
+    );
 
-  FeedbackRepository({
-    required String baseUrl,
-    required String apiKey,
-    required String userId,
-    required String username,
-  }) : _baseUrl = baseUrl,
-       _apiKey = apiKey,
-       _userId = userId,
-       _username = username,
-       _clientEmail = '$userId@shareektech.com';
+    // Add the auto-create user interceptor
+    dio.interceptors.add(
+      FiderAutoCreateUserInterceptor(
+        baseUrl: baseUrl,
+        apiKey: apiKey,
+        impersonateUserName: impersonateUserName,
+        impersonateUserReference: impersonateUserReference,
+        parentDio: dio,
+      ),
+    );
+
+    apiBaseHelper = ApiBaseHelper.light(dio);
+  }
 
   /// Build full API endpoint URL
   String _buildUrl(String endpoint) => '/api/$_apiVersion/$endpoint';
-
-  /// Ensure user is authenticated with Astuto
-  /// Returns the Astuto user ID, creating or fetching as needed
-  Future<int?> _ensureUserAuthenticated() async {
-    if (_astutoUserId != null) {
-      return _astutoUserId;
-    }
-
-    try {
-      // Try to get user by email first
-      final Either<ApiException, AstutoUser> getUserResult =
-          await getUserByEmail(_clientEmail);
-
-      return getUserResult.fold(
-        (ApiException error) async {
-          // If user not found (404), create new user
-          if (error is NotFoundException || error.message.contains('404')) {
-            logger.i(
-              'User not found with email $_clientEmail, creating new user...',
-            );
-            final Either<ApiException, int> createResult =
-                await createOrGetUser(email: _clientEmail, fullName: _username);
-
-            return createResult.fold(
-              (ApiException createError) {
-                logger.e('Failed to create user: $createError');
-                return null;
-              },
-              (int userId) {
-                _astutoUserId = userId;
-                logger.i('Created new Astuto user with ID: $_astutoUserId');
-                return _astutoUserId;
-              },
-            );
-          }
-
-          logger.e('Failed to get user by email: $error');
-          return null;
-        },
-        (AstutoUser user) {
-          _astutoUserId = user.id;
-          logger.i('Found existing Astuto user with ID: $_astutoUserId');
-          return _astutoUserId;
-        },
-      );
-    } catch (error) {
-      logger.e('Error ensuring user authentication: $error');
-      return null;
-    }
-  }
-
-  /// Wrapper for API calls that handles 401 Unauthorized by ensuring user auth
-  Future<T> _withAuth<T>(Future<T> Function() apiCall) async {
-    try {
-      return await apiCall();
-    } on UnauthorizedException catch (_) {
-      // On 401, ensure user is authenticated and retry
-      logger.w('Received 401 Unauthorized, authenticating user...');
-      await _ensureUserAuthenticated();
-
-      // Retry the API call after authentication
-      return await apiCall();
-    }
-  }
-
-  // ==================== BOARDS ====================
-
-  /// List all boards
-  /// GET /api/v1/boards
-  Future<Either<ApiException, QueryList<AstutoBoard>>> getBoards() async {
-    try {
-      final String url = _buildUrl('boards');
-      final Response<dynamic> response = await apiBaseHelper.get(endpoint: url);
-
-      final dynamic responseData = response.data;
-
-      if (responseData == null) {
-        return const Right<ApiException, QueryList<AstutoBoard>>(
-          QueryList<AstutoBoard>(data: <AstutoBoard>[]),
-        );
-      }
-
-      // Support both paginated envelope (Map) and top-level array (List)
-      if (responseData is Map<String, dynamic>) {
-        final QueryList<AstutoBoard> boards =
-            QueryList<AstutoBoard>.fromResponse(
-              responseData,
-              (Map<String, dynamic> json) => AstutoBoard.fromJson(json),
-            );
-
-        return Right<ApiException, QueryList<AstutoBoard>>(boards);
-      }
-
-      if (responseData is List) {
-        final List<AstutoBoard> items = responseData
-            .where((e) => e != null)
-            .map((dynamic e) => AstutoBoard.fromJson(e as Map<String, dynamic>))
-            .toList();
-
-        final QueryList<AstutoBoard> boards = QueryList<AstutoBoard>(
-          data: items,
-          currentPage: 1,
-          lastPage: 1,
-        );
-
-        return Right<ApiException, QueryList<AstutoBoard>>(boards);
-      }
-
-      // Fallback: coerce to paginated shape
-      final QueryList<AstutoBoard> boards = QueryList<AstutoBoard>.fromResponse(
-        response.data as Map<String, dynamic>,
-        (Map<String, dynamic> json) => AstutoBoard.fromJson(json),
-      );
-
-      return Right<ApiException, QueryList<AstutoBoard>>(boards);
-    } on ApiException catch (error) {
-      return Left<ApiException, QueryList<AstutoBoard>>(error);
-    } catch (error) {
-      return Left<ApiException, QueryList<AstutoBoard>>(
-        UnknownException(message: error.toString()),
-      );
-    }
-  }
-
-  /// Get a specific board by ID or slug
-  /// GET /api/v1/boards/{id}
-  Future<Either<ApiException, AstutoBoard>> getBoard(String id) async {
-    final String url = _buildUrl('boards/$id');
-    try {
-      final Response<dynamic> response = await apiBaseHelper.get(endpoint: url);
-
-      final AstutoBoard board = AstutoBoard.fromJson(
-        response.data as Map<String, dynamic>,
-      );
-
-      return Right<ApiException, AstutoBoard>(board);
-    } on ApiException catch (error) {
-      return Left<ApiException, AstutoBoard>(error);
-    } catch (error) {
-      return Left<ApiException, AstutoBoard>(
-        UnknownException(message: error.toString()),
-      );
-    }
-  }
-
-  /// Create a new board (requires admin role)
-  /// POST /api/v1/boards
-  Future<Either<ApiException, int>> createBoard({
-    required String name,
-    String? slug,
-    String? description,
-  }) async {
-    try {
-      final Map<String, dynamic> body = <String, dynamic>{
-        'name': name,
-        if (slug != null) 'slug': slug,
-        if (description != null) 'description': description,
-      };
-
-      final String url = _buildUrl('boards');
-      final Response<dynamic> response = await apiBaseHelper.post(
-        endpoint: url,
-        body: body,
-      );
-
-      final int boardId = response.data['id'] as int;
-      return Right<ApiException, int>(boardId);
-    } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
-    } catch (error) {
-      return Left<ApiException, int>(
-        UnknownException(message: error.toString()),
-      );
-    }
-  }
 
   // ==================== POSTS ====================
 
   /// List posts with optional filters
   /// GET /api/v1/posts
-  Future<Either<ApiException, QueryList<AstutoPost>>> getPosts({
-    required int boardId,
+  /// Fider API: https://docs.fider.io/api/posts/#list-posts
+  ///
+  /// Parameters:
+  /// - [query]: Search keywords
+  /// - [view]: Filter/order - 'all', 'recent', 'my-votes', 'most-wanted',
+  ///           'most-discussed', 'planned', 'started', 'completed', 'declined', 'trending'
+  /// - [limit]: Number of entries (default: 30)
+  /// - [tags]: Comma-separated list of tag slugs (e.g., 'feature,bug')
+  Future<Either<ApiException, List<FiderPost>>> getPosts({
+    String? query,
+    String? view,
     int? limit,
-    int? offset,
-    int? userId,
-  }) async => _withAuth(() async {
-    try {
-      final Map<String, dynamic> body = <String, dynamic>{
-        if (limit != null) 'limit': limit,
-        if (offset != null) 'offset': offset,
-        'board_id': boardId,
-        if (userId != null) 'user_id': userId,
-      };
-
-      logger.i('Body: $body');
-
-      final String url = _buildUrl('posts');
-      final Response<dynamic> response = await apiBaseHelper.get(
-        endpoint: url,
-        body: body,
-      );
-
-      logger.d(
-        'FeedbackRepository.getPosts: Fetched posts successfully\nResponse: ${response.data}',
-      );
-
-      final dynamic responseData = response.data;
-
-      if (responseData == null) {
-        return const Right<ApiException, QueryList<AstutoPost>>(
-          QueryList<AstutoPost>(data: <AstutoPost>[]),
-        );
-      }
-
-      // Support two shapes:
-      // 1) Paginated response (Map) -> QueryList.fromResponse
-      // 2) Top-level array of posts -> convert into a QueryList with a single page
-      if (responseData is Map<String, dynamic>) {
-        final QueryList<AstutoPost> posts = QueryList<AstutoPost>.fromResponse(
-          responseData,
-          (Map<String, dynamic> json) => AstutoPost.fromJson(json),
-        );
-
-        return Right<ApiException, QueryList<AstutoPost>>(posts);
-      }
-
-      if (responseData is List) {
-        final List<AstutoPost> items = responseData
-            .where((e) => e != null)
-            .map((dynamic e) => AstutoPost.fromJson(e as Map<String, dynamic>))
-            .toList();
-
-        // If API returned a plain list, assume single page (current=1, last=1).
-        final QueryList<AstutoPost> posts = QueryList<AstutoPost>(
-          data: items,
-          currentPage: 1,
-          lastPage: 1,
-        );
-
-        return Right<ApiException, QueryList<AstutoPost>>(posts);
-      }
-
-      // Fallback: try to coerce into fromResponse to preserve behaviour
-      final QueryList<AstutoPost> posts = QueryList<AstutoPost>.fromResponse(
-        response.data as Map<String, dynamic>,
-        (Map<String, dynamic> json) => AstutoPost.fromJson(json),
-      );
-
-      return Right<ApiException, QueryList<AstutoPost>>(posts);
-    } on ApiException catch (error) {
-      logger.e('FeedbackRepository.getPosts: Failed to fetch posts: $error');
-      return Left<ApiException, QueryList<AstutoPost>>(error);
-    } catch (error) {
-      return Left<ApiException, QueryList<AstutoPost>>(
-        UnknownException(message: error.toString()),
-      );
-    }
-  });
-
-  /// Get a specific post by ID
-  /// GET /api/v1/posts/{id}
-  Future<Either<ApiException, AstutoPost>> getPost(int id) async {
-    final String url = _buildUrl('posts/$id');
-    try {
-      final Response<dynamic> response = await apiBaseHelper.get(endpoint: url);
-
-      final AstutoPost post = AstutoPost.fromJson(
-        response.data as Map<String, dynamic>,
-      );
-
-      return Right<ApiException, AstutoPost>(post);
-    } on ApiException catch (error) {
-      return Left<ApiException, AstutoPost>(error);
-    } catch (error) {
-      return Left<ApiException, AstutoPost>(
-        UnknownException(message: error.toString()),
-      );
-    }
-  }
-
-  /// Create a new post/idea
-  /// POST /api/v1/posts
-  Future<Either<ApiException, int>> createPost({
-    required String title,
-    String? description,
-    required int boardId,
-    int? impersonatedUserId,
-  }) async => _withAuth(() async {
-    try {
-      final Map<String, dynamic> body = <String, dynamic>{
-        'title': title,
-        'board_id': boardId,
-        if (description != null) 'description': description,
-        if (impersonatedUserId != null)
-          'impersonated_user_id': impersonatedUserId,
-      };
-
-      final String url = _buildUrl('posts');
-      final Response<dynamic> response = await apiBaseHelper.post(
-        endpoint: url,
-        body: body,
-      );
-
-      final int postId = response.data['id'] as int;
-      return Right<ApiException, int>(postId);
-    } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
-    } catch (error) {
-      return Left<ApiException, int>(
-        UnknownException(message: error.toString()),
-      );
-    }
-  });
-
-  /// Update a post
-  /// PUT /api/v1/posts/{id}
-  Future<Either<ApiException, int>> updatePost({
-    required int id,
-    String? title,
-    String? description,
-  }) async {
-    try {
-      final Map<String, dynamic> body = <String, dynamic>{
-        if (title != null) 'title': title,
-        if (description != null) 'description': description,
-      };
-
-      final String url = _buildUrl('posts/$id');
-      final Response<dynamic> response = await apiBaseHelper.put(
-        endpoint: url,
-        body: body,
-      );
-
-      final int postId = response.data['id'] as int;
-      return Right<ApiException, int>(postId);
-    } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
-    } catch (error) {
-      return Left<ApiException, int>(
-        UnknownException(message: error.toString()),
-      );
-    }
-  }
-
-  /// Delete a post
-  /// DELETE /api/v1/posts/{id}
-  Future<Either<ApiException, int>> deletePost(int id) async {
-    final String url = _buildUrl('posts/$id');
-    try {
-      final Response<dynamic> response = await apiBaseHelper.delete(
-        endpoint: url,
-      );
-
-      final int postId = response.data['id'] as int;
-      return Right<ApiException, int>(postId);
-    } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
-    } catch (error) {
-      return Left<ApiException, int>(
-        UnknownException(message: error.toString()),
-      );
-    }
-  }
-
-  /// Update post board (move to another board)
-  /// PUT /api/v1/posts/{id}/update_board
-  Future<Either<ApiException, int>> updatePostBoard({
-    required int postId,
-    required int boardId,
-  }) async {
-    try {
-      final Map<String, dynamic> body = <String, dynamic>{'board_id': boardId};
-
-      final String url = _buildUrl('posts/$postId/update_board');
-      final Response<dynamic> response = await apiBaseHelper.put(
-        endpoint: url,
-        body: body,
-      );
-
-      final int id = response.data['id'] as int;
-      return Right<ApiException, int>(id);
-    } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
-    } catch (error) {
-      return Left<ApiException, int>(
-        UnknownException(message: error.toString()),
-      );
-    }
-  }
-
-  /// Update post status
-  /// PUT /api/v1/posts/{id}/update_status
-  Future<Either<ApiException, int>> updatePostStatus({
-    required int postId,
-    required int? postStatusId,
-    int? impersonatedUserId,
-  }) async {
-    try {
-      final Map<String, dynamic> body = <String, dynamic>{
-        'post_status_id': postStatusId,
-        if (impersonatedUserId != null)
-          'impersonated_user_id': impersonatedUserId,
-      };
-
-      final String url = _buildUrl('posts/$postId/update_status');
-      final Response<dynamic> response = await apiBaseHelper.put(
-        endpoint: url,
-        body: body,
-      );
-
-      final int id = response.data['id'] as int;
-      return Right<ApiException, int>(id);
-    } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
-    } catch (error) {
-      return Left<ApiException, int>(
-        UnknownException(message: error.toString()),
-      );
-    }
-  }
-
-  /// Approve a post pending approval
-  /// PUT /api/v1/posts/{id}/approve
-  Future<Either<ApiException, int>> approvePost(int id) async {
-    final String url = _buildUrl('posts/$id/approve');
-    try {
-      final Response<dynamic> response = await apiBaseHelper.put(endpoint: url);
-
-      final int postId = response.data['id'] as int;
-      return Right<ApiException, int>(postId);
-    } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
-    } catch (error) {
-      return Left<ApiException, int>(
-        UnknownException(message: error.toString()),
-      );
-    }
-  }
-
-  /// Reject a post pending approval
-  /// PUT /api/v1/posts/{id}/reject
-  Future<Either<ApiException, int>> rejectPost(int id) async {
-    final String url = _buildUrl('posts/$id/reject');
-    try {
-      final Response<dynamic> response = await apiBaseHelper.put(endpoint: url);
-
-      final int postId = response.data['id'] as int;
-      return Right<ApiException, int>(postId);
-    } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
-    } catch (error) {
-      return Left<ApiException, int>(
-        UnknownException(message: error.toString()),
-      );
-    }
-  }
-
-  // ==================== COMMENTS ====================
-
-  /// List comments with optional filters
-  /// GET /api/v1/comments
-  Future<Either<ApiException, QueryList<AstutoComment>>> getComments({
-    int? postId,
-    int? limit,
-    int? offset,
+    String? tags,
   }) async {
     try {
       final Map<String, dynamic> queryParams = <String, dynamic>{
-        if (postId != null) 'post_id': postId,
+        if (query != null) 'query': query,
+        if (view != null) 'view': view,
         if (limit != null) 'limit': limit,
-        if (offset != null) 'offset': offset,
+        if (tags != null) 'tags': tags,
       };
 
-      final String url = _buildUrl('comments');
+      final String url = _buildUrl('posts');
       final Response<dynamic> response = await apiBaseHelper.get(
         endpoint: url,
         queryParameters: queryParams,
       );
 
-      final QueryList<AstutoComment> comments =
-          QueryList<AstutoComment>.fromResponse(
-            response.data as Map<String, dynamic>,
-            (Map<String, dynamic> json) => AstutoComment.fromJson(json),
-          );
+      final List<dynamic> responseData = response.data as List<dynamic>;
+      final List<FiderPost> posts = responseData
+          .map((dynamic e) => FiderPost.fromJson(e as Map<String, dynamic>))
+          .toList();
 
-      return Right<ApiException, QueryList<AstutoComment>>(comments);
+      logger.i('Fetched ${posts.length} posts');
+      return Right<ApiException, List<FiderPost>>(posts);
     } on ApiException catch (error) {
-      return Left<ApiException, QueryList<AstutoComment>>(error);
+      logger.e('Failed to fetch posts: $error');
+      return Left<ApiException, List<FiderPost>>(error);
     } catch (error) {
-      return Left<ApiException, QueryList<AstutoComment>>(
+      logger.e('Unexpected error fetching posts: $error');
+      return Left<ApiException, List<FiderPost>>(
         UnknownException(message: error.toString()),
       );
     }
   }
 
-  /// Get a specific comment by ID
-  /// GET /api/v1/comments/{id}
-  Future<Either<ApiException, AstutoComment>> getComment(int id) async {
+  /// Get a specific post by number
+  /// GET /api/v1/posts/{number}
+  /// Fider API: https://docs.fider.io/api/posts/#get-post
+  Future<Either<ApiException, FiderPost>> getPost(int number) async {
     try {
-      final String url = _buildUrl('comments/$id');
+      final String url = _buildUrl('posts/$number');
       final Response<dynamic> response = await apiBaseHelper.get(endpoint: url);
 
-      final AstutoComment comment = AstutoComment.fromJson(
+      final FiderPost post = FiderPost.fromJson(
         response.data as Map<String, dynamic>,
       );
 
-      return Right<ApiException, AstutoComment>(comment);
+      logger.i('Fetched post #$number: ${post.title}');
+      return Right<ApiException, FiderPost>(post);
     } on ApiException catch (error) {
-      return Left<ApiException, AstutoComment>(error);
+      logger.e('Failed to fetch post #$number: $error');
+      return Left<ApiException, FiderPost>(error);
     } catch (error) {
-      return Left<ApiException, AstutoComment>(
+      logger.e('Unexpected error fetching post #$number: $error');
+      return Left<ApiException, FiderPost>(
         UnknownException(message: error.toString()),
       );
     }
   }
 
-  /// Create a new comment
-  /// POST /api/v1/comments
-  Future<Either<ApiException, int>> createComment({
-    required String body,
-    required int postId,
-    int? parentId,
-    bool? isPostUpdate,
-    int? impersonatedUserId,
-  }) async => _withAuth(() async {
-    try {
-      final Map<String, dynamic> requestBody = <String, dynamic>{
-        'body': body,
-        'post_id': postId,
-        if (parentId != null) 'parent_id': parentId,
-        if (isPostUpdate != null) 'is_post_update': isPostUpdate,
-        if (impersonatedUserId != null)
-          'impersonated_user_id': impersonatedUserId,
-      };
-
-      final String url = _buildUrl('comments');
-      final Response<dynamic> response = await apiBaseHelper.post(
-        endpoint: url,
-        body: requestBody,
-      );
-
-      final int commentId = response.data['id'] as int;
-      return Right<ApiException, int>(commentId);
-    } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
-    } catch (error) {
-      return Left<ApiException, int>(
-        UnknownException(message: error.toString()),
-      );
-    }
-  });
-
-  /// Update a comment
-  /// PUT /api/v1/comments/{id}
-  Future<Either<ApiException, int>> updateComment({
-    required int id,
-    required String body,
+  /// Create a new post
+  /// POST /api/v1/posts
+  /// Fider API: https://docs.fider.io/api/posts/#create-post
+  /// Requires authentication
+  Future<Either<ApiException, FiderPost>> createPost({
+    required String title,
+    String? description,
   }) async {
     try {
-      final Map<String, dynamic> requestBody = <String, dynamic>{'body': body};
+      final Map<String, dynamic> body = <String, dynamic>{
+        'title': title,
+        if (description != null) 'description': description,
+      };
 
-      final String url = _buildUrl('comments/$id');
-      final Response<dynamic> response = await apiBaseHelper.put(
+      final String url = _buildUrl('posts');
+      final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: url,
-        body: requestBody,
+        body: body,
       );
 
-      final int commentId = response.data['id'] as int;
-      return Right<ApiException, int>(commentId);
+      final FiderPost post = FiderPost.fromJson(
+        response.data as Map<String, dynamic>,
+      );
+
+      logger.i('Created post #${post.number}: ${post.title}');
+      return Right<ApiException, FiderPost>(post);
     } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
+      logger.e('Failed to create post: $error');
+      return Left<ApiException, FiderPost>(error);
     } catch (error) {
-      return Left<ApiException, int>(
+      logger.e('Unexpected error creating post: $error');
+      return Left<ApiException, FiderPost>(
         UnknownException(message: error.toString()),
       );
     }
   }
 
-  /// Delete a comment
-  /// DELETE /api/v1/comments/{id}
-  Future<Either<ApiException, int>> deleteComment(int id) async {
+  /// Update a post (requires Collaborator or Administrator role)
+  /// PUT /api/v1/posts/{number}
+  /// Fider API: https://docs.fider.io/api/posts/#edit-post
+  Future<Either<ApiException, bool>> updatePost({
+    required int number,
+    required String title,
+    String? description,
+  }) async {
     try {
-      final String url = _buildUrl('comments/$id');
-      final Response<dynamic> response = await apiBaseHelper.delete(
-        endpoint: url,
-        body: null,
-      );
+      final Map<String, dynamic> body = <String, dynamic>{
+        'title': title,
+        if (description != null) 'description': description,
+      };
 
-      final int commentId = response.data['id'] as int;
-      return Right<ApiException, int>(commentId);
+      final String url = _buildUrl('posts/$number');
+      await apiBaseHelper.put(endpoint: url, body: body);
+
+      logger.i('Updated post #$number');
+      return const Right<ApiException, bool>(true);
     } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
+      logger.e('Failed to update post #$number: $error');
+      return Left<ApiException, bool>(error);
     } catch (error) {
-      return Left<ApiException, int>(
+      logger.e('Unexpected error updating post #$number: $error');
+      return Left<ApiException, bool>(
         UnknownException(message: error.toString()),
       );
     }
   }
 
-  /// Mark comment as post update
-  /// PUT /api/v1/comments/{id}/mark_as_post_update
-  Future<Either<ApiException, int>> markCommentAsPostUpdate(int id) async {
+  /// Delete a post (requires Administrator role)
+  /// DELETE /api/v1/posts/{number}
+  /// Fider API: https://docs.fider.io/api/posts/#delete-post
+  Future<Either<ApiException, bool>> deletePost({
+    required int number,
+    String? reason,
+  }) async {
     try {
-      final String url = _buildUrl('comments/$id/mark_as_post_update');
-      final Response<dynamic> response = await apiBaseHelper.put(endpoint: url);
+      final Map<String, dynamic> body = <String, dynamic>{
+        if (reason != null) 'text': reason,
+      };
 
-      final int commentId = response.data['id'] as int;
-      return Right<ApiException, int>(commentId);
+      final String url = _buildUrl('posts/$number');
+      await apiBaseHelper.delete(endpoint: url, body: body);
+
+      logger.i('Deleted post #$number');
+      return const Right<ApiException, bool>(true);
     } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
+      logger.e('Failed to delete post #$number: $error');
+      return Left<ApiException, bool>(error);
     } catch (error) {
-      return Left<ApiException, int>(
+      logger.e('Unexpected error deleting post #$number: $error');
+      return Left<ApiException, bool>(
         UnknownException(message: error.toString()),
       );
     }
   }
 
-  /// Unmark comment as post update
-  /// PUT /api/v1/comments/{id}/unmark_as_post_update
-  Future<Either<ApiException, int>> unmarkCommentAsPostUpdate(int id) async {
+  /// Respond to a post (change status) (requires Collaborator or Administrator role)
+  /// PUT /api/v1/posts/{number}/status
+  /// Fider API: https://docs.fider.io/api/posts/#respond-post
+  ///
+  /// Parameters:
+  /// - [status]: 'open', 'planned', 'started', 'completed', 'declined', 'duplicate'
+  /// - [text]: Optional description of the status
+  /// - [originalNumber]: Required when status is 'duplicate' - the post to merge into
+  Future<Either<ApiException, bool>> respondToPost({
+    required int number,
+    required String status,
+    String? text,
+    int? originalNumber,
+  }) async {
     try {
-      final String url = _buildUrl('comments/$id/unmark_as_post_update');
-      final Response<dynamic> response = await apiBaseHelper.put(endpoint: url);
+      final Map<String, dynamic> body = <String, dynamic>{
+        'status': status,
+        if (text != null) 'text': text,
+        if (originalNumber != null) 'originalNumber': originalNumber,
+      };
 
-      final int commentId = response.data['id'] as int;
-      return Right<ApiException, int>(commentId);
+      final String url = _buildUrl('posts/$number/status');
+      await apiBaseHelper.put(endpoint: url, body: body);
+
+      logger.i('Updated post #$number status to $status');
+      return const Right<ApiException, bool>(true);
     } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
+      logger.e('Failed to respond to post #$number: $error');
+      return Left<ApiException, bool>(error);
     } catch (error) {
-      return Left<ApiException, int>(
+      logger.e('Unexpected error responding to post #$number: $error');
+      return Left<ApiException, bool>(
         UnknownException(message: error.toString()),
       );
     }
@@ -708,132 +498,394 @@ class FeedbackRepository {
 
   // ==================== VOTES ====================
 
-  /// List votes with optional filters
-  /// GET /api/v1/votes
-  Future<Either<ApiException, QueryList<AstutoVote>>> getVotes({
-    int? postId,
-    int? limit,
-    int? offset,
+  /// Create a vote for a post
+  /// POST /api/v1/posts/{number}/votes
+  /// Fider API: https://docs.fider.io/api/votes/#add-vote
+  /// Requires authentication
+  Future<Either<ApiException, bool>> createVote({
+    required int postNumber,
   }) async {
     try {
-      final Map<String, dynamic> queryParams = <String, dynamic>{
-        if (postId != null) 'post_id': postId,
-        if (limit != null) 'limit': limit,
-        if (offset != null) 'offset': offset,
-      };
+      final String url = _buildUrl('posts/$postNumber/votes');
+      await apiBaseHelper.post(endpoint: url, body: <String, dynamic>{});
 
-      final String url = _buildUrl('votes');
-      final Response<dynamic> response = await apiBaseHelper.get(
-        endpoint: url,
-        queryParameters: queryParams,
-      );
-
-      final QueryList<AstutoVote> votes = QueryList<AstutoVote>(
-        data: (response.data as List<dynamic>)
-            .map((dynamic e) => AstutoVote.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
-
-      return Right<ApiException, QueryList<AstutoVote>>(votes);
+      logger.i('Successfully voted on post #$postNumber');
+      return const Right<ApiException, bool>(true);
     } on ApiException catch (error) {
-      return Left<ApiException, QueryList<AstutoVote>>(error);
+      logger.e('Failed to vote on post #$postNumber: $error');
+      return Left<ApiException, bool>(error);
     } catch (error) {
-      return Left<ApiException, QueryList<AstutoVote>>(
+      logger.e('Unexpected error voting on post #$postNumber: $error');
+      return Left<ApiException, bool>(
         UnknownException(message: error.toString()),
       );
     }
   }
 
-  /// Get a specific vote by ID
-  /// GET /api/v1/votes/{id}
-  Future<Either<ApiException, AstutoVote>> getVote(int id) async {
+  /// Delete a vote from a post (removes current user's vote)
+  /// DELETE /api/v1/posts/{number}/votes
+  /// Fider API: https://docs.fider.io/api/votes/#remove-vote
+  /// Requires authentication
+  Future<Either<ApiException, bool>> deleteVote(int postNumber) async {
     try {
-      final String url = _buildUrl('votes/$id');
+      final String url = _buildUrl('posts/$postNumber/votes');
+      await apiBaseHelper.delete(endpoint: url);
+
+      logger.i('Successfully removed vote from post #$postNumber');
+      return const Right<ApiException, bool>(true);
+    } on ApiException catch (error) {
+      logger.e('Failed to remove vote from post #$postNumber: $error');
+      return Left<ApiException, bool>(error);
+    } catch (error) {
+      logger.e('Unexpected error removing vote from post #$postNumber: $error');
+      return Left<ApiException, bool>(
+        UnknownException(message: error.toString()),
+      );
+    }
+  }
+
+  /// List votes for a specific post (requires Collaborator or Administrator role)
+  /// GET /api/v1/posts/{number}/votes
+  /// Fider API: https://docs.fider.io/api/votes/#list-post-votes
+  Future<Either<ApiException, List<FiderVote>>> getVotesForPost({
+    required int postNumber,
+  }) async {
+    try {
+      final String url = _buildUrl('posts/$postNumber/votes');
       final Response<dynamic> response = await apiBaseHelper.get(endpoint: url);
 
-      final AstutoVote vote = AstutoVote.fromJson(
+      final List<dynamic> responseData = response.data as List<dynamic>;
+      final List<FiderVote> votes = responseData
+          .map((dynamic e) => FiderVote.fromJson(e as Map<String, dynamic>))
+          .toList();
+
+      logger.i('Fetched ${votes.length} votes for post #$postNumber');
+      return Right<ApiException, List<FiderVote>>(votes);
+    } on ApiException catch (error) {
+      logger.e('Failed to fetch votes for post #$postNumber: $error');
+      return Left<ApiException, List<FiderVote>>(error);
+    } catch (error) {
+      logger.e('Unexpected error fetching votes for post #$postNumber: $error');
+      return Left<ApiException, List<FiderVote>>(
+        UnknownException(message: error.toString()),
+      );
+    }
+  }
+
+  // ==================== COMMENTS ====================
+
+  /// List comments for a post
+  /// GET /api/v1/posts/{number}/comments
+  /// Fider API: https://docs.fider.io/api/comments/#list-comments
+  Future<Either<ApiException, List<FiderComment>>> getComments({
+    required int postNumber,
+  }) async {
+    try {
+      final String url = _buildUrl('posts/$postNumber/comments');
+      final Response<dynamic> response = await apiBaseHelper.get(endpoint: url);
+
+      final List<dynamic> responseData = response.data as List<dynamic>;
+      final List<FiderComment> comments = responseData
+          .map((dynamic e) => FiderComment.fromJson(e as Map<String, dynamic>))
+          .toList();
+
+      logger.i('Fetched ${comments.length} comments for post #$postNumber');
+      return Right<ApiException, List<FiderComment>>(comments);
+    } on ApiException catch (error) {
+      logger.e('Failed to fetch comments for post #$postNumber: $error');
+      return Left<ApiException, List<FiderComment>>(error);
+    } catch (error) {
+      logger.e(
+        'Unexpected error fetching comments for post #$postNumber: $error',
+      );
+      return Left<ApiException, List<FiderComment>>(
+        UnknownException(message: error.toString()),
+      );
+    }
+  }
+
+  /// Get a specific comment
+  /// GET /api/v1/posts/{number}/comments/{id}
+  /// Fider API: https://docs.fider.io/api/comments/#get-comment
+  Future<Either<ApiException, FiderComment>> getComment({
+    required int postNumber,
+    required int commentId,
+  }) async {
+    try {
+      final String url = _buildUrl('posts/$postNumber/comments/$commentId');
+      final Response<dynamic> response = await apiBaseHelper.get(endpoint: url);
+
+      final FiderComment comment = FiderComment.fromJson(
         response.data as Map<String, dynamic>,
       );
 
-      return Right<ApiException, AstutoVote>(vote);
+      logger.i('Fetched comment #$commentId for post #$postNumber');
+      return Right<ApiException, FiderComment>(comment);
     } on ApiException catch (error) {
-      return Left<ApiException, AstutoVote>(error);
+      logger.e('Failed to fetch comment #$commentId: $error');
+      return Left<ApiException, FiderComment>(error);
     } catch (error) {
-      return Left<ApiException, AstutoVote>(
+      logger.e('Unexpected error fetching comment #$commentId: $error');
+      return Left<ApiException, FiderComment>(
         UnknownException(message: error.toString()),
       );
     }
   }
 
-  /// Create a vote for a post
-  /// POST /api/v1/votes
-  Future<Either<ApiException, int>> createVote({required int postId}) async =>
-      _withAuth(() async {
-        try {
-          final Map<String, dynamic> body = <String, dynamic>{
-            'post_id': postId,
-            'impersonated_user_id': _astutoUserId,
-          };
-
-          final String url = _buildUrl('votes');
-          final Response<dynamic> response = await apiBaseHelper.post(
-            endpoint: url,
-            body: body,
-          );
-
-          final int voteId = response.data['id'] as int;
-          return Right<ApiException, int>(voteId);
-        } on ApiException catch (error) {
-          return Left<ApiException, int>(error);
-        } catch (error) {
-          return Left<ApiException, int>(
-            UnknownException(message: error.toString()),
-          );
-        }
-      });
-
-  /// Delete a vote
-  /// DELETE /api/v1/votes/{id}
-  Future<Either<ApiException, int>> deleteVote(int id) async =>
-      _withAuth(() async {
-        try {
-          final String url = _buildUrl('votes/$id');
-          final Response<dynamic> response = await apiBaseHelper.delete(
-            endpoint: url,
-            body: <String, int?>{'impersonated_user_id': _astutoUserId},
-          );
-
-          final int voteId = response.data['id'] as int;
-          return Right<ApiException, int>(voteId);
-        } on ApiException catch (error) {
-          return Left<ApiException, int>(error);
-        } catch (error) {
-          return Left<ApiException, int>(
-            UnknownException(message: error.toString()),
-          );
-        }
-      });
-
-  // ==================== POST STATUSES ====================
-
-  /// List all post statuses
-  /// GET /api/v1/post_statuses
-  Future<Either<ApiException, QueryList<AstutoPostStatus>>>
-  getPostStatuses() async {
+  /// Create a comment on a post
+  /// POST /api/v1/posts/{number}/comments
+  /// Fider API: https://docs.fider.io/api/comments/#add-comment
+  /// Requires authentication
+  Future<Either<ApiException, int>> createComment({
+    required int postNumber,
+    required String content,
+  }) async {
     try {
-      final String url = _buildUrl('post_statuses');
-      final Response<dynamic> response = await apiBaseHelper.get(endpoint: url);
-      final QueryList<AstutoPostStatus> statuses =
-          QueryList<AstutoPostStatus>.fromResponse(
-            response.data as Map<String, dynamic>,
-            (Map<String, dynamic> json) => AstutoPostStatus.fromJson(json),
-          );
+      final Map<String, dynamic> body = <String, dynamic>{'content': content};
 
-      return Right<ApiException, QueryList<AstutoPostStatus>>(statuses);
+      final String url = _buildUrl('posts/$postNumber/comments');
+      final Response<dynamic> response = await apiBaseHelper.post(
+        endpoint: url,
+        body: body,
+      );
+
+      final int commentId = response.data['id'] as int;
+      logger.i('Created comment #$commentId on post #$postNumber');
+      return Right<ApiException, int>(commentId);
     } on ApiException catch (error) {
-      return Left<ApiException, QueryList<AstutoPostStatus>>(error);
+      logger.e('Failed to create comment on post #$postNumber: $error');
+      return Left<ApiException, int>(error);
     } catch (error) {
-      return Left<ApiException, QueryList<AstutoPostStatus>>(
+      logger.e(
+        'Unexpected error creating comment on post #$postNumber: $error',
+      );
+      return Left<ApiException, int>(
+        UnknownException(message: error.toString()),
+      );
+    }
+  }
+
+  /// Update a comment (requires Collaborator or Administrator role)
+  /// PUT /api/v1/posts/{number}/comments/{id}
+  /// Fider API: https://docs.fider.io/api/comments/#edit-comment
+  Future<Either<ApiException, bool>> updateComment({
+    required int postNumber,
+    required int commentId,
+    required String content,
+  }) async {
+    try {
+      final Map<String, dynamic> body = <String, dynamic>{'content': content};
+
+      final String url = _buildUrl('posts/$postNumber/comments/$commentId');
+      await apiBaseHelper.put(endpoint: url, body: body);
+
+      logger.i('Updated comment #$commentId');
+      return const Right<ApiException, bool>(true);
+    } on ApiException catch (error) {
+      logger.e('Failed to update comment #$commentId: $error');
+      return Left<ApiException, bool>(error);
+    } catch (error) {
+      logger.e('Unexpected error updating comment #$commentId: $error');
+      return Left<ApiException, bool>(
+        UnknownException(message: error.toString()),
+      );
+    }
+  }
+
+  /// Delete a comment (requires Collaborator or Administrator role)
+  /// DELETE /api/v1/posts/{number}/comments/{id}
+  /// Fider API: https://docs.fider.io/api/comments/#delete-comment
+  Future<Either<ApiException, bool>> deleteComment({
+    required int postNumber,
+    required int commentId,
+  }) async {
+    try {
+      final String url = _buildUrl('posts/$postNumber/comments/$commentId');
+      await apiBaseHelper.delete(endpoint: url);
+
+      logger.i('Deleted comment #$commentId');
+      return const Right<ApiException, bool>(true);
+    } on ApiException catch (error) {
+      logger.e('Failed to delete comment #$commentId: $error');
+      return Left<ApiException, bool>(error);
+    } catch (error) {
+      logger.e('Unexpected error deleting comment #$commentId: $error');
+      return Left<ApiException, bool>(
+        UnknownException(message: error.toString()),
+      );
+    }
+  }
+
+  // ==================== TAGS ====================
+
+  /// List all tags
+  /// GET /api/v1/tags
+  /// Fider API: https://docs.fider.io/api/tags/#list-tags
+  /// Private tags only returned for admin/collaborator roles
+  Future<Either<ApiException, List<FiderTag>>> getTags() async {
+    try {
+      final String url = _buildUrl('tags');
+      final Response<dynamic> response = await apiBaseHelper.get(endpoint: url);
+
+      final List<dynamic> responseData = response.data as List<dynamic>;
+      final List<FiderTag> tags = responseData
+          .map((dynamic e) => FiderTag.fromJson(e as Map<String, dynamic>))
+          .toList();
+
+      logger.i('Fetched ${tags.length} tags');
+      return Right<ApiException, List<FiderTag>>(tags);
+    } on ApiException catch (error) {
+      logger.e('Failed to fetch tags: $error');
+      return Left<ApiException, List<FiderTag>>(error);
+    } catch (error) {
+      logger.e('Unexpected error fetching tags: $error');
+      return Left<ApiException, List<FiderTag>>(
+        UnknownException(message: error.toString()),
+      );
+    }
+  }
+
+  /// Create a new tag (requires Administrator role)
+  /// POST /api/v1/tags
+  /// Fider API: https://docs.fider.io/api/tags/#create-tag
+  Future<Either<ApiException, FiderTag>> createTag({
+    required String name,
+    required String color,
+    required bool isPublic,
+  }) async {
+    try {
+      final Map<String, dynamic> body = <String, dynamic>{
+        'name': name,
+        'color': color,
+        'isPublic': isPublic,
+      };
+
+      final String url = _buildUrl('tags');
+      final Response<dynamic> response = await apiBaseHelper.post(
+        endpoint: url,
+        body: body,
+      );
+
+      final FiderTag tag = FiderTag.fromJson(
+        response.data as Map<String, dynamic>,
+      );
+
+      logger.i('Created tag: ${tag.name} (${tag.slug})');
+      return Right<ApiException, FiderTag>(tag);
+    } on ApiException catch (error) {
+      logger.e('Failed to create tag: $error');
+      return Left<ApiException, FiderTag>(error);
+    } catch (error) {
+      logger.e('Unexpected error creating tag: $error');
+      return Left<ApiException, FiderTag>(
+        UnknownException(message: error.toString()),
+      );
+    }
+  }
+
+  /// Update a tag (requires Administrator role)
+  /// PUT /api/v1/tags/{slug}
+  /// Fider API: https://docs.fider.io/api/tags/#edit-tag
+  Future<Either<ApiException, FiderTag>> updateTag({
+    required String slug,
+    required String name,
+    required String color,
+    required bool isPublic,
+  }) async {
+    try {
+      final Map<String, dynamic> body = <String, dynamic>{
+        'name': name,
+        'color': color,
+        'isPublic': isPublic,
+      };
+
+      final String url = _buildUrl('tags/$slug');
+      final Response<dynamic> response = await apiBaseHelper.put(
+        endpoint: url,
+        body: body,
+      );
+
+      final FiderTag tag = FiderTag.fromJson(
+        response.data as Map<String, dynamic>,
+      );
+
+      logger.i('Updated tag: ${tag.slug}');
+      return Right<ApiException, FiderTag>(tag);
+    } on ApiException catch (error) {
+      logger.e('Failed to update tag $slug: $error');
+      return Left<ApiException, FiderTag>(error);
+    } catch (error) {
+      logger.e('Unexpected error updating tag $slug: $error');
+      return Left<ApiException, FiderTag>(
+        UnknownException(message: error.toString()),
+      );
+    }
+  }
+
+  /// Delete a tag (requires Administrator role)
+  /// DELETE /api/v1/tags/{slug}
+  /// Fider API: https://docs.fider.io/api/tags/#delete-tag
+  Future<Either<ApiException, bool>> deleteTag({required String slug}) async {
+    try {
+      final String url = _buildUrl('tags/$slug');
+      await apiBaseHelper.delete(endpoint: url);
+
+      logger.i('Deleted tag: $slug');
+      return const Right<ApiException, bool>(true);
+    } on ApiException catch (error) {
+      logger.e('Failed to delete tag $slug: $error');
+      return Left<ApiException, bool>(error);
+    } catch (error) {
+      logger.e('Unexpected error deleting tag $slug: $error');
+      return Left<ApiException, bool>(
+        UnknownException(message: error.toString()),
+      );
+    }
+  }
+
+  /// Add a tag to a post (requires Collaborator or Administrator role)
+  /// POST /api/v1/posts/{number}/tags/{slug}
+  /// Fider API: https://docs.fider.io/api/tags/#tag-post
+  Future<Either<ApiException, bool>> tagPost({
+    required int postNumber,
+    required String tagSlug,
+  }) async {
+    try {
+      final String url = _buildUrl('posts/$postNumber/tags/$tagSlug');
+      await apiBaseHelper.post(endpoint: url, body: <String, dynamic>{});
+
+      logger.i('Tagged post #$postNumber with $tagSlug');
+      return const Right<ApiException, bool>(true);
+    } on ApiException catch (error) {
+      logger.e('Failed to tag post #$postNumber: $error');
+      return Left<ApiException, bool>(error);
+    } catch (error) {
+      logger.e('Unexpected error tagging post #$postNumber: $error');
+      return Left<ApiException, bool>(
+        UnknownException(message: error.toString()),
+      );
+    }
+  }
+
+  /// Remove a tag from a post (requires Collaborator or Administrator role)
+  /// DELETE /api/v1/posts/{number}/tags/{slug}
+  /// Fider API: https://docs.fider.io/api/tags/#untag-post
+  Future<Either<ApiException, bool>> untagPost({
+    required int postNumber,
+    required String tagSlug,
+  }) async {
+    try {
+      final String url = _buildUrl('posts/$postNumber/tags/$tagSlug');
+      await apiBaseHelper.delete(endpoint: url);
+
+      logger.i('Removed tag $tagSlug from post #$postNumber');
+      return const Right<ApiException, bool>(true);
+    } on ApiException catch (error) {
+      logger.e('Failed to untag post #$postNumber: $error');
+      return Left<ApiException, bool>(error);
+    } catch (error) {
+      logger.e('Unexpected error untagging post #$postNumber: $error');
+      return Left<ApiException, bool>(
         UnknownException(message: error.toString()),
       );
     }
@@ -841,98 +893,47 @@ class FeedbackRepository {
 
   // ==================== USERS ====================
 
-  /// List users with optional filters
+  /// List all users (requires Collaborator or Administrator role)
   /// GET /api/v1/users
-  Future<Either<ApiException, QueryList<AstutoUser>>> getUsers({
-    int? limit,
-    int? offset,
-  }) async {
+  /// Fider API: https://docs.fider.io/api/users/#list-users
+  Future<Either<ApiException, List<FiderUser>>> getUsers() async {
     try {
-      final Map<String, dynamic> queryParams = <String, dynamic>{
-        if (limit != null) 'limit': limit,
-        if (offset != null) 'offset': offset,
-      };
-
       final String url = _buildUrl('users');
-      final Response<dynamic> response = await apiBaseHelper.get(
-        endpoint: url,
-        queryParameters: queryParams,
-      );
-
-      final QueryList<AstutoUser> users = QueryList<AstutoUser>.fromResponse(
-        response.data as Map<String, dynamic>,
-        (Map<String, dynamic> json) => AstutoUser.fromJson(json),
-      );
-
-      return Right<ApiException, QueryList<AstutoUser>>(users);
-    } on ApiException catch (error) {
-      return Left<ApiException, QueryList<AstutoUser>>(error);
-    } catch (error) {
-      return Left<ApiException, QueryList<AstutoUser>>(
-        UnknownException(message: error.toString()),
-      );
-    }
-  }
-
-  /// Get a specific user by ID
-  /// GET /api/v1/users/{id}
-  Future<Either<ApiException, AstutoUser>> getUser(String id) async {
-    try {
-      final String url = _buildUrl('users/$id');
       final Response<dynamic> response = await apiBaseHelper.get(endpoint: url);
 
-      final AstutoUser user = AstutoUser.fromJson(
-        response.data as Map<String, dynamic>,
-      );
+      final List<dynamic> responseData = response.data as List<dynamic>;
+      final List<FiderUser> users = responseData
+          .map((dynamic e) => FiderUser.fromJson(e as Map<String, dynamic>))
+          .toList();
 
-      return Right<ApiException, AstutoUser>(user);
+      logger.i('Fetched ${users.length} users');
+      return Right<ApiException, List<FiderUser>>(users);
     } on ApiException catch (error) {
-      return Left<ApiException, AstutoUser>(error);
+      logger.e('Failed to fetch users: $error');
+      return Left<ApiException, List<FiderUser>>(error);
     } catch (error) {
-      return Left<ApiException, AstutoUser>(
+      logger.e('Unexpected error fetching users: $error');
+      return Left<ApiException, List<FiderUser>>(
         UnknownException(message: error.toString()),
       );
     }
   }
 
-  /// Get user by email
-  /// GET /api/v1/users/get_by_email
-  Future<Either<ApiException, AstutoUser>> getUserByEmail(String email) async {
-    try {
-      final Map<String, dynamic> queryParams = <String, dynamic>{
-        'email': email,
-      };
-
-      final String url = _buildUrl('users/get_by_email');
-      final Response<dynamic> response = await apiBaseHelper.get(
-        endpoint: url,
-        queryParameters: queryParams,
-      );
-
-      final AstutoUser user = AstutoUser.fromJson(
-        response.data as Map<String, dynamic>,
-      );
-
-      return Right<ApiException, AstutoUser>(user);
-    } on ApiException catch (error) {
-      return Left<ApiException, AstutoUser>(error);
-    } catch (error) {
-      return Left<ApiException, AstutoUser>(
-        UnknownException(message: error.toString()),
-      );
-    }
-  }
-
-  /// Create or get user (useful for impersonation)
+  /// Create a user (requires Administrator role)
   /// POST /api/v1/users
-  Future<Either<ApiException, int>> createOrGetUser({
-    required String email,
-    String? fullName,
+  /// Fider API: https://docs.fider.io/api/users/#create-user
+  ///
+  /// Note: If user already exists with given email or reference, returns existing user ID
+  Future<Either<ApiException, int>> createUser({
+    required String name,
+    String? email,
+    String? reference,
   }) async {
     try {
       final Map<String, dynamic> body = <String, dynamic>{
-        'email': email,
-        if (fullName != null) 'full_name': fullName,
+        'name': name,
+        if (email != null) 'email': email,
+        if (reference != null) 'reference': reference,
       };
 
       final String url = _buildUrl('users');
@@ -942,28 +943,13 @@ class FeedbackRepository {
       );
 
       final int userId = response.data['id'] as int;
+      logger.i('Created/found user: $name (ID: $userId)');
       return Right<ApiException, int>(userId);
     } on ApiException catch (error) {
+      logger.e('Failed to create user: $error');
       return Left<ApiException, int>(error);
     } catch (error) {
-      return Left<ApiException, int>(
-        UnknownException(message: error.toString()),
-      );
-    }
-  }
-
-  /// Block a user
-  /// PUT /api/v1/users/{id}/block
-  Future<Either<ApiException, int>> blockUser(String id) async {
-    try {
-      final String url = _buildUrl('users/$id/block');
-      final Response<dynamic> response = await apiBaseHelper.put(endpoint: url);
-
-      final int userId = response.data['id'] as int;
-      return Right<ApiException, int>(userId);
-    } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
-    } catch (error) {
+      logger.e('Unexpected error creating user: $error');
       return Left<ApiException, int>(
         UnknownException(message: error.toString()),
       );

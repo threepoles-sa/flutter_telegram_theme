@@ -2,14 +2,13 @@ import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:salon_template/data/models/astuto/astuto_board.dart';
-import 'package:salon_template/data/models/astuto/astuto_post.dart';
+import 'package:salon_template/data/models/fider/fider_post.dart';
+import 'package:salon_template/data/models/fider/fider_tag.dart';
 import 'package:salon_template/data/repositories/feedback_repository.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/translations/locale_keys.g.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:salon_template/data/models/astuto/astuto_vote.dart';
-import 'package:three_poles_core_app/data/models/query_list.dart';
+// ...existing code...
 import 'package:three_poles_core_app/global.dart';
 
 part 'feedback_state.dart';
@@ -19,65 +18,65 @@ class FeedbackCubit extends Cubit<FeedbackState> {
 
   FeedbackCubit(this._feedbackRepository) : super(const FeedbackState());
 
-  /// Initialize the cubit by loading boards and posts
+  /// Initialize the cubit by loading tags and posts
   Future<void> init() async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
     try {
-      // Load boards first
-      final Either<ApiException, QueryList<AstutoBoard>> boardsResult =
-          await _feedbackRepository.getBoards();
+      // Load tags first (tags replace boards in Fider)
+      final Either<ApiException, List<FiderTag>> tagsResult =
+          await _feedbackRepository.getTags();
 
-      await boardsResult.fold(
+      await tagsResult.fold(
         (ApiException error) async {
           emit(state.copyWith(requestStatus: RequestStatus.failure));
         },
-        (QueryList<AstutoBoard> boards) async {
-          // Find feature and issue boards
-          final AstutoBoard? featureBoard = boards.data
+        (List<FiderTag> tags) async {
+          // Find feature and issue tags
+          final FiderTag? featureTag = tags
               .where(
-                (AstutoBoard board) =>
-                    board.slug.toLowerCase().contains('feature') ||
-                    board.slug.toLowerCase().contains('request'),
+                (FiderTag t) =>
+                    t.slug.toLowerCase().contains('feature') ||
+                    t.slug.toLowerCase().contains('request') ||
+                    t.name.toLowerCase().contains('feature'),
               )
               .firstOrNull;
 
-          // Set default board based on active tab
-          final AstutoBoard? issueBoard = boards.data
+          final FiderTag? issueTag = tags
               .where(
-                (AstutoBoard board) =>
-                    board.slug.toLowerCase().contains('report') ||
-                    board.slug.toLowerCase().contains('bug') ||
-                    board.slug.toLowerCase().contains('issue'),
+                (FiderTag t) =>
+                    t.slug.toLowerCase().contains('report') ||
+                    t.slug.toLowerCase().contains('bug') ||
+                    t.slug.toLowerCase().contains('issue') ||
+                    t.name.toLowerCase().contains('bug'),
               )
               .firstOrNull;
 
           logger.i(
-            'Found ${boards.data.length} boards: '
-            'Feature Board ID=${featureBoard?.id}, '
-            'Issue Board ID=${issueBoard?.id}',
+            'Found ${tags.length} tags: '
+            'Feature Tag=${featureTag?.slug}, '
+            'Issue Tag=${issueTag?.slug}',
           );
 
           emit(
             state.copyWith(
-              boards: boards,
-              selectedFeatureBoardId: featureBoard?.id,
-              selectedIssueBoardId: issueBoard?.id,
+              tags: tags,
+              selectedFeatureTagSlug: featureTag?.slug,
+              selectedIssueTagSlug: issueTag?.slug,
               requestStatus: RequestStatus.success,
             ),
           );
 
-          // Load posts for both feature and issue boards so each tab
-          // has initial data available (fetch in parallel when possible)
+          // Load posts for both feature and issue tag filters
           final List<Future<void>> loadFutures = <Future<void>>[];
-          if (featureBoard?.id != null) {
+          if (featureTag?.slug != null) {
             loadFutures.add(
-              loadPosts(tab: FeedbackTab.features, boardId: featureBoard!.id),
+              loadPosts(tab: FeedbackTab.features, tagSlug: featureTag!.slug),
             );
           }
-          if (issueBoard?.id != null) {
+          if (issueTag?.slug != null) {
             loadFutures.add(
-              loadPosts(tab: FeedbackTab.issues, boardId: issueBoard!.id),
+              loadPosts(tab: FeedbackTab.issues, tagSlug: issueTag!.slug),
             );
           }
 
@@ -91,11 +90,11 @@ class FeedbackCubit extends Cubit<FeedbackState> {
     }
   }
 
-  /// Load posts for a specific board
+  /// Load posts for a specific tag (Fider)
   Future<void> loadPosts({
     required FeedbackTab tab,
-    required int boardId,
-    int limit = 20,
+    required String tagSlug,
+    int limit = 30,
     int offset = 0,
   }) async {
     // Don't set loading if we're paginating (offset > 0)
@@ -104,18 +103,14 @@ class FeedbackCubit extends Cubit<FeedbackState> {
     }
 
     try {
-      final Either<ApiException, QueryList<AstutoPost>> postsResult =
-          await _feedbackRepository.getPosts(
-            limit: limit,
-            offset: offset,
-            boardId: boardId,
-          );
+      final Either<ApiException, List<FiderPost>> postsResult =
+          await _feedbackRepository.getPosts(tags: tagSlug, limit: limit);
 
       postsResult.fold(
         (ApiException error) {
           emit(state.copyWith(requestStatus: RequestStatus.failure));
         },
-        (QueryList<AstutoPost> posts) {
+        (List<FiderPost> posts) {
           // Decide which list to update based on active tab
           if (tab == FeedbackTab.features) {
             if (offset == 0) {
@@ -128,14 +123,7 @@ class FeedbackCubit extends Cubit<FeedbackState> {
             } else {
               emit(
                 state.copyWith(
-                  featurePosts: QueryList<AstutoPost>(
-                    data: <AstutoPost>[
-                      ...state.featurePosts.data,
-                      ...posts.data,
-                    ],
-                    currentPage: posts.currentPage,
-                    lastPage: posts.lastPage,
-                  ),
+                  featurePosts: <FiderPost>[...state.featurePosts, ...posts],
                   requestStatus: RequestStatus.success,
                 ),
               );
@@ -151,11 +139,7 @@ class FeedbackCubit extends Cubit<FeedbackState> {
             } else {
               emit(
                 state.copyWith(
-                  issuePosts: QueryList<AstutoPost>(
-                    data: <AstutoPost>[...state.issuePosts.data, ...posts.data],
-                    currentPage: posts.currentPage,
-                    lastPage: posts.lastPage,
-                  ),
+                  issuePosts: <FiderPost>[...state.issuePosts, ...posts],
                   requestStatus: RequestStatus.success,
                 ),
               );
@@ -221,101 +205,66 @@ class FeedbackCubit extends Cubit<FeedbackState> {
 
   /// Refresh posts
   Future<String?> refresh(FeedbackTab tab) async {
-    final int? boardId = tab == FeedbackTab.features
-        ? state.selectedFeatureBoardId
-        : state.selectedIssueBoardId;
+    final String? tagSlug = tab == FeedbackTab.features
+        ? state.selectedFeatureTagSlug
+        : state.selectedIssueTagSlug;
 
-    if (boardId == null) {
+    if (tagSlug == null) {
       return LocaleKeys.error_happened.tr();
     }
-    await loadPosts(boardId: boardId, offset: 0, tab: tab);
+    await loadPosts(tagSlug: tagSlug, offset: 0, tab: tab);
     return null;
   }
 
   /// Load more posts for pagination
   Future<void> loadMore(FeedbackTab tab) async {
-    final QueryList<AstutoPost> currentList = tab == FeedbackTab.features
+    final List<FiderPost> currentList = tab == FeedbackTab.features
         ? state.featurePosts
         : state.issuePosts;
 
-    if (currentList.isLastPage) {
+    final String? tagSlug = tab == FeedbackTab.features
+        ? state.selectedFeatureTagSlug
+        : state.selectedIssueTagSlug;
+    if (tagSlug == null) {
       return;
     }
 
-    final int? boardId = tab == FeedbackTab.features
-        ? state.selectedFeatureBoardId
-        : state.selectedIssueBoardId;
-    if (boardId == null) {
-      return;
-    }
-
-    await loadPosts(
-      tab: tab,
-      boardId: boardId,
-      offset: currentList.data.length,
-    );
+    await loadPosts(tab: tab, tagSlug: tagSlug, offset: currentList.length);
   }
 
-  /// Create a vote for a post and return whether the post is now liked.
-  Future<bool> createVoteForPost(int postId) async {
-    final Either<ApiException, int> result = await _feedbackRepository
-        .createVote(postId: postId);
+  /// Create a vote for a post using the post number
+  /// Fider API: POST /api/v1/posts/{number}/votes
+  Future<bool> createVoteForPost(int postNumber) async {
+    final Either<ApiException, bool> result = await _feedbackRepository
+        .createVote(postNumber: postNumber);
 
     return result.fold(
       (ApiException e) {
-        // failure — do not change optimistic state
-        logger.w('createVote failed: ${e.toString()}');
+        logger.w('createVote failed for post #$postNumber: ${e.toString()}');
         return false;
       },
-      (int voteId) {
-        // success
-        logger.i('createVote succeeded id=$voteId');
-        return true;
+      (bool success) {
+        logger.i('createVote succeeded for post #$postNumber');
+        return success;
       },
     );
   }
 
-  /// Delete a vote by id (server side). Returns true if deleted.
-  Future<bool> deleteVoteById(int voteId) async {
-    final Either<ApiException, int> result = await _feedbackRepository
-        .deleteVote(voteId);
+  /// Remove vote from a post using the post number
+  /// Fider API: DELETE /api/v1/posts/{number}/votes
+  Future<bool> removeVoteFromPost(int postNumber) async {
+    final Either<ApiException, bool> result = await _feedbackRepository
+        .deleteVote(postNumber);
+
     return result.fold(
       (ApiException e) {
-        logger.w('deleteVote failed: ${e.toString()}');
+        logger.w('removeVote failed for post #$postNumber: ${e.toString()}');
         return false;
       },
-      (int id) {
-        logger.i('deleteVote succeeded id=$id');
-        return true;
+      (bool success) {
+        logger.i('removeVote succeeded for post #$postNumber');
+        return success;
       },
     );
-  }
-
-  /// Fetch votes for a post and return the first vote id for the current user if any.
-  Future<int?> getFirstVoteIdForPost(int postId) async {
-    final Either<ApiException, QueryList<AstutoVote>> votesResult =
-        await _feedbackRepository.getVotes(
-          postId: postId,
-          limit: 50,
-          offset: 0,
-        );
-
-    return votesResult.fold(
-      (ApiException e) {
-        logger.w('getVotes failed: ${e.toString()}');
-        return null;
-      },
-      (QueryList<AstutoVote> votes) {
-        if (votes.data.isEmpty) return null;
-        return votes.data.first.id;
-      },
-    );
-  }
-
-  /// Unvote (delete) the first vote for a post belonging to current user, if any.
-  Future<bool> unvoteByPostId(int postId) async {
-    final int? voteId = await getFirstVoteIdForPost(postId);
-    if (voteId == null) return false;
-    return await deleteVoteById(voteId);
   }
 }

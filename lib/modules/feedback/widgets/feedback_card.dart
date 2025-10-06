@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:salon_template/data/models/astuto/astuto_post.dart';
+import 'package:salon_template/data/models/fider/fider_post.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/modules/feedback/widgets/like_button.dart';
@@ -18,7 +18,7 @@ class FeedbackCard extends StatefulWidget {
     this.showStatus = true,
   });
 
-  final AstutoPost post;
+  final FiderPost post;
   final VoidCallback? onTap;
   final bool showStatus;
 
@@ -32,8 +32,8 @@ class _FeedbackCardState extends State<FeedbackCard> {
   @override
   void initState() {
     super.initState();
-    // We don't have like info on AstutoPost model by default; assume false
-    _liked = false;
+    // Initialize liked state from Fider Post's hasVoted flag
+    _liked = widget.post.hasVoted;
   }
 
   Future<void> _onLikeChanged(bool liked) async {
@@ -42,7 +42,8 @@ class _FeedbackCardState extends State<FeedbackCard> {
     final FeedbackCubit cubit = context.read<FeedbackCubit>();
 
     if (liked) {
-      final bool ok = await cubit.createVoteForPost(widget.post.id);
+      // Fider API uses post 'number'
+      final bool ok = await cubit.createVoteForPost(widget.post.number);
       if (!ok) {
         setState(() => _liked = !liked); // revert
         if (context.mounted) {
@@ -57,7 +58,8 @@ class _FeedbackCardState extends State<FeedbackCard> {
         }
       }
     } else {
-      final bool ok = await cubit.unvoteByPostId(widget.post.id);
+      // Fider API: DELETE /api/v1/posts/{number}/votes
+      final bool ok = await cubit.removeVoteFromPost(widget.post.number);
       if (!ok) {
         setState(() => _liked = !liked);
         if (context.mounted) {
@@ -100,10 +102,9 @@ class _FeedbackCardState extends State<FeedbackCard> {
               ),
 
               // Optional description
-              if (widget.post.description != null &&
-                  widget.post.description!.isNotEmpty) ...<Widget>[
+              if (widget.post.description.isNotEmpty) ...<Widget>[
                 Text(
-                  widget.post.description!,
+                  widget.post.description,
                   style: textTheme.bodyMedium?.copyWith(color: kGrayColor),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
@@ -115,7 +116,7 @@ class _FeedbackCardState extends State<FeedbackCard> {
                   const Icon(Icons.access_time, size: 16, color: Colors.grey),
                   const SizedBox(width: 4),
                   Text(
-                    widget.post.createdAt,
+                    widget.post.createdAt.toLocal().toString(),
                     style: textTheme.bodySmall?.copyWith(color: Colors.grey),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -133,7 +134,7 @@ class _FeedbackCardState extends State<FeedbackCard> {
 
                   const Spacer(),
 
-                  if (widget.showStatus && widget.post.postStatus != null)
+                  if (widget.showStatus)
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
@@ -144,7 +145,7 @@ class _FeedbackCardState extends State<FeedbackCard> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        widget.post.postStatus!.name,
+                        widget.post.status,
                         style: textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.primary,
                           fontWeight: FontWeight.bold,

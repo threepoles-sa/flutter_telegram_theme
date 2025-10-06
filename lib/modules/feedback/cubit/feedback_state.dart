@@ -3,60 +3,60 @@ part of 'feedback_cubit.dart';
 enum FeedbackTab { features, issues }
 
 class FeedbackState extends Equatable {
-  final QueryList<AstutoPost> featurePosts;
-  final QueryList<AstutoPost> issuePosts;
-  final QueryList<AstutoBoard> boards;
+  final List<FiderPost> featurePosts;
+  final List<FiderPost> issuePosts;
+  final List<FiderTag> tags;
   final RequestStatus requestStatus;
   final FeedbackTab activeTab;
   final int tabIndex;
-  final int? selectedFeatureBoardId;
-  final int? selectedIssueBoardId;
+  final String? selectedFeatureTagSlug;
+  final String? selectedIssueTagSlug;
 
   const FeedbackState({
-    this.featurePosts = const QueryList<AstutoPost>(data: <AstutoPost>[]),
-    this.issuePosts = const QueryList<AstutoPost>(data: <AstutoPost>[]),
-    this.boards = const QueryList<AstutoBoard>(data: <AstutoBoard>[]),
+    this.featurePosts = const <FiderPost>[],
+    this.issuePosts = const <FiderPost>[],
+    this.tags = const <FiderTag>[],
     this.requestStatus = RequestStatus.initial,
     this.activeTab = FeedbackTab.features,
     this.tabIndex = 0,
-    this.selectedFeatureBoardId,
-    this.selectedIssueBoardId,
+    this.selectedFeatureTagSlug,
+    this.selectedIssueTagSlug,
   });
 
   FeedbackState copyWith({
-    QueryList<AstutoPost>? featurePosts,
-    QueryList<AstutoPost>? issuePosts,
-    QueryList<AstutoBoard>? boards,
+    List<FiderPost>? featurePosts,
+    List<FiderPost>? issuePosts,
+    List<FiderTag>? tags,
     RequestStatus? requestStatus,
     FeedbackTab? activeTab,
     int? tabIndex,
-    int? selectedFeatureBoardId,
-    int? selectedIssueBoardId,
+    String? selectedFeatureTagSlug,
+    String? selectedIssueTagSlug,
   }) => FeedbackState(
     featurePosts: featurePosts ?? this.featurePosts,
     issuePosts: issuePosts ?? this.issuePosts,
-    boards: boards ?? this.boards,
+    tags: tags ?? this.tags,
     requestStatus: requestStatus ?? this.requestStatus,
     activeTab: activeTab ?? this.activeTab,
     tabIndex: tabIndex ?? this.tabIndex,
-    selectedFeatureBoardId:
-        selectedFeatureBoardId ?? this.selectedFeatureBoardId,
-    selectedIssueBoardId: selectedIssueBoardId ?? this.selectedIssueBoardId,
+    selectedFeatureTagSlug:
+        selectedFeatureTagSlug ?? this.selectedFeatureTagSlug,
+    selectedIssueTagSlug: selectedIssueTagSlug ?? this.selectedIssueTagSlug,
   );
 
   @override
   List<Object?> get props => <Object?>[
     featurePosts,
     issuePosts,
-    boards,
+    tags,
     requestStatus,
     activeTab,
     tabIndex,
-    selectedFeatureBoardId,
-    selectedIssueBoardId,
+    selectedFeatureTagSlug,
+    selectedIssueTagSlug,
   ];
 
   @override
   String toString() =>
-      'FeedbackState{featurePosts: $featurePosts, issuePosts: $issuePosts, boards: $boards, requestStatus: $requestStatus, activeTab: $activeTab, tabIndex: $tabIndex, selectedFeatureBoardId: $selectedFeatureBoardId, selectedIssueBoardId: $selectedIssueBoardId}';
+      'FeedbackState{featurePosts: $featurePosts, issuePosts: $issuePosts, tags: $tags, requestStatus: $requestStatus, activeTab: $activeTab, tabIndex: $tabIndex, selectedFeatureTagSlug: $selectedFeatureTagSlug, selectedIssueTagSlug: $selectedIssueTagSlug}';
 }

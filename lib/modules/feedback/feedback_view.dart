@@ -8,12 +8,11 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/models/astuto/astuto_post.dart';
+import 'package:salon_template/data/models/fider/fider_post.dart';
 import 'package:salon_template/data/repositories/feedback_repository.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
-import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
-import 'package:three_poles_core_app/data/models/query_list.dart';
+// ...existing code...
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -90,11 +89,14 @@ class _FeedbackViewState extends State<FeedbackView>
       create: (BuildContext context) {
         final FeedbackCubit cubit = FeedbackCubit(
           FeedbackRepository(
-            baseUrl: 'http://192.168.1.100:3005', // TODO: Move to config
+            baseUrl: 'http://192.168.1.100:89', // TODO: Move to config
             apiKey:
-                'tkn_admin_DNYi4DdXzSHErVxeA1L2xoxxmDdpBF', // TODO: Move to config
-            userId: appServices.user?.id ?? '',
-            username: appServices.user?.name ?? '',
+                '3BVAy7LzJv1g2zgLdZIZqT0oJPXc1YjGaVCkqOj4SDRS2fBM2R3JNRbJDbQYXkVZ', // TODO: Move to config
+            // Pass user name and reference for auto-creation if needed
+            impersonateUserName: appServices.user?.name,
+            impersonateUserReference: appServices.user?.id != null
+                ? 'user-${appServices.user!.id}'
+                : null,
           ),
         );
         cubit.init();

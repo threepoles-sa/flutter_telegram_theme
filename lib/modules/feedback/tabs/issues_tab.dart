@@ -34,15 +34,13 @@ class _IssuesTabState extends State<IssuesTab>
 
     return BlocBuilder<FeedbackCubit, FeedbackState>(
       builder: (BuildContext context, FeedbackState state) {
-        final QueryList<AstutoPost> posts = state.issuePosts;
+        final List<FiderPost> posts = state.issuePosts;
 
-        if (state.requestStatus == RequestStatus.loading &&
-            posts.data.isEmpty) {
+        if (state.requestStatus == RequestStatus.loading && posts.isEmpty) {
           return const Center(child: LoadingIndicator());
         }
 
-        if (state.requestStatus == RequestStatus.failure &&
-            posts.data.isEmpty) {
+        if (state.requestStatus == RequestStatus.failure && posts.isEmpty) {
           return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -65,7 +63,7 @@ class _IssuesTabState extends State<IssuesTab>
           );
         }
 
-        if (posts.data.isEmpty) {
+        if (posts.isEmpty) {
           return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -98,12 +96,8 @@ class _IssuesTabState extends State<IssuesTab>
                 }
               }),
           onLoad: () async {
-            if (!posts.isLastPage) {
-              await context.read<FeedbackCubit>().loadMore(FeedbackTab.issues);
-            }
-            return posts.isLastPage
-                ? IndicatorResult.noMore
-                : IndicatorResult.success;
+            await context.read<FeedbackCubit>().loadMore(FeedbackTab.issues);
+            return IndicatorResult.success;
           },
           header: ClassicHeader(
             position: IndicatorPosition.locator,
@@ -170,11 +164,11 @@ class _IssuesTabState extends State<IssuesTab>
                 controller: scrollController,
                 physics: physics,
                 padding: const EdgeInsets.all(16),
-                itemCount: posts.data.length,
+                itemCount: posts.length,
                 separatorBuilder: (BuildContext context, int index) =>
                     const SizedBox(height: 12),
                 itemBuilder: (BuildContext context, int index) {
-                  final AstutoPost post = posts.data[index];
+                  final FiderPost post = posts[index];
                   return FeedbackCard(
                     post: post,
                     onTap: () {
