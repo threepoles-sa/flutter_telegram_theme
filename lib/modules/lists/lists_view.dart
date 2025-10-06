@@ -391,7 +391,7 @@ class ListsView extends StatelessWidget {
                           // Feedback tile
                           PatternGridTile(
                             icon: Icons.feedback_outlined,
-                            title: LocaleKeys.feedback.tr(),
+                            title: LocaleKeys.suggestions_and_complaints.tr(),
                             onTap: () => appRouter.push(const FeedbackRoute()),
                           ),
                           // Specialists management moved from Salon Settings
