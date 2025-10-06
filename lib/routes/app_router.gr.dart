@@ -109,6 +109,22 @@ class CompleteAccountRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [FeedbackView]
+class FeedbackRoute extends PageRouteInfo<void> {
+  const FeedbackRoute({List<PageRouteInfo>? children})
+    : super(FeedbackRoute.name, initialChildren: children);
+
+  static const String name = 'FeedbackRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const FeedbackView();
+    },
+  );
+}
+
+/// generated route for
 /// [FinancialHistoryView]
 class FinancialHistoryRoute extends PageRouteInfo<FinancialHistoryRouteArgs> {
   FinancialHistoryRoute({

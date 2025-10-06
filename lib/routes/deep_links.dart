@@ -48,6 +48,7 @@ final class DeepLinks {
   static const String posManagement = 'pos_management';
   static const String invitation = 'invitation';
   static const String subscriptions = 'subscriptions';
+  static const String feedback = 'feedback';
 
   // **************************
   // * App links              *
