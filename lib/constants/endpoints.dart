@@ -5,6 +5,7 @@ final class Endpoints {
   Endpoints._();
 
   static const String orders = '/orders';
+  static String invoice(String reservationId) => '$orders/$reservationId/invoices';
   static const String services = '/services';
   static const String packages = '/packages';
   static const String packageServices = '/package_services';

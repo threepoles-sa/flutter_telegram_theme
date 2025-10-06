@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -467,7 +469,7 @@ class ReservationRepository extends AbstractRepository {
         if ((newServices?.isNotEmpty ?? false) ||
             (newServicesPackages?.isNotEmpty ?? false))
           addServicesToReservation(
-            reservationId: reservation.id??'',
+            reservationId: reservation.id ?? '',
             servicesIds: newServices?.ids ?? <String>[],
             servicesPackagesIds: newServicesPackages?.ids ?? <String>[],
           ),
@@ -476,7 +478,7 @@ class ReservationRepository extends AbstractRepository {
         if ((removedServices?.isNotEmpty ?? false) ||
             (removedServicesPackages?.isNotEmpty ?? false))
           detachServicesFromReservation(
-            reservationId: reservation.id??'',
+            reservationId: reservation.id ?? '',
             servicesIds: removedServices?.ids ?? <String>[],
             servicesPackagesIds: removedServicesPackages?.ids ?? <String>[],
           ),
@@ -508,7 +510,7 @@ class ReservationRepository extends AbstractRepository {
       // Confirm reservation if it's completed and not paying via Nearpay.
       // This happens after all services are added/removed and reservation is updated.
       if (reservation.status.isCompleted && !payViaNearpay) {
-        await confirmReservation(reservation.id??'').then(
+        await confirmReservation(reservation.id ?? '').then(
           (Either<ApiException, void> value) => value.fold(
             (ApiException l) => null,
             (void r) => newReservation = newReservation!.copyWith(
@@ -906,6 +908,42 @@ class ReservationRepository extends AbstractRepository {
     } catch (error) {
       return Left<ApiException, Client>(
         UnknownException(message: error.toString(), url: ordersEndpoint),
+      );
+    }
+  }
+
+  /// Download invoice PDF 
+  Future<Either<ApiException, File>> downloadInvoice(
+    String reservationId,
+  ) async {
+    final String endpoint = Endpoints.invoice(reservationId);
+    try {
+      final Response<List<int>> response = await apiBaseHelper.dio
+          .get<List<int>>(
+            endpoint,
+            options: Options(responseType: ResponseType.bytes),
+          );
+
+      if (response.data == null || response.data!.isEmpty) {
+        return Left<ApiException, File>(
+          UnknownException(
+            message: 'No data received from server',
+            url: endpoint,
+          ),
+        );
+      }
+
+      final Directory tempDir = await getTemporaryDirectory();
+      final String filePath = '${tempDir.path}/invoice_$reservationId.pdf';
+      final File file = File(filePath);
+      await file.writeAsBytes(response.data!);
+
+      return Right<ApiException, File>(file);
+    } on ApiException catch (error) {
+      return Left<ApiException, File>(error);
+    } catch (error) {
+      return Left<ApiException, File>(
+        UnknownException(message: error.toString(), url: endpoint),
       );
     }
   }

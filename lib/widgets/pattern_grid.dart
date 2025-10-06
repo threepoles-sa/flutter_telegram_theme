@@ -1,3 +1,4 @@
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -115,8 +116,10 @@ class PatternGridTile extends StatelessWidget {
                 Expanded(
                   child:
                       titleWidget ??
-                      Text(
+                      AutoSizeText(
                         title,
+                        maxLines: 2,
+                        wrapWords: false,
                         style:
                             textStyle ??
                             textTheme.titleMedium?.copyWith(

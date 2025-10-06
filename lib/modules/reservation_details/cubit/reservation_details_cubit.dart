@@ -1,37 +1,28 @@
 import 'package:dartz/dartz.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
-import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/invoice_helper.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
-import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
-import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 
 part 'reservation_details_state.dart';
@@ -41,8 +32,9 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
   final UserRepository _userRepository;
   final ServicesRepository _servicesRepository;
   final ShareekEventTags _eventTags = ShareekEventTags.instance;
-  final EventSender? _eventSender =
-      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+  final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
+      ? GetIt.I<EventSender>()
+      : null;
   final UserSettingsCubit _userSettingsCubit;
 
   ReservationDetailsCubit(
@@ -50,9 +42,7 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
     this._userRepository,
     this._servicesRepository,
     this._userSettingsCubit,
-  ) : super(
-          const ReservationDetailsState(),
-        );
+  ) : super(const ReservationDetailsState());
 
   Future<void> init({
     required String id,
@@ -115,7 +105,8 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
     User? existingSpecialist,
     User? existingCreatedBy,
   }) {
-    final bool needsSpecialist = existingSpecialist == null &&
+    final bool needsSpecialist =
+        existingSpecialist == null &&
         reservation.specialistId != null &&
         reservation.specialistId!.isNotEmpty;
 
@@ -139,7 +130,9 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
           GetIt.I<UserSettingsCubit>().state.userPreferences;
 
       final List<Future<dynamic>> futures = <Future>[
-        _reservationRepository.getReservation(id).then(
+        _reservationRepository
+            .getReservation(id)
+            .then(
               (Either<ApiException, Reservation> value) => value.fold(
                 (ApiException l) => l,
                 (Reservation reservation) => reservation,
@@ -181,10 +174,12 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
           results[2] as List<ServicesPackage>;
 
       final Reservation populatedReservation = rawReservation.copyWith(
-        services:
-            allServices.getServicesByOrderItems(rawReservation.orderItems),
-        servicesPackage: allServicesPackages
-            .getServicesPackagesByOrderItems(rawReservation.orderItems),
+        services: allServices.getServicesByOrderItems(
+          rawReservation.orderItems,
+        ),
+        servicesPackage: allServicesPackages.getServicesPackagesByOrderItems(
+          rawReservation.orderItems,
+        ),
       );
 
       await _loadUsersAndEmitFinalState(populatedReservation);
@@ -235,10 +230,7 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
         }
 
         emit(
-          state.copyWith(
-            specialist: newSpecialist,
-            createdBy: newCreatedBy,
-          ),
+          state.copyWith(specialist: newSpecialist, createdBy: newCreatedBy),
         );
       }
     } catch (_) {}
@@ -276,12 +268,10 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
   }
 
   Future<User?> _loadSingleUser(String userId) async {
-    final Either<ApiException, User> result =
-        await _userRepository.getUserById(userId);
-    return result.fold(
-      (ApiException error) => null,
-      (User user) => user,
+    final Either<ApiException, User> result = await _userRepository.getUserById(
+      userId,
     );
+    return result.fold((ApiException error) => null, (User user) => user);
   }
 
   /// Updating current [Reservation] object.
@@ -318,78 +308,6 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
     }
   }
 
-  Future<String?> generateInvoice({
-    required BuildContext context,
-    required AppServices appServices,
-    required String currency,
-    required Salon salon,
-  }) async {
-    // Early return if required data is not available
-    if (state.reservation == null || state.specialist == null) {
-      return LocaleKeys.error_occurred_while_generating_invoice.tr();
-    }
-
-    emit(state.copyWith(generateInvoiceStatus: RequestStatus.loading));
-    try {
-      final InvoiceData invoiceData = InvoiceData(
-        salonName: appServices.salon?.name ?? '',
-        creatorName: state.specialist!.name,
-        reservation: state.reservation!,
-        user: appServices.user!,
-        currency: currency,
-      );
-
-      final InvoiceHelper invoiceHelper = await InvoiceHelper.init(
-        invoiceData: invoiceData,
-        salonImage: appServices.salon?.imagePath?.isNotBlank ?? false
-            ? NetworkImage(
-                appServices.salon!.imagePath!,
-              )
-            : null,
-      );
-
-      if (context.mounted) {
-        return invoiceHelper
-            .buildPdfReservationInvoice(
-          context,
-          invoiceData: invoiceData,
-          language: kArLocale.languageCode,
-          printDirectly: true,
-        )
-            // return invoiceHelper
-            //     .createCustomInvoice(
-            //   context: context,
-            //   invoiceData: invoiceData,
-            //   template: customTemplateMap,
-            //   // printDirectly: true,
-            // )
-            .then(
-          (value) {
-            safeEmit(
-              state.copyWith(
-                generateInvoiceStatus: RequestStatus.success,
-              ),
-            );
-            return null;
-          },
-        );
-      }
-
-      return null;
-    } catch (error, stackTrace) {
-      logger.e(
-        'Error generating invoice: $error',
-        stackTrace: stackTrace,
-      );
-      safeEmit(
-        state.copyWith(
-          generateInvoiceStatus: RequestStatus.failure,
-        ),
-      );
-      return LocaleKeys.error_occurred_while_generating_invoice.tr();
-    }
-  }
-
   /// Update the reservation.
   /// Return the updated reservation if the request is successful.
   /// Return String if the request is failed.
@@ -408,7 +326,8 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
       ),
     );
 
-    final double actualPrice = state.reservation!.services.getTotalPrice +
+    final double actualPrice =
+        state.reservation!.services.getTotalPrice +
         state.reservation!.servicesPackage.getTotalPrice;
 
     final double cash = state.cashValue;
@@ -439,8 +358,9 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
           reservation: reservation,
         )
         .then(
-          (Either<ApiException, Tuple2<Reservation, Client?>> value) =>
-              value.fold(
+          (
+            Either<ApiException, Tuple2<Reservation, Client?>> value,
+          ) => value.fold(
             (ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               _eventSender?.addEvent(
@@ -488,9 +408,7 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
                 ),
               );
 
-              logger.i(
-                'rrr Reservation completed successfully: ${r.toJson()}',
-              );
+              logger.i('rrr Reservation completed successfully: ${r.toJson()}');
 
               return Right<String, Reservation>(newReservation);
             },
@@ -513,39 +431,47 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
         properties: <String, dynamic>{'reservation_id': reservation.id},
       ),
     );
-    return _reservationRepository.cancelReservation(reservation.id??'').then(
-          (Either<ApiException, void> value) => value.fold((ApiException l) {
-            safeEmit(state.copyWith(requestStatus: RequestStatus.failure));
-            _eventSender?.addEvent(
-              AnalyticsEvent(
-                _eventTags.reservationUpdateFailure,
-                properties: <String, dynamic>{'reservation_id': reservation.id},
-              ),
-            );
-            return Left<String, Reservation>(l.message);
-          }, (r) async {
-            final Reservation updatedReservation = reservation.copyWith(
-              status: ElementStatus.canceled,
-            );
-            safeEmit(
-              state.copyWith(
-                requestStatus: RequestStatus.success,
-                reservation: updatedReservation,
-              ),
-            );
-            _eventSender?.addEvent(
-              AnalyticsEvent(
-                _eventTags.reservationUpdateSuccess,
-                properties: <String, dynamic>{
-                  'reservation_id': updatedReservation.id,
-                },
-              ),
-            );
-            return Right<String, Reservation>(updatedReservation);
-          }),
+    return _reservationRepository
+        .cancelReservation(reservation.id ?? '')
+        .then(
+          (Either<ApiException, void> value) => value.fold(
+            (ApiException l) {
+              safeEmit(state.copyWith(requestStatus: RequestStatus.failure));
+              _eventSender?.addEvent(
+                AnalyticsEvent(
+                  _eventTags.reservationUpdateFailure,
+                  properties: <String, dynamic>{
+                    'reservation_id': reservation.id,
+                  },
+                ),
+              );
+              return Left<String, Reservation>(l.message);
+            },
+            (r) async {
+              final Reservation updatedReservation = reservation.copyWith(
+                status: ElementStatus.canceled,
+              );
+              safeEmit(
+                state.copyWith(
+                  requestStatus: RequestStatus.success,
+                  reservation: updatedReservation,
+                ),
+              );
+              _eventSender?.addEvent(
+                AnalyticsEvent(
+                  _eventTags.reservationUpdateSuccess,
+                  properties: <String, dynamic>{
+                    'reservation_id': updatedReservation.id,
+                  },
+                ),
+              );
+              return Right<String, Reservation>(updatedReservation);
+            },
+          ),
         );
   }
 
   /// Updates the request status
-  void updateRequestStatus(RequestStatus status) => emit(state.copyWith(requestStatus: status));
+  void updateRequestStatus(RequestStatus status) =>
+      emit(state.copyWith(requestStatus: status));
 }
