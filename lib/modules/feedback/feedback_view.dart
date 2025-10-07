@@ -48,13 +48,16 @@ class _FeedbackViewState extends State<FeedbackView> {
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(title: Text(LocaleKeys.feedback.tr())),
+      appBar: AppBar(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        title: Text(LocaleKeys.suggestions_and_complaints.tr()),
+      ),
       body: BlocProvider<FeedbackCubit>(
         create: (BuildContext context) => FeedbackCubit(
           FeedbackRepository(
             baseUrl: 'http://192.168.1.100:89',
             apiKey:
-                '3BVAy7LzJv1g2zgLdZIZqT0oJPXc1YjGaVCkqOj4SDRS2fBM2R3JNRbJDbQYXkVZ',
+                's0q6F2cxMlPT9Y2wR7uTf22Q3BhWoHH5c6lSrQF4ddiatvWeLVoK27fCQZeHRmCQ',
             impersonateUserName: appServices.user?.name,
             impersonateUserReference: appServices.user?.id != null
                 ? 'user-${appServices.user!.id}'
@@ -169,7 +172,8 @@ class _FeedbackViewState extends State<FeedbackView> {
                           height: 40,
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
-                            padding: const EdgeInsets.symmetric(horizontal: 30),
+                            shrinkWrap: true,
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
                             itemCount: state.tags.length,
                             separatorBuilder: (_, __) =>
                                 const SizedBox(width: 8.0),
@@ -354,7 +358,12 @@ class _FeedbackViewState extends State<FeedbackView> {
     description: 'This is a placeholder description for the loading state',
     createdAt: DateTime.now(),
     status: 'open',
-    user: const FiderUser(id: 0, name: 'User Name', email: null, role: 'visitor'),
+    user: const FiderUser(
+      id: 0,
+      name: 'User Name',
+      email: null,
+      role: 'visitor',
+    ),
     hasVoted: false,
     votesCount: 0,
     commentsCount: 0,

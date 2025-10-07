@@ -6,11 +6,13 @@ import 'package:sharik_app_core/constants/app_constants.dart';
 class AnimatedLikeButton extends StatefulWidget {
   final bool initiallyLiked;
   final ValueChanged<bool>? onChanged;
+  final int votesCount;
 
   const AnimatedLikeButton({
     super.key,
     this.initiallyLiked = false,
     this.onChanged,
+    this.votesCount = 0,
   });
 
   @override
@@ -22,7 +24,7 @@ class _AnimatedLikeButtonState extends State<AnimatedLikeButton>
   bool _liked = false;
   double _scale = 1.0;
   late AnimationController _fireworksController;
-  final List<_Particle> _particles = [];
+  final List<_Particle> _particles = <_Particle>[];
   final Random _random = Random();
 
   @override
@@ -32,10 +34,10 @@ class _AnimatedLikeButtonState extends State<AnimatedLikeButton>
     _fireworksController =
         AnimationController(
           vsync: this,
-          duration: const Duration(milliseconds: 800),
+          duration: const Duration(milliseconds: 600),
         )..addListener(() {
           setState(() {
-            for (var particle in _particles) {
+            for (_Particle particle in _particles) {
               particle.update();
             }
           });
@@ -75,8 +77,8 @@ class _AnimatedLikeButtonState extends State<AnimatedLikeButton>
 
     // Create 12 particles in a circular pattern
     for (int i = 0; i < 12; i++) {
-      final angle = (i / 12) * 2 * pi;
-      final velocity = 50.0 + _random.nextDouble() * 30.0;
+      final double angle = (i / 12) * 2 * pi;
+      final double velocity = 50.0 + _random.nextDouble() * 30.0;
 
       _particles.add(
         _Particle(
@@ -92,7 +94,7 @@ class _AnimatedLikeButtonState extends State<AnimatedLikeButton>
   }
 
   Color _getRandomColor() {
-    final colors = [
+    final List<Color> colors = <Color>[
       kPrimaryColor,
       Colors.orange,
       Colors.yellow,
@@ -105,15 +107,14 @@ class _AnimatedLikeButtonState extends State<AnimatedLikeButton>
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: 50,
     height: 50,
     child: Stack(
-      alignment: Alignment.center,
-      children: [
+      alignment: AlignmentDirectional.centerEnd,
+      children: <Widget>[
         // Fireworks particles
         if (_particles.isNotEmpty)
           CustomPaint(
-            size: const Size(50, 50),
+            size: const Size(80, 80),
             painter: _FireworksPainter(
               particles: _particles,
               progress: _fireworksController.value,
@@ -124,14 +125,34 @@ class _AnimatedLikeButtonState extends State<AnimatedLikeButton>
           scale: _scale,
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOut,
-          child: IconButton(
-            iconSize: 30,
-            onPressed: _onPressed,
-            icon: Icon(
-              _liked ? Icons.thumb_up : Icons.thumb_up_off_alt,
-              color: _liked ? kPrimaryColor : kWhiteColor300,
+          child: InkWell(
+            onTap: _onPressed,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: kPrimaryColor100,
+                borderRadius: BorderRadius.circular(1000),
+                border: Border.all(color: kPrimaryColor),
+              ),
+              child: Row(
+                spacing: 8,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Icon(
+                    _liked ? Icons.thumb_up : Icons.thumb_up_off_alt,
+                    color: _liked ? kPrimaryColor : kWhiteColor300,
+                    size: 20,
+                  ),
+                  Text(
+                    '${widget.votesCount}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).textTheme.bodySmall?.color,
+                    ),
+                  ),
+                ],
+              ),
             ),
-            tooltip: _liked ? 'Liked' : 'Like',
           ),
         ),
       ],
@@ -170,14 +191,14 @@ class _FireworksPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
+    final Offset center = Offset(size.width / 2, size.height / 2);
 
-    for (var particle in particles) {
-      final paint = Paint()
+    for (_Particle particle in particles) {
+      final Paint paint = Paint()
         ..color = particle.color.withOpacity(particle.opacity * (1 - progress))
         ..style = PaintingStyle.fill;
 
-      final position =
+      final Offset position =
           center + Offset(particle.x * progress, particle.y * progress);
 
       canvas.drawCircle(position, particle.size * (1 - progress * 0.5), paint);

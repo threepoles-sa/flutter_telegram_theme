@@ -1,15 +1,16 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/data/models/fider/fider_post.dart';
 import 'package:salon_template/data/models/fider/fider_tag.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
 import 'package:salon_template/modules/feedback/widgets/like_button.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 class FeedbackCard extends StatefulWidget {
   const FeedbackCard({
@@ -28,17 +29,19 @@ class FeedbackCard extends StatefulWidget {
 class _FeedbackCardState extends State<FeedbackCard> {
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = context.appTheme;
+    final TextTheme textTheme = theme.textTheme;
     final Color secondaryColor =
-        Theme.of(context).textTheme.bodySmall?.color ?? Colors.grey.shade600;
+        textTheme.bodySmall?.color ?? Colors.grey.shade600;
 
     return Skeletonizer(
       enabled: widget.isShimmering,
-      child: Card(
-        elevation: 2,
-        margin: EdgeInsets.zero,
+      child: Container(
+        // elevation: 2,
+        // margin: EdgeInsets.zero,
+        decoration: kContainerDecoration,
         child: InkWell(
           onTap: widget.isShimmering ? null : () {},
-          borderRadius: BorderRadius.circular(8),
           child: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(
@@ -52,7 +55,7 @@ class _FeedbackCardState extends State<FeedbackCard> {
                     // Title
                     Text(
                       widget.post.title,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                       maxLines: 2,
@@ -64,15 +67,19 @@ class _FeedbackCardState extends State<FeedbackCard> {
                   ],
                 ),
 
-                // Description
+                // Description: render plain text only (strip markdown characters)
                 if (widget.post.description.isNotEmpty)
-                  Text(
-                    widget.post.description,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: secondaryColor),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text(
+                      _stripMarkdown(widget.post.description),
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: secondaryColor,
+                        height: 1,
+                      ),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
 
                 if (widget.post.tags.isNotEmpty && !widget.isShimmering)
@@ -86,20 +93,21 @@ class _FeedbackCardState extends State<FeedbackCard> {
                             .state
                             .tags
                             .firstWhere(
-                              (t) => t.name == tag,
+                              (t) => t.slug == tag,
                               orElse: () => FiderTag(
                                 id: 0,
                                 name: tag,
                                 slug: '',
-                                color: '#0000FF',
+                                color: '#AFD3CE',
                                 isPublic: true,
                               ),
                             );
                         final Color tagColor = Color(
                           int.parse(
                             fiderTag.color.startsWith('#')
-                                ? fiderTag.color.replaceFirst('#', '0xff')
-                                : '0xff${fiderTag.color}',
+                                ? fiderTag.color.replaceFirst('#', 'FF')
+                                : 'FF${fiderTag.color}',
+                            radix: 16,
                           ),
                         );
 
@@ -110,13 +118,11 @@ class _FeedbackCardState extends State<FeedbackCard> {
                           ),
                           decoration: BoxDecoration(
                             color: tagColor.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: tagColor.withOpacity(0.5),
-                            ),
+                            borderRadius: BorderRadius.circular(1000),
+                            border: Border.all(color: tagColor),
                           ),
                           child: Text(
-                            tag,
+                            tag.capitalize,
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
@@ -139,39 +145,30 @@ class _FeedbackCardState extends State<FeedbackCard> {
                     kGap5,
                     Text(
                       _formatDate(widget.post.createdAt),
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodySmall?.copyWith(color: secondaryColor),
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: secondaryColor,
+                      ),
                     ),
-                    const Spacer(),
-                    // Icon(
-                    //   Icons.thumb_up_outlined,
-                    //   size: 16,
-                    //   color: secondaryColor,
-                    // ),
-                    // const SizedBox(width: 4),
-                    // Text(
-                    //   '${widget.post.votesCount}',
-                    //   style: Theme.of(
-                    //     context,
-                    //   ).textTheme.bodySmall?.copyWith(color: secondaryColor),
-                    // ),
-                    // const SizedBox(width: 12),
+                    kGap10,
+
                     // Icon(
                     //   Icons.comment_outlined,
                     //   size: 16,
                     //   color: secondaryColor,
                     // ),
-                    // const SizedBox(width: 4),
+                    // kGap5,
                     // Text(
                     //   '${widget.post.commentsCount}',
                     //   style: Theme.of(
                     //     context,
-                    //   ).textTheme.bodySmall?.copyWith(color: secondaryColor),
+                    //   ).textTheme.bodyMedium?.copyWith(color: secondaryColor),
                     // ),
+                    const Spacer(),
+
                     Skeleton.ignore(
                       child: AnimatedLikeButton(
                         initiallyLiked: widget.post.hasVoted,
+                        votesCount: widget.post.votesCount,
                         onChanged: widget.isShimmering
                             ? null
                             : (bool liked) async {
@@ -246,4 +243,22 @@ class _FeedbackCardState extends State<FeedbackCard> {
   }
 
   String _formatDate(DateTime date) => date.passedTime;
+
+  String _stripMarkdown(String input) {
+    // Very small sanitization: remove common markdown characters while keeping text
+    String out = input
+        .replaceAll(RegExp(r'\*\*'), '')
+        .replaceAll(RegExp(r'\*'), '')
+        .replaceAll(RegExp(r'\_\_'), '')
+        .replaceAll(RegExp(r'\_'), '')
+        .replaceAll(RegExp(r'\`'), '')
+        .replaceAll(RegExp(r'\!\[.*?\]\(.*?\)'), '')
+        .replaceAll(RegExp(r'\[([^\]]+)\]\(([^)]+)\)'), r'$1')
+        .replaceAll(RegExp(r'\>\s?'), '')
+        .replaceAll(RegExp(r'\#{1,6}\s?'), '');
+
+    // Remove new lines and collapse multiple whitespace into a single space.
+    // out = out.replaceAll(RegExp(r'\s+'), ' ').trim();
+    return out;
+  }
 }
