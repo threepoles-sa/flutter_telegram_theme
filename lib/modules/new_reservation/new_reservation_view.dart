@@ -67,6 +67,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:system_settings_2/system_settings_2.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
@@ -101,7 +102,8 @@ class NewReservationView extends StatefulWidget {
   State<NewReservationView> createState() => _NewReservationViewState();
 }
 
-class _NewReservationViewState extends State<NewReservationView> {
+class _NewReservationViewState extends State<NewReservationView>
+    with WidgetsBindingObserver {
   final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
   late final TextEditingController dateFieldController = TextEditingController(
     text: (widget.initReservation?.startTime ?? DateTime.now()).formatDate(
@@ -141,7 +143,14 @@ class _NewReservationViewState extends State<NewReservationView> {
   late bool isEdit = widget.isEdit;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     dateFieldController.dispose();
     clientNameController.dispose();
     clientPhoneController.dispose();
@@ -149,6 +158,18 @@ class _NewReservationViewState extends State<NewReservationView> {
     // ItemScrollController doesn't need explicit disposal
 
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+
+    if (state == AppLifecycleState.resumed) {
+      final NewReservationCubit? cubit = GetIt.I.getSafe<NewReservationCubit>();
+      if (cubit != null && mounted) {
+        cubit.checkPosReadiness(askPermission: false);
+      }
+    }
   }
 
   bool isFunctionActionAccessible(BuildContext context) =>
