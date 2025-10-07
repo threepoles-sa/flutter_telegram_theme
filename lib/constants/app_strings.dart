@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
 
 final class AppStrings {
   AppStrings._();
@@ -280,5 +283,32 @@ final class AppStrings {
       return 'usersGeneralReports_custom';
     }
     return 'usersGeneralReports_${periodFilter.name}';
+  }
+
+  /// Translates a feedback tag using remote config translations.
+  /// If no translation is found, returns the original tag capitalized.
+  /// [languageCode] is currently unused but can be utilized for future enhancements, such as adding support for multiple languages.
+  /// The translations are expected to be in JSON format in remote config,
+  /// mapping lowercase tag slugs to their translated strings.
+  static String translateFeedbackTag(String tag, String languageCode) {
+    final String translation = FirebaseRemoteConfig.instance.getString(
+      RemoteConfigKeys.feedbackTagsTranslation,
+    );
+
+    if (translation.isNotEmpty) {
+      try {
+        final dynamic decoded = json.decode(translation);
+        logger.i('Decoded feedback tags translation: $decoded for tag: $tag, languageCode: $languageCode');
+        if (decoded is Map<String, dynamic>) {
+          final dynamic translated = decoded[tag.toLowerCase()];
+          if (translated is Map<String, dynamic> && translated.isNotEmpty) {
+            return translated[languageCode] ?? translated.values.first;
+          }
+        }
+      } catch (_) {
+        // Ignore JSON parse error, fallback to original tag below
+      }
+    }
+    return tag.capitalize;
   }
 }

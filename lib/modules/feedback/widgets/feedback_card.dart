@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/models/fider/fider_post.dart';
 import 'package:salon_template/data/models/fider/fider_tag.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -10,11 +11,13 @@ import 'package:salon_template/modules/feedback/widgets/like_button.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
-import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
-class FeedbackCard extends StatefulWidget {
+class FeedbackCard extends StatelessWidget {
+  final VoidCallback? onTap;
+
   const FeedbackCard({
     required this.post,
+    this.onTap,
     this.isShimmering = false,
     super.key,
   });
@@ -23,29 +26,26 @@ class FeedbackCard extends StatefulWidget {
   final bool isShimmering;
 
   @override
-  State<FeedbackCard> createState() => _FeedbackCardState();
-}
-
-class _FeedbackCardState extends State<FeedbackCard> {
-  @override
   Widget build(BuildContext context) {
     final ThemeData theme = context.appTheme;
     final TextTheme textTheme = theme.textTheme;
     final Color secondaryColor =
         textTheme.bodySmall?.color ?? Colors.grey.shade600;
 
+    final String languageCode = context.locale.languageCode;
+
     return Skeletonizer(
-      enabled: widget.isShimmering,
+      enabled: isShimmering,
       child: Container(
         // elevation: 2,
         // margin: EdgeInsets.zero,
         decoration: kContainerDecoration,
         child: InkWell(
-          onTap: widget.isShimmering ? null : () {},
+          onTap: isShimmering ? null : onTap,
           child: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(
-              spacing: 12,
+              spacing: 6,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Row(
@@ -54,7 +54,7 @@ class _FeedbackCardState extends State<FeedbackCard> {
                   children: <Widget>[
                     // Title
                     Text(
-                      widget.post.title,
+                      post.title,
                       style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -68,11 +68,11 @@ class _FeedbackCardState extends State<FeedbackCard> {
                 ),
 
                 // Description: render plain text only (strip markdown characters)
-                if (widget.post.description.isNotEmpty)
+                if (post.description.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Text(
-                      _stripMarkdown(widget.post.description),
+                      _stripMarkdown(post.description),
                       style: textTheme.bodyMedium?.copyWith(
                         color: secondaryColor,
                         height: 1,
@@ -82,12 +82,12 @@ class _FeedbackCardState extends State<FeedbackCard> {
                     ),
                   ),
 
-                if (widget.post.tags.isNotEmpty && !widget.isShimmering)
+                if (post.tags.isNotEmpty && !isShimmering)
                   Skeleton.ignore(
                     child: Wrap(
                       spacing: 6,
                       runSpacing: 6,
-                      children: widget.post.tags.map((String tag) {
+                      children: post.tags.map((String tag) {
                         final FiderTag fiderTag = context
                             .read<FeedbackCubit>()
                             .state
@@ -122,7 +122,10 @@ class _FeedbackCardState extends State<FeedbackCard> {
                             border: Border.all(color: tagColor),
                           ),
                           child: Text(
-                            tag.capitalize,
+                            AppStrings.translateFeedbackTag(
+                              fiderTag.slug,
+                              languageCode,
+                            ),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
@@ -144,7 +147,7 @@ class _FeedbackCardState extends State<FeedbackCard> {
                     ),
                     kGap5,
                     Text(
-                      _formatDate(widget.post.createdAt),
+                      _formatDate(post.createdAt),
                       style: textTheme.bodyMedium?.copyWith(
                         color: secondaryColor,
                       ),
@@ -167,19 +170,19 @@ class _FeedbackCardState extends State<FeedbackCard> {
 
                     Skeleton.ignore(
                       child: AnimatedLikeButton(
-                        initiallyLiked: widget.post.hasVoted,
-                        votesCount: widget.post.votesCount,
-                        onChanged: widget.isShimmering
+                        initiallyLiked: post.hasVoted,
+                        votesCount: post.votesCount,
+                        onChanged: isShimmering
                             ? null
                             : (bool liked) async {
                                 if (liked) {
                                   await context
                                       .read<FeedbackCubit>()
-                                      .createVoteForPost(widget.post.number);
+                                      .createVoteForPost(post.number);
                                 } else {
                                   await context
                                       .read<FeedbackCubit>()
-                                      .removeVoteFromPost(widget.post.number);
+                                      .removeVoteFromPost(post.number);
                                 }
                               },
                       ),
@@ -197,7 +200,7 @@ class _FeedbackCardState extends State<FeedbackCard> {
   Widget _buildStatusBadge(BuildContext context) {
     Color badgeColor;
     String statusText;
-    switch (widget.post.status.toLowerCase()) {
+    switch (post.status.toLowerCase()) {
       case 'open':
         badgeColor = kBlueColor;
         statusText = LocaleKeys.status_open.tr();
@@ -220,7 +223,7 @@ class _FeedbackCardState extends State<FeedbackCard> {
         break;
       default:
         badgeColor = kBlackColor800;
-        statusText = widget.post.status;
+        statusText = post.status;
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

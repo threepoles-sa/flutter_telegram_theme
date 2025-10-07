@@ -7,14 +7,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/env.dart';
 // env import removed (unused)
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/fider/fider_post.dart';
+import 'package:salon_template/data/models/fider/fider_tag.dart';
 import 'package:salon_template/data/models/fider/fider_user.dart';
 import 'package:salon_template/data/repositories/feedback_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
 import 'package:salon_template/modules/feedback/widgets/feedback_card.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/filter_box.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -33,6 +36,14 @@ class _FeedbackViewState extends State<FeedbackView> {
   final AppServices appServices = GetIt.I<AppServices>();
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
+  late final FeedbackRepository feedbackRepository = FeedbackRepository(
+    baseUrl: Env.feedbackApiUrl,
+    apiKey: Env.feedbackApiKey,
+    impersonateUserName: appServices.user?.name,
+    impersonateUserReference: appServices.user?.id != null
+        ? 'user-${appServices.user!.id}'
+        : null,
+  );
 
   @override
   void dispose() {
@@ -53,17 +64,8 @@ class _FeedbackViewState extends State<FeedbackView> {
         title: Text(LocaleKeys.suggestions_and_complaints.tr()),
       ),
       body: BlocProvider<FeedbackCubit>(
-        create: (BuildContext context) => FeedbackCubit(
-          FeedbackRepository(
-            baseUrl: 'http://192.168.1.100:89',
-            apiKey:
-                's0q6F2cxMlPT9Y2wR7uTf22Q3BhWoHH5c6lSrQF4ddiatvWeLVoK27fCQZeHRmCQ',
-            impersonateUserName: appServices.user?.name,
-            impersonateUserReference: appServices.user?.id != null
-                ? 'user-${appServices.user!.id}'
-                : null,
-          ),
-        )..init(),
+        create: (BuildContext context) =>
+            FeedbackCubit(feedbackRepository)..init(),
         child: BlocBuilder<FeedbackCubit, FeedbackState>(
           builder: (BuildContext context, FeedbackState state) {
             final bool isLoading =
@@ -74,7 +76,7 @@ class _FeedbackViewState extends State<FeedbackView> {
                 state.searchQuery.isNotEmpty;
 
             return Column(
-              children: [
+              children: <Widget>[
                 // Fixed search bar
                 Padding(
                   padding: const EdgeInsets.all(16.0),
@@ -178,7 +180,7 @@ class _FeedbackViewState extends State<FeedbackView> {
                             separatorBuilder: (_, __) =>
                                 const SizedBox(width: 8.0),
                             itemBuilder: (BuildContext context, int index) {
-                              final tag = state.tags[index];
+                              final FiderTag tag = state.tags[index];
                               final bool isSelected = state.selectedTagSlugs
                                   .contains(tag.slug);
 
@@ -278,7 +280,7 @@ class _FeedbackViewState extends State<FeedbackView> {
                                         ? _buildShimmerGrid()
                                         : state.posts.isEmpty
                                         ? _buildEmptyState(context)
-                                        : _buildPostsGrid(state),
+                                        : _buildPostsGrid(context.read<FeedbackCubit>()),
                                   ),
                                 ],
                               ),
@@ -334,7 +336,7 @@ class _FeedbackViewState extends State<FeedbackView> {
     ),
   );
 
-  Widget _buildPostsGrid(FeedbackState state) => SliverToBoxAdapter(
+  Widget _buildPostsGrid(FeedbackCubit cubit) => SliverToBoxAdapter(
     child: ResponsiveGridList(
       listViewBuilderOptions: kStaticListViewOptionsRGL,
       minItemWidth: kMinItemWidthRGL,
@@ -343,14 +345,28 @@ class _FeedbackViewState extends State<FeedbackView> {
       verticalGridMargin: kVerticalGridMargin,
       horizontalGridSpacing: kHorizontalGridSpacingRGL,
       verticalGridSpacing: kVerticalGridSpacingRGL,
-      children: state.posts
-          .map((post) => FeedbackCard(post: post, isShimmering: false))
+      children: cubit.state.posts
+          .map(
+            (FiderPost post) => FeedbackCard(
+              post: post,
+              isShimmering: false,
+              onTap: () => context.appRouter.push(
+                  PostDetailsRoute(
+                    post: post,
+                    feedbackRepository: feedbackRepository,
+                    feedbackCubit: cubit,
+                    onPostUpdated: () =>
+                        cubit.refresh(),
+                  ),
+                ),
+            ),
+          )
           .toList(),
     ),
   );
 
   // Dummy post for shimmer effect
-  static final _dummyPost = FiderPost(
+  static final FiderPost _dummyPost = FiderPost(
     id: 0,
     number: 0,
     title: 'Loading placeholder title',
