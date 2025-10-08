@@ -8,7 +8,7 @@ import 'package:event_tracker/event_tracking.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_terminal_sdk/models/data/transaction_response.dart';
+import 'package:flutter_terminal_sdk/models/data/purchase_response.dart';
 import 'package:get_it/get_it.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -326,7 +326,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                         }
                       });
                     },
-                    onSendTransactionCompleted: (TransactionResponse result) async {
+                    onSendTransactionCompleted: (PurchaseResponse result) async {
                       if (!flowCompleter.isCompleted) {
                         flowCompleter.complete(true);
                         // Make sure the payment sheet is closed before showing success
@@ -1323,7 +1323,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     required Reservation reservation,
     VoidCallback? onReaderFinished,
     Function(String message)? onSendTransactionFailure,
-    Function(TransactionResponse response)? onSendTransactionCompleted,
+    Function(PurchaseResponse response)? onSendTransactionCompleted,
   }) async {
     // Set loading state when starting NearPay payment
     _updateRequestStatus(context, RequestStatus.loading);
@@ -1343,7 +1343,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
               _updateRequestStatus(context, RequestStatus.ready);
               onSendTransactionFailure?.call(message);
             },
-            onSendTransactionCompleted: (TransactionResponse response) {
+            onSendTransactionCompleted: (PurchaseResponse response) {
               // Set request status to ready on success
               _updateRequestStatus(context, RequestStatus.success);
               onSendTransactionCompleted?.call(response);
