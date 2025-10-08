@@ -332,7 +332,7 @@ final class NewReservationHelpers {
             }
           });
         },
-        onSendTransactionCompleted: (TransactionResponse response) async {
+        onSendTransactionCompleted: (PurchaseResponse response) async {
           if (!flowCompleter.isCompleted) {
             flowCompleter.complete(true);
           }
@@ -407,7 +407,7 @@ final class NewReservationHelpers {
     required Reservation reservation,
     Function()? onReaderFinished,
     Function(String message)? onSendTransactionFailure,
-    Function(TransactionResponse response)? onSendTransactionCompleted,
+    Function(PurchaseResponse response)? onSendTransactionCompleted,
   }) async {
     // Set loading state when starting NearPay payment
     _updateRequestStatus(context, RequestStatus.loading);
@@ -439,7 +439,7 @@ final class NewReservationHelpers {
           _updateRequestStatus(context, RequestStatus.ready);
           onSendTransactionFailure?.call(message);
         },
-        onSendTransactionCompleted: (TransactionResponse response) {
+        onSendTransactionCompleted: (PurchaseResponse response) {
           // Set request status to ready on success
           _updateRequestStatus(context, RequestStatus.success);
           onSendTransactionCompleted?.call(response);
@@ -665,7 +665,7 @@ final class NewReservationHelpers {
                   );
                 }
               },
-              onSendTransactionCompleted: (TransactionResponse response) async {
+              onSendTransactionCompleted: (PurchaseResponse response) async {
                 if (context.mounted) {
                   await handleConfirmedReservation(
                     context: context,

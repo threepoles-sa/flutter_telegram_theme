@@ -5,7 +5,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_terminal_sdk/flutter_terminal_sdk.dart';
 import 'package:flutter_terminal_sdk/models/card_reader_callbacks.dart';
-import 'package:flutter_terminal_sdk/models/data/transaction_response.dart';
+import 'package:flutter_terminal_sdk/models/data/purchase_response.dart';
 import 'package:flutter_terminal_sdk/models/nearpay_user_response.dart';
 import 'package:flutter_terminal_sdk/models/purchase_callbacks.dart';
 import 'package:flutter_terminal_sdk/models/send_otp_response.dart';
@@ -91,7 +91,7 @@ abstract class NearpayHelper {
     VoidCallback? onReaderError,
     VoidCallback? onReaderFinished,
     Function(String message)? onSendTransactionFailure,
-    Function(TransactionResponse response)? onSendTransactionCompleted,
+    Function(PurchaseResponse response)? onSendTransactionCompleted,
     String? customerReferenceNumber,
   });
 
@@ -436,7 +436,7 @@ class NearpayHelperImpl implements NearpayHelper {
     VoidCallback? onReaderError,
     VoidCallback? onReaderFinished,
     Function(String message)? onSendTransactionFailure,
-    Function(TransactionResponse response)? onSendTransactionCompleted,
+    Function(PurchaseResponse response)? onSendTransactionCompleted,
     String? customerReferenceNumber,
   }) async {
     try {
@@ -497,9 +497,9 @@ class NearpayHelperImpl implements NearpayHelper {
                 onSendTransactionFailure?.call(message);
                 isSuccess = false;
               },
-              onSendTransactionCompleted: (TransactionResponse transactionResponse) {
+              onTransactionPurchaseCompleted: (PurchaseResponse transactionResponse) {
                 logger.i(
-                  'Transaction success: ID=${transactionResponse.id}, UUID=$transactionUuid, Amount=${transactionResponse.amountOther}',
+                  'Transaction success: ID=${transactionResponse.details?.intentId}, UUID=$transactionUuid, Amount=${transactionResponse.details?.amount}',
                 );
                 onSendTransactionCompleted?.call(transactionResponse);
                 isSuccess = true;
@@ -573,7 +573,7 @@ class NearpayHelperImpl implements NearpayHelper {
     required String userUUID,
     required bool forceConnect,
   }) async {
-    if (terminalModel?.isReady == true && !forceConnect) {
+    if (await terminalModel?.isTerminalReady() == true && !forceConnect) {
       // If the terminal is already connected and ready, return it immediately.
       return Right<String, TerminalModel>(terminalModel!);
     }
@@ -763,7 +763,7 @@ class NearpayHelperImpl implements NearpayHelper {
 
       // Perform any additional cleanup if required by the SDK.
       if (userUUID != null) {
-        await _terminalSdk.logout(uuid: userUUID);
+        await _terminalSdk.logout(userUUID: userUUID);
       }
 
       logger.i('User logged out successfully.');
