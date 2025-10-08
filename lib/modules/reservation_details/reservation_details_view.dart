@@ -8,9 +8,8 @@ import 'package:event_tracker/event_tracking.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_terminal_sdk/models/data/transaction_response.dart';
+import 'package:flutter_terminal_sdk/models/data/purchase_response.dart';
 import 'package:get_it/get_it.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -32,6 +31,7 @@ import 'package:salon_template/services/payment_service.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/invoice_download_button.dart';
 import 'package:salon_template/widgets/payment_retry_bottom_sheet.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
@@ -50,7 +50,6 @@ import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
-import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -245,7 +244,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     // Check if device supports NearPay
     bool enableNearpay = false;
     try {
-      enableNearpay = await PaymentService.instance.isCurrentDevicePos(context: context);
+      enableNearpay = await PaymentService.instance.isCurrentDevicePos(
+        context: context,
+      );
     } catch (e) {
       enableNearpay = false;
     }
@@ -324,7 +325,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                         }
                       });
                     },
-                    onSendTransactionCompleted: (TransactionResponse result) async {
+                    onSendTransactionCompleted: (PurchaseResponse result) async {
                       if (!flowCompleter.isCompleted) {
                         flowCompleter.complete(true);
                         // Make sure the payment sheet is closed before showing success
@@ -1087,137 +1088,21 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                   child:
                                       reservation.status.isCompleted &&
                                           isInvoiceGenerationEnabled
-                                      ? BlocBuilder<
-                                          ReservationDetailsCubit,
-                                          ReservationDetailsState
-                                        >(
-                                          buildWhen:
-                                              (
-                                                ReservationDetailsState
-                                                previous,
-                                                ReservationDetailsState current,
-                                              ) =>
-                                                  previous
-                                                      .generateInvoiceStatus !=
-                                                  current.generateInvoiceStatus,
-                                          builder:
-                                              (
-                                                BuildContext context,
-                                                ReservationDetailsState state,
-                                              ) => ElevatedButton(
-                                                onPressed: () {
-                                                  _eventSender?.addItemClickEvent(
-                                                    properties: <String, dynamic>{
-                                                      'item_type':
-                                                          'reservation_action',
-                                                      'action': 'print_invoice',
-                                                      'reservation_id':
-                                                          reservation.id,
-                                                      'specialist_id':
-                                                          reservation
-                                                              .specialistId,
-                                                    },
-                                                  );
-
-                                                  context
-                                                      .read<
-                                                        ReservationDetailsCubit
-                                                      >()
-                                                      .generateInvoice(
-                                                        context: context,
-                                                        appServices:
-                                                            appServices,
-                                                        currency: currency,
-                                                        salon:
-                                                            appServices.salon ??
-                                                            kNullSalon,
-                                                      )
-                                                      .then(
-                                                        (String? message) =>
-                                                            message.isNotBlank &&
-                                                                context.mounted
-                                                            ? context.showErrorSnackBar(
-                                                                message:
-                                                                    message ??
-                                                                    LocaleKeys
-                                                                        .error_occurred_while_generating_invoice
-                                                                        .tr(),
-                                                              )
-                                                            : null,
-                                                      );
-                                                },
-                                                child: AnimatedSlidingSwitcher(
-                                                  child:
-                                                      state
-                                                          .generateInvoiceStatus
-                                                          .isLoading
-                                                      ? Row(
-                                                          key: const Key(
-                                                            'generate_invoice_loading',
-                                                          ),
-                                                          spacing: 10,
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .center,
-                                                          crossAxisAlignment:
-                                                              CrossAxisAlignment
-                                                                  .center,
-                                                          children: <Widget>[
-                                                            const Icon(
-                                                              Icons
-                                                                  .print_outlined,
-                                                              size: 24,
-                                                              color:
-                                                                  kWhiteColor,
-                                                            ),
-                                                            LoadingAnimationWidget.discreteCircle(
-                                                              size: 24,
-                                                              color:
-                                                                  kWhiteColor,
-                                                              secondRingColor:
-                                                                  kBlueColor,
-                                                              thirdRingColor:
-                                                                  kOrangeColor,
-                                                            ),
-                                                          ],
-                                                        )
-                                                      : Row(
-                                                          key: const Key(
-                                                            'generate_invoice',
-                                                          ),
-                                                          spacing: 8,
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .center,
-                                                          crossAxisAlignment:
-                                                              CrossAxisAlignment
-                                                                  .center,
-                                                          children: <Widget>[
-                                                            const Icon(
-                                                              Icons
-                                                                  .print_outlined,
-                                                              size: 24,
-                                                              color:
-                                                                  kWhiteColor,
-                                                            ),
-                                                            Text(
-                                                              LocaleKeys
-                                                                  .print_invoice
-                                                                  .tr(),
-                                                              style: textTheme
-                                                                  .titleMedium
-                                                                  ?.copyWith(
-                                                                    color:
-                                                                        kWhiteColor,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .bold,
-                                                                  ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                ),
-                                              ),
+                                      ? InvoiceDownloadButton(
+                                          reservationId: reservation.id ?? '',
+                                          onPressed: () {
+                                            _eventSender?.addItemClickEvent(
+                                              properties: <String, dynamic>{
+                                                'item_type':
+                                                    'reservation_action',
+                                                'action': 'print_invoice',
+                                                'reservation_id':
+                                                    reservation.id,
+                                                'specialist_id':
+                                                    reservation.specialistId,
+                                              },
+                                            );
+                                          },
                                         )
                                       : reservation.status.isActive
                                       ? IndicatorButton(
@@ -1269,7 +1154,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     required Reservation reservation,
     VoidCallback? onReaderFinished,
     Function(String message)? onSendTransactionFailure,
-    Function(TransactionResponse response)? onSendTransactionCompleted,
+    Function(PurchaseResponse response)? onSendTransactionCompleted,
   }) async {
     // Set loading state when starting NearPay payment
     _updateRequestStatus(context, RequestStatus.loading);
@@ -1289,7 +1174,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
               _updateRequestStatus(context, RequestStatus.ready);
               onSendTransactionFailure?.call(message);
             },
-            onSendTransactionCompleted: (TransactionResponse response) {
+            onSendTransactionCompleted: (PurchaseResponse response) {
               // Set request status to ready on success
               _updateRequestStatus(context, RequestStatus.success);
               onSendTransactionCompleted?.call(response);

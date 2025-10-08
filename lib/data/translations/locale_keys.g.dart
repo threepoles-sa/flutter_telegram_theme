@@ -842,7 +842,7 @@ abstract class  LocaleKeys {
   static const quick_login_enabled_successfully = 'quick_login_enabled_successfully';
   static const quick_login_disabled_successfully = 'quick_login_disabled_successfully';
   static const remove_file = 'remove_file';
-  static const you_cannot_create_a_completed_reservation_in_the_future = 'you_cannot_create_a_completed_reservation_in_the_future';
+  static const past_reservations_must_be_completed = 'past_reservations_must_be_completed';
   static const phone_number_updated_successfully = 'phone_number_updated_successfully';
   static const you_must_enter_a_different_phone_number = 'you_must_enter_a_different_phone_number';
   static const uncompleted = 'uncompleted';
@@ -1102,4 +1102,6 @@ abstract class  LocaleKeys {
   static const years_ago = 'years_ago';
   static const create_post = 'create_post';
 
+  static const get_the_invoice = 'get_the_invoice';
+  static const share = 'share';
 }
