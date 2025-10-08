@@ -3,14 +3,14 @@ part of 'create_post_cubit.dart';
 class CreatePostState extends Equatable {
   final String title;
   final String description;
-  final List<String> selectedTagSlugs;
+  final String? selectedTagSlug;
   final RequestStatus requestStatus;
   final String? errorMessage;
 
   const CreatePostState({
     this.title = '',
     this.description = '',
-    this.selectedTagSlugs = const <String>[],
+    this.selectedTagSlug,
     this.requestStatus = RequestStatus.initial,
     this.errorMessage,
   });
@@ -18,13 +18,13 @@ class CreatePostState extends Equatable {
   CreatePostState copyWith({
     String? title,
     String? description,
-    List<String>? selectedTagSlugs,
+    String? selectedTagSlug,
     RequestStatus? requestStatus,
     String? errorMessage,
   }) => CreatePostState(
     title: title ?? this.title,
     description: description ?? this.description,
-    selectedTagSlugs: selectedTagSlugs ?? this.selectedTagSlugs,
+    selectedTagSlug: selectedTagSlug ?? this.selectedTagSlug,
     requestStatus: requestStatus ?? this.requestStatus,
     errorMessage: errorMessage ?? this.errorMessage,
   );
@@ -33,12 +33,12 @@ class CreatePostState extends Equatable {
   List<Object?> get props => <Object?>[
     title,
     description,
-    selectedTagSlugs,
+    selectedTagSlug,
     requestStatus,
     errorMessage,
   ];
 
   @override
   String toString() =>
-      'CreatePostState{title: $title, description: ${description.length} chars, selectedTags: ${selectedTagSlugs.length}, requestStatus: $requestStatus}';
+      'CreatePostState{title: $title, description: ${description.length} chars, selectedTag: ${selectedTagSlug ?? 'none'}, requestStatus: $requestStatus}';
 }

@@ -371,11 +371,13 @@ class FeedbackRepository {
   Future<Either<ApiException, FiderPost>> createPost({
     required String title,
     String? description,
+    List<String>? tags,
   }) async {
     try {
       final Map<String, dynamic> body = <String, dynamic>{
         'title': title,
         if (description != null) 'description': description,
+        if (tags != null && tags.isNotEmpty) 'tag_slugs': tags,
       };
 
       final String url = _buildUrl('posts');

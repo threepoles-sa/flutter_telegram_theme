@@ -26,15 +26,16 @@ class CreatePostCubit extends Cubit<CreatePostState> {
 
   /// Toggle tag selection
   void toggleTag(String tagSlug) {
-    final List<String> currentTags = List<String>.from(state.selectedTagSlugs);
+    // Enforce single selection: selecting a tag selects it exclusively;
+    // tapping the selected tag unselects it.
+    final String? current = state.selectedTagSlug;
 
-    if (currentTags.contains(tagSlug)) {
-      currentTags.remove(tagSlug);
+    if (current == tagSlug) {
+      // unselect
+      emit(state.copyWith(selectedTagSlug: null));
     } else {
-      currentTags.add(tagSlug);
+      emit(state.copyWith(selectedTagSlug: tagSlug));
     }
-
-    emit(state.copyWith(selectedTagSlugs: currentTags));
   }
 
   /// Create a new post
@@ -47,7 +48,7 @@ class CreatePostCubit extends Cubit<CreatePostState> {
 
     try {
       final Either<ApiException, FiderPost> result = await _feedbackRepository
-          .createPost(title: title, description: description);
+          .createPost(title: title, description: description, tags: tags);
 
       return result.fold(
         (ApiException error) {

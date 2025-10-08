@@ -2,17 +2,15 @@ import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/data/models/fider/fider_tag.dart';
 import 'package:salon_template/data/repositories/feedback_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/create_post/cubit/create_post_cubit.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
-import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 
 @RoutePage()
 class CreatePostView extends StatelessWidget {
@@ -69,7 +67,7 @@ class _CreatePostViewContentState extends State<_CreatePostViewContent> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
-  final List<String> _selectedTags = <String>[];
+  // selection moved to CreatePostCubit
 
   @override
   void dispose() {
@@ -83,10 +81,19 @@ class _CreatePostViewContentState extends State<_CreatePostViewContent> {
       return;
     }
 
+    final String? selectedTag = context
+        .read<CreatePostCubit>()
+        .state
+        .selectedTagSlug;
+
+    final List<String> tags = selectedTag == null
+        ? <String>[]
+        : <String>[selectedTag];
+
     final bool success = await context.read<CreatePostCubit>().createPost(
       title: _titleController.text.trim(),
       description: _descriptionController.text.trim(),
-      tags: _selectedTags,
+      tags: tags,
     );
 
     if (!mounted) {
@@ -109,36 +116,7 @@ class _CreatePostViewContentState extends State<_CreatePostViewContent> {
     final String languageCode = context.locale.languageCode;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(LocaleKeys.create_post_title.tr()),
-        actions: <Widget>[
-          BlocBuilder<CreatePostCubit, CreatePostState>(
-            builder: (BuildContext context, CreatePostState state) {
-              if (state.requestStatus == RequestStatus.loading) {
-                return const Padding(
-                  padding: EdgeInsets.all(16.0),
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                );
-              }
-
-              return TextButton(
-                onPressed: _submitPost,
-                child: Text(
-                  LocaleKeys.create_post_submit.tr(),
-                  style: textTheme.titleMedium?.copyWith(
-                    color: kPrimaryColor,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
+      appBar: AppBar(title: Text(LocaleKeys.create_post_title.tr())),
       body: BlocBuilder<FeedbackCubit, FeedbackState>(
         builder: (BuildContext context, FeedbackState feedbackState) => Form(
           key: _formKey,
@@ -173,46 +151,50 @@ class _CreatePostViewContentState extends State<_CreatePostViewContent> {
               if (feedbackState.tags.isEmpty)
                 const Center(child: CircularProgressIndicator())
               else
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: feedbackState.tags.map((FiderTag tag) {
-                    final bool isSelected = _selectedTags.contains(tag.slug);
-                    final Color tagColor = Color(
-                      int.parse(
-                        tag.color.startsWith('#')
-                            ? tag.color.replaceFirst('#', 'FF')
-                            : 'FF${tag.color}',
-                        radix: 16,
-                      ),
-                    );
+                BlocBuilder<CreatePostCubit, CreatePostState>(
+                  builder: (BuildContext ctx, CreatePostState createState) {
+                    final String? selected = createState.selectedTagSlug;
 
-                    return FilterChip(
-                      label: Text(
-                        AppStrings.translateFeedbackTag(tag.slug, languageCode),
-                      ),
-                      selected: isSelected,
-                      onSelected: (bool selected) {
-                        setState(() {
-                          if (selected) {
-                            _selectedTags.add(tag.slug);
-                          } else {
-                            _selectedTags.remove(tag.slug);
-                          }
-                        });
-                      },
-                      backgroundColor: tagColor.withOpacity(0.1),
-                      selectedColor: tagColor.withOpacity(0.3),
-                      checkmarkColor: tagColor,
-                      labelStyle: TextStyle(
-                        color: tagColor,
-                        fontWeight: isSelected
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                      ),
-                      side: BorderSide(color: tagColor),
+                    return Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: feedbackState.tags.map((FiderTag tag) {
+                        final bool isSelected = selected == tag.slug;
+                        final Color tagColor = Color(
+                          int.parse(
+                            tag.color.startsWith('#')
+                                ? tag.color.replaceFirst('#', 'FF')
+                                : 'FF${tag.color}',
+                            radix: 16,
+                          ),
+                        );
+
+                        return FilterChip(
+                          label: Text(
+                            AppStrings.translateFeedbackTag(
+                              tag.slug,
+                              languageCode,
+                            ),
+                          ),
+                          selected: isSelected,
+                          onSelected: (bool selected) {
+                            // delegate selection changes to the CreatePostCubit
+                            ctx.read<CreatePostCubit>().toggleTag(tag.slug);
+                          },
+                          backgroundColor: tagColor.withOpacity(0.1),
+                          selectedColor: tagColor.withOpacity(0.3),
+                          checkmarkColor: tagColor,
+                          labelStyle: TextStyle(
+                            color: tagColor,
+                            fontWeight: isSelected
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                          ),
+                          side: BorderSide(color: tagColor),
+                        );
+                      }).toList(),
                     );
-                  }).toList(),
+                  },
                 ),
               const SizedBox(height: 24),
 

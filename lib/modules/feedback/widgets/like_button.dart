@@ -63,7 +63,7 @@ class _AnimatedLikeButtonState extends State<AnimatedLikeButton>
       _triggerFireworks();
     }
 
-    Future.delayed(const Duration(milliseconds: 150), () {
+    Future<void>.delayed(const Duration(milliseconds: 150), () {
       if (mounted) {
         setState(() => _scale = 1.0);
       }
@@ -109,12 +109,11 @@ class _AnimatedLikeButtonState extends State<AnimatedLikeButton>
   Widget build(BuildContext context) => SizedBox(
     height: 50,
     child: Stack(
-      alignment: AlignmentDirectional.centerEnd,
+      alignment: AlignmentDirectional.center,
       children: <Widget>[
         // Fireworks particles
         if (_particles.isNotEmpty)
           CustomPaint(
-            size: const Size(80, 80),
             painter: _FireworksPainter(
               particles: _particles,
               progress: _fireworksController.value,
