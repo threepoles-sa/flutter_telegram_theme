@@ -82,7 +82,6 @@ abstract class NearpayHelper {
   ///
   /// [amount] - The amount for the purchase, example 100 for 100 SAR.
   /// [transactionUuid] - The unique identifier for the transaction.
-  /// [customerReferenceNumber] - An optional reference number for the customer.
   Future<Either<String, void>> createPurchase({
     required double amount,
     required String transactionUuid,
@@ -92,7 +91,6 @@ abstract class NearpayHelper {
     VoidCallback? onReaderFinished,
     Function(String message)? onSendTransactionFailure,
     Function(PurchaseResponse response)? onSendTransactionCompleted,
-    String? customerReferenceNumber,
   });
 
   /// Connect to a terminal
@@ -437,7 +435,6 @@ class NearpayHelperImpl implements NearpayHelper {
     VoidCallback? onReaderFinished,
     Function(String message)? onSendTransactionFailure,
     Function(PurchaseResponse response)? onSendTransactionCompleted,
-    String? customerReferenceNumber,
   }) async {
     try {
       if (_terminalModel == null) {
@@ -450,7 +447,7 @@ class NearpayHelperImpl implements NearpayHelper {
           .purchase(
             amount: (amount * 100).toInt(),
             scheme: null,
-            customerReferenceNumber: customerReferenceNumber ?? '',
+            customerReferenceNumber: transactionUuid,
             transactionUuid: transactionUuid,
             callbacks: PurchaseCallbacks(
               cardReaderCallbacks: CardReaderCallbacks(
