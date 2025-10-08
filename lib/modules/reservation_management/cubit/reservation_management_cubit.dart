@@ -348,11 +348,38 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       (Reservation element) => element.id == reservation.id,
     );
     allReservations[index] = reservation;
+
+    // Update services in allServices list with prices from the reservation
+    List<Service> updatedAllServices = state.allServices.toList();
+    for (final Service reservationService in reservation.services) {
+      final int serviceIndex = updatedAllServices.indexWhere(
+        (Service s) => s.id == reservationService.id,
+      );
+      if (serviceIndex != -1) {
+        updatedAllServices[serviceIndex] = reservationService;
+      }
+    }
+
+    // Update packages in allServicesPackages list with prices from the reservation
+    List<ServicesPackage> updatedAllPackages = state.allServicesPackages
+        .toList();
+    for (final ServicesPackage reservationPackage
+        in reservation.servicesPackage) {
+      final int packageIndex = updatedAllPackages.indexWhere(
+        (ServicesPackage p) => p.id == reservationPackage.id,
+      );
+      if (packageIndex != -1) {
+        updatedAllPackages[packageIndex] = reservationPackage;
+      }
+    }
+
     if (!isClosed) {
       emit(
         state.copyWith(
           reservations: state.reservations.copyWith(data: allReservations),
           dailyReservations: allReservations.groupIntoDays(),
+          allServices: updatedAllServices,
+          allServicesPackages: updatedAllPackages,
         ),
       );
     }
@@ -475,11 +502,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         )
         .toList();
     if (!isClosed) {
-      emit(
-        state.copyWith(
-          allServicesPackages: updatedPackages,
-        ),
-      );
+      emit(state.copyWith(allServicesPackages: updatedPackages));
     }
   }
 

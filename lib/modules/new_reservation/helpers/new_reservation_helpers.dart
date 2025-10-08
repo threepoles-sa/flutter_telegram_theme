@@ -1281,79 +1281,6 @@ final class NewReservationHelpers {
                   ),
                 ),
 
-              // Price update warning for services
-              if (hasServicesWithPriceUpdates)
-                Container(
-                  margin: const EdgeInsets.fromLTRB(0, 0, 0, 12),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: kDarkGreenColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: kDarkGreenColor.withOpacity(0.3),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      const Icon(
-                        Icons.update,
-                        color: kDarkGreenColor,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          LocaleKeys.services_not_updated.tr(),
-                          style: textTheme.bodySmall?.copyWith(
-                            color: kDarkGreenColor,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      CustomTooltip(
-                        message: LocaleKeys.services_price_update_info.tr(),
-                      ),
-                    ],
-                  ),
-                ),
-
-              // Price update warning for packages
-              if (hasPackagesWithPriceUpdates)
-                Container(
-                  margin: const EdgeInsets.fromLTRB(0, 0, 0, 12),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: kDarkGreenColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: kDarkGreenColor.withOpacity(0.3),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      const Icon(
-                        Icons.update,
-                        color: kDarkGreenColor,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          LocaleKeys.packages_not_updated.tr(),
-                          style: textTheme.bodySmall?.copyWith(
-                            color: kDarkGreenColor,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      CustomTooltip(
-                        message: LocaleKeys.packages_price_update_info.tr(),
-                      ),
-                    ],
-                  ),
-                ),
               Expanded(
                 child: Material(
                   elevation: 0,
@@ -1362,7 +1289,6 @@ final class NewReservationHelpers {
                     onPageChanged: (int page) {
                       setter(() {
                         pageIndex = page;
-                        // searchQuery = page == 0 ? '' : searchQuery;
                       });
                     },
                     children: <Widget>[
@@ -1379,54 +1305,64 @@ final class NewReservationHelpers {
                           return Padding(
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: <Widget>[
                                 if (hasPriceUpdate)
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: kDarkGreenColor.withOpacity(0.15),
+                                      borderRadius: const BorderRadius.only(
+                                        topLeft: Radius.circular(8),
+                                        topRight: Radius.circular(8),
+                                      ),
+                                      border: Border(
+                                        top: BorderSide(
+                                          color: kDarkGreenColor.withOpacity(
+                                            0.3,
+                                          ),
+                                          width: 1.5,
+                                        ),
+                                        left: BorderSide(
+                                          color: kDarkGreenColor.withOpacity(
+                                            0.3,
+                                          ),
+                                          width: 1.5,
+                                        ),
+                                        right: BorderSide(
+                                          color: kDarkGreenColor.withOpacity(
+                                            0.3,
+                                          ),
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                    ),
                                     child: Row(
                                       children: <Widget>[
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 4,
+                                        const Icon(
+                                          Icons.info_outline,
+                                          color: kDarkGreenColor,
+                                          size: 16,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          LocaleKeys.price_update_available
+                                              .tr(),
+                                          style: textTheme.bodySmall?.copyWith(
+                                            color: kDarkGreenColor,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
                                           ),
-                                          decoration: BoxDecoration(
-                                            color: kDarkGreenColor.withOpacity(
-                                              0.1,
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              4,
-                                            ),
-                                            border: Border.all(
-                                              color: kDarkGreenColor
-                                                  .withOpacity(0.3),
-                                            ),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: <Widget>[
-                                              Text(
-                                                LocaleKeys
-                                                    .price_update_available
-                                                    .tr(),
-                                                style: textTheme.bodySmall
-                                                    ?.copyWith(
-                                                      color: kDarkGreenColor,
-                                                      fontSize: 11,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    ),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              CustomTooltip(
-                                                message: LocaleKeys
-                                                    .service_price_updated_info
-                                                    .tr(),
-                                                size: 18,
-                                              ),
-                                            ],
-                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        CustomTooltip(
+                                          message: LocaleKeys
+                                              .service_price_updated_info
+                                              .tr(),
+                                          size: 16,
                                         ),
                                         const Spacer(),
                                         TextButton(
@@ -1462,33 +1398,73 @@ final class NewReservationHelpers {
                                           style: TextButton.styleFrom(
                                             foregroundColor: kDarkGreenColor,
                                             padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 4,
+                                              horizontal: 12,
+                                              vertical: 6,
                                             ),
                                             minimumSize: Size.zero,
                                             tapTargetSize: MaterialTapTargetSize
                                                 .shrinkWrap,
+                                            backgroundColor: Colors.white
+                                                .withOpacity(0.7),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(4),
+                                            ),
                                           ),
                                           child: Text(
                                             LocaleKeys.update_prices_now.tr(),
                                             style: const TextStyle(
                                               fontSize: 12,
+                                              fontWeight: FontWeight.w600,
                                             ),
                                           ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                ServiceListTile(
-                                  currency: currency,
-                                  service: service,
-                                  isSelected: isSelected,
-                                  onTap: () => setter(
-                                    () => isSelected
-                                        ? selectedService.removeWhere(
-                                            (Service s) => s.id == service.id,
+                                Container(
+                                  decoration: hasPriceUpdate
+                                      ? BoxDecoration(
+                                          border: Border(
+                                            left: BorderSide(
+                                              color: kDarkGreenColor
+                                                  .withOpacity(0.3),
+                                              width: 1.5,
+                                            ),
+                                            right: BorderSide(
+                                              color: kDarkGreenColor
+                                                  .withOpacity(0.3),
+                                              width: 1.5,
+                                            ),
+                                            bottom: BorderSide(
+                                              color: kDarkGreenColor
+                                                  .withOpacity(0.3),
+                                              width: 1.5,
+                                            ),
+                                          ),
+                                        )
+                                      : null,
+                                  child: ServiceListTile(
+                                    removeBorder: hasPriceUpdate,
+                                    currency: currency,
+                                    service: service,
+                                    isSelected: isSelected,
+                                    shape: hasPriceUpdate
+                                        ? const RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.zero,
                                           )
-                                        : selectedService.add(service),
+                                        : const RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.all(
+                                              Radius.circular(8),
+                                            ),
+                                          ),
+                                    onTap: () => setter(
+                                      () => isSelected
+                                          ? selectedService.removeWhere(
+                                              (Service s) => s.id == service.id,
+                                            )
+                                          : selectedService.add(service),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -1514,54 +1490,64 @@ final class NewReservationHelpers {
                           return Padding(
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: <Widget>[
                                 if (hasPriceUpdate)
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: kDarkGreenColor.withOpacity(0.15),
+                                      borderRadius: const BorderRadius.only(
+                                        topLeft: Radius.circular(8),
+                                        topRight: Radius.circular(8),
+                                      ),
+                                      border: Border(
+                                        top: BorderSide(
+                                          color: kDarkGreenColor.withOpacity(
+                                            0.3,
+                                          ),
+                                          width: 1.5,
+                                        ),
+                                        left: BorderSide(
+                                          color: kDarkGreenColor.withOpacity(
+                                            0.3,
+                                          ),
+                                          width: 1.5,
+                                        ),
+                                        right: BorderSide(
+                                          color: kDarkGreenColor.withOpacity(
+                                            0.3,
+                                          ),
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                    ),
                                     child: Row(
                                       children: <Widget>[
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 4,
+                                        const Icon(
+                                          Icons.info_outline,
+                                          color: kDarkGreenColor,
+                                          size: 16,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          LocaleKeys.price_update_available
+                                              .tr(),
+                                          style: textTheme.bodySmall?.copyWith(
+                                            color: kDarkGreenColor,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
                                           ),
-                                          decoration: BoxDecoration(
-                                            color: kDarkGreenColor.withOpacity(
-                                              0.1,
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              4,
-                                            ),
-                                            border: Border.all(
-                                              color: kDarkGreenColor
-                                                  .withOpacity(0.3),
-                                            ),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: <Widget>[
-                                              Text(
-                                                LocaleKeys
-                                                    .price_update_available
-                                                    .tr(),
-                                                style: textTheme.bodySmall
-                                                    ?.copyWith(
-                                                      color: kDarkGreenColor,
-                                                      fontSize: 11,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    ),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              CustomTooltip(
-                                                message: LocaleKeys
-                                                    .package_price_updated_info
-                                                    .tr(),
-                                                size: 18,
-                                              ),
-                                            ],
-                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        CustomTooltip(
+                                          message: LocaleKeys
+                                              .package_price_updated_info
+                                              .tr(),
+                                          size: 16,
                                         ),
                                         const Spacer(),
                                         TextButton(
@@ -1603,46 +1589,76 @@ final class NewReservationHelpers {
                                           style: TextButton.styleFrom(
                                             foregroundColor: kDarkGreenColor,
                                             padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 4,
+                                              horizontal: 12,
+                                              vertical: 6,
                                             ),
                                             minimumSize: Size.zero,
                                             tapTargetSize: MaterialTapTargetSize
                                                 .shrinkWrap,
+                                            backgroundColor: Colors.white
+                                                .withOpacity(0.7),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(4),
+                                            ),
                                           ),
                                           child: Text(
                                             LocaleKeys.update_prices_now.tr(),
                                             style: const TextStyle(
                                               fontSize: 12,
+                                              fontWeight: FontWeight.w600,
                                             ),
                                           ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                ServiceListTile(
-                                  currency: currency,
-                                  service: servicePackage,
-                                  isSelected: isSelected,
-                                  onTap: () => setter(
-                                    () => isSelected
-                                        ? selectedServicesPackages.removeWhere(
-                                            (ServicesPackage s) =>
-                                                s.id == servicePackage.id,
-                                          )
-                                        : selectedServicesPackages.add(
-                                            servicePackage,
+                                Container(
+                                  decoration: hasPriceUpdate
+                                      ? BoxDecoration(
+                                          border: Border(
+                                            left: BorderSide(
+                                              color: kDarkGreenColor
+                                                  .withOpacity(0.3),
+                                              width: 1.5,
+                                            ),
+                                            right: BorderSide(
+                                              color: kDarkGreenColor
+                                                  .withOpacity(0.3),
+                                              width: 1.5,
+                                            ),
+                                            bottom: BorderSide(
+                                              color: kDarkGreenColor
+                                                  .withOpacity(0.3),
+                                              width: 1.5,
+                                            ),
                                           ),
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                    side: BorderSide(
-                                      color: servicePackage.hasNegativeDiscount
-                                          ? Colors.orange
-                                          : Colors.white,
-                                      width: servicePackage.hasNegativeDiscount
-                                          ? 1
-                                          : 0,
+                                        )
+                                      : null,
+                                  child: ServiceListTile(
+                                    removeBorder: hasPriceUpdate,
+                                    currency: currency,
+                                    service: servicePackage,
+                                    isSelected: isSelected,
+                                    onTap: () => setter(
+                                      () => isSelected
+                                          ? selectedServicesPackages
+                                                .removeWhere(
+                                                  (ServicesPackage s) =>
+                                                      s.id == servicePackage.id,
+                                                )
+                                          : selectedServicesPackages.add(
+                                              servicePackage,
+                                            ),
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(0),
+                                      side: servicePackage.hasNegativeDiscount
+                                          ? const BorderSide(
+                                              color: Colors.orange,
+                                              width: 2,
+                                            )
+                                          : BorderSide.none,
                                     ),
                                   ),
                                 ),
