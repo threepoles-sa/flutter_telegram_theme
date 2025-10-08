@@ -951,6 +951,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       ),
     ];
 
+    newServicesPackages.addAll(packagesWithPriceChanges);
+
     logger.i(
       'Updating reservation. New services: ${newServices.map((Service s) => s.id).join(', ')}, Removed services: ${removedServices.map((Service s) => s.id).join(', ')}',
     );

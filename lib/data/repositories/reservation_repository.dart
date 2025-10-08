@@ -464,6 +464,7 @@ class ReservationRepository extends AbstractRepository {
           ),
       ]);
 
+      // Step 1: Detach removed services/packages first
       if ((removedServices?.isNotEmpty ?? false) ||
           (removedServicesPackages?.isNotEmpty ?? false)) {
         await detachServicesFromReservation(
@@ -473,39 +474,39 @@ class ReservationRepository extends AbstractRepository {
         );
       }
 
-      await Future.wait(<Future<Object>>[
-        // Add services and packages to the reservation.
-        if ((newServices?.isNotEmpty ?? false) ||
-            (newServicesPackages?.isNotEmpty ?? false))
-          addServicesToReservation(
-            reservationId: reservation.id ?? '',
-            servicesIds: newServices?.ids ?? <String>[],
-            servicesPackagesIds: newServicesPackages?.ids ?? <String>[],
-          ),
+      // Step 2: Attach new services/packages before updating reservation
+      if ((newServices?.isNotEmpty ?? false) ||
+          (newServicesPackages?.isNotEmpty ?? false)) {
+        await addServicesToReservation(
+          reservationId: reservation.id ?? '',
+          servicesIds: newServices?.ids ?? <String>[],
+          servicesPackagesIds: newServicesPackages?.ids ?? <String>[],
+        );
+      }
 
-        apiBaseHelper
-            .post(
-              endpoint: '$ordersEndpoint/${reservation.id}',
-              queryParameters: <String, dynamic>{'_method': 'PUT'},
-              body: <String, dynamic>{
-                'reservation_id': reservation.id,
-                'user_id': reservation.specialistId,
-                'created_by_id': reservation.createdBy,
-                if (newClientId != null || clearClient)
-                  'customer_id': newClientId,
-                'amount': reservation.totalPrice,
-                'payment_method': reservation.paymentMethod.name,
-                'start_time': reservation.startTime.toServerDateTimeOnlyFormat,
-                'end_time': reservation.finishTime.toServerDateTimeOnlyFormat,
-                'CardPaymentTotal': reservation.totalPriceCredit,
-                'CashPaymentTotal': reservation.totalPriceCash,
-              },
-            )
-            .then(
-              (Response<dynamic> value) => newReservation =
-                  Reservation.fromResponse(value.data?['data']),
-            ),
-      ]);
+      // Step 3: Update reservation details after attach/detach is complete
+      await apiBaseHelper
+          .post(
+            endpoint: '$ordersEndpoint/${reservation.id}',
+            queryParameters: <String, dynamic>{'_method': 'PUT'},
+            body: <String, dynamic>{
+              'reservation_id': reservation.id,
+              'user_id': reservation.specialistId,
+              'created_by_id': reservation.createdBy,
+              if (newClientId != null || clearClient)
+                'customer_id': newClientId,
+              'amount': reservation.totalPrice,
+              'payment_method': reservation.paymentMethod.name,
+              'start_time': reservation.startTime.toServerDateTimeOnlyFormat,
+              'end_time': reservation.finishTime.toServerDateTimeOnlyFormat,
+              'CardPaymentTotal': reservation.totalPriceCredit,
+              'CashPaymentTotal': reservation.totalPriceCash,
+            },
+          )
+          .then(
+            (Response<dynamic> value) =>
+                newReservation = Reservation.fromResponse(value.data?['data']),
+          );
 
       // Confirm reservation if it's completed and not paying via Nearpay.
       // This happens after all services are added/removed and reservation is updated.
@@ -524,9 +525,13 @@ class ReservationRepository extends AbstractRepository {
         (Either<ApiException, Reservation> value) => value.fold(
           (ApiException l) =>
               logger.e('Failed to fetch updated reservation: ${l.message}'),
-          (Reservation r) => newReservation = r.copyWith(
-            client: newClient?.copyWith(id: newClientId) ?? r.client,
-          ),
+          (Reservation r) {
+            newReservation = r.copyWith(
+              client: newClient?.copyWith(id: newClientId) ?? r.client,
+              services: reservation.services,
+              servicesPackage: reservation.servicesPackage,
+            );
+          },
         ),
       );
 
