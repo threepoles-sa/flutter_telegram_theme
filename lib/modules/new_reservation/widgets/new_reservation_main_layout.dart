@@ -690,6 +690,8 @@ class NewReservationMainLayout extends StatelessWidget {
                                 NewReservationState current,
                               ) =>
                                   previous.isDone != current.isDone ||
+                                  previous.selectedTime !=
+                                      current.selectedTime ||
                                   previous.requestStatus !=
                                       current.requestStatus,
                           builder:
@@ -704,6 +706,10 @@ class NewReservationMainLayout extends StatelessWidget {
                                     ) {
                                       final double buttonWidth =
                                           (constraints.maxWidth / 2) - 1.5;
+
+                                      final bool isPastTime =
+                                          state.selectedTime.isPast;
+
                                       return ToggleButtons(
                                         constraints: BoxConstraints(
                                           minWidth: buttonWidth,
@@ -713,7 +719,9 @@ class NewReservationMainLayout extends StatelessWidget {
                                           state.isDone,
                                           !state.isDone,
                                         ],
-                                        onPressed: state.requestStatus.isLoading
+                                        onPressed:
+                                            state.requestStatus.isLoading ||
+                                                isPastTime
                                             ? null
                                             : (int selected) => context
                                                   .read<NewReservationCubit>()
@@ -735,6 +743,34 @@ class NewReservationMainLayout extends StatelessWidget {
                               ),
                         ),
                   ),
+
+                  // Show message when toggle is disabled due to past time
+                  BlocBuilder<NewReservationCubit, NewReservationState>(
+                    buildWhen:
+                        (
+                          NewReservationState previous,
+                          NewReservationState current,
+                        ) => previous.selectedTime != current.selectedTime,
+                    builder: (BuildContext context, NewReservationState state) {
+                      final bool isPastTime = state.selectedTime.isPast;
+                      if (!isPastTime) return const SizedBox.shrink();
+
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 8.0),
+                        child: Center(
+                          child: Text(
+                            LocaleKeys.past_reservations_must_be_completed.tr(),
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: kGrayColor500,
+                              fontStyle: FontStyle.italic,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+
                   const SizedBox(height: kDefaultPadding),
                   BlocBuilder<NewReservationCubit, NewReservationState>(
                     builder: (BuildContext context, NewReservationState state) {
