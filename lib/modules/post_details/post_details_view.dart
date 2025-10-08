@@ -152,23 +152,7 @@ class _PostDetailsViewContentState extends State<_PostDetailsViewContent> {
                               // Author and date
                               Row(
                                 children: <Widget>[
-                                  CircleAvatar(
-                                    radius: 12,
-                                    backgroundColor: kPrimaryColor.withOpacity(
-                                      0.2,
-                                    ),
-                                    child: Text(
-                                      state.post.user.name.isNotEmpty
-                                          ? state.post.user.name[0]
-                                                .toUpperCase()
-                                          : '?',
-                                      style: textTheme.bodySmall?.copyWith(
-                                        color: kPrimaryColor,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
+                                  // Avatar removed per design - show name directly
                                   Text(
                                     state.post.user.name,
                                     style: textTheme.bodyMedium?.copyWith(
@@ -254,21 +238,12 @@ class _PostDetailsViewContentState extends State<_PostDetailsViewContent> {
 
                     // Description (Markdown)
                     if (state.post.description.isNotEmpty)
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: theme.cardColor,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: theme.dividerColor.withOpacity(0.1),
-                          ),
-                        ),
-                        child: Markdown(
-                          data: state.post.description,
-                          padding: EdgeInsets.zero,
-                          shrinkWrap: true,
-                          softLineBreak: true,
-                        ),
+                      Markdown(
+                        data: state.post.description,
+                        padding: EdgeInsets.zero,
+                        shrinkWrap: true,
+                        softLineBreak: true,
+                        physics: const NeverScrollableScrollPhysics(),
                       ),
                     const SizedBox(height: 16),
 
@@ -391,80 +366,86 @@ class _PostDetailsViewContentState extends State<_PostDetailsViewContent> {
             ),
 
             // Comment input
-            Container(
-              padding: EdgeInsets.only(
-                left: 16,
-                right: 16,
-                top: 12,
-                bottom: MediaQuery.of(context).viewInsets.bottom + 12,
-              ),
-              decoration: BoxDecoration(
-                color: theme.scaffoldBackgroundColor,
-                border: Border(
-                  top: BorderSide(color: theme.dividerColor.withOpacity(0.1)),
+            SafeArea(
+              top: false,
+              child: Container(
+                padding: EdgeInsets.only(
+                  left: 16,
+                  right: 16,
+                  top: 12,
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 12,
                 ),
-              ),
-              child: Form(
-                key: _formKey,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: <Widget>[
-                    Expanded(
-                      child: TextFormField(
-                        controller: _commentController,
-                        decoration: InputDecoration(
-                          hintText: LocaleKeys.post_add_comment_hint.tr(),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          filled: true,
-                          fillColor: theme.cardColor,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
-                          ),
-                        ),
-                        maxLines: null,
-                        maxLength: 1000,
-                        buildCounter:
-                            (
-                              BuildContext context, {
-                              required int currentLength,
-                              required bool isFocused,
-                              required int? maxLength,
-                            }) => null,
-                        validator: (String? value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return LocaleKeys.post_comment_empty.tr();
-                          }
-                          return null;
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    BlocBuilder<PostDetailsCubit, PostDetailsState>(
-                      builder: (BuildContext context, PostDetailsState state) {
-                        if (state.createCommentStatus ==
-                            RequestStatus.loading) {
-                          return const Padding(
-                            padding: EdgeInsets.all(12.0),
-                            child: SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(strokeWidth: 2),
+                decoration: BoxDecoration(
+                  color: theme.scaffoldBackgroundColor,
+                  border: Border(
+                    top: BorderSide(color: theme.dividerColor.withOpacity(0.1)),
+                  ),
+                ),
+                child: Form(
+                  key: _formKey,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: <Widget>[
+                      Expanded(
+                        child: TextFormField(
+                          controller: _commentController,
+                          decoration: InputDecoration(
+                            hintText: LocaleKeys.post_add_comment_hint.tr(),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(24),
                             ),
-                          );
-                        }
+                            filled: true,
+                            fillColor: theme.cardColor,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                          ),
+                          maxLines: null,
+                          maxLength: 1000,
+                          buildCounter:
+                              (
+                                BuildContext context, {
+                                required int currentLength,
+                                required bool isFocused,
+                                required int? maxLength,
+                              }) => null,
+                          validator: (String? value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return LocaleKeys.post_comment_empty.tr();
+                            }
+                            return null;
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      BlocBuilder<PostDetailsCubit, PostDetailsState>(
+                        builder:
+                            (BuildContext context, PostDetailsState state) {
+                              if (state.createCommentStatus ==
+                                  RequestStatus.loading) {
+                                return const Padding(
+                                  padding: EdgeInsets.all(12.0),
+                                  child: SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                );
+                              }
 
-                        return IconButton(
-                          onPressed: _submitComment,
-                          icon: const Icon(Icons.send),
-                          color: kPrimaryColor,
-                          iconSize: 28,
-                        );
-                      },
-                    ),
-                  ],
+                              return IconButton(
+                                onPressed: _submitComment,
+                                icon: const Icon(Icons.send),
+                                color: kPrimaryColor,
+                                iconSize: 28,
+                              );
+                            },
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -502,21 +483,24 @@ class _PostDetailsViewContentState extends State<_PostDetailsViewContent> {
         badgeColor = kBlackColor800;
         statusText = status;
     }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: badgeColor.withOpacity(0.1),
-        border: Border.all(color: badgeColor.withOpacity(0.5)),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        statusText,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: badgeColor,
+
+    return Row(
+      spacing: 8,
+      children: <Widget>[
+        // Status text
+        Text(
+          statusText,
+          textAlign: TextAlign.center,
+          style: context.textTheme.titleSmall,
         ),
-      ),
+
+        // Colored dot
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: badgeColor, shape: BoxShape.circle),
+        ),
+      ],
     );
   }
 }

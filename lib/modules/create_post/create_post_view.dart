@@ -6,6 +6,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/data/models/fider/fider_tag.dart';
 import 'package:salon_template/data/repositories/feedback_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -145,24 +146,10 @@ class _CreatePostViewContentState extends State<_CreatePostViewContent> {
             padding: const EdgeInsets.all(16.0),
             children: <Widget>[
               // Title Field
-              Text(
-                LocaleKeys.create_post_title_label.tr(),
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextFormField(
+              BorderlessTextField(
                 controller: _titleController,
-                decoration: InputDecoration(
-                  hintText: LocaleKeys.create_post_title_hint.tr(),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  filled: true,
-                  fillColor: theme.cardColor,
-                ),
                 maxLength: 100,
+                labelWidget: Text(LocaleKeys.create_post_title_label.tr()),
                 validator: (String? value) {
                   if (value == null || value.trim().isEmpty) {
                     return LocaleKeys.create_post_title_required.tr();
@@ -244,18 +231,12 @@ class _CreatePostViewContentState extends State<_CreatePostViewContent> {
                 ),
               ),
               const SizedBox(height: 8),
-              TextFormField(
-                controller: _descriptionController,
-                decoration: InputDecoration(
-                  hintText: LocaleKeys.create_post_description_hint.tr(),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  filled: true,
-                  fillColor: theme.cardColor,
+              BorderlessTextField(
+                labelWidget: Text(
+                  LocaleKeys.create_post_description_label.tr(),
                 ),
+                controller: _descriptionController,
                 maxLines: 10,
-                minLines: 5,
                 maxLength: 5000,
                 validator: (String? value) {
                   if (value == null || value.trim().isEmpty) {
@@ -268,6 +249,20 @@ class _CreatePostViewContentState extends State<_CreatePostViewContent> {
                 },
               ),
             ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+          child: SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: ElevatedButton(
+              onPressed: _submitPost,
+              child: Text(LocaleKeys.create_post_submit.tr()),
+            ),
           ),
         ),
       ),

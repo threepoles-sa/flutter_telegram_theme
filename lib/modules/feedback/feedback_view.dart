@@ -280,11 +280,37 @@ class _FeedbackViewState extends State<FeedbackView> {
                                         ? _buildShimmerGrid()
                                         : state.posts.isEmpty
                                         ? _buildEmptyState(context)
-                                        : _buildPostsGrid(context.read<FeedbackCubit>()),
+                                        : _buildPostsGrid(
+                                            context.read<FeedbackCubit>(),
+                                          ),
                                   ),
                                 ],
                               ),
                             ),
+                  ),
+                ),
+
+                // Create Post button
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8,
+                      horizontal: 12,
+                    ),
+                    child: ElevatedButton(
+                      onPressed: () {
+                        context.appRouter.push(
+                          CreatePostRoute(
+                            feedbackCubit: context.read<FeedbackCubit>(),
+                            feedbackRepository: feedbackRepository,
+                            onPostCreated: () =>
+                                context.read<FeedbackCubit>().refresh(),
+                          ),
+                        );
+                      },
+                      child: Text(LocaleKeys.create_post.tr()),
+                    ),
                   ),
                 ),
               ],
@@ -351,14 +377,13 @@ class _FeedbackViewState extends State<FeedbackView> {
               post: post,
               isShimmering: false,
               onTap: () => context.appRouter.push(
-                  PostDetailsRoute(
-                    post: post,
-                    feedbackRepository: feedbackRepository,
-                    feedbackCubit: cubit,
-                    onPostUpdated: () =>
-                        cubit.refresh(),
-                  ),
+                PostDetailsRoute(
+                  post: post,
+                  feedbackRepository: feedbackRepository,
+                  feedbackCubit: cubit,
+                  onPostUpdated: () => cubit.refresh(),
                 ),
+              ),
             ),
           )
           .toList(),

@@ -93,7 +93,7 @@ class FeedbackCard extends StatelessWidget {
                             .state
                             .tags
                             .firstWhere(
-                              (t) => t.slug == tag,
+                              (FiderTag t) => t.slug == tag,
                               orElse: () => FiderTag(
                                 id: 0,
                                 name: tag,
@@ -225,23 +225,24 @@ class FeedbackCard extends StatelessWidget {
         badgeColor = kBlackColor800;
         statusText = post.status;
     }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: badgeColor.withOpacity(0.1),
-        border: Border.all(color: badgeColor.withOpacity(0.5)),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        statusText,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: badgeColor,
+
+    return Row(
+      spacing: 8,
+      children: <Widget>[
+        // Status text
+        Text(
+          statusText,
+          textAlign: TextAlign.center,
+          style: context.textTheme.titleSmall,
         ),
-      ),
+
+        // Colored dot
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: badgeColor, shape: BoxShape.circle),
+        ),
+      ],
     );
   }
 

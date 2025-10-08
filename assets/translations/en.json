@@ -284,7 +284,7 @@
   "create_post_title_hint": "Enter a clear and descriptive title",
   "create_post_title_required": "Title is required",
   "create_post_title_min": "Title must be at least 10 characters",
-  "create_post_tags_label": "Type (Tags)",
+  "create_post_tags_label": "Type",
   "create_post_description_label": "Description",
   "create_post_description_hint": "Describe your feedback in detail...",
   "create_post_description_required": "Description is required",
@@ -1100,5 +1100,6 @@
   "write_your_feedback": "Write your feedback",
   "writer": "Writer",
   "year_ago": "year ago",
-  "years_ago": "years ago"
+  "years_ago": "years ago",
+  "create_post": "Create Post"
 }

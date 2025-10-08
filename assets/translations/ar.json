@@ -284,7 +284,7 @@
   "create_post_title_hint": "أدخل عنوانًا واضحًا وموجزًا",
   "create_post_title_required": "العنوان مطلوب",
   "create_post_title_min": "يجب أن يكون العنوان 10 أحرف على الأقل",
-  "create_post_tags_label": "النوع (وسوم)",
+  "create_post_tags_label": "النوع",
   "create_post_description_label": "الوصف",
   "create_post_description_hint": "صف ملاحظتك بالتفصيل...",
   "create_post_description_required": "الوصف مطلوب",
@@ -1099,5 +1099,6 @@
   "write_your_feedback": "اكتب تعليقك",
   "writer": "الكاتب",
   "year_ago": "سنة",
-  "years_ago": "سنة"
+  "years_ago": "سنة",
+  "create_post": "إنشاء منشور"
 }
