@@ -57,19 +57,34 @@ extension ServicesPackagesX on List<ServicesPackage> {
 
   /// Get [ServicesPackage]s by ids.
   ///
-  List<ServicesPackage> getByIds(List<String> ids) =>
-      where((ServicesPackage servicePackage) => ids.contains(servicePackage.id))
-          .toList();
+  List<ServicesPackage> getByIds(List<String> ids) => where(
+    (ServicesPackage servicePackage) => ids.contains(servicePackage.id),
+  ).toList();
 
   /// Get list of packages by [ReferenceableOrderItem]s list.
   List<ServicesPackage> getServicesPackagesByOrderItems(
     List<ReferenceableOrderItem> orderItems,
-  ) =>
-      where(
-        (ServicesPackage service) => orderItems.any(
-          (ReferenceableOrderItem orderItem) =>
-              orderItem.type.isServicePackage &&
-              orderItem.serviceId == service.id,
-        ),
-      ).toList();
+  ) {
+    final List<ServicesPackage> matchedPackages = <ServicesPackage>[];
+
+    for (final ReferenceableOrderItem orderItem in orderItems) {
+      if (!orderItem.type.isServicePackage) {
+        continue;
+      }
+
+      final ServicesPackage? matchingPackage = cast<ServicesPackage?>()
+          .firstWhere(
+            (ServicesPackage? pkg) => pkg?.id == orderItem.serviceId,
+            orElse: () => null,
+          );
+
+      if (matchingPackage != null) {
+        final double price = orderItem.total ?? matchingPackage.price;
+
+        matchedPackages.add(matchingPackage.copyWith(price: price));
+      }
+    }
+
+    return matchedPackages;
+  }
 }

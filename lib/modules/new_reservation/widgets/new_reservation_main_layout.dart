@@ -389,7 +389,113 @@ class NewReservationMainLayout extends StatelessWidget {
               title: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  Text(LocaleKeys.services.tr()),
+                  Expanded(
+                    child: Row(
+                      children: <Widget>[
+                        Text(LocaleKeys.services.tr()),
+                        const Spacer(),
+                        if (isEdit && selectedServices.isNotEmpty) ...<Widget>[
+                          // Price update indicators
+                          Builder(
+                            builder: (BuildContext context) {
+                              // Check for services with price updates
+                              final List<Service> servicesWithPriceUpdates =
+                                  state.selectedServices.where((
+                                    Service service,
+                                  ) {
+                                    try {
+                                      final Service availableService = state
+                                          .availableServices
+                                          .firstWhere(
+                                            (Service s) => s.id == service.id,
+                                          );
+                                      return service.price !=
+                                          availableService.price;
+                                    } catch (_) {
+                                      return false;
+                                    }
+                                  }).toList();
+
+                              // Check for packages with price updates
+                              final List<ServicesPackage>
+                              packagesWithPriceUpdates = state
+                                  .selectedServicesPackages
+                                  .where((ServicesPackage package) {
+                                    try {
+                                      final ServicesPackage availablePackage =
+                                          state.availableServicesPackages
+                                              .firstWhere(
+                                                (ServicesPackage p) =>
+                                                    p.id == package.id,
+                                              );
+                                      return package.price !=
+                                          availablePackage.price;
+                                    } catch (_) {
+                                      return false;
+                                    }
+                                  })
+                                  .toList();
+
+                              final bool hasServicesWithPriceUpdates =
+                                  servicesWithPriceUpdates.isNotEmpty;
+                              final bool hasPackagesWithPriceUpdates =
+                                  packagesWithPriceUpdates.isNotEmpty;
+                              final bool hasAnyPriceUpdates =
+                                  hasServicesWithPriceUpdates ||
+                                  hasPackagesWithPriceUpdates;
+
+                              if (!hasAnyPriceUpdates) {
+                                return const SizedBox.shrink();
+                              }
+
+                              return Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    // decoration: BoxDecoration(
+                                    //   color: kDarkGreenColor.withOpacity(0.1),
+                                    //   borderRadius: BorderRadius.circular(4),
+                                    //   border: Border.all(
+                                    //     color: kDarkGreenColor.withOpacity(0.3),
+                                    //     width: 1,
+                                    //   ),
+                                    // ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: <Widget>[
+                                        Text(
+                                          LocaleKeys.there_are_outdated_prices
+                                              .tr(),
+                                          style: textTheme.labelSmall?.copyWith(
+                                            color: kDarkGreenColor,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        CustomTooltip(
+                                          size: 18,
+                                          message: LocaleKeys
+                                              .outdated_price_update_info
+                                              .tr(),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+
+                          const Spacer(),
+                        ],
+                      ],
+                    ),
+                  ),
                   if (selectedServices.isNotEmpty)
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,

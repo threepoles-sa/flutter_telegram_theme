@@ -888,33 +888,70 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     final List<Service> originalServices =
         originalReservation?.services ?? <Service>[];
     final List<Service> selectedServices = state.selectedServices;
+
+    final List<Service> servicesWithPriceChanges = selectedServices.where((
+      Service s,
+    ) {
+      final Service? original = originalServices.cast<Service?>().firstWhere(
+        (Service? o) => o?.id == s.id,
+        orElse: () => null,
+      );
+      return original != null && original.price != s.price;
+    }).toList();
+
     final List<Service> newServices = selectedServices
         .where(
           (Service s) => !originalServices.any((Service o) => o.id == s.id),
         )
         .toList();
-    final List<Service> removedServices = originalServices
-        .where(
-          (Service o) => !selectedServices.any((Service s) => s.id == o.id),
-        )
-        .toList();
+
+    final List<Service> removedServices = <Service>[
+      ...originalServices.where(
+        (Service o) => !selectedServices.any((Service s) => s.id == o.id),
+      ),
+      ...servicesWithPriceChanges.map(
+        (Service s) => originalServices.firstWhere((Service o) => o.id == s.id),
+      ),
+    ];
+
+    newServices.addAll(servicesWithPriceChanges);
 
     final List<ServicesPackage> originalPackages =
         originalReservation?.servicesPackage ?? <ServicesPackage>[];
     final List<ServicesPackage> selectedPackages =
         state.selectedServicesPackages;
+
+    final List<ServicesPackage> packagesWithPriceChanges = selectedPackages
+        .where((ServicesPackage p) {
+          final ServicesPackage? original = originalPackages
+              .cast<ServicesPackage?>()
+              .firstWhere(
+                (ServicesPackage? o) => o?.id == p.id,
+                orElse: () => null,
+              );
+          return original != null && original.price != p.price;
+        })
+        .toList();
+
     final List<ServicesPackage> newServicesPackages = selectedPackages
         .where(
           (ServicesPackage p) =>
               !originalPackages.any((ServicesPackage o) => o.id == p.id),
         )
         .toList();
-    final List<ServicesPackage> removedServicesPackages = originalPackages
-        .where(
-          (ServicesPackage o) =>
-              !selectedPackages.any((ServicesPackage p) => p.id == o.id),
-        )
-        .toList();
+
+    final List<ServicesPackage> removedServicesPackages = <ServicesPackage>[
+      ...originalPackages.where(
+        (ServicesPackage o) =>
+            !selectedPackages.any((ServicesPackage p) => p.id == o.id),
+      ),
+      ...packagesWithPriceChanges.map(
+        (ServicesPackage p) =>
+            originalPackages.firstWhere((ServicesPackage o) => o.id == p.id),
+      ),
+    ];
+
+    newServicesPackages.addAll(packagesWithPriceChanges);
 
     logger.i(
       'Updating reservation. New services: ${newServices.map((Service s) => s.id).join(', ')}, Removed services: ${removedServices.map((Service s) => s.id).join(', ')}',

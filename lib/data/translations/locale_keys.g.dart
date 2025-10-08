@@ -306,6 +306,12 @@ abstract class LocaleKeys {
   static const do_want_really_exit = 'do_want_really_exit';
   static const salon_settings = 'salon_settings';
   static const enable_book_without_service = 'enable_book_without_service';
+  static const there_are_outdated_prices = 'there_are_outdated_prices';
+  static const outdated_price_update_info = 'outdated_price_update_info';
+  static const price_update_available = 'price_update_available';
+  static const service_price_updated_info = 'service_price_updated_info';
+  static const package_price_updated_info = 'package_price_updated_info';
+  static const update_prices_now = 'update_prices_now';
   static const hide_enter_customer_info = 'hide_enter_customer_info';
   static const you_should_select_service = 'you_should_select_service';
   static const package = 'package';
