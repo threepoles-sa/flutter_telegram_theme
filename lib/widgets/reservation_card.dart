@@ -7,6 +7,8 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/reservation_x.dart';
+import 'package:salon_template/data/extensions/services_list_x.dart';
+import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
@@ -398,7 +400,10 @@ class ReservationCard extends StatelessWidget {
                           padding: const EdgeInsets.all(8.0),
                           child: MoneyText(
                             currency: currency,
-                            value: reservation.totalPrice,
+                            value: reservation.status.isCompleted
+                                ? reservation.totalPrice
+                                : (services.getTotalPrice +
+                                      servicesPackages.getTotalPrice),
                             valueStyle: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.bold,
                             ),

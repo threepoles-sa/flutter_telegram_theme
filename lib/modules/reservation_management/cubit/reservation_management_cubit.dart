@@ -460,83 +460,8 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         )
         .toList();
 
-    // Update the service in all packages
-    final List<ServicesPackage> updatedPackages = state.allServicesPackages.map(
-      (ServicesPackage package) {
-        final int serviceIndex = package.services.indexWhere(
-          (Service service) => service.id == updatedService.id,
-        );
-
-        if (serviceIndex != -1) {
-          final List<Service> packageServices = List<Service>.from(
-            package.services,
-          );
-          packageServices[serviceIndex] = updatedService;
-
-          return package.copyWith(services: packageServices);
-        }
-        return package;
-      },
-    ).toList();
-
-    // Update the service in all reservations
-    final List<Reservation> updatedReservationsList = state.reservations.data
-        .map((Reservation reservation) {
-          // Update services in the reservation
-          final List<Service> reservationServices = reservation.services
-              .map(
-                (Service service) =>
-                    service.id == updatedService.id ? updatedService : service,
-              )
-              .toList();
-
-          // Update services in packages within the reservation
-          final List<ServicesPackage> reservationPackages = reservation
-              .servicesPackage
-              .map((ServicesPackage package) {
-                final int serviceIndex = package.services.indexWhere(
-                  (Service service) => service.id == updatedService.id,
-                );
-
-                if (serviceIndex != -1) {
-                  final List<Service> packageServices = List<Service>.from(
-                    package.services,
-                  );
-                  packageServices[serviceIndex] = updatedService;
-
-                  return package.copyWith(services: packageServices);
-                }
-                return package;
-              })
-              .toList();
-
-          // Return updated reservation if anything changed
-          if (reservationServices != reservation.services ||
-              reservationPackages != reservation.servicesPackage) {
-            return reservation.copyWith(
-              services: reservationServices,
-              servicesPackage: reservationPackages,
-            );
-          }
-          return reservation;
-        })
-        .toList();
-
-    // Regroup the reservations by day
-    final Map<String, List<Reservation>> newDailyReservations =
-        updatedReservationsList.groupIntoDays();
-
     if (!isClosed) {
-      emit(
-        state.copyWith(
-          allServices: updatedServices,
-          allServicesPackages: updatedPackages,
-          reservations: state.reservations.copyWith(
-            data: updatedReservationsList,
-          ),
-          dailyReservations: newDailyReservations,
-        ),
-      );
+      emit(state.copyWith(allServices: updatedServices));
     }
   }
 
@@ -549,38 +474,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
               package.id == updatedPackage.id ? updatedPackage : package,
         )
         .toList();
-
-    // Update the package in all reservations
-    final List<Reservation> updatedReservationsList = state.reservations.data
-        .map((Reservation reservation) {
-          final List<ServicesPackage> reservationPackages = reservation
-              .servicesPackage
-              .map(
-                (ServicesPackage package) =>
-                    package.id == updatedPackage.id ? updatedPackage : package,
-              )
-              .toList();
-
-          // Return updated reservation if package list changed
-          if (reservationPackages != reservation.servicesPackage) {
-            return reservation.copyWith(servicesPackage: reservationPackages);
-          }
-          return reservation;
-        })
-        .toList();
-
-    // Regroup the reservations by day
-    final Map<String, List<Reservation>> newDailyReservations =
-        updatedReservationsList.groupIntoDays();
-
     if (!isClosed) {
       emit(
         state.copyWith(
           allServicesPackages: updatedPackages,
-          reservations: state.reservations.copyWith(
-            data: updatedReservationsList,
-          ),
-          dailyReservations: newDailyReservations,
         ),
       );
     }

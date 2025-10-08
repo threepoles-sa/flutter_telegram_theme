@@ -14,11 +14,11 @@ import 'package:salon_template/data/extensions/abstract_service_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/reservation_list_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
+import 'package:salon_template/data/extensions/services_list_x.dart';
+import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
-import 'package:sharik_app_core/data/extensions/services_list_x.dart';
-import 'package:sharik_app_core/data/extensions/services_packages_list_x.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
@@ -464,6 +464,15 @@ class ReservationRepository extends AbstractRepository {
           ),
       ]);
 
+      if ((removedServices?.isNotEmpty ?? false) ||
+          (removedServicesPackages?.isNotEmpty ?? false)) {
+        await detachServicesFromReservation(
+          reservationId: reservation.id ?? '',
+          servicesIds: removedServices?.ids ?? <String>[],
+          servicesPackagesIds: removedServicesPackages?.ids ?? <String>[],
+        );
+      }
+
       await Future.wait(<Future<Object>>[
         // Add services and packages to the reservation.
         if ((newServices?.isNotEmpty ?? false) ||
@@ -472,15 +481,6 @@ class ReservationRepository extends AbstractRepository {
             reservationId: reservation.id ?? '',
             servicesIds: newServices?.ids ?? <String>[],
             servicesPackagesIds: newServicesPackages?.ids ?? <String>[],
-          ),
-
-        // Remove services and packages from the reservation.
-        if ((removedServices?.isNotEmpty ?? false) ||
-            (removedServicesPackages?.isNotEmpty ?? false))
-          detachServicesFromReservation(
-            reservationId: reservation.id ?? '',
-            servicesIds: removedServices?.ids ?? <String>[],
-            servicesPackagesIds: removedServicesPackages?.ids ?? <String>[],
           ),
 
         apiBaseHelper
@@ -520,11 +520,19 @@ class ReservationRepository extends AbstractRepository {
         );
       }
 
+      await getReservation(reservation.id ?? '').then(
+        (Either<ApiException, Reservation> value) => value.fold(
+          (ApiException l) =>
+              logger.e('Failed to fetch updated reservation: ${l.message}'),
+          (Reservation r) => newReservation = r.copyWith(
+            client: newClient?.copyWith(id: newClientId) ?? r.client,
+          ),
+        ),
+      );
+
       return Right<ApiException, Tuple2<Reservation, Client?>>(
         Tuple2<Reservation, Client?>(
-          newReservation!.copyWith(
-            client: newClient?.copyWith(id: newClientId),
-          ),
+          newReservation!,
           newClient?.copyWith(id: newClientId),
         ),
       );
@@ -912,7 +920,7 @@ class ReservationRepository extends AbstractRepository {
     }
   }
 
-  /// Download invoice PDF 
+  /// Download invoice PDF
   Future<Either<ApiException, File>> downloadInvoice(
     String reservationId,
   ) async {
