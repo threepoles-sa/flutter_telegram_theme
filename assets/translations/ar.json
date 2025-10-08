@@ -752,6 +752,7 @@
   "last_updated_at": "آخر تحديث في",
   "new_or_late": "جديد / متأخر",
   "cancel_reservation": "إلغاء الحجز",
+  "cancel_reservation_note": "لا يمكن تغيير حالة الحجز بعد الالغاء، سيتعين عليك انشاء حجز جديد",
   "later": "لاحقاً",
   "you_dont_have_specialists_in_your_salon": "لا يوجد لديك أخصائيين في صالونك",
   "incentive_added_successfully": "تمت إضافة المكافأة بنجاح",
@@ -1047,5 +1048,7 @@
   "plan_access_how_title": "خطوات الوصول",
   "plan_access_how_step1": "1. اضغط (إدارة الاشتراك).",
   "plan_access_how_step2": "2. سجّل الدخول بنفس رقم الجوال.",
-  "plan_access_how_step3": "3. افتح قسم (إدارة الصالون) للاطلاع أو ضبط الإعدادات."
+  "plan_access_how_step3": "3. افتح قسم (إدارة الصالون) للاطلاع أو ضبط الإعدادات.",
+  "get_the_invoice": "احصل على الفاتورة",
+  "share": "مشاركة"
 }

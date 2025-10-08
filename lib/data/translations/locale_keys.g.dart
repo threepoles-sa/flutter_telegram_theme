@@ -842,6 +842,7 @@ abstract class LocaleKeys {
   static const last_updated_at = 'last_updated_at';
   static const new_or_late = 'new_or_late';
   static const cancel_reservation = 'cancel_reservation';
+  static const cancel_reservation_note = 'cancel_reservation_note';
   static const later = 'later';
   static const you_dont_have_specialists_in_your_salon =
       'you_dont_have_specialists_in_your_salon';
@@ -1174,4 +1175,6 @@ abstract class LocaleKeys {
   static const plan_access_how_step1 = 'plan_access_how_step1';
   static const plan_access_how_step2 = 'plan_access_how_step2';
   static const plan_access_how_step3 = 'plan_access_how_step3';
+  static const get_the_invoice = 'get_the_invoice';
+  static const share = 'share';
 }

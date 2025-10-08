@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io' show Platform;
+import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
@@ -18,18 +18,18 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/invoice_helper.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/invoice_actions_bottom_sheet.dart';
+import 'package:salon_template/widgets/invoice_download_button.dart';
 import 'package:salon_template/widgets/sheet_header.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
-import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
@@ -273,6 +273,10 @@ class CustomBottomSheet {
       creditAutoFilled = false;
       cashUserEdited = false;
       creditUserEdited = false;
+
+      if (paymentMethod.isCash) {
+        useNearpay = false;
+      }
 
       // If only one method is available, decide cleanly what value to show.
       if (!selectedPaymentMethod.isCashAndCredit) {
@@ -519,6 +523,11 @@ class CustomBottomSheet {
           );
         }
 
+        if (selectedPaymentMethod.isCashAndCredit &&
+            constrainedCreditValue <= 0) {
+          useNearpay = false;
+        }
+
         // Real-time auto-fill cash field if not manually edited
         if (!cashUserEdited && selectedPaymentMethod.isCashAndCredit) {
           final double remainingCash = (actualPrice - constrainedCreditValue)
@@ -582,7 +591,10 @@ class CustomBottomSheet {
                               BuildContext context,
                               void Function(void Function()) setLocalState,
                             ) {
-                              final bool isEnabled = true;
+                              final bool isEnabled =
+                                  !selectedPaymentMethod.isCash &&
+                                  !(selectedPaymentMethod.isCashAndCredit &&
+                                      credit <= 0);
 
                               return IgnorePointer(
                                 ignoring: isLoading,
@@ -1179,18 +1191,23 @@ class CustomBottomSheet {
                               }
 
                               bool closeSheet = true;
+
+                              final double finalCredit =
+                                  selectedPaymentMethod.hasCredit ? credit : 0;
+
+                              final bool shouldUseNearpay =
+                                  selectedPaymentMethod.hasCredit &&
+                                  enableNearpay &&
+                                  useNearpay &&
+                                  finalCredit > 0;
+
                               Tuple4<PaymentMethod, double, double, bool>
                               resultTuple =
                                   Tuple4<PaymentMethod, double, double, bool>(
                                     selectedPaymentMethod,
                                     selectedPaymentMethod.hasCash ? cash : 0,
-                                    selectedPaymentMethod.hasCredit
-                                        ? credit
-                                        : 0,
-                                    selectedPaymentMethod.hasCredit &&
-                                            enableNearpay
-                                        ? useNearpay
-                                        : false,
+                                    finalCredit,
+                                    shouldUseNearpay,
                                   );
 
                               if (onConfirm != null) {
@@ -2103,6 +2120,22 @@ class CustomBottomSheet {
     });
   }
 
+  /// Shows the invoice actions bottom sheet.
+  static Future<void> showInvoiceActions(
+    BuildContext context, {
+    required File pdfFile,
+    required String reservationId,
+  }) => show(
+    context,
+    title: LocaleKeys.invoice.tr(),
+    height: 600,
+    isScrollControlled: true,
+    widget: (BuildContext sheetContext) => InvoiceActionsBottomSheet(
+      pdfFile: pdfFile,
+      reservationId: reservationId,
+    ),
+  );
+
   /// Shows a loading indicator bottom sheet.
   static Future<void> showLoadingIndicator(
     BuildContext context, {
@@ -2180,7 +2213,6 @@ class CustomBottomSheet {
     required Reservation reservation,
     required bool isEdit,
   }) async {
-    bool isGeneratingInvoice = false;
     reservation.status.isCompleted ||
             reservation.paymentStatus == PaymentStatus.succeeded
         ? CustomBottomSheet.show(
@@ -2235,7 +2267,6 @@ class CustomBottomSheet {
                     bottom: true,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      spacing: 14,
                       children: <Widget>[
                         // Button to close the sheet
                         Expanded(
@@ -2245,6 +2276,7 @@ class CustomBottomSheet {
                             child: Text(LocaleKeys.close.tr()),
                           ),
                         ),
+                        kGap15,
 
                         // If the reservation is completed and invoice generation is enabled
                         // show the button to generate invoice
@@ -2253,109 +2285,11 @@ class CustomBottomSheet {
                               RemoteConfigKeys.isInvoiceGenerationEnabled,
                             ))
                           Expanded(
-                            child: ElevatedButton(
-                              onPressed: () async {
-                                try {
-                                  if (isGeneratingInvoice) {
-                                    return;
-                                  }
-                                  setState(() => isGeneratingInvoice = true);
-                                  final InvoiceData invoiceData = InvoiceData(
-                                    salonName: appServices.salon?.name ?? '',
-                                    creatorName: specialist.name,
-                                    reservation: reservation,
-                                    user: appServices.user!,
-                                    currency: currency,
-                                  );
-                                  final InvoiceHelper invoiceHelper =
-                                      await InvoiceHelper.init(
-                                        invoiceData: invoiceData,
-                                        salonImage:
-                                            appServices
-                                                    .salon
-                                                    ?.imagePath
-                                                    .isNotBlank ??
-                                                false
-                                            ? NetworkImage(
-                                                appServices.salon!.imagePath!,
-                                              )
-                                            : null,
-                                      );
-                                  if (context.mounted) {
-                                    await invoiceHelper
-                                        .buildPdfReservationInvoice(
-                                          context,
-                                          invoiceData: invoiceData,
-                                          language: kArLocale.languageCode,
-                                          printDirectly: true,
-                                        );
-                                  }
-                                  if (context.mounted) {
-                                    await context.maybePop();
-                                  }
-                                } catch (e, s) {
-                                  logger.e(
-                                    'Error generating invoice: $e',
-                                    stackTrace: s,
-                                  );
-                                  if (context.mounted) {
-                                    context.showErrorSnackBar(
-                                      message: LocaleKeys.error_happened.tr(),
-                                    );
-                                  }
-                                } finally {
-                                  setState(() => isGeneratingInvoice = false);
-                                }
+                            child: InvoiceDownloadButton(
+                              reservationId: reservation.id ?? '',
+                              onSuccess: () {
+                                Navigator.of(context).pop();
                               },
-                              child: AnimatedSlidingSwitcher(
-                                child: isGeneratingInvoice
-                                    ? Row(
-                                        key: const Key(
-                                          'generate_invoice_loading',
-                                        ),
-                                        spacing: 10,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        children: <Widget>[
-                                          const Icon(
-                                            Icons.print_outlined,
-                                            size: 24,
-                                            color: kWhiteColor,
-                                          ),
-                                          LoadingAnimationWidget.discreteCircle(
-                                            size: 24,
-                                            color: kWhiteColor,
-                                            secondRingColor: kBlueColor,
-                                            thirdRingColor: kOrangeColor,
-                                          ),
-                                        ],
-                                      )
-                                    : Row(
-                                        key: const Key('generate_invoice'),
-                                        spacing: 8,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        children: <Widget>[
-                                          const Icon(
-                                            Icons.print_outlined,
-                                            size: 24,
-                                            color: kWhiteColor,
-                                          ),
-                                          Text(
-                                            LocaleKeys.print_invoice.tr(),
-                                            style: context.textTheme.titleMedium
-                                                ?.copyWith(
-                                                  color: kWhiteColor,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                          ),
-                                        ],
-                                      ),
-                              ),
                             ),
                           ),
                       ],

@@ -753,6 +753,7 @@
   "last_updated_at": "Last updated at",
   "new_or_late": "New / Late",
   "cancel_reservation": "Cancel reservation",
+  "cancel_reservation_note": "You cannot change the reservation status after cancellation, you will have to create a new reservation",
   "later": "later",
   "you_dont_have_specialists_in_your_salon": "You don't have specialists in your salon.",
   "incentive_added_successfully": "Bonus added successfully",
@@ -1048,5 +1049,7 @@
   "plan_access_how_title": "Access steps",
   "plan_access_how_step1": "1. Tap 'Manage Subscription'.",
   "plan_access_how_step2": "2. Sign in with the same phone number.",
-  "plan_access_how_step3": "3. Open 'Manage Salon' to view or adjust settings."
+  "plan_access_how_step3": "3. Open 'Manage Salon' to view or adjust settings.",
+  "get_the_invoice": "Get the invoice",
+  "share": "Share"
 }

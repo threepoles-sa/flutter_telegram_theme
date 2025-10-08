@@ -5,6 +5,7 @@ final class Endpoints {
   Endpoints._();
 
   static const String orders = '/orders';
+  static String invoice(String reservationId) => '$orders/$reservationId/invoices';
   static const String services = '/services';
   static const String packages = '/packages';
   static const String packageServices = '/package_services';
@@ -66,6 +67,18 @@ final class Endpoints {
   static const String refreshToken = '$authentication/refresh';
   static const String checkPassword = '$authentication/checkPassword';
   static const String subscription = '$authentication/subscription';
+
+  // Web Authentication Endpoints
+  static String get webAuthSendOtp => flavor.isProduction
+      ? '$authentication/web-auth/send'
+      : '$authentication/web-auth/send/dev';
+  static String get webAuthVerifyOtp => flavor.isProduction
+      ? '$authentication/web-auth/verify'
+      : '$authentication/web-auth/verify/dev';
+  static String get webAuthLogin => flavor.isProduction
+      ? '$authentication/web-auth/login'
+      : '$authentication/web-auth/login/dev';
+
   static const String settings = '/Settings';
   static const String logout = '$authentication/logout';
   static const String completeAccount = '$authentication/register/complete';

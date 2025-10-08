@@ -8,7 +8,6 @@ class ReservationDetailsState extends Equatable {
   final PaymentMethod paymentMethod;
   final double cashValue;
   final double creditValue;
-  final RequestStatus generateInvoiceStatus;
 
   const ReservationDetailsState({
     this.reservation,
@@ -18,7 +17,6 @@ class ReservationDetailsState extends Equatable {
     this.paymentMethod = PaymentMethod.credit,
     this.cashValue = 0,
     this.creditValue = 0,
-    this.generateInvoiceStatus = RequestStatus.initial,
   });
 
   ReservationDetailsState copyWith({
@@ -31,28 +29,24 @@ class ReservationDetailsState extends Equatable {
     PaymentMethod? paymentMethod,
     double? cashValue,
     double? creditValue,
-    RequestStatus? generateInvoiceStatus,
-  }) =>
-      ReservationDetailsState(
-        requestStatus: requestStatus ?? this.requestStatus,
-        reservation: reservation ?? this.reservation,
-        specialist: specialist ?? this.specialist,
-        createdBy: createdBy ?? this.createdBy,
-        paymentMethod: paymentMethod ?? this.paymentMethod,
-        cashValue: cashValue ?? this.cashValue,
-        creditValue: creditValue ?? this.creditValue,
-        generateInvoiceStatus: generateInvoiceStatus ?? this.generateInvoiceStatus,
-      );
+  }) => ReservationDetailsState(
+    requestStatus: requestStatus ?? this.requestStatus,
+    reservation: reservation ?? this.reservation,
+    specialist: specialist ?? this.specialist,
+    createdBy: createdBy ?? this.createdBy,
+    paymentMethod: paymentMethod ?? this.paymentMethod,
+    cashValue: cashValue ?? this.cashValue,
+    creditValue: creditValue ?? this.creditValue,
+  );
 
   @override
   List<Object?> get props => <Object?>[
-        requestStatus,
-        reservation,
-        specialist,
-        createdBy,
-        paymentMethod,
-        cashValue,
-        creditValue,
-        generateInvoiceStatus,
-      ];
+    requestStatus,
+    reservation,
+    specialist,
+    createdBy,
+    paymentMethod,
+    cashValue,
+    creditValue,
+  ];
 }

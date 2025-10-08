@@ -12,4 +12,9 @@ final class RemoteConfigKeys {
   static const String invitationUrl = 'invitation_url';
   static const String invitationBenefits = 'invitation_benefits';
   static const String paidPlanFeatures = 'paid_plain_features';
+
+  // Subscription module
+  static const String subscriptionManagementLoginUrl =
+      'subscription_management_login_url';
+  static const String quickSiteLoginFeature = 'quick_site_login_feature';
 }
