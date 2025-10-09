@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sharik_app_core/constants/app_constants.dart';
@@ -42,6 +43,17 @@ class _AnimatedLikeButtonState extends State<AnimatedLikeButton>
             }
           });
         });
+  }
+
+  @override
+  void didUpdateWidget(AnimatedLikeButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Sync internal state when the initiallyLiked parameter changes
+    if (oldWidget.initiallyLiked != widget.initiallyLiked) {
+      setState(() {
+        _liked = widget.initiallyLiked;
+      });
+    }
   }
 
   @override
@@ -130,7 +142,7 @@ class _AnimatedLikeButtonState extends State<AnimatedLikeButton>
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: kPrimaryColor100,
-                borderRadius: BorderRadius.circular(1000),
+                borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: kPrimaryColor),
               ),
               child: Row(

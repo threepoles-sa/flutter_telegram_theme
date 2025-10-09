@@ -1,15 +1,23 @@
-import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
+import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/fider/fider_comment.dart';
 import 'package:salon_template/data/models/fider/fider_post.dart';
 import 'package:salon_template/data/models/fider/fider_tag.dart';
 import 'package:salon_template/data/models/fider/fider_user.dart';
 import 'package:salon_template/data/models/fider/fider_vote.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
 
-/// Interceptor that automatically creates users when impersonation fails
+bool kDebugSimulateNetworkDelay =
+    Env.feedbackApiUrl.contains('10.0.2.2') ||
+    Env.feedbackApiUrl.contains('localhost');
+const Duration kDebugNetworkDelay = Duration(milliseconds: 500);
+
+Future<void> _debugDelay() async {
+  if (kDebugSimulateNetworkDelay) {
+    await Future<void>.delayed(kDebugNetworkDelay);
+  }
+}
+
 class FiderAutoCreateUserInterceptor extends Interceptor {
   final String _baseUrl;
   final String _apiKey;
@@ -32,18 +40,19 @@ class FiderAutoCreateUserInterceptor extends Interceptor {
        _parentDio = parentDio;
 
   @override
-  void onError(DioException err, ErrorInterceptorHandler handler) async {
-    // Only handle 400 errors with "User not found" message
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     if (err.response?.statusCode == 400 &&
         _impersonateUserReference != null &&
         !_isCreatingUser) {
       final dynamic data = err.response?.data;
 
-      // Check if it's the "User not found for given impersonate UserID" error
       if (data is Map<String, dynamic> && data['errors'] != null) {
         final List<dynamic> errors = data['errors'] as List<dynamic>;
 
-        final bool isUserNotFoundError = errors.any((dynamic error) {
+        final bool isUserNotFoundError = errors.any((error) {
           if (error is Map<String, dynamic>) {
             final String? message = error['message'] as String?;
             return message != null &&
@@ -55,11 +64,9 @@ class FiderAutoCreateUserInterceptor extends Interceptor {
 
         if (isUserNotFoundError) {
           logger.w(
-            'User #$_impersonateUserReference not found for impersonation. '
-            'Attempting to create user...',
+            'User #$_impersonateUserReference not found for impersonation. Attempting to create user...',
           );
 
-          // Attempt to create the user
           final int? createdUserId = await _createMissingUser();
 
           if (createdUserId != null) {
@@ -67,7 +74,6 @@ class FiderAutoCreateUserInterceptor extends Interceptor {
               'User created successfully (ID: $createdUserId). Retrying original request...',
             );
 
-            // Update repository Dio default header so subsequent requests use the numeric ID
             try {
               if (_parentDio != null) {
                 _parentDio.options.headers['X-Fider-UserID'] = createdUserId
@@ -75,10 +81,8 @@ class FiderAutoCreateUserInterceptor extends Interceptor {
                 logger.d('Updated parent Dio X-Fider-UserID to $createdUserId');
               }
 
-              // Retry the original request with the newly created user ID
               final RequestOptions requestOptions = err.requestOptions;
 
-              // Prepare headers for retry: merge original headers and override X-Fider-UserID
               final Map<String, dynamic> retryHeaders = <String, dynamic>{
                 ...requestOptions.headers,
                 'X-Fider-UserID': createdUserId.toString(),
@@ -88,15 +92,12 @@ class FiderAutoCreateUserInterceptor extends Interceptor {
                 Response<dynamic> response;
 
                 if (_parentDio != null) {
-                  // Update parent Dio default header for future requests
                   _parentDio.options.headers['X-Fider-UserID'] = createdUserId
                       .toString();
                   logger.d(
                     'Updated parent Dio X-Fider-UserID to $createdUserId',
                   );
 
-                  // Use parentDio to re-send the request so ApiBaseHelper (which wraps parentDio)
-                  // will use the correct headers and any repository-level interceptors.
                   response = await _parentDio.request<dynamic>(
                     requestOptions.path,
                     data: requestOptions.data,
@@ -107,7 +108,6 @@ class FiderAutoCreateUserInterceptor extends Interceptor {
                     ),
                   );
                 } else {
-                  // Fallback: create a temporary Dio for retry
                   response =
                       await Dio(
                         BaseOptions(
@@ -148,11 +148,9 @@ class FiderAutoCreateUserInterceptor extends Interceptor {
     return handler.next(err);
   }
 
-  /// Create the missing user via Fider API
-  /// Returns the created user ID on success, null on failure
   Future<int?> _createMissingUser() async {
     if (_isCreatingUser) {
-      return null; // Prevent infinite loops
+      return null;
     }
 
     _isCreatingUser = true;
@@ -170,7 +168,6 @@ class FiderAutoCreateUserInterceptor extends Interceptor {
           headers: <String, dynamic>{
             'Content-Type': 'application/json',
             'Authorization': 'Bearer $_apiKey',
-            // Don't include X-Fider-UserID header when creating the user
           },
         ),
       );
@@ -199,43 +196,8 @@ class FiderAutoCreateUserInterceptor extends Interceptor {
   }
 }
 
-/// Repository for integrating with the Fider feedback API
-/// Documentation: https://docs.fider.io/api/
-///
-/// This repository provides complete integration with Fider's REST API
-/// for managing feedback posts, comments, votes, tags, and users.
-///
-/// Authentication:
-/// - Uses Bearer token in Authorization header
-/// - Optional X-Fider-UserID header for impersonation (admin/collaborator only)
-///
-/// Key Features:
-/// - Posts use 'number' (sequential) instead of 'id'
-/// - Tags replace boards for organization
-/// - Vote deletion doesn't require vote ID (auto-removes current user's vote)
-/// - Posts include hasVoted, votesCount, and commentsCount fields
-/// - **Auto-creates missing users**: If impersonation fails with "User not found",
-///   automatically creates the user and retries the request
-///
-/// Example usage:
-/// ```dart
-/// final repository = FeedbackRepository(
-///   baseUrl: 'https://feedback.yourcompany.com',
-///   apiKey: 'your-api-key-here',
-///   impersonateUserId: 123,
-///   impersonateUserName: 'John Doe',
-///   impersonateUserReference: 'user-123',
-/// );
-///
-/// // Get all posts with tags
-/// final postsResult = await repository.getPosts(
-///   tags: 'feature,enhancement',
-///   view: 'most-wanted',
-/// );
-///
-/// // If user 123 doesn't exist in Fider, it will be automatically created
-/// // and the request will be retried transparently
-/// ```
+/// Fider API Repository - https://docs.fider.io/api/
+/// Auto-creates missing users when impersonation fails
 class FeedbackRepository {
   final String _baseUrl;
   final String _apiKey;
@@ -246,6 +208,7 @@ class FeedbackRepository {
 
   static const String _apiVersion = 'v1';
   late final ApiBaseHelper apiBaseHelper;
+  late final Dio _dio;
 
   FeedbackRepository({
     required String baseUrl,
@@ -257,7 +220,7 @@ class FeedbackRepository {
        _impersonateUserName = impersonateUserName,
        _impersonateUserReference = impersonateUserReference {
     // Create Dio instance with auto-create user interceptor
-    final Dio dio = Dio(
+    _dio = Dio(
       BaseOptions(
         baseUrl: _baseUrl,
         headers: <String, dynamic>{
@@ -273,34 +236,64 @@ class FeedbackRepository {
     );
 
     // Add the auto-create user interceptor
-    dio.interceptors.add(
+    _dio.interceptors.add(
       FiderAutoCreateUserInterceptor(
         baseUrl: baseUrl,
         apiKey: apiKey,
         impersonateUserName: impersonateUserName,
         impersonateUserReference: impersonateUserReference,
-        parentDio: dio,
+        parentDio: _dio,
       ),
     );
 
-    apiBaseHelper = ApiBaseHelper.light(dio);
+    apiBaseHelper = ApiBaseHelper.light(_dio);
   }
 
-  /// Build full API endpoint URL
   String _buildUrl(String endpoint) => '/api/$_apiVersion/$endpoint';
 
-  // ==================== POSTS ====================
+  Future<Response<dynamic>> _makeAdminRequest({
+    required String method,
+    required String url,
+    Map<String, dynamic>? data,
+  }) async {
+    // Create a clean Dio instance without X-Fider-UserID header
+    final Dio adminDio = Dio(
+      BaseOptions(
+        baseUrl: _baseUrl,
+        headers: <String, dynamic>{
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $_apiKey',
+        },
+        connectTimeout: const Duration(seconds: 10),
+        receiveTimeout: const Duration(seconds: 10),
+        sendTimeout: const Duration(seconds: 10),
+      ),
+    );
 
-  /// List posts with optional filters
-  /// GET /api/v1/posts
-  /// Fider API: https://docs.fider.io/api/posts/#list-posts
-  ///
-  /// Parameters:
-  /// - [query]: Search keywords
-  /// - [view]: Filter/order - 'all', 'recent', 'my-votes', 'most-wanted',
-  ///           'most-discussed', 'planned', 'started', 'completed', 'declined', 'trending'
-  /// - [limit]: Number of entries (default: 30)
-  /// - [tags]: Comma-separated list of tag slugs (e.g., 'feature,bug')
+    try {
+      return await adminDio.request<dynamic>(
+        url,
+        data: data,
+        options: Options(method: method),
+      );
+    } on DioException catch (e) {
+      if (e.response != null) {
+        final int statusCode = e.response!.statusCode ?? 0;
+        final dynamic responseData = e.response!.data;
+
+        String message = 'حدث خطأ';
+        if (responseData is Map && responseData.containsKey('message')) {
+          message = responseData['message'].toString();
+        } else if (responseData is String) {
+          message = responseData;
+        }
+
+        throw UnknownException(message: 'HTTP $statusCode: $message');
+      }
+      throw UnknownException(message: e.message ?? 'حدث خطأ');
+    }
+  }
+
   Future<Either<ApiException, List<FiderPost>>> getPosts({
     String? query,
     String? view,
@@ -308,6 +301,8 @@ class FeedbackRepository {
     String? tags,
   }) async {
     try {
+      await _debugDelay();
+
       final Map<String, dynamic> queryParams = <String, dynamic>{
         if (query != null) 'query': query,
         if (view != null) 'view': view,
@@ -323,7 +318,7 @@ class FeedbackRepository {
 
       final List<dynamic> responseData = response.data as List<dynamic>;
       final List<FiderPost> posts = responseData
-          .map((dynamic e) => FiderPost.fromJson(e as Map<String, dynamic>))
+          .map((e) => FiderPost.fromJson(e as Map<String, dynamic>))
           .toList();
 
       logger.i('Fetched ${posts.length} posts');
@@ -339,11 +334,10 @@ class FeedbackRepository {
     }
   }
 
-  /// Get a specific post by number
-  /// GET /api/v1/posts/{number}
-  /// Fider API: https://docs.fider.io/api/posts/#get-post
   Future<Either<ApiException, FiderPost>> getPost(int number) async {
     try {
+      await _debugDelay();
+
       final String url = _buildUrl('posts/$number');
       final Response<dynamic> response = await apiBaseHelper.get(endpoint: url);
 
@@ -364,20 +358,17 @@ class FeedbackRepository {
     }
   }
 
-  /// Create a new post
-  /// POST /api/v1/posts
-  /// Fider API: https://docs.fider.io/api/posts/#create-post
-  /// Requires authentication
-  Future<Either<ApiException, FiderPost>> createPost({
+  Future<Either<ApiException, int>> createPost({
     required String title,
     String? description,
-    List<String>? tags,
   }) async {
     try {
+      // Debug: Simulate network delay for testing loading states
+      await _debugDelay();
+
       final Map<String, dynamic> body = <String, dynamic>{
         'title': title,
         if (description != null) 'description': description,
-        if (tags != null && tags.isNotEmpty) 'tag_slugs': tags,
       };
 
       final String url = _buildUrl('posts');
@@ -386,18 +377,18 @@ class FeedbackRepository {
         body: body,
       );
 
-      final FiderPost post = FiderPost.fromJson(
-        response.data as Map<String, dynamic>,
-      );
+      // CREATE POST only returns: { "id": 6848, "number": 47, "title": "...", "slug": "..." }
+      // We only need the number to proceed with tagging and fetching full data
+      final int postNumber = response.data['number'] as int;
 
-      logger.i('Created post #${post.number}: ${post.title}');
-      return Right<ApiException, FiderPost>(post);
+      logger.i('Created post #$postNumber: $title');
+      return Right<ApiException, int>(postNumber);
     } on ApiException catch (error) {
       logger.e('Failed to create post: $error');
-      return Left<ApiException, FiderPost>(error);
+      return Left<ApiException, int>(error);
     } catch (error) {
       logger.e('Unexpected error creating post: $error');
-      return Left<ApiException, FiderPost>(
+      return Left<ApiException, int>(
         UnknownException(message: error.toString()),
       );
     }
@@ -508,6 +499,9 @@ class FeedbackRepository {
     required int postNumber,
   }) async {
     try {
+      // Debug: Simulate network delay for testing loading states
+      await _debugDelay();
+
       final String url = _buildUrl('posts/$postNumber/votes');
       await apiBaseHelper.post(endpoint: url, body: <String, dynamic>{});
 
@@ -530,6 +524,9 @@ class FeedbackRepository {
   /// Requires authentication
   Future<Either<ApiException, bool>> deleteVote(int postNumber) async {
     try {
+      // Debug: Simulate network delay for testing loading states
+      await _debugDelay();
+
       final String url = _buildUrl('posts/$postNumber/votes');
       await apiBaseHelper.delete(endpoint: url);
 
@@ -558,7 +555,7 @@ class FeedbackRepository {
 
       final List<dynamic> responseData = response.data as List<dynamic>;
       final List<FiderVote> votes = responseData
-          .map((dynamic e) => FiderVote.fromJson(e as Map<String, dynamic>))
+          .map((e) => FiderVote.fromJson(e as Map<String, dynamic>))
           .toList();
 
       logger.i('Fetched ${votes.length} votes for post #$postNumber');
@@ -583,12 +580,15 @@ class FeedbackRepository {
     required int postNumber,
   }) async {
     try {
+      // Debug: Simulate network delay for testing loading states
+      await _debugDelay();
+
       final String url = _buildUrl('posts/$postNumber/comments');
       final Response<dynamic> response = await apiBaseHelper.get(endpoint: url);
 
       final List<dynamic> responseData = response.data as List<dynamic>;
       final List<FiderComment> comments = responseData
-          .map((dynamic e) => FiderComment.fromJson(e as Map<String, dynamic>))
+          .map((e) => FiderComment.fromJson(e as Map<String, dynamic>))
           .toList();
 
       logger.i('Fetched ${comments.length} comments for post #$postNumber');
@@ -643,6 +643,9 @@ class FeedbackRepository {
     required String content,
   }) async {
     try {
+      // Debug: Simulate network delay for testing loading states
+      await _debugDelay();
+
       final Map<String, dynamic> body = <String, dynamic>{'content': content};
 
       final String url = _buildUrl('posts/$postNumber/comments');
@@ -726,12 +729,15 @@ class FeedbackRepository {
   /// Private tags only returned for admin/collaborator roles
   Future<Either<ApiException, List<FiderTag>>> getTags() async {
     try {
+      // Debug: Simulate network delay for testing loading states
+      await _debugDelay();
+
       final String url = _buildUrl('tags');
       final Response<dynamic> response = await apiBaseHelper.get(endpoint: url);
 
       final List<dynamic> responseData = response.data as List<dynamic>;
       final List<FiderTag> tags = responseData
-          .map((dynamic e) => FiderTag.fromJson(e as Map<String, dynamic>))
+          .map((e) => FiderTag.fromJson(e as Map<String, dynamic>))
           .toList();
 
       logger.i('Fetched ${tags.length} tags');
@@ -848,13 +854,25 @@ class FeedbackRepository {
   /// Add a tag to a post (requires Collaborator or Administrator role)
   /// POST /api/v1/posts/{number}/tags/{slug}
   /// Fider API: https://docs.fider.io/api/tags/#tag-post
+  ///
+  /// Note: This method uses direct API key permissions (no impersonation)
+  /// because tagging requires Collaborator/Administrator role.
   Future<Either<ApiException, bool>> tagPost({
     required int postNumber,
     required String tagSlug,
   }) async {
     try {
+      // Debug: Simulate network delay for testing loading states
+      await _debugDelay();
+
       final String url = _buildUrl('posts/$postNumber/tags/$tagSlug');
-      await apiBaseHelper.post(endpoint: url, body: <String, dynamic>{});
+
+      // Use admin privileges (no impersonation) for tag operations
+      await _makeAdminRequest(
+        method: 'POST',
+        url: url,
+        data: <String, dynamic>{},
+      );
 
       logger.i('Tagged post #$postNumber with $tagSlug');
       return const Right<ApiException, bool>(true);
@@ -872,13 +890,21 @@ class FeedbackRepository {
   /// Remove a tag from a post (requires Collaborator or Administrator role)
   /// DELETE /api/v1/posts/{number}/tags/{slug}
   /// Fider API: https://docs.fider.io/api/tags/#untag-post
+  ///
+  /// Note: This method uses direct API key permissions (no impersonation)
+  /// because untagging requires Collaborator/Administrator role.
   Future<Either<ApiException, bool>> untagPost({
     required int postNumber,
     required String tagSlug,
   }) async {
     try {
+      // Debug: Simulate network delay for testing loading states
+      await _debugDelay();
+
       final String url = _buildUrl('posts/$postNumber/tags/$tagSlug');
-      await apiBaseHelper.delete(endpoint: url);
+
+      // Use admin privileges (no impersonation) for tag operations
+      await _makeAdminRequest(method: 'DELETE', url: url);
 
       logger.i('Removed tag $tagSlug from post #$postNumber');
       return const Right<ApiException, bool>(true);
@@ -905,7 +931,7 @@ class FeedbackRepository {
 
       final List<dynamic> responseData = response.data as List<dynamic>;
       final List<FiderUser> users = responseData
-          .map((dynamic e) => FiderUser.fromJson(e as Map<String, dynamic>))
+          .map((e) => FiderUser.fromJson(e as Map<String, dynamic>))
           .toList();
 
       logger.i('Fetched ${users.length} users');

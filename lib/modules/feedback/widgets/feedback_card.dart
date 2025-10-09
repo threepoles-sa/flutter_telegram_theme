@@ -118,7 +118,7 @@ class FeedbackCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: tagColor.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(1000),
+                            borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: tagColor),
                           ),
                           child: Text(

@@ -6,6 +6,7 @@ class CreatePostState extends Equatable {
   final String? selectedTagSlug;
   final RequestStatus requestStatus;
   final String? errorMessage;
+  final FiderPost? createdPost;
 
   const CreatePostState({
     this.title = '',
@@ -13,21 +14,28 @@ class CreatePostState extends Equatable {
     this.selectedTagSlug,
     this.requestStatus = RequestStatus.initial,
     this.errorMessage,
+    this.createdPost,
   });
 
   CreatePostState copyWith({
     String? title,
     String? description,
-    String? selectedTagSlug,
+    Object? selectedTagSlug = _undefined,
     RequestStatus? requestStatus,
     String? errorMessage,
+    FiderPost? createdPost,
   }) => CreatePostState(
     title: title ?? this.title,
     description: description ?? this.description,
-    selectedTagSlug: selectedTagSlug ?? this.selectedTagSlug,
+    selectedTagSlug: selectedTagSlug == _undefined
+        ? this.selectedTagSlug
+        : selectedTagSlug as String?,
     requestStatus: requestStatus ?? this.requestStatus,
     errorMessage: errorMessage ?? this.errorMessage,
+    createdPost: createdPost ?? this.createdPost,
   );
+
+  static const Object _undefined = Object();
 
   @override
   List<Object?> get props => <Object?>[
@@ -36,6 +44,7 @@ class CreatePostState extends Equatable {
     selectedTagSlug,
     requestStatus,
     errorMessage,
+    createdPost,
   ];
 
   @override

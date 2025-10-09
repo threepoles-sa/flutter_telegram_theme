@@ -16,7 +16,6 @@ class PostDetailsCubit extends Cubit<PostDetailsState> {
   PostDetailsCubit(this._feedbackRepository, FiderPost post)
     : super(PostDetailsState(post: post));
 
-  /// Load comments for the post
   Future<void> loadComments() async {
     emit(state.copyWith(commentsStatus: RequestStatus.loading));
 
@@ -55,8 +54,12 @@ class PostDetailsCubit extends Cubit<PostDetailsState> {
     }
   }
 
-  /// Create a new comment on the post
   Future<bool> createComment(String content) async {
+    if (state.commentsStatus == RequestStatus.loading) {
+      logger.w('Cannot create comment while comments are loading');
+      return false;
+    }
+
     emit(state.copyWith(createCommentStatus: RequestStatus.loading));
 
     try {
@@ -77,7 +80,18 @@ class PostDetailsCubit extends Cubit<PostDetailsState> {
         (int commentId) {
           logger.i('Created comment: $commentId');
 
-          // Update the post's comment count
+          final FiderComment newComment = FiderComment(
+            id: commentId,
+            content: content,
+            createdAt: DateTime.now(),
+            user: state.post.user,
+          );
+
+          final List<FiderComment> updatedComments = <FiderComment>[
+            ...state.comments,
+            newComment,
+          ];
+
           final FiderPost updatedPost = FiderPost(
             id: state.post.id,
             number: state.post.number,
@@ -95,13 +109,13 @@ class PostDetailsCubit extends Cubit<PostDetailsState> {
 
           emit(
             state.copyWith(
+              comments: updatedComments,
               post: updatedPost,
               createCommentStatus: RequestStatus.success,
             ),
           );
 
-          // Reload comments to show the new one
-          loadComments();
+          _loadCommentsInBackground();
           return true;
         },
       );
@@ -117,7 +131,25 @@ class PostDetailsCubit extends Cubit<PostDetailsState> {
     }
   }
 
-  /// Toggle vote for the post
+  Future<void> _loadCommentsInBackground() async {
+    try {
+      final Either<ApiException, List<FiderComment>> result =
+          await _feedbackRepository.getComments(postNumber: state.post.number);
+
+      result.fold(
+        (ApiException error) {
+          logger.e('Background refresh failed: $error');
+        },
+        (List<FiderComment> comments) {
+          logger.i('Background refresh: Loaded ${comments.length} comments');
+          emit(state.copyWith(comments: comments));
+        },
+      );
+    } catch (e) {
+      logger.e('Error in background refresh: $e');
+    }
+  }
+
   Future<bool> toggleVote() async {
     try {
       final bool currentlyVoted = state.post.hasVoted;
@@ -138,7 +170,6 @@ class PostDetailsCubit extends Cubit<PostDetailsState> {
         },
         (bool success) {
           if (success) {
-            // Update the post's vote status
             final FiderPost updatedPost = FiderPost(
               id: state.post.id,
               number: state.post.number,
@@ -167,7 +198,6 @@ class PostDetailsCubit extends Cubit<PostDetailsState> {
     }
   }
 
-  /// Refresh the post data
   Future<void> refresh() async {
     await loadComments();
   }

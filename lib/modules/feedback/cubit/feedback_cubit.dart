@@ -15,12 +15,10 @@ class FeedbackCubit extends Cubit<FeedbackState> {
 
   FeedbackCubit(this._feedbackRepository) : super(const FeedbackState());
 
-  /// Initialize the cubit by loading tags and posts
   Future<void> init() async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
     try {
-      // Load tags first
       final Either<ApiException, List<FiderTag>> tagsResult =
           await _feedbackRepository.getTags();
 
@@ -31,12 +29,9 @@ class FeedbackCubit extends Cubit<FeedbackState> {
         },
         (List<FiderTag> tags) async {
           logger.i('Loaded ${tags.length} tags');
-
           emit(
             state.copyWith(tags: tags, requestStatus: RequestStatus.success),
           );
-
-          // Load all posts initially
           await loadPosts();
         },
       );
@@ -46,14 +41,11 @@ class FeedbackCubit extends Cubit<FeedbackState> {
     }
   }
 
-  /// Load posts with optional filters
-  Future<void> loadPosts({bool append = false, int limit = 30}) async {
-    if (!append) {
-      emit(state.copyWith(requestStatus: RequestStatus.loading));
-    }
+  /// Load posts with filters (Fider API limit: 200 posts, no pagination support)
+  Future<void> loadPosts() async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
 
     try {
-      // Build tag filter string
       final String? tagsFilter = state.selectedTagSlugs.isNotEmpty
           ? state.selectedTagSlugs.join(',')
           : null;
@@ -62,7 +54,7 @@ class FeedbackCubit extends Cubit<FeedbackState> {
           await _feedbackRepository.getPosts(
             tags: tagsFilter,
             query: state.searchQuery.isNotEmpty ? state.searchQuery : null,
-            limit: limit,
+            limit: 200,
             view: 'recent',
           );
 
@@ -73,24 +65,9 @@ class FeedbackCubit extends Cubit<FeedbackState> {
         },
         (List<FiderPost> posts) {
           logger.i('Loaded ${posts.length} posts');
-
-          if (append) {
-            emit(
-              state.copyWith(
-                posts: <FiderPost>[...state.posts, ...posts],
-                requestStatus: RequestStatus.success,
-                hasMorePosts: posts.length >= limit,
-              ),
-            );
-          } else {
-            emit(
-              state.copyWith(
-                posts: posts,
-                requestStatus: RequestStatus.success,
-                hasMorePosts: posts.length >= limit,
-              ),
-            );
-          }
+          emit(
+            state.copyWith(posts: posts, requestStatus: RequestStatus.success),
+          );
         },
       );
     } catch (e) {
@@ -99,13 +76,11 @@ class FeedbackCubit extends Cubit<FeedbackState> {
     }
   }
 
-  /// Update search query and reload posts
   Future<void> updateSearchQuery(String query) async {
     emit(state.copyWith(searchQuery: query));
     await loadPosts();
   }
 
-  /// Toggle tag filter
   void toggleTagFilter(String tagSlug) {
     final List<String> currentTags = List<String>.from(state.selectedTagSlugs);
 
@@ -119,14 +94,11 @@ class FeedbackCubit extends Cubit<FeedbackState> {
     loadPosts();
   }
 
-  /// Clear all filters
   void clearFilters() {
     emit(state.copyWith(selectedTagSlugs: <String>[], searchQuery: ''));
     loadPosts();
   }
 
-  /// Refresh posts
-  /// Returns `true` when refresh succeeded, `false` otherwise.
   Future<bool> refresh() async {
     try {
       await loadPosts();
@@ -136,19 +108,6 @@ class FeedbackCubit extends Cubit<FeedbackState> {
     }
   }
 
-  /// Load more posts (pagination)
-  /// Returns `true` when loading more succeeded, `false` otherwise.
-  Future<bool> loadMore() async {
-    if (state.hasMorePosts && state.requestStatus != RequestStatus.loading) {
-      await loadPosts(append: true);
-      return state.requestStatus == RequestStatus.success;
-    }
-
-    // If no more posts, indicate no-op as successful but no-more
-    return true;
-  }
-
-  /// Create a vote for a post
   Future<bool> createVoteForPost(int postNumber) async {
     try {
       final Either<ApiException, bool> result = await _feedbackRepository
@@ -161,7 +120,6 @@ class FeedbackCubit extends Cubit<FeedbackState> {
         },
         (bool success) {
           if (success) {
-            // Update the post in the local state
             final List<FiderPost> updatedPosts = state.posts.map((FiderPost p) {
               if (p.number == postNumber) {
                 return FiderPost(
@@ -193,7 +151,6 @@ class FeedbackCubit extends Cubit<FeedbackState> {
     }
   }
 
-  /// Remove a vote from a post
   Future<bool> removeVoteFromPost(int postNumber) async {
     try {
       final Either<ApiException, bool> result = await _feedbackRepository
@@ -206,7 +163,6 @@ class FeedbackCubit extends Cubit<FeedbackState> {
         },
         (bool success) {
           if (success) {
-            // Update the post in the local state
             final List<FiderPost> updatedPosts = state.posts.map((FiderPost p) {
               if (p.number == postNumber) {
                 return FiderPost(
@@ -235,6 +191,36 @@ class FeedbackCubit extends Cubit<FeedbackState> {
     } catch (e) {
       logger.e('Error removing vote: $e');
       return false;
+    }
+  }
+
+  void addPostOptimistically(FiderPost post) {
+    final List<FiderPost> updatedPosts = <FiderPost>[post, ...state.posts];
+    emit(state.copyWith(posts: updatedPosts));
+    logger.i('Added post optimistically: ${post.title}');
+  }
+
+  Future<void> refreshInBackground() async {
+    try {
+      final Either<ApiException, List<FiderPost>> result =
+          await _feedbackRepository.getPosts(
+            query: state.searchQuery.isNotEmpty ? state.searchQuery : null,
+            tags: state.selectedTagSlugs.isNotEmpty
+                ? state.selectedTagSlugs.join(',')
+                : null,
+          );
+
+      result.fold(
+        (ApiException error) {
+          logger.e('Background refresh failed: $error');
+        },
+        (List<FiderPost> posts) {
+          logger.i('Background refresh: Loaded ${posts.length} posts');
+          emit(state.copyWith(posts: posts));
+        },
+      );
+    } catch (e) {
+      logger.e('Error in background refresh: $e');
     }
   }
 }

@@ -10,6 +10,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/fider/fider_comment.dart';
 import 'package:salon_template/data/models/fider/fider_post.dart';
 import 'package:salon_template/data/models/fider/fider_tag.dart';
+import 'package:salon_template/data/models/fider/fider_user.dart';
 import 'package:salon_template/data/repositories/feedback_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
@@ -72,10 +73,10 @@ class _PostDetailsViewContent extends StatefulWidget {
   final FeedbackRepository? feedbackRepository;
 
   const _PostDetailsViewContent({
-    Key? key,
+    super.key,
     this.onPostUpdated,
     this.feedbackRepository,
-  }) : super(key: key);
+  });
 
   @override
   State<_PostDetailsViewContent> createState() =>
@@ -97,6 +98,17 @@ class _PostDetailsViewContentState extends State<_PostDetailsViewContent> {
       return;
     }
 
+    // Check if comments are still loading
+    final PostDetailsState currentState = context
+        .read<PostDetailsCubit>()
+        .state;
+    if (currentState.commentsStatus == RequestStatus.loading) {
+      context.showWarningSnackBar(
+        message: LocaleKeys.post_wait_comments_loading.tr(),
+      );
+      return;
+    }
+
     final bool success = await context.read<PostDetailsCubit>().createComment(
       _commentController.text.trim(),
     );
@@ -106,9 +118,15 @@ class _PostDetailsViewContentState extends State<_PostDetailsViewContent> {
     }
 
     if (success) {
+      // Clear the comment input
+      _commentController.clear();
+      // Close the keyboard
+      FocusScope.of(context).unfocus();
+      // Notify parent that post was updated
       widget.onPostUpdated?.call();
-      context.router.maybePop();
+      // Show success message
       context.showSuccessSnackBar(message: LocaleKeys.post_comment_added.tr());
+      // Stay on post details page - don't pop!
     } else {
       context.showErrorSnackBar(message: LocaleKeys.post_comment_failed.tr());
     }
@@ -221,7 +239,7 @@ class _PostDetailsViewContentState extends State<_PostDetailsViewContent> {
                                     ),
                                     decoration: BoxDecoration(
                                       color: tagColor.withOpacity(0.1),
-                                      borderRadius: BorderRadius.circular(1000),
+                                      borderRadius: BorderRadius.circular(8),
                                       border: Border.all(color: tagColor),
                                     ),
                                     child: Text(
@@ -274,7 +292,7 @@ class _PostDetailsViewContentState extends State<_PostDetailsViewContent> {
                             ),
                             decoration: BoxDecoration(
                               color: kPrimaryColor100,
-                              borderRadius: BorderRadius.circular(1000),
+                              borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: kPrimaryColor),
                             ),
                             child: Row(
@@ -298,6 +316,7 @@ class _PostDetailsViewContentState extends State<_PostDetailsViewContent> {
 
                       // Comments section
                       Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: <Widget>[
                           Text(
                             LocaleKeys.post_comments_label.tr(),
@@ -312,13 +331,13 @@ class _PostDetailsViewContentState extends State<_PostDetailsViewContent> {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: kPrimaryColor.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(12),
+                              color: kDarkGreenColor.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
                               '${state.comments.length}',
                               style: textTheme.bodySmall?.copyWith(
-                                color: kPrimaryColor,
+                                color: kDarkGreenColor,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -329,12 +348,7 @@ class _PostDetailsViewContentState extends State<_PostDetailsViewContent> {
 
                       // Comments list
                       if (state.commentsStatus == RequestStatus.loading)
-                        const Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(32.0),
-                            child: CircularProgressIndicator(),
-                          ),
-                        )
+                        ..._buildShimmerComments()
                       else if (state.comments.isEmpty)
                         Container(
                           padding: const EdgeInsets.all(32),
@@ -401,8 +415,11 @@ class _PostDetailsViewContentState extends State<_PostDetailsViewContent> {
                             controller: _commentController,
                             decoration: InputDecoration(
                               hintText: LocaleKeys.post_add_comment_hint.tr(),
+                              hintStyle: textTheme.bodyMedium?.copyWith(
+                                color: secondaryColor.withOpacity(0.6),
+                              ),
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(24),
+                                borderRadius: BorderRadius.circular(8),
                               ),
                               filled: true,
                               fillColor: theme.cardColor,
@@ -449,7 +466,7 @@ class _PostDetailsViewContentState extends State<_PostDetailsViewContent> {
                                 return IconButton(
                                   onPressed: _submitComment,
                                   icon: const Icon(Icons.send),
-                                  color: kPrimaryColor,
+                                  color: kDarkGreenColor,
                                   iconSize: 28,
                                 );
                               },
@@ -512,6 +529,26 @@ class _PostDetailsViewContentState extends State<_PostDetailsViewContent> {
           decoration: BoxDecoration(color: badgeColor, shape: BoxShape.circle),
         ),
       ],
+    );
+  }
+
+  /// Build shimmer comments for loading state
+  List<Widget> _buildShimmerComments() {
+    final FiderComment dummyComment = FiderComment(
+      id: 0,
+      content: 'This is a placeholder comment for shimmer loading effect',
+      createdAt: DateTime.now(),
+      user: const FiderUser(
+        id: 0,
+        name: 'Loading User',
+        email: '',
+        role: 'user',
+      ),
+    );
+
+    return List<Widget>.generate(
+      3,
+      (_) => CommentCard(comment: dummyComment, isShimmering: true),
     );
   }
 }

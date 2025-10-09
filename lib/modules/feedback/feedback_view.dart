@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/env.dart';
 // env import removed (unused)
 import 'package:salon_template/data/models/app_services.dart';
@@ -20,6 +21,7 @@ import 'package:salon_template/modules/feedback/widgets/feedback_card.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/filter_box.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
@@ -57,265 +59,293 @@ class _FeedbackViewState extends State<FeedbackView> {
     final ThemeData theme = context.appTheme;
     final TextTheme textTheme = theme.textTheme;
 
-    return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: theme.scaffoldBackgroundColor,
-        title: Text(LocaleKeys.suggestions_and_complaints.tr()),
-      ),
-      body: BlocProvider<FeedbackCubit>(
-        create: (BuildContext context) =>
-            FeedbackCubit(feedbackRepository)..init(),
-        child: BlocBuilder<FeedbackCubit, FeedbackState>(
-          builder: (BuildContext context, FeedbackState state) {
-            final bool isLoading =
-                state.requestStatus == RequestStatus.loading &&
-                state.posts.isEmpty;
-            final bool hasFilters =
-                state.selectedTagSlugs.isNotEmpty ||
-                state.searchQuery.isNotEmpty;
+    return Container(
+      decoration: kLinearGradientDecoration,
+      child: Scaffold(
+        appBar: AppBar(title: Text(LocaleKeys.suggestions_and_complaints.tr())),
+        body: BlocProvider<FeedbackCubit>(
+          create: (BuildContext context) =>
+              FeedbackCubit(feedbackRepository)..init(),
+          child: BlocBuilder<FeedbackCubit, FeedbackState>(
+            builder: (BuildContext context, FeedbackState state) {
+              final bool isLoading =
+                  state.requestStatus == RequestStatus.loading;
+              final bool hasFilters =
+                  state.selectedTagSlugs.isNotEmpty ||
+                  state.searchQuery.isNotEmpty;
 
-            return Column(
-              children: <Widget>[
-                // Fixed search bar
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: ValueListenableBuilder<TextEditingValue>(
-                    valueListenable: _searchController,
-                    builder:
-                        (BuildContext context, TextEditingValue value, _) =>
-                            BorderlessTextField(
-                              controller: _searchController,
-                              labelWidget: Text(
-                                LocaleKeys.search_placeholder.tr(),
+              return Column(
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: _searchController,
+                      builder:
+                          (
+                            BuildContext context,
+                            TextEditingValue value,
+                            _,
+                          ) => Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: BorderlessTextField(
+                                  controller: _searchController,
+                                  labelWidget: Text(
+                                    LocaleKeys.search_placeholder.tr(),
+                                  ),
+                                  prefixWidget: const Padding(
+                                    padding: EdgeInsetsDirectional.only(end: 8),
+                                    child: Icon(Icons.search, size: 20),
+                                  ),
+                                  suffixWidget: value.text.isNotEmpty
+                                      ? IconButton(
+                                          icon: const Icon(
+                                            Icons.clear,
+                                            size: 20,
+                                          ),
+                                          onPressed: () {
+                                            final String currentSearch = context
+                                                .read<FeedbackCubit>()
+                                                .state
+                                                .searchQuery;
+                                            _searchController.clear();
+
+                                            if (currentSearch.isNotEmpty) {
+                                              context
+                                                  .read<FeedbackCubit>()
+                                                  .updateSearchQuery('');
+                                            }
+                                          },
+                                        )
+                                      : null,
+                                ),
                               ),
-                              prefixWidget: const Padding(
-                                padding: EdgeInsetsDirectional.only(end: 8),
-                                child: Icon(Icons.search, size: 20),
-                              ),
-                              suffixWidget: _searchController.text.isNotEmpty
-                                  ? IconButton(
-                                      icon: const Icon(Icons.clear, size: 20),
-                                      onPressed: () {
-                                        _searchController.clear();
+                              const SizedBox(width: 8),
+                              TextButton.icon(
+                                onPressed:
+                                    value.text.trim().isEmpty || isLoading
+                                    ? null
+                                    : () {
                                         context
                                             .read<FeedbackCubit>()
-                                            .updateSearchQuery('');
+                                            .updateSearchQuery(
+                                              value.text.trim(),
+                                            );
                                       },
-                                    )
-                                  : null,
-                              onChanged: (String value) {
-                                Future<void>.delayed(
-                                  const Duration(milliseconds: 500),
-                                  () {
-                                    if (value == _searchController.text) {
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 12,
+                                  ),
+                                ),
+                                icon: Icon(
+                                  Icons.search,
+                                  color: value.text.trim().isEmpty || isLoading
+                                      ? theme.disabledColor
+                                      : kDarkGreenColor,
+                                ),
+                                label: Text(
+                                  LocaleKeys.search.tr(),
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color:
+                                        value.text.trim().isEmpty || isLoading
+                                        ? theme.disabledColor
+                                        : kDarkGreenColor,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                    ),
+                  ),
+
+                  if (state.tags.isNotEmpty)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        AnimatedSlidingSwitcher(
+                          key: const ValueKey<String>('clear_all_filters'),
+                          duration: kAnimationDuration,
+                          slideDirection: context.isRtl
+                              ? AxisDirection.left
+                              : AxisDirection.right,
+                          child: hasFilters
+                              ? Container(
+                                  key: const ValueKey<bool>(true),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 10,
+                                  ),
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                  ),
+                                  decoration: kContainerDecoration.copyWith(
+                                    color: kWhiteColor,
+                                    border: Border.all(
+                                      color: kWhiteColor200,
+                                      width: 1,
+                                    ),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      _searchController.clear();
                                       context
                                           .read<FeedbackCubit>()
-                                          .updateSearchQuery(value);
-                                    }
-                                  },
+                                          .clearFilters();
+                                    },
+                                    child: Text(
+                                      LocaleKeys.clear_all.tr(),
+                                      style: textTheme.bodyMedium?.copyWith(
+                                        color: kRedColor,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : const SizedBox.shrink(
+                                  key: ValueKey<bool>(false),
+                                ),
+                        ),
+                        Expanded(
+                          child: SizedBox(
+                            height: 40,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              shrinkWrap: true,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              itemCount: state.tags.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(width: 8.0),
+                              itemBuilder: (BuildContext context, int index) {
+                                final FiderTag tag = state.tags[index];
+                                final bool isSelected = state.selectedTagSlugs
+                                    .contains(tag.slug);
+                                final String languageCode =
+                                    context.locale.languageCode;
+
+                                return FilterBox(
+                                  title: AppStrings.translateFeedbackTag(
+                                    tag.slug,
+                                    languageCode,
+                                  ),
+                                  appliedFiltersCount: isSelected ? 1 : 0,
+                                  minimal: true,
+                                  onTap: () => context
+                                      .read<FeedbackCubit>()
+                                      .toggleTagFilter(tag.slug),
                                 );
                               },
                             ),
-                  ),
-                ),
-
-                // Fixed tags
-                if (state.tags.isNotEmpty)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      // Clear all filters
-                      // It will clear all filters and refresh the reservations list.
-                      // It will show with animation only if there is at least one filter applied.
-                      AnimatedSlidingSwitcher(
-                        key: const ValueKey<String>('clear_all_filters'),
-                        duration: kAnimationDuration,
-                        slideDirection: context.isRtl
-                            ? AxisDirection.left
-                            : AxisDirection.right,
-                        child: hasFilters
-                            ? Container(
-                                key: const ValueKey<bool>(true),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 10,
-                                ),
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                ),
-                                decoration: kContainerDecoration.copyWith(
-                                  color: kWhiteColor,
-                                  border: Border.all(
-                                    color: kWhiteColor200,
-                                    width: 1,
-                                  ),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: GestureDetector(
-                                  onTap: () {
-                                    _searchController.clear();
-                                    context
-                                        .read<FeedbackCubit>()
-                                        .clearFilters();
-                                  },
-                                  child: Text(
-                                    LocaleKeys.clear_all.tr(),
-                                    style: textTheme.bodyMedium?.copyWith(
-                                      color: kRedColor,
-                                    ),
-                                  ),
-                                ),
-                              )
-                            : const SizedBox.shrink(key: ValueKey<bool>(false)),
-                      ),
-                      Expanded(
-                        child: SizedBox(
-                          height: 40,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            shrinkWrap: true,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            itemCount: state.tags.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(width: 8.0),
-                            itemBuilder: (BuildContext context, int index) {
-                              final FiderTag tag = state.tags[index];
-                              final bool isSelected = state.selectedTagSlugs
-                                  .contains(tag.slug);
-
-                              return FilterBox(
-                                title: tag.name,
-                                appliedFiltersCount: isSelected ? 1 : 0,
-                                minimal: true,
-                                onTap: () => context
-                                    .read<FeedbackCubit>()
-                                    .toggleTagFilter(tag.slug),
-                              );
-                            },
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-
-                // Scrollable posts
-                Expanded(
-                  child: EasyRefresh.builder(
-                    refreshOnStart: true,
-                    scrollBehaviorBuilder: (ScrollPhysics? physics) =>
-                        const ScrollBehavior(),
-                    scrollController: _scrollController,
-                    onRefresh: () async {
-                      final bool ok = await context
-                          .read<FeedbackCubit>()
-                          .refresh();
-                      return ok
-                          ? IndicatorResult.success
-                          : IndicatorResult.fail;
-                    },
-                    onLoad: state.hasMorePosts
-                        ? () async {
-                            final bool ok = await context
-                                .read<FeedbackCubit>()
-                                .loadMore();
-
-                            if (!context
-                                .read<FeedbackCubit>()
-                                .state
-                                .hasMorePosts) {
-                              return IndicatorResult.noMore;
-                            }
-
-                            return ok
-                                ? IndicatorResult.success
-                                : IndicatorResult.fail;
-                          }
-                        : null,
-                    header: ClassicHeader(
-                      position: IndicatorPosition.locator,
-                      showMessage: false,
-                      safeArea: true,
-                      clamping: true,
-                      spacing: 0,
-                      textBuilder:
-                          (
-                            BuildContext context,
-                            IndicatorState state,
-                            String text,
-                          ) => Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Text(
-                              text,
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(color: kDarkWhiteColor500),
-                            ),
-                          ),
-                      dragText: LocaleKeys.pull_to_refresh.tr(),
-                      armedText: LocaleKeys.drop_to_refresh.tr(),
-                      readyText: LocaleKeys.refreshing.tr(),
-                      processingText: LocaleKeys.refreshing.tr(),
-                      processedText: LocaleKeys.refreshed_successfully.tr(),
+                      ],
                     ),
-                    childBuilder:
-                        (BuildContext context, ScrollPhysics physics) =>
-                            NestedScrollView(
-                              physics: physics,
-                              headerSliverBuilder:
-                                  (
-                                    BuildContext context,
-                                    bool innerBoxIsScrolled,
-                                  ) => <Widget>[
-                                    const HeaderLocator.sliver(
-                                      clearExtent: false,
-                                    ),
-                                  ],
-                              body: CustomScrollView(
-                                physics: physics,
-                                controller: _scrollController,
-                                slivers: <Widget>[
-                                  SliverPadding(
-                                    padding: const EdgeInsets.all(16.0),
-                                    sliver: isLoading
-                                        ? _buildShimmerGrid()
-                                        : state.posts.isEmpty
-                                        ? _buildEmptyState(context)
-                                        : _buildPostsGrid(
-                                            context.read<FeedbackCubit>(),
-                                          ),
-                                  ),
-                                ],
+
+                  kGap10,
+
+                  Expanded(
+                    child: EasyRefresh.builder(
+                      refreshOnStart: true,
+                      scrollBehaviorBuilder: (ScrollPhysics? physics) =>
+                          const ScrollBehavior(),
+                      scrollController: _scrollController,
+                      onRefresh: () async {
+                        final bool ok = await context
+                            .read<FeedbackCubit>()
+                            .refresh();
+                        return ok
+                            ? IndicatorResult.success
+                            : IndicatorResult.fail;
+                      },
+                      header: ClassicHeader(
+                        position: IndicatorPosition.locator,
+                        showMessage: false,
+                        safeArea: true,
+                        clamping: true,
+                        spacing: 0,
+                        textBuilder:
+                            (
+                              BuildContext context,
+                              IndicatorState state,
+                              String text,
+                            ) => Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              child: Text(
+                                text,
+                                style: Theme.of(context).textTheme.titleMedium
+                                    ?.copyWith(color: kDarkWhiteColor500),
                               ),
                             ),
+                        dragText: LocaleKeys.pull_to_refresh.tr(),
+                        armedText: LocaleKeys.drop_to_refresh.tr(),
+                        readyText: LocaleKeys.refreshing.tr(),
+                        processingText: LocaleKeys.refreshing.tr(),
+                        processedText: LocaleKeys.refreshed_successfully.tr(),
+                      ),
+                      childBuilder:
+                          (BuildContext context, ScrollPhysics physics) =>
+                              NestedScrollView(
+                                physics: physics,
+                                headerSliverBuilder:
+                                    (
+                                      BuildContext context,
+                                      bool innerBoxIsScrolled,
+                                    ) => <Widget>[
+                                      const HeaderLocator.sliver(
+                                        clearExtent: false,
+                                      ),
+                                    ],
+                                body: CustomScrollView(
+                                  physics: physics,
+                                  controller: _scrollController,
+                                  slivers: <Widget>[
+                                    SliverPadding(
+                                      padding: const EdgeInsets.all(0.0),
+                                      sliver: isLoading
+                                          ? _buildShimmerGrid()
+                                          : state.posts.isEmpty
+                                          ? _buildEmptyState(context)
+                                          : _buildPostsGrid(
+                                              context.read<FeedbackCubit>(),
+                                            ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                    ),
                   ),
-                ),
+                  kGap10,
 
-                // Create Post button
-                SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 8,
-                      horizontal: 12,
-                    ),
-                    child: ElevatedButton(
-                      onPressed: () {
-                        context.appRouter.push(
-                          CreatePostRoute(
-                            feedbackCubit: context.read<FeedbackCubit>(),
-                            feedbackRepository: feedbackRepository,
-                            onPostCreated: () =>
-                                context.read<FeedbackCubit>().refresh(),
-                          ),
-                        );
-                      },
-                      child: Text(LocaleKeys.create_post.tr()),
+                  SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 8,
+                        horizontal: 16,
+                      ),
+                      child: IndicatorButton(
+                        onPressed: () {
+                          context.appRouter.push(
+                            CreatePostRoute(
+                              feedbackCubit: context.read<FeedbackCubit>(),
+                              feedbackRepository: feedbackRepository,
+                            ),
+                          );
+                        },
+                        isLoading: false,
+                        text: LocaleKeys.create_post.tr(),
+                      ),
                     ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -390,7 +420,6 @@ class _FeedbackViewState extends State<FeedbackView> {
     ),
   );
 
-  // Dummy post for shimmer effect
   static final FiderPost _dummyPost = FiderPost(
     id: 0,
     number: 0,

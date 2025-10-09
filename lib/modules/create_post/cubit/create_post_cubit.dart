@@ -14,43 +14,36 @@ class CreatePostCubit extends Cubit<CreatePostState> {
 
   CreatePostCubit(this._feedbackRepository) : super(const CreatePostState());
 
-  /// Update the title
   void updateTitle(String title) {
     emit(state.copyWith(title: title));
   }
 
-  /// Update the description
   void updateDescription(String description) {
     emit(state.copyWith(description: description));
   }
 
-  /// Toggle tag selection
   void toggleTag(String tagSlug) {
-    // Enforce single selection: selecting a tag selects it exclusively;
-    // tapping the selected tag unselects it.
     final String? current = state.selectedTagSlug;
 
     if (current == tagSlug) {
-      // unselect
       emit(state.copyWith(selectedTagSlug: null));
     } else {
       emit(state.copyWith(selectedTagSlug: tagSlug));
     }
   }
 
-  /// Create a new post
+  /// Create post (3 steps: create → tag → fetch full data)
   Future<bool> createPost({
     required String title,
     required String description,
     List<String> tags = const <String>[],
   }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
-
     try {
-      final Either<ApiException, FiderPost> result = await _feedbackRepository
-          .createPost(title: title, description: description, tags: tags);
+      final Either<ApiException, int> createResult = await _feedbackRepository
+          .createPost(title: title, description: description);
 
-      return result.fold(
+      return createResult.fold(
         (ApiException error) {
           logger.e('Failed to create post: $error');
           emit(
@@ -61,10 +54,60 @@ class CreatePostCubit extends Cubit<CreatePostState> {
           );
           return false;
         },
-        (FiderPost post) {
-          logger.i('Created post: ${post.number}');
-          emit(state.copyWith(requestStatus: RequestStatus.success));
-          return true;
+        (int postNumber) async {
+          logger.i('Created post #$postNumber: $title');
+
+          if (tags.isNotEmpty) {
+            logger.i('Adding ${tags.length} tag(s) to post #$postNumber');
+
+            for (final String tagSlug in tags) {
+              final Either<ApiException, bool> tagResult =
+                  await _feedbackRepository.tagPost(
+                    postNumber: postNumber,
+                    tagSlug: tagSlug,
+                  );
+
+              tagResult.fold(
+                (ApiException error) {
+                  logger.e('Failed to add tag $tagSlug to post: $error');
+                },
+                (bool success) {
+                  logger.i(
+                    'Successfully tagged post #$postNumber with $tagSlug',
+                  );
+                },
+              );
+            }
+          }
+
+          logger.i('Fetching complete post data for #$postNumber');
+          final Either<ApiException, FiderPost> getPostResult =
+              await _feedbackRepository.getPost(postNumber);
+
+          return getPostResult.fold(
+            (ApiException error) {
+              logger.e('Failed to fetch post #$postNumber: $error');
+              emit(
+                state.copyWith(
+                  requestStatus: RequestStatus.success,
+                  createdPost: null,
+                ),
+              );
+              return true;
+            },
+            (FiderPost post) {
+              logger.i(
+                'Successfully fetched complete post data: ${post.title}',
+              );
+              emit(
+                state.copyWith(
+                  requestStatus: RequestStatus.success,
+                  createdPost: post,
+                ),
+              );
+              return true;
+            },
+          );
         },
       );
     } catch (e) {
@@ -79,7 +122,6 @@ class CreatePostCubit extends Cubit<CreatePostState> {
     }
   }
 
-  /// Reset the state
   void reset() {
     emit(const CreatePostState());
   }

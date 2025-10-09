@@ -6,7 +6,6 @@ class FeedbackState extends Equatable {
   final List<String> selectedTagSlugs;
   final String searchQuery;
   final RequestStatus requestStatus;
-  final bool hasMorePosts;
 
   const FeedbackState({
     this.posts = const <FiderPost>[],
@@ -14,7 +13,6 @@ class FeedbackState extends Equatable {
     this.selectedTagSlugs = const <String>[],
     this.searchQuery = '',
     this.requestStatus = RequestStatus.initial,
-    this.hasMorePosts = true,
   });
 
   FeedbackState copyWith({
@@ -23,14 +21,12 @@ class FeedbackState extends Equatable {
     List<String>? selectedTagSlugs,
     String? searchQuery,
     RequestStatus? requestStatus,
-    bool? hasMorePosts,
   }) => FeedbackState(
     posts: posts ?? this.posts,
     tags: tags ?? this.tags,
     selectedTagSlugs: selectedTagSlugs ?? this.selectedTagSlugs,
     searchQuery: searchQuery ?? this.searchQuery,
     requestStatus: requestStatus ?? this.requestStatus,
-    hasMorePosts: hasMorePosts ?? this.hasMorePosts,
   );
 
   @override
@@ -40,10 +36,9 @@ class FeedbackState extends Equatable {
     selectedTagSlugs,
     searchQuery,
     requestStatus,
-    hasMorePosts,
   ];
 
   @override
   String toString() =>
-      'FeedbackState{posts: ${posts.length}, tags: ${tags.length}, selectedTagSlugs: $selectedTagSlugs, searchQuery: $searchQuery, requestStatus: $requestStatus, hasMorePosts: $hasMorePosts}';
+      'FeedbackState{posts: ${posts.length}, tags: ${tags.length}, selectedTagSlugs: $selectedTagSlugs, searchQuery: $searchQuery, requestStatus: $requestStatus}';
 }
