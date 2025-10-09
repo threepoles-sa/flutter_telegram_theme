@@ -283,7 +283,7 @@ class _ReportsViewState extends State<ReportsView>
           Tab(
             child: Center(
               child: Text(
-                LocaleKeys.financial_management.tr(),
+                LocaleKeys.specialists_reports.tr(),
                 overflow: TextOverflow.ellipsis,
                 softWrap: true,
                 maxLines: 2,
