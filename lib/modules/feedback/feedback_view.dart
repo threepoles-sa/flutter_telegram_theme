@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:easy_localization/easy_localization.dart';
@@ -38,6 +40,7 @@ class _FeedbackViewState extends State<FeedbackView> {
   final AppServices appServices = GetIt.I<AppServices>();
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
+  Timer? _debounceTimer;
   late final FeedbackRepository feedbackRepository = FeedbackRepository(
     baseUrl: Env.feedbackApiUrl,
     apiKey: Env.feedbackApiKey,
@@ -49,6 +52,7 @@ class _FeedbackViewState extends State<FeedbackView> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _scrollController.dispose();
     _searchController.dispose();
     super.dispose();
@@ -118,41 +122,17 @@ class _FeedbackViewState extends State<FeedbackView> {
                                           },
                                         )
                                       : null,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              TextButton.icon(
-                                onPressed:
-                                    value.text.trim().isEmpty || isLoading
-                                    ? null
-                                    : () {
+                                  onChanged: (String value) {
+                                    _debounceTimer?.cancel();
+                                    _debounceTimer = Timer(
+                                      const Duration(milliseconds: 500),
+                                      () {
                                         context
                                             .read<FeedbackCubit>()
-                                            .updateSearchQuery(
-                                              value.text.trim(),
-                                            );
+                                            .updateSearchQuery(value.trim());
                                       },
-                                style: TextButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 12,
-                                  ),
-                                ),
-                                icon: Icon(
-                                  Icons.search,
-                                  color: value.text.trim().isEmpty || isLoading
-                                      ? theme.disabledColor
-                                      : kDarkGreenColor,
-                                ),
-                                label: Text(
-                                  LocaleKeys.search.tr(),
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color:
-                                        value.text.trim().isEmpty || isLoading
-                                        ? theme.disabledColor
-                                        : kDarkGreenColor,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                    );
+                                  },
                                 ),
                               ),
                             ],
