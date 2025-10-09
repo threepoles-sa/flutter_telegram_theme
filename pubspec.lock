@@ -397,8 +397,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "fix/ar"
-      resolved-ref: "11d983fdb434dd5e1a18de01efe4168b8dcba02b"
+      ref: "52cdf873103759f84abe043c33a59bc31efc2d85"
+      resolved-ref: "52cdf873103759f84abe043c33a59bc31efc2d85"
       url: "https://github.com/AHED200/flutter_country_picker.git"
     source: git
     version: "2.0.27"

@@ -4,7 +4,7 @@ description: A new Flutter project.
 # Prevent accidental publishing to pub.dev.
 publish_to: "none"
 
-version: 1.5.1+102
+version: 1.5.1+104
 
 environment:
   sdk: ">=3.8.0 <4.0.0"
@@ -103,7 +103,7 @@ dependencies:
   country_picker:
     git:
       url: https://github.com/AHED200/flutter_country_picker.git
-      ref: fix/ar
+      ref: 52cdf873103759f84abe043c33a59bc31efc2d85
   simple_animations: ^5.2.0
   page_view_dot_indicator: ^2.3.0
   scrollable_positioned_list: ^0.3.8
