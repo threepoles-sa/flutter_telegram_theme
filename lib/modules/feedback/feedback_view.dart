@@ -16,8 +16,10 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/fider/fider_post.dart';
 import 'package:salon_template/data/models/fider/fider_tag.dart';
 import 'package:salon_template/data/models/fider/fider_user.dart';
+import 'package:salon_template/data/models/fider/fider_view_option.dart';
 import 'package:salon_template/data/repositories/feedback_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
 import 'package:salon_template/modules/feedback/widgets/feedback_card.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -38,6 +40,7 @@ class FeedbackView extends StatefulWidget {
 
 class _FeedbackViewState extends State<FeedbackView> {
   final AppServices appServices = GetIt.I<AppServices>();
+  final EasyRefreshController _easyRefreshController = EasyRefreshController();
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounceTimer;
@@ -140,95 +143,117 @@ class _FeedbackViewState extends State<FeedbackView> {
                     ),
                   ),
 
-                  if (state.tags.isNotEmpty)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        AnimatedSlidingSwitcher(
-                          key: const ValueKey<String>('clear_all_filters'),
-                          duration: kAnimationDuration,
-                          slideDirection: context.isRtl
-                              ? AxisDirection.left
-                              : AxisDirection.right,
-                          child: hasFilters
-                              ? Container(
-                                  key: const ValueKey<bool>(true),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 10,
-                                  ),
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                  ),
-                                  decoration: kContainerDecoration.copyWith(
-                                    color: kWhiteColor,
-                                    border: Border.all(
-                                      color: kWhiteColor200,
-                                      width: 1,
-                                    ),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      _searchController.clear();
-                                      context
-                                          .read<FeedbackCubit>()
-                                          .clearFilters();
-                                    },
-                                    child: Text(
-                                      LocaleKeys.clear_all.tr(),
-                                      style: textTheme.bodyMedium?.copyWith(
-                                        color: kRedColor,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              : const SizedBox.shrink(
-                                  key: ValueKey<bool>(false),
+                  // Order filter is now included in the horizontal tags list
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      AnimatedSlidingSwitcher(
+                        key: const ValueKey<String>('clear_all_filters'),
+                        duration: kAnimationDuration,
+                        slideDirection: context.isRtl
+                            ? AxisDirection.left
+                            : AxisDirection.right,
+                        child: hasFilters
+                            ? Container(
+                                key: const ValueKey<bool>(true),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 10,
                                 ),
-                        ),
-                        Expanded(
-                          child: SizedBox(
-                            height: 40,
-                            child: ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              shrinkWrap: true,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              itemCount: state.tags.length,
-                              separatorBuilder: (_, __) =>
-                                  const SizedBox(width: 8.0),
-                              itemBuilder: (BuildContext context, int index) {
-                                final FiderTag tag = state.tags[index];
-                                final bool isSelected = state.selectedTagSlugs
-                                    .contains(tag.slug);
-                                final String languageCode =
-                                    context.locale.languageCode;
-
-                                return FilterBox(
-                                  title: AppStrings.translateFeedbackTag(
-                                    tag.slug,
-                                    languageCode,
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                                decoration: kContainerDecoration.copyWith(
+                                  color: kWhiteColor,
+                                  border: Border.all(
+                                    color: kWhiteColor200,
+                                    width: 1,
                                   ),
-                                  appliedFiltersCount: isSelected ? 1 : 0,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    _searchController.clear();
+                                    context
+                                        .read<FeedbackCubit>()
+                                        .clearFilters();
+                                    // trigger reload via EasyRefresh controller
+                                    _easyRefreshController.callRefresh();
+                                  },
+                                  child: Text(
+                                    LocaleKeys.clear_all.tr(),
+                                    style: textTheme.bodyMedium?.copyWith(
+                                      color: kRedColor,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : const SizedBox.shrink(key: ValueKey<bool>(false)),
+                      ),
+                      Expanded(
+                        child: SizedBox(
+                          height: 40,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            shrinkWrap: true,
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            // +1 for the order filter as the first item
+                            itemCount: state.tags.length + 1,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: 8.0),
+                            itemBuilder: (BuildContext context, int index) {
+                              // index 0 -> Order filter
+                              if (index == 0) {
+                                final FiderViewOption? viewOption =
+                                    state.viewOption;
+                                return FilterBox(
+                                  title: viewOption != null
+                                      ? _localizeFiderOption(viewOption)
+                                      : LocaleKeys.order.tr(),
+                                  isEnabled: true,
                                   minimal: true,
-                                  onTap: () => context
-                                      .read<FeedbackCubit>()
-                                      .toggleTagFilter(tag.slug),
+                                  onTap: () =>
+                                      _showOrderBottomSheet(context, state),
                                 );
-                              },
-                            ),
+                              }
+
+                              final int tagIndex = index - 1;
+                              final FiderTag tag = state.tags[tagIndex];
+                              final bool isSelected = state.selectedTagSlugs
+                                  .contains(tag.slug);
+                              final String languageCode =
+                                  context.locale.languageCode;
+
+                              return FilterBox(
+                                title: AppStrings.translateFeedbackTag(
+                                  tag.slug,
+                                  languageCode,
+                                ),
+                                appliedFiltersCount: isSelected ? 1 : 0,
+                                minimal: true,
+                                onTap: () {
+                                  context.read<FeedbackCubit>().toggleTagFilter(
+                                    tag.slug,
+                                  );
+                                  // trigger reload after toggling a tag filter
+                                  _easyRefreshController.callRefresh();
+                                },
+                              );
+                            },
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
+                  ),
 
                   kGap10,
 
                   Expanded(
                     child: EasyRefresh.builder(
-                      refreshOnStart: true,
+                      controller: _easyRefreshController,
+                      refreshOnStart: false,
+                      resetAfterRefresh: true,
+                      callRefreshOverOffset: 100,
                       scrollBehaviorBuilder: (ScrollPhysics? physics) =>
                           const ScrollBehavior(),
                       scrollController: _scrollController,
@@ -240,6 +265,21 @@ class _FeedbackViewState extends State<FeedbackView> {
                             ? IndicatorResult.success
                             : IndicatorResult.fail;
                       },
+                      // onLoad: () async {
+                      //   // Attempt to load more posts in background (Fider API returns all posts)
+                      //   await context
+                      //       .read<FeedbackCubit>()
+                      //       .refreshInBackground();
+
+                      //   final bool success =
+                      //       context.read<FeedbackCubit>().state.requestStatus ==
+                      //       RequestStatus.success;
+
+                      //   // If success, signal success; otherwise signal no more data/failure
+                      //   return success
+                      //       ? IndicatorResult.success
+                      //       : IndicatorResult.noMore;
+                      // },
                       header: ClassicHeader(
                         position: IndicatorPosition.locator,
                         showMessage: false,
@@ -399,6 +439,176 @@ class _FeedbackViewState extends State<FeedbackView> {
           .toList(),
     ),
   );
+
+  void _showOrderBottomSheet(BuildContext context, FeedbackState state) {
+    final ThemeData theme = context.appTheme;
+    final TextTheme textTheme = theme.textTheme;
+    final ButtonStyle? elevatedButtonStyle = theme.elevatedButtonTheme.style;
+    FiderViewOption? localSelectedView = state.viewOption;
+
+    CustomBottomSheet.show(
+      context,
+      title: LocaleKeys.order.tr(),
+      height: 550,
+      widget: (BuildContext sheetContext) => StatefulBuilder(
+        builder: (BuildContext statefulContext, StateSetter setState) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              LocaleKeys.order_posts_by.tr(),
+              style: textTheme.titleMedium?.copyWith(color: kDarkWhiteColor500),
+            ),
+            kVerticalSpace,
+
+            // All Posts
+            _buildOrderOption(localSelectedView, FiderViewOption.all, (
+              FiderViewOption? value,
+            ) {
+              setState(() {
+                localSelectedView = value;
+              });
+            }, textTheme),
+
+            // Recent
+            _buildOrderOption(localSelectedView, FiderViewOption.recent, (
+              FiderViewOption? value,
+            ) {
+              setState(() {
+                localSelectedView = value;
+              });
+            }, textTheme),
+
+            // Most Wanted
+            _buildOrderOption(localSelectedView, FiderViewOption.mostWanted, (
+              FiderViewOption? value,
+            ) {
+              setState(() {
+                localSelectedView = value;
+              });
+            }, textTheme),
+
+            // Most Discussed
+            _buildOrderOption(
+              localSelectedView,
+              FiderViewOption.mostDiscussed,
+              (FiderViewOption? value) {
+                setState(() {
+                  localSelectedView = value;
+                });
+              },
+              textTheme,
+            ),
+
+            // Trending
+            _buildOrderOption(localSelectedView, FiderViewOption.trending, (
+              FiderViewOption? value,
+            ) {
+              setState(() {
+                localSelectedView = value;
+              });
+            }, textTheme),
+
+            const Spacer(),
+
+            SafeArea(
+              top: false,
+              child: Row(
+                children: <Widget>[
+                  // Apply button
+                  Expanded(
+                    flex: 4,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        context.read<FeedbackCubit>().updateViewOption(
+                          localSelectedView,
+                        );
+                        // refresh results after changing order
+                        _easyRefreshController.callRefresh();
+                        context.appRouter.maybePop(true);
+                      },
+                      child: Text(LocaleKeys.show_results.tr()),
+                    ),
+                  ),
+                  kHorizontalSpace,
+
+                  // Reset button
+                  Expanded(
+                    flex: 2,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        setState(() {
+                          localSelectedView = null;
+                        });
+                      },
+                      style: kElevatedOutlinedButtonTheme,
+                      child: Text(
+                        LocaleKeys.reset.tr(),
+                        style: elevatedButtonStyle?.textStyle
+                            ?.resolve(WidgetState.values.toSet())
+                            ?.copyWith(color: kDarkWhiteColor500),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOrderOption(
+    FiderViewOption? selectedView,
+    FiderViewOption option,
+    void Function(FiderViewOption?) onChanged,
+    TextTheme textTheme,
+  ) => Container(
+    margin: const EdgeInsets.only(bottom: 16),
+    decoration: BoxDecoration(
+      border: Border.all(
+        color: selectedView == option ? kPrimaryColor : kLighterGrayColor,
+        width: 1.5,
+      ),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: ListTile(
+      onTap: () => onChanged(option),
+      shape: InputBorder.none,
+      leading: Icon(
+        selectedView == option
+            ? Icons.radio_button_checked
+            : Icons.radio_button_off_outlined,
+        color: selectedView == option ? kPrimaryColor : null,
+      ),
+      title: Text(_localizeFiderOption(option), style: textTheme.bodyLarge),
+    ),
+  );
+
+  String _localizeFiderOption(FiderViewOption option) {
+    switch (option) {
+      case FiderViewOption.all:
+        return LocaleKeys.order_posts_all.tr();
+      case FiderViewOption.recent:
+        return LocaleKeys.order_posts_recent.tr();
+      case FiderViewOption.myVotes:
+        return LocaleKeys.order_posts_my_votes.tr();
+      case FiderViewOption.mostWanted:
+        return LocaleKeys.order_posts_most_wanted.tr();
+      case FiderViewOption.mostDiscussed:
+        return LocaleKeys.order_posts_most_discussed.tr();
+      case FiderViewOption.trending:
+        return LocaleKeys.order_posts_trending.tr();
+      case FiderViewOption.planned:
+        return LocaleKeys.order_posts_planned.tr();
+      case FiderViewOption.started:
+        return LocaleKeys.order_posts_started.tr();
+      case FiderViewOption.completed:
+        return LocaleKeys.order_posts_completed.tr();
+      case FiderViewOption.declined:
+        return LocaleKeys.order_posts_declined.tr();
+    }
+  }
 
   static final FiderPost _dummyPost = FiderPost(
     id: 0,

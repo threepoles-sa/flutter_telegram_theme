@@ -5,6 +5,7 @@ class FeedbackState extends Equatable {
   final List<FiderTag> tags;
   final List<String> selectedTagSlugs;
   final String searchQuery;
+  final FiderViewOption viewOption;
   final RequestStatus requestStatus;
 
   const FeedbackState({
@@ -12,6 +13,7 @@ class FeedbackState extends Equatable {
     this.tags = const <FiderTag>[],
     this.selectedTagSlugs = const <String>[],
     this.searchQuery = '',
+    this.viewOption = FiderViewOption.mostWanted,
     this.requestStatus = RequestStatus.initial,
   });
 
@@ -20,12 +22,14 @@ class FeedbackState extends Equatable {
     List<FiderTag>? tags,
     List<String>? selectedTagSlugs,
     String? searchQuery,
+    FiderViewOption? viewOption,
     RequestStatus? requestStatus,
   }) => FeedbackState(
     posts: posts ?? this.posts,
     tags: tags ?? this.tags,
     selectedTagSlugs: selectedTagSlugs ?? this.selectedTagSlugs,
     searchQuery: searchQuery ?? this.searchQuery,
+    viewOption: viewOption ?? this.viewOption,
     requestStatus: requestStatus ?? this.requestStatus,
   );
 
@@ -35,10 +39,11 @@ class FeedbackState extends Equatable {
     tags,
     selectedTagSlugs,
     searchQuery,
+    viewOption,
     requestStatus,
   ];
 
   @override
   String toString() =>
-      'FeedbackState{posts: ${posts.length}, tags: ${tags.length}, selectedTagSlugs: $selectedTagSlugs, searchQuery: $searchQuery, requestStatus: $requestStatus}';
+      'FeedbackState{posts: ${posts.length}, tags: ${tags.length}, selectedTagSlugs: $selectedTagSlugs, searchQuery: $searchQuery, viewOption: $viewOption, requestStatus: $requestStatus}';
 }

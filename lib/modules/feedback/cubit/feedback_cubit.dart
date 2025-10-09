@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/models/fider/fider_post.dart';
 import 'package:salon_template/data/models/fider/fider_tag.dart';
+import 'package:salon_template/data/models/fider/fider_view_option.dart';
 import 'package:salon_template/data/repositories/feedback_repository.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -55,7 +56,7 @@ class FeedbackCubit extends Cubit<FeedbackState> {
             tags: tagsFilter,
             query: state.searchQuery.isNotEmpty ? state.searchQuery : null,
             limit: 200,
-            view: 'recent',
+            view: state.viewOption.apiValue,
           );
 
       postsResult.fold(
@@ -91,12 +92,23 @@ class FeedbackCubit extends Cubit<FeedbackState> {
     }
 
     emit(state.copyWith(selectedTagSlugs: currentTags));
-    loadPosts();
+    // loadPosts();
+  }
+
+  void updateViewOption(FiderViewOption? viewOption) {
+    emit(state.copyWith(viewOption: viewOption));
+    // loadPosts();
   }
 
   void clearFilters() {
-    emit(state.copyWith(selectedTagSlugs: <String>[], searchQuery: ''));
-    loadPosts();
+    emit(
+      state.copyWith(
+        selectedTagSlugs: <String>[],
+        searchQuery: '',
+        viewOption: null,
+      ),
+    );
+    // loadPosts();
   }
 
   Future<bool> refresh() async {
