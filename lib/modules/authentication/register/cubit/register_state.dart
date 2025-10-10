@@ -5,6 +5,7 @@ class RegisterState extends Equatable {
   final String? salonName;
   final String? phoneNumber;
   final String? password;
+  final String? referralCode;
   final Placemark? address;
   final PlaceGeometry? placeGeometry;
   final List<WeekDay>? weekDays;
@@ -23,6 +24,9 @@ class RegisterState extends Equatable {
   /// Is password valid.
   final bool isPasswordValid;
 
+  /// Is referral code valid.
+  final bool isReferralCodeValid;
+
   /// Current focus node.
   /// Is the identifier of the currently focused node.
   final String? currentFocusNode;
@@ -33,6 +37,7 @@ class RegisterState extends Equatable {
     this.salonName,
     this.phoneNumber,
     this.password,
+    this.referralCode,
     this.address,
     this.placeGeometry,
     this.weekDays,
@@ -41,6 +46,7 @@ class RegisterState extends Equatable {
     this.isSalonNameValid = false,
     this.isPhoneNumberValid = false,
     this.isPasswordValid = false,
+    this.isReferralCodeValid = true,
     this.isPasswordObscure = true,
     this.currentFocusNode,
   });
@@ -50,6 +56,7 @@ class RegisterState extends Equatable {
     String? salonName,
     String? phoneNumber,
     String? password,
+    String? referralCode,
     Placemark? address,
     PlaceGeometry? placeGeometry,
     List<WeekDay>? weekDays,
@@ -59,33 +66,35 @@ class RegisterState extends Equatable {
     bool? isSalonNameValid,
     bool? isPhoneNumberValid,
     bool? isPasswordValid,
+    bool? isReferralCodeValid,
     String? currentFocusNode,
     bool clearCommercialRegister = false,
     bool clearCurrentFocusNode = false,
     Uint8List? commercialRegisterByte,
     Country? selectedCountry,
-  }) =>
-      RegisterState(
-        requestStatus: requestStatus ?? this.requestStatus,
-        salonName: salonName ?? this.salonName,
-        phoneNumber: phoneNumber ?? this.phoneNumber,
-        password: password ?? this.password,
-        address: address ?? this.address,
-        placeGeometry: placeGeometry ?? this.placeGeometry,
-        weekDays: weekDays ?? this.weekDays,
-        salonLogo: salonLogo ?? this.salonLogo,
-        isPasswordObscure: isPasswordVisible ?? isPasswordObscure,
-        isSalonNameValid: isSalonNameValid ?? this.isSalonNameValid,
-        isPhoneNumberValid: isPhoneNumberValid ?? this.isPhoneNumberValid,
-        isPasswordValid: isPasswordValid ?? this.isPasswordValid,
-        commercialRegister: clearCommercialRegister
-            ? null
-            : commercialRegister ?? this.commercialRegister,
-        currentFocusNode: currentFocusNode == null && clearCurrentFocusNode
-            ? null
-            : currentFocusNode ?? this.currentFocusNode,
-        selectedCountry: selectedCountry ?? this.selectedCountry,
-      );
+  }) => RegisterState(
+    requestStatus: requestStatus ?? this.requestStatus,
+    salonName: salonName ?? this.salonName,
+    phoneNumber: phoneNumber ?? this.phoneNumber,
+    password: password ?? this.password,
+    referralCode: referralCode ?? this.referralCode,
+    address: address ?? this.address,
+    placeGeometry: placeGeometry ?? this.placeGeometry,
+    weekDays: weekDays ?? this.weekDays,
+    salonLogo: salonLogo ?? this.salonLogo,
+    isPasswordObscure: isPasswordVisible ?? isPasswordObscure,
+    isSalonNameValid: isSalonNameValid ?? this.isSalonNameValid,
+    isPhoneNumberValid: isPhoneNumberValid ?? this.isPhoneNumberValid,
+    isPasswordValid: isPasswordValid ?? this.isPasswordValid,
+    isReferralCodeValid: isReferralCodeValid ?? this.isReferralCodeValid,
+    commercialRegister: clearCommercialRegister
+        ? null
+        : commercialRegister ?? this.commercialRegister,
+    currentFocusNode: currentFocusNode == null && clearCurrentFocusNode
+        ? null
+        : currentFocusNode ?? this.currentFocusNode,
+    selectedCountry: selectedCountry ?? this.selectedCountry,
+  );
 
   /// Is form valid.
   /// Validate [salonName], [phoneNumber] and [password].
@@ -96,20 +105,22 @@ class RegisterState extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-        requestStatus,
-        salonName,
-        phoneNumber,
-        password,
-        address,
-        placeGeometry,
-        weekDays,
-        salonLogo,
-        commercialRegister,
-        isPasswordObscure,
-        isSalonNameValid,
-        isPhoneNumberValid,
-        isPasswordValid,
-        selectedCountry,
-        currentFocusNode,
-      ];
+    requestStatus,
+    salonName,
+    phoneNumber,
+    password,
+    referralCode,
+    address,
+    placeGeometry,
+    weekDays,
+    salonLogo,
+    commercialRegister,
+    isPasswordObscure,
+    isSalonNameValid,
+    isPhoneNumberValid,
+    isPasswordValid,
+    isReferralCodeValid,
+    selectedCountry,
+    currentFocusNode,
+  ];
 }

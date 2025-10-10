@@ -98,4 +98,6 @@ final class Endpoints {
 
   static const String termsPage = '/sections/pages/terms';
   static const String helpCenterPage = 'help_center_page';
+
+  static const String referralCodes = '/referralCodes';
 }

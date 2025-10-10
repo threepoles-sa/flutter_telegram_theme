@@ -27,6 +27,7 @@ import 'package:salon_template/services/country_preferences_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/invitation_code_section.dart';
 import 'package:salon_template/widgets/password_requirements_widget.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
@@ -62,6 +63,8 @@ class _RegisterViewState extends State<RegisterView> {
 
   final TextEditingController _passwordController = TextEditingController();
 
+  final TextEditingController _referralCodeController = TextEditingController();
+
   final TextEditingController _commercialRegisterNameController =
       TextEditingController();
 
@@ -71,6 +74,10 @@ class _RegisterViewState extends State<RegisterView> {
 
   final FocusNode _passwordFocusNode = FocusNode(debugLabel: 'password');
 
+  final FocusNode _referralCodeFocusNode = FocusNode(
+    debugLabel: 'referralCode',
+  );
+
   bool isPickedRegisterPhoto = false;
 
   @override
@@ -78,10 +85,12 @@ class _RegisterViewState extends State<RegisterView> {
     _nameController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
+    _referralCodeController.dispose();
     _commercialRegisterNameController.dispose();
     _nameFocusNode.dispose();
     _phoneFocusNode.dispose();
     _passwordFocusNode.dispose();
+    _referralCodeFocusNode.dispose();
     super.dispose();
   }
 
@@ -1004,6 +1013,91 @@ class _RegisterViewState extends State<RegisterView> {
                             //   return null;
                             // },
                           ),
+                    ),
+
+                    // Invitation code section
+                    InvitationCodeSection(
+                      child: BlocBuilder<RegisterCubit, RegisterState>(
+                        buildWhen:
+                            (RegisterState previous, RegisterState current) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
+                                previous.referralCode != current.referralCode ||
+                                previous.isReferralCodeValid !=
+                                    current.isReferralCodeValid,
+                        builder: (BuildContext context, RegisterState state) =>
+                            TextFormField(
+                              focusNode: _referralCodeFocusNode,
+                              controller: _referralCodeController,
+                              textInputAction: TextInputAction.done,
+                              enabled: !state.requestStatus.isLoading,
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: kBlackColor,
+                              ),
+                              decoration: InputDecoration(
+                                hintText: LocaleKeys.invitation_code.tr(),
+                                hintStyle: textTheme.bodyMedium?.copyWith(
+                                  color: kBlackColor.withOpacity(0.5),
+                                ),
+                                filled: true,
+                                fillColor: kWhiteColor,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8.0),
+                                  borderSide: BorderSide.none,
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8.0),
+                                  borderSide: BorderSide.none,
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8.0),
+                                  borderSide: const BorderSide(
+                                    color: kWhiteColor,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8.0),
+                                  borderSide: const BorderSide(
+                                    color: kRedColor,
+                                    width: 1,
+                                  ),
+                                ),
+                                errorStyle: textTheme.bodySmall?.copyWith(
+                                  color: kRedColor.withOpacity(0.9),
+                                ),
+                                suffixIcon: _referralCodeController.text.isEmpty
+                                    ? null
+                                    : IconButton(
+                                        icon: Icon(
+                                          Icons.clear,
+                                          color: kBlackColor.withOpacity(0.5),
+                                        ),
+                                        onPressed: () {
+                                          _referralCodeController.clear();
+                                          context
+                                              .read<RegisterCubit>()
+                                              .updateReferralCode('');
+                                        },
+                                      ),
+                              ),
+                              onChanged: (String value) {
+                                context
+                                    .read<RegisterCubit>()
+                                    .updateReferralCode(value);
+                              },
+                              validator: (String? value) {
+                                if (value == null || value.trim().isEmpty) {
+                                  return null; // Optional field
+                                }
+                                if (!state.isReferralCodeValid) {
+                                  return LocaleKeys.invalid_invitation_code
+                                      .tr();
+                                }
+                                return null;
+                              },
+                            ),
+                      ),
                     ),
                     kGap0,
 

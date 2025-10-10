@@ -31,6 +31,8 @@ abstract class  LocaleKeys {
   static const confirm = 'confirm';
   static const continue_ = 'continue_';
   static const commercial_register = 'commercial_register';
+  static const invitation_code = 'invitation_code';
+  static const invalid_invitation_code = 'invalid_invitation_code';
   static const cancel = 'cancel';
   static const configurations = 'configurations';
   static const direction = 'direction';
@@ -873,6 +875,7 @@ abstract class  LocaleKeys {
   static const no_internet_connection = 'no_internet_connection';
   static const contract_deactivated_at = 'contract_deactivated_at';
   static const share_app = 'share_app';
+  static const share_code = 'share_code';
   static const share_app_earn_reward = 'share_app_earn_reward';
   static const logout_confirmation_title = 'logout_confirmation_title';
   static const logout_confirmation_message = 'logout_confirmation_message';
@@ -1038,8 +1041,9 @@ abstract class  LocaleKeys {
   static const choose_time = 'choose_time';
   static const custom_time = 'custom_time';
   static const invite_benefits = 'invite_benefits';
-  static const link_copied = 'link_copied';
-  static const copy_link = 'copy_link';
+  static const url_copied = 'url_copied';
+  static const code_copied = 'code_copied';
+  static const copy_code = 'copy_code';
   static const subscriptions_record = 'subscriptions_record';
   static const manage_subscription = 'manage_subscription';
   static const most_popular = 'most_popular';

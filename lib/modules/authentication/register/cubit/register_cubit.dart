@@ -41,15 +41,10 @@ class RegisterCubit extends Cubit<RegisterState> {
   final EventSender? eventSender;
   final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
 
-  RegisterCubit(
-    this._salonRepository,
-    this._userRepository, {
-    this.eventSender,
-  }) : super(
-          RegisterState(
-            selectedCountry: CountryHelper.getInitialPhoneCountry(),
-          ),
-        );
+  RegisterCubit(this._salonRepository, this._userRepository, {this.eventSender})
+    : super(
+        RegisterState(selectedCountry: CountryHelper.getInitialPhoneCountry()),
+      );
 
   /// Load salon logo
   ///
@@ -61,11 +56,11 @@ class RegisterCubit extends Cubit<RegisterState> {
   ///
   /// param: commercialRegister
   void commercialRegisterChanged(PlatformFile? commercialRegister) => emit(
-        state.copyWith(
-          clearCommercialRegister: commercialRegister == null,
-          commercialRegister: commercialRegister,
-        ),
-      );
+    state.copyWith(
+      clearCommercialRegister: commercialRegister == null,
+      commercialRegister: commercialRegister,
+    ),
+  );
 
   /// Update address
   ///
@@ -77,14 +72,13 @@ class RegisterCubit extends Cubit<RegisterState> {
     required Placemark address,
     required PlaceGeometry placeGeometry,
     List<WeekDay>? weekDays,
-  }) =>
-      emit(
-        state.copyWith(
-          address: address,
-          placeGeometry: placeGeometry,
-          weekDays: weekDays,
-        ),
-      );
+  }) => emit(
+    state.copyWith(
+      address: address,
+      placeGeometry: placeGeometry,
+      weekDays: weekDays,
+    ),
+  );
 
   /// Change password visibility
   void changePasswordVisibility() =>
@@ -94,19 +88,9 @@ class RegisterCubit extends Cubit<RegisterState> {
   void validateSalonName(String? salonName) {
     final String? input = salonName?.trim();
     if (input == null || input.length < 3) {
-      emit(
-        state.copyWith(
-          isSalonNameValid: false,
-          salonName: input,
-        ),
-      );
+      emit(state.copyWith(isSalonNameValid: false, salonName: input));
     } else {
-      emit(
-        state.copyWith(
-          isSalonNameValid: true,
-          salonName: input,
-        ),
-      );
+      emit(state.copyWith(isSalonNameValid: true, salonName: input));
     }
   }
 
@@ -117,35 +101,23 @@ class RegisterCubit extends Cubit<RegisterState> {
 
     final String? input = phoneNumber?.trim(); // Trim input
     if (input == null || input.length != phoneNumberLength) {
-      emit(
-        state.copyWith(
-          isPhoneNumberValid: false,
-          phoneNumber: input,
-        ),
-      );
+      emit(state.copyWith(isPhoneNumberValid: false, phoneNumber: input));
     } else {
-      emit(
-        state.copyWith(
-          isPhoneNumberValid: true,
-          phoneNumber: input,
-        ),
-      );
+      emit(state.copyWith(isPhoneNumberValid: true, phoneNumber: input));
     }
   }
 
-  void setSelectedCountry(Country? country) => emit(
-        state.copyWith(
-          selectedCountry: country,
-        ),
-      );
+  void setSelectedCountry(Country? country) =>
+      emit(state.copyWith(selectedCountry: country));
 
   /// Validate password
   void validatePassword(String? password) {
     final String input = (password ?? '');
 
     // Evaluate password against the shared requirements list
-    final bool isValid = kPasswordRequirements
-        .every((PasswordRequirement req) => req.validator(input));
+    final bool isValid = kPasswordRequirements.every(
+      (PasswordRequirement req) => req.validator(input),
+    );
 
     emit(
       state.copyWith(
@@ -158,11 +130,31 @@ class RegisterCubit extends Cubit<RegisterState> {
   /// Update current focus node.
   /// if [currentFocusNode] is null, the current focus node will be cleared.
   void updateCurrentFocusNode(String? currentFocusNode) => emit(
-        state.copyWith(
-          currentFocusNode: currentFocusNode,
-          clearCurrentFocusNode: currentFocusNode == null,
-        ),
-      );
+    state.copyWith(
+      currentFocusNode: currentFocusNode,
+      clearCurrentFocusNode: currentFocusNode == null,
+    ),
+  );
+
+  /// Update referral code
+  void updateReferralCode(String? referralCode) {
+    final String? trimmed = referralCode?.trim();
+    final bool isValid = _validateReferralCode(trimmed);
+    emit(state.copyWith(referralCode: trimmed, isReferralCodeValid: isValid));
+  }
+
+  /// Validate referral code
+  bool _validateReferralCode(String? value) {
+    // If empty, it's valid (optional field)
+    if (value == null || value.isEmpty) {
+      return true;
+    }
+    // Must be at least 10 characters
+    if (value.length < 10) {
+      return false;
+    }
+    return true;
+  }
 
   /// Register salon
   /// params:
@@ -180,11 +172,7 @@ class RegisterCubit extends Cubit<RegisterState> {
         },
       ),
     );
-    emit(
-      state.copyWith(
-        requestStatus: RequestStatus.loading,
-      ),
-    );
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
 
     try {
       // Start the registration process
@@ -194,12 +182,12 @@ class RegisterCubit extends Cubit<RegisterState> {
       await Future.wait(<Future<MultipartFile>>[
         if (state.salonLogo != null)
           state.salonLogo!.createMultipartFile().then(
-                (MultipartFile file) => salonLogo = file,
-              ),
+            (MultipartFile file) => salonLogo = file,
+          ),
         if (state.commercialRegister != null)
           state.commercialRegister!.createMultipartFile().then(
-                (MultipartFile file) => commercialRegister = file,
-              ),
+            (MultipartFile file) => commercialRegister = file,
+          ),
       ]);
 
       // Extract currency by country code
@@ -220,6 +208,10 @@ class RegisterCubit extends Cubit<RegisterState> {
           'location':
               '${state.placeGeometry!.latitude},${state.placeGeometry!.longitude},${state.placeGeometry!.geohash},${state.placeGeometry!.countryCode},${state.placeGeometry!.cityCode},${state.placeGeometry!.addressAr?.replaceAll(',', ' ')}',
 
+        // Referral code
+        if (state.referralCode != null && state.referralCode!.isNotEmpty)
+          'referral_code': state.referralCode,
+
         // Files
         if (salonLogo != null) 'image': salonLogo,
 
@@ -233,49 +225,51 @@ class RegisterCubit extends Cubit<RegisterState> {
             phoneNumber: state.phoneNumber ?? '',
           )
           .then(
-            (Either<ApiException, Map<String, dynamic>> value) =>
-                value.fold((ApiException l) {
-              eventSender?.addEvent(
-                AnalyticsEvent(
-                  shareekEventTags.registrationFailed,
-                  properties: <String, dynamic>{
-                    'phone': state.phoneNumber,
-                    'dial_code': state.selectedCountry.phoneCode,
-                    'country': state.selectedCountry.countryCode,
-                    'error': l.message,
-                  },
-                ),
-              );
-              emit(state.copyWith(requestStatus: RequestStatus.failure));
-              context.showErrorSnackBar(message: l.message);
-              // ignore: always_specify_types
-            }, (Map<String, dynamic> data) async {
-              eventSender?.addEvent(
-                AnalyticsEvent(
-                  shareekEventTags.registrationSuccess,
-                  properties: <String, dynamic>{
-                    'phone': state.phoneNumber,
-                    'dial_code': state.selectedCountry.phoneCode,
-                    'country': state.selectedCountry.countryCode,
-                  },
-                ),
-              );
-              logger.i('Salon registered successfully');
-              context.appRouter.push(
-                OtpRoute(
-                  verificationPurpose: VerificationPurpose.register,
-                  dialCode: state.selectedCountry.phoneCode,
-                  registrationRequestBody: requestBody,
-                  phoneNumber: state.phoneNumber ?? '',
-                  otp: data['otp'] ?? data['code'] ?? '',
-                  objectId: data['object_id'] ?? '',
-                  onOtpValidated: () async =>
-                      _updateOpeningHoursAfterRegistration(),
-                ),
-              );
+            (Either<ApiException, Map<String, dynamic>> value) => value.fold(
+              (ApiException l) {
+                eventSender?.addEvent(
+                  AnalyticsEvent(
+                    shareekEventTags.registrationFailed,
+                    properties: <String, dynamic>{
+                      'phone': state.phoneNumber,
+                      'dial_code': state.selectedCountry.phoneCode,
+                      'country': state.selectedCountry.countryCode,
+                      'error': l.message,
+                    },
+                  ),
+                );
+                emit(state.copyWith(requestStatus: RequestStatus.failure));
+                context.showErrorSnackBar(message: l.message);
+                // ignore: always_specify_types
+              },
+              (Map<String, dynamic> data) async {
+                eventSender?.addEvent(
+                  AnalyticsEvent(
+                    shareekEventTags.registrationSuccess,
+                    properties: <String, dynamic>{
+                      'phone': state.phoneNumber,
+                      'dial_code': state.selectedCountry.phoneCode,
+                      'country': state.selectedCountry.countryCode,
+                    },
+                  ),
+                );
+                logger.i('Salon registered successfully');
+                context.appRouter.push(
+                  OtpRoute(
+                    verificationPurpose: VerificationPurpose.register,
+                    dialCode: state.selectedCountry.phoneCode,
+                    registrationRequestBody: requestBody,
+                    phoneNumber: state.phoneNumber ?? '',
+                    otp: data['otp'] ?? data['code'] ?? '',
+                    objectId: data['object_id'] ?? '',
+                    onOtpValidated: () async =>
+                        _updateOpeningHoursAfterRegistration(),
+                  ),
+                );
 
-              emit(state.copyWith(requestStatus: RequestStatus.success));
-            }),
+                emit(state.copyWith(requestStatus: RequestStatus.success));
+              },
+            ),
           );
     } catch (e, s) {
       eventSender?.addEvent(

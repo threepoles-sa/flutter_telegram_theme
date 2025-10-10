@@ -600,7 +600,7 @@ class ListsView extends StatelessWidget {
                                         .navigatorKey
                                         .currentContext ??
                                     context,
-                                height: 600,
+                                height: 700,
                                 title: LocaleKeys.share_app.tr(),
                                 widget: (BuildContext context) =>
                                     const InvitationContent(iconSize: 150),
