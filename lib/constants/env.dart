@@ -76,6 +76,19 @@ final class Env {
         prod: () => EnvProd.postHogHost,
       );
 
+  // Feedback Environment
+  static String get feedbackApiUrl => _get(
+        dev: () => EnvDev.feedbackApiUrl,
+        staging: () => EnvStaging.feedbackApiUrl,
+        prod: () => EnvProd.feedbackApiUrl,
+      );
+
+  static String get feedbackApiKey => _get(
+        dev: () => EnvDev.feedbackApiKey,
+        staging: () => EnvStaging.feedbackApiKey,
+        prod: () => EnvProd.feedbackApiKey,
+      );
+
   //
   // @EnviedField(varName: 'GEOCODING_KEY')
   // static String geocodingKey = _Env.geocodingKey;

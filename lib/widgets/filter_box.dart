@@ -10,6 +10,7 @@ class FilterBox extends StatelessWidget {
   /// If the count is greater than 0, the filter is enabled.
   final bool isEnabled;
   final Function()? onTap;
+  final bool minimal;
 
   final EdgeInsetsGeometry? margin;
 
@@ -19,6 +20,7 @@ class FilterBox extends StatelessWidget {
     bool isEnabled = false,
     this.onTap,
     this.margin,
+    this.minimal = false,
     super.key,
   }) : isEnabled = isEnabled || appliedFiltersCount > 0;
 
@@ -59,6 +61,7 @@ class FilterBox extends StatelessWidget {
                         ),
                       ),
                       // const Spacer(),
+                      if(!minimal)
                       const Icon(
                         Icons.expand_more_outlined,
                         size: 18,
@@ -70,7 +73,7 @@ class FilterBox extends StatelessWidget {
               ),
             ),
           ),
-          if (appliedFiltersCount > 0)
+          if (appliedFiltersCount > 0 && !minimal)
             Positioned(
               top: -6,
               right: context.isRtl ? null : 0,

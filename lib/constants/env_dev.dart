@@ -34,6 +34,13 @@ final class EnvDev {
   @EnviedField(varName: 'POSTHOG_HOST')
   static String postHogHost = _EnvDev.postHogHost;
 
+  // Feedback Environment
+  @EnviedField(varName: 'FEEDBACK_API_URL')
+  static String feedbackApiUrl = _EnvDev.feedbackApiUrl;
+
+  @EnviedField(varName: 'FEEDBACK_API_KEY')
+  static String feedbackApiKey = _EnvDev.feedbackApiKey;
+
   //
   // @EnviedField(varName: 'GEOCODING_KEY')
   // static String geocodingKey = _Env.geocodingKey;

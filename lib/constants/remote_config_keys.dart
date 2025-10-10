@@ -18,4 +18,5 @@ final class RemoteConfigKeys {
   static const String subscriptionManagementLoginUrl =
       'subscription_management_login_url';
   static const String quickSiteLoginFeature = 'quick_site_login_feature';
+  static const String feedbackTagsTranslation = 'feedback_tags_tr';
 }

@@ -2,7 +2,7 @@
 
 // ignore_for_file: constant_identifier_names
 
-abstract class  LocaleKeys {
+abstract class   LocaleKeys {
   static const appTitle = 'appTitle';
   static const nav_buttons_home = 'nav_buttons_home';
   static const nav_buttons_profile = 'nav_buttons_profile';
@@ -277,6 +277,57 @@ abstract class  LocaleKeys {
   static const clear_filter = 'clear_filter';
   static const clear = 'clear';
   static const clear_all = 'clear_all';
+  static const search_placeholder = 'search_placeholder';
+  static const filter_by_tags = 'filter_by_tags';
+  static const order_posts_by = 'order_posts_by';
+  static const order_posts_all = 'order_posts_all';
+  static const order_posts_recent = 'order_posts_recent';
+  static const order_posts_my_votes = 'order_posts_my_votes';
+  static const order_posts_most_wanted = 'order_posts_most_wanted';
+  static const order_posts_most_discussed = 'order_posts_most_discussed';
+  static const order_posts_trending = 'order_posts_trending';
+  static const order_posts_planned = 'order_posts_planned';
+  static const order_posts_started = 'order_posts_started';
+  static const order_posts_completed = 'order_posts_completed';
+  static const order_posts_declined = 'order_posts_declined';
+  static const clear_filters = 'clear_filters';
+  static const no_feedback = 'no_feedback';
+  static const no_feedback_hint = 'no_feedback_hint';
+  static const create_post_title = 'create_post_title';
+  static const create_post_header = 'create_post_header';
+  static const create_post_subtitle = 'create_post_subtitle';
+  static const create_post_submit = 'create_post_submit';
+  static const create_post_success = 'create_post_success';
+  static const create_post_failed = 'create_post_failed';
+  static const create_post_title_label = 'create_post_title_label';
+  static const create_post_title_hint = 'create_post_title_hint';
+  static const create_post_title_placeholder = 'create_post_title_placeholder';
+  static const create_post_title_required = 'create_post_title_required';
+  static const create_post_title_min = 'create_post_title_min';
+  static const create_post_tags_label = 'create_post_tags_label';
+  static const create_post_tags_hint = 'create_post_tags_hint';
+  static const create_post_tag_selected = 'create_post_tag_selected';
+  static const create_post_tag_optional = 'create_post_tag_optional';
+  static const create_post_description_label = 'create_post_description_label';
+  static const create_post_description_hint = 'create_post_description_hint';
+  static const create_post_description_placeholder = 'create_post_description_placeholder';
+  static const create_post_description_required = 'create_post_description_required';
+  static const create_post_description_min = 'create_post_description_min';
+  static const create_post_supports_markdown = 'create_post_supports_markdown';
+  static const post_details_title = 'post_details_title';
+  static const post_comments_label = 'post_comments_label';
+  static const post_no_comments = 'post_no_comments';
+  static const post_be_first_comment = 'post_be_first_comment';
+  static const post_comment_added = 'post_comment_added';
+  static const post_comment_failed = 'post_comment_failed';
+  static const post_add_comment_hint = 'post_add_comment_hint';
+  static const post_comment_empty = 'post_comment_empty';
+  static const post_wait_comments_loading = 'post_wait_comments_loading';
+  static const status_open = 'status_open';
+  static const status_planned = 'status_planned';
+  static const status_started = 'status_started';
+  static const status_completed = 'status_completed';
+  static const status_declined = 'status_declined';
   static const order_tooltip = 'order_tooltip';
   static const alert = 'alert';
   static const start_date = 'start_date';
@@ -1061,6 +1112,4 @@ abstract class  LocaleKeys {
   static const plan_access_how_step3 = 'plan_access_how_step3';
   static const get_the_invoice = 'get_the_invoice';
   static const share = 'share';
-  static const specialists_reports = 'specialists_reports';
-
 }
