@@ -7,6 +7,7 @@ class CompleteAccountState extends Equatable {
   final User? user;
 
   final String? salonName;
+  final String? referralCode;
   final PlaceGeometry? placeGeometry;
   final Placemark? placemark;
 
@@ -15,6 +16,7 @@ class CompleteAccountState extends Equatable {
   final bool isCommercialRegisterImage;
   final String? currentFocusNode;
   final bool isSalonNameValid;
+  final bool isReferralCodeValid;
   final String? password;
   final bool isPasswordValid;
   final bool isPasswordObscure;
@@ -25,6 +27,7 @@ class CompleteAccountState extends Equatable {
     this.salon,
     this.user,
     this.salonName,
+    this.referralCode,
     this.placeGeometry,
     this.placemark,
     this.logo,
@@ -32,6 +35,7 @@ class CompleteAccountState extends Equatable {
     this.isCommercialRegisterImage = false,
     this.currentFocusNode,
     this.isSalonNameValid = true,
+    this.isReferralCodeValid = true,
     this.password,
     this.isPasswordValid = false,
     this.isPasswordObscure = true,
@@ -43,6 +47,7 @@ class CompleteAccountState extends Equatable {
     Salon? salon,
     User? user,
     String? salonName,
+    String? referralCode,
     PlaceGeometry? placeGeometry,
     Placemark? placemark,
     PlatformFile? logo,
@@ -50,6 +55,7 @@ class CompleteAccountState extends Equatable {
     bool? isCommercialRegisterImage,
     String? currentFocusNode,
     bool? isSalonNameValid,
+    bool? isReferralCodeValid,
     String? password,
     bool? isPasswordValid,
     bool? isPasswordObscure,
@@ -59,6 +65,7 @@ class CompleteAccountState extends Equatable {
     salon: salon ?? this.salon,
     user: user ?? this.user,
     salonName: salonName ?? this.salonName,
+    referralCode: referralCode ?? this.referralCode,
     placeGeometry: placeGeometry ?? this.placeGeometry,
     placemark: placemark ?? this.placemark,
     logo: logo ?? this.logo,
@@ -67,6 +74,7 @@ class CompleteAccountState extends Equatable {
         isCommercialRegisterImage ?? this.isCommercialRegisterImage,
     currentFocusNode: currentFocusNode ?? this.currentFocusNode,
     isSalonNameValid: isSalonNameValid ?? this.isSalonNameValid,
+    isReferralCodeValid: isReferralCodeValid ?? this.isReferralCodeValid,
     password: password ?? this.password,
     isPasswordValid: isPasswordValid ?? this.isPasswordValid,
     isPasswordObscure: isPasswordObscure ?? this.isPasswordObscure,
@@ -79,6 +87,7 @@ class CompleteAccountState extends Equatable {
     salon,
     user,
     salonName,
+    referralCode,
     placeGeometry,
     placemark,
     logo,
@@ -86,6 +95,7 @@ class CompleteAccountState extends Equatable {
     isCommercialRegisterImage,
     currentFocusNode,
     isSalonNameValid,
+    isReferralCodeValid,
     password,
     isPasswordValid,
     isPasswordObscure,

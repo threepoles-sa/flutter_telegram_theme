@@ -2,29 +2,25 @@ part of 'invitation_cubit.dart';
 
 class InvitationState extends Equatable {
   final RequestStatus status;
-  final String url;
-  final List<String> benefits;
+  final InvitationModel invitationModel;
   final String? errorMessage;
 
   const InvitationState({
+    required this.invitationModel,
     this.status = RequestStatus.initial,
-    this.url = AppStrings.invitationUrl,
-    this.benefits = const <String>[],
     this.errorMessage,
   });
 
   InvitationState copyWith({
     RequestStatus? status,
-    String? url,
-    List<String>? benefits,
+    InvitationModel? invitationModel,
     String? errorMessage,
   }) => InvitationState(
     status: status ?? this.status,
-    url: url ?? this.url,
-    benefits: benefits ?? this.benefits,
+    invitationModel: invitationModel ?? this.invitationModel,
     errorMessage: errorMessage ?? this.errorMessage,
   );
 
   @override
-  List<Object?> get props => <Object?>[status, url, benefits, errorMessage];
+  List<Object?> get props => <Object?>[status, invitationModel, errorMessage];
 }

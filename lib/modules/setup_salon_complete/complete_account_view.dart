@@ -14,10 +14,12 @@ import 'package:salon_template/modules/setup_salon_complete/widgets/commercial_r
 import 'package:salon_template/modules/setup_salon_complete/widgets/location_section.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/logo_picker.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/password_section.dart';
+import 'package:salon_template/modules/setup_salon_complete/widgets/referral_code_field.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/salon_name_field.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/submit_button.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/one_signal_service.dart';
+import 'package:salon_template/widgets/invitation_code_section.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
@@ -33,6 +35,7 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
   final AppServices appServices = GetIt.I<AppServices>();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _salonNameController = TextEditingController();
+  final TextEditingController _referralCodeController = TextEditingController();
   final TextEditingController _commercialRegisterNameController =
       TextEditingController();
   bool _controllersInitialized = false;
@@ -40,6 +43,7 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
   @override
   void dispose() {
     _salonNameController.dispose();
+    _referralCodeController.dispose();
     _commercialRegisterNameController.dispose();
     super.dispose();
   }
@@ -184,6 +188,11 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
                             controller: _commercialRegisterNameController,
                           ),
                           const PasswordSection(),
+                          InvitationCodeSection(
+                            child: ReferralCodeField(
+                              controller: _referralCodeController,
+                            ),
+                          ),
                           SubmitButton(formKey: _formKey),
                           const SizedBox(height: 60),
                         ],

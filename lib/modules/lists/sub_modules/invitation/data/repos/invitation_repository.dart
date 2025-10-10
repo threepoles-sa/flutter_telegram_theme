@@ -1,29 +1,51 @@
 import 'dart:convert';
 
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
-import 'package:salon_template/constants/app_strings.dart';
+import 'package:flutter/foundation.dart';
+import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/invitation/data/models/invitation_model.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class InvitationRepository {
+  final ApiBaseHelper _apiBaseHelper;
   final FirebaseRemoteConfig _remoteConfig = FirebaseRemoteConfig.instance;
 
-  InvitationRepository();
+  InvitationRepository(this._apiBaseHelper);
 
-  Either<ApiException, InvitationModel> fetchInvitationData({
+  Future<Either<ApiException, InvitationModel>> fetchInvitationData({
     required String languageCode,
-  }) {
+  }) async {
     try {
-      final String url = _remoteConfig.getString(
-        RemoteConfigKeys.invitationUrl,
-      );
       final List<String> benefits = _parseLocalizedBenefits(languageCode);
+
+      final Response response = await _apiBaseHelper.get(
+        endpoint: Endpoints.referralCodes,
+      );
+      if (response.data == null ||
+          response.data is! Map<String, dynamic> ||
+          response.data['referral_code'] == null) {
+        if (kDebugMode) {
+          return Right<ApiException, InvitationModel>(
+            InvitationModel(referralCode: 'testcode', benefits: benefits),
+          );
+        } else {
+          return Left<ApiException, InvitationModel>(
+            ApiException(
+              LocaleKeys.error_happened.tr(),
+              response.statusCode.toString(),
+              Endpoints.referralCodes,
+            ),
+          );
+        }
+      }
 
       return Right<ApiException, InvitationModel>(
         InvitationModel(
-          url: (url.isEmpty) ? AppStrings.invitationUrl : url,
+          referralCode: response.data['referral_code'],
           benefits: benefits,
         ),
       );
@@ -35,28 +57,28 @@ class InvitationRepository {
   }
 
   List<String> _parseLocalizedBenefits(String languageCode) {
-    // First try a localized object: {"en":[],"ar":[]}
-    final String localizedJson = _remoteConfig.getString(
+    final String json = _remoteConfig.getString(
       RemoteConfigKeys.invitationBenefits,
     );
-    List<String> benefits = <String>[];
-    if (localizedJson.isNotEmpty) {
+
+    if (json.isNotEmpty) {
       try {
-        final dynamic decoded = json.decode(localizedJson);
+        final dynamic decoded = jsonDecode(json);
         if (decoded is Map<String, dynamic>) {
-          final dynamic list = decoded[languageCode];
-          if (list is List) {
-            benefits = list.map((e) => e.toString()).toList();
+          final dynamic inviteSalon = decoded['invite_salon'];
+          if (inviteSalon is Map<String, dynamic>) {
+            final dynamic list = inviteSalon[languageCode];
+            if (list is List && list.isNotEmpty) {
+              return list.map((e) => e.toString()).toList();
+            }
           }
         }
       } catch (_) {
-        // Ignore JSON parse error, fallback to legacy keys below
+        // Parse error, use fallback
       }
     }
 
-    if (benefits.isNotEmpty) {
-      return benefits;
-    }
+    // Fallback benefits
     return _testFallbackBenefits()[languageCode] ??
         _testFallbackBenefits()['en']!;
   }

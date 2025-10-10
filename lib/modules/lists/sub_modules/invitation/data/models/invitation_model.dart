@@ -1,6 +1,6 @@
 class InvitationModel {
-  final String url;
+  final String referralCode;
   final List<String> benefits;
 
-  InvitationModel({required this.url, required this.benefits});
+  InvitationModel({required this.referralCode, required this.benefits});
 }
