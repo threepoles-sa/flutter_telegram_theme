@@ -40,7 +40,7 @@ class _InvitationContentState extends State<InvitationContent> {
 
   @override
   Widget build(BuildContext context) => BlocProvider<InvitationCubit>(
-    create: (_) =>
+    create: (BuildContext _) =>
         InvitationCubit(InvitationRepository(GetIt.I<ApiBaseHelper>()))
           ..load(context.locale.languageCode),
     child: BlocBuilder<InvitationCubit, InvitationState>(

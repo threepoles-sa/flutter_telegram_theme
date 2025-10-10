@@ -4,7 +4,7 @@ description: A new Flutter project.
 # Prevent accidental publishing to pub.dev.
 publish_to: "none"
 
-version: 1.5.1+105
+version: 1.5.1+106
 
 environment:
   sdk: ">=3.8.0 <4.0.0"
@@ -161,7 +161,7 @@ dev_dependencies:
   envied_generator: ^1.0.0
   source_gen: ^2.0.0
   logger: ^2.5.0
-  flutter_launcher_icons: ^0.14.3
+  flutter_launcher_icons: ^0.14.4
   pretty_dio_logger: ^1.4.0
   sentry_flutter: ^8.14.2
 
@@ -174,12 +174,15 @@ dependency_overrides:
       url: https://github.com/AHED200/Flutter_Pinput.git
       ref: feat/enableEditingInMiddle
 
-flutter_icons:
+flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/light_logo.png"
+  min_sdk_android: 28
+  image_path: "assets/images/Shareek_Light.png"
   adaptive_icon_background: "#ffffff"
-  adaptive_icon_foreground: "assets/images/light_logo.png"
+  adaptive_icon_foreground: "assets/images/Shareek_Light.png"
+  adaptive_icon_monochrome: "assets/images/Shareek_Light.png"
+
 
 flutter:
   uses-material-design: true
