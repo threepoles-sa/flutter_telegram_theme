@@ -7,6 +7,7 @@ import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -53,12 +54,132 @@ class _FeedbackViewState extends State<FeedbackView> {
         : null,
   );
 
+  void refreshPosts() => _easyRefreshController.callRefresh(
+    // overOffset: 100,
+    scrollController: _scrollController,
+    force: true,
+  );
+
   @override
   void dispose() {
     _debounceTimer?.cancel();
     _scrollController.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  /// Shows a bottom sheet allowing the user to pick a single tag. Returns the
+  /// selected tag slug or null if cleared/cancelled.
+  Future<String?> _showTagSelectionSheet(
+    BuildContext context,
+    FeedbackState state,
+  ) async {
+    String? localSelected = state.selectedTagSlugs.isNotEmpty
+        ? state.selectedTagSlugs.first
+        : null;
+
+    final String? result = await CustomBottomSheet.show(
+      context,
+      title: LocaleKeys.filter_by_tags.tr(),
+      height: 520,
+      widget: (BuildContext sheetContext) => StatefulBuilder(
+        builder: (BuildContext sheetCtx, StateSetter setState) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                itemCount: state.tags.length + 1,
+                itemBuilder: (_, int idx) {
+                  if (idx == 0) {
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 16),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: localSelected == null
+                              ? kPrimaryColor
+                              : kLighterGrayColor,
+                          width: 1.5,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: RadioListTile<String?>(
+                        value: null,
+                        groupValue: localSelected,
+                        title: Text(LocaleKeys.all_posts.tr()),
+                        onChanged: (String? v) {
+                          setState(() {
+                            localSelected = v;
+                          });
+                        },
+                      ),
+                    );
+                  }
+
+                  final int tagIndex = idx - 1;
+                  final FiderTag tag = state.tags[tagIndex];
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: localSelected == tag.slug
+                            ? kPrimaryColor
+                            : kLighterGrayColor,
+                        width: 1.5,
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: RadioListTile<String?>(
+                      value: tag.slug,
+                      groupValue: localSelected,
+                      title: Text(
+                        AppStrings.translateFeedbackTag(
+                          tag.slug,
+                          context.locale.languageCode,
+                        ),
+                      ),
+                      onChanged: (String? v) {
+                        setState(() {
+                          localSelected = v;
+                        });
+                      },
+                    ),
+                  );
+                },
+              ),
+            ),
+            SafeArea(
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    flex: 4,
+                    child: ElevatedButton(
+                      onPressed: () =>
+                          Navigator.of(sheetContext).pop(localSelected),
+                      child: Text(LocaleKeys.confirm.tr()),
+                    ),
+                  ),
+
+                  kHorizontalSpace,
+
+                  // Reset button
+                  Expanded(
+                    flex: 2,
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.of(sheetContext).pop(null),
+                      style: kElevatedOutlinedButtonTheme,
+                      child: Text(LocaleKeys.reset.tr()),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    return result;
   }
 
   @override
@@ -156,12 +277,9 @@ class _FeedbackViewState extends State<FeedbackView> {
                         child: hasFilters
                             ? Container(
                                 key: const ValueKey<bool>(true),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 10,
-                                ),
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 8,
+                                padding: const EdgeInsets.all(8),
+                                margin: const EdgeInsetsDirectional.only(
+                                  start: 8,
                                 ),
                                 decoration: kContainerDecoration.copyWith(
                                   color: kWhiteColor,
@@ -178,7 +296,7 @@ class _FeedbackViewState extends State<FeedbackView> {
                                         .read<FeedbackCubit>()
                                         .clearFilters();
                                     // trigger reload via EasyRefresh controller
-                                    _easyRefreshController.callRefresh();
+                                    refreshPosts();
                                   },
                                   child: Text(
                                     LocaleKeys.clear_all.tr(),
@@ -190,56 +308,50 @@ class _FeedbackViewState extends State<FeedbackView> {
                               )
                             : const SizedBox.shrink(key: ValueKey<bool>(false)),
                       ),
+                      // Single-select tag filter shown as a FilterBox that opens a
+                      // bottom sheet with radio options (similar to order sheet).
                       Expanded(
-                        child: SizedBox(
-                          height: 40,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            shrinkWrap: true,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            // +1 for the order filter as the first item
-                            itemCount: state.tags.length + 1,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(width: 8.0),
-                            itemBuilder: (BuildContext context, int index) {
-                              // index 0 -> Order filter
-                              if (index == 0) {
-                                final FiderViewOption? viewOption =
-                                    state.viewOption;
-                                return FilterBox(
-                                  title: viewOption != null
-                                      ? _localizeFiderOption(viewOption)
-                                      : LocaleKeys.order.tr(),
-                                  isEnabled: true,
-                                  minimal: true,
-                                  onTap: () =>
-                                      _showOrderBottomSheet(context, state),
-                                );
-                              }
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Row(
+                            spacing: 10,
+                            children: <Widget>[
+                              // Order filter (first)
+                              FilterBox(
+                                title: _localizeFiderOption(state.viewOption),
+                                isEnabled: true,
+                                minimal: false,
+                                onTap: () =>
+                                    _showOrderBottomSheet(context, state),
+                              ),
 
-                              final int tagIndex = index - 1;
-                              final FiderTag tag = state.tags[tagIndex];
-                              final bool isSelected = state.selectedTagSlugs
-                                  .contains(tag.slug);
-                              final String languageCode =
-                                  context.locale.languageCode;
-
-                              return FilterBox(
-                                title: AppStrings.translateFeedbackTag(
-                                  tag.slug,
-                                  languageCode,
-                                ),
-                                appliedFiltersCount: isSelected ? 1 : 0,
+                              // Tag selector as a single FilterBox
+                              FilterBox(
+                                title: state.selectedTagSlugs.isNotEmpty
+                                    ? AppStrings.translateFeedbackTag(
+                                        state.selectedTagSlugs.first,
+                                        context.locale.languageCode,
+                                      )
+                                    : LocaleKeys.filter_by_tags.tr(),
+                                appliedFiltersCount:
+                                    state.selectedTagSlugs.isNotEmpty ? 1 : 0,
                                 minimal: true,
-                                onTap: () {
-                                  context.read<FeedbackCubit>().toggleTagFilter(
-                                    tag.slug,
-                                  );
-                                  // trigger reload after toggling a tag filter
-                                  _easyRefreshController.callRefresh();
+                                onTap: () async {
+                                  final FeedbackCubit cubit = context
+                                      .read<FeedbackCubit>();
+                                  final String? selected =
+                                      await _showTagSelectionSheet(
+                                        context,
+                                        state,
+                                      );
+                                  if (!mounted) return;
+                                  // update cubit with single selection
+                                  cubit.selectSingleTag(selected);
+                                  // trigger refresh
+                                  refreshPosts();
                                 },
-                              );
-                            },
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -251,12 +363,12 @@ class _FeedbackViewState extends State<FeedbackView> {
                   Expanded(
                     child: EasyRefresh.builder(
                       controller: _easyRefreshController,
-                      refreshOnStart: false,
+                      refreshOnStart: true,
                       resetAfterRefresh: true,
-                      callRefreshOverOffset: 100,
-                      scrollBehaviorBuilder: (ScrollPhysics? physics) =>
-                          const ScrollBehavior(),
+                      // callRefreshOverOffset: 100,
                       scrollController: _scrollController,
+                      scrollBehaviorBuilder: (ScrollPhysics? physics) =>
+                          const BouncingScrollBehavior(),
                       onRefresh: () async {
                         final bool ok = await context
                             .read<FeedbackCubit>()
@@ -284,8 +396,9 @@ class _FeedbackViewState extends State<FeedbackView> {
                         position: IndicatorPosition.locator,
                         showMessage: false,
                         safeArea: true,
-                        clamping: true,
+                        clamping: false,
                         spacing: 0,
+                        triggerOffset: 24,
                         textBuilder:
                             (
                               BuildContext context,
@@ -309,33 +422,24 @@ class _FeedbackViewState extends State<FeedbackView> {
                       ),
                       childBuilder:
                           (BuildContext context, ScrollPhysics physics) =>
-                              NestedScrollView(
+                              CustomScrollView(
                                 physics: physics,
-                                headerSliverBuilder:
-                                    (
-                                      BuildContext context,
-                                      bool innerBoxIsScrolled,
-                                    ) => <Widget>[
-                                      const HeaderLocator.sliver(
-                                        clearExtent: false,
-                                      ),
-                                    ],
-                                body: CustomScrollView(
-                                  physics: physics,
-                                  controller: _scrollController,
-                                  slivers: <Widget>[
-                                    SliverPadding(
-                                      padding: const EdgeInsets.all(0.0),
-                                      sliver: isLoading
-                                          ? _buildShimmerGrid()
-                                          : state.posts.isEmpty
-                                          ? _buildEmptyState(context)
-                                          : _buildPostsGrid(
-                                              context.read<FeedbackCubit>(),
-                                            ),
-                                    ),
-                                  ],
-                                ),
+                                controller: _scrollController,
+                                slivers: <Widget>[
+                                  const HeaderLocator.sliver(
+                                    clearExtent: false,
+                                  ),
+                                  SliverPadding(
+                                    padding: const EdgeInsets.all(0.0),
+                                    sliver: isLoading
+                                        ? _buildShimmerGrid()
+                                        : state.posts.isEmpty
+                                        ? _buildEmptyState(context)
+                                        : _buildPostsGrid(
+                                            context.read<FeedbackCubit>(),
+                                          ),
+                                  ),
+                                ],
                               ),
                     ),
                   ),
@@ -523,7 +627,7 @@ class _FeedbackViewState extends State<FeedbackView> {
                           localSelectedView,
                         );
                         // refresh results after changing order
-                        _easyRefreshController.callRefresh();
+                        refreshPosts();
                         context.appRouter.maybePop(true);
                       },
                       child: Text(LocaleKeys.show_results.tr()),
@@ -572,16 +676,11 @@ class _FeedbackViewState extends State<FeedbackView> {
       ),
       borderRadius: BorderRadius.circular(8),
     ),
-    child: ListTile(
-      onTap: () => onChanged(option),
-      shape: InputBorder.none,
-      leading: Icon(
-        selectedView == option
-            ? Icons.radio_button_checked
-            : Icons.radio_button_off_outlined,
-        color: selectedView == option ? kPrimaryColor : null,
-      ),
-      title: Text(_localizeFiderOption(option), style: textTheme.bodyLarge),
+    child: RadioListTile<FiderViewOption?>(
+      value: option,
+      groupValue: selectedView,
+      title: Text(_localizeFiderOption(option)),
+      onChanged: onChanged,
     ),
   );
 

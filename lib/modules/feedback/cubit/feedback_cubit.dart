@@ -95,6 +95,15 @@ class FeedbackCubit extends Cubit<FeedbackState> {
     // loadPosts();
   }
 
+  /// Select a single tag (replace current selection). If [tagSlug] is null
+  /// the selection will be cleared.
+  void selectSingleTag(String? tagSlug) {
+    final List<String> newSelection = tagSlug == null
+        ? <String>[]
+        : <String>[tagSlug];
+    emit(state.copyWith(selectedTagSlugs: newSelection));
+  }
+
   void updateViewOption(FiderViewOption? viewOption) {
     emit(state.copyWith(viewOption: viewOption));
     // loadPosts();
