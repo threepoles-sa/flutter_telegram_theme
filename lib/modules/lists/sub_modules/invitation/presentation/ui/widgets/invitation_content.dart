@@ -64,7 +64,7 @@ class InvitationContent extends StatelessWidget {
                       );
                       CustomSnackBar.warning(
                         context,
-                        message: LocaleKeys.code_copied.tr(),
+                        message: LocaleKeys.url_copied.tr(),
                       );
                     },
                     borderRadius: BorderRadius.circular(12),

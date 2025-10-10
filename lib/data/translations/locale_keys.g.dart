@@ -1166,6 +1166,7 @@ abstract class LocaleKeys {
   static const choose_time = 'choose_time';
   static const custom_time = 'custom_time';
   static const invite_benefits = 'invite_benefits';
+  static const url_copied = 'url_copied';
   static const code_copied = 'code_copied';
   static const copy_code = 'copy_code';
   static const subscriptions_record = 'subscriptions_record';
