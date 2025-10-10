@@ -2,7 +2,7 @@
 
 // ignore_for_file: constant_identifier_names
 
-abstract class   LocaleKeys {
+abstract class  LocaleKeys {
   static const appTitle = 'appTitle';
   static const nav_buttons_home = 'nav_buttons_home';
   static const nav_buttons_profile = 'nav_buttons_profile';
@@ -1112,4 +1112,26 @@ abstract class   LocaleKeys {
   static const plan_access_how_step3 = 'plan_access_how_step3';
   static const get_the_invoice = 'get_the_invoice';
   static const share = 'share';
+  static const specialists_reports = 'specialists_reports';
+  static const feedback = 'feedback';
+  static const suggestions_and_complaints = 'suggestions_and_complaints';
+  static const hour_ago = 'hour_ago';
+  static const hours = 'hours';
+  static const hours_ago = 'hours_ago';
+  static const day = 'day';
+  static const day_ago = 'day_ago';
+  static const days_ago = 'days_ago';
+  static const minute_ago = 'minute_ago';
+  static const minutes = 'minutes';
+  static const minutes_ago = 'minutes_ago';
+  static const month_ago = 'month_ago';
+  static const months_ago = 'months_ago';
+  static const week_ago = 'week_ago';
+  static const weeks_ago = 'weeks_ago';
+  static const write_your_feedback = 'write_your_feedback';
+  static const writer = 'writer';
+  static const year_ago = 'year_ago';
+  static const years_ago = 'years_ago';
+  static const create_post = 'create_post';
+
 }
