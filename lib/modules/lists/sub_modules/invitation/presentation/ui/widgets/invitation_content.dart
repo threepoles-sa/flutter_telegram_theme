@@ -56,15 +56,57 @@ class InvitationContent extends StatelessWidget {
                   kGap20,
                   BenefitsSection(benefits: state.invitationModel.benefits),
                   kGap20,
-                  Container(
-                    decoration: kContainerDecoration,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Center(
-                        child: SelectableText(
-                          referralCode,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(decoration: TextDecoration.underline),
+                  // App URL Container
+                  InkWell(
+                    onTap: () {
+                      Clipboard.setData(
+                        ClipboardData(text: state.invitationModel.appUrl),
+                      );
+                      CustomSnackBar.warning(
+                        context,
+                        message: LocaleKeys.code_copied.tr(),
+                      );
+                    },
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      decoration: kContainerDecoration,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Center(
+                          child: Text(
+                            state.invitationModel.appUrl,
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
+                                  decoration: TextDecoration.underline,
+                                ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  kGap20,
+                  // Invitation Code Container
+                  InkWell(
+                    onTap: () {
+                      Clipboard.setData(ClipboardData(text: referralCode));
+                      CustomSnackBar.warning(
+                        context,
+                        message: LocaleKeys.code_copied.tr(),
+                      );
+                    },
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      decoration: kContainerDecoration,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Center(
+                          child: Text(
+                            referralCode,
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
+                                  decoration: TextDecoration.underline,
+                                ),
+                          ),
                         ),
                       ),
                     ),
@@ -74,31 +116,22 @@ class InvitationContent extends StatelessWidget {
                     children: <Widget>[
                       Expanded(
                         child: ElevatedButton.icon(
-                          onPressed: () =>
-                              context.read<InvitationCubit>().share(
-                                referralCode,
-                                title: LocaleKeys.share_code.tr(),
-                              ),
+                          onPressed: () => context
+                              .read<InvitationCubit>()
+                              .shareApp(title: LocaleKeys.share_app.tr()),
                           icon: const Icon(Icons.share),
-                          label: Text(LocaleKeys.share_code.tr()),
+                          label: Text(LocaleKeys.share_app.tr()),
                         ),
                       ),
                       kGap10,
                       Expanded(
                         child: ElevatedButton.icon(
                           style: kElevatedOutlinedButtonTheme,
-                          onPressed: () {
-                            Clipboard.setData(
-                              ClipboardData(text: referralCode),
-                            );
-                            // Quick feedback to the user
-                            CustomSnackBar.warning(
-                              context,
-                              message: LocaleKeys.code_copied.tr(),
-                            );
-                          },
-                          icon: const Icon(Icons.copy),
-                          label: Text(LocaleKeys.copy_code.tr()),
+                          onPressed: () => context
+                              .read<InvitationCubit>()
+                              .shareCode(title: LocaleKeys.share_code.tr()),
+                          icon: const Icon(Icons.share),
+                          label: Text(LocaleKeys.share_code.tr()),
                         ),
                       ),
                     ],

@@ -9,7 +9,8 @@ final class RemoteConfigKeys {
   static const String minimumAppVersionIOS = 'minimum_app_version_ios';
 
   // Invitation module
-  static const String invitationUrl = 'invitation_url';
+  static const String appUrl = 'app_url';
+  static const String invitationMessage = 'invitation_message';
   static const String invitationBenefits = 'invitation_benefits';
   static const String paidPlanFeatures = 'paid_plain_features';
 

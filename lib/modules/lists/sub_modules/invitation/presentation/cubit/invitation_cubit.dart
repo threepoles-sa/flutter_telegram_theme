@@ -17,6 +17,8 @@ class InvitationCubit extends Cubit<InvitationState> {
           invitationModel: InvitationModel(
             referralCode: '',
             benefits: <String>[],
+            appUrl: '',
+            shareMessage: '',
           ),
         ),
       );
@@ -39,12 +41,30 @@ class InvitationCubit extends Cubit<InvitationState> {
     );
   }
 
-  Future<void> share(String referralCode, {String? title}) async {
+  Future<void> shareApp({String? title}) async {
+    final String appUrl = state.invitationModel.appUrl;
+    final String referralCode = state.invitationModel.referralCode;
+    final String shareMessage = state.invitationModel.shareMessage;
+
+    if (referralCode.isEmpty || appUrl.isEmpty) {
+      return;
+    }
+
+    // Replace placeholders with actual values
+    final String message = shareMessage
+        .replaceAll('{url}', appUrl)
+        .replaceAll('{code}', referralCode);
+
+    await SharePlus.instance.share(ShareParams(text: message));
+  }
+
+  Future<void> shareCode({String? title}) async {
+    final String referralCode = state.invitationModel.referralCode;
+
     if (referralCode.isEmpty) {
       return;
     }
-    await SharePlus.instance.share(
-      ShareParams(title: title, uri: Uri.parse(referralCode)),
-    );
+
+    await SharePlus.instance.share(ShareParams(text: referralCode));
   }
 }

@@ -4,6 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -21,6 +22,8 @@ class InvitationRepository {
   }) async {
     try {
       final List<String> benefits = _parseLocalizedBenefits(languageCode);
+      final String appUrl = _getAppUrl();
+      final String shareMessage = _getShareMessage(languageCode);
 
       final Response response = await _apiBaseHelper.get(
         endpoint: Endpoints.referralCodes,
@@ -30,7 +33,12 @@ class InvitationRepository {
           response.data['referral_code'] == null) {
         if (kDebugMode) {
           return Right<ApiException, InvitationModel>(
-            InvitationModel(referralCode: 'testcode', benefits: benefits),
+            InvitationModel(
+              referralCode: 'testcode',
+              benefits: benefits,
+              appUrl: appUrl,
+              shareMessage: shareMessage,
+            ),
           );
         } else {
           return Left<ApiException, InvitationModel>(
@@ -47,6 +55,8 @@ class InvitationRepository {
         InvitationModel(
           referralCode: response.data['referral_code'],
           benefits: benefits,
+          appUrl: appUrl,
+          shareMessage: shareMessage,
         ),
       );
     } catch (e) {
@@ -55,6 +65,42 @@ class InvitationRepository {
       );
     }
   }
+
+  String _getAppUrl() {
+    final String url = _remoteConfig.getString(RemoteConfigKeys.appUrl);
+    return url.isNotEmpty ? url : AppStrings.invitationUrl;
+  }
+
+  String _getShareMessage(String languageCode) {
+    final String json = _remoteConfig.getString(
+      RemoteConfigKeys.invitationMessage,
+    );
+
+    if (json.isNotEmpty) {
+      try {
+        final dynamic decoded = jsonDecode(json);
+        if (decoded is Map<String, dynamic>) {
+          final dynamic message = decoded[languageCode];
+          if (message is String && message.isNotEmpty) {
+            return message;
+          }
+        }
+      } catch (_) {
+        // Parse error, use fallback
+      }
+    }
+
+    // Fallback message
+    return _getFallbackShareMessage()[languageCode] ??
+        _getFallbackShareMessage()['en']!;
+  }
+
+  Map<String, String> _getFallbackShareMessage() => <String, String>{
+    'en':
+        'Register in Sharik app with my invitation code to get an extra Plus month when you subscribe 🤩\n\nDownload link: {url}\nInvitation code: {code}',
+    'ar':
+        'سجل في تطبيق شريك برمز الدعوة الخاص بي لتحصل على شهر بلس اضافي عند اشتراكك 🤩\n\nرابط التحميل: {url}\nرمز الدعوة: {code}',
+  };
 
   List<String> _parseLocalizedBenefits(String languageCode) {
     final String json = _remoteConfig.getString(
