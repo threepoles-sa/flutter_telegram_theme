@@ -70,13 +70,13 @@ class _FeedbackViewState extends State<FeedbackView> {
       final dynamic decoded = json.decode(fiderConfigRaw);
       if (decoded is Map<String, dynamic>) {
         if (decoded is Map<String, dynamic>) {
-          if (decoded.containsKey('base_url') &&
-              decoded['base_url'] is String) {
-            final String value = decoded['base_url'] as String;
+          if (decoded.containsKey('fider_url') &&
+              decoded['fider_url'] is String) {
+            final String value = decoded['fider_url'] as String;
             if (value.isNotEmpty) fiderBaseUrl = value;
           }
-          if (decoded.containsKey('api_key') && decoded['api_key'] is String) {
-            final String value = decoded['api_key'] as String;
+          if (decoded.containsKey('key') && decoded['key'] is String) {
+            final String value = decoded['key'] as String;
             if (value.isNotEmpty) fiderApiKey = value;
           }
         }
