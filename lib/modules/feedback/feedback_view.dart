@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
+import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -12,6 +14,7 @@ import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/env.dart';
+import 'package:salon_template/constants/remote_config_keys.dart';
 // env import removed (unused)
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/fider/fider_post.dart';
@@ -45,20 +48,52 @@ class _FeedbackViewState extends State<FeedbackView> {
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounceTimer;
-  late final FeedbackRepository feedbackRepository = FeedbackRepository(
-    baseUrl: Env.feedbackApiUrl,
-    apiKey: Env.feedbackApiKey,
-    impersonateUserName: appServices.user?.name,
-    impersonateUserReference: appServices.user?.id != null
-        ? 'user-${appServices.user!.id}'
-        : null,
-  );
+  late final FeedbackRepository feedbackRepository;
 
   void refreshPosts() => _easyRefreshController.callRefresh(
     // overOffset: 100,
     scrollController: _scrollController,
     force: true,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    final String fiderConfigRaw = FirebaseRemoteConfig.instance.getString(
+      RemoteConfigKeys.fiderConfig,
+    );
+
+    String? fiderBaseUrl;
+    String? fiderApiKey;
+
+    try {
+      final dynamic decoded = json.decode(fiderConfigRaw);
+      if (decoded is Map<String, dynamic>) {
+        if (decoded is Map<String, dynamic>) {
+          if (decoded.containsKey('base_url') &&
+              decoded['base_url'] is String) {
+            final String value = decoded['base_url'] as String;
+            if (value.isNotEmpty) fiderBaseUrl = value;
+          }
+          if (decoded.containsKey('api_key') && decoded['api_key'] is String) {
+            final String value = decoded['api_key'] as String;
+            if (value.isNotEmpty) fiderApiKey = value;
+          }
+        }
+      }
+    } catch (e) {
+      // ignore errors
+    }
+
+    feedbackRepository = FeedbackRepository(
+      baseUrl: fiderBaseUrl ?? Env.feedbackApiUrl,
+      apiKey: fiderApiKey ?? Env.feedbackApiKey,
+      impersonateUserName: appServices.user?.name,
+      impersonateUserReference: appServices.user?.id != null
+          ? 'user-${appServices.user!.id}'
+          : null,
+    );
+  }
 
   @override
   void dispose() {

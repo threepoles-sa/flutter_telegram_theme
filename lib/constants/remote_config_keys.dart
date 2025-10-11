@@ -20,4 +20,6 @@ final class RemoteConfigKeys {
   static const String quickSiteLoginFeature = 'quick_site_login_feature';
   static const String feedbackTagsTranslation = 'feedback_tags_tr';
   static const String featureFlags = 'feature_flags';
+  static const String fiderConfig = 'fider_config';
+  
 }
