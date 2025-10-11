@@ -458,6 +458,7 @@ class SalonRepository extends AbstractRepository {
         ServicesOrderOption servicesOrderOption =
             ServicesOrderOption.mostSelling;
         double tax = 0;
+        bool autoSendInvoice = true;
 
         if (response['settings'] != null) {
           for (final dynamic element
@@ -489,6 +490,10 @@ class SalonRepository extends AbstractRepository {
               case 'tax':
                 tax = double.tryParse(map['val']) ?? 0.0;
                 break;
+
+              case 'auto_send_invoices':
+                autoSendInvoice = map['val'] == 'true';
+                break;
             }
           }
           final SalonSettings salonSettings = SalonSettings(
@@ -498,6 +503,7 @@ class SalonRepository extends AbstractRepository {
             isAvailable: isAvailable,
             servicesOrderOption: servicesOrderOption,
             currency: salonSettingsCurrency,
+            autoSendInvoice: autoSendInvoice,
           );
 
           await _localSalonDataSource.cacheSalonSettings(salonSettings);
@@ -546,6 +552,7 @@ class SalonRepository extends AbstractRepository {
               ? 'most_popular'
               : 'custom',
           'tax': salonSettings.tax.toString(),
+          'auto_send_invoices': salonSettings.autoSendInvoice,
         }),
       );
 

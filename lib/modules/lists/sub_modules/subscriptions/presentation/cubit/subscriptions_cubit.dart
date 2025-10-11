@@ -55,11 +55,11 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
 
     // In dev environment, always enable web auth to allow testing
     // without affecting production. In production, use Firebase Remote Config flag.
-    final bool isWebAuthEnabled = flavor.isProduction
-        ? FirebaseRemoteConfig.instance.getBool(
+    final bool isWebAuthEnabled = flavor.isDev
+        ? true
+        : FirebaseRemoteConfig.instance.getBool(
             RemoteConfigKeys.quickSiteLoginFeature,
-          )
-        : true;
+          );
 
     final String finalUrl = subscriptionUrl.isNotEmpty
         ? subscriptionUrl

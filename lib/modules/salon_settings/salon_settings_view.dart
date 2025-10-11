@@ -8,6 +8,7 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/app_features_repository.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -57,6 +58,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
       userSettings.salonSettings ?? const SalonSettings();
 
   late final AuthSettings? authSettings = appServices.authSettings;
+
 
   late final Salon salon = appServices.salon!;
 
@@ -335,6 +337,39 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                         : null,
                                   ),
                                 ),
+
+                                // 1.4.1 Auto send invoice
+                                  getSettingItem(
+                                    titleWidget: Row(
+                                      children: <Widget>[
+                                        Text(
+                                          LocaleKeys.auto_send_invoice.tr(),
+                                          style: textTheme.bodyLarge,
+                                        ),
+
+                                        // Tooltip
+                                        Padding(
+                                          padding: tooltipPadding,
+                                          child: CustomTooltip(
+                                            message: LocaleKeys
+                                                .auto_send_invoice_description
+                                                .tr(),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    trailing: Switch(
+                                      value:
+                                          state.salonSettings.autoSendInvoice,
+                                      onChanged: isEditingEnabled
+                                          ? (bool value) => context
+                                                .read<SalonSettingsCubit>()
+                                                .updateAutoSendInvoiceStatus(
+                                                  value,
+                                                )
+                                          : null,
+                                    ),
+                                  ),
 
                                 // 1.5 Hide customer info input
                                 // ListTile(

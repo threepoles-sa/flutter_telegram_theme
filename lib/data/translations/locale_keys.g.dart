@@ -405,6 +405,8 @@ abstract class  LocaleKeys {
   static const the_new_tax = 'the_new_tax';
   static const update_now = 'update_now';
   static const auto_check_tax = 'auto_check_tax';
+  static const auto_send_invoice = 'auto_send_invoice';
+  static const auto_send_invoice_description = 'auto_send_invoice_description';
   static const quick_login_on_this_device = 'quick_login_on_this_device';
   static const edit_account_password = 'edit_account_password';
   static const enter_account_password = 'enter_account_password';

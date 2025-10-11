@@ -401,6 +401,8 @@
   "the_new_tax": "الضريبة الجديدة",
   "update_now": "تحديث الأن",
   "auto_check_tax": "التحقق التلقائي من الضريبة",
+  "auto_send_invoice": "إرسال الفواتير تلقائيًا",
+  "auto_send_invoice_description": "إرسال الفاتورة تلقائيًا للعميل عند إكمال الحجز",
   "quick_login_on_this_device": "تسجيل الدخول السريع على هذا الجهاز",
   "edit_account_password": "تغيير كلمة مرور الحساب",
   "enter_account_password": "أدخل كلمة مرور الحساب",

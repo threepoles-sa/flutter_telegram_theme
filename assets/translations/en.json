@@ -402,6 +402,8 @@
   "the_new_tax": "The new tax",
   "update_now": "Update now",
   "auto_check_tax": "Auto check tax",
+  "auto_send_invoice": "Send invoices automatically",
+  "auto_send_invoice_description": "Automatically send invoice to customer when marking appointment as done",
   "quick_login_on_this_device": "Quick login on this device",
   "edit_account_password": "Change Account Password",
   "enter_account_password": "Enter account password",
