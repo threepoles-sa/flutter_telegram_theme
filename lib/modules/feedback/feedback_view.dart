@@ -581,56 +581,70 @@ class _FeedbackViewState extends State<FeedbackView> {
             ),
             kVerticalSpace,
 
-            // All Posts
-            _buildOrderOption(localSelectedView, FiderViewOption.all, (
-              FiderViewOption? value,
-            ) {
-              setState(() {
-                localSelectedView = value;
-              });
-            }, textTheme),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                physics: const BouncingScrollPhysics(),
+                children: <Widget>[
+                  // Recent
+                  _buildOrderOption(localSelectedView, FiderViewOption.recent, (
+                    FiderViewOption? value,
+                  ) {
+                    setState(() {
+                      localSelectedView = value;
+                    });
+                  }, textTheme),
 
-            // Recent
-            _buildOrderOption(localSelectedView, FiderViewOption.recent, (
-              FiderViewOption? value,
-            ) {
-              setState(() {
-                localSelectedView = value;
-              });
-            }, textTheme),
+                  // My Votes
+                  _buildOrderOption(
+                    localSelectedView,
+                    FiderViewOption.myVotes,
+                    (FiderViewOption? value) {
+                      setState(() {
+                        localSelectedView = value;
+                      });
+                    },
+                    textTheme,
+                  ),
 
-            // Most Wanted
-            _buildOrderOption(localSelectedView, FiderViewOption.mostWanted, (
-              FiderViewOption? value,
-            ) {
-              setState(() {
-                localSelectedView = value;
-              });
-            }, textTheme),
+                  // Most Wanted
+                  _buildOrderOption(
+                    localSelectedView,
+                    FiderViewOption.mostWanted,
+                    (FiderViewOption? value) {
+                      setState(() {
+                        localSelectedView = value;
+                      });
+                    },
+                    textTheme,
+                  ),
 
-            // Most Discussed
-            _buildOrderOption(
-              localSelectedView,
-              FiderViewOption.mostDiscussed,
-              (FiderViewOption? value) {
-                setState(() {
-                  localSelectedView = value;
-                });
-              },
-              textTheme,
+                  // Most Discussed
+                  _buildOrderOption(
+                    localSelectedView,
+                    FiderViewOption.mostDiscussed,
+                    (FiderViewOption? value) {
+                      setState(() {
+                        localSelectedView = value;
+                      });
+                    },
+                    textTheme,
+                  ),
+
+                  // Trending
+                  _buildOrderOption(
+                    localSelectedView,
+                    FiderViewOption.trending,
+                    (FiderViewOption? value) {
+                      setState(() {
+                        localSelectedView = value;
+                      });
+                    },
+                    textTheme,
+                  ),
+                ],
+              ),
             ),
-
-            // Trending
-            _buildOrderOption(localSelectedView, FiderViewOption.trending, (
-              FiderViewOption? value,
-            ) {
-              setState(() {
-                localSelectedView = value;
-              });
-            }, textTheme),
-
-            const Spacer(),
-
             SafeArea(
               top: false,
               child: Row(

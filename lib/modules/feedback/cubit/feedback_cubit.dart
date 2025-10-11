@@ -55,7 +55,7 @@ class FeedbackCubit extends Cubit<FeedbackState> {
           await _feedbackRepository.getPosts(
             tags: tagsFilter,
             query: state.searchQuery.isNotEmpty ? state.searchQuery : null,
-            limit: 200,
+            limit: 100,
             view: state.viewOption.apiValue,
           );
 
