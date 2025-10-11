@@ -101,13 +101,16 @@ class CompleteAccountCubit extends Cubit<CompleteAccountState> {
       (state.referralCode?.isNotEmpty ?? false);
 
   void validatePassword(String? password) {
-    final String input = (password ?? '');
-    final bool isValid = kPasswordRequirements.every(
-      (PasswordRequirement req) => req.validator(input),
-    );
+    final String input = password ?? '';
+    final bool isValid =
+        input.isNotEmpty &&
+        kPasswordRequirements.every(
+          (PasswordRequirement req) => req.validator(input),
+        );
     emit(
       state.copyWith(
-        password: input.isEmpty ? null : input,
+        updatePassword: true,
+        password: input,
         isPasswordValid: isValid,
       ),
     );

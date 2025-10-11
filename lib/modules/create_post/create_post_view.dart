@@ -60,8 +60,7 @@ class CreatePostView extends StatelessWidget {
 class _CreatePostViewContent extends StatefulWidget {
   final Function()? onPostCreated;
 
-  const _CreatePostViewContent({Key? key, this.onPostCreated})
-    : super(key: key);
+  const _CreatePostViewContent({this.onPostCreated});
 
   @override
   State<_CreatePostViewContent> createState() => _CreatePostViewContentState();
@@ -81,21 +80,23 @@ class _CreatePostViewContentState extends State<_CreatePostViewContent> {
   }
 
   Future<void> _submitPost() async {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-
     final String? selectedTag = context
         .read<CreatePostCubit>()
         .state
         .selectedTagSlug;
 
     if (selectedTag == null) {
-      // show inline error via cubit and snackbar, prevent submission
       context.read<CreatePostCubit>().showTagValidationError();
-      context.showErrorSnackBar(
-        message: LocaleKeys.create_post_tags_required.tr(),
-      );
+    }
+
+    final bool isFormValid = _formKey.currentState!.validate();
+
+    if (!isFormValid || selectedTag == null) {
+      if (isFormValid && selectedTag == null) {
+        context.showErrorSnackBar(
+          message: LocaleKeys.create_post_tags_required.tr(),
+        );
+      }
       return;
     }
 

@@ -34,6 +34,7 @@ class CompleteAccountView extends StatefulWidget {
 class _CompleteAccountViewState extends State<CompleteAccountView> {
   final AppServices appServices = GetIt.I<AppServices>();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
   final TextEditingController _salonNameController = TextEditingController();
   final TextEditingController _referralCodeController = TextEditingController();
   final TextEditingController _commercialRegisterNameController =
@@ -168,6 +169,7 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
                   padding: kScaffoldPadding,
                   child: Form(
                     key: _formKey,
+                    autovalidateMode: _autovalidateMode,
                     child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
                       child: Column(
@@ -193,7 +195,15 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
                               controller: _referralCodeController,
                             ),
                           ),
-                          SubmitButton(formKey: _formKey),
+                          SubmitButton(
+                            formKey: _formKey,
+                            onValidationFailed: () {
+                              setState(() {
+                                _autovalidateMode =
+                                    AutovalidateMode.onUserInteraction;
+                              });
+                            },
+                          ),
                           const SizedBox(height: 60),
                         ],
                       ),

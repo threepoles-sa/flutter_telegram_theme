@@ -713,24 +713,17 @@ class OpeningHoursView extends StatelessWidget {
                                         },
                                       ),
                                     );
-                                    context.read<OpeningHoursCubit>().addPeriod(
-                                      weekDayIndex,
-                                      weekDay.periods.isEmpty
-                                          ? Period(
-                                              from: DateTime.now(),
-                                              to: DateTime.now().add(
-                                                const Duration(hours: 1),
-                                              ),
-                                            )
-                                          : Period(
-                                              from: weekDay.periods.last.to.add(
-                                                const Duration(hours: 1),
-                                              ),
-                                              to: weekDay.periods.last.to.add(
-                                                const Duration(hours: 2),
-                                              ),
-                                            ),
-                                    );
+                                    final String? errorMessage = context
+                                        .read<OpeningHoursCubit>()
+                                        .addPeriod(weekDayIndex);
+
+                                    if (errorMessage != null) {
+                                      CustomSnackBar.warning(
+                                        context,
+                                        message: errorMessage,
+                                        clearOldSnack: true,
+                                      );
+                                    }
                                   },
                                   child: Padding(
                                     padding: const EdgeInsets.only(bottom: 8),

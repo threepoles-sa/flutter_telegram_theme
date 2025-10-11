@@ -6,8 +6,13 @@ import 'package:salon_template/modules/setup_salon_complete/cubit/complete_accou
 import 'package:salon_template/widgets/indicator_button.dart';
 
 class SubmitButton extends StatelessWidget {
-  const SubmitButton({required this.formKey, super.key});
+  const SubmitButton({
+    required this.formKey,
+    required this.onValidationFailed,
+    super.key,
+  });
   final GlobalKey<FormState> formKey;
+  final VoidCallback onValidationFailed;
 
   @override
   Widget build(BuildContext context) =>
@@ -24,6 +29,8 @@ class SubmitButton extends StatelessWidget {
                     formKey.currentState?.validate() ?? false;
                 if (formValid && state.isPasswordValid) {
                   context.read<CompleteAccountCubit>().submit();
+                } else {
+                  onValidationFailed();
                 }
               },
               text: LocaleKeys.save.tr(),
