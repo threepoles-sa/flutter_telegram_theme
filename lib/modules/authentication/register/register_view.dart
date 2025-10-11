@@ -56,6 +56,7 @@ class _RegisterViewState extends State<RegisterView> {
   final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
 
   final TextEditingController _nameController = TextEditingController();
 
@@ -122,6 +123,7 @@ class _RegisterViewState extends State<RegisterView> {
             padding: kScaffoldPadding,
             child: Form(
               key: _formKey,
+              autovalidateMode: _autovalidateMode,
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 child: Column(
@@ -1115,6 +1117,11 @@ class _RegisterViewState extends State<RegisterView> {
                                   context,
                                 );
                               } else {
+                                setState(() {
+                                  _autovalidateMode =
+                                      AutovalidateMode.onUserInteraction;
+                                });
+
                                 eventSender?.addEvent(
                                   AnalyticsEvent(
                                     ShareekEventTags

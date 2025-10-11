@@ -112,17 +112,20 @@ class RegisterCubit extends Cubit<RegisterState> {
 
   /// Validate password
   void validatePassword(String? password) {
-    final String input = (password ?? '');
+    final String input = password ?? '';
 
     // Evaluate password against the shared requirements list
-    final bool isValid = kPasswordRequirements.every(
-      (PasswordRequirement req) => req.validator(input),
-    );
+    final bool isValid =
+        input.isNotEmpty &&
+        kPasswordRequirements.every(
+          (PasswordRequirement req) => req.validator(input),
+        );
 
     emit(
       state.copyWith(
+        updatePassword: true,
         isPasswordValid: isValid,
-        password: input.isEmpty ? null : input,
+        password: input,
       ),
     );
   }
