@@ -236,7 +236,7 @@ final class AppStrings {
 
   static const String invitationUrl = 'https://onelink.to/a378a7';
   static const String subscriptionManagementUrl =
-      'https://site.shariktech.com/pricing';
+      'https://shareek.app/pricing';
 
   // Period-aware cache key helpers
   static String periodAwareGeneralReportKey(PeriodFilter? periodFilter) {
