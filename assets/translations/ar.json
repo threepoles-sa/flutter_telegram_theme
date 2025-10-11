@@ -275,8 +275,8 @@
   "clear_all": "مسح الكل",
   "search_placeholder": "ابحث عن الملاحظات...",
   "filter_by_tags": "تصفية حسب الوسوم",
-  "order_posts_by": "ترتيب المنشورات حسب",
-  "order_posts_all": "كل المنشورات",
+  "order_posts_by": "ترتيب الطلبات حسب",
+  "order_posts_all": "كل الطلبات",
   "order_posts_recent": "الأحدث",
   "order_posts_my_votes": "تصويتي",
   "order_posts_most_wanted": "الأكثر طلبًا",
@@ -290,7 +290,7 @@
   "no_feedback": "لا توجد ملاحظات",
   "no_feedback_hint": "حاول تعديل الفلاتر أو عبارة البحث",
   "create_post_title": "إنشاء ملاحظة",
-  "create_post_header": "شارك فكرتك",
+  "create_post_header": "شاركنا فكرتك",
   "create_post_subtitle": "ساعدنا على التحسين من خلال مشاركة ملاحظاتك واقتراحاتك",
   "create_post_submit": "إرسال",
   "create_post_success": "تم إنشاء الملاحظة بنجاح",
@@ -1132,6 +1132,7 @@
   "writer": "الكاتب",
   "year_ago": "سنة",
   "years_ago": "سنة",
-  "create_post": "إنشاء منشور",
-  "all_posts": "جميع المنشورات"
+  "create_post": "إنشاء طلب",
+  "all_posts": "جميع الطلبات",
+  "create_post_tags_required": "الرجاء تحديد نوع الطلب"
 }

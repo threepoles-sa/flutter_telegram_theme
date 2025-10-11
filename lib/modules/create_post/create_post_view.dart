@@ -60,7 +60,8 @@ class CreatePostView extends StatelessWidget {
 class _CreatePostViewContent extends StatefulWidget {
   final Function()? onPostCreated;
 
-  const _CreatePostViewContent({super.key, this.onPostCreated});
+  const _CreatePostViewContent({Key? key, this.onPostCreated})
+    : super(key: key);
 
   @override
   State<_CreatePostViewContent> createState() => _CreatePostViewContentState();
@@ -70,7 +71,7 @@ class _CreatePostViewContentState extends State<_CreatePostViewContent> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
-  // selection moved to CreatePostCubit
+  // selection and validation moved to CreatePostCubit
 
   @override
   void dispose() {
@@ -89,9 +90,16 @@ class _CreatePostViewContentState extends State<_CreatePostViewContent> {
         .state
         .selectedTagSlug;
 
-    final List<String> tags = selectedTag == null
-        ? <String>[]
-        : <String>[selectedTag];
+    if (selectedTag == null) {
+      // show inline error via cubit and snackbar, prevent submission
+      context.read<CreatePostCubit>().showTagValidationError();
+      context.showErrorSnackBar(
+        message: LocaleKeys.create_post_tags_required.tr(),
+      );
+      return;
+    }
+
+    final List<String> tags = <String>[selectedTag];
 
     final String title = _titleController.text.trim();
     final String description = _descriptionController.text.trim();
@@ -310,7 +318,7 @@ class _CreatePostViewContentState extends State<_CreatePostViewContent> {
                                                 onTap: () {
                                                   ctx
                                                       .read<CreatePostCubit>()
-                                                      .toggleTag(tag.slug);
+                                                      .selectTag(tag.slug);
                                                 },
                                                 child: AnimatedContainer(
                                                   duration: const Duration(
@@ -376,6 +384,24 @@ class _CreatePostViewContentState extends State<_CreatePostViewContent> {
                                         );
                                       },
                                 ),
+                              BlocBuilder<CreatePostCubit, CreatePostState>(
+                                builder:
+                                    (BuildContext ctx, CreatePostState s) =>
+                                        s.showTagValidationError
+                                        ? Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 12.0,
+                                            ),
+                                            child: Text(
+                                              LocaleKeys
+                                                  .create_post_tags_required
+                                                  .tr(),
+                                              style: textTheme.bodyMedium
+                                                  ?.copyWith(color: kRedColor),
+                                            ),
+                                          )
+                                        : const SizedBox.shrink(),
+                              ),
                             ],
                           ),
                         ),

@@ -70,15 +70,16 @@ class _FeedbackViewState extends State<FeedbackView> {
 
   /// Shows a bottom sheet allowing the user to pick a single tag. Returns the
   /// selected tag slug or null if cleared/cancelled.
-  Future<String?> _showTagSelectionSheet(
+  Future<void> _showTagSelectionSheet(
     BuildContext context,
     FeedbackState state,
+    Function(String? result) onSelected,
   ) async {
     String? localSelected = state.selectedTagSlugs.isNotEmpty
         ? state.selectedTagSlugs.first
         : null;
 
-    final String? result = await CustomBottomSheet.show(
+    await CustomBottomSheet.show(
       context,
       title: LocaleKeys.filter_by_tags.tr(),
       height: 520,
@@ -154,8 +155,11 @@ class _FeedbackViewState extends State<FeedbackView> {
                   Expanded(
                     flex: 4,
                     child: ElevatedButton(
-                      onPressed: () =>
-                          Navigator.of(sheetContext).pop(localSelected),
+                      onPressed: () {
+                        // Call the callback instead of popping with result to avoid
+                        onSelected(localSelected);
+                        Navigator.of(sheetContext).maybePop();
+                      },
                       child: Text(LocaleKeys.confirm.tr()),
                     ),
                   ),
@@ -166,7 +170,12 @@ class _FeedbackViewState extends State<FeedbackView> {
                   Expanded(
                     flex: 2,
                     child: ElevatedButton(
-                      onPressed: () => Navigator.of(sheetContext).pop(null),
+                      onPressed: () {
+                        // Navigator.of(sheetContext).pop(null);
+                        setState(() {
+                          localSelected = null;
+                        });
+                      },
                       style: kElevatedOutlinedButtonTheme,
                       child: Text(LocaleKeys.reset.tr()),
                     ),
@@ -178,8 +187,6 @@ class _FeedbackViewState extends State<FeedbackView> {
         ),
       ),
     );
-
-    return result;
   }
 
   @override
@@ -321,8 +328,17 @@ class _FeedbackViewState extends State<FeedbackView> {
                                 title: _localizeFiderOption(state.viewOption),
                                 isEnabled: true,
                                 minimal: false,
-                                onTap: () =>
-                                    _showOrderBottomSheet(context, state),
+                                onTap: () => _showOrderBottomSheet(
+                                  context,
+                                  state,
+                                  (FiderViewOption? selected) {
+                                    // apply selection in the cubit and refresh
+                                    context
+                                        .read<FeedbackCubit>()
+                                        .updateViewOption(selected);
+                                    refreshPosts();
+                                  },
+                                ),
                               ),
 
                               // Tag selector as a single FilterBox
@@ -338,16 +354,14 @@ class _FeedbackViewState extends State<FeedbackView> {
                                 onTap: () async {
                                   final FeedbackCubit cubit = context
                                       .read<FeedbackCubit>();
-                                  final String? selected =
-                                      await _showTagSelectionSheet(
-                                        context,
-                                        state,
-                                      );
-                                  if (!mounted) return;
-                                  // update cubit with single selection
-                                  cubit.selectSingleTag(selected);
-                                  // trigger refresh
-                                  refreshPosts();
+                                  await _showTagSelectionSheet(context, state, (
+                                    String? result,
+                                  ) {
+                                    // update cubit with single selection
+                                    cubit.selectSingleTag(result);
+                                    // trigger refresh
+                                    refreshPosts();
+                                  });
                                 },
                               ),
                             ],
@@ -362,7 +376,7 @@ class _FeedbackViewState extends State<FeedbackView> {
                   Expanded(
                     child: EasyRefresh.builder(
                       controller: _easyRefreshController,
-                      refreshOnStart: true,
+                      refreshOnStart: false,
                       resetAfterRefresh: true,
                       // callRefreshOverOffset: 100,
                       scrollController: _scrollController,
@@ -430,7 +444,7 @@ class _FeedbackViewState extends State<FeedbackView> {
                                   ),
                                   SliverPadding(
                                     padding: const EdgeInsets.all(0.0),
-                                    sliver: isLoading
+                                    sliver: isLoading && state.posts.isEmpty
                                         ? _buildShimmerGrid()
                                         : state.posts.isEmpty
                                         ? _buildEmptyState(context)
@@ -543,13 +557,17 @@ class _FeedbackViewState extends State<FeedbackView> {
     ),
   );
 
-  void _showOrderBottomSheet(BuildContext context, FeedbackState state) {
+  Future<void> _showOrderBottomSheet(
+    BuildContext context,
+    FeedbackState state,
+    Function(FiderViewOption? result) onSelected,
+  ) async {
     final ThemeData theme = context.appTheme;
     final TextTheme textTheme = theme.textTheme;
     final ButtonStyle? elevatedButtonStyle = theme.elevatedButtonTheme.style;
     FiderViewOption? localSelectedView = state.viewOption;
 
-    CustomBottomSheet.show(
+    await CustomBottomSheet.show(
       context,
       title: LocaleKeys.order.tr(),
       height: 550,
@@ -622,12 +640,10 @@ class _FeedbackViewState extends State<FeedbackView> {
                     flex: 4,
                     child: ElevatedButton(
                       onPressed: () {
-                        context.read<FeedbackCubit>().updateViewOption(
-                          localSelectedView,
-                        );
-                        // refresh results after changing order
-                        refreshPosts();
-                        context.appRouter.maybePop(true);
+                        // Use the callback so caller can decide how to apply
+                        onSelected(localSelectedView);
+                        // close the sheet
+                        Navigator.of(sheetContext).maybePop();
                       },
                       child: Text(LocaleKeys.show_results.tr()),
                     ),

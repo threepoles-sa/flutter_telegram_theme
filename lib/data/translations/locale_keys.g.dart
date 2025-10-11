@@ -1134,5 +1134,6 @@ abstract class  LocaleKeys {
   static const years_ago = 'years_ago';
   static const create_post = 'create_post';
   static const all_posts = 'all_posts';
+  static const create_post_tags_required = 'create_post_tags_required';
 
 }

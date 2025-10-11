@@ -22,13 +22,28 @@ class CreatePostCubit extends Cubit<CreatePostState> {
     emit(state.copyWith(description: description));
   }
 
-  void toggleTag(String tagSlug) {
+  void selectTag(String tagSlug) {
     final String? current = state.selectedTagSlug;
 
-    if (current == tagSlug) {
-      emit(state.copyWith(selectedTagSlug: null));
-    } else {
-      emit(state.copyWith(selectedTagSlug: tagSlug));
+    if (current != tagSlug) {
+      // when user selects a tag, clear any previous validation error
+      emit(
+        state.copyWith(selectedTagSlug: tagSlug, showTagValidationError: false),
+      );
+    }
+  }
+
+  /// Show validation error for missing tag selection
+  void showTagValidationError() {
+    if (!state.showTagValidationError) {
+      emit(state.copyWith(showTagValidationError: true));
+    }
+  }
+
+  /// Clear tag validation error
+  void clearTagValidationError() {
+    if (state.showTagValidationError) {
+      emit(state.copyWith(showTagValidationError: false));
     }
   }
 

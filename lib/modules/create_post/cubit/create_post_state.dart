@@ -4,6 +4,7 @@ class CreatePostState extends Equatable {
   final String title;
   final String description;
   final String? selectedTagSlug;
+  final bool showTagValidationError;
   final RequestStatus requestStatus;
   final String? errorMessage;
   final FiderPost? createdPost;
@@ -12,6 +13,7 @@ class CreatePostState extends Equatable {
     this.title = '',
     this.description = '',
     this.selectedTagSlug,
+    this.showTagValidationError = false,
     this.requestStatus = RequestStatus.initial,
     this.errorMessage,
     this.createdPost,
@@ -21,6 +23,7 @@ class CreatePostState extends Equatable {
     String? title,
     String? description,
     Object? selectedTagSlug = _undefined,
+    bool? showTagValidationError,
     RequestStatus? requestStatus,
     String? errorMessage,
     FiderPost? createdPost,
@@ -30,6 +33,8 @@ class CreatePostState extends Equatable {
     selectedTagSlug: selectedTagSlug == _undefined
         ? this.selectedTagSlug
         : selectedTagSlug as String?,
+    showTagValidationError:
+        showTagValidationError ?? this.showTagValidationError,
     requestStatus: requestStatus ?? this.requestStatus,
     errorMessage: errorMessage ?? this.errorMessage,
     createdPost: createdPost ?? this.createdPost,
@@ -42,6 +47,7 @@ class CreatePostState extends Equatable {
     title,
     description,
     selectedTagSlug,
+    showTagValidationError,
     requestStatus,
     errorMessage,
     createdPost,

@@ -1,4 +1,3 @@
-import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/fider/fider_comment.dart';
 import 'package:salon_template/data/models/fider/fider_post.dart';
@@ -6,17 +5,6 @@ import 'package:salon_template/data/models/fider/fider_tag.dart';
 import 'package:salon_template/data/models/fider/fider_user.dart';
 import 'package:salon_template/data/models/fider/fider_vote.dart';
 import 'package:three_poles_core_app/global.dart';
-
-bool kDebugSimulateNetworkDelay =
-    Env.feedbackApiUrl.contains('10.0.2.2') ||
-    Env.feedbackApiUrl.contains('localhost');
-const Duration kDebugNetworkDelay = Duration(milliseconds: 500);
-
-Future<void> _debugDelay() async {
-  if (kDebugSimulateNetworkDelay) {
-    await Future<void>.delayed(kDebugNetworkDelay);
-  }
-}
 
 class FiderAutoCreateUserInterceptor extends Interceptor {
   final String _baseUrl;
@@ -301,8 +289,6 @@ class FeedbackRepository {
     String? tags,
   }) async {
     try {
-      await _debugDelay();
-
       final Map<String, dynamic> queryParams = <String, dynamic>{
         if (query != null) 'query': query,
         if (view != null) 'view': view,
@@ -336,8 +322,6 @@ class FeedbackRepository {
 
   Future<Either<ApiException, FiderPost>> getPost(int number) async {
     try {
-      await _debugDelay();
-
       final String url = _buildUrl('posts/$number');
       final Response<dynamic> response = await apiBaseHelper.get(endpoint: url);
 
@@ -364,7 +348,6 @@ class FeedbackRepository {
   }) async {
     try {
       // Debug: Simulate network delay for testing loading states
-      await _debugDelay();
 
       final Map<String, dynamic> body = <String, dynamic>{
         'title': title,
@@ -500,7 +483,6 @@ class FeedbackRepository {
   }) async {
     try {
       // Debug: Simulate network delay for testing loading states
-      await _debugDelay();
 
       final String url = _buildUrl('posts/$postNumber/votes');
       await apiBaseHelper.post(endpoint: url, body: <String, dynamic>{});
@@ -525,7 +507,6 @@ class FeedbackRepository {
   Future<Either<ApiException, bool>> deleteVote(int postNumber) async {
     try {
       // Debug: Simulate network delay for testing loading states
-      await _debugDelay();
 
       final String url = _buildUrl('posts/$postNumber/votes');
       await apiBaseHelper.delete(endpoint: url);
@@ -581,7 +562,6 @@ class FeedbackRepository {
   }) async {
     try {
       // Debug: Simulate network delay for testing loading states
-      await _debugDelay();
 
       final String url = _buildUrl('posts/$postNumber/comments');
       final Response<dynamic> response = await apiBaseHelper.get(endpoint: url);
@@ -644,7 +624,6 @@ class FeedbackRepository {
   }) async {
     try {
       // Debug: Simulate network delay for testing loading states
-      await _debugDelay();
 
       final Map<String, dynamic> body = <String, dynamic>{'content': content};
 
@@ -730,7 +709,6 @@ class FeedbackRepository {
   Future<Either<ApiException, List<FiderTag>>> getTags() async {
     try {
       // Debug: Simulate network delay for testing loading states
-      await _debugDelay();
 
       final String url = _buildUrl('tags');
       final Response<dynamic> response = await apiBaseHelper.get(endpoint: url);
@@ -863,7 +841,6 @@ class FeedbackRepository {
   }) async {
     try {
       // Debug: Simulate network delay for testing loading states
-      await _debugDelay();
 
       final String url = _buildUrl('posts/$postNumber/tags/$tagSlug');
 
@@ -899,7 +876,6 @@ class FeedbackRepository {
   }) async {
     try {
       // Debug: Simulate network delay for testing loading states
-      await _debugDelay();
 
       final String url = _buildUrl('posts/$postNumber/tags/$tagSlug');
 
