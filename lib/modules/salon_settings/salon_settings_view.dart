@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/app_features_repository.dart';
@@ -58,7 +59,6 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
       userSettings.salonSettings ?? const SalonSettings();
 
   late final AuthSettings? authSettings = appServices.authSettings;
-
 
   late final Salon salon = appServices.salon!;
 
@@ -339,37 +339,36 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                 ),
 
                                 // 1.4.1 Auto send invoice
-                                  getSettingItem(
-                                    titleWidget: Row(
-                                      children: <Widget>[
-                                        Text(
-                                          LocaleKeys.auto_send_invoice.tr(),
-                                          style: textTheme.bodyLarge,
-                                        ),
+                                getSettingItem(
+                                  titleWidget: Row(
+                                    children: <Widget>[
+                                      Text(
+                                        LocaleKeys.auto_send_invoice.tr(),
+                                        style: textTheme.bodyLarge,
+                                      ),
 
-                                        // Tooltip
-                                        Padding(
-                                          padding: tooltipPadding,
-                                          child: CustomTooltip(
-                                            message: LocaleKeys
-                                                .auto_send_invoice_description
-                                                .tr(),
-                                          ),
+                                      // Tooltip
+                                      Padding(
+                                        padding: tooltipPadding,
+                                        child: CustomTooltip(
+                                          message: LocaleKeys
+                                              .auto_send_invoice_description
+                                              .tr(),
                                         ),
-                                      ],
-                                    ),
-                                    trailing: Switch(
-                                      value:
-                                          state.salonSettings.autoSendInvoice,
-                                      onChanged: isEditingEnabled
-                                          ? (bool value) => context
-                                                .read<SalonSettingsCubit>()
-                                                .updateAutoSendInvoiceStatus(
-                                                  value,
-                                                )
-                                          : null,
-                                    ),
+                                      ),
+                                    ],
                                   ),
+                                  trailing: Switch(
+                                    value: state.salonSettings.autoSendInvoice,
+                                    onChanged: isEditingEnabled
+                                        ? (bool value) => context
+                                              .read<SalonSettingsCubit>()
+                                              .updateAutoSendInvoiceStatus(
+                                                value,
+                                              )
+                                        : null,
+                                  ),
+                                ),
 
                                 // 1.5 Hide customer info input
                                 // ListTile(
@@ -615,7 +614,13 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                         final List<Widget> quickAccessTiles = <Widget>[
                           if (!isUserSpecialist)
                             PatternGridTile(
-                              icon: Icons.point_of_sale_outlined,
+                              iconWidget: Image.asset(
+                                context.isRtl
+                                    ? AppStrings.shareekPayArDarkImage
+                                    : AppStrings.shareekPayEnDarkImage,
+                                width: 30,
+                                height: 30,
+                              ),
                               title: LocaleKeys.pos_management.tr(),
                               onTap: () =>
                                   context.router.push(PosManagementRoute()),

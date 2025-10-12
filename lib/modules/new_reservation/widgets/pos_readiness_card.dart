@@ -35,10 +35,17 @@ class PosReadinessCard extends StatelessWidget {
                 color: isReady ? kGreenColor100 : kOrangeColor100,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(
-                Icons.point_of_sale,
-                color: isReady ? kGreenColor : kOrangeColor,
-                size: 20,
+              // child: Icon(
+              //   Icons.point_of_sale,
+              //   color: isReady ? kGreenColor : kOrangeColor,
+              //   size: 20,
+              // ),
+              child: Image.asset(
+                context.isRtl
+                    ? AppStrings.shareekPayArDarkImage
+                    : AppStrings.shareekPayEnDarkImage,
+                width: 30,
+                height: 30,
               ),
             ),
           ),

@@ -69,6 +69,12 @@ final class AppStrings {
   static const String shareLottie = 'assets/lottie/share.json';
   static const String contactlessPaymentImage =
       'assets/images/contactlesspayment-svgrepo-com.svg';
+  static const String shareekPayArImage =
+      'assets/images/Shareek_Pay-ar.png';
+  static const String shareekPayEnImage = 'assets/images/Shareek_Pay-en.png';
+  static const String shareekPayArDarkImage =
+      'assets/images/Shareek_Pay-ar-dark.png';
+  static const String shareekPayEnDarkImage = 'assets/images/Shareek_Pay-en-dark.png';
 
   static const String premiumLottie = 'assets/lottie/premium.json';
   static const String almaraiFontPath =
