@@ -23,10 +23,7 @@ import 'package:world_countries/world_countries.dart';
 class MyApp extends StatefulWidget {
   final AppRouter appRouter;
 
-  const MyApp({
-    required this.appRouter,
-    super.key,
-  });
+  const MyApp({required this.appRouter, super.key});
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -76,8 +73,9 @@ class _MyAppState extends State<MyApp> {
         return true;
       case AppLifecycleState.resumed:
         if (GetIt.I.isRegistered<AppUpdateService>()) {
-          GetIt.I<AppUpdateService>()
-              .checkPendingFlexibleUpdateOnResume(context);
+          GetIt.I<AppUpdateService>().checkPendingFlexibleUpdateOnResume(
+            context,
+          );
         }
         SystemNavigator.setFrameworkHandlesBack(true);
         return true;
@@ -144,64 +142,24 @@ class _MyAppState extends State<MyApp> {
         ),
         builder: (BuildContext context, Widget? child) =>
             ResponsiveBreakpoints.builder(
-          child: MaxWidthBox(
-            maxWidth: 1920,
-            child: Builder(
-              builder: (BuildContext context) => ResponsiveScaledBox(
-                width: ResponsiveValue<double?>(
-                  context,
-                  conditionalValues: <Condition<double?>>[
-                    const Condition<double?>.equals(name: MOBILE, value: 450),
-                    const Condition<double?>.between(
-                      start: 451,
-                      end: 800,
-                      value: 700,
-                    ),
-                    const Condition<double?>.between(
-                      start: 801,
-                      end: 1200,
-                      value: 1100,
-                    ),
-                    const Condition<double?>.between(
-                      start: 1201,
-                      end: 1920,
-                      value: 1800,
-                    ),
-                    // Explain the meaning of value.
-                    // The value is the width of the screen.
-                  ],
-                ).value,
-                child: BouncingScrollWrapper.builder(
-                  context,
-                  child!,
-                  dragWithMouse: kIsWeb ? true : false,
+              child: MaxWidthBox(
+                maxWidth: 1920,
+                child: Builder(
+                  builder: (BuildContext context) =>
+                      BouncingScrollWrapper.builder(
+                        context,
+                        child!,
+                        dragWithMouse: kIsWeb ? true : false,
+                      ),
                 ),
               ),
+              breakpoints: <Breakpoint>[
+                const Breakpoint(start: 0, end: 450, name: MOBILE),
+                const Breakpoint(start: 451, end: 800, name: TABLET),
+                const Breakpoint(start: 801, end: 1920, name: DESKTOP),
+                const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
+              ],
             ),
-          ),
-          breakpoints: <Breakpoint>[
-            const Breakpoint(
-              start: 0,
-              end: 450,
-              name: MOBILE,
-            ),
-            const Breakpoint(
-              start: 451,
-              end: 800,
-              name: TABLET,
-            ),
-            const Breakpoint(
-              start: 801,
-              end: 1920,
-              name: DESKTOP,
-            ),
-            const Breakpoint(
-              start: 1921,
-              end: double.infinity,
-              name: '4K',
-            ),
-          ],
-        ),
       ),
     );
   }
