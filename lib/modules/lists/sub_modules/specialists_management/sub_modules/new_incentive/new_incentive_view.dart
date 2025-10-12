@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:mirai_dropdown_menu/mirai_dropdown_menu.dart';
+// mirai_dropdown_menu replaced by tag-style selector
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -141,6 +141,20 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
             builder: (BuildContext context, Tuple3<String, String, Currency?> settings) {
               final String dateFormat = settings.value2;
 
+              // Ensure dateController is initialized with today's date using the user's date format
+              if (dateController.text.isEmpty) {
+                dateController.text = DateTime.now().formatDate(
+                  dateFormat: dateFormat,
+                );
+                // Also inform cubit about initial date
+                if (context.read<NewIncentiveCubit>().state.exchangeDate ==
+                    null) {
+                  context.read<NewIncentiveCubit>().setExchangeDate(
+                    DateTime.now(),
+                  );
+                }
+              }
+
               final String currency =
                   settings.value3?.code ?? settings.value3?.code ?? '';
 
@@ -153,7 +167,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                   Expanded(
                     child: ListView(
                       children: <Widget>[
-                        // User title
+                        // Specialist Selection Card
                         Padding(
                           padding: kScaffoldPadding,
                           child: RichText(
@@ -307,6 +321,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                           child: Form(
                             key: formKey,
                             child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
                                 BlocBuilder<
                                   NewIncentiveCubit,
@@ -321,82 +336,151 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                               current.requestStatus ||
                                           previous.isIncentive !=
                                               current.isIncentive,
-                                  builder:
-                                      (
-                                        BuildContext context,
-                                        NewIncentiveState state,
-                                      ) => MiraiDropDownMenu<String>(
-                                        key: UniqueKey(),
-                                        itemBackgroundColor: kWhiteColor,
-                                        selectedItemBackgroundColor:
-                                            kWhiteColor,
-                                        animationDuration:
-                                            kThemeAnimationDuration,
-                                        mode: MiraiPopupMenuMode.dropDownMenu,
-                                        showSelectedItemBackgroundColor: false,
-                                        listThumbVisibility: false,
-                                        enable: !state.requestStatus.isLoading,
-                                        valueNotifier: ValueNotifier<String>(
-                                          state.isIncentive
-                                              ? LocaleKeys.incentive.tr()
-                                              : LocaleKeys.deduction.tr(),
-                                        ),
-                                        children: <String>[
-                                          LocaleKeys.incentive.tr(),
-                                          LocaleKeys.deduction.tr(),
-                                        ],
-                                        itemWidgetBuilder:
-                                            (
-                                              int index,
-                                              String? item, {
-                                              bool isItemSelected = false,
-                                            }) => Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.start,
-                                              children: <Widget>[
-                                                Text(
-                                                  item ?? '',
-                                                  style: textTheme.titleMedium!
-                                                      .copyWith(
-                                                        color: isItemSelected
-                                                            ? kPrimaryColor
-                                                            : kDarkWhiteColor500,
-                                                      ),
-                                                ),
-                                              ],
-                                            ),
-                                        onChanged: (String? value) {
-                                          context
-                                              .read<NewIncentiveCubit>()
-                                              .changeIncentiveType(
-                                                value ==
-                                                    LocaleKeys.incentive.tr(),
-                                              );
-                                          typeController.text = value ?? '';
+                                  builder: (BuildContext context, NewIncentiveState state) {
+                                    final bool loading =
+                                        state.requestStatus.isLoading;
 
-                                          // Focus next field
-                                          FocusScope.of(
-                                            context,
-                                          ).requestFocus(valueFocusNode);
-                                        },
-                                        child: BorderlessTextField(
-                                          key: GlobalKey(),
-                                          controller: typeController,
-                                          enabled: false,
-                                          suffixWidget: const Icon(
-                                            Icons.expand_more_outlined,
-                                            color: kDarkWhiteColor500,
+                                    return Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        // Label
+                                        RichText(
+                                          text: TextSpan(
+                                            text: LocaleKeys.select_request_type
+                                                .tr(),
+                                            style: textFiledLabelStyle,
+                                            children: const <TextSpan>[
+                                              kMandatoryField,
+                                            ],
                                           ),
-                                          validator: (String? value) {
-                                            if (value.isBlank) {
-                                              return LocaleKeys
-                                                  .select_request_type
-                                                  .tr();
-                                            }
-                                            return null;
-                                          },
                                         ),
-                                      ),
+                                        const SizedBox(height: 8),
+
+                                        // Options (tag-style)
+                                        Wrap(
+                                          spacing: 10,
+                                          runSpacing: 10,
+                                          children:
+                                              <Map<String, bool>>[
+                                                {
+                                                  LocaleKeys.incentive.tr():
+                                                      true,
+                                                },
+                                                {
+                                                  LocaleKeys.deduction.tr():
+                                                      false,
+                                                },
+                                              ].map((Map<String, bool> item) {
+                                                final String label =
+                                                    item.keys.first;
+                                                final bool value =
+                                                    item.values.first;
+                                                final bool isSelected =
+                                                    state.isIncentive == value;
+
+                                                return GestureDetector(
+                                                  onTap: loading
+                                                      ? null
+                                                      : () {
+                                                          context
+                                                              .read<
+                                                                NewIncentiveCubit
+                                                              >()
+                                                              .changeIncentiveType(
+                                                                value,
+                                                              );
+                                                          typeController.text =
+                                                              label;
+                                                          // Focus next field
+                                                          FocusScope.of(
+                                                            context,
+                                                          ).requestFocus(
+                                                            valueFocusNode,
+                                                          );
+                                                        },
+                                                  child: AnimatedContainer(
+                                                    duration: const Duration(
+                                                      milliseconds: 200,
+                                                    ),
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 16,
+                                                          vertical: 12,
+                                                        ),
+                                                    decoration: BoxDecoration(
+                                                      color: isSelected
+                                                          ? kPrimaryColor
+                                                                .withOpacity(
+                                                                  0.15,
+                                                                )
+                                                          : kPrimaryColor
+                                                                .withOpacity(
+                                                                  0.05,
+                                                                ),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            8,
+                                                          ),
+                                                      border: Border.all(
+                                                        color: kPrimaryColor,
+                                                        width: 1,
+                                                      ),
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: <Widget>[
+                                                        if (isSelected) ...<
+                                                          Widget
+                                                        >[
+                                                          const Icon(
+                                                            Icons.check_circle,
+                                                            size: 18,
+                                                            color:
+                                                                kPrimaryColor,
+                                                          ),
+                                                          const SizedBox(
+                                                            width: 8,
+                                                          ),
+                                                        ],
+                                                        Text(
+                                                          label,
+                                                          style: textTheme
+                                                              .titleMedium
+                                                              ?.copyWith(
+                                                                color:
+                                                                    isSelected
+                                                                    ? kPrimaryColor
+                                                                    : kDarkWhiteColor500,
+                                                              ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                );
+                                              }).toList(),
+                                        ),
+
+                                        // Hidden field to keep form validation behavior
+                                        Offstage(
+                                          offstage: true,
+                                          child: BorderlessTextField(
+                                            controller: typeController,
+                                            enabled: false,
+                                            validator: (String? value) {
+                                              if (value.isBlank) {
+                                                return LocaleKeys
+                                                    .select_request_type
+                                                    .tr();
+                                              }
+                                              return null;
+                                            },
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  },
                                 ),
                                 verticalSpace,
 

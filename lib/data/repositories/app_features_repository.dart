@@ -40,7 +40,7 @@ final class AppFeaturesRepository {
   /// Returns true when the given feature flag is enabled. Defaults to false.
   bool _isEnabled(String featureKey) => _features[featureKey] ?? false;
 
+  bool get isAutoSendInvoiceEnabled => _isEnabled('auto_send_invoice');
 
-  bool get isAutoSendInvoiceEnabled =>
-      _isEnabled('auto_send_invoice');
+  bool get isHelpCenterEnabled => _isEnabled('help_center');
 }

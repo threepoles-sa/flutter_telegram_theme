@@ -14,6 +14,7 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/app_features_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
@@ -60,6 +61,8 @@ class ListsView extends StatelessWidget {
 
   final BiometricAuthHelper _bioAuth = BiometricAuthHelper();
   final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  final AppFeaturesRepository _appFeaturesRepository =
+      AppFeaturesRepository();
   final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
       ? GetIt.I<EventSender>()
       : null;
@@ -648,6 +651,8 @@ class ListsView extends StatelessWidget {
                               const TermsAndConditionsRoute(),
                             ),
                           ),
+
+                          if(_appFeaturesRepository.isHelpCenterEnabled)
                           PatternGridTile(
                             icon: Icons.help_outline,
                             title: LocaleKeys.help_center.tr(),
