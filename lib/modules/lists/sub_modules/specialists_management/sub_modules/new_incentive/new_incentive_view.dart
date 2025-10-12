@@ -89,6 +89,74 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
     }
   }
 
+  Widget _buildTypeOption({
+    required BuildContext context,
+    required String label,
+    required IconData icon,
+    required bool isIncentive,
+    required bool isSelected,
+    required bool isLoading,
+    required VoidCallback onTap,
+    required TextTheme textTheme,
+  }) {
+    final Color optionColor = isIncentive ? kPrimaryColor : kRedColor;
+
+    return GestureDetector(
+      onTap: isLoading ? null : onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeInOut,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? optionColor.withOpacity(0.12)
+              : Colors.grey.withOpacity(0.05),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? optionColor : Colors.grey.withOpacity(0.3),
+            width: isSelected ? 1.5 : 1,
+          ),
+          boxShadow: isSelected
+              ? <BoxShadow>[
+                  BoxShadow(
+                    color: optionColor.withOpacity(0.2),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
+        ),
+        child: Row(
+          spacing: 8,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            // Icon with animation
+            AnimatedScale(
+              scale: isSelected ? 1.1 : 1.0,
+              duration: const Duration(milliseconds: 250),
+              child: Icon(
+                isSelected ? Icons.check_circle : icon,
+                size: 32,
+                color: isSelected ? optionColor : Colors.grey,
+              ),
+            ),
+            
+            // Label
+            Text(
+              label,
+              style: textTheme.titleMedium?.copyWith(
+                color: isSelected ? optionColor : Colors.grey.shade700,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                fontSize: 15,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
@@ -336,151 +404,112 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                               current.requestStatus ||
                                           previous.isIncentive !=
                                               current.isIncentive,
-                                  builder: (BuildContext context, NewIncentiveState state) {
-                                    final bool loading =
-                                        state.requestStatus.isLoading;
+                                  builder:
+                                      (
+                                        BuildContext context,
+                                        NewIncentiveState state,
+                                      ) {
+                                        final bool loading =
+                                            state.requestStatus.isLoading;
 
-                                    return Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: <Widget>[
-                                        // Label
-                                        RichText(
-                                          text: TextSpan(
-                                            text: LocaleKeys.select_request_type
-                                                .tr(),
-                                            style: textFiledLabelStyle,
-                                            children: const <TextSpan>[
-                                              kMandatoryField,
-                                            ],
-                                          ),
-                                        ),
-                                        const SizedBox(height: 8),
-
-                                        // Options (tag-style)
-                                        Wrap(
-                                          spacing: 10,
-                                          runSpacing: 10,
-                                          children:
-                                              <Map<String, bool>>[
-                                                {
-                                                  LocaleKeys.incentive.tr():
-                                                      true,
-                                                },
-                                                {
-                                                  LocaleKeys.deduction.tr():
-                                                      false,
-                                                },
-                                              ].map((Map<String, bool> item) {
-                                                final String label =
-                                                    item.keys.first;
-                                                final bool value =
-                                                    item.values.first;
-                                                final bool isSelected =
-                                                    state.isIncentive == value;
-
-                                                return GestureDetector(
-                                                  onTap: loading
-                                                      ? null
-                                                      : () {
-                                                          context
-                                                              .read<
-                                                                NewIncentiveCubit
-                                                              >()
-                                                              .changeIncentiveType(
-                                                                value,
-                                                              );
-                                                          typeController.text =
-                                                              label;
-                                                          // Focus next field
-                                                          FocusScope.of(
-                                                            context,
-                                                          ).requestFocus(
-                                                            valueFocusNode,
-                                                          );
-                                                        },
-                                                  child: AnimatedContainer(
-                                                    duration: const Duration(
-                                                      milliseconds: 200,
-                                                    ),
-                                                    padding:
-                                                        const EdgeInsets.symmetric(
-                                                          horizontal: 16,
-                                                          vertical: 12,
-                                                        ),
-                                                    decoration: BoxDecoration(
-                                                      color: isSelected
-                                                          ? kPrimaryColor
-                                                                .withOpacity(
-                                                                  0.15,
-                                                                )
-                                                          : kPrimaryColor
-                                                                .withOpacity(
-                                                                  0.05,
-                                                                ),
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            8,
-                                                          ),
-                                                      border: Border.all(
-                                                        color: kPrimaryColor,
-                                                        width: 1,
-                                                      ),
-                                                    ),
-                                                    child: Row(
-                                                      mainAxisSize:
-                                                          MainAxisSize.min,
-                                                      children: <Widget>[
-                                                        if (isSelected) ...<
-                                                          Widget
-                                                        >[
-                                                          const Icon(
-                                                            Icons.check_circle,
-                                                            size: 18,
-                                                            color:
-                                                                kPrimaryColor,
-                                                          ),
-                                                          const SizedBox(
-                                                            width: 8,
-                                                          ),
-                                                        ],
-                                                        Text(
-                                                          label,
-                                                          style: textTheme
-                                                              .titleMedium
-                                                              ?.copyWith(
-                                                                color:
-                                                                    isSelected
-                                                                    ? kPrimaryColor
-                                                                    : kDarkWhiteColor500,
-                                                              ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                );
-                                              }).toList(),
-                                        ),
-
-                                        // Hidden field to keep form validation behavior
-                                        Offstage(
-                                          offstage: true,
-                                          child: BorderlessTextField(
-                                            controller: typeController,
-                                            enabled: false,
-                                            validator: (String? value) {
-                                              if (value.isBlank) {
-                                                return LocaleKeys
+                                        return Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: <Widget>[
+                                            // Label
+                                            RichText(
+                                              text: TextSpan(
+                                                text: LocaleKeys
                                                     .select_request_type
-                                                    .tr();
-                                              }
-                                              return null;
-                                            },
-                                          ),
-                                        ),
-                                      ],
-                                    );
-                                  },
+                                                    .tr(),
+                                                style: textFiledLabelStyle,
+                                                children: const <TextSpan>[
+                                                  kMandatoryField,
+                                                ],
+                                              ),
+                                            ),
+                                            const SizedBox(height: 12),
+
+                                            // Options (enhanced tag-style selector)
+                                            Row(
+                                              children: <Widget>[
+                                                // Incentive Option
+                                                Expanded(
+                                                  child: _buildTypeOption(
+                                                    context: context,
+                                                    label: LocaleKeys.incentive
+                                                        .tr(),
+                                                    icon: Icons
+                                                        .add_circle_outline,
+                                                    isIncentive: true,
+                                                    isSelected:
+                                                        state.isIncentive,
+                                                    isLoading: loading,
+                                                    onTap: () {
+                                                      context
+                                                          .read<
+                                                            NewIncentiveCubit
+                                                          >()
+                                                          .changeIncentiveType(
+                                                            true,
+                                                          );
+                                                      typeController.text =
+                                                          LocaleKeys.incentive
+                                                              .tr();
+                                                    },
+                                                    textTheme: textTheme,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 12),
+                                                // Deduction Option
+                                                Expanded(
+                                                  child: _buildTypeOption(
+                                                    context: context,
+                                                    label: LocaleKeys.deduction
+                                                        .tr(),
+                                                    icon: Icons
+                                                        .remove_circle_outline,
+                                                    isIncentive: false,
+                                                    isSelected:
+                                                        !state.isIncentive,
+                                                    isLoading: loading,
+                                                    onTap: () {
+                                                      context
+                                                          .read<
+                                                            NewIncentiveCubit
+                                                          >()
+                                                          .changeIncentiveType(
+                                                            false,
+                                                          );
+                                                      typeController.text =
+                                                          LocaleKeys.deduction
+                                                              .tr();
+                                                    },
+                                                    textTheme: textTheme,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+
+                                            // Hidden field to keep form validation behavior
+                                            Offstage(
+                                              offstage: true,
+                                              child: BorderlessTextField(
+                                                controller: typeController,
+                                                enabled: false,
+                                                validator: (String? value) {
+                                                  if (value.isBlank) {
+                                                    return LocaleKeys
+                                                        .select_request_type
+                                                        .tr();
+                                                  }
+                                                  return null;
+                                                },
+                                              ),
+                                            ),
+                                          ],
+                                        );
+                                      },
                                 ),
                                 verticalSpace,
 
