@@ -29,7 +29,9 @@ class SmallSpecialistCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Skeletonizer(
+  Widget build(BuildContext context) => Stack(
+    children: <Widget>[
+      Skeletonizer(
         enabled: isShimmer,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -51,79 +53,85 @@ class SmallSpecialistCard extends StatelessWidget {
                 borderRadius: kDefaultRadius,
               ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                // Image & status & country flag
-                Stack(
-                  alignment: Alignment.center,
-                  children: <Widget>[
-                    CircleAvatar(
-                      radius: 24,
-                      backgroundColor: kWhiteColor100,
-                      backgroundImage: specialist.imgUrl.isBlank
-                          ? isSalon
-                              ? kSalonPlaceholder.image
-                              : kPersonPlaceholder.image
-                          : CachedNetworkImageProvider(specialist.imgUrl!),
-                    ),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  // Image & status & country flag
+                  Stack(
+                    alignment: Alignment.center,
+                    children: <Widget>[
+                      CircleAvatar(
+                        radius: 24,
+                        backgroundColor: kWhiteColor100,
+                        backgroundImage: specialist.imgUrl.isBlank
+                            ? isSalon
+                                  ? kSalonPlaceholder.image
+                                  : kPersonPlaceholder.image
+                            : CachedNetworkImageProvider(specialist.imgUrl!),
+                      ),
 
-                    // Status
-                    Positioned(
-                      top: 0,
-                      right: 0,
-                      child: Skeleton.shade(
-                        child: Container(
-                          width: 14,
-                          height: 14,
-                          decoration: ShapeDecoration(
-                            color: specialist.isActivated
-                                ? kGreenColor
-                                : kGrayColor,
-                            shape: const OvalBorder(
-                              side: BorderSide(width: 2, color: kWhiteColor),
+                      // Status
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: Skeleton.shade(
+                          child: Container(
+                            width: 14,
+                            height: 14,
+                            decoration: ShapeDecoration(
+                              color: specialist.isActivated
+                                  ? kGreenColor
+                                  : kGrayColor,
+                              shape: const OvalBorder(
+                                side: BorderSide(width: 2, color: kWhiteColor),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
 
-                    // Country flag
-                    if (!specialist.nationality.isBlank)
-                      Positioned(
-                        bottom: 4,
-                        left: 0,
-                        child: Skeleton.shade(
-                          child: Flag.fromString(
-                            specialist.nationality ?? '',
-                            width: 20,
-                            height: 12,
-                            fit: BoxFit.fill,
-                            borderRadius: 1,
+                      // Country flag
+                      if (!specialist.nationality.isBlank)
+                        Positioned(
+                          bottom: 4,
+                          left: 0,
+                          child: Skeleton.shade(
+                            child: Flag.fromString(
+                              specialist.nationality ?? '',
+                              width: 20,
+                              height: 12,
+                              fit: BoxFit.fill,
+                              borderRadius: 1,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
-                ),
+                    ],
+                  ),
 
-                // Name
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      specialist.name,
-                      style: context.textTheme.titleSmall
-                          ?.copyWith(color: kGrayColor),
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
+                  // Name
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        specialist.name,
+                        style: context.textTheme.titleSmall?.copyWith(
+                          color: kGrayColor,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
-      );
+      ),
+      if (isSelected) Checkbox(value: true, onChanged: (bool? value) {}),
+    ],
+  );
 }

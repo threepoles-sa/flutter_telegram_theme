@@ -381,19 +381,23 @@ final class NewReservationHelpers {
         },
       );
     } else {
-      if (outerContext.mounted) {
-        await handleConfirmedReservation(
-          context: outerContext,
-          reservation: createdReservation,
-          appRouter: appRouter,
-          onReservationCreated: onReservationCreated,
-          currency: currency,
-          specialist: specialist,
-        );
+      if (!flowCompleter.isCompleted) {
+        flowCompleter.complete(outerContext.mounted);
       }
 
-      if (!flowCompleter.isCompleted) {
-        flowCompleter.complete(true);
+      if (outerContext.mounted) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          if (outerContext.mounted) {
+            await handleConfirmedReservation(
+              context: outerContext,
+              reservation: createdReservation,
+              appRouter: appRouter,
+              onReservationCreated: onReservationCreated,
+              currency: currency,
+              specialist: specialist,
+            );
+          }
+        });
       }
     }
 

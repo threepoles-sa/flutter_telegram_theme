@@ -1079,6 +1079,7 @@ abstract class  LocaleKeys {
   static const smart_pay_credit_only = 'smart_pay_credit_only';
   static const connecting = 'connecting';
   static const smart_pay_inactive_for_your_salon = 'smart_pay_inactive_for_your_salon';
+  static const click_here_to_activate = 'click_here_to_activate';
   static const in_use = 'in_use';
   static const connect = 'connect';
   static const this_device_in_use_error = 'this_device_in_use_error';

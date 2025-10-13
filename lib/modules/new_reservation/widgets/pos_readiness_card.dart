@@ -109,8 +109,9 @@ class PosReadinessCard extends StatelessWidget {
                       _buildIssueChip(
                         context,
                         icon: Icons.account_circle,
-                        title: LocaleKeys.smart_pay_inactive_for_your_salon
-                            .tr(),
+                        title: isCurrentUserAdmin
+                            ? '${LocaleKeys.smart_pay_inactive_for_your_salon.tr()} ${LocaleKeys.click_here_to_activate.tr()}'
+                            : LocaleKeys.smart_pay_inactive_for_your_salon.tr(),
                         onTap: isCurrentUserAdmin
                             ? () => context.router.push(
                                 PosManagementRoute(
