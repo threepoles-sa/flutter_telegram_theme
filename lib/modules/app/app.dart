@@ -141,24 +141,56 @@ class _MyAppState extends State<MyApp> {
               DeeplinkHandler.handleDeeplink(deepLink),
         ),
         builder: (BuildContext context, Widget? child) =>
-            ResponsiveBreakpoints.builder(
-              child: MaxWidthBox(
-                maxWidth: 1920,
-                child: Builder(
-                  builder: (BuildContext context) =>
-                      BouncingScrollWrapper.builder(
+            Container(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              child: ResponsiveBreakpoints.builder(
+                child: MaxWidthBox(
+                  maxWidth: 1920,
+                  child: Builder(
+                    builder: (BuildContext context) => ResponsiveScaledBox(
+                      width: ResponsiveValue<double?>(
+                        context,
+                        conditionalValues: <Condition<double?>>[
+                          const Condition<double?>.equals(
+                            name: MOBILE,
+                            value: 450,
+                          ),
+                          const Condition<double?>.between(
+                            start: 451,
+                            end: 800,
+                            value: 800,
+                          ),
+                          const Condition<double?>.between(
+                            start: 801,
+                            end: 1200,
+                            value: 1200,
+                          ),
+                          const Condition<double?>.between(
+                            start: 1201,
+                            end: 1920,
+                            value: 1920,
+                          ),
+                          const Condition<double?>.largerThan(
+                            name: '4K',
+                            value: 1920,
+                          ),
+                        ],
+                      ).value,
+                      child: BouncingScrollWrapper.builder(
                         context,
                         child!,
                         dragWithMouse: kIsWeb ? true : false,
                       ),
+                    ),
+                  ),
                 ),
+                breakpoints: <Breakpoint>[
+                  const Breakpoint(start: 0, end: 450, name: MOBILE),
+                  const Breakpoint(start: 451, end: 800, name: TABLET),
+                  const Breakpoint(start: 801, end: 1920, name: DESKTOP),
+                  const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
+                ],
               ),
-              breakpoints: <Breakpoint>[
-                const Breakpoint(start: 0, end: 450, name: MOBILE),
-                const Breakpoint(start: 451, end: 800, name: TABLET),
-                const Breakpoint(start: 801, end: 1920, name: DESKTOP),
-                const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
-              ],
             ),
       ),
     );
