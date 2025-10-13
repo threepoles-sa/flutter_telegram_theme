@@ -4,7 +4,7 @@ description: A new Flutter project.
 # Prevent accidental publishing to pub.dev.
 publish_to: "none"
 
-version: 1.6.1+121
+version: 1.6.2+122
 
 environment:
   sdk: ">=3.8.0 <4.0.0"
