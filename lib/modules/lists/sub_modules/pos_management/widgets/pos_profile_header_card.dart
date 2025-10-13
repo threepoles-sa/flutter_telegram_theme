@@ -52,8 +52,8 @@ class PosProfileHeaderCard extends StatelessWidget {
           children: <Widget>[
             profile == null
                 ?
-                // No profile configured
-                Container(
+                  // No profile configured
+                  Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
@@ -101,9 +101,7 @@ class PosProfileHeaderCard extends StatelessWidget {
                                 size: 16,
                                 color: kWhiteColor,
                               ),
-                              Text(
-                                LocaleKeys.submit_request.tr(),
-                              ),
+                              Text(LocaleKeys.submit_request.tr()),
                             ],
                           ),
                         ),
@@ -111,8 +109,8 @@ class PosProfileHeaderCard extends StatelessWidget {
                     ),
                   )
                 :
-                // Profile configured
-                Card(
+                  // Profile configured
+                  Card(
                     margin: EdgeInsets.zero,
                     child: Padding(
                       padding: const EdgeInsets.all(20),
@@ -146,8 +144,9 @@ class PosProfileHeaderCard extends StatelessWidget {
                                     vertical: 8,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: _getStatusColor(profile!.status)
-                                        .withOpacity(0.1),
+                                    color: _getStatusColor(
+                                      profile!.status,
+                                    ).withOpacity(0.1),
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
                                       color: _getStatusColor(profile!.status),
@@ -165,8 +164,9 @@ class PosProfileHeaderCard extends StatelessWidget {
                                       Text(
                                         _getStatusText(profile!.status),
                                         style: textTheme.bodyMedium?.copyWith(
-                                          color:
-                                              _getStatusColor(profile!.status),
+                                          color: _getStatusColor(
+                                            profile!.status,
+                                          ),
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
@@ -186,45 +186,44 @@ class PosProfileHeaderCard extends StatelessWidget {
                           //   ),
 
                           // Phone number
-                            Row(
-                              spacing: 8,
-                              children: <Widget>[
-                                const Icon(
-                                  Icons.mobile_friendly,
-                                  color: kPrimaryColor,
-                                ),
-                                Flexible(
-                                  child: RichText(
-                                    softWrap: true,
-                                    text: TextSpan(
-                                      children: <InlineSpan>[
-                                        WidgetSpan(
-                                          child: Directionality(
-                                            textDirection: TextDirection.ltr,
-                                            child: Text(
-                                              phoneNumber
-                                                  .formatPhoneNumber,
-                                              style: textTheme.bodyMedium
-                                                  ?.copyWith(
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                            ),
+                          Row(
+                            spacing: 8,
+                            children: <Widget>[
+                              const Icon(
+                                Icons.mobile_friendly,
+                                color: kPrimaryColor,
+                              ),
+                              Flexible(
+                                child: RichText(
+                                  softWrap: true,
+                                  text: TextSpan(
+                                    children: <InlineSpan>[
+                                      WidgetSpan(
+                                        child: Directionality(
+                                          textDirection: TextDirection.ltr,
+                                          child: Text(
+                                            phoneNumber.formatPhoneNumber,
+                                            style: textTheme.bodyMedium
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w500,
+                                                ),
                                           ),
                                         ),
-                                        TextSpan(
-                                          text:
-                                              '  (${LocaleKeys.used_for_authenticating_pos.tr()})',
-                                          style: textTheme.bodySmall?.copyWith(
-                                            fontStyle: FontStyle.italic,
-                                            color: kGrayColor500,
-                                          ),
+                                      ),
+                                      TextSpan(
+                                        text:
+                                            '  (${LocaleKeys.used_for_authenticating_pos.tr()})',
+                                        style: textTheme.bodySmall?.copyWith(
+                                          fontStyle: FontStyle.italic,
+                                          color: kGrayColor500,
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
+                          ),
 
                           if (profile != null)
                             Column(
@@ -242,11 +241,11 @@ class PosProfileHeaderCard extends StatelessWidget {
                                       child: Text(
                                         supportsNearPay
                                             ? LocaleKeys
-                                                .this_device_supports_pos
-                                                .tr()
+                                                  .this_device_supports_pos
+                                                  .tr()
                                             : LocaleKeys
-                                                .this_device_not_supports_pos
-                                                .tr(),
+                                                  .this_device_not_supports_pos
+                                                  .tr(),
                                         style: textTheme.bodyMedium?.copyWith(
                                           fontWeight: FontWeight.w600,
                                           color: supportsNearPay
@@ -289,8 +288,8 @@ class PosProfileHeaderCard extends StatelessWidget {
                                                     .tr(),
                                                 style: textTheme.bodySmall
                                                     ?.copyWith(
-                                                  color: kGrayColor500,
-                                                ),
+                                                      color: kGrayColor500,
+                                                    ),
                                               ),
                                             ],
                                           ),
@@ -309,8 +308,8 @@ class PosProfileHeaderCard extends StatelessWidget {
                                                 LocaleKeys.nfc_required.tr(),
                                                 style: textTheme.bodySmall
                                                     ?.copyWith(
-                                                  color: kGrayColor500,
-                                                ),
+                                                      color: kGrayColor500,
+                                                    ),
                                               ),
                                             ],
                                           ),
@@ -331,8 +330,8 @@ class PosProfileHeaderCard extends StatelessWidget {
                                                     .tr(),
                                                 style: textTheme.bodySmall
                                                     ?.copyWith(
-                                                  color: kGrayColor500,
-                                                ),
+                                                      color: kGrayColor500,
+                                                    ),
                                               ),
                                             ],
                                           ),
@@ -353,8 +352,8 @@ class PosProfileHeaderCard extends StatelessWidget {
                                                     .tr(),
                                                 style: textTheme.bodySmall
                                                     ?.copyWith(
-                                                  color: kGrayColor500,
-                                                ),
+                                                      color: kGrayColor500,
+                                                    ),
                                               ),
                                             ],
                                           ),
@@ -378,9 +377,7 @@ class PosProfileHeaderCard extends StatelessWidget {
                                             size: 16,
                                             color: kWhiteColor,
                                           ),
-                                          Text(
-                                            LocaleKeys.submit_request.tr(),
-                                          ),
+                                          Text(LocaleKeys.submit_request.tr()),
                                         ],
                                       ),
                                     ),
