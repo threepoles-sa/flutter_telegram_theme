@@ -69,16 +69,14 @@ class _FeedbackViewState extends State<FeedbackView> {
     try {
       final dynamic decoded = json.decode(fiderConfigRaw);
       if (decoded is Map<String, dynamic>) {
-        if (decoded is Map<String, dynamic>) {
-          if (decoded.containsKey('fider_url') &&
-              decoded['fider_url'] is String) {
-            final String value = decoded['fider_url'] as String;
-            if (value.isNotEmpty) fiderBaseUrl = value;
-          }
-          if (decoded.containsKey('key') && decoded['key'] is String) {
-            final String value = decoded['key'] as String;
-            if (value.isNotEmpty) fiderApiKey = value;
-          }
+        if (decoded.containsKey('fider_url') &&
+            decoded['fider_url'] is String) {
+          final String value = decoded['fider_url'] as String;
+          if (value.isNotEmpty) fiderBaseUrl = value;
+        }
+        if (decoded.containsKey('key') && decoded['key'] is String) {
+          final String value = decoded['key'] as String;
+          if (value.isNotEmpty) fiderApiKey = value;
         }
       }
     } catch (e) {
@@ -242,7 +240,8 @@ class _FeedbackViewState extends State<FeedbackView> {
                   state.requestStatus == RequestStatus.loading;
               final bool hasFilters =
                   state.selectedTagSlugs.isNotEmpty ||
-                  state.searchQuery.isNotEmpty;
+                  state.searchQuery.isNotEmpty ||
+                  (state.viewOption != FiderViewOption.mostWanted);
 
               return Column(
                 children: <Widget>[
