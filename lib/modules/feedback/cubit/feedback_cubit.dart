@@ -114,7 +114,7 @@ class FeedbackCubit extends Cubit<FeedbackState> {
       state.copyWith(
         selectedTagSlugs: <String>[],
         searchQuery: '',
-        viewOption: null,
+        viewOption: FiderViewOption.mostWanted,
       ),
     );
     // loadPosts();
