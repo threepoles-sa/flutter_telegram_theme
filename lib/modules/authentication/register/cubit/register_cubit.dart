@@ -201,6 +201,7 @@ class RegisterCubit extends Cubit<RegisterState> {
       final Map<String, dynamic> requestBody = <String, dynamic>{
         'mobile_number': state.phoneNumber,
         'mobile_country_code': state.selectedCountry.phoneCode,
+        'country_code': state.selectedCountry.countryCode,
         'password': state.password,
         'name': state.salonName,
         'salon': state.salonName,
