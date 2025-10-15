@@ -15,9 +15,10 @@ import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:three_poles_core_app/helper/app_permission_helper.dart';
 
 @RoutePage()
-class PlacePickerView extends StatelessWidget {
+class PlacePickerView extends StatefulWidget {
   final LatLng? initialPosition;
   final bool isPickOpeningHours;
   final void Function(Map<String, dynamic> result)? onPlacePicked;
@@ -28,6 +29,20 @@ class PlacePickerView extends StatelessWidget {
     this.isPickOpeningHours = false,
     this.onPlacePicked,
   });
+
+  @override
+  State<PlacePickerView> createState() => _PlacePickerViewState();
+}
+
+class _PlacePickerViewState extends State<PlacePickerView> {
+  @override
+  void initState() {
+    super.initState();
+
+    AppPermissionHelper.requestPermission(
+      appPermission: AppPermission.location,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,16 +96,14 @@ class PlacePickerView extends StatelessWidget {
         ? 'https://cors-anywhere.herokuapp.com/https://maps.googleapis.com/maps/api/'
         : 'https://maps.googleapis.com/maps/api/';
     return Scaffold(
-      appBar: AppBar(
-        title: Text(LocaleKeys.pick_the_place.tr()),
-      ),
+      appBar: AppBar(title: Text(LocaleKeys.pick_the_place.tr())),
       body: SafeArea(
         child: PlacePicker(
           mapsBaseUrl: mapsBaseUrl,
           apiKey: Env.googleMapsApiKey,
           enableNearbyPlaces: false,
           initialLocation:
-              initialPosition ?? const LatLng(24.713843, 46.762483),
+              widget.initialPosition ?? const LatLng(24.713843, 46.762483),
           minMaxZoomPreference: const MinMaxZoomPreference(1, 19),
           zoomGesturesEnabled: true,
           usePinPointingSearch: true,
@@ -109,6 +122,7 @@ class PlacePickerView extends StatelessWidget {
             mini: true,
           ),
           zoomControlsEnabled: false,
+          myLocationEnabled: true,
           searchInputConfig: const SearchInputConfig(
             padding: EdgeInsets.all(24),
           ),
@@ -133,17 +147,11 @@ class PlacePickerView extends StatelessWidget {
             try {
               final new_places.GoogleHTTPResponse<new_places.Place?> details =
                   await new_places.PlacesAPINew(
-                apiKey: kIsWeb
-                    ? Env.googleMapsPlacesKeyWeb
-                    : Env.googleMapsPlacesKeyAndroid,
-              ).getDetails(
-                id: pickedData.placeId ?? '',
-                allFields: true,
-              );
-              _extractOpeningHours(
-                details.body,
-                pickedWeekDays,
-              );
+                    apiKey: kIsWeb
+                        ? Env.googleMapsPlacesKeyWeb
+                        : Env.googleMapsPlacesKeyAndroid,
+                  ).getDetails(id: pickedData.placeId ?? '', allFields: true);
+              _extractOpeningHours(details.body, pickedWeekDays);
 
               GeoHasher geoHasher = GeoHasher();
               final String geohash = geoHasher.encode(
@@ -159,35 +167,40 @@ class PlacePickerView extends StatelessWidget {
                   )
                   ?.shortText;
 
-              final String? city = details.body?.addressComponents
+              final String? city =
+                  details.body?.addressComponents
                       ?.firstWhereOrNull(
                         (new_places.AddressComponent element) =>
-                            element.types
-                                ?.contains(new_places.PlaceType.locality) ==
+                            element.types?.contains(
+                              new_places.PlaceType.locality,
+                            ) ==
                             true,
                       )
                       ?.shortText ??
                   details.body?.addressComponents
                       ?.firstWhereOrNull(
                         (new_places.AddressComponent element) =>
-                            element.types?.contains(new_places
-                                .PlaceType.administrativeAreaLevel1) ==
+                            element.types?.contains(
+                              new_places.PlaceType.administrativeAreaLevel1,
+                            ) ==
                             true,
                       )
                       ?.shortText ??
                   details.body?.addressComponents
                       ?.firstWhereOrNull(
                         (new_places.AddressComponent element) =>
-                            element.types?.contains(new_places
-                                .PlaceType.administrativeAreaLevel2) ==
+                            element.types?.contains(
+                              new_places.PlaceType.administrativeAreaLevel2,
+                            ) ==
                             true,
                       )
                       ?.shortText ??
                   details.body?.addressComponents
                       ?.firstWhereOrNull(
                         (new_places.AddressComponent element) =>
-                            element.types
-                                ?.contains(new_places.PlaceType.postalTown) ==
+                            element.types?.contains(
+                              new_places.PlaceType.postalTown,
+                            ) ==
                             true,
                       )
                       ?.shortText ??
@@ -196,9 +209,10 @@ class PlacePickerView extends StatelessWidget {
               logger.i('Extracted city: $city');
 
               logger.i(
-                  'details.body?.addressComponents: ${details.body?.addressComponents}');
+                'details.body?.addressComponents: ${details.body?.addressComponents}',
+              );
 
-              onPlacePicked?.call(<String, dynamic>{
+              widget.onPlacePicked?.call(<String, dynamic>{
                 'opening_hours': pickedWeekDays,
                 'placemark': Placemark(
                   name: details.body?.displayName?.text,
@@ -313,11 +327,14 @@ class PlacePickerView extends StatelessWidget {
               List<Period> newPeriods = <Period>[
                 Period(from: _time(0, 0), to: _time(23, 59)),
               ];
-              workingDaysMap[gPeriod.open!.day!] =
-                  dayState.copyWith(periods: newPeriods, isOpen: true);
+              workingDaysMap[gPeriod.open!.day!] = dayState.copyWith(
+                periods: newPeriods,
+                isOpen: true,
+              );
             } else {
-              workingDaysMap[gPeriod.open!.day!] =
-                  dayState.copyWith(isOpen: true);
+              workingDaysMap[gPeriod.open!.day!] = dayState.copyWith(
+                isOpen: true,
+              );
             }
           }
         }
@@ -365,7 +382,8 @@ class PlacePickerView extends StatelessWidget {
                   currentPeriodEnd.minute == 59)) {
           } else {
             List<Period> newPeriods = List.from(dayState.periods);
-            bool isAddingFull24h = currentPeriodStart.hour == 0 &&
+            bool isAddingFull24h =
+                currentPeriodStart.hour == 0 &&
                 currentPeriodStart.minute == 0 &&
                 currentPeriodEnd.hour == 23 &&
                 currentPeriodEnd.minute == 59;
@@ -391,7 +409,8 @@ class PlacePickerView extends StatelessWidget {
               );
               if (!dayIsAlreadyMarked24h && !alreadyHasThisExactPeriod) {
                 newPeriods.add(
-                    Period(from: currentPeriodStart, to: currentPeriodEnd));
+                  Period(from: currentPeriodStart, to: currentPeriodEnd),
+                );
               }
             }
             workingDaysMap[currentDay] = dayState.copyWith(

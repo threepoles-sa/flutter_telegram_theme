@@ -23,6 +23,7 @@ import 'package:salon_template/data/models/fider/fider_user.dart';
 import 'package:salon_template/data/models/fider/fider_view_option.dart';
 import 'package:salon_template/data/repositories/feedback_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
 import 'package:salon_template/modules/feedback/widgets/feedback_card.dart';
@@ -69,14 +70,26 @@ class _FeedbackViewState extends State<FeedbackView> {
     try {
       final dynamic decoded = json.decode(fiderConfigRaw);
       if (decoded is Map<String, dynamic>) {
-        if (decoded.containsKey('fider_url') &&
-            decoded['fider_url'] is String) {
-          final String value = decoded['fider_url'] as String;
-          if (value.isNotEmpty) fiderBaseUrl = value;
-        }
-        if (decoded.containsKey('key') && decoded['key'] is String) {
-          final String value = decoded['key'] as String;
-          if (value.isNotEmpty) fiderApiKey = value;
+        if (flavor.isProduction) {
+          if (decoded.containsKey('fider_url') &&
+              decoded['fider_url'] is String) {
+            final String value = decoded['fider_url'] as String;
+            if (value.isNotEmpty) fiderBaseUrl = value;
+          }
+          if (decoded.containsKey('key') && decoded['key'] is String) {
+            final String value = decoded['key'] as String;
+            if (value.isNotEmpty) fiderApiKey = value;
+          }
+        } else {
+          if (decoded.containsKey('fider_url_dev') &&
+              decoded['fider_url_dev'] is String) {
+            final String value = decoded['fider_url_dev'] as String;
+            if (value.isNotEmpty) fiderBaseUrl = value;
+          }
+          if (decoded.containsKey('key_dev') && decoded['key_dev'] is String) {
+            final String value = decoded['key_dev'] as String;
+            if (value.isNotEmpty) fiderApiKey = value;
+          }
         }
       }
     } catch (e) {
