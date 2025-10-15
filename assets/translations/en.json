@@ -541,7 +541,7 @@
   "november": "November",
   "december": "December",
   "error_occurred_while_saving_file": "Error occurred while saving file",
-  "login_subtitle": "To continue, please log in, start now",
+  "login_subtitle": "Specialists and supervisors can log in.",
   "send_verification_code": "Send verification code",
   "sending_verification_code": "Sending verification code...",
   "locale": "English",
@@ -1140,5 +1140,7 @@
   "years_ago": "years ago",
   "create_post": "Create Request",
   "all_posts": "All Requests",
-  "create_post_tags_required": "Please select the request type"
+  "create_post_tags_required": "Please select the request type",
+  "specialist_phone_number_usage_hint": "This phone number will be used to log in to the specialist's account in the app.",
+  "optional_email": "Email (optional)"
 }

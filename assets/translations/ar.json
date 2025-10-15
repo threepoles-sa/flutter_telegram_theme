@@ -541,7 +541,7 @@
   "november": "نوفمبر",
   "december": "ديسمبر",
   "error_occurred_while_saving_file": "حدث خطأ أثناء حفظ الملف",
-  "login_subtitle": "للمتابعة يرجي تسجيل دخولك, إبدأ الأن",
+  "login_subtitle": "يمكن تسجيل الدخول الأخصائيين، والمشرفين",
   "send_verification_code": "إرسال كود التحقق",
   "sending_verification_code": "جاري إرسال كود التحقق...",
   "locale": "العربية",
@@ -1139,5 +1139,8 @@
   "years_ago": "سنة",
   "create_post": "إنشاء طلب",
   "all_posts": "جميع الطلبات",
-  "create_post_tags_required": "الرجاء تحديد نوع الطلب"
+  "create_post_tags_required": "الرجاء تحديد نوع الطلب",
+  "specialist_phone_number_usage_hint": "سيتم استخدام رقم الهاتف هذا لتسجيل الدخول إلى حساب الأخصائي في التطبيق.",
+  "optional_email": "البريد الإلكتروني (اختياري)"
+  
 }

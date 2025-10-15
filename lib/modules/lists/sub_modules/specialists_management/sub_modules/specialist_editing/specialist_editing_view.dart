@@ -676,172 +676,236 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                           // 6- Phone number
                           Padding(
                             padding: itemPadding,
-                            child: BlocBuilder<SpecialistEditingCubit, SpecialistEditingState>(
-                              buildWhen:
-                                  (
-                                    SpecialistEditingState previous,
-                                    SpecialistEditingState current,
-                                  ) =>
-                                      previous.requestStatus !=
-                                          current.requestStatus ||
-                                      previous.selectedCountry !=
-                                          current.selectedCountry ||
-                                      previous.currentFocusNode !=
-                                          current.currentFocusNode,
-                              builder: (BuildContext context, SpecialistEditingState state) {
-                                final intl_countries.Country?
-                                selectedCountrySettings =
-                                    state.selectedCountry.intlCountry;
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                BlocBuilder<
+                                  SpecialistEditingCubit,
+                                  SpecialistEditingState
+                                >(
+                                  buildWhen:
+                                      (
+                                        SpecialistEditingState previous,
+                                        SpecialistEditingState current,
+                                      ) =>
+                                          previous.requestStatus !=
+                                              current.requestStatus ||
+                                          previous.selectedCountry !=
+                                              current.selectedCountry ||
+                                          previous.currentFocusNode !=
+                                              current.currentFocusNode,
+                                  builder:
+                                      (
+                                        BuildContext context,
+                                        SpecialistEditingState state,
+                                      ) {
+                                        final intl_countries.Country?
+                                        selectedCountrySettings =
+                                            state.selectedCountry.intlCountry;
 
-                                return Directionality(
-                                  textDirection: TextDirection.ltr,
-                                  child: BorderlessTextField(
-                                    focusNode: phoneFocusNode,
-                                    controller: phoneController,
-                                    enabled: !state.requestStatus.isLoading,
-                                    textInputAction: TextInputAction.next,
-                                    keyboardType: TextInputType.phone,
-                                    maxLength:
-                                        selectedCountrySettings?.maxLength ?? 0,
-                                    autoHideSuffix: true,
-                                    inputFormatters: kPhoneNumberFormatter,
-                                    isFocused:
-                                        state.currentFocusNode == 'phone',
-                                    errorText: LocaleKeys
-                                        .you_must_enter_the_phone_number_correctly
-                                        .tr(),
-                                    onFocus: () {
-                                      if (phoneFocusNode.hasPrimaryFocus) {
-                                        context
-                                            .read<SpecialistEditingCubit>()
-                                            .updateCurrentFocusNode('phone');
-                                      }
-                                    },
-                                    errorTextDirection: isRtl
-                                        ? TextDirection.rtl
-                                        : null,
-                                    labelWidget: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: <Widget>[
-                                        // Red asterisk
-                                        const Text(
-                                          '* ',
-                                          style: TextStyle(
-                                            color: kRedColor,
-                                            fontSize: 16,
-                                          ),
-                                        ),
-                                        Text(
-                                          LocaleKeys.phone_number.tr(),
-                                          style: textTheme.bodyLarge?.copyWith(
-                                            color: kBlackColor900,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    prefixWidget: Padding(
-                                      padding: const EdgeInsets.fromLTRB(
-                                        0,
-                                        8,
-                                        8,
-                                        8,
-                                      ),
-                                      child: IntrinsicHeight(
-                                        child: Row(
-                                          spacing: 6,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.center,
-                                          children: <Widget>[
-                                            // Dial code
-                                            BlocBuilder<
-                                              SpecialistEditingCubit,
-                                              SpecialistEditingState
-                                            >(
-                                              buildWhen:
-                                                  (
-                                                    SpecialistEditingState
-                                                    previous,
-                                                    SpecialistEditingState
-                                                    current,
-                                                  ) =>
-                                                      previous
-                                                          .selectedCountry !=
-                                                      current.selectedCountry,
-                                              builder:
-                                                  (
-                                                    BuildContext context,
-                                                    SpecialistEditingState
-                                                    state,
-                                                  ) => DialPicker(
-                                                    favoriteCountries:
-                                                        CountryPreferencesService
-                                                            .instance
-                                                            .favoriteCountries,
-                                                    listenable:
-                                                        CountryPreferencesService
-                                                            .instance,
-                                                    selectedCountry:
-                                                        state.selectedCountry,
-                                                    onSelectCountry: (Country country) {
-                                                      context
-                                                          .read<
-                                                            SpecialistEditingCubit
-                                                          >()
-                                                          .setSelectedCountry(
-                                                            country,
-                                                          );
-                                                      CountryPreferencesService
-                                                          .instance
-                                                          .moveToTop(
-                                                            country.countryCode,
-                                                          );
-                                                    },
-                                                  ),
-                                            ),
-
-                                            // Divider
-                                            const VerticalDivider(
-                                              width: 3,
-                                              endIndent: 2,
-                                              indent: 2,
-                                              color: kBlackColor,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    suffixWidget: Center(
-                                      child: phoneController.text.isNotEmpty
-                                          ? GestureDetector(
-                                              onTap: () {
-                                                phoneController.clear();
+                                        return Directionality(
+                                          textDirection: TextDirection.ltr,
+                                          child: BorderlessTextField(
+                                            focusNode: phoneFocusNode,
+                                            controller: phoneController,
+                                            enabled:
+                                                !state.requestStatus.isLoading,
+                                            textInputAction:
+                                                TextInputAction.next,
+                                            keyboardType: TextInputType.phone,
+                                            maxLength:
+                                                selectedCountrySettings
+                                                    ?.maxLength ??
+                                                0,
+                                            autoHideSuffix: true,
+                                            inputFormatters:
+                                                kPhoneNumberFormatter,
+                                            isFocused:
+                                                state.currentFocusNode ==
+                                                'phone',
+                                            errorText: LocaleKeys
+                                                .you_must_enter_the_phone_number_correctly
+                                                .tr(),
+                                            onFocus: () {
+                                              if (phoneFocusNode
+                                                  .hasPrimaryFocus) {
                                                 context
                                                     .read<
                                                       SpecialistEditingCubit
                                                     >()
-                                                    .setPhoneNumber('');
-                                              },
-                                              child: const ClearWidget(),
-                                            )
-                                          : kEmptyIcon,
-                                    ),
-                                    onChanged: (String value) => context
-                                        .read<SpecialistEditingCubit>()
-                                        .setPhoneNumber(value),
-                                    validator: (String? value) =>
-                                        FormValidator.phoneNumber(
-                                          value: value,
-                                          length:
-                                              selectedCountrySettings
-                                                  ?.maxLength ??
-                                              0,
-                                          message: LocaleKeys
-                                              .you_must_enter_the_phone_number_correctly
-                                              .tr(),
-                                        ),
+                                                    .updateCurrentFocusNode(
+                                                      'phone',
+                                                    );
+                                              }
+                                            },
+                                            errorTextDirection: isRtl
+                                                ? TextDirection.rtl
+                                                : null,
+                                            labelWidget: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: <Widget>[
+                                                // Red asterisk
+                                                const Text(
+                                                  '* ',
+                                                  style: TextStyle(
+                                                    color: kRedColor,
+                                                    fontSize: 16,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  LocaleKeys.phone_number.tr(),
+                                                  style: textTheme.bodyLarge
+                                                      ?.copyWith(
+                                                        color: kBlackColor900,
+                                                      ),
+                                                ),
+                                              ],
+                                            ),
+                                            prefixWidget: Padding(
+                                              padding:
+                                                  const EdgeInsets.fromLTRB(
+                                                    0,
+                                                    8,
+                                                    8,
+                                                    8,
+                                                  ),
+                                              child: IntrinsicHeight(
+                                                child: Row(
+                                                  spacing: 6,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.center,
+                                                  children: <Widget>[
+                                                    // Dial code
+                                                    BlocBuilder<
+                                                      SpecialistEditingCubit,
+                                                      SpecialistEditingState
+                                                    >(
+                                                      buildWhen:
+                                                          (
+                                                            SpecialistEditingState
+                                                            previous,
+                                                            SpecialistEditingState
+                                                            current,
+                                                          ) =>
+                                                              previous
+                                                                  .selectedCountry !=
+                                                              current
+                                                                  .selectedCountry,
+                                                      builder:
+                                                          (
+                                                            BuildContext
+                                                            context,
+                                                            SpecialistEditingState
+                                                            state,
+                                                          ) => DialPicker(
+                                                            favoriteCountries:
+                                                                CountryPreferencesService
+                                                                    .instance
+                                                                    .favoriteCountries,
+                                                            listenable:
+                                                                CountryPreferencesService
+                                                                    .instance,
+                                                            selectedCountry: state
+                                                                .selectedCountry,
+                                                            onSelectCountry: (Country country) {
+                                                              context
+                                                                  .read<
+                                                                    SpecialistEditingCubit
+                                                                  >()
+                                                                  .setSelectedCountry(
+                                                                    country,
+                                                                  );
+                                                              CountryPreferencesService
+                                                                  .instance
+                                                                  .moveToTop(
+                                                                    country
+                                                                        .countryCode,
+                                                                  );
+                                                            },
+                                                          ),
+                                                    ),
+
+                                                    // Divider
+                                                    const VerticalDivider(
+                                                      width: 3,
+                                                      endIndent: 2,
+                                                      indent: 2,
+                                                      color: kBlackColor,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                            suffixWidget: Center(
+                                              child:
+                                                  phoneController
+                                                      .text
+                                                      .isNotEmpty
+                                                  ? GestureDetector(
+                                                      onTap: () {
+                                                        phoneController.clear();
+                                                        context
+                                                            .read<
+                                                              SpecialistEditingCubit
+                                                            >()
+                                                            .setPhoneNumber('');
+                                                      },
+                                                      child:
+                                                          const ClearWidget(),
+                                                    )
+                                                  : kEmptyIcon,
+                                            ),
+                                            onChanged: (String value) => context
+                                                .read<SpecialistEditingCubit>()
+                                                .setPhoneNumber(value),
+                                            validator: (String? value) =>
+                                                FormValidator.phoneNumber(
+                                                  value: value,
+                                                  length:
+                                                      selectedCountrySettings
+                                                          ?.maxLength ??
+                                                      0,
+                                                  message: LocaleKeys
+                                                      .you_must_enter_the_phone_number_correctly
+                                                      .tr(),
+                                                ),
+                                          ),
+                                        );
+                                      },
+                                ),
+
+                                // Hint text below phone number
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: 8.0,
+                                    left: 16.0,
+                                    right: 16.0,
                                   ),
-                                );
-                              },
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      const Icon(
+                                        Icons.info_outline,
+                                        size: 16,
+                                        color: kGrayColor500,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Expanded(
+                                        child: Text(
+                                          LocaleKeys
+                                              .specialist_phone_number_usage_hint
+                                              .tr(),
+                                          style: textTheme.bodySmall?.copyWith(
+                                            color: kGrayColor500,
+                                            height: 1.4,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
 
@@ -894,7 +958,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                             ),
                                           ),
                                           labelWidget: Text(
-                                            LocaleKeys.email.tr(),
+                                            LocaleKeys.optional_email.tr(),
                                             style: textTheme.bodyLarge
                                                 ?.copyWith(
                                                   color: kBlackColor900,

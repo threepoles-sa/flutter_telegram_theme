@@ -13,6 +13,9 @@ class ServiceEditingState extends Equatable {
 
   final Service? originalService;
 
+  /// Track selected placeholder service key for hiding after creation
+  final String? selectedPlaceholderKey;
+
   const ServiceEditingState({
     this.image,
     this.price,
@@ -20,6 +23,7 @@ class ServiceEditingState extends Equatable {
     this.name,
     this.requestStatus = RequestStatus.initial,
     this.originalService,
+    this.selectedPlaceholderKey,
   });
 
   ServiceEditingState copyWith({
@@ -29,15 +33,17 @@ class ServiceEditingState extends Equatable {
     bool? isActive,
     RequestStatus? requestStatus,
     Service? originalService,
-  }) =>
-      ServiceEditingState(
-        image: image ?? this.image,
-        name: name ?? this.name,
-        price: price ?? this.price,
-        isActive: isActive ?? this.isActive,
-        requestStatus: requestStatus ?? this.requestStatus,
-        originalService: originalService ?? this.originalService,
-      );
+    String? selectedPlaceholderKey,
+  }) => ServiceEditingState(
+    image: image ?? this.image,
+    name: name ?? this.name,
+    price: price ?? this.price,
+    isActive: isActive ?? this.isActive,
+    requestStatus: requestStatus ?? this.requestStatus,
+    originalService: originalService ?? this.originalService,
+    selectedPlaceholderKey:
+        selectedPlaceholderKey ?? this.selectedPlaceholderKey,
+  );
 
   bool get isThereAnyChanges {
     if (originalService == null) {
@@ -57,11 +63,12 @@ class ServiceEditingState extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-        image,
-        name,
-        price,
-        isActive,
-        requestStatus,
-        originalService,
-      ];
+    image,
+    name,
+    price,
+    isActive,
+    requestStatus,
+    originalService,
+    selectedPlaceholderKey,
+  ];
 }

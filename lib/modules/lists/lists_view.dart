@@ -61,8 +61,7 @@ class ListsView extends StatelessWidget {
 
   final BiometricAuthHelper _bioAuth = BiometricAuthHelper();
   final ShareekEventTags _eventTags = ShareekEventTags.instance;
-  final AppFeaturesRepository _appFeaturesRepository =
-      AppFeaturesRepository();
+  final AppFeaturesRepository _appFeaturesRepository = AppFeaturesRepository();
   final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
       ? GetIt.I<EventSender>()
       : null;
@@ -652,12 +651,12 @@ class ListsView extends StatelessWidget {
                             ),
                           ),
 
-                          if(_appFeaturesRepository.isHelpCenterEnabled)
-                          PatternGridTile(
-                            icon: Icons.help_outline,
-                            title: LocaleKeys.help_center.tr(),
-                            onTap: () => context.pushRoute(HelpCenterRoute()),
-                          ),
+                          if (_appFeaturesRepository.isHelpCenterEnabled)
+                            PatternGridTile(
+                              icon: Icons.help_outline,
+                              title: LocaleKeys.help_center.tr(),
+                              onTap: () => context.pushRoute(HelpCenterRoute()),
+                            ),
                         ],
                       ),
                     ),
@@ -896,6 +895,7 @@ class _SetupSegmentsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isRtl = context.isRtl;
     List<_SegmentMeta> metas = <_SegmentMeta>[
       _SegmentMeta(LocaleKeys.specialists.tr(), isSpecialistsCompleted),
       _SegmentMeta(LocaleKeys.services.tr(), isServicesCompleted),
@@ -928,7 +928,8 @@ class _SetupSegmentsRow extends StatelessWidget {
                       key: ValueKey<String>('seg_$i-${metas[i].done}'),
                       duration: const Duration(milliseconds: 300),
                       curve: Curves.easeInOut,
-                      left: i * (adjustedWidth + gap),
+                      left: isRtl ? null : i * (adjustedWidth + gap),
+                      right: isRtl ? i * (adjustedWidth + gap) : null,
                       width: adjustedWidth,
                       top: 0,
                       height: 14,
