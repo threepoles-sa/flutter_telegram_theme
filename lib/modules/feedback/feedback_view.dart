@@ -634,6 +634,18 @@ class _FeedbackViewState extends State<FeedbackView> {
                 padding: const EdgeInsets.symmetric(vertical: 20),
                 physics: const BouncingScrollPhysics(),
                 children: <Widget>[
+                  // Most Wanted
+                  _buildOrderOption(
+                    localSelectedView,
+                    FiderViewOption.mostWanted,
+                    (FiderViewOption? value) {
+                      setState(() {
+                        localSelectedView = value;
+                      });
+                    },
+                    textTheme,
+                  ),
+
                   // Recent
                   _buildOrderOption(localSelectedView, FiderViewOption.recent, (
                     FiderViewOption? value,
@@ -647,18 +659,6 @@ class _FeedbackViewState extends State<FeedbackView> {
                   _buildOrderOption(
                     localSelectedView,
                     FiderViewOption.myVotes,
-                    (FiderViewOption? value) {
-                      setState(() {
-                        localSelectedView = value;
-                      });
-                    },
-                    textTheme,
-                  ),
-
-                  // Most Wanted
-                  _buildOrderOption(
-                    localSelectedView,
-                    FiderViewOption.mostWanted,
                     (FiderViewOption? value) {
                       setState(() {
                         localSelectedView = value;
