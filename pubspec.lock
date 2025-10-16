@@ -389,10 +389,10 @@ packages:
     dependency: transitive
     description:
       name: copy_with_extension
-      sha256: "0447e5ea09845b275fbeaa7605bc85e74da759788678760b2a6c4e06ca622410"
+      sha256: c9e09bce2fee69729ea55dbd55f7150d4cf6f7e55461091a02839c21346f1b95
       url: "https://pub.dev"
     source: hosted
-    version: "6.0.1"
+    version: "10.0.1"
   country_picker:
     dependency: "direct main"
     description:
@@ -1199,10 +1199,10 @@ packages:
     dependency: "direct main"
     description:
       name: google_maps_apis
-      sha256: "24b2242a663c0ff79cbd2e99f7a267f28e694d00f112b4391889816854bf8635"
+      sha256: cc56434c3a4d6dbbd551ed28f8ecb637044548e42e6444dc7ce30470b6923e39
       url: "https://pub.dev"
     source: hosted
-    version: "3.0.1"
+    version: "4.0.0"
   google_maps_flutter:
     dependency: "direct main"
     description:
@@ -2084,10 +2084,10 @@ packages:
     dependency: transitive
     description:
       name: retrofit
-      sha256: "699cf44ec6c7fc7d248740932eca75d334e36bdafe0a8b3e9ff93100591c8a25"
+      sha256: be571b11e3d7c62d0894fc193d1199864f761fc84bf8ccca5efe0bb0b6b0c38b
       url: "https://pub.dev"
     source: hosted
-    version: "4.7.2"
+    version: "4.7.3"
   rxdart:
     dependency: transitive
     description:

@@ -716,11 +716,9 @@ class _FeedbackViewState extends State<FeedbackView> {
                   Expanded(
                     flex: 2,
                     child: ElevatedButton(
-                      onPressed: () {
-                        setState(() {
-                          localSelectedView = null;
-                        });
-                      },
+                      onPressed: () => setState(
+                        () => localSelectedView = FiderViewOption.mostWanted,
+                      ),
                       style: kElevatedOutlinedButtonTheme,
                       child: Text(
                         LocaleKeys.reset.tr(),
