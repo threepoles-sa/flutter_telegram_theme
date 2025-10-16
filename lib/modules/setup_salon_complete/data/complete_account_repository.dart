@@ -30,6 +30,7 @@ class CompleteAccountRepository {
     PlatformFile? logo,
     PlatformFile? commercialRegister,
     String? password,
+    String? referralCode,
   }) async {
     try {
       MultipartFile? salonLogoFile;
@@ -55,6 +56,8 @@ class CompleteAccountRepository {
         },
         'currency': currencyCode,
         if (password?.isNotEmpty ?? false) 'password': password,
+        if (referralCode?.trim().isNotEmpty ?? false)
+          'referral_code': referralCode!.trim(),
         if (placeGeometry != null)
           'location':
               '${placeGeometry.latitude},${placeGeometry.longitude},${placeGeometry.geohash},${placeGeometry.countryCode},${placeGeometry.cityCode},${placeGeometry.addressAr?.replaceAll(',', ' ')}',

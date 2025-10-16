@@ -109,6 +109,95 @@ class CompleteAccountRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [CreatePostView]
+class CreatePostRoute extends PageRouteInfo<CreatePostRouteArgs> {
+  CreatePostRoute({
+    Key? key,
+    dynamic Function()? onPostCreated,
+    FeedbackRepository? feedbackRepository,
+    FeedbackCubit? feedbackCubit,
+    List<PageRouteInfo>? children,
+  }) : super(
+         CreatePostRoute.name,
+         args: CreatePostRouteArgs(
+           key: key,
+           onPostCreated: onPostCreated,
+           feedbackRepository: feedbackRepository,
+           feedbackCubit: feedbackCubit,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'CreatePostRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<CreatePostRouteArgs>(
+        orElse: () => const CreatePostRouteArgs(),
+      );
+      return CreatePostView(
+        key: args.key,
+        onPostCreated: args.onPostCreated,
+        feedbackRepository: args.feedbackRepository,
+        feedbackCubit: args.feedbackCubit,
+      );
+    },
+  );
+}
+
+class CreatePostRouteArgs {
+  const CreatePostRouteArgs({
+    this.key,
+    this.onPostCreated,
+    this.feedbackRepository,
+    this.feedbackCubit,
+  });
+
+  final Key? key;
+
+  final dynamic Function()? onPostCreated;
+
+  final FeedbackRepository? feedbackRepository;
+
+  final FeedbackCubit? feedbackCubit;
+
+  @override
+  String toString() {
+    return 'CreatePostRouteArgs{key: $key, onPostCreated: $onPostCreated, feedbackRepository: $feedbackRepository, feedbackCubit: $feedbackCubit}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! CreatePostRouteArgs) return false;
+    return key == other.key &&
+        feedbackRepository == other.feedbackRepository &&
+        feedbackCubit == other.feedbackCubit;
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^ feedbackRepository.hashCode ^ feedbackCubit.hashCode;
+}
+
+/// generated route for
+/// [FeedbackView]
+class FeedbackRoute extends PageRouteInfo<void> {
+  const FeedbackRoute({List<PageRouteInfo>? children})
+    : super(FeedbackRoute.name, initialChildren: children);
+
+  static const String name = 'FeedbackRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const FeedbackView();
+    },
+  );
+}
+
+/// generated route for
 /// [FinancialHistoryView]
 class FinancialHistoryRoute extends PageRouteInfo<FinancialHistoryRouteArgs> {
   FinancialHistoryRoute({
@@ -1052,6 +1141,87 @@ class PosManagementRouteArgs {
 
   @override
   int get hashCode => key.hashCode;
+}
+
+/// generated route for
+/// [PostDetailsView]
+class PostDetailsRoute extends PageRouteInfo<PostDetailsRouteArgs> {
+  PostDetailsRoute({
+    required FiderPost post,
+    dynamic Function()? onPostUpdated,
+    FeedbackRepository? feedbackRepository,
+    FeedbackCubit? feedbackCubit,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         PostDetailsRoute.name,
+         args: PostDetailsRouteArgs(
+           post: post,
+           onPostUpdated: onPostUpdated,
+           feedbackRepository: feedbackRepository,
+           feedbackCubit: feedbackCubit,
+           key: key,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'PostDetailsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<PostDetailsRouteArgs>();
+      return PostDetailsView(
+        post: args.post,
+        onPostUpdated: args.onPostUpdated,
+        feedbackRepository: args.feedbackRepository,
+        feedbackCubit: args.feedbackCubit,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class PostDetailsRouteArgs {
+  const PostDetailsRouteArgs({
+    required this.post,
+    this.onPostUpdated,
+    this.feedbackRepository,
+    this.feedbackCubit,
+    this.key,
+  });
+
+  final FiderPost post;
+
+  final dynamic Function()? onPostUpdated;
+
+  final FeedbackRepository? feedbackRepository;
+
+  final FeedbackCubit? feedbackCubit;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'PostDetailsRouteArgs{post: $post, onPostUpdated: $onPostUpdated, feedbackRepository: $feedbackRepository, feedbackCubit: $feedbackCubit, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PostDetailsRouteArgs) return false;
+    return post == other.post &&
+        feedbackRepository == other.feedbackRepository &&
+        feedbackCubit == other.feedbackCubit &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode =>
+      post.hashCode ^
+      feedbackRepository.hashCode ^
+      feedbackCubit.hashCode ^
+      key.hashCode;
 }
 
 /// generated route for

@@ -19,59 +19,58 @@ part 'opening_hours_state.dart';
 class OpeningHoursCubit extends Cubit<OpeningHoursState> {
   final SalonRepository _salonRepository;
 
-  OpeningHoursCubit(
-    this._salonRepository, {
-    required List<WeekDay> weekDays,
-  }) : super(
-          OpeningHoursState(
-            weekDays: weekDays.isNotEmpty
-                ? weekDays
-                : <WeekDay>[
-                    const WeekDay(
-                      index: 0,
-                      name: LocaleKeys.sunday,
-                      periods: <Period>[],
-                    ),
-                    const WeekDay(
-                      index: 1,
-                      name: LocaleKeys.monday,
-                      periods: <Period>[],
-                    ),
-                    const WeekDay(
-                      index: 2,
-                      name: LocaleKeys.tuesday,
-                      periods: <Period>[],
-                    ),
-                    const WeekDay(
-                      index: 3,
-                      name: LocaleKeys.wednesday,
-                      periods: <Period>[],
-                    ),
-                    const WeekDay(
-                      index: 4,
-                      name: LocaleKeys.thursday,
-                      periods: <Period>[],
-                    ),
-                    const WeekDay(
-                      index: 5,
-                      name: LocaleKeys.friday,
-                      periods: <Period>[],
-                    ),
-                    const WeekDay(
-                      index: 6,
-                      name: LocaleKeys.saturday,
-                      periods: <Period>[],
-                    ),
-                  ],
-            originalWeekDays:
-                weekDays.isNotEmpty ? List<WeekDay>.from(weekDays) : null,
-          ),
-        );
+  OpeningHoursCubit(this._salonRepository, {required List<WeekDay> weekDays})
+    : super(
+        OpeningHoursState(
+          weekDays: weekDays.isNotEmpty
+              ? weekDays
+              : <WeekDay>[
+                  const WeekDay(
+                    index: 0,
+                    name: LocaleKeys.sunday,
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 1,
+                    name: LocaleKeys.monday,
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 2,
+                    name: LocaleKeys.tuesday,
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 3,
+                    name: LocaleKeys.wednesday,
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 4,
+                    name: LocaleKeys.thursday,
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 5,
+                    name: LocaleKeys.friday,
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 6,
+                    name: LocaleKeys.saturday,
+                    periods: <Period>[],
+                  ),
+                ],
+          originalWeekDays: weekDays.isNotEmpty
+              ? List<WeekDay>.from(weekDays)
+              : null,
+        ),
+      );
 
   Future<Either<String, List<WeekDay>>> init() async {
     // Get the current working hours from the server
-    final Either<ApiException, List<WeekDay>> result =
-        await _salonRepository.getWorkingHours();
+    final Either<ApiException, List<WeekDay>> result = await _salonRepository
+        .getWorkingHours();
 
     return result.fold(
       (ApiException l) => Left<String, List<WeekDay>>(l.message),
@@ -126,24 +125,108 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     );
   }
 
-  void addPeriod(int index, Period period) {
-    final List<WeekDay> weekDays = state.weekDays.toList();
-    final List<Period> periods = weekDays[index].periods.toList();
-    periods.add(period);
+  /// Insert a new period to the list of periods in a specific week day.
+  ///
+  /// - [index] The index of the week day in the list of week days.
+  ///
+  /// Returns an error message if the period cannot be added, null otherwise.
+  String? addPeriod(int index) {
+    final WeekDay weekDay = state.weekDays[index];
+    final DateTime now = DateTime.now();
+    final int dayOffset = index - now.weekday;
 
-    weekDays[index] = weekDays[index].copyWith(periods: periods);
+    final DateTime maxTime = DateTime(
+      now.year,
+      now.month,
+      now.day + dayOffset,
+      23,
+      59,
+    );
+
+    // Check if the last period ends at 11:59 PM
+    if (weekDay.periods.isNotEmpty &&
+        weekDay.periods.last.to.hour == 23 &&
+        weekDay.periods.last.to.minute == 59) {
+      return LocaleKeys.cannot_add_period_after_midnight.tr();
+    }
+
+    final DateTime fromTime = weekDay.periods.isEmpty
+        ? DateTime(
+            now.year,
+            now.month,
+            now.day + dayOffset,
+            now.hour,
+            now.minute,
+          )
+        : DateTime(
+            now.year,
+            now.month,
+            now.day + dayOffset,
+            weekDay.periods.last.to.hour,
+            weekDay.periods.last.to.minute,
+          ).add(const Duration(hours: 1));
+
+    // If the start time is after maxTime (crossed midnight), don't add
+    if (fromTime.isAfter(maxTime)) {
+      return LocaleKeys.cannot_add_period_after_midnight.tr();
+    }
+
+    final DateTime toTime =
+        fromTime.add(const Duration(hours: 1)).isAfter(maxTime)
+        ? maxTime
+        : fromTime.add(const Duration(hours: 1));
+
+    final Period newPeriod = Period(from: fromTime, to: toTime);
+
+    final List<Period> updatedPeriods = List<Period>.from(weekDay.periods)
+      ..add(newPeriod);
+
+    // Update all dates in periods to keep them fresh
+    for (int i = 0; i < updatedPeriods.length; i++) {
+      final Period period = updatedPeriods[i];
+      final DateTime updatedFromTime = DateTime(
+        now.year,
+        now.month,
+        now.day + dayOffset,
+        period.from.hour,
+        period.from.minute,
+      );
+      final DateTime updatedToTime = DateTime(
+        now.year,
+        now.month,
+        now.day + dayOffset,
+        period.to.hour,
+        period.to.minute,
+      );
+      updatedPeriods[i] = period.copyWith(
+        from: updatedFromTime,
+        to: updatedToTime,
+      );
+    }
+
+    final List<WeekDay> weekDays = List<WeekDay>.from(state.weekDays);
+    weekDays[index] = weekDay.copyWith(periods: updatedPeriods);
 
     emit(state.copyWith(weekDays: weekDays));
+
+    // Validate the updated week day.
+    _isWeekDayValid(weekDays[index], index);
+
+    return null; // Successfully added
   }
 
   void removePeriod({required int weekDayIndex, required int periodIndex}) {
     final List<WeekDay> weekDays = state.weekDays.toList();
-    final List<Period> periods = weekDays[weekDayIndex].periods.toList();
+    final WeekDay weekDay = weekDays[weekDayIndex];
+    final List<Period> periods = weekDay.periods.toList();
     periods.removeAt(periodIndex);
 
-    weekDays[weekDayIndex] = weekDays[weekDayIndex].copyWith(periods: periods);
+    weekDays[weekDayIndex] = weekDay.copyWith(periods: periods);
 
     emit(state.copyWith(weekDays: weekDays));
+
+    // Validate the updated week day.
+    _isWeekDayValid(weekDays[weekDayIndex], weekDayIndex);
   }
 
   void changeStatus(int index, bool status) {
@@ -173,15 +256,59 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     required DateTime time,
     required bool isFrom,
   }) {
+    // Create a copy of the current list of week days.
+    final DateTime now = DateTime.now();
     final List<WeekDay> weekDays = state.weekDays.toList();
     final WeekDay weekDay = weekDays[weekDayIndex];
     final List<Period> periods = weekDay.periods.toList();
-    periods[periodIndex] = isFrom
-        ? periods[periodIndex].copyWith(from: time)
-        : periods[periodIndex].copyWith(to: time);
+
+    // Adjust the time to the correct day.
+    final DateTime pickedDateTime = DateTime(
+      now.year,
+      now.month,
+      now.day + weekDayIndex - now.weekday,
+      time.hour,
+      time.minute,
+    );
+
+    // Create a new period with the updated time.
+    final Period newPeriod = isFrom
+        ? periods[periodIndex].copyWith(from: pickedDateTime)
+        : periods[periodIndex].copyWith(to: pickedDateTime);
+
+    // Update the period in the list of periods.
+    periods[periodIndex] = newPeriod;
+
+    // Update all dates in periods to keep them fresh.
+    for (int i = 0; i < periods.length; i++) {
+      final Period period = periods[i];
+      final DateTime fromTime = DateTime(
+        now.year,
+        now.month,
+        now.day + weekDayIndex - now.weekday,
+        period.from.hour,
+        period.from.minute,
+      );
+      final DateTime toTime = DateTime(
+        now.year,
+        now.month,
+        now.day + weekDayIndex - now.weekday,
+        period.to.hour,
+        period.to.minute,
+      );
+
+      periods[i] = period.copyWith(from: fromTime, to: toTime);
+    }
+
+    // Sort periods to ensure each period starts after the end of the previous period.
+    periods.sort((Period a, Period b) => a.from.compareTo(b.from));
+
     weekDays[weekDayIndex] = weekDay.copyWith(periods: periods);
 
     emit(state.copyWith(weekDays: weekDays));
+
+    // Validate the updated week day.
+    _isWeekDayValid(weekDays[weekDayIndex], weekDayIndex);
   }
 
   void changeFocusedDayIndex(int? index) {
@@ -211,66 +338,175 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     required Placemark address,
     required PlaceGeometry placeGeometry,
     required List<WeekDay> weekDays,
-  }) =>
-      emit(
-        state.copyWith(
-          address: address,
-          placeGeometry: placeGeometry,
-          weekDays: weekDays,
-        ),
-      );
+  }) => emit(
+    state.copyWith(
+      address: address,
+      placeGeometry: placeGeometry,
+      weekDays: weekDays,
+    ),
+  );
+
+  Map<String, dynamic> _performValidation(List<WeekDay> weekDays) {
+    final List<String> crossedPeriods = <String>[];
+    final List<String> startTimeErrorPeriods = <String>[];
+    final List<String> equalTimesPeriods = <String>[];
+    final Set<String> specificPeriodErrors = <String>{};
+    int? errorDayIndex;
+
+    // Validate the form
+    for (int weekDayIndex = 0; weekDayIndex < 7; weekDayIndex++) {
+      final List<Period> periods = weekDays[weekDayIndex].periods;
+
+      // Sort periods by start time for validation
+      final List<Period> sortedPeriods = List<Period>.from(periods);
+      sortedPeriods.sort((Period a, Period b) {
+        final int aMinutes = a.from.hour * 60 + a.from.minute;
+        final int bMinutes = b.from.hour * 60 + b.from.minute;
+        return aMinutes.compareTo(bMinutes);
+      });
+
+      // Create map to track original indices
+      final Map<Period, int> originalIndices = <Period, int>{};
+      for (int i = 0; i < periods.length; i++) {
+        originalIndices[periods[i]] = i;
+      }
+
+      for (int index = 0; index < sortedPeriods.length; index++) {
+        final Period currentPeriod = sortedPeriods[index];
+        final int originalIndex = originalIndices[currentPeriod]!;
+
+        // Check if end time is before start time (crossing midnight - not allowed)
+        if (currentPeriod.from.hour > currentPeriod.to.hour ||
+            (currentPeriod.from.hour == currentPeriod.to.hour &&
+                currentPeriod.from.minute > currentPeriod.to.minute)) {
+          startTimeErrorPeriods.add(weekDays[weekDayIndex].name);
+          specificPeriodErrors.add('${weekDayIndex}_$originalIndex');
+          errorDayIndex ??= weekDayIndex;
+        }
+
+        // Check if from and to times are equal
+        if (currentPeriod.from.hour == currentPeriod.to.hour &&
+            currentPeriod.from.minute == currentPeriod.to.minute) {
+          equalTimesPeriods.add(weekDays[weekDayIndex].name);
+          specificPeriodErrors.add('${weekDayIndex}_$originalIndex');
+          errorDayIndex ??= weekDayIndex;
+        }
+
+        // Check for overlaps with next period
+        if (index < sortedPeriods.length - 1) {
+          final Period nextPeriod = sortedPeriods[index + 1];
+          final int nextOriginalIndex = originalIndices[nextPeriod]!;
+
+          // Convert to minutes for comparison
+          final int currentEndMinutes =
+              currentPeriod.to.hour * 60 + currentPeriod.to.minute;
+          final int nextStartMinutes =
+              nextPeriod.from.hour * 60 + nextPeriod.from.minute;
+
+          // Check if current period ends after next period starts (overlap)
+          if (currentEndMinutes > nextStartMinutes) {
+            crossedPeriods.add(weekDays[weekDayIndex].name);
+            specificPeriodErrors.add('${weekDayIndex}_$originalIndex');
+            specificPeriodErrors.add('${weekDayIndex}_$nextOriginalIndex');
+            errorDayIndex ??= weekDayIndex;
+          }
+        }
+      }
+    }
+
+    return <String, dynamic>{
+      'crossedPeriods': crossedPeriods,
+      'startTimeErrors': startTimeErrorPeriods,
+      'equalTimesErrors': equalTimesPeriods,
+      'specificPeriodErrors': specificPeriodErrors,
+      'errorDayIndex': errorDayIndex,
+    };
+  }
+
+  /// Check if the week day is valid or not.
+  /// Then update the state with the new value.
+  /// It will auto validate the week day.
+  void _isWeekDayValid(WeekDay weekDay, int weekDayIndex) {
+    final List<Period> periods = weekDay.periods;
+
+    // Create copies of current errors
+    final List<String> crossedErrors = state.crossedErrors != null
+        ? List<String>.from(state.crossedErrors!)
+        : <String>[];
+    final List<String> startTimeErrors = state.startTimeErrors != null
+        ? List<String>.from(state.startTimeErrors!)
+        : <String>[];
+    final List<String> equalTimesErrors = state.equalTimesErrors != null
+        ? List<String>.from(state.equalTimesErrors!)
+        : <String>[];
+    final Set<String> periodErrors = state.periodErrors != null
+        ? Set<String>.from(state.periodErrors!)
+        : <String>{};
+
+    // Remove old errors for this day
+    crossedErrors.removeWhere((String name) => name == weekDay.name);
+    startTimeErrors.removeWhere((String name) => name == weekDay.name);
+    equalTimesErrors.removeWhere((String name) => name == weekDay.name);
+    periodErrors.removeWhere(
+      (String error) => error.startsWith('${weekDayIndex}_'),
+    );
+
+    for (int index = 0; index < periods.length; index++) {
+      final Period currentPeriod = periods[index];
+      final Period? previousPeriod = index > 0 ? periods[index - 1] : null;
+
+      // Check if end time is before or equal to start time
+      if (currentPeriod.from.isAfter(currentPeriod.to)) {
+        startTimeErrors.add(weekDay.name);
+        periodErrors.add('${weekDayIndex}_$index');
+      }
+
+      // Check if from and to times are equal
+      if (currentPeriod.from.isAtSameMomentAs(currentPeriod.to)) {
+        equalTimesErrors.add(weekDay.name);
+        periodErrors.add('${weekDayIndex}_$index');
+      }
+
+      // Check if the current period has crossed time slot with previous
+      if (previousPeriod != null &&
+          previousPeriod.to.isAfter(currentPeriod.from)) {
+        crossedErrors.add(weekDay.name);
+        periodErrors.add('${weekDayIndex}_${index - 1}');
+        periodErrors.add('${weekDayIndex}_$index');
+      }
+    }
+
+    emit(
+      state.copyWith(
+        crossedErrors: crossedErrors,
+        startTimeErrors: startTimeErrors,
+        equalTimesErrors: equalTimesErrors,
+        periodErrors: periodErrors,
+      ),
+    );
+  }
 
   Future<Either<String, void>> submitForm() async {
     if (!state.isThereAnyChanges) {
       return const Left<String, void>(AppStrings.noChanges);
     }
 
-    // Validate form
-    // Check if there any crossed time slots
-    final List<String> crossedPeriods = <String>[];
-    final List<String> startTimeErrorPeriods = <String>[];
-    final List<String> equalTimesPeriods = <String>[];
-    int? errorDayIndex;
-
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
-    // Validate the form
-    for (int weekDayIndex = 0; weekDayIndex < 7; weekDayIndex++) {
-      // Ensure periods are sorted by start time for consistent validation
-      final List<Period> periods =
-          List<Period>.from(state.weekDays[weekDayIndex].periods);
-      periods.sort(
-        (Period a, Period b) => a.from.compareTo(
-          b.from,
-        ),
-      );
+    // Perform validation using the shared validation function
+    final Map<String, dynamic> validationResult = _performValidation(
+      state.weekDays,
+    );
 
-      for (int index = 0; index < periods.length; index++) {
-        final Period currentShift = periods[index];
-        final Period? previousShift = index > 0 ? periods[index - 1] : null;
-
-        // Check if the end time after start time
-        if (_isTimeAfter(currentShift.from, currentShift.to)) {
-          startTimeErrorPeriods.add(state.weekDays[weekDayIndex].name);
-          errorDayIndex ??= weekDayIndex;
-        }
-
-        // Check if from and to times are equal
-        if (currentShift.from.hour == currentShift.to.hour &&
-            currentShift.from.minute == currentShift.to.minute) {
-          equalTimesPeriods.add(state.weekDays[weekDayIndex].name);
-          errorDayIndex ??= weekDayIndex;
-        }
-
-        // Check if the current shit has crossed time slot
-        if (previousShift != null) {
-          if (_isTimeAfter(previousShift.to, currentShift.from)) {
-            crossedPeriods.add(state.weekDays[weekDayIndex].name);
-            errorDayIndex ??= weekDayIndex;
-          }
-        }
-      }
-    }
+    final List<String> crossedPeriods =
+        validationResult['crossedPeriods'] as List<String>;
+    final List<String> startTimeErrorPeriods =
+        validationResult['startTimeErrors'] as List<String>;
+    final List<String> equalTimesPeriods =
+        validationResult['equalTimesErrors'] as List<String>;
+    final Set<String> specificPeriodErrors =
+        validationResult['specificPeriodErrors'] as Set<String>;
+    final int? errorDayIndex = validationResult['errorDayIndex'] as int?;
 
     if (crossedPeriods.isNotEmpty ||
         startTimeErrorPeriods.isNotEmpty ||
@@ -281,33 +517,42 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           crossedErrors: crossedPeriods,
           startTimeErrors: startTimeErrorPeriods,
           equalTimesErrors: equalTimesPeriods,
+          periodErrors: specificPeriodErrors,
           focusedDayIndex: errorDayIndex,
         ),
       );
 
-      return Left<String, void>(
-        equalTimesPeriods.isNotEmpty
-            ? LocaleKeys.from_and_to_times_cannot_be_equal.tr()
-            : startTimeErrorPeriods.isNotEmpty
-                ? LocaleKeys.there_is_work_shift_has_finish_time.tr()
-                : LocaleKeys.there_are_crossed_time_slots.tr(),
-      );
+      // Return the most relevant error message
+      String errorMessage;
+      if (equalTimesPeriods.isNotEmpty) {
+        errorMessage = LocaleKeys.periods_equal_time_error.tr();
+      } else if (startTimeErrorPeriods.isNotEmpty) {
+        errorMessage = LocaleKeys.there_is_work_shift_has_finish_time.tr();
+      } else {
+        errorMessage = LocaleKeys.there_are_crossed_time_slots.tr();
+      }
+
+      return Left<String, void>(errorMessage);
     } else {
       // Clear errors if exit
       if ((state.startTimeErrors?.isNotEmpty ?? false) ||
           (state.crossedErrors?.isNotEmpty ?? false) ||
-          (state.equalTimesErrors?.isNotEmpty ?? false)) {
+          (state.equalTimesErrors?.isNotEmpty ?? false) ||
+          (state.periodErrors?.isNotEmpty ?? false)) {
         emit(
           state.copyWith(
             crossedErrors: <String>[],
             startTimeErrors: <String>[],
             equalTimesErrors: <String>[],
+            periodErrors: <String>{},
           ),
         );
       }
 
       // Submit form to the server
-      return _salonRepository.updateOpeningHours(state.weekDays).then(
+      return _salonRepository
+          .updateOpeningHours(state.weekDays)
+          .then(
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
@@ -317,8 +562,8 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                 // Update local data
                 final AppServices? appServices =
                     GetIt.I.isRegistered<AppServices>()
-                        ? GetIt.I<AppServices>()
-                        : null;
+                    ? GetIt.I<AppServices>()
+                    : null;
 
                 if (appServices != null &&
                     appServices.isAbleToCompleteSetupProcess &&
@@ -326,12 +571,10 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                   GetIt.I<AppServices>()
                     ..updateSalon(
                       GetIt.I<AppServices>().salon!.copyWith(
-                            weekDays: state.weekDays,
-                          ),
+                        weekDays: state.weekDays,
+                      ),
                     )
-                    ..updateSetupProgress(
-                      isWorkingHoursCompleted: true,
-                    );
+                    ..updateSetupProgress(isWorkingHoursCompleted: true);
                 }
 
                 emit(
@@ -346,21 +589,5 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
             ),
           );
     }
-  }
-
-  bool _isTimeAfter(DateTime time1, DateTime time2) {
-    if (time1.hour > time2.hour) {
-      return true;
-    }
-    if (time1.hour < time2.hour) {
-      return false;
-    }
-    if (time1.minute > time2.minute) {
-      return true;
-    }
-    if (time1.minute < time2.minute) {
-      return false;
-    }
-    return time1.second > time2.second;
   }
 }

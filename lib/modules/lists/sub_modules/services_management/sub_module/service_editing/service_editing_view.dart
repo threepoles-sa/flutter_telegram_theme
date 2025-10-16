@@ -13,6 +13,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
@@ -40,6 +41,7 @@ class ServiceEditingView extends StatefulWidget {
   final Function(Service)? onServiceCreated;
   final Function(Service)? onServiceUpdated;
   final bool isSetupFlow;
+  final List<Service>? existingServices;
 
   const ServiceEditingView({
     super.key,
@@ -47,6 +49,7 @@ class ServiceEditingView extends StatefulWidget {
     this.onServiceCreated,
     this.onServiceUpdated,
     this.isSetupFlow = false,
+    this.existingServices,
   }) : isNewService = service == null;
 
   @override
@@ -86,6 +89,68 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
     if (context.mounted) {
       context.read<ServiceEditingCubit>().resetState();
     }
+  }
+
+  /// Get the service name from serviceKey, supporting both translation and fallback formatting
+  String _getServiceName(String serviceKey) {
+    // Try to get translated name
+    final String translatedName = serviceKey.tr();
+
+    // If translation exists (not same as key), return it
+    if (translatedName != serviceKey) {
+      return translatedName;
+    }
+
+    // Fallback: format the key (replace underscores with spaces and capitalize)
+    return serviceKey
+        .replaceAll('_', ' ')
+        .split(' ')
+        .map(
+          (String word) =>
+              word.isEmpty ? '' : word[0].toUpperCase() + word.substring(1),
+        )
+        .join(' ');
+  }
+
+  /// Get available placeholder services by filtering out existing services
+  List<String> _getAvailablePlaceholderServices(ServiceEditingState state) {
+    if (!isSetupFlow || widget.existingServices == null) {
+      return <String>[];
+    }
+
+    final List<Service> existingServices = widget.existingServices!;
+    final List<String> commonServices = AppStrings.servicesTypes;
+
+    return commonServices.where((String serviceKey) {
+      // Hide the selected placeholder after successful creation
+      if (serviceKey == state.selectedPlaceholderKey) {
+        return false;
+      }
+
+      final String serviceName = _getServiceName(serviceKey);
+      return !existingServices.any(
+        (Service s) => s.name.toLowerCase() == serviceName.toLowerCase(),
+      );
+    }).toList();
+  }
+
+  /// Handle placeholder service selection
+  void _onPlaceholderServiceTapped(BuildContext context, String serviceKey) {
+    final String serviceName = _getServiceName(serviceKey);
+
+    // Set the service name in the form
+    nameController.text = serviceName;
+
+    // Update cubit state
+    context.read<ServiceEditingCubit>().setServiceName(serviceName);
+
+    // Focus on price field
+    FocusScope.of(context).requestFocus(priceFocusNode);
+
+    // Scroll to top to show the form
+    setState(() {
+      // Rebuild to show the form is populated
+    });
   }
 
   @override
@@ -147,6 +212,10 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
             child: Stack(
               children: <Widget>[
                 SingleChildScrollView(
+                  padding: EdgeInsets.only(
+                    top: 16,
+                    bottom: isSetupFlow ? 120 : 16,
+                  ),
                   child: Form(
                     key: formKey,
                     child: Column(
@@ -486,6 +555,140 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                 ),
                               ),
                         ),
+
+                        // Placeholder services section (shown only in setup flow)
+                        if (isSetupFlow && widget.existingServices != null)
+                          BlocBuilder<ServiceEditingCubit, ServiceEditingState>(
+                            buildWhen:
+                                (
+                                  ServiceEditingState previous,
+                                  ServiceEditingState current,
+                                ) =>
+                                    previous.selectedPlaceholderKey !=
+                                    current.selectedPlaceholderKey,
+                            builder: (BuildContext context, ServiceEditingState state) {
+                              final List<String> availablePlaceholders =
+                                  _getAvailablePlaceholderServices(state);
+
+                              if (availablePlaceholders.isEmpty) {
+                                return const SizedBox.shrink();
+                              }
+
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  const SizedBox(height: 16),
+                                  const Divider(height: 1),
+                                  const SizedBox(height: 16),
+
+                                  // Header
+                                  Row(
+                                    children: <Widget>[
+                                      Container(
+                                        padding: const EdgeInsets.all(8.0),
+                                        decoration: const BoxDecoration(
+                                          color: kPrimaryColor,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(
+                                          Icons.add_business,
+                                          color: kBlackColor,
+                                          size: 20,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: <Widget>[
+                                            Text(
+                                              LocaleKeys.common_services.tr(),
+                                              style: textTheme.titleMedium
+                                                  ?.copyWith(
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                            ),
+                                            Text(
+                                              LocaleKeys.tap_to_set_price.tr(),
+                                              style: textTheme.bodySmall
+                                                  ?.copyWith(
+                                                    color: kGrayColor500,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+
+                                  // Placeholder services grid
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: availablePlaceholders.map<Widget>((
+                                      String serviceKey,
+                                    ) {
+                                      final String serviceName =
+                                          _getServiceName(serviceKey);
+
+                                      // Tap to populate the service name in the form
+                                      // Use Builder to get context that includes the provider
+                                      return Builder(
+                                        builder: (BuildContext innerContext) =>
+                                            GestureDetector(
+                                              onTap: () =>
+                                                  _onPlaceholderServiceTapped(
+                                                    innerContext,
+                                                    serviceKey,
+                                                  ),
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 12,
+                                                      vertical: 8,
+                                                    ),
+                                                decoration: BoxDecoration(
+                                                  color: kWhiteColor200,
+                                                  borderRadius:
+                                                      BorderRadius.circular(20),
+                                                  border: Border.all(
+                                                    color: kPrimaryColor
+                                                        .withAlpha(77),
+                                                  ),
+                                                ),
+                                                child: Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: <Widget>[
+                                                    Text(
+                                                      serviceName,
+                                                      style: textTheme
+                                                          .bodyMedium
+                                                          ?.copyWith(
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                          ),
+                                                    ),
+                                                    const SizedBox(width: 4),
+                                                    const Icon(
+                                                      Icons.add_circle_outline,
+                                                      size: 16,
+                                                      color: kPrimaryColor,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                      );
+                                    }).toList(),
+                                  ),
+                                  const SizedBox(height: 16),
+                                ],
+                              );
+                            },
+                          ),
                       ],
                     ),
                   ),
@@ -573,6 +776,30 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                       },
                                       (Service r) async {
                                         if (isSetupFlow) {
+                                          // Hide the placeholder if it was from placeholder selection
+                                          if (nameController.text.isNotEmpty) {
+                                            // Find the service key that matches the created service name
+                                            try {
+                                              final String matchingKey =
+                                                  AppStrings.servicesTypes
+                                                      .firstWhere(
+                                                        (String key) =>
+                                                            _getServiceName(
+                                                              key,
+                                                            ).toLowerCase() ==
+                                                            r.name
+                                                                .toLowerCase(),
+                                                      );
+                                              context
+                                                  .read<ServiceEditingCubit>()
+                                                  .setSelectedPlaceholderKey(
+                                                    matchingKey,
+                                                  );
+                                            } catch (e) {
+                                              // No matching placeholder key found, which is fine
+                                            }
+                                          }
+
                                           // Show success message
                                           context.showSuccessSnackBar(
                                             message: LocaleKeys

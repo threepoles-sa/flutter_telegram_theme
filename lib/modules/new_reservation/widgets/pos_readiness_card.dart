@@ -28,18 +28,12 @@ class PosReadinessCard extends StatelessWidget {
       title: Row(
         spacing: 16,
         children: <Widget>[
-          Skeleton.leaf(
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: isReady ? kGreenColor100 : kOrangeColor100,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                Icons.point_of_sale,
-                color: isReady ? kGreenColor : kOrangeColor,
-                size: 20,
-              ),
+          Skeleton.ignore(
+            child: Image.asset(
+              context.isRtl
+                  ? AppStrings.shareekPayArDarkImage
+                  : AppStrings.shareekPayEnDarkImage,
+              width: 46,
             ),
           ),
           Expanded(
@@ -115,8 +109,9 @@ class PosReadinessCard extends StatelessWidget {
                       _buildIssueChip(
                         context,
                         icon: Icons.account_circle,
-                        title: LocaleKeys.smart_pay_inactive_for_your_salon
-                            .tr(),
+                        title: isCurrentUserAdmin
+                            ? '${LocaleKeys.smart_pay_inactive_for_your_salon.tr()} ${LocaleKeys.click_here_to_activate.tr()}'
+                            : LocaleKeys.smart_pay_inactive_for_your_salon.tr(),
                         onTap: isCurrentUserAdmin
                             ? () => context.router.push(
                                 PosManagementRoute(

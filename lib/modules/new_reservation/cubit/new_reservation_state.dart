@@ -209,6 +209,22 @@ class NewReservationState extends Equatable {
             originalServiceIds.any(
               (String id) => !currentServiceIds.contains(id),
             );
+
+        if (!haveServicesChanged) {
+          for (final Service currentService in selectedServices) {
+            final Service? originalService = originalSelectedServices!
+                .cast<Service?>()
+                .firstWhere(
+                  (Service? s) => s?.id == currentService.id,
+                  orElse: () => null,
+                );
+            if (originalService != null &&
+                currentService.price != originalService.price) {
+              haveServicesChanged = true;
+              break;
+            }
+          }
+        }
       }
     }
 
@@ -232,6 +248,24 @@ class NewReservationState extends Equatable {
             originalPackageIds.any(
               (String id) => !currentPackageIds.contains(id),
             );
+
+        if (!havePackagesChanged) {
+          for (final ServicesPackage currentPackage
+              in selectedServicesPackages) {
+            final ServicesPackage? originalPackage =
+                originalSelectedServicesPackages!
+                    .cast<ServicesPackage?>()
+                    .firstWhere(
+                      (ServicesPackage? p) => p?.id == currentPackage.id,
+                      orElse: () => null,
+                    );
+            if (originalPackage != null &&
+                currentPackage.price != originalPackage.price) {
+              havePackagesChanged = true;
+              break;
+            }
+          }
+        }
       }
     }
 

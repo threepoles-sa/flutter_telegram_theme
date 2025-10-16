@@ -32,6 +32,26 @@ class CompleteAccountCubit extends Cubit<CompleteAccountState> {
   void updateCurrentFocusNode(String? node) =>
       emit(state.copyWith(currentFocusNode: node));
 
+  void updateReferralCode(String? referralCode) => emit(
+    state.copyWith(
+      referralCode: referralCode?.trim(),
+      isReferralCodeValid: _validateReferralCodeInternal(referralCode),
+      status: RequestStatus.ready,
+    ),
+  );
+
+  bool _validateReferralCodeInternal(String? value) {
+    // If empty, it's valid (optional field)
+    if (value == null || value.trim().isEmpty) {
+      return true;
+    }
+    // Must be at least 10 characters
+    if (value.trim().length < 10) {
+      return false;
+    }
+    return true;
+  }
+
   void validateSalonName(String? value) => emit(
     state.copyWith(
       salonName: value,
@@ -77,16 +97,20 @@ class CompleteAccountCubit extends Cubit<CompleteAccountState> {
       state.placeGeometry != null ||
       state.logo != null ||
       state.commercialRegister != null ||
-      (state.password?.isNotEmpty ?? false);
+      (state.password?.isNotEmpty ?? false) ||
+      (state.referralCode?.isNotEmpty ?? false);
 
   void validatePassword(String? password) {
-    final String input = (password ?? '');
-    final bool isValid = kPasswordRequirements.every(
-      (PasswordRequirement req) => req.validator(input),
-    );
+    final String input = password ?? '';
+    final bool isValid =
+        input.isNotEmpty &&
+        kPasswordRequirements.every(
+          (PasswordRequirement req) => req.validator(input),
+        );
     emit(
       state.copyWith(
-        password: input.isEmpty ? null : input,
+        updatePassword: true,
+        password: input,
         isPasswordValid: isValid,
       ),
     );
@@ -107,6 +131,7 @@ class CompleteAccountCubit extends Cubit<CompleteAccountState> {
       logo: state.logo,
       commercialRegister: state.commercialRegister,
       password: state.isPasswordValid ? state.password : null,
+      referralCode: state.referralCode,
     );
     result.fold(
       (String error) =>

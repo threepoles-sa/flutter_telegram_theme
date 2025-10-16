@@ -16,6 +16,7 @@ class ServiceListTile extends StatelessWidget {
   final String currency;
   final ShapeBorder shape;
   final Widget? trailing;
+  final bool removeBorder;
 
   const ServiceListTile({
     required this.service,
@@ -27,6 +28,7 @@ class ServiceListTile extends StatelessWidget {
       borderRadius: BorderRadius.zero,
     ),
     this.trailing,
+    this.removeBorder = false,
     super.key,
   });
 
@@ -43,7 +45,9 @@ class ServiceListTile extends StatelessWidget {
       padding: EdgeInsets.zero,
       elevation: 0,
       onPress: onTap,
-      borderColor: isSelected == true ? kPrimaryColor : kCardBorderColor,
+      borderColor: removeBorder
+          ? Colors.transparent
+          : (isSelected == true ? kPrimaryColor : kCardBorderColor),
       trailingMargin: 0,
       title: Flexible(
         child: Align(

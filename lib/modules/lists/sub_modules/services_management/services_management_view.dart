@@ -23,6 +23,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/cubit/services_management_cubit.dart';
+import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -358,6 +359,15 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                         .read<ServicesManagementCubit>()
                                         .updateServiceInPackages(service);
 
+                                    // Update services in ReservationManagementCubit
+                                    if (GetIt.I
+                                        .isRegistered<
+                                          ReservationManagementCubit
+                                        >()) {
+                                      GetIt.I<ReservationManagementCubit>()
+                                          .updateServiceInReservations(service);
+                                    }
+
                                     widget.onServicesChanged?.call();
                                   },
                                   onServiceStatusChanged: (Service service) {
@@ -431,6 +441,18 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                     context
                                         .read<ServicesManagementCubit>()
                                         .updateServicePackage(package);
+
+                                    // Update packages in ReservationManagementCubit
+                                    if (GetIt.I
+                                        .isRegistered<
+                                          ReservationManagementCubit
+                                        >()) {
+                                      GetIt.I<ReservationManagementCubit>()
+                                          .updateServicePackageInReservations(
+                                            package,
+                                          );
+                                    }
+
                                     widget.onServicesChanged?.call();
                                   },
                                   onPackageStatusChanged:

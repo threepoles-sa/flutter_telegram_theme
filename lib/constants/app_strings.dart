@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
 
 final class AppStrings {
   AppStrings._();
@@ -31,7 +34,7 @@ final class AppStrings {
   /*
   * Assets paths
   * */
-  static const String appLogo = 'assets/images/light_logo.png';
+  static const String appLogo = 'assets/images/Shareek_Light.png';
   static const String personPlaceholder =
       'assets/images/person_placeholder.png';
   static const String salonPlaceholder = 'assets/images/salon_placeholder.png';
@@ -66,6 +69,12 @@ final class AppStrings {
   static const String shareLottie = 'assets/lottie/share.json';
   static const String contactlessPaymentImage =
       'assets/images/contactlesspayment-svgrepo-com.svg';
+  static const String shareekPayArImage =
+      'assets/images/Shareek_Pay-ar.png';
+  static const String shareekPayEnImage = 'assets/images/Shareek_Pay-en.png';
+  static const String shareekPayArDarkImage =
+      'assets/images/Shareek_Pay-ar-dark.png';
+  static const String shareekPayEnDarkImage = 'assets/images/Shareek_Pay-en-dark.png';
 
   static const String premiumLottie = 'assets/lottie/premium.json';
   static const String almaraiFontPath =
@@ -233,7 +242,7 @@ final class AppStrings {
 
   static const String invitationUrl = 'https://onelink.to/a378a7';
   static const String subscriptionManagementUrl =
-      'https://site.shariktech.com/pricing';
+      'https://shareek.app/pricing';
 
   // Period-aware cache key helpers
   static String periodAwareGeneralReportKey(PeriodFilter? periodFilter) {
@@ -280,5 +289,32 @@ final class AppStrings {
       return 'usersGeneralReports_custom';
     }
     return 'usersGeneralReports_${periodFilter.name}';
+  }
+
+  /// Translates a feedback tag using remote config translations.
+  /// If no translation is found, returns the original tag capitalized.
+  /// [languageCode] is currently unused but can be utilized for future enhancements, such as adding support for multiple languages.
+  /// The translations are expected to be in JSON format in remote config,
+  /// mapping lowercase tag slugs to their translated strings.
+  static String translateFeedbackTag(String tag, String languageCode) {
+    final String translation = FirebaseRemoteConfig.instance.getString(
+      RemoteConfigKeys.feedbackTagsTranslation,
+    );
+
+    if (translation.isNotEmpty) {
+      try {
+        final dynamic decoded = json.decode(translation);
+        logger.i('Decoded feedback tags translation: $decoded for tag: $tag, languageCode: $languageCode');
+        if (decoded is Map<String, dynamic>) {
+          final dynamic translated = decoded[tag.toLowerCase()];
+          if (translated is Map<String, dynamic> && translated.isNotEmpty) {
+            return translated[languageCode] ?? translated.values.first;
+          }
+        }
+      } catch (_) {
+        // Ignore JSON parse error, fallback to original tag below
+      }
+    }
+    return tag.capitalize;
   }
 }

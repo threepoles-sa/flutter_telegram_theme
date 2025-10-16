@@ -14,6 +14,7 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/app_features_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
@@ -60,6 +61,7 @@ class ListsView extends StatelessWidget {
 
   final BiometricAuthHelper _bioAuth = BiometricAuthHelper();
   final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  final AppFeaturesRepository _appFeaturesRepository = AppFeaturesRepository();
   final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
       ? GetIt.I<EventSender>()
       : null;
@@ -388,6 +390,12 @@ class ListsView extends StatelessWidget {
                             onTap: () =>
                                 appRouter.push(const SalonSettingsRoute()),
                           ),
+                          // Feedback tile
+                          PatternGridTile(
+                            icon: Icons.feedback_outlined,
+                            title: LocaleKeys.suggestions_and_complaints.tr(),
+                            onTap: () => appRouter.push(const FeedbackRoute()),
+                          ),
                           // Specialists management moved from Salon Settings
                           if (!user.role.isSpecialist)
                             PatternGridTile(
@@ -600,7 +608,7 @@ class ListsView extends StatelessWidget {
                                         .navigatorKey
                                         .currentContext ??
                                     context,
-                                height: 600,
+                                height: 700,
                                 title: LocaleKeys.share_app.tr(),
                                 widget: (BuildContext context) =>
                                     const InvitationContent(iconSize: 150),
@@ -642,11 +650,13 @@ class ListsView extends StatelessWidget {
                               const TermsAndConditionsRoute(),
                             ),
                           ),
-                          PatternGridTile(
-                            icon: Icons.help_outline,
-                            title: LocaleKeys.help_center.tr(),
-                            onTap: () => context.pushRoute(HelpCenterRoute()),
-                          ),
+
+                          if (_appFeaturesRepository.isHelpCenterEnabled)
+                            PatternGridTile(
+                              icon: Icons.help_outline,
+                              title: LocaleKeys.help_center.tr(),
+                              onTap: () => context.pushRoute(HelpCenterRoute()),
+                            ),
                         ],
                       ),
                     ),
@@ -885,6 +895,7 @@ class _SetupSegmentsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isRtl = context.isRtl;
     List<_SegmentMeta> metas = <_SegmentMeta>[
       _SegmentMeta(LocaleKeys.specialists.tr(), isSpecialistsCompleted),
       _SegmentMeta(LocaleKeys.services.tr(), isServicesCompleted),
@@ -917,7 +928,8 @@ class _SetupSegmentsRow extends StatelessWidget {
                       key: ValueKey<String>('seg_$i-${metas[i].done}'),
                       duration: const Duration(milliseconds: 300),
                       curve: Curves.easeInOut,
-                      left: i * (adjustedWidth + gap),
+                      left: isRtl ? null : i * (adjustedWidth + gap),
+                      right: isRtl ? i * (adjustedWidth + gap) : null,
                       width: adjustedWidth,
                       top: 0,
                       height: 14,

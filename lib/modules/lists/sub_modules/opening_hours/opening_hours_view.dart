@@ -468,183 +468,226 @@ class OpeningHoursView extends StatelessWidget {
                                         .weekDays[weekDayIndex]
                                         .periods
                                         .indexOf(period);
-                                    return Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      textBaseline: TextBaseline.ideographic,
-                                      children: <Widget>[
-                                        // From
-                                        Expanded(
-                                          child: GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () async {
-                                              if (state.requestStatus.isLoading)
-                                                return;
-                                              if (!isFunctionActionAccessible(
-                                                context,
-                                              ))
-                                                return;
-                                              if (isUserAdmin) {
-                                                _eventSender?.addEvent(
-                                                  AnalyticsEvent(
-                                                    _eventTags.settingsChanged,
-                                                    properties:
-                                                        <String, dynamic>{
-                                                          'item_type':
-                                                              'opening_hours',
-                                                          'action': 'edit_from',
-                                                          'day_index':
-                                                              weekDayIndex,
-                                                          'period_index':
-                                                              periodIndex,
-                                                          'old_value': period
-                                                              .from
-                                                              .formatDateToTime(
-                                                                timeFormat:
-                                                                    timeFormat,
-                                                              ),
-                                                        },
-                                                  ),
-                                                );
-                                                final DateTime? pickedTime =
-                                                    await DateTimeHelper.timeDialogPicker(
-                                                      context: context,
-                                                      title: LocaleKeys
-                                                          .purchase_time
-                                                          .tr(),
-                                                      initialTime: state
-                                                          .weekDays[weekDayIndex]
-                                                          .periods[periodIndex]
-                                                          .from,
-                                                    );
-                                                if (pickedTime != null) {
-                                                  context
-                                                      .read<OpeningHoursCubit>()
-                                                      .setTime(
-                                                        weekDayIndex:
-                                                            weekDayIndex,
-                                                        periodIndex:
-                                                            periodIndex,
-                                                        time: pickedTime,
-                                                        isFrom: true,
-                                                      );
-                                                }
-                                              }
-                                            },
-                                            child: FieldContainer(
-                                              isFrom: true,
-                                              text: period.from
-                                                  .formatDateToTime(
-                                                    timeFormat: timeFormat,
-                                                  ),
-                                            ),
-                                          ),
-                                        ),
 
-                                        // To
-                                        Expanded(
-                                          child: GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () async {
-                                              if (state.requestStatus.isLoading)
-                                                return;
-                                              if (!isFunctionActionAccessible(
-                                                context,
-                                              ))
-                                                return;
-                                              if (isUserAdmin) {
-                                                _eventSender?.addEvent(
-                                                  AnalyticsEvent(
-                                                    _eventTags.settingsChanged,
-                                                    properties:
-                                                        <String, dynamic>{
-                                                          'item_type':
-                                                              'opening_hours',
-                                                          'action': 'edit_to',
-                                                          'day_index':
-                                                              weekDayIndex,
-                                                          'period_index':
-                                                              periodIndex,
-                                                          'old_value': period.to
-                                                              .formatDateToTime(
-                                                                timeFormat:
-                                                                    timeFormat,
-                                                              ),
-                                                        },
-                                                  ),
-                                                );
-                                                final DateTime? pickedTime =
-                                                    await DateTimeHelper.timeDialogPicker(
-                                                      context: context,
-                                                      title: LocaleKeys
-                                                          .purchase_time
-                                                          .tr(),
-                                                      initialTime: state
-                                                          .weekDays[weekDayIndex]
-                                                          .periods[periodIndex]
-                                                          .to,
-                                                    );
-                                                if (pickedTime != null) {
-                                                  context
-                                                      .read<OpeningHoursCubit>()
-                                                      .setTime(
-                                                        weekDayIndex:
-                                                            weekDayIndex,
-                                                        periodIndex:
-                                                            periodIndex,
-                                                        time: pickedTime,
-                                                        isFrom: false,
+                                    // Check if this specific period has an error
+                                    final String periodKey =
+                                        '${weekDayIndex}_$periodIndex';
+                                    final bool hasPeriodError =
+                                        state.periodErrors?.contains(
+                                          periodKey,
+                                        ) ??
+                                        false;
+
+                                    return Container(
+                                      margin: const EdgeInsets.only(bottom: 12),
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        border: Border.all(
+                                          color: hasPeriodError
+                                              ? kRedColor
+                                              : kTransparent,
+                                          width: 1,
+                                        ),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        textBaseline: TextBaseline.ideographic,
+                                        children: <Widget>[
+                                          // From
+                                          Expanded(
+                                            child: GestureDetector(
+                                              behavior: HitTestBehavior.opaque,
+                                              onTap: () async {
+                                                if (state
+                                                    .requestStatus
+                                                    .isLoading)
+                                                  return;
+                                                if (!isFunctionActionAccessible(
+                                                  context,
+                                                ))
+                                                  return;
+                                                if (isUserAdmin) {
+                                                  _eventSender?.addEvent(
+                                                    AnalyticsEvent(
+                                                      _eventTags
+                                                          .settingsChanged,
+                                                      properties:
+                                                          <String, dynamic>{
+                                                            'item_type':
+                                                                'opening_hours',
+                                                            'action':
+                                                                'edit_from',
+                                                            'day_index':
+                                                                weekDayIndex,
+                                                            'period_index':
+                                                                periodIndex,
+                                                            'old_value': period
+                                                                .from
+                                                                .formatDateToTime(
+                                                                  timeFormat:
+                                                                      timeFormat,
+                                                                ),
+                                                          },
+                                                    ),
+                                                  );
+                                                  final DateTime? pickedTime =
+                                                      await DateTimeHelper.timeDialogPicker(
+                                                        context: context,
+                                                        title: LocaleKeys
+                                                            .purchase_time
+                                                            .tr(),
+                                                        initialTime: state
+                                                            .weekDays[weekDayIndex]
+                                                            .periods[periodIndex]
+                                                            .from,
                                                       );
+                                                  if (pickedTime != null) {
+                                                    context
+                                                        .read<
+                                                          OpeningHoursCubit
+                                                        >()
+                                                        .setTime(
+                                                          weekDayIndex:
+                                                              weekDayIndex,
+                                                          periodIndex:
+                                                              periodIndex,
+                                                          time: pickedTime,
+                                                          isFrom: true,
+                                                        );
+                                                  }
                                                 }
-                                              }
-                                            },
-                                            child: FieldContainer(
-                                              isFrom: false,
-                                              text: period.to.formatDateToTime(
-                                                timeFormat: timeFormat,
+                                              },
+                                              child: FieldContainer(
+                                                isFrom: true,
+                                                text: period.from
+                                                    .formatDateToTime(
+                                                      timeFormat: timeFormat,
+                                                    ),
                                               ),
                                             ),
                                           ),
-                                        ),
 
-                                        // Remove period
-                                        if (isUserAdmin)
-                                          GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () {
-                                              if (state.requestStatus.isLoading)
-                                                return;
-                                              if (!isFunctionActionAccessible(
-                                                context,
-                                              ))
-                                                return;
-                                              _eventSender?.addEvent(
-                                                AnalyticsEvent(
-                                                  _eventTags.settingsChanged,
-                                                  properties: <String, dynamic>{
-                                                    'item_type':
-                                                        'opening_hours',
-                                                    'action': 'remove_period',
-                                                    'day_index': weekDayIndex,
-                                                    'period_index': periodIndex,
-                                                  },
-                                                ),
-                                              );
-                                              context
-                                                  .read<OpeningHoursCubit>()
-                                                  .removePeriod(
-                                                    weekDayIndex: weekDayIndex,
-                                                    periodIndex: periodIndex,
+                                          // To
+                                          Expanded(
+                                            child: GestureDetector(
+                                              behavior: HitTestBehavior.opaque,
+                                              onTap: () async {
+                                                if (state
+                                                    .requestStatus
+                                                    .isLoading)
+                                                  return;
+                                                if (!isFunctionActionAccessible(
+                                                  context,
+                                                ))
+                                                  return;
+                                                if (isUserAdmin) {
+                                                  _eventSender?.addEvent(
+                                                    AnalyticsEvent(
+                                                      _eventTags
+                                                          .settingsChanged,
+                                                      properties:
+                                                          <String, dynamic>{
+                                                            'item_type':
+                                                                'opening_hours',
+                                                            'action': 'edit_to',
+                                                            'day_index':
+                                                                weekDayIndex,
+                                                            'period_index':
+                                                                periodIndex,
+                                                            'old_value': period
+                                                                .to
+                                                                .formatDateToTime(
+                                                                  timeFormat:
+                                                                      timeFormat,
+                                                                ),
+                                                          },
+                                                    ),
                                                   );
-                                            },
-                                            child: const Icon(
-                                              Icons.delete_outlined,
-                                              color: kRedColor,
+                                                  final DateTime? pickedTime =
+                                                      await DateTimeHelper.timeDialogPicker(
+                                                        context: context,
+                                                        title: LocaleKeys
+                                                            .purchase_time
+                                                            .tr(),
+                                                        initialTime: state
+                                                            .weekDays[weekDayIndex]
+                                                            .periods[periodIndex]
+                                                            .to,
+                                                      );
+                                                  if (pickedTime != null) {
+                                                    context
+                                                        .read<
+                                                          OpeningHoursCubit
+                                                        >()
+                                                        .setTime(
+                                                          weekDayIndex:
+                                                              weekDayIndex,
+                                                          periodIndex:
+                                                              periodIndex,
+                                                          time: pickedTime,
+                                                          isFrom: false,
+                                                        );
+                                                  }
+                                                }
+                                              },
+                                              child: FieldContainer(
+                                                isFrom: false,
+                                                text: period.to
+                                                    .formatDateToTime(
+                                                      timeFormat: timeFormat,
+                                                    ),
+                                              ),
                                             ),
                                           ),
-                                      ],
+
+                                          // Remove period
+                                          if (isUserAdmin)
+                                            GestureDetector(
+                                              behavior: HitTestBehavior.opaque,
+                                              onTap: () {
+                                                if (state
+                                                    .requestStatus
+                                                    .isLoading)
+                                                  return;
+                                                if (!isFunctionActionAccessible(
+                                                  context,
+                                                ))
+                                                  return;
+                                                _eventSender?.addEvent(
+                                                  AnalyticsEvent(
+                                                    _eventTags.settingsChanged,
+                                                    properties:
+                                                        <String, dynamic>{
+                                                          'item_type':
+                                                              'opening_hours',
+                                                          'action':
+                                                              'remove_period',
+                                                          'day_index':
+                                                              weekDayIndex,
+                                                          'period_index':
+                                                              periodIndex,
+                                                        },
+                                                  ),
+                                                );
+                                                context
+                                                    .read<OpeningHoursCubit>()
+                                                    .removePeriod(
+                                                      weekDayIndex:
+                                                          weekDayIndex,
+                                                      periodIndex: periodIndex,
+                                                    );
+                                              },
+                                              child: const Icon(
+                                                Icons.delete_outlined,
+                                                color: kRedColor,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
                                     );
                                   }).toList(),
                                 ),
@@ -670,24 +713,17 @@ class OpeningHoursView extends StatelessWidget {
                                         },
                                       ),
                                     );
-                                    context.read<OpeningHoursCubit>().addPeriod(
-                                      weekDayIndex,
-                                      weekDay.periods.isEmpty
-                                          ? Period(
-                                              from: DateTime.now(),
-                                              to: DateTime.now().add(
-                                                const Duration(hours: 1),
-                                              ),
-                                            )
-                                          : Period(
-                                              from: weekDay.periods.last.to.add(
-                                                const Duration(hours: 1),
-                                              ),
-                                              to: weekDay.periods.last.to.add(
-                                                const Duration(hours: 2),
-                                              ),
-                                            ),
-                                    );
+                                    final String? errorMessage = context
+                                        .read<OpeningHoursCubit>()
+                                        .addPeriod(weekDayIndex);
+
+                                    if (errorMessage != null) {
+                                      CustomSnackBar.warning(
+                                        context,
+                                        message: errorMessage,
+                                        clearOldSnack: true,
+                                      );
+                                    }
                                   },
                                   child: Padding(
                                     padding: const EdgeInsets.only(bottom: 8),

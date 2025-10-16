@@ -48,7 +48,8 @@ class PatternGrid extends StatelessWidget {
 }
 
 class PatternGridTile extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final Widget? iconWidget;
   final String title;
   final VoidCallback? onTap;
   final Color? iconColor;
@@ -62,8 +63,9 @@ class PatternGridTile extends StatelessWidget {
   final Widget? trailing;
   final Widget? titleWidget;
   const PatternGridTile({
-    required this.icon,
     required this.title,
+    this.iconWidget,
+    this.icon,
     super.key,
     this.onTap,
     this.iconColor,
@@ -110,7 +112,7 @@ class PatternGridTile extends StatelessWidget {
                     color: iconBackgroundColor ?? kWhiteColor100,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(icon, color: effectiveIconColor, size: 28),
+                  child: iconWidget ?? Icon(icon, color: effectiveIconColor, size: 28),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

@@ -10,16 +10,16 @@ class NewIncentiveState extends Equatable {
   final List<String> selectedSpecialistId;
   final List<User> allSpecialists;
 
-  const NewIncentiveState({
+  NewIncentiveState({
     this.requestStatus = RequestStatus.initial,
     this.moduleStatus = RequestStatus.initial,
     this.isIncentive = true,
     this.incentiveValue = 0,
-    this.exchangeDate,
+    DateTime? exchangeDate,
     this.description,
     this.selectedSpecialistId = const <String>[],
     this.allSpecialists = const <User>[],
-  });
+  }) : exchangeDate = exchangeDate ?? DateTime.now();
 
   NewIncentiveState copyWith({
     RequestStatus? requestStatus,
@@ -30,27 +30,26 @@ class NewIncentiveState extends Equatable {
     String? description,
     List<String>? selectedSpecialistId,
     List<User>? allSpecialists,
-  }) =>
-      NewIncentiveState(
-        requestStatus: requestStatus ?? this.requestStatus,
-        moduleStatus: moduleStatus ?? this.moduleStatus,
-        isIncentive: isIncentive ?? this.isIncentive,
-        incentiveValue: incentiveValue ?? this.incentiveValue,
-        exchangeDate: exchangeDate ?? this.exchangeDate,
-        description: description ?? this.description,
-        selectedSpecialistId: selectedSpecialistId ?? this.selectedSpecialistId,
-        allSpecialists: allSpecialists ?? this.allSpecialists,
-      );
+  }) => NewIncentiveState(
+    requestStatus: requestStatus ?? this.requestStatus,
+    moduleStatus: moduleStatus ?? this.moduleStatus,
+    isIncentive: isIncentive ?? this.isIncentive,
+    incentiveValue: incentiveValue ?? this.incentiveValue,
+    exchangeDate: exchangeDate ?? this.exchangeDate,
+    description: description ?? this.description,
+    selectedSpecialistId: selectedSpecialistId ?? this.selectedSpecialistId,
+    allSpecialists: allSpecialists ?? this.allSpecialists,
+  );
 
   @override
   List<Object?> get props => <Object?>[
-        requestStatus,
-        moduleStatus,
-        isIncentive,
-        incentiveValue,
-        exchangeDate,
-        description,
-        selectedSpecialistId,
-        allSpecialists,
-      ];
+    requestStatus,
+    moduleStatus,
+    isIncentive,
+    incentiveValue,
+    exchangeDate,
+    description,
+    selectedSpecialistId,
+    allSpecialists,
+  ];
 }

@@ -8,7 +8,7 @@ import 'package:event_tracker/event_tracking.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_terminal_sdk/models/data/transaction_response.dart';
+import 'package:flutter_terminal_sdk/models/data/purchase_response.dart';
 import 'package:get_it/get_it.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -26,6 +26,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/reservation_details/cubit/reservation_details_cubit.dart';
+import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/payment_service.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
@@ -325,7 +326,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                         }
                       });
                     },
-                    onSendTransactionCompleted: (TransactionResponse result) async {
+                    onSendTransactionCompleted: (PurchaseResponse result) async {
                       if (!flowCompleter.isCompleted) {
                         flowCompleter.complete(true);
                         // Make sure the payment sheet is closed before showing success
@@ -833,7 +834,175 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                             // Services
                             InfoCard(
                               bodyPadding: EdgeInsets.zero,
-                              title: Text(LocaleKeys.services.tr()),
+                              title:
+                                  GetIt.I
+                                      .isRegistered<
+                                        ReservationManagementCubit
+                                      >()
+                                  ? StreamBuilder<ReservationManagementState>(
+                                      stream:
+                                          GetIt.I<ReservationManagementCubit>()
+                                              .stream,
+                                      initialData:
+                                          GetIt.I<ReservationManagementCubit>()
+                                              .state,
+                                      builder:
+                                          (
+                                            BuildContext context,
+                                            AsyncSnapshot<
+                                              ReservationManagementState
+                                            >
+                                            snapshot,
+                                          ) {
+                                            final ReservationManagementState?
+                                            managementState = snapshot.data;
+                                            if (managementState == null) {
+                                              return Row(
+                                                children: <Widget>[
+                                                  Text(
+                                                    LocaleKeys.services.tr(),
+                                                  ),
+                                                ],
+                                              );
+                                            }
+
+                                            // Get available services from ReservationManagementCubit
+                                            final List<Service>
+                                            availableServices =
+                                                managementState.allServices;
+                                            final List<ServicesPackage>
+                                            availableServicesPackages =
+                                                managementState
+                                                    .allServicesPackages;
+
+                                            // Check for services with price updates
+                                            final List<Service>
+                                            servicesWithPriceUpdates =
+                                                reservation.services.where((
+                                                  Service service,
+                                                ) {
+                                                  try {
+                                                    final Service
+                                                    availableService =
+                                                        availableServices
+                                                            .firstWhere(
+                                                              (Service s) =>
+                                                                  s.id ==
+                                                                  service.id,
+                                                            );
+                                                    return service.price !=
+                                                        availableService.price;
+                                                  } catch (_) {
+                                                    return false;
+                                                  }
+                                                }).toList();
+
+                                            // Check for packages with price updates
+                                            final List<ServicesPackage>
+                                            packagesWithPriceUpdates = reservation
+                                                .servicesPackage
+                                                .where((
+                                                  ServicesPackage package,
+                                                ) {
+                                                  try {
+                                                    final ServicesPackage
+                                                    availablePackage =
+                                                        availableServicesPackages
+                                                            .firstWhere(
+                                                              (
+                                                                ServicesPackage
+                                                                p,
+                                                              ) =>
+                                                                  p.id ==
+                                                                  package.id,
+                                                            );
+                                                    return package.price !=
+                                                        availablePackage.price;
+                                                  } catch (_) {
+                                                    return false;
+                                                  }
+                                                })
+                                                .toList();
+
+                                            final bool
+                                            hasServicesWithPriceUpdates =
+                                                servicesWithPriceUpdates
+                                                    .isNotEmpty;
+                                            final bool
+                                            hasPackagesWithPriceUpdates =
+                                                packagesWithPriceUpdates
+                                                    .isNotEmpty;
+                                            final bool hasAnyPriceUpdates =
+                                                hasServicesWithPriceUpdates ||
+                                                hasPackagesWithPriceUpdates;
+
+                                            return Row(
+                                              children: <Widget>[
+                                                Text(LocaleKeys.services.tr()),
+                                                const Spacer(),
+                                                if (hasAnyPriceUpdates) ...<
+                                                  Widget
+                                                >[
+                                                  const SizedBox(width: 8),
+                                                  Container(
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 8,
+                                                          vertical: 4,
+                                                        ),
+                                                    decoration: BoxDecoration(
+                                                      color: kDarkGreenColor
+                                                          .withOpacity(0.1),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            4,
+                                                          ),
+                                                      border: Border.all(
+                                                        color: kDarkGreenColor
+                                                            .withOpacity(0.3),
+                                                        width: 1,
+                                                      ),
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: <Widget>[
+                                                        Text(
+                                                          LocaleKeys
+                                                              .there_are_outdated_prices
+                                                              .tr(),
+                                                          style: textTheme
+                                                              .labelSmall
+                                                              ?.copyWith(
+                                                                color:
+                                                                    kDarkGreenColor,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                              ),
+                                                        ),
+                                                        const SizedBox(
+                                                          width: 4,
+                                                        ),
+                                                        CustomTooltip(
+                                                          size: 18,
+                                                          message: LocaleKeys
+                                                              .outdated_price_update_info
+                                                              .tr(),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ],
+                                              ],
+                                            );
+                                          },
+                                    )
+                                  : Row(
+                                      children: <Widget>[
+                                        Text(LocaleKeys.services.tr()),
+                                      ],
+                                    ),
                               body:
                                   reservation.services.isEmpty &&
                                       reservation.servicesPackage.isEmpty
@@ -1154,7 +1323,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     required Reservation reservation,
     VoidCallback? onReaderFinished,
     Function(String message)? onSendTransactionFailure,
-    Function(TransactionResponse response)? onSendTransactionCompleted,
+    Function(PurchaseResponse response)? onSendTransactionCompleted,
   }) async {
     // Set loading state when starting NearPay payment
     _updateRequestStatus(context, RequestStatus.loading);
@@ -1174,7 +1343,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
               _updateRequestStatus(context, RequestStatus.ready);
               onSendTransactionFailure?.call(message);
             },
-            onSendTransactionCompleted: (TransactionResponse response) {
+            onSendTransactionCompleted: (PurchaseResponse response) {
               // Set request status to ready on success
               _updateRequestStatus(context, RequestStatus.success);
               onSendTransactionCompleted?.call(response);

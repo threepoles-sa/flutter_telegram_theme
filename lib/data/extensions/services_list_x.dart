@@ -35,13 +35,14 @@ extension ServicesListX on List<Service> {
   }
 
   /// Get active services.
-  List<Service> getActive({List<String>? exceptIds}) => (exceptIds != null
-          ? where(
-              (Service service) =>
-                  service.isActive || exceptIds.contains(service.id),
-            )
-          : where((Service service) => service.isActive))
-      .toList();
+  List<Service> getActive({List<String>? exceptIds}) =>
+      (exceptIds != null
+              ? where(
+                  (Service service) =>
+                      service.isActive || exceptIds.contains(service.id),
+                )
+              : where((Service service) => service.isActive))
+          .toList();
 
   /// Search services by name either in English or Arabic.
   List<Service> search(String query) => query.isEmpty
@@ -65,11 +66,26 @@ extension ServicesListX on List<Service> {
   /// Get list of services by [ReferenceableOrderItem]s list.
   List<Service> getServicesByOrderItems(
     List<ReferenceableOrderItem> orderItems,
-  ) =>
-      where(
-        (Service service) => orderItems.any(
-          (ReferenceableOrderItem orderItem) =>
-              orderItem.type.isService && orderItem.serviceId == service.id,
-        ),
-      ).toList();
+  ) {
+    final List<Service> matchedServices = <Service>[];
+
+    for (final ReferenceableOrderItem orderItem in orderItems) {
+      if (!orderItem.type.isService) {
+        continue;
+      }
+
+      final Service? matchingService = cast<Service?>().firstWhere(
+        (Service? service) => service?.id == orderItem.serviceId,
+        orElse: () => null,
+      );
+
+      if (matchingService != null) {
+        final double price = orderItem.total ?? matchingService.price;
+
+        matchedServices.add(matchingService.copyWith(price: price));
+      }
+    }
+
+    return matchedServices;
+  }
 }

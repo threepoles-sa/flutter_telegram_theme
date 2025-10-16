@@ -10,7 +10,7 @@ import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_terminal_sdk/models/data/transaction_response.dart';
+import 'package:flutter_terminal_sdk/models/data/purchase_response.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:loading_animation_widget/loading_animation_widget.dart';
@@ -19,6 +19,7 @@ import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
@@ -44,6 +45,7 @@ import 'package:salon_template/services/payment_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/custom_auto_complete_text_field/custom_auto_complete_text_field.dart';
+import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/payment_retry_bottom_sheet.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
@@ -67,6 +69,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:system_settings_2/system_settings_2.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
@@ -101,7 +104,8 @@ class NewReservationView extends StatefulWidget {
   State<NewReservationView> createState() => _NewReservationViewState();
 }
 
-class _NewReservationViewState extends State<NewReservationView> {
+class _NewReservationViewState extends State<NewReservationView>
+    with WidgetsBindingObserver {
   final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
   late final TextEditingController dateFieldController = TextEditingController(
     text: (widget.initReservation?.startTime ?? DateTime.now()).formatDate(
@@ -141,7 +145,14 @@ class _NewReservationViewState extends State<NewReservationView> {
   late bool isEdit = widget.isEdit;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     dateFieldController.dispose();
     clientNameController.dispose();
     clientPhoneController.dispose();
@@ -149,6 +160,18 @@ class _NewReservationViewState extends State<NewReservationView> {
     // ItemScrollController doesn't need explicit disposal
 
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+
+    if (state == AppLifecycleState.resumed) {
+      final NewReservationCubit? cubit = GetIt.I.getSafe<NewReservationCubit>();
+      if (cubit != null && mounted) {
+        cubit.checkPosReadiness(askPermission: false);
+      }
+    }
   }
 
   bool isFunctionActionAccessible(BuildContext context) =>

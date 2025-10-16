@@ -16,6 +16,10 @@ class PasswordRequirementsWidget extends StatelessWidget {
   });
 
   int get _passwordStrength {
+    if (password.isEmpty) {
+      return 0;
+    }
+
     int strength = 0;
     for (final PasswordRequirement requirement in requirements) {
       if (requirement.validator(password)) {
@@ -46,56 +50,62 @@ class PasswordRequirementsWidget extends StatelessWidget {
     }
   }
 
+  bool _isRequirementMet(PasswordRequirement requirement) {
+    if (password.isEmpty) {
+      return false;
+    }
+    return requirement.validator(password);
+  }
+
   Widget _buildPasswordRequirement(
     String text,
     bool isMet,
     TextTheme textTheme,
-  ) =>
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4.0),
-        child: Row(
-          children: <Widget>[
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeInOut,
-              width: 16.0,
-              height: 16.0,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isMet ? Colors.green : Colors.grey.shade300,
-                border: Border.all(
-                  color: isMet ? Colors.green : Colors.grey.shade400,
-                  width: 1.5,
-                ),
-              ),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
-                child: isMet
-                    ? const Icon(
-                        Icons.check,
-                        key: ValueKey('check'),
-                        size: 12.0,
-                        color: Colors.white,
-                      )
-                    : const SizedBox.shrink(key: ValueKey('empty')),
-              ),
+  ) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4.0),
+    child: Row(
+      children: <Widget>[
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+          width: 16.0,
+          height: 16.0,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: isMet ? Colors.green : Colors.grey.shade300,
+            border: Border.all(
+              color: isMet ? Colors.green : Colors.grey.shade400,
+              width: 1.5,
             ),
-            const SizedBox(width: 8.0),
-            Expanded(
-              child: AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 300),
-                style: textTheme.bodySmall?.copyWith(
-                      color:
-                          isMet ? Colors.green.shade700 : Colors.grey.shade600,
-                      fontWeight: isMet ? FontWeight.w500 : FontWeight.normal,
-                    ) ??
-                    const TextStyle(),
-                child: Text(text),
-              ),
-            ),
-          ],
+          ),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: isMet
+                ? const Icon(
+                    Icons.check,
+                    key: ValueKey('check'),
+                    size: 12.0,
+                    color: Colors.white,
+                  )
+                : const SizedBox.shrink(key: ValueKey('empty')),
+          ),
         ),
-      );
+        const SizedBox(width: 8.0),
+        Expanded(
+          child: AnimatedDefaultTextStyle(
+            duration: const Duration(milliseconds: 300),
+            style:
+                textTheme.bodySmall?.copyWith(
+                  color: isMet ? Colors.green.shade700 : Colors.grey.shade600,
+                  fontWeight: isMet ? FontWeight.w500 : FontWeight.normal,
+                ) ??
+                const TextStyle(),
+            child: Text(text),
+          ),
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -112,10 +122,7 @@ class PasswordRequirementsWidget extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(12.0),
-        border: Border.all(
-          color: kPrimaryColor.withOpacity(0.4),
-          width: 1.5,
-        ),
+        border: Border.all(color: kPrimaryColor.withOpacity(0.4), width: 1.5),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: kPrimaryColor.withOpacity(0.1),
@@ -187,7 +194,7 @@ class PasswordRequirementsWidget extends StatelessWidget {
           ...requirements.map(
             (PasswordRequirement requirement) => _buildPasswordRequirement(
               requirement.text,
-              requirement.validator(password),
+              _isRequirementMet(requirement),
               textTheme,
             ),
           ),

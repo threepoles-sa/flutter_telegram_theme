@@ -1,7 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/modules/lists/sub_modules/invitation/data/models/invitation_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/invitation/data/repos/invitation_repository.dart';
 import 'package:share_plus/share_plus.dart';
@@ -12,11 +11,21 @@ part 'invitation_state.dart';
 
 class InvitationCubit extends Cubit<InvitationState> {
   final InvitationRepository _repository;
-  InvitationCubit(this._repository) : super(const InvitationState());
+  InvitationCubit(this._repository)
+    : super(
+        InvitationState(
+          invitationModel: InvitationModel(
+            referralCode: '',
+            benefits: <String>[],
+            appUrl: '',
+            shareMessage: '',
+          ),
+        ),
+      );
 
-  void load(String languageCode) {
+  Future<void> load(String languageCode) async {
     emit(state.copyWith(status: RequestStatus.loading));
-    final Either<ApiException, InvitationModel> result = _repository
+    final Either<ApiException, InvitationModel> result = await _repository
         .fetchInvitationData(languageCode: languageCode);
     emit(
       result.fold(
@@ -26,19 +35,36 @@ class InvitationCubit extends Cubit<InvitationState> {
         ),
         (InvitationModel data) => state.copyWith(
           status: RequestStatus.success,
-          url: data.url,
-          benefits: data.benefits,
+          invitationModel: data,
         ),
       ),
     );
   }
 
-  Future<void> share(String url, {String? title}) async {
-    if (url.isEmpty) {
+  Future<void> shareApp({String? title}) async {
+    final String appUrl = state.invitationModel.appUrl;
+    final String referralCode = state.invitationModel.referralCode;
+    final String shareMessage = state.invitationModel.shareMessage;
+
+    if (referralCode.isEmpty || appUrl.isEmpty) {
       return;
     }
-    await SharePlus.instance.share(
-      ShareParams(title: title, uri: Uri.parse(url)),
-    );
+
+    // Replace placeholders with actual values
+    final String message = shareMessage
+        .replaceAll('{url}', appUrl)
+        .replaceAll('{code}', referralCode);
+
+    await SharePlus.instance.share(ShareParams(text: message));
+  }
+
+  Future<void> shareCode({String? title}) async {
+    final String referralCode = state.invitationModel.referralCode;
+
+    if (referralCode.isEmpty) {
+      return;
+    }
+
+    await SharePlus.instance.share(ShareParams(text: referralCode));
   }
 }

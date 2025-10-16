@@ -36,8 +36,9 @@ part 'salon_settings_state.dart';
 class SalonSettingsCubit extends Cubit<SalonSettingsState> {
   final SalonRepository _salonRepository;
   final UserRepository _userRepository;
-  final EventSender? _eventSender =
-      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+  final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
+      ? GetIt.I<EventSender>()
+      : null;
   final ShareekEventTags _eventTags = ShareekEventTags.instance;
 
   SalonSettingsCubit({
@@ -49,88 +50,85 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
     required SalonRepository salonRepository,
     required UserRepository userRepository,
     AuthSettings? authSettings,
-  })  : _salonRepository = salonRepository,
-        _userRepository = userRepository,
-        super(
-          SalonSettingsState(
-            appSettings: appSettings,
-            salon: salon,
-            userPreferences: userPreferences,
-            user: user,
-            salonSettings: salonSettings,
-            authSettings: authSettings ??
-                AuthSettings(
-                  quickLoginUserPhoneNumber: user.id,
-                  activeUserId: user.id,
-                  loggedUserData: <String, UserToken>{
-                    // user.id: UserToken(
-                    //   token: user.token,
-                    //   isAbleToRefresh: true,
-                    // ),
-                  },
-                ),
-          ),
-        );
+  }) : _salonRepository = salonRepository,
+       _userRepository = userRepository,
+       super(
+         SalonSettingsState(
+           appSettings: appSettings,
+           salon: salon,
+           userPreferences: userPreferences,
+           user: user,
+           salonSettings: salonSettings,
+           authSettings:
+               authSettings ??
+               AuthSettings(
+                 quickLoginUserPhoneNumber: user.id,
+                 activeUserId: user.id,
+                 loggedUserData: <String, UserToken>{
+                   // user.id: UserToken(
+                   //   token: user.token,
+                   //   isAbleToRefresh: true,
+                   // ),
+                 },
+               ),
+         ),
+       );
 
   void updateSalonAvailability(bool status) => emit(
-        state.copyWith(
-          salonSettings: state.salonSettings.copyWith(
-            isAvailable: status,
-          ),
-        ),
-      );
+    state.copyWith(
+      salonSettings: state.salonSettings.copyWith(isAvailable: status),
+    ),
+  );
 
   void updateTax(double tax) => emit(
-        state.copyWith(
-          salonSettings: state.salonSettings.copyWith(
-            tax: tax,
-          ),
-        ),
-      );
+    state.copyWith(salonSettings: state.salonSettings.copyWith(tax: tax)),
+  );
 
   void updateAutoTaxCheckStatus(bool status) => emit(
-        state.copyWith(
-          salonSettings: state.salonSettings.copyWith(
-            autoCheckTax: status,
-          ),
-        ),
-      );
+    state.copyWith(
+      salonSettings: state.salonSettings.copyWith(autoCheckTax: status),
+    ),
+  );
+
+  void updateAutoSendInvoiceStatus(bool status) => emit(
+    state.copyWith(
+      salonSettings: state.salonSettings.copyWith(autoSendInvoice: status),
+    ),
+  );
 
   void changeEnableBookWithoutService(bool status) => emit(
-        state.copyWith(
-          salonSettings: state.salonSettings.copyWith(
-            enableBookWithoutService: status,
-          ),
-        ),
-      );
+    state.copyWith(
+      salonSettings: state.salonSettings.copyWith(
+        enableBookWithoutService: status,
+      ),
+    ),
+  );
 
   void updateCurrency(Currency currency) => emit(
-        state.copyWith(
-          salonSettings: state.salonSettings.copyWith(
-            currency: currency,
-          ),
-        ),
-      );
+    state.copyWith(
+      salonSettings: state.salonSettings.copyWith(currency: currency),
+    ),
+  );
 
   void updateServicesOrderOption(ServicesOrderOption servicesOrderOption) =>
       state.user.role.isSpecialist
-          ? emit(
-              state.copyWith(
-                userPreferences: state.userPreferences.copyWith(
-                  servicesOrderOption: servicesOrderOption,
-                ),
-              ),
-            )
-          : emit(
-              state.copyWith(
-                salonSettings: state.salonSettings.copyWith(
-                  servicesOrderOption: servicesOrderOption,
-                ),
-                userPreferences: state.userPreferences.copyWith(
-                  servicesOrderOption: servicesOrderOption,
-                ),
-              ),
-            );
+      ? emit(
+          state.copyWith(
+            userPreferences: state.userPreferences.copyWith(
+              servicesOrderOption: servicesOrderOption,
+            ),
+          ),
+        )
+      : emit(
+          state.copyWith(
+            salonSettings: state.salonSettings.copyWith(
+              servicesOrderOption: servicesOrderOption,
+            ),
+            userPreferences: state.userPreferences.copyWith(
+              servicesOrderOption: servicesOrderOption,
+            ),
+          ),
+        );
 
   /// Submit the changes.
   /// There are three things to do:
@@ -139,8 +137,8 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
   /// 3. Update Salon setting in the [AppServices] & [SalonRepository].
   Future<void> submit({required BuildContext context}) async {
     final AppServices appServices = GetIt.I.get<AppServices>();
-    final UserSettingsCubit userSettingsCubit =
-        GetIt.I.get<UserSettingsCubit>();
+    final UserSettingsCubit userSettingsCubit = GetIt.I
+        .get<UserSettingsCubit>();
     final UserSettingsState userSettingsState = userSettingsCubit.state;
 
     // --- Analytics: log settings update attempt ---
@@ -184,33 +182,35 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
       await Future.wait<String?>(<Future<String?>>[
         // Update the [AppSettings], if there is any change.
         if (userSettingsState.appSettings != state.appSettings)
-          GetIt.I<AppServices>().updateAppSettings(state.appSettings).then(
-            (value) => null,
-            onError: (error, stackTrace) {
-              logger.e(
-                'Error while updating app settings.',
-                error: error,
-                stackTrace: stackTrace,
-              );
-              return LocaleKeys.error_happened.tr();
-            },
-          ),
+          GetIt.I<AppServices>()
+              .updateAppSettings(state.appSettings)
+              .then(
+                (value) => null,
+                onError: (error, stackTrace) {
+                  logger.e(
+                    'Error while updating app settings.',
+                    error: error,
+                    stackTrace: stackTrace,
+                  );
+                  return LocaleKeys.error_happened.tr();
+                },
+              ),
 
         // Update the [UserPreferences], if there is any change.
         if (userSettingsState.userPreferences != state.userPreferences)
           GetIt.I<AppServices>()
               .updateUserPreferences(state.userPreferences)
               .then(
-            (value) => null,
-            onError: (error, stackTrace) {
-              logger.e(
-                'Error while updating user preferences.',
-                error: error,
-                stackTrace: stackTrace,
-              );
-              return LocaleKeys.error_happened.tr();
-            },
-          ),
+                (value) => null,
+                onError: (error, stackTrace) {
+                  logger.e(
+                    'Error while updating user preferences.',
+                    error: error,
+                    stackTrace: stackTrace,
+                  );
+                  return LocaleKeys.error_happened.tr();
+                },
+              ),
 
         // Update the [AuthSettings], if there is any change.
         // This is only for the quick login feature.
@@ -223,9 +223,9 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
               .updateDeviceId(
                 deviceId:
                     state.authSettings.quickLoginUserPhoneNumber?.isBlank ??
-                            false
-                        ? null
-                        : appServices.deviceId,
+                        false
+                    ? null
+                    : appServices.deviceId,
               )
               .then(
                 (Either<ApiException, bool> value) => value.fold(
@@ -233,16 +233,16 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
                   (bool r) async => GetIt.I<AppServices>()
                       .updateAuthSettings(state.authSettings)
                       .then(
-                    (value) => null,
-                    onError: (error, stackTrace) {
-                      logger.e(
-                        'Error while updating auth settings.',
-                        error: error,
-                        stackTrace: stackTrace,
-                      );
-                      return LocaleKeys.error_happened.tr();
-                    },
-                  ),
+                        (value) => null,
+                        onError: (error, stackTrace) {
+                          logger.e(
+                            'Error while updating auth settings.',
+                            error: error,
+                            stackTrace: stackTrace,
+                          );
+                          return LocaleKeys.error_happened.tr();
+                        },
+                      ),
                 ),
               ),
         ],
@@ -250,7 +250,9 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
         // Update the [SalonSettings], if there is any change.
         if (userSettingsState.salonSettings != state.salonSettings &&
             !state.user.role.isSpecialist)
-          _salonRepository.updateSalonSettings(state.salonSettings).then(
+          _salonRepository
+              .updateSalonSettings(state.salonSettings)
+              .then(
                 (Either<ApiException, void> value) => value.fold(
                   (ApiException l) {
                     CustomSnackBar.error(context, message: l.message);
@@ -263,69 +265,66 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
                   },
                 ),
               ),
-      ]).then(
-        (List<String?> value) {
-          if (value.any((String? element) => element != null)) {
-            emit(state.copyWith(requestStatus: RequestStatus.failure));
-            // --- Analytics: log settings update failure ---
-            _eventSender?.addEvent(
-              AnalyticsEvent(
-                _eventTags.itemClicked,
-                properties: <String, dynamic>{
-                  'item_type': 'settings_update',
-                  'action': 'failure',
-                  'old_settings': {
-                    'appSettings': userSettingsState.appSettings.toString(),
-                    'salonSettings': userSettingsState.salonSettings.toString(),
-                    'userPreferences':
-                        userSettingsState.userPreferences.toString(),
-                  },
-                  'new_settings': {
-                    'appSettings': state.appSettings.toString(),
-                    'salonSettings': state.salonSettings.toString(),
-                    'userPreferences': state.userPreferences.toString(),
-                  },
-                  'error': jsonEncode(value),
+      ]).then((List<String?> value) {
+        if (value.any((String? element) => element != null)) {
+          emit(state.copyWith(requestStatus: RequestStatus.failure));
+          // --- Analytics: log settings update failure ---
+          _eventSender?.addEvent(
+            AnalyticsEvent(
+              _eventTags.itemClicked,
+              properties: <String, dynamic>{
+                'item_type': 'settings_update',
+                'action': 'failure',
+                'old_settings': {
+                  'appSettings': userSettingsState.appSettings.toString(),
+                  'salonSettings': userSettingsState.salonSettings.toString(),
+                  'userPreferences': userSettingsState.userPreferences
+                      .toString(),
                 },
-              ),
-            );
-            CustomSnackBar.error(
-              context,
-              message: value.firstWhereOrNull(
-                    (String? element) => element != null,
-                  ) ??
-                  LocaleKeys.error_happened.tr(),
-            );
-          } else {
-            emit(state.copyWith(requestStatus: RequestStatus.success));
-            // --- Analytics: log settings update success ---
-            _eventSender?.addEvent(
-              AnalyticsEvent(
-                _eventTags.itemClicked,
-                properties: <String, dynamic>{
-                  'item_type': 'settings_update',
-                  'action': 'success',
-                  'old_settings': {
-                    'appSettings': userSettingsState.appSettings.toString(),
-                    'salonSettings': userSettingsState.salonSettings.toString(),
-                    'userPreferences':
-                        userSettingsState.userPreferences.toString(),
-                  },
-                  'new_settings': {
-                    'appSettings': state.appSettings.toString(),
-                    'salonSettings': state.salonSettings.toString(),
-                    'userPreferences': state.userPreferences.toString(),
-                  },
+                'new_settings': {
+                  'appSettings': state.appSettings.toString(),
+                  'salonSettings': state.salonSettings.toString(),
+                  'userPreferences': state.userPreferences.toString(),
                 },
-              ),
-            );
-            CustomSnackBar.successful(
-              context,
-              message: LocaleKeys.saved_successfully.tr(),
-            );
-          }
-        },
-      );
+                'error': jsonEncode(value),
+              },
+            ),
+          );
+          CustomSnackBar.error(
+            context,
+            message:
+                value.firstWhereOrNull((String? element) => element != null) ??
+                LocaleKeys.error_happened.tr(),
+          );
+        } else {
+          emit(state.copyWith(requestStatus: RequestStatus.success));
+          // --- Analytics: log settings update success ---
+          _eventSender?.addEvent(
+            AnalyticsEvent(
+              _eventTags.itemClicked,
+              properties: <String, dynamic>{
+                'item_type': 'settings_update',
+                'action': 'success',
+                'old_settings': {
+                  'appSettings': userSettingsState.appSettings.toString(),
+                  'salonSettings': userSettingsState.salonSettings.toString(),
+                  'userPreferences': userSettingsState.userPreferences
+                      .toString(),
+                },
+                'new_settings': {
+                  'appSettings': state.appSettings.toString(),
+                  'salonSettings': state.salonSettings.toString(),
+                  'userPreferences': state.userPreferences.toString(),
+                },
+              },
+            ),
+          );
+          CustomSnackBar.successful(
+            context,
+            message: LocaleKeys.saved_successfully.tr(),
+          );
+        }
+      });
     } catch (e, s) {
       logger.e('Error while submitting the changes.', error: e, stackTrace: s);
       emit(state.copyWith(requestStatus: RequestStatus.failure));

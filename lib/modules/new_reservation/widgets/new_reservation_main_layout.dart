@@ -389,7 +389,113 @@ class NewReservationMainLayout extends StatelessWidget {
               title: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  Text(LocaleKeys.services.tr()),
+                  Expanded(
+                    child: Row(
+                      children: <Widget>[
+                        Text(LocaleKeys.services.tr()),
+                        const Spacer(),
+                        if (isEdit && selectedServices.isNotEmpty) ...<Widget>[
+                          // Price update indicators
+                          Builder(
+                            builder: (BuildContext context) {
+                              // Check for services with price updates
+                              final List<Service> servicesWithPriceUpdates =
+                                  state.selectedServices.where((
+                                    Service service,
+                                  ) {
+                                    try {
+                                      final Service availableService = state
+                                          .availableServices
+                                          .firstWhere(
+                                            (Service s) => s.id == service.id,
+                                          );
+                                      return service.price !=
+                                          availableService.price;
+                                    } catch (_) {
+                                      return false;
+                                    }
+                                  }).toList();
+
+                              // Check for packages with price updates
+                              final List<ServicesPackage>
+                              packagesWithPriceUpdates = state
+                                  .selectedServicesPackages
+                                  .where((ServicesPackage package) {
+                                    try {
+                                      final ServicesPackage availablePackage =
+                                          state.availableServicesPackages
+                                              .firstWhere(
+                                                (ServicesPackage p) =>
+                                                    p.id == package.id,
+                                              );
+                                      return package.price !=
+                                          availablePackage.price;
+                                    } catch (_) {
+                                      return false;
+                                    }
+                                  })
+                                  .toList();
+
+                              final bool hasServicesWithPriceUpdates =
+                                  servicesWithPriceUpdates.isNotEmpty;
+                              final bool hasPackagesWithPriceUpdates =
+                                  packagesWithPriceUpdates.isNotEmpty;
+                              final bool hasAnyPriceUpdates =
+                                  hasServicesWithPriceUpdates ||
+                                  hasPackagesWithPriceUpdates;
+
+                              if (!hasAnyPriceUpdates) {
+                                return const SizedBox.shrink();
+                              }
+
+                              return Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    // decoration: BoxDecoration(
+                                    //   color: kDarkGreenColor.withOpacity(0.1),
+                                    //   borderRadius: BorderRadius.circular(4),
+                                    //   border: Border.all(
+                                    //     color: kDarkGreenColor.withOpacity(0.3),
+                                    //     width: 1,
+                                    //   ),
+                                    // ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: <Widget>[
+                                        Text(
+                                          LocaleKeys.there_are_outdated_prices
+                                              .tr(),
+                                          style: textTheme.labelSmall?.copyWith(
+                                            color: kDarkGreenColor,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        CustomTooltip(
+                                          size: 18,
+                                          message: LocaleKeys
+                                              .outdated_price_update_info
+                                              .tr(),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+
+                          const Spacer(),
+                        ],
+                      ],
+                    ),
+                  ),
                   if (selectedServices.isNotEmpty)
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
@@ -690,6 +796,8 @@ class NewReservationMainLayout extends StatelessWidget {
                                 NewReservationState current,
                               ) =>
                                   previous.isDone != current.isDone ||
+                                  previous.selectedTime !=
+                                      current.selectedTime ||
                                   previous.requestStatus !=
                                       current.requestStatus,
                           builder:
@@ -704,6 +812,10 @@ class NewReservationMainLayout extends StatelessWidget {
                                     ) {
                                       final double buttonWidth =
                                           (constraints.maxWidth / 2) - 1.5;
+
+                                      final bool isPastTime =
+                                          state.selectedTime.isPast;
+
                                       return ToggleButtons(
                                         constraints: BoxConstraints(
                                           minWidth: buttonWidth,
@@ -713,7 +825,9 @@ class NewReservationMainLayout extends StatelessWidget {
                                           state.isDone,
                                           !state.isDone,
                                         ],
-                                        onPressed: state.requestStatus.isLoading
+                                        onPressed:
+                                            state.requestStatus.isLoading ||
+                                                isPastTime
                                             ? null
                                             : (int selected) => context
                                                   .read<NewReservationCubit>()
@@ -735,6 +849,34 @@ class NewReservationMainLayout extends StatelessWidget {
                               ),
                         ),
                   ),
+
+                  // Show message when toggle is disabled due to past time
+                  BlocBuilder<NewReservationCubit, NewReservationState>(
+                    buildWhen:
+                        (
+                          NewReservationState previous,
+                          NewReservationState current,
+                        ) => previous.selectedTime != current.selectedTime,
+                    builder: (BuildContext context, NewReservationState state) {
+                      final bool isPastTime = state.selectedTime.isPast;
+                      if (!isPastTime) return const SizedBox.shrink();
+
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 8.0),
+                        child: Center(
+                          child: Text(
+                            LocaleKeys.past_reservations_must_be_completed.tr(),
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: kGrayColor500,
+                              fontStyle: FontStyle.italic,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+
                   const SizedBox(height: kDefaultPadding),
                   BlocBuilder<NewReservationCubit, NewReservationState>(
                     builder: (BuildContext context, NewReservationState state) {

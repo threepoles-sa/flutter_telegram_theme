@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_terminal_sdk/models/data/transaction_response.dart';
+import 'package:flutter_terminal_sdk/models/data/purchase_response.dart';
 import 'package:flutter_terminal_sdk/models/nearpay_user_response.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -57,7 +57,7 @@ class PaymentService {
     required Reservation reservation,
     VoidCallback? onReaderFinished,
     Function(String message)? onSendTransactionFailure,
-    Function(TransactionResponse response)? onSendTransactionCompleted,
+    Function(PurchaseResponse response)? onSendTransactionCompleted,
   }) async {
     // Show loading indicator as the first step
     Completer<void>? loadingCompleter;
@@ -367,7 +367,7 @@ class PaymentService {
     required double amount,
     VoidCallback? onReaderFinished,
     Function(String message)? onSendTransactionFailure,
-    Function(TransactionResponse response)? onSendTransactionCompleted,
+    Function(PurchaseResponse response)? onSendTransactionCompleted,
     VoidCallback? onReaderDisplayed,
     VoidCallback? closeLoadingIndicator,
   }) async {

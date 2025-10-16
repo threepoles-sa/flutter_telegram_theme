@@ -11,9 +11,11 @@ class OpeningHoursState extends Equatable {
 
   /// List of periods start before end.
   final List<String>? startTimeErrors;
-  
+
   /// List of periods where from and to times are equal.
   final List<String>? equalTimesErrors;
+
+  final Set<String>? periodErrors;
 
   final int? focusedDayIndex;
 
@@ -27,6 +29,7 @@ class OpeningHoursState extends Equatable {
     this.crossedErrors,
     this.startTimeErrors,
     this.equalTimesErrors,
+    this.periodErrors,
     this.focusedDayIndex,
     this.address,
     this.placeGeometry,
@@ -39,24 +42,25 @@ class OpeningHoursState extends Equatable {
     List<String>? crossedErrors,
     List<String>? startTimeErrors,
     List<String>? equalTimesErrors,
+    Set<String>? periodErrors,
     int? focusedDayIndex,
     bool clearFocusedDayIndex = false,
     Placemark? address,
     PlaceGeometry? placeGeometry,
-  }) =>
-      OpeningHoursState(
-        requestStatus: requestStatus ?? this.requestStatus,
-        weekDays: weekDays ?? this.weekDays,
-        originalWeekDays: originalWeekDays ?? this.originalWeekDays,
-        crossedErrors: crossedErrors ?? this.crossedErrors,
-        startTimeErrors: startTimeErrors ?? this.startTimeErrors,
-        equalTimesErrors: equalTimesErrors ?? this.equalTimesErrors,
-        focusedDayIndex: clearFocusedDayIndex
-            ? null
-            : focusedDayIndex ?? this.focusedDayIndex,
-        address: address ?? this.address,
-        placeGeometry: placeGeometry ?? this.placeGeometry,
-      );
+  }) => OpeningHoursState(
+    requestStatus: requestStatus ?? this.requestStatus,
+    weekDays: weekDays ?? this.weekDays,
+    originalWeekDays: originalWeekDays ?? this.originalWeekDays,
+    crossedErrors: crossedErrors ?? this.crossedErrors,
+    startTimeErrors: startTimeErrors ?? this.startTimeErrors,
+    equalTimesErrors: equalTimesErrors ?? this.equalTimesErrors,
+    periodErrors: periodErrors ?? this.periodErrors,
+    focusedDayIndex: clearFocusedDayIndex
+        ? null
+        : focusedDayIndex ?? this.focusedDayIndex,
+    address: address ?? this.address,
+    placeGeometry: placeGeometry ?? this.placeGeometry,
+  );
 
   bool get isThereAnyChanges {
     if (originalWeekDays == null || originalWeekDays!.isEmpty) {
@@ -100,14 +104,15 @@ class OpeningHoursState extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-        requestStatus,
-        weekDays,
-        originalWeekDays,
-        crossedErrors,
-        startTimeErrors,
-        equalTimesErrors,
-        focusedDayIndex,
-        address,
-        placeGeometry,
-      ];
+    requestStatus,
+    weekDays,
+    originalWeekDays,
+    crossedErrors,
+    startTimeErrors,
+    equalTimesErrors,
+    periodErrors,
+    focusedDayIndex,
+    address,
+    placeGeometry,
+  ];
 }

@@ -3,6 +3,8 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:playx_version_update/playx_version_update.dart';
+import 'package:salon_template/data/models/fider/fider_post.dart';
+import 'package:salon_template/data/repositories/feedback_repository.dart';
 import 'package:salon_template/modules/app/force_update_view.dart';
 import 'package:salon_template/modules/app/intro_view.dart';
 import 'package:salon_template/modules/authentication/login/login_view.dart';
@@ -10,6 +12,9 @@ import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/modules/authentication/register/register_view.dart';
 import 'package:salon_template/modules/authentication/update_phone_number/update_phone_number_view.dart';
 import 'package:salon_template/modules/base_view/base_view.dart';
+import 'package:salon_template/modules/create_post/create_post_view.dart';
+import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
+import 'package:salon_template/modules/feedback/feedback_view.dart';
 import 'package:salon_template/modules/lists/help_center/help_center_view.dart';
 import 'package:salon_template/modules/lists/lists_view.dart';
 import 'package:salon_template/modules/lists/lists_view_base.dart';
@@ -36,6 +41,7 @@ import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentat
 import 'package:salon_template/modules/lists/sub_modules/switch_account/switch_account_view.dart';
 import 'package:salon_template/modules/navigation_bar/navigation_bar_view.dart';
 import 'package:salon_template/modules/new_reservation/new_reservation_view.dart';
+import 'package:salon_template/modules/post_details/post_details_view.dart';
 import 'package:salon_template/modules/reports/reports_view.dart';
 import 'package:salon_template/modules/reservation_confirm/reservation_confirm_view.dart';
 import 'package:salon_template/modules/reservation_details/reservation_details_view.dart';
@@ -269,6 +275,9 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: HelpCenterRoute.page, path: DeepLinks.helpCenter),
         AutoRoute(page: SwitchAccountRoute.page, path: DeepLinks.switchAccount),
         AutoRoute(page: PosManagementRoute.page, path: DeepLinks.posManagement),
+        AutoRoute(page: FeedbackRoute.page, path: DeepLinks.feedback),
+        AutoRoute(page: CreatePostRoute.page, path: DeepLinks.newFeedback),
+        AutoRoute(page: PostDetailsRoute.page),
       ],
     ),
   ];

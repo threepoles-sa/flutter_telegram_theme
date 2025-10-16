@@ -24,14 +24,14 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
     double? price,
     Service? originalService,
   }) : super(
-          ServiceEditingState(
-            image: image,
-            price: price,
-            isActive: isActive,
-            name: serviceType,
-            originalService: originalService,
-          ),
-        );
+         ServiceEditingState(
+           image: image,
+           price: price,
+           isActive: isActive,
+           name: serviceType,
+           originalService: originalService,
+         ),
+       );
 
   void setImage(MultipartFile? image) => emit(state.copyWith(image: image));
 
@@ -41,6 +41,9 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
 
   void setServiceStatus(bool isActive) =>
       emit(state.copyWith(isActive: isActive));
+
+  void setSelectedPlaceholderKey(String? key) =>
+      emit(state.copyWith(selectedPlaceholderKey: key));
 
   void resetState() {
     emit(
@@ -76,8 +79,8 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
               // Update local data
               final AppServices? appServices =
                   GetIt.I.isRegistered<AppServices>()
-                      ? GetIt.I<AppServices>()
-                      : null;
+                  ? GetIt.I<AppServices>()
+                  : null;
 
               if (appServices != null &&
                   appServices.isAbleToCompleteSetupProcess &&
@@ -91,9 +94,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
                       ],
                     ),
                   )
-                  ..updateSetupProgress(
-                    isServicesCompleted: true,
-                  );
+                  ..updateSetupProgress(isServicesCompleted: true);
               }
 
               emit(state.copyWith(requestStatus: RequestStatus.success));

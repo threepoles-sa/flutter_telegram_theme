@@ -80,10 +80,38 @@ class OtpCubit extends Cubit<OtpState> {
 
     try {
       if (verificationPurpose.isRegister) {
+        // Defensive: registrationBody may contain MultipartFile instances
+        // that were previously finalized. Clone them (if possible) to
+        // ensure each request uses a fresh MultipartFile instance.
+        final Map<String, dynamic> safeRegistrationBody =
+            registrationBody == null
+            ? <String, dynamic>{}
+            : Map<String, dynamic>.from(registrationBody);
+
+        // Helper to attempt cloning an entry if it exposes `clone()`.
+        void tryCloneKey(String key) {
+          final dynamic val = safeRegistrationBody[key];
+          if (val == null) return;
+
+          try {
+            // Use dynamic invocation to avoid hard dependency on MultipartFile type
+            final dynamic cloned = val is MultipartFile ? val.clone() : val;
+            safeRegistrationBody[key] = cloned;
+          } catch (e) {
+            // If clone is not supported, leave the original value.
+            // This is a best-effort attempt and will be logged for visibility.
+            logger.w('Could not clone registrationBody[$key]: $e');
+          }
+        }
+
+        // Common keys we use for files in the registration flow
+        tryCloneKey('image');
+        tryCloneKey('commercial_register');
+
         await _salonRepository
             .verifyRegister(
               otp: otp,
-              registrationBody: registrationBody ?? <String, dynamic>{},
+              registrationBody: safeRegistrationBody,
               objectId: state.objectId,
             )
             .then(
