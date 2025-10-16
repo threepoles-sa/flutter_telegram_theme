@@ -396,8 +396,9 @@ class _FeedbackViewState extends State<FeedbackView> {
                                         context.locale.languageCode,
                                       )
                                     : LocaleKeys.filter_by_tags.tr(),
-                                appliedFiltersCount:
-                                    state.selectedTagSlugs.isNotEmpty ? 1 : 0,
+                                // appliedFiltersCount:
+                                //     state.selectedTagSlugs.isNotEmpty ? 1 : 0,
+                                isEnabled: state.tags.isNotEmpty,
                                 onTap: () async {
                                   final FeedbackCubit cubit = context
                                       .read<FeedbackCubit>();
