@@ -49,12 +49,16 @@ class SalonRepository extends AbstractRepository {
     required Map<String, dynamic> registrationBody,
   }) async {
     try {
+      final Map<String, dynamic> newBody = _cloneMultipartFiles(
+        registrationBody,
+      );
+
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: Endpoints.verifyRegistrationOtp,
         body: FormData.fromMap(<String, dynamic>{
           'code': otp,
           'object_id': objectId,
-          ...registrationBody,
+          ...newBody,
         }),
       );
 
@@ -90,6 +94,38 @@ class SalonRepository extends AbstractRepository {
     }
   }
 
+  Map<String, dynamic> _cloneMultipartFiles(Map<String, dynamic> input) {
+    final Map<String, dynamic> result = <String, dynamic>{};
+
+    dynamic cloneValue(value) {
+      if (value == null) {
+        return null;
+      }
+
+      try {
+        if (value is MultipartFile) {
+          return value.clone();
+        }
+      } catch (_) {}
+
+      if (value is Map<String, dynamic>) {
+        return _cloneMultipartFiles(value);
+      }
+
+      if (value is List) {
+        return value.map(cloneValue).toList();
+      }
+
+      return value;
+    }
+
+    input.forEach((String key, value) {
+      result[key] = cloneValue(value);
+    });
+
+    return result;
+  }
+
   /// Send registration OTP.
   ///
   /// Parameters:
@@ -101,15 +137,15 @@ class SalonRepository extends AbstractRepository {
     required String phoneNumber,
   }) async {
     try {
-      final Map<String, dynamic> response = await apiBaseHelper.post(
-        endpoint: Endpoints.sendRegistrationOtp,
-        body: <String, dynamic>{
-          'mobile_country_code': dialCode,
-          'mobile_number': phoneNumber,
-        },
-      ).then(
-        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(
+            endpoint: Endpoints.sendRegistrationOtp,
+            body: <String, dynamic>{
+              'mobile_country_code': dialCode,
+              'mobile_number': phoneNumber,
+            },
+          )
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       // if (response['data'] != null) {
       //   return Right<ApiException, String>(response['data']['otp']);
@@ -141,12 +177,8 @@ class SalonRepository extends AbstractRepository {
   Future<Either<ApiException, Salon>> getSalon(int salonId) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
-          .get(
-            endpoint: '$salonsEndpoint/$salonId',
-          )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
+          .get(endpoint: '$salonsEndpoint/$salonId')
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, Salon>(Salon.fromMap(response['data']));
@@ -204,9 +236,7 @@ class SalonRepository extends AbstractRepository {
                 'commercial_register': commercialRegister,
             }),
           )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, Salon>(Salon.fromResponse(response));
@@ -237,12 +267,8 @@ class SalonRepository extends AbstractRepository {
   Future<Either<ApiException, int>> isSalonExist(String phoneNumber) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
-          .get(
-            endpoint: '$salonsEndpoint/phone_number/$phoneNumber',
-          )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
+          .get(endpoint: '$salonsEndpoint/phone_number/$phoneNumber')
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, int>(response['data']['id']);
@@ -270,12 +296,8 @@ class SalonRepository extends AbstractRepository {
   Future<Either<ApiException, StageSettings>> getStageSettings() async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
-          .get(
-            endpoint: Endpoints.stageSettings,
-          )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
+          .get(endpoint: Endpoints.stageSettings)
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, StageSettings>(
@@ -308,9 +330,7 @@ class SalonRepository extends AbstractRepository {
     try {
       await apiBaseHelper.put(
         endpoint: '$salonsEndpoint/$salonId',
-        body: <String, dynamic>{
-          'is_available': isAvailable,
-        },
+        body: <String, dynamic>{'is_available': isAvailable},
       );
       return const Right<ApiException, void>(null);
     } on ApiException catch (error) {
@@ -368,10 +388,9 @@ class SalonRepository extends AbstractRepository {
       if (!isConnected) {
         return await _localSalonDataSource.getCachedWorkingHours();
       }
-      final Map<String, dynamic> response =
-          await apiBaseHelper.get(endpoint: Endpoints.workingHours).then(
-                (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-              );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(endpoint: Endpoints.workingHours)
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         final dynamic workingHoursData =
@@ -383,25 +402,20 @@ class SalonRepository extends AbstractRepository {
           if (openingHours is Map<dynamic, dynamic> &&
               openingDays is Map<dynamic, dynamic>) {
             final List<WeekDay> list = openingHours
-                .map<dynamic, WeekDay>(
-                  (key, value) {
-                    WeekDay weekDay = WeekDay.fromString(
-                      dayName: key,
-                      periods: value as List<dynamic>,
-                      isUtc: true,
-                    );
+                .map<dynamic, WeekDay>((key, value) {
+                  WeekDay weekDay = WeekDay.fromString(
+                    dayName: key,
+                    periods: value as List<dynamic>,
+                    isUtc: true,
+                  );
 
-                    // Set opening status
-                    weekDay = weekDay.copyWith(
-                      isOpen: openingDays[key] as bool? ?? false,
-                    );
+                  // Set opening status
+                  weekDay = weekDay.copyWith(
+                    isOpen: openingDays[key] as bool? ?? false,
+                  );
 
-                    return MapEntry<dynamic, WeekDay>(
-                      key,
-                      weekDay,
-                    );
-                  },
-                )
+                  return MapEntry<dynamic, WeekDay>(key, weekDay);
+                })
                 .values
                 .toList();
 
@@ -445,11 +459,11 @@ class SalonRepository extends AbstractRepository {
       if (!isConnected) {
         return await _localSalonDataSource.getCachedSalonSettings();
       } else {
-        final Map<String, dynamic> response =
-            await apiBaseHelper.get(endpoint: Endpoints.settings).then(
-                  (Response<dynamic> value) =>
-                      value.data ?? <String, dynamic>{},
-                );
+        final Map<String, dynamic> response = await apiBaseHelper
+            .get(endpoint: Endpoints.settings)
+            .then(
+              (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+            );
 
         bool isAvailable = true;
         bool enableBookWithoutService = false;
@@ -483,8 +497,9 @@ class SalonRepository extends AbstractRepository {
               case 'currency':
                 final String? currencyCode = map['val'] as String?;
                 if (currencyCode.isNotBlank) {
-                  salonSettingsCurrency =
-                      FiatCurrency.fromCode(currencyCode ?? '');
+                  salonSettingsCurrency = FiatCurrency.fromCode(
+                    currencyCode ?? '',
+                  );
                 }
                 break;
               case 'tax':
@@ -524,10 +539,7 @@ class SalonRepository extends AbstractRepository {
     } catch (error) {
       logger.e('UnknownException: $error');
       return Left<ApiException, SalonSettings>(
-        UnknownException(
-          message: error.toString(),
-          url: Endpoints.settings,
-        ),
+        UnknownException(message: error.toString(), url: Endpoints.settings),
       );
     }
   }
@@ -540,9 +552,7 @@ class SalonRepository extends AbstractRepository {
     try {
       await apiBaseHelper.post(
         endpoint: Endpoints.settings,
-        queryParameters: <String, dynamic>{
-          '_method': 'PATCH',
-        },
+        queryParameters: <String, dynamic>{'_method': 'PATCH'},
         body: FormData.fromMap(<String, dynamic>{
           'is_available': salonSettings.isAvailable,
           'booking_way': salonSettings.enableBookWithoutService,
@@ -565,10 +575,7 @@ class SalonRepository extends AbstractRepository {
     } catch (error) {
       logger.e('UnknownException: $error');
       return Left<ApiException, void>(
-        UnknownException(
-          message: error.toString(),
-          url: Endpoints.settings,
-        ),
+        UnknownException(message: error.toString(), url: Endpoints.settings),
       );
     }
   }
@@ -577,9 +584,7 @@ class SalonRepository extends AbstractRepository {
   ///
   Future<Either<ApiException, void>> deleteSalon() async {
     try {
-      await apiBaseHelper.post(
-        endpoint: Endpoints.deactivateSalon,
-      );
+      await apiBaseHelper.post(endpoint: Endpoints.deactivateSalon);
 
       await _localSalonDataSource.clearCachedSalonSettings();
 
