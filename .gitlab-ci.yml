@@ -1,6 +1,6 @@
 include:
   - project: "components/flutter-ci-cd-components"
-    file: "/templates/gotify-notify.yml"
+    file: "/templates/telegram-notify.yml"
 
 stages:
   - prepare
@@ -272,10 +272,11 @@ merge_request_production:
       when: on_success
 
 notify-build-success:
-  extends: .notify-gotify-template
+  extends: .notify-telegram-template
   stage: notify
   variables:
     NOTIFICATION_TITLE: "Shareek Deployment Success"
+    NOTIFICATION_MESSAGE: "✅ <b>Shareek App Deployment Successful</b>%0A%0A🚀 <b>Environment:</b> Release%0A📱 <b>Version:</b> \$VERSION%0A🔄 <b>Pipeline:</b> <a href='$CI_PIPELINE_URL'>View Pipeline</a>%0A👤 <b>Triggered by:</b> $GITLAB_USER_NAME"
     NOTIFICATION_PRIORITY: "5"
     NOTIFICATION_ICON: "🚀"
     EXTRACT_VERSION: true
@@ -284,10 +285,11 @@ notify-build-success:
       when: on_success
 
 notify-build-failure:
-  extends: .notify-gotify-template
+  extends: .notify-telegram-template
   stage: notify
   variables:
     NOTIFICATION_TITLE: "Shareek Deployment Failure"
+    NOTIFICATION_MESSAGE: "❌ <b>Shareek App Deployment Failed</b>%0A%0A🚨 <b>Environment:</b> Release%0A📱 <b>Version:</b> \$VERSION%0A🔧 <b>Failed Job:</b> <a href='$CI_JOB_URL'>View Failed Job</a>%0A👤 <b>Triggered by:</b> $GITLAB_USER_NAME%0A%0A⚠️ Please check the pipeline logs immediately."
     NOTIFICATION_PRIORITY: "8"
     NOTIFICATION_ICON: "❌"
     EXTRACT_VERSION: true
@@ -296,10 +298,11 @@ notify-build-failure:
       when: on_failure
 
 notify-production-success:
-  extends: .notify-gotify-template
+  extends: .notify-telegram-template
   stage: notify
   variables:
     NOTIFICATION_TITLE: "Shareek Production Deployment Success"
+    NOTIFICATION_MESSAGE: "🎉 <b>Shareek Production Deployment Successful</b>%0A%0A🌐 <b>Environment:</b> Production%0A📱 <b>Version:</b> \$VERSION%0A🔄 <b>Pipeline:</b> <a href='$CI_PIPELINE_URL'>View Pipeline</a>%0A👤 <b>Triggered by:</b> $GITLAB_USER_NAME%0A📅 <b>Time:</b> $(date '+%Y-%m-%d %H:%M UTC')"
     NOTIFICATION_PRIORITY: "8"
     NOTIFICATION_ICON: "🎉"
     EXTRACT_VERSION: true
@@ -308,10 +311,11 @@ notify-production-success:
       when: on_success
 
 notify-production-failure:
-  extends: .notify-gotify-template
+  extends: .notify-telegram-template
   stage: notify
   variables:
     NOTIFICATION_TITLE: "Shareek Production Deployment Failure"
+    NOTIFICATION_MESSAGE: "🚨 <b>SHAREK PRODUCTION DEPLOYMENT FAILED</b>%0A%0A🔴 <b>Environment:</b> Production%0A📱 <b>Version:</b> \$VERSION%0A🔧 <b>Failed Job:</b> <a href='$CI_JOB_URL'>View Failed Job</a>%0A👤 <b>Triggered by:</b> $GITLAB_USER_NAME%0A📅 <b>Time:</b> $(date '+%Y-%m-%d %H:%M UTC')%0A%0A🚨 <b>URGENT ATTENTION REQUIRED</b>%0AProduction deployment failed. Please investigate immediately!"
     NOTIFICATION_PRIORITY: "10"
     NOTIFICATION_ICON: "🚨"
     EXTRACT_VERSION: true
