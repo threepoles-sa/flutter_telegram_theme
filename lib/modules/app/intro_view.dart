@@ -11,6 +11,7 @@ import 'package:flutter_udid/flutter_udid.dart';
 import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/services/app_update_service.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -374,6 +375,7 @@ class _IntroViewState extends State<IntroView> {
         eventSender = EventSender(
           postHogApiKey: Env.postHogApiKey,
           postHogHost: Env.postHogHost,
+          flavor: flavor.name,
           deviceId: appServices?.deviceId ?? '',
           userId: appServices?.user?.id ?? '',
         );
