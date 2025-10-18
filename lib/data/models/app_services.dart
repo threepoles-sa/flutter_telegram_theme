@@ -13,6 +13,7 @@ import 'package:salon_template/data/cache/auth_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
@@ -248,6 +249,7 @@ class AppServicesImplementation extends AppServices {
         EventSender(
           postHogApiKey: Env.postHogApiKey,
           postHogHost: Env.postHogHost,
+          flavor: flavor.name,
           userId: user.id,
           deviceId: deviceId,
         ),
