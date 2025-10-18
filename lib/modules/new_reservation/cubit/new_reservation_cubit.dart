@@ -288,7 +288,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     } catch (e, s) {
       logger.e('Error checking POS readiness', error: e, stackTrace: s);
       // set failure
-      emit(state.copyWith(posReadinessStatus: RequestStatus.failure));
+      safeEmit(state.copyWith(posReadinessStatus: RequestStatus.failure));
       return LocaleKeys.error_happened.tr();
     }
   }
