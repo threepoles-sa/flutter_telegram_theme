@@ -104,6 +104,24 @@ prepare_production:
     expire_in: 1 hour
   <<: *rules_production_only
 
+extract_version:
+  stage: prepare
+  image: $IMAGE
+  script:
+    - echo "Extracting version from pubspec.yaml"
+    - version_full=$(grep '^version:' pubspec.yaml | sed 's/version:[[:space:]]*//')
+    - base=${version_full%%+*}
+    - echo "PUBSPEC_VERSION=$version_full"
+    - echo "VERSION=${base}+${CI_PIPELINE_IID}" > version.env
+    - cat version.env
+  artifacts:
+    reports:
+      dotenv: version.env
+    expire_in: 1 hour
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production")'
+      when: always
+
 build:
   stage: build
   image: $IMAGE
@@ -274,6 +292,8 @@ merge_request_production:
 notify-build-success:
   extends: .notify-telegram-template
   stage: notify
+  dependencies:
+    - extract_version
   variables:
     NOTIFICATION_TITLE: "Shareek Deployment Success"
     NOTIFICATION_MESSAGE: "✅ <b>Shareek App Deployment Successful</b>%0A%0A🚀 <b>Environment:</b> Release%0A📱 <b>Version:</b> $VERSION%0A🔄 <b>Pipeline:</b> <a href='$CI_PIPELINE_URL'>View Pipeline</a>%0A👤 <b>Triggered by:</b> $GITLAB_USER_NAME"
@@ -287,6 +307,8 @@ notify-build-success:
 notify-build-failure:
   extends: .notify-telegram-template
   stage: notify
+  dependencies:
+    - extract_version
   variables:
     NOTIFICATION_TITLE: "Shareek Deployment Failure"
     NOTIFICATION_MESSAGE: "❌ <b>Shareek App Deployment Failed</b>%0A%0A🚨 <b>Environment:</b> Release%0A📱 <b>Version:</b> $VERSION%0A🔧 <b>Failed Job:</b> <a href='$CI_JOB_URL'>View Failed Job</a>%0A👤 <b>Triggered by:</b> $GITLAB_USER_NAME%0A%0A⚠️ Please check the pipeline logs immediately."
@@ -300,6 +322,8 @@ notify-build-failure:
 notify-production-success:
   extends: .notify-telegram-template
   stage: notify
+  dependencies:
+    - extract_version
   variables:
     NOTIFICATION_TITLE: "Shareek Production Deployment Success"
     NOTIFICATION_MESSAGE: "🎉 <b>Shareek Production Deployment Successful</b>%0A%0A🌐 <b>Environment:</b> Production%0A📱 <b>Version:</b> $VERSION%0A🔄 <b>Pipeline:</b> <a href='$CI_PIPELINE_URL'>View Pipeline</a>%0A👤 <b>Triggered by:</b> $GITLAB_USER_NAME%0A📅 <b>Time:</b> $(date '+%Y-%m-%d %H:%M UTC')"
@@ -313,6 +337,8 @@ notify-production-success:
 notify-production-failure:
   extends: .notify-telegram-template
   stage: notify
+  dependencies:
+    - extract_version
   variables:
     NOTIFICATION_TITLE: "Shareek Production Deployment Failure"
     NOTIFICATION_MESSAGE: "🚨 <b>SHAREK PRODUCTION DEPLOYMENT FAILED</b>%0A%0A🔴 <b>Environment:</b> Production%0A📱 <b>Version:</b> $VERSION%0A🔧 <b>Failed Job:</b> <a href='$CI_JOB_URL'>View Failed Job</a>%0A👤 <b>Triggered by:</b> $GITLAB_USER_NAME%0A📅 <b>Time:</b> $(date '+%Y-%m-%d %H:%M UTC')%0A%0A🚨 <b>URGENT ATTENTION REQUIRED</b>%0AProduction deployment failed. Please investigate immediately!"
