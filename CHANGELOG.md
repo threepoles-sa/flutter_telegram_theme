@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.6.5 (2025-10-18)
+
+- Fix: CI and deployment
+	- Add `extract_version` job in CI to expose build version to notification jobs.
+	- Update CI to use AAB for production builds and to adjust deployment artifact paths.
+	- Fix CI cloning logic for `flutter-terminal-sdk` and related packages; add Nearpay token variable handling.
+	- Update notification messages and switch to Telegram templates for success/failure notifications.
+
+- Fix: App & build configuration
+	- Bump app version to `1.6.5+127` in `pubspec.yaml`.
+	- Update build flavors and artifact paths for production.
+
+- Chore:
+	- Add global import and flavor name to EventSender initialization in app services.
+
 ## 1.4.0
 
 - Feat: Add common services and enhance services management functionality for new salons.
