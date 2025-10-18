@@ -20,6 +20,10 @@ variables:
   # Gradle optimization flags
   GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.workers.max=3 -Dorg.gradle.parallel=true -Dorg.gradle.configureondemand=true"
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+  # Token for reading private Nearpay Maven packages used by android/build.gradle
+  # Set this secret in GitLab project Settings → CI / CD → Variables
+  # Key: NearpayPosGitlabReadToken (masked, protected if used only on protected branches)
+  NearpayPosGitlabReadToken: "${NearpayPosGitlabReadToken}"
 
 cache:
   key: "$CACHE_KEY"
@@ -70,6 +74,7 @@ prepare:
   script:
     - echo "Cloning tp_flutter_packages..."
     - rm -rf ../tp_flutter_packages
+    - rm -rf ../flutter-terminal-sdk
     - git clone -b dev https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_packages.git ../tp_flutter_packages
     - git clone -b master https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/near-pay.git ../flutter-terminal-sdk
     - flutter pub get
