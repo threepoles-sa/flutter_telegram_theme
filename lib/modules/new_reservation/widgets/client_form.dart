@@ -163,9 +163,8 @@ class _ClientFormState extends State<ClientForm> {
                   controller: widget.clientPhoneController,
                   errorTextDirection: context.isRtl ? TextDirection.rtl : null,
                   suggestions: state.clients,
-                  textChanged: (String value) => context
-                      .read<NewReservationCubit>()
-                      .setClientPhoneNumber(value),
+                  textChanged: (String value) =>
+                      _newReservationCubit.setClientPhoneNumber(value),
                   focusNode: widget.clientPhoneFocusNode,
                   textInputAction: TextInputAction.done,
                   keyboardType: TextInputType.phone,
@@ -193,12 +192,12 @@ class _ClientFormState extends State<ClientForm> {
                         CountryParser.tryParsePhoneCode(value?.dialCode ?? '');
 
                     if (extractedCountry != null) {
-                      context.read<NewReservationCubit>().setClientDialCode(
+                      _newReservationCubit.setClientDialCode(
                         extractedCountry,
                       );
                     }
 
-                    context.read<NewReservationCubit>().setClient(value);
+                    _newReservationCubit.setClient(value);
 
                     return value;
                   },
@@ -280,8 +279,7 @@ class _ClientFormState extends State<ClientForm> {
                                       .favoriteCountries,
                                   selectedCountry: state.selectedCountry,
                                   onSelectCountry: (Country country) {
-                                    context
-                                        .read<NewReservationCubit>()
+                                    _newReservationCubit
                                         .setClientDialCode(country);
                                     CountryPreferencesService.instance
                                         .moveToTop(country.countryCode);
@@ -303,8 +301,7 @@ class _ClientFormState extends State<ClientForm> {
                           onTap: () {
                             if (!state.requestStatus.isLoading) {
                               widget.clientPhoneController.clear();
-                              context
-                                  .read<NewReservationCubit>()
+                              _newReservationCubit
                                   .setClientPhoneNumber('');
                             }
                           },
