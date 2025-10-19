@@ -1596,6 +1596,7 @@ class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
     dynamic Function(Service)? onServiceCreated,
     dynamic Function(Service)? onServiceUpdated,
     bool isSetupFlow = false,
+    List<Service>? existingServices,
     List<PageRouteInfo>? children,
   }) : super(
          ServiceEditingRoute.name,
@@ -1605,6 +1606,7 @@ class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
            onServiceCreated: onServiceCreated,
            onServiceUpdated: onServiceUpdated,
            isSetupFlow: isSetupFlow,
+           existingServices: existingServices,
          ),
          initialChildren: children,
        );
@@ -1623,6 +1625,7 @@ class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
         onServiceCreated: args.onServiceCreated,
         onServiceUpdated: args.onServiceUpdated,
         isSetupFlow: args.isSetupFlow,
+        existingServices: args.existingServices,
       );
     },
   );
@@ -1635,6 +1638,7 @@ class ServiceEditingRouteArgs {
     this.onServiceCreated,
     this.onServiceUpdated,
     this.isSetupFlow = false,
+    this.existingServices,
   });
 
   final Key? key;
@@ -1647,9 +1651,11 @@ class ServiceEditingRouteArgs {
 
   final bool isSetupFlow;
 
+  final List<Service>? existingServices;
+
   @override
   String toString() {
-    return 'ServiceEditingRouteArgs{key: $key, service: $service, onServiceCreated: $onServiceCreated, onServiceUpdated: $onServiceUpdated, isSetupFlow: $isSetupFlow}';
+    return 'ServiceEditingRouteArgs{key: $key, service: $service, onServiceCreated: $onServiceCreated, onServiceUpdated: $onServiceUpdated, isSetupFlow: $isSetupFlow, existingServices: $existingServices}';
   }
 
   @override
@@ -1658,11 +1664,16 @@ class ServiceEditingRouteArgs {
     if (other is! ServiceEditingRouteArgs) return false;
     return key == other.key &&
         service == other.service &&
-        isSetupFlow == other.isSetupFlow;
+        isSetupFlow == other.isSetupFlow &&
+        const ListEquality().equals(existingServices, other.existingServices);
   }
 
   @override
-  int get hashCode => key.hashCode ^ service.hashCode ^ isSetupFlow.hashCode;
+  int get hashCode =>
+      key.hashCode ^
+      service.hashCode ^
+      isSetupFlow.hashCode ^
+      const ListEquality().hash(existingServices);
 }
 
 /// generated route for

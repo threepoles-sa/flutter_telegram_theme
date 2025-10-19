@@ -157,7 +157,7 @@ build:
 
     # Generate code and build with parallel execution
     - flutter pub get
-    - dart run build_runner build --delete-conflicting-outputs
+    - dart run build_runner build --build-filter="lib/constants/env_*.dart" --delete-conflicting-outputs
     - flutter build appbundle -t lib/main_staging.dart --release --flavor production --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true
 
   artifacts:
