@@ -17,6 +17,7 @@ import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -37,15 +38,15 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
     this._salonId,
     this._userId,
   ) : super(
-          AccountInformationState(
-            user: kNullUser,
-            salon: null,
-            name: '',
-            email: '',
-            placeGeometry: null,
-            requestStatus: RequestStatus.loading,
-          ),
-        );
+        AccountInformationState(
+          user: kNullUser,
+          salon: null,
+          name: '',
+          email: '',
+          placeGeometry: null,
+          requestStatus: RequestStatus.loading,
+        ),
+      );
 
   /// Initialize the cubit by loading fresh data from API
   Future<void> init() async {
@@ -57,9 +58,9 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
     );
 
     try {
-      await _userRepository
-          .getCurrentUser()
-          .then((Either<ApiException, Tuple2<Salon, User>> result) {
+      await _userRepository.getCurrentUser().then((
+        Either<ApiException, Tuple2<Salon, User>> result,
+      ) {
         result.fold(
           (ApiException error) {
             emit(
@@ -82,8 +83,9 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
                 salon: freshSalon,
                 name: freshUser.role.isAdmin ? freshSalon.name : freshUser.name,
                 email: freshUser.email,
-                placeGeometry:
-                    freshUser.role.isAdmin ? freshSalon.placeGeometry : null,
+                placeGeometry: freshUser.role.isAdmin
+                    ? freshSalon.placeGeometry
+                    : null,
                 requestStatus: RequestStatus.initial,
                 clearErrorMessage: true,
               ),
@@ -110,44 +112,33 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
     required Placemark placemark,
     required PlaceGeometry placeGeometry,
     bool initial = false,
-  }) =>
-      emit(
-        state.copyWith(
-          placemark: placemark,
-          placeGeometry: placeGeometry,
-          requestStatus: initial ? null : RequestStatus.ready,
-        ),
-      );
+  }) => emit(
+    state.copyWith(
+      placemark: placemark,
+      placeGeometry: placeGeometry,
+      requestStatus: initial ? null : RequestStatus.ready,
+    ),
+  );
 
   /// Validate email address
   void setEmail(String? email) {
     final String input = email?.trim() ?? '';
 
     if (input.isEmail) {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.ready,
-          email: input,
-        ),
-      );
+      emit(state.copyWith(requestStatus: RequestStatus.ready, email: input));
     } else {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.initial,
-          email: input,
-        ),
-      );
+      emit(state.copyWith(requestStatus: RequestStatus.initial, email: input));
     }
   }
 
   /// Update current focus node.
   /// if [currentFocusNode] is null, the current focus node will be cleared.
   void updateCurrentFocusNode(String? currentFocusNode) => emit(
-        state.copyWith(
-          currentFocusNode: currentFocusNode,
-          clearCurrentFocusNode: currentFocusNode == null,
-        ),
-      );
+    state.copyWith(
+      currentFocusNode: currentFocusNode,
+      clearCurrentFocusNode: currentFocusNode == null,
+    ),
+  );
 
   /// Load commercial register
   ///
@@ -155,31 +146,23 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
   void commercialRegisterChanged(
     PlatformFile? commercialRegister,
     bool isPickedRegisterPhoto,
-  ) =>
-      emit(
-        state.copyWith(
-          clearCommercialRegister: commercialRegister == null,
-          commercialRegister: commercialRegister,
-          isPickedRegisterPhoto: isPickedRegisterPhoto,
-          requestStatus: RequestStatus.ready,
-        ),
-      );
+  ) => emit(
+    state.copyWith(
+      clearCommercialRegister: commercialRegister == null,
+      commercialRegister: commercialRegister,
+      isPickedRegisterPhoto: isPickedRegisterPhoto,
+      requestStatus: RequestStatus.ready,
+    ),
+  );
 
   /// Load image
   ///
-  void imageChanged(PlatformFile? image) => emit(
-        state.copyWith(
-          image: image,
-          requestStatus: RequestStatus.ready,
-        ),
-      );
+  void imageChanged(PlatformFile? image) =>
+      emit(state.copyWith(image: image, requestStatus: RequestStatus.ready));
 
   void setName(String? name) => emit(
-        state.copyWith(
-          name: name?.trim(),
-          requestStatus: RequestStatus.ready,
-        ),
-      );
+    state.copyWith(name: name?.trim(), requestStatus: RequestStatus.ready),
+  );
 
   // // If there is changes in the form before, then this method will not emit a new state.
   // void onFormChange() => state.requestStatus.isReady
@@ -203,20 +186,21 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
       await Future.wait(<Future<MultipartFile>>[
         if (state.image != null)
           state.image!.createMultipartFile().then(
-                (MultipartFile value) => salonLogo = value,
-              ),
+            (MultipartFile value) => salonLogo = value,
+          ),
         if (state.commercialRegister != null)
           state.commercialRegister!.createMultipartFile().then(
-                (MultipartFile value) => commercialRegister = value,
-              ),
+            (MultipartFile value) => commercialRegister = value,
+          ),
       ]);
 
       final NavigationCubit? navigationCubit =
           GetIt.I.isRegistered<NavigationCubit>()
-              ? GetIt.I<NavigationCubit>()
-              : null;
-      final AppServices? appServices =
-          GetIt.I.isRegistered<AppServices>() ? GetIt.I<AppServices>() : null;
+          ? GetIt.I<NavigationCubit>()
+          : null;
+      final AppServices? appServices = GetIt.I.isRegistered<AppServices>()
+          ? GetIt.I<AppServices>()
+          : null;
 
       await Future.wait(<Future<void>>[
         // Updating salon information
@@ -261,24 +245,23 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
               ),
       ]).then(
         (List<void> value) async => _userRepository.getCurrentUser().then(
-              (Either<ApiException, Tuple2<Salon, User>> value) => value.fold(
-                (ApiException l) {},
-                (Tuple2<Salon, User> r) {
-                  updatedUser = currentUser = r.value2;
-                  updatedSalon = currentSalon = r.value1;
+          (
+            Either<ApiException, Tuple2<Salon, User>> value,
+          ) => value.fold((ApiException l) {}, (Tuple2<Salon, User> r) {
+            updatedUser = currentUser = r.value2;
+            updatedSalon = currentSalon = r.value1;
 
-                  // Update controller data
-                  appServices?.setUser(currentUser!);
-                  appServices?.updateSalon(currentSalon!);
+            // Update controller data
+            appServices?.setUser(currentUser!);
+            appServices?.updateSalon(currentSalon!);
 
-                  // If image updated successfully, then update the image in NavigationCubit
-                  if (state.image != null && navigationCubit != null) {
-                    navigationCubit.setSalon(r.value1);
-                    navigationCubit.setUser(r.value2);
-                  }
-                },
-              ),
-            ),
+            // If image updated successfully, then update the image in NavigationCubit
+            if (state.image != null && navigationCubit != null) {
+              navigationCubit.setSalon(r.value1);
+              navigationCubit.setUser(r.value2);
+            }
+          }),
+        ),
       );
 
       if (errorMessage != null) {
@@ -350,8 +333,8 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
                 if (state.image != null) {
                   final NavigationCubit? navigationCubit =
                       GetIt.I.isRegistered<NavigationCubit>()
-                          ? GetIt.I<NavigationCubit>()
-                          : null;
+                      ? GetIt.I<NavigationCubit>()
+                      : null;
                   navigationCubit?.setUser(r);
                 }
 
@@ -372,6 +355,38 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
 
       return Left<String, User>(LocaleKeys.error_happened.tr());
+    }
+  }
+
+  /// Start the login process.
+  /// return true if the login process is successful, otherwise return false.
+  ///
+  Future<Either<String, Map<String, dynamic>>> sendDeletingOtp() async {
+    try {
+      emit(state.copyWith(loginStatus: RequestStatus.loading));
+      // Login user.
+      return _userRepository
+          .sendOtp(
+            dialCode: state.user.dialCode ?? '',
+            phoneNumber: state.user.phoneNumber ?? '',
+          )
+          .then(
+            (Either<ApiException, Map<String, dynamic>> value) => value.fold(
+              (ApiException l) {
+                safeEmit(state.copyWith(loginStatus: RequestStatus.failure));
+                return Left<String, Map<String, dynamic>>(l.message);
+              },
+              (Map<String, dynamic> data) {
+                safeEmit(state.copyWith(loginStatus: RequestStatus.success));
+
+                return Right<String, Map<String, dynamic>>(data);
+              },
+            ),
+          );
+    } catch (error) {
+      safeEmit(state.copyWith(loginStatus: RequestStatus.failure));
+      logger.e(error);
+      return Left<String, Map<String, dynamic>>(LocaleKeys.error_happened.tr());
     }
   }
 }
