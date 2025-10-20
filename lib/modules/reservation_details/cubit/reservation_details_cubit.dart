@@ -50,16 +50,6 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
     User? specialist,
     User? createdBy,
   }) async {
-    _eventSender?.addEvent(
-      AnalyticsEvent(
-        _eventTags.loadData,
-        properties: <String, dynamic>{
-          'type': 'reservation_details',
-          'reservation_id': reservation?.id ?? id,
-        },
-      ),
-    );
-
     if (reservation != null) {
       _useProvidedDataImmediately(
         reservation: reservation,
