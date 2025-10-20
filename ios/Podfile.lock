@@ -284,7 +284,7 @@ PODS:
   - posthog_flutter (0.0.1):
     - Flutter
     - FlutterMacOS
-    - PostHog (< 4.0.0, >= 3.31.0)
+    - PostHog (< 4.0.0, >= 3.32.0)
   - printing (1.0.0):
     - Flutter
   - PromisesObjC (2.4.0)
@@ -514,7 +514,7 @@ SPEC CHECKSUMS:
   path_provider_foundation: 2b6b4c569c0fb62ec74538f866245ac84301af46
   permission_handler_apple: 9878588469a2b0d0fc1e048d9f43605f92e6cec2
   PostHog: 9a72bf7af69258c8e335670394a8974de4c6f160
-  posthog_flutter: 1d3bb477afcff6282596402b3d49187099f02b91
+  posthog_flutter: c7888a7df4a4eb0a6473c50da2e12520c33408c4
   printing: 233e1b73bd1f4a05615548e9b5a324c98588640b
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   SAMKeychain: 483e1c9f32984d50ca961e26818a534283b4cd5c
