@@ -359,6 +359,7 @@ class _IntroViewState extends State<IntroView> {
           deviceId: appServices?.deviceId ?? '',
           userId: appServices?.user?.id ?? '',
           userProperties: <String, Object>{
+            'name': appServices?.user?.name ?? '',
             'phone_number': appServices?.user?.fullPhoneNumber ?? '',
             'salon_name': appServices?.salon?.name ?? '',
             'environment': flavor.name,

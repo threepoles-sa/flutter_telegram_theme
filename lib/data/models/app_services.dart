@@ -254,6 +254,7 @@ class AppServicesImplementation extends AppServices {
         user.id,
         userProperties: <String, Object>{
           if (salonName != null) 'salon_name': salonName,
+          'name': user.name,
           'phone_number': fullPhoneNumber,
           'environment': flavor.name,
         },
@@ -267,6 +268,7 @@ class AppServicesImplementation extends AppServices {
           userId: user.id,
           userProperties: <String, Object>{
             if (salonName != null) 'salon_name': salonName,
+            'name': user.name,
             'phone_number': fullPhoneNumber,
             'environment': flavor.name,
           },
