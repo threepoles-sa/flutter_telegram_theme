@@ -69,12 +69,12 @@ final class AppStrings {
   static const String shareLottie = 'assets/lottie/share.json';
   static const String contactlessPaymentImage =
       'assets/images/contactlesspayment-svgrepo-com.svg';
-  static const String shareekPayArImage =
-      'assets/images/Shareek_Pay-ar.png';
+  static const String shareekPayArImage = 'assets/images/Shareek_Pay-ar.png';
   static const String shareekPayEnImage = 'assets/images/Shareek_Pay-en.png';
   static const String shareekPayArDarkImage =
       'assets/images/Shareek_Pay-ar-dark.png';
-  static const String shareekPayEnDarkImage = 'assets/images/Shareek_Pay-en-dark.png';
+  static const String shareekPayEnDarkImage =
+      'assets/images/Shareek_Pay-en-dark.png';
 
   static const String premiumLottie = 'assets/lottie/premium.json';
   static const String almaraiFontPath =
@@ -241,8 +241,7 @@ final class AppStrings {
   static const String revenueBarChartDataKey = 'revenueBarChartData';
 
   static const String invitationUrl = 'https://onelink.to/a378a7';
-  static const String subscriptionManagementUrl =
-      'https://shareek.app/pricing';
+  static const String subscriptionManagementUrl = 'https://shareek.app/pricing';
 
   // Period-aware cache key helpers
   static String periodAwareGeneralReportKey(PeriodFilter? periodFilter) {
@@ -304,7 +303,9 @@ final class AppStrings {
     if (translation.isNotEmpty) {
       try {
         final dynamic decoded = json.decode(translation);
-        logger.i('Decoded feedback tags translation: $decoded for tag: $tag, languageCode: $languageCode');
+        logger.i(
+          'Decoded feedback tags translation: $decoded for tag: $tag, languageCode: $languageCode',
+        );
         if (decoded is Map<String, dynamic>) {
           final dynamic translated = decoded[tag.toLowerCase()];
           if (translated is Map<String, dynamic> && translated.isNotEmpty) {
@@ -316,5 +317,91 @@ final class AppStrings {
       }
     }
     return tag.capitalize;
+  }
+
+  static String shareekPaymentEnableUrl(
+    String languageCode,
+    String fullPhoneNumber,
+    String salonName,
+  ) {
+    // Hello
+    // I would like to activate Shareek Payments service.
+    // Salon Name: {salonName}
+    // Phone Number: {phoneNumber}
+    final String rawUrl = FirebaseRemoteConfig.instance.getString(
+      RemoteConfigKeys.shareekPaymentEnableUrl,
+    );
+
+    if (rawUrl.isEmpty) {
+      return whatsappContactUrl;
+    }
+
+    try {
+      final Map<String, dynamic> urls =
+          jsonDecode(rawUrl) as Map<String, dynamic>;
+      final String languageCodeLower = languageCode.toLowerCase();
+
+      final String url = urls.containsKey(languageCodeLower)
+          ? urls[languageCodeLower] as String
+          : urls.values.first as String;
+
+      // Replace placeholders.
+      // Remote config might store placeholders either raw like {salonName}
+      // or percent-encoded like %7BsalonName%7D (for usage inside query params).
+      // Also, some URLs (e.g. wa.me) include a `text` query parameter containing
+      // the message body where placeholders may appear. We'll try to replace
+      // placeholders in both the full URL string and, if present, inside the
+      // decoded `text` query parameter.
+
+      String replaced = url
+          // raw placeholders
+          .replaceAll('{salonName}', Uri.encodeComponent(salonName))
+          .replaceAll('{phoneNumber}', Uri.encodeComponent(fullPhoneNumber))
+          // percent-encoded placeholders (both lower and upper case hex)
+          .replaceAll('%7BsalonName%7D', Uri.encodeComponent(salonName))
+          .replaceAll('%7BphoneNumber%7D', Uri.encodeComponent(fullPhoneNumber))
+          .replaceAll('%7bsalonName%7d', Uri.encodeComponent(salonName))
+          .replaceAll(
+            '%7bphoneNumber%7d',
+            Uri.encodeComponent(fullPhoneNumber),
+          );
+
+      try {
+        // Try to parse as a URI so we can inspect and fix the `text` query
+        // parameter separately (common with wa.me URLs). If parsing fails,
+        // we'll return the best-effort `replaced` string above.
+        final Uri parsed = Uri.parse(replaced);
+        if (parsed.queryParameters.containsKey('text')) {
+          final String rawText = parsed.queryParameters['text']!;
+          final String decodedText = Uri.decodeComponent(rawText);
+
+          final String replacedText = decodedText
+              .replaceAll('{salonName}', salonName)
+              .replaceAll('{phoneNumber}', fullPhoneNumber)
+              .replaceAll('%7BsalonName%7D', salonName)
+              .replaceAll('%7BphoneNumber%7D', fullPhoneNumber)
+              .replaceAll('%7bsalonName%7d', salonName)
+              .replaceAll('%7bphoneNumber%7d', fullPhoneNumber);
+
+          // Re-encode the text and rebuild the uri with the updated text.
+          final String encodedText = Uri.encodeComponent(replacedText);
+          final Map<String, String> newQueryParameters = Map.from(
+            parsed.queryParameters,
+          );
+          newQueryParameters['text'] = encodedText;
+
+          final Uri rebuilt = parsed.replace(
+            queryParameters: newQueryParameters,
+          );
+          return rebuilt.toString();
+        }
+      } catch (_) {
+        // ignore and fall through to return replaced
+      }
+
+      return replaced;
+    } catch (e) {
+      return whatsappContactUrl;
+    }
   }
 }
