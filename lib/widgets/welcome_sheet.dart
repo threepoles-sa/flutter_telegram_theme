@@ -81,14 +81,8 @@ class _WelcomeSheetState extends State<WelcomeSheet>
       duration: kAnimationDuration,
       vsync: this,
     );
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(
-      CurvedAnimation(
-        parent: _fadeController,
-        curve: Curves.easeInOut,
-      ),
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
     );
     _fadeController.forward();
   }
@@ -135,9 +129,7 @@ class _WelcomeSheetState extends State<WelcomeSheet>
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Column(
         spacing: 20,
@@ -147,21 +139,14 @@ class _WelcomeSheetState extends State<WelcomeSheet>
             padding: const EdgeInsets.symmetric(vertical: 12),
             decoration: const BoxDecoration(
               border: Border(
-                bottom: BorderSide(
-                  color: kWhiteColor200,
-                  width: 1,
-                ),
+                bottom: BorderSide(color: kWhiteColor200, width: 1),
               ),
             ),
             child: Row(
               spacing: 12,
               children: <Widget>[
                 // App logo
-                Image.asset(
-                  AppStrings.appLogo,
-                  width: 40,
-                  height: 40,
-                ),
+                Image.asset(AppStrings.appLogo, width: 40, height: 40),
 
                 // Welcome title
                 Expanded(
@@ -193,15 +178,12 @@ class _WelcomeSheetState extends State<WelcomeSheet>
                   child: Container(
                     padding: const EdgeInsets.all(4),
                     decoration: kContainerCircleDecoration.copyWith(
-                      border: Border.all(
-                        color: kRedColor,
-                        width: 1,
-                      ),
+                      color: Colors.grey,
                     ),
                     child: const Icon(
                       Icons.close_rounded,
-                      color: kRedColor,
-                      size: 18,
+                      color: kWhiteColor,
+                      size: 20,
                     ),
                   ),
                 ),
@@ -244,8 +226,9 @@ class _WelcomeSheetState extends State<WelcomeSheet>
                         return index == _pages.length - 1
                             ? _buildSetupStepsPage(page, textTheme)
                             : Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 32),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 32,
+                                ),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: <Widget>[
@@ -389,11 +372,7 @@ class _WelcomeSheetState extends State<WelcomeSheet>
               color: page.color.withAlpha(26),
               borderRadius: BorderRadius.circular(40),
             ),
-            child: Icon(
-              page.icon,
-              size: 40,
-              color: page.color,
-            ),
+            child: Icon(page.icon, size: 40, color: page.color),
           ),
           const Gap(24),
 
@@ -409,9 +388,7 @@ class _WelcomeSheetState extends State<WelcomeSheet>
 
           Text(
             page.descriptionKey,
-            style: textTheme.bodyMedium?.copyWith(
-              color: kGrayColor500,
-            ),
+            style: textTheme.bodyMedium?.copyWith(color: kGrayColor500),
             textAlign: TextAlign.center,
           ),
           const Gap(32),
@@ -444,14 +421,10 @@ class _WelcomeSheetState extends State<WelcomeSheet>
                           color: colors[0].withAlpha(90),
                           borderRadius: BorderRadius.circular(24),
                         ),
-                        child: Icon(
-                          step.icon,
-                          color: colors[0],
-                          size: 24,
-                        ),
+                        child: Icon(step.icon, color: colors[0], size: 24),
                       ),
                       const Gap(16),
-            
+
                       // Step content
                       Expanded(
                         child: Column(
