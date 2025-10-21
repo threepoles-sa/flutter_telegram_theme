@@ -301,112 +301,115 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                         children: <Widget>[
                           // 1- Image
                           Center(
-                            child:
-                                BlocBuilder<
-                                  SpecialistEditingCubit,
-                                  SpecialistEditingState
-                                >(
-                                  buildWhen:
-                                      (
-                                        SpecialistEditingState previous,
-                                        SpecialistEditingState current,
-                                      ) =>
-                                          previous.requestStatus !=
-                                              current.requestStatus ||
-                                          previous.image != current.image,
-                                  builder:
-                                      (
-                                        BuildContext context,
-                                        SpecialistEditingState state,
-                                      ) => GestureDetector(
-                                        onTap: () async =>
-                                            state.requestStatus.isLoading
-                                            ? null
-                                            : DeviceHelper.pickImage().then(
-                                                (
-                                                  Either<
-                                                    String,
-                                                    FilePickerResult?
-                                                  >
-                                                  value,
-                                                ) => value.fold(
-                                                  (String l) =>
-                                                      CustomSnackBar.error(
-                                                        context,
-                                                        message: l,
-                                                      ),
-                                                  (FilePickerResult? result) {
-                                                    final PlatformFile?
-                                                    pickedFile =
-                                                        result?.files.first;
+                            child: BlocBuilder<SpecialistEditingCubit, SpecialistEditingState>(
+                              buildWhen:
+                                  (
+                                    SpecialistEditingState previous,
+                                    SpecialistEditingState current,
+                                  ) =>
+                                      previous.requestStatus !=
+                                          current.requestStatus ||
+                                      previous.image != current.image,
+                              builder:
+                                  (
+                                    BuildContext context,
+                                    SpecialistEditingState state,
+                                  ) {
+                                    final PlatformFile? imageFile = state.image;
 
-                                                    if (pickedFile != null) {
-                                                      pickedImage = pickedFile;
-                                                      context
-                                                          .read<
-                                                            SpecialistEditingCubit
-                                                          >()
-                                                          .imageChanged(
-                                                            pickedFile,
-                                                          );
-                                                    }
-                                                  },
-                                                ),
-                                              ),
-                                        child: Stack(
-                                          children: <Widget>[
-                                            // 1.1- Image
-                                            CircleAvatar(
-                                              radius: 36,
-                                              backgroundColor: kWhiteColor200,
-                                              backgroundImage:
-                                                  state.image == null
-                                                  ? widget.specialist?.imgUrl ==
-                                                            null
-                                                        ? kPersonPlaceholder
-                                                              .image
-                                                        : CachedNetworkImageProvider(
-                                                            widget
-                                                                    .specialist
-                                                                    ?.imgUrl ??
-                                                                '',
-                                                          )
-                                                  : kIsWeb
-                                                  ? MemoryImage(
-                                                      pickedImage!.bytes!,
-                                                    )
-                                                  : pickedImage!.path.isBlank
-                                                  ? Image.memory(
-                                                      pickedImage!.bytes!,
-                                                    ).image
-                                                  : Image.file(
-                                                      File(pickedImage!.path!),
-                                                    ).image,
-                                            ),
+                                    return GestureDetector(
+                                      onTap: () async {
+                                        if (state.requestStatus.isLoading) {
+                                          return;
+                                        }
 
-                                            // 1.2- Edit button
-                                            Positioned(
-                                              bottom: 0,
-                                              right: 0,
-                                              child: Container(
-                                                padding: const EdgeInsets.all(
-                                                  4,
-                                                ),
-                                                decoration: const BoxDecoration(
-                                                  color: kPrimaryColor,
-                                                  shape: BoxShape.circle,
-                                                ),
-                                                child: const Icon(
-                                                  Icons.edit_outlined,
-                                                  color: kBlackColor,
-                                                  size: 18,
-                                                ),
+                                        final Either<String, FilePickerResult?>
+                                        value = await DeviceHelper.pickImage();
+
+                                        value.fold(
+                                          (String l) => CustomSnackBar.error(
+                                            context,
+                                            message: l,
+                                          ),
+                                          (FilePickerResult? result) {
+                                            final PlatformFile? pickedFile =
+                                                result?.files.first;
+
+                                            if (pickedFile != null) {
+                                              pickedImage = pickedFile;
+                                              context
+                                                  .read<
+                                                    SpecialistEditingCubit
+                                                  >()
+                                                  .imageChanged(pickedFile);
+                                            }
+                                          },
+                                        );
+                                      },
+                                      child: Stack(
+                                        children: <Widget>[
+                                          CircleAvatar(
+                                            radius: 36,
+                                            backgroundColor: kWhiteColor200,
+                                            backgroundImage: imageFile == null
+                                                ? (widget.specialist?.imgUrl ==
+                                                          null
+                                                      ? kPersonPlaceholder.image
+                                                      : CachedNetworkImageProvider(
+                                                          widget
+                                                                  .specialist
+                                                                  ?.imgUrl ??
+                                                              '',
+                                                        ))
+                                                : (kIsWeb
+                                                      ? (imageFile.bytes != null
+                                                            ? MemoryImage(
+                                                                imageFile
+                                                                    .bytes!,
+                                                              )
+                                                            : kPersonPlaceholder
+                                                                  .image)
+                                                      : ((imageFile
+                                                                    .path
+                                                                    ?.isBlank ??
+                                                                true)
+                                                            ? (imageFile.bytes !=
+                                                                      null
+                                                                  ? Image.memory(
+                                                                      imageFile
+                                                                          .bytes!,
+                                                                    ).image
+                                                                  : kPersonPlaceholder
+                                                                        .image)
+                                                            : Image.file(
+                                                                File(
+                                                                  imageFile
+                                                                      .path!,
+                                                                ),
+                                                              ).image)),
+                                          ),
+
+                                          Positioned(
+                                            bottom: 0,
+                                            right: 0,
+                                            child: Container(
+                                              padding: const EdgeInsets.all(4),
+                                              decoration: const BoxDecoration(
+                                                color: kPrimaryColor,
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: const Icon(
+                                                Icons.edit_outlined,
+                                                color: kBlackColor,
+                                                size: 18,
                                               ),
                                             ),
-                                          ],
-                                        ),
+                                          ),
+                                        ],
                                       ),
-                                ),
+                                    );
+                                  },
+                            ),
                           ),
 
                           // 3- Name field
