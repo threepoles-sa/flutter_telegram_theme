@@ -512,261 +512,261 @@ class _RegisterViewState extends State<RegisterView> {
                       },
                     ),
 
-                    // Location picker
-                    if (!kIsWeb)
-                      BlocBuilder<RegisterCubit, RegisterState>(
-                        buildWhen:
-                            (RegisterState previous, RegisterState current) =>
-                                previous.requestStatus !=
-                                    current.requestStatus ||
-                                previous.placeGeometry !=
-                                    current.placeGeometry ||
-                                previous.address != current.address,
-                        builder: (BuildContext context, RegisterState state) => GestureDetector(
-                          onTap: () async {
-                            if (state.requestStatus.isLoading) {
-                              return;
-                            }
+                    // // Location picker
+                    // if (!kIsWeb)
+                    //   BlocBuilder<RegisterCubit, RegisterState>(
+                    //     buildWhen:
+                    //         (RegisterState previous, RegisterState current) =>
+                    //             previous.requestStatus !=
+                    //                 current.requestStatus ||
+                    //             previous.placeGeometry !=
+                    //                 current.placeGeometry ||
+                    //             previous.address != current.address,
+                    //     builder: (BuildContext context, RegisterState state) => GestureDetector(
+                    //       onTap: () async {
+                    //         if (state.requestStatus.isLoading) {
+                    //           return;
+                    //         }
 
-                            PlaceGeometry placeGeometry =
-                                state.placeGeometry ??
-                                PlaceGeometry(
-                                  geohash: '',
-                                  latitude: 24.774265,
-                                  longitude: 46.738586,
-                                );
+                    //         PlaceGeometry placeGeometry =
+                    //             state.placeGeometry ??
+                    //             PlaceGeometry(
+                    //               geohash: '',
+                    //               latitude: 24.774265,
+                    //               longitude: 46.738586,
+                    //             );
 
-                            await appRouter.push(
-                              PlacePickerRoute(
-                                initialPosition: placeGeometry.getLatLng,
-                                isPickOpeningHours: true,
-                                onPlacePicked: (Map<String, dynamic> result) async {
-                                  context.read<RegisterCubit>().addressChanged(
-                                    address: result['placemark'] as Placemark,
-                                    placeGeometry:
-                                        result['placeGeometry']
-                                            as PlaceGeometry,
-                                    weekDays:
-                                        result['opening_hours']
-                                            as List<WeekDay>?,
-                                  );
+                    //         await appRouter.push(
+                    //           PlacePickerRoute(
+                    //             initialPosition: placeGeometry.getLatLng,
+                    //             isPickOpeningHours: true,
+                    //             onPlacePicked: (Map<String, dynamic> result) async {
+                    //               context.read<RegisterCubit>().addressChanged(
+                    //                 address: result['placemark'] as Placemark,
+                    //                 placeGeometry:
+                    //                     result['placeGeometry']
+                    //                         as PlaceGeometry,
+                    //                 weekDays:
+                    //                     result['opening_hours']
+                    //                         as List<WeekDay>?,
+                    //               );
 
-                                  // Save working hours if is it exist in cache
-                                  // if (result['opening_hours'] != null) {
-                                  //   await appServices.updateTempCacheData(
-                                  //     TempCache(
-                                  //       workingHours: result['opening_hours'],
-                                  //     ),
-                                  //   );
-                                  // }
-                                },
-                              ),
-                            );
-                          },
-                          child: SizedBox(
-                            height: 80,
-                            width: double.maxFinite,
-                            child: ClipRRect(
-                              borderRadius: kDefaultRadius,
-                              child: Stack(
-                                children: <Widget>[
-                                  Image.asset(
-                                    AppStrings.googleMapBGImage,
-                                    width: size.width,
-                                    fit: BoxFit.cover,
-                                  ),
-                                  Container(
-                                    height: 80,
-                                    decoration: BoxDecoration(
-                                      color: kBlackColor.withOpacity2,
-                                    ),
-                                    child: Align(
-                                      alignment: Alignment.center,
-                                      child: Container(
-                                        constraints: const BoxConstraints(
-                                          minHeight: 36,
-                                          maxHeight: 56,
-                                        ),
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 0,
-                                          horizontal: 16,
-                                        ),
-                                        margin: const EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: kWhiteColor,
-                                          borderRadius: BorderRadius.circular(
-                                            300,
-                                          ),
-                                        ),
-                                        child: state.address == null
-                                            ? Column(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: <Widget>[
-                                                  Text(
-                                                    LocaleKeys
-                                                        .salon_location_on_map
-                                                        .tr(),
-                                                    textAlign: TextAlign.center,
-                                                    style: textTheme.bodyLarge
-                                                        ?.copyWith(
-                                                          color:
-                                                              kDarkWhiteColor500,
-                                                        ),
-                                                  ),
-                                                ],
-                                              )
-                                            : Column(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.center,
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: <Widget>[
-                                                  Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                          bottom: 3,
-                                                        ),
-                                                    child: Text(
-                                                      state.address?.locality ??
-                                                          '',
-                                                      style:
-                                                          textTheme.bodyLarge,
-                                                    ),
-                                                  ),
-                                                  Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                          bottom: 4,
-                                                        ),
-                                                    child: Text(
-                                                      state.address?.street ??
-                                                          '',
-                                                      textAlign:
-                                                          TextAlign.center,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: textTheme.bodySmall
-                                                          ?.copyWith(
-                                                            color:
-                                                                kDarkWhiteColor500,
-                                                          ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                    //               // Save working hours if is it exist in cache
+                    //               // if (result['opening_hours'] != null) {
+                    //               //   await appServices.updateTempCacheData(
+                    //               //     TempCache(
+                    //               //       workingHours: result['opening_hours'],
+                    //               //     ),
+                    //               //   );
+                    //               // }
+                    //             },
+                    //           ),
+                    //         );
+                    //       },
+                    //       child: SizedBox(
+                    //         height: 80,
+                    //         width: double.maxFinite,
+                    //         child: ClipRRect(
+                    //           borderRadius: kDefaultRadius,
+                    //           child: Stack(
+                    //             children: <Widget>[
+                    //               Image.asset(
+                    //                 AppStrings.googleMapBGImage,
+                    //                 width: size.width,
+                    //                 fit: BoxFit.cover,
+                    //               ),
+                    //               Container(
+                    //                 height: 80,
+                    //                 decoration: BoxDecoration(
+                    //                   color: kBlackColor.withOpacity2,
+                    //                 ),
+                    //                 child: Align(
+                    //                   alignment: Alignment.center,
+                    //                   child: Container(
+                    //                     constraints: const BoxConstraints(
+                    //                       minHeight: 36,
+                    //                       maxHeight: 56,
+                    //                     ),
+                    //                     padding: const EdgeInsets.symmetric(
+                    //                       vertical: 0,
+                    //                       horizontal: 16,
+                    //                     ),
+                    //                     margin: const EdgeInsets.symmetric(
+                    //                       horizontal: 16,
+                    //                     ),
+                    //                     decoration: BoxDecoration(
+                    //                       color: kWhiteColor,
+                    //                       borderRadius: BorderRadius.circular(
+                    //                         300,
+                    //                       ),
+                    //                     ),
+                    //                     child: state.address == null
+                    //                         ? Column(
+                    //                             mainAxisAlignment:
+                    //                                 MainAxisAlignment.center,
+                    //                             mainAxisSize: MainAxisSize.min,
+                    //                             children: <Widget>[
+                    //                               Text(
+                    //                                 LocaleKeys
+                    //                                     .salon_location_on_map
+                    //                                     .tr(),
+                    //                                 textAlign: TextAlign.center,
+                    //                                 style: textTheme.bodyLarge
+                    //                                     ?.copyWith(
+                    //                                       color:
+                    //                                           kDarkWhiteColor500,
+                    //                                     ),
+                    //                               ),
+                    //                             ],
+                    //                           )
+                    //                         : Column(
+                    //                             mainAxisAlignment:
+                    //                                 MainAxisAlignment.center,
+                    //                             crossAxisAlignment:
+                    //                                 CrossAxisAlignment.center,
+                    //                             mainAxisSize: MainAxisSize.min,
+                    //                             children: <Widget>[
+                    //                               Padding(
+                    //                                 padding:
+                    //                                     const EdgeInsets.only(
+                    //                                       bottom: 3,
+                    //                                     ),
+                    //                                 child: Text(
+                    //                                   state.address?.locality ??
+                    //                                       '',
+                    //                                   style:
+                    //                                       textTheme.bodyLarge,
+                    //                                 ),
+                    //                               ),
+                    //                               Padding(
+                    //                                 padding:
+                    //                                     const EdgeInsets.only(
+                    //                                       bottom: 4,
+                    //                                     ),
+                    //                                 child: Text(
+                    //                                   state.address?.street ??
+                    //                                       '',
+                    //                                   textAlign:
+                    //                                       TextAlign.center,
+                    //                                   overflow:
+                    //                                       TextOverflow.ellipsis,
+                    //                                   style: textTheme.bodySmall
+                    //                                       ?.copyWith(
+                    //                                         color:
+                    //                                             kDarkWhiteColor500,
+                    //                                       ),
+                    //                                 ),
+                    //                               ),
+                    //                             ],
+                    //                           ),
+                    //                   ),
+                    //                 ),
+                    //               ),
+                    //             ],
+                    //           ),
+                    //         ),
+                    //       ),
+                    //     ),
+                    //   ),
 
-                    // Password requirements widget (reads password from cubit state)
-                    BlocBuilder<RegisterCubit, RegisterState>(
-                      buildWhen:
-                          (RegisterState previous, RegisterState current) =>
-                              previous.password != current.password,
-                      builder: (BuildContext context, RegisterState state) =>
-                          PasswordRequirementsWidget(
-                            password: state.password ?? '',
-                            requirements: kPasswordRequirements,
-                          ),
-                    ),
+                    // // Password requirements widget (reads password from cubit state)
+                    // BlocBuilder<RegisterCubit, RegisterState>(
+                    //   buildWhen:
+                    //       (RegisterState previous, RegisterState current) =>
+                    //           previous.password != current.password,
+                    //   builder: (BuildContext context, RegisterState state) =>
+                    //       PasswordRequirementsWidget(
+                    //         password: state.password ?? '',
+                    //         requirements: kPasswordRequirements,
+                    //       ),
+                    // ),
 
-                    // Password
-                    BlocBuilder<RegisterCubit, RegisterState>(
-                      buildWhen:
-                          (RegisterState previous, RegisterState current) =>
-                              previous.requestStatus != current.requestStatus ||
-                              previous.isPasswordObscure !=
-                                  current.isPasswordObscure,
-                      builder: (BuildContext context, RegisterState state) =>
-                          BorderlessTextField(
-                            focusNode: _passwordFocusNode,
-                            controller: _passwordController,
-                            enabled: !state.requestStatus.isLoading,
-                            textInputAction: TextInputAction.done,
-                            keyboardType: TextInputType.visiblePassword,
-                            isTextObscure: state.isPasswordObscure,
-                            isFocused: state.currentFocusNode == 'password',
-                            errorText: LocaleKeys
-                                .please_enter_a_password_that_is_not_less_than_8_characters
-                                .tr(),
-                            onFocus: () {
-                              if (_passwordFocusNode.hasPrimaryFocus) {
-                                context
-                                    .read<RegisterCubit>()
-                                    .updateCurrentFocusNode('password');
-                              }
-                            },
-                            labelWidget: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                Text(
-                                  LocaleKeys.password.tr(),
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    color: kBlackColor900,
-                                  ),
-                                ),
+                    // // Password
+                    // BlocBuilder<RegisterCubit, RegisterState>(
+                    //   buildWhen:
+                    //       (RegisterState previous, RegisterState current) =>
+                    //           previous.requestStatus != current.requestStatus ||
+                    //           previous.isPasswordObscure !=
+                    //               current.isPasswordObscure,
+                    //   builder: (BuildContext context, RegisterState state) =>
+                    //       BorderlessTextField(
+                    //         focusNode: _passwordFocusNode,
+                    //         controller: _passwordController,
+                    //         enabled: !state.requestStatus.isLoading,
+                    //         textInputAction: TextInputAction.done,
+                    //         keyboardType: TextInputType.visiblePassword,
+                    //         isTextObscure: state.isPasswordObscure,
+                    //         isFocused: state.currentFocusNode == 'password',
+                    //         errorText: LocaleKeys
+                    //             .please_enter_a_password_that_is_not_less_than_8_characters
+                    //             .tr(),
+                    //         onFocus: () {
+                    //           if (_passwordFocusNode.hasPrimaryFocus) {
+                    //             context
+                    //                 .read<RegisterCubit>()
+                    //                 .updateCurrentFocusNode('password');
+                    //           }
+                    //         },
+                    //         labelWidget: Row(
+                    //           mainAxisSize: MainAxisSize.min,
+                    //           children: <Widget>[
+                    //             Text(
+                    //               LocaleKeys.password.tr(),
+                    //               style: textTheme.bodyLarge?.copyWith(
+                    //                 color: kBlackColor900,
+                    //               ),
+                    //             ),
 
-                                // Red asterisk
-                                const Text(
-                                  ' *',
-                                  style: TextStyle(
-                                    color: kRedColor,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            onChanged: (String value) => context
-                                .read<RegisterCubit>()
-                                .validatePassword(value),
-                            validator: (String? value) => FormValidator.password(
-                              value,
-                              LocaleKeys
-                                  .please_enter_a_password_that_is_not_less_than_8_characters
-                                  .tr(),
-                              options: kPasswordValidatorOptions,
-                            ),
-                            suffixWidget: Padding(
-                              padding: const EdgeInsetsDirectional.only(end: 6),
-                              child: state.isPasswordObscure
-                                  ? GestureDetector(
-                                      behavior: HitTestBehavior.opaque,
-                                      onTap: () => context
-                                          .read<RegisterCubit>()
-                                          .changePasswordVisibility(),
-                                      child: const Icon(
-                                        Icons.visibility_outlined,
-                                        color: kBlackColor,
-                                      ),
-                                    )
-                                  : GestureDetector(
-                                      behavior: HitTestBehavior.opaque,
-                                      onTap: () => context
-                                          .read<RegisterCubit>()
-                                          .changePasswordVisibility(),
-                                      child: const Icon(
-                                        Icons.visibility_off_outlined,
-                                        color: kBlackColor,
-                                      ),
-                                    ),
-                            ),
-                            // validator: (String? value) {
-                            //   context.read<RegisterCubit>().validatePassword(value);
-                            //   return null;
-                            // },
-                          ),
-                    ),
+                    //             // Red asterisk
+                    //             const Text(
+                    //               ' *',
+                    //               style: TextStyle(
+                    //                 color: kRedColor,
+                    //                 fontSize: 16,
+                    //               ),
+                    //             ),
+                    //           ],
+                    //         ),
+                    //         onChanged: (String value) => context
+                    //             .read<RegisterCubit>()
+                    //             .validatePassword(value),
+                    //         validator: (String? value) => FormValidator.password(
+                    //           value,
+                    //           LocaleKeys
+                    //               .please_enter_a_password_that_is_not_less_than_8_characters
+                    //               .tr(),
+                    //           options: kPasswordValidatorOptions,
+                    //         ),
+                    //         suffixWidget: Padding(
+                    //           padding: const EdgeInsetsDirectional.only(end: 6),
+                    //           child: state.isPasswordObscure
+                    //               ? GestureDetector(
+                    //                   behavior: HitTestBehavior.opaque,
+                    //                   onTap: () => context
+                    //                       .read<RegisterCubit>()
+                    //                       .changePasswordVisibility(),
+                    //                   child: const Icon(
+                    //                     Icons.visibility_outlined,
+                    //                     color: kBlackColor,
+                    //                   ),
+                    //                 )
+                    //               : GestureDetector(
+                    //                   behavior: HitTestBehavior.opaque,
+                    //                   onTap: () => context
+                    //                       .read<RegisterCubit>()
+                    //                       .changePasswordVisibility(),
+                    //                   child: const Icon(
+                    //                     Icons.visibility_off_outlined,
+                    //                     color: kBlackColor,
+                    //                   ),
+                    //                 ),
+                    //         ),
+                    //         // validator: (String? value) {
+                    //         //   context.read<RegisterCubit>().validatePassword(value);
+                    //         //   return null;
+                    //         // },
+                    //       ),
+                    // ),
 
                     // Invitation code section
                     InvitationCodeSection(
