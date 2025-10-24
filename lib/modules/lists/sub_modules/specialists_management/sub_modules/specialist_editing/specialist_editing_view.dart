@@ -7,6 +7,7 @@ import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
+import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,9 +16,11 @@ import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
+import 'package:lottie/lottie.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -30,6 +33,8 @@ import 'package:salon_template/services/country_preferences_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/custom_tooltip.dart';
@@ -1096,340 +1101,72 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                   ),
 
                   // 9- Confirm button and Import from contacts button
-                  BlocBuilder<SpecialistEditingCubit, SpecialistEditingState>(
-                    builder: (BuildContext context, SpecialistEditingState state) {
-                      final intl_countries.Country? selectedCountrySettings =
-                          state.selectedCountry.intlCountry;
-                      return Row(
-                        spacing: 16,
-                        children: <Widget>[
-                          // Import from contacts button
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              style: kElevatedOutlinedButtonTheme,
-                              icon: const Icon(Icons.import_contacts),
-                              label: Row(
-                                spacing: 8,
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Flexible(
-                                    child: Text(
-                                      LocaleKeys.select_from_contacts.tr(),
-                                      softWrap: true,
-                                      textAlign: TextAlign.center,
-                                      maxLines: 2,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              onPressed: () async => importFromContacts(
-                                context,
-                                selectedCountrySettings?.maxLength ?? 0,
-                              ),
-                            ),
-                          ),
-
-                          // Confirm button
-                          Expanded(
-                            child: IndicatorButton(
-                              text: widget.isEditing
-                                  ? LocaleKeys.update.tr()
-                                  : LocaleKeys.confirm_adding.tr(),
-                              isLoading: state.requestStatus.isLoading,
-                              onLoadingText: LocaleKeys.confirming.tr(),
-                              onPressed: () async {
-                                if (state.requestStatus.isLoading) {
-                                  return;
-                                }
-
-                                if (!state.isThereAnyChanges) {
-                                  CustomSnackBar.warning(
-                                    context,
-                                    message: LocaleKeys
-                                        .there_are_no_changes_to_save
-                                        .tr(),
-                                  );
-                                  return;
-                                }
-
-                                if (formKey.currentState?.validate() ?? false) {
-                                  if (widget.isEditing) {
-                                    await context
-                                        .read<SpecialistEditingCubit>()
-                                        .updateSpecialist(
-                                          image: pickedImage,
-                                          specialist: widget.specialist!
-                                              .copyWith(
-                                                name: nameController.text,
-                                                dialCode: state
-                                                    .selectedCountry
-                                                    .phoneCode,
-                                                phoneNumber:
-                                                    phoneController.text,
-                                                aveTime:
-                                                    serviceTimeController.text,
-                                                nationality: state.national,
-                                                email: emailController.text,
+                  SafeArea(
+                    top: false,
+                    child:
+                        BlocBuilder<
+                          SpecialistEditingCubit,
+                          SpecialistEditingState
+                        >(
+                          builder:
+                              (
+                                BuildContext context,
+                                SpecialistEditingState state,
+                              ) {
+                                final intl_countries.Country?
+                                selectedCountrySettings =
+                                    state.selectedCountry.intlCountry;
+                                return Row(
+                                  spacing: 16,
+                                  children: <Widget>[
+                                    // Import from contacts button
+                                    Expanded(
+                                      child: ElevatedButton.icon(
+                                        style: kElevatedOutlinedButtonTheme,
+                                        icon: const Icon(Icons.import_contacts),
+                                        label: Row(
+                                          spacing: 8,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: <Widget>[
+                                            Flexible(
+                                              child: Text(
+                                                LocaleKeys.select_from_contacts
+                                                    .tr(),
+                                                softWrap: true,
+                                                textAlign: TextAlign.center,
+                                                maxLines: 2,
                                               ),
-                                        )
-                                        .then((
-                                          Either<ApiException, User> value,
-                                        ) {
-                                          value.fold(
-                                            (ApiException l) =>
-                                                context.showErrorSnackBar(
-                                                  message: l.message,
-                                                ),
-                                            (User r) {
-                                              if (isSetupFlow) {
-                                                // Show success message
-                                                context.showSuccessSnackBar(
-                                                  message: LocaleKeys
-                                                      .specialist_added_successfully
-                                                      .tr(),
-                                                );
+                                            ),
+                                          ],
+                                        ),
+                                        onPressed: () async =>
+                                            importFromContacts(
+                                              context,
+                                              selectedCountrySettings
+                                                      ?.maxLength ??
+                                                  0,
+                                            ),
+                                      ),
+                                    ),
 
-                                                // Reset form and state for setup flow
-                                                formKey.currentState?.reset();
-                                                nameController.clear();
-                                                phoneController.clear();
-                                                nationalityController.clear();
-                                                serviceTimeController.clear();
-                                                emailController.clear();
-                                                pickedImage = null;
-                                                context
-                                                    .read<
-                                                      SpecialistEditingCubit
-                                                    >()
-                                                    .resetState();
-                                                widget.onSpecialistUpdated
-                                                    ?.call(r);
-                                              } else {
-                                                widget.onSpecialistUpdated
-                                                    ?.call(r);
-                                                context.showSuccessSnackBar(
-                                                  message: LocaleKeys
-                                                      .updated_successfully
-                                                      .tr(),
-                                                );
-
-                                                // Close the screen
-                                                appRouter.maybePop();
-                                              }
-                                            },
-                                          );
-                                        });
-                                  } else {
-                                    await context
-                                        .read<SpecialistEditingCubit>()
-                                        .createSpecialist(
-                                          image: pickedImage,
-                                          specialist: User(
-                                            name: nameController.text,
-                                            dialCode:
-                                                state.selectedCountry.phoneCode,
-                                            phoneNumber: phoneController.text,
-                                            aveTime: serviceTimeController.text,
-                                            nationality: state.national,
-                                            role: state.isSupervisor
-                                                ? UserRole.supervisor
-                                                : UserRole.specialist,
-                                            email: emailController.text,
-                                          ),
-                                        )
-                                        .then((
-                                          Either<ApiException, User> value,
-                                        ) {
-                                          value.fold(
-                                            (ApiException l) =>
-                                                context.showErrorSnackBar(
-                                                  message: l.message,
-                                                ),
-                                            (User user) async {
-                                              if (isSetupFlow) {
-                                                // Show success message
-                                                context.showSuccessSnackBar(
-                                                  message: LocaleKeys
-                                                      .specialist_added_successfully
-                                                      .tr(),
-                                                );
-
-                                                // Reset form and state for setup flow
-                                                formKey.currentState?.reset();
-                                                nameController.clear();
-                                                phoneController.clear();
-                                                nationalityController.clear();
-                                                serviceTimeController.clear();
-                                                emailController.clear();
-                                                pickedImage = null;
-                                                context
-                                                    .read<
-                                                      SpecialistEditingCubit
-                                                    >()
-                                                    .resetState();
-                                                widget.onSpecialistAdded?.call(
-                                                  user,
-                                                );
-                                              } else {
-                                                widget.onSpecialistAdded?.call(
-                                                  user,
-                                                );
-
-                                                await appRouter.maybePop();
-
-                                                // Show success message
-                                                await CustomBottomSheet.show(
-                                                  context,
-                                                  height: 350,
-                                                  widget: (BuildContext sheetContext) => Column(
-                                                    children: <Widget>[
-                                                      const Spacer(),
-                                                      // New item asset image
-                                                      Image.asset(
-                                                        AppStrings
-                                                            .successfulAddingImage,
-                                                        height: 130,
-                                                        width: 130,
-                                                      ),
-                                                      kVerticalSpace,
-
-                                                      // Title
-                                                      Text(
-                                                        LocaleKeys
-                                                            .congratulations_added_successfully
-                                                            .tr(),
-                                                        style: textTheme
-                                                            .headlineMedium
-                                                            ?.copyWith(
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w500,
-                                                            ),
-                                                      ),
-
-                                                      // Description
-                                                      Padding(
-                                                        padding:
-                                                            const EdgeInsets.only(
-                                                              top: 8.0,
-                                                            ),
-                                                        child: Text(
-                                                          LocaleKeys
-                                                              .a_new_specialist_has_been_added_you_can_add_contract
-                                                              .tr(),
-                                                          style: textTheme
-                                                              .titleMedium
-                                                              ?.copyWith(
-                                                                color:
-                                                                    kGrayColor500,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w400,
-                                                              ),
-                                                        ),
-                                                      ),
-                                                      const Spacer(),
-
-                                                      // Buttons
-                                                      Padding(
-                                                        padding:
-                                                            const EdgeInsets.only(
-                                                              top: 12.0,
-                                                            ),
-                                                        child: Row(
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .spaceBetween,
-                                                          children: <Widget>[
-                                                            // Move to new contract view
-                                                            Expanded(
-                                                              child: ElevatedButton(
-                                                                onPressed: () => PremiumHelper.wrapMethodWithPremium(
-                                                                  () {
-                                                                    appRouter.replace(
-                                                                      NewContractRoute(
-                                                                        specialistId:
-                                                                            user.id ??
-                                                                            '',
-                                                                      ),
-                                                                    );
-                                                                  },
-                                                                  context:
-                                                                      sheetContext,
-                                                                ),
-                                                                child: Text(
-                                                                  LocaleKeys
-                                                                      .adding_contract
-                                                                      .tr(),
-                                                                ),
-                                                              ),
-                                                            ),
-                                                            kHorizontalSpace,
-
-                                                            // Not now button
-                                                            Expanded(
-                                                              child: ElevatedButton(
-                                                                onPressed: () {
-                                                                  appRouter.popUntilRouteWithName(
-                                                                    SpecialistsManagementRoute
-                                                                        .name,
-                                                                  );
-                                                                },
-                                                                style: elevatedButtonStyle?.copyWith(
-                                                                  shape: WidgetStateProperty.all(
-                                                                    RoundedRectangleBorder(
-                                                                      borderRadius:
-                                                                          BorderRadius.circular(
-                                                                            kRadius,
-                                                                          ),
-                                                                      side: const BorderSide(
-                                                                        color:
-                                                                            kWhiteColor300,
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                  backgroundColor:
-                                                                      WidgetStateProperty.all(
-                                                                        kTransparent,
-                                                                      ),
-                                                                ),
-                                                                child: Text(
-                                                                  LocaleKeys
-                                                                      .not_now
-                                                                      .tr(),
-                                                                  style: elevatedButtonStyle
-                                                                      ?.textStyle
-                                                                      ?.resolve(
-                                                                        WidgetState
-                                                                            .values
-                                                                            .toSet(),
-                                                                      )
-                                                                      ?.copyWith(
-                                                                        color:
-                                                                            kDarkWhiteColor500,
-                                                                      ),
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                      kVerticalSpace,
-                                                    ],
-                                                  ),
-                                                );
-                                              }
-                                            },
-                                          );
-                                        });
-                                  }
-                                }
+                                    // Confirm button
+                                    Expanded(
+                                      child: IndicatorButton(
+                                        text: widget.isEditing
+                                            ? LocaleKeys.update.tr()
+                                            : LocaleKeys.confirm_adding.tr(),
+                                        isLoading:
+                                            state.requestStatus.isLoading,
+                                        onLoadingText: LocaleKeys.confirming
+                                            .tr(),
+                                        onPressed: () async =>
+                                            _onConfirmPressed(context, state),
+                                      ),
+                                    ),
+                                  ],
+                                );
                               },
-                            ),
-                          ),
-                        ],
-                      );
-                    },
+                        ),
                   ),
                 ],
               ),
@@ -1438,5 +1175,317 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
         ),
       ),
     );
+  }
+
+  Future<void> _onConfirmPressed(
+    BuildContext context,
+    SpecialistEditingState state,
+  ) async {
+    if (state.requestStatus.isLoading) {
+      return;
+    }
+
+    if (!state.isThereAnyChanges) {
+      CustomSnackBar.warning(
+        context,
+        message: LocaleKeys.there_are_no_changes_to_save.tr(),
+      );
+      return;
+    }
+
+    if (formKey.currentState?.validate() ?? false) {
+      final StackRouter appRouter = context.appRouter;
+      if (widget.isEditing) {
+        await context
+            .read<SpecialistEditingCubit>()
+            .updateSpecialist(
+              image: pickedImage,
+              specialist: widget.specialist!.copyWith(
+                name: nameController.text,
+                dialCode: state.selectedCountry.phoneCode,
+                phoneNumber: phoneController.text,
+                aveTime: serviceTimeController.text,
+                nationality: state.national,
+                email: emailController.text,
+              ),
+            )
+            .then((Either<ApiException, User> value) {
+              value.fold(
+                (ApiException l) =>
+                    context.showErrorSnackBar(message: l.message),
+                (User r) {
+                  if (isSetupFlow) {
+                    // Show success message
+                    context.showSuccessSnackBar(
+                      message: LocaleKeys.specialist_added_successfully.tr(),
+                    );
+
+                    // Reset form and state for setup flow
+                    formKey.currentState?.reset();
+                    nameController.clear();
+                    phoneController.clear();
+                    nationalityController.clear();
+                    serviceTimeController.clear();
+                    emailController.clear();
+                    pickedImage = null;
+                    context.read<SpecialistEditingCubit>().resetState();
+                    widget.onSpecialistUpdated?.call(r);
+                  } else {
+                    widget.onSpecialistUpdated?.call(r);
+                    context.showSuccessSnackBar(
+                      message: LocaleKeys.updated_successfully.tr(),
+                    );
+
+                    // Close the screen
+                    appRouter.maybePop();
+                  }
+                },
+              );
+            });
+      } else {
+        await context
+            .read<SpecialistEditingCubit>()
+            .createSpecialist(
+              image: pickedImage,
+              specialist: User(
+                name: nameController.text,
+                dialCode: state.selectedCountry.phoneCode,
+                phoneNumber: phoneController.text,
+                aveTime: serviceTimeController.text,
+                nationality: state.national,
+                role: state.isSupervisor
+                    ? UserRole.supervisor
+                    : UserRole.specialist,
+                email: emailController.text,
+              ),
+            )
+            .then((Either<ApiException, User> value) {
+              value.fold((ApiException l) => context.showErrorSnackBar(message: l.message), (
+                User user,
+              ) async {
+                if (isSetupFlow) {
+                  // Show success message
+                  context.showSuccessSnackBar(
+                    message: LocaleKeys.specialist_added_successfully.tr(),
+                  );
+
+                  // Reset form and state for setup flow
+                  formKey.currentState?.reset();
+                  nameController.clear();
+                  phoneController.clear();
+                  nationalityController.clear();
+                  serviceTimeController.clear();
+                  emailController.clear();
+                  pickedImage = null;
+                  context.read<SpecialistEditingCubit>().resetState();
+                  widget.onSpecialistAdded?.call(user);
+                } else {
+                  widget.onSpecialistAdded?.call(user);
+
+                  await appRouter.maybePop();
+
+                  // Show success message
+                  final SpecialistEditingCubit cubit = context
+                      .read<SpecialistEditingCubit>();
+                  final String fullPhoneNumber =
+                      '${state.selectedCountry.phoneCode}${phoneController.text}';
+                  // Show success message
+                  await CustomBottomSheet.show(
+                    context,
+                    title: '',
+                    height: 460,
+                    widget: (BuildContext sheetContext) {
+                      final TextTheme textTheme = sheetContext.textTheme;
+                      return BlocProvider.value(
+                        value: cubit,
+                        child: Column(
+                          children: <Widget>[
+                            Expanded(
+                              child: ListView(
+                                physics: const BouncingScrollPhysics(),
+                                shrinkWrap: true,
+                                children: <Widget>[
+                                  // New item asset image
+                                  Lottie.asset(
+                                    AppStrings.newSpecialistLottie,
+                                    repeat: false,
+                                    frameRate: FrameRate.max,
+
+                                    height: 200,
+                                    filterQuality: FilterQuality.high,
+                                  ),
+                                  kVerticalSpace,
+
+                                  // Title
+                                  Text(
+                                    LocaleKeys
+                                        .named_specialist_added_successfully
+                                        .tr(
+                                          namedArgs: <String, String>{
+                                            'specialist_name':
+                                                nameController.text,
+                                          },
+                                        ),
+                                    textAlign: TextAlign.center,
+                                    softWrap: true,
+                                    style: textTheme.headlineMedium?.copyWith(
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+
+                                  // Description
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 8.0),
+                                    child: Text(
+                                      LocaleKeys.specialist_can_now_login.tr(
+                                        namedArgs: <String, String>{
+                                          'specialist_name':
+                                              nameController.text,
+                                        },
+                                      ),
+                                      softWrap: true,
+                                      textAlign: TextAlign.center,
+                                      style: textTheme.titleMedium?.copyWith(
+                                        color: kGrayColor500,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // Buttons
+                            Padding(
+                              padding: const EdgeInsets.only(top: 12.0),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  // Move to new contract view
+                                  Expanded(
+                                    child: ElevatedButton(
+                                      onPressed: () =>
+                                          PremiumHelper.wrapMethodWithPremium(
+                                            () {
+                                              appRouter.replace(
+                                                NewContractRoute(
+                                                  specialistId: user.id ?? '',
+                                                ),
+                                              );
+                                            },
+                                            context: sheetContext,
+                                          ),
+                                      child: Text(LocaleKeys.add_contract.tr()),
+                                    ),
+                                  ),
+                                  kHorizontalSpace,
+
+                                  // Share app button
+                                  Expanded(
+                                    child:
+                                        BlocBuilder<
+                                          SpecialistEditingCubit,
+                                          SpecialistEditingState
+                                        >(
+                                          builder:
+                                              (
+                                                BuildContext context,
+                                                SpecialistEditingState state,
+                                              ) => ElevatedButton(
+                                                onPressed: () async {
+                                                  // Build phone and message
+                                                  final String fullPhoneNumber =
+                                                      '${state.selectedCountry.phoneCode}${phoneController.text}';
+
+                                                  final String
+                                                  message = LocaleKeys.specialist_invitation_message.tr(
+                                                    namedArgs: <String, String>{
+                                                      'specialist_name':
+                                                          nameController.text,
+                                                      'specialist_phone_number':
+                                                          fullPhoneNumber,
+                                                      'app_url':
+                                                          FirebaseRemoteConfig
+                                                              .instance
+                                                              .getString(
+                                                                RemoteConfigKeys
+                                                                    .appUrl,
+                                                              )
+                                                              .isNotEmpty
+                                                          ? FirebaseRemoteConfig
+                                                                .instance
+                                                                .getString(
+                                                                  RemoteConfigKeys
+                                                                      .appUrl,
+                                                                )
+                                                          : AppStrings
+                                                                .invitationUrl,
+                                                    },
+                                                  );
+
+                                                  await _shareViaWhatsAppOrFallback(
+                                                    message,
+                                                    fullPhoneNumber,
+                                                  );
+                                                },
+                                                style:
+                                                    kElevatedOutlinedButtonTheme,
+                                                child: Text(
+                                                  LocaleKeys.share_app.tr(),
+                                                ),
+                                              ),
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+                }
+              });
+            });
+      }
+    }
+  }
+
+  // Helper to open WhatsApp or fallback to system share
+  Future<void> _shareViaWhatsAppOrFallback(
+    String messageText,
+    String fullPhoneNumber,
+  ) async {
+    final String appUrl = FirebaseRemoteConfig.instance.getString(
+      RemoteConfigKeys.appUrl,
+    );
+    final String finalUrl = appUrl.isNotEmpty
+        ? appUrl
+        : AppStrings.invitationUrl;
+
+    // Append finalUrl if not already present
+    String textToShare = messageText;
+    if (!textToShare.contains(finalUrl)) {
+      textToShare = '$textToShare\n\n$finalUrl';
+    }
+
+    // Encode for URLs
+    final String encoded = Uri.encodeComponent(textToShare);
+
+    // Build platform-specific WhatsApp URI
+    Uri? whatsappUri = Uri.parse(
+      'https://wa.me/$fullPhoneNumber?text=$encoded',
+    );
+
+    try {
+      if (await canLaunchUrl(whatsappUri)) {
+        await launchUrl(whatsappUri);
+        return;
+      }
+    } catch (_) {
+      // Fallback to system share
+      await SharePlus.instance.share(ShareParams(text: textToShare));
+    }
   }
 }

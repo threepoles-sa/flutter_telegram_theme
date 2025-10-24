@@ -682,7 +682,12 @@
   "add_contract_details": "أضف تفاصيل العقد",
   "congratulations_added_successfully": "تهانينا, تمت الإضافة بنجاح",
   "a_new_specialist_has_been_added_you_can_add_contract": "تمت إضافة أخصائي جديد, يمكنك إضافة عقد جديد",
-  "adding_contract": "إضافة عقد",
+  "add_contract": "إضافة عقد",
+  "named_specialist_added_successfully": "تمت إضافة {specialist_name} بنجاح",
+  "specialist_can_now_login": "بإمكان {specialist_name} الآن تسجيل الدخول إلى شريك.",
+  "share_app_with_specialist": "شارك التطبيق مع الأخصائي حتى يتمكن من تسجيل الدخول وإدارة معاملاته الخاصة مباشرة من رقمه المسجل.",
+  "share_app_with_specialist_message": "شارك التطبيق مع {specialist_name} حتى يتمكن من تسجيل الدخول وإدارة معاملاته الخاصة مباشرة من رقمه المسجل.",
+  "specialist_invitation_message": "مرحبًا {specialist_name}،\nتمت دعوتك للانضمام إلى تطبيق شريك لإدارة معاملاتك بكل سهولة. يمكنك تسجيل الدخول باستخدام رقم هاتفك المسجل ({specialist_phone_number}) وبدء استخدام التطبيق مباشرة.\n\n{app_url}",
   "not_now": "ليس الآن",
   "updated_successfully": "تم التحديث بنجاح",
   "select_exchange_date": "حدد تاريخ الصرف",
@@ -1143,5 +1148,4 @@
   "create_post_tags_required": "الرجاء تحديد نوع الطلب",
   "specialist_phone_number_usage_hint": "سيتم استخدام رقم الهاتف هذا لتسجيل الدخول إلى حساب الأخصائي في التطبيق.",
   "optional_email": "البريد الإلكتروني (اختياري)"
-  
 }

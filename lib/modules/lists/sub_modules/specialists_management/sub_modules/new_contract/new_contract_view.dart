@@ -96,7 +96,7 @@ class _NewContractViewState extends State<NewContractView> {
           title: Text(
             widget.isEditing
                 ? LocaleKeys.edit_contract.tr()
-                : LocaleKeys.adding_contract.tr(),
+                : LocaleKeys.add_contract.tr(),
           ),
         ),
         body: MultiBlocProvider(

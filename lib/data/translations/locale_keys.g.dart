@@ -686,7 +686,12 @@ abstract class  LocaleKeys {
   static const add_contract_details = 'add_contract_details';
   static const congratulations_added_successfully = 'congratulations_added_successfully';
   static const a_new_specialist_has_been_added_you_can_add_contract = 'a_new_specialist_has_been_added_you_can_add_contract';
-  static const adding_contract = 'adding_contract';
+  static const add_contract = 'add_contract';
+  static const named_specialist_added_successfully = 'named_specialist_added_successfully';
+  static const specialist_can_now_login = 'specialist_can_now_login';
+  static const share_app_with_specialist = 'share_app_with_specialist';
+  static const share_app_with_specialist_message = 'share_app_with_specialist_message';
+  static const specialist_invitation_message = 'specialist_invitation_message';
   static const not_now = 'not_now';
   static const updated_successfully = 'updated_successfully';
   static const select_exchange_date = 'select_exchange_date';
