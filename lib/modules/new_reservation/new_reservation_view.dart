@@ -46,7 +46,6 @@ import 'package:salon_template/widgets/borderless_test_field/borderless_text_fie
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/custom_auto_complete_text_field/custom_auto_complete_text_field.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
-import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/payment_retry_bottom_sheet.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
@@ -64,6 +63,7 @@ import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:sharik_app_core/widgets/indicator_button.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:system_settings_2/system_settings_2.dart';

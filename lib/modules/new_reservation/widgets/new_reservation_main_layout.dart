@@ -786,98 +786,6 @@ class NewReservationMainLayout extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  // Reservation status is done or not
-                  Center(
-                    child:
-                        BlocBuilder<NewReservationCubit, NewReservationState>(
-                          buildWhen:
-                              (
-                                NewReservationState previous,
-                                NewReservationState current,
-                              ) =>
-                                  previous.isDone != current.isDone ||
-                                  previous.selectedTime !=
-                                      current.selectedTime ||
-                                  previous.requestStatus !=
-                                      current.requestStatus,
-                          builder:
-                              (
-                                BuildContext context,
-                                NewReservationState state,
-                              ) => LayoutBuilder(
-                                builder:
-                                    (
-                                      BuildContext context,
-                                      BoxConstraints constraints,
-                                    ) {
-                                      final double buttonWidth =
-                                          (constraints.maxWidth / 2) - 1.5;
-
-                                      final bool isPastTime =
-                                          state.selectedTime.isPast;
-
-                                      return ToggleButtons(
-                                        constraints: BoxConstraints(
-                                          minWidth: buttonWidth,
-                                          maxWidth: buttonWidth,
-                                        ),
-                                        isSelected: <bool>[
-                                          state.isDone,
-                                          !state.isDone,
-                                        ],
-                                        onPressed:
-                                            state.requestStatus.isLoading ||
-                                                isPastTime
-                                            ? null
-                                            : (int selected) => context
-                                                  .read<NewReservationCubit>()
-                                                  .updateReservationStatus(
-                                                    selected == 0,
-                                                  ),
-                                        children: <Widget>[
-                                          ToggleOption(
-                                            isSelected: state.isDone,
-                                            title: LocaleKeys.completed.tr(),
-                                          ),
-                                          ToggleOption(
-                                            isSelected: !state.isDone,
-                                            title: LocaleKeys.scheduled.tr(),
-                                          ),
-                                        ],
-                                      );
-                                    },
-                              ),
-                        ),
-                  ),
-
-                  // Show message when toggle is disabled due to past time
-                  BlocBuilder<NewReservationCubit, NewReservationState>(
-                    buildWhen:
-                        (
-                          NewReservationState previous,
-                          NewReservationState current,
-                        ) => previous.selectedTime != current.selectedTime,
-                    builder: (BuildContext context, NewReservationState state) {
-                      final bool isPastTime = state.selectedTime.isPast;
-                      if (!isPastTime) return const SizedBox.shrink();
-
-                      return Padding(
-                        padding: const EdgeInsets.only(top: 8.0),
-                        child: Center(
-                          child: Text(
-                            LocaleKeys.past_reservations_must_be_completed.tr(),
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: kGrayColor500,
-                              fontStyle: FontStyle.italic,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-
-                  const SizedBox(height: kDefaultPadding),
                   BlocBuilder<NewReservationCubit, NewReservationState>(
                     builder: (BuildContext context, NewReservationState state) {
                       final DateTime startDate = state.selectedTime;
@@ -957,7 +865,7 @@ class NewReservationMainLayout extends StatelessWidget {
           ),
         ),
 
-        // Confirm button
+        // Action buttons
         SafeArea(
           top: false,
           bottom: true,
@@ -1016,12 +924,11 @@ class NewReservationMainLayout extends StatelessWidget {
                         ),
                       ],
                     )
-                  : IndicatorButton(
+                  : isEdit
+                  ? IndicatorButton(
                       text: LocaleKeys.confirm.tr(),
                       isLoading: state.requestStatus.isLoading,
-                      onLoadingText: isEdit
-                          ? LocaleKeys.saving_changes.tr()
-                          : LocaleKeys.confirming.tr(),
+                      onLoadingText: LocaleKeys.saving_changes.tr(),
                       onPressed: () async {
                         // Early return if already loading
                         if (state.requestStatus.isLoading) {
@@ -1040,6 +947,150 @@ class NewReservationMainLayout extends StatelessWidget {
                         }
                         onConfirmReservation(context, salonSettings);
                       },
+                    )
+                  : BlocBuilder<NewReservationCubit, NewReservationState>(
+                      buildWhen:
+                          (
+                            NewReservationState previous,
+                            NewReservationState current,
+                          ) =>
+                              previous.scheduleRequestStatus !=
+                                  current.scheduleRequestStatus ||
+                              previous.completeRequestStatus !=
+                                  current.completeRequestStatus,
+                      builder: (BuildContext context, NewReservationState state) => Row(
+                        spacing: 16,
+                        children: <Widget>[
+                          // Complete Reservation Button
+                          Expanded(
+                            child: IndicatorButton(
+                              text: LocaleKeys.complete_the_appointment.tr(),
+                              isLoading: state.completeRequestStatus.isLoading,
+                              isOutlined: true,
+                              onLoadingText: LocaleKeys.confirming.tr(),
+                              onPressed: () async {
+                                // Early return if already loading
+                                if (state.scheduleRequestStatus.isLoading ||
+                                    state.completeRequestStatus.isLoading) {
+                                  return;
+                                }
+
+                                if (!isFunctionActionAccessible(context)) {
+                                  return;
+                                }
+
+                                // Check if the client data is enabled and validate the form
+                                if (state.isClintDataEnabled) {
+                                  if (!clientFormKey.currentState!.validate()) {
+                                    return;
+                                  }
+                                }
+
+                                // Update reservation status to completed
+                                context
+                                    .read<NewReservationCubit>()
+                                    .updateReservationStatus(true);
+
+                                // Set loading state for complete button
+                                context
+                                    .read<NewReservationCubit>()
+                                    .updateCompleteRequestStatus(
+                                      RequestStatus.loading,
+                                    );
+
+                                try {
+                                  await onConfirmReservation(
+                                    context,
+                                    salonSettings,
+                                  );
+
+                                  // Reset loading state on success
+                                  if (context.mounted) {
+                                    context
+                                        .read<NewReservationCubit>()
+                                        .updateCompleteRequestStatus(
+                                          RequestStatus.success,
+                                        );
+                                  }
+                                } catch (e) {
+                                  // Reset loading state on error
+                                  if (context.mounted) {
+                                    context
+                                        .read<NewReservationCubit>()
+                                        .updateCompleteRequestStatus(
+                                          RequestStatus.ready,
+                                        );
+                                  }
+                                }
+                              },
+                            ),
+                          ),
+
+                          // Schedule Reservation Button
+                          Expanded(
+                            child: IndicatorButton(
+                              text: LocaleKeys.schedule_appointment.tr(),
+                              isLoading: state.scheduleRequestStatus.isLoading,
+                              onLoadingText: LocaleKeys.confirming.tr(),
+                              onPressed: () async {
+                                // Early return if already loading
+                                if (state.scheduleRequestStatus.isLoading ||
+                                    state.completeRequestStatus.isLoading) {
+                                  return;
+                                }
+
+                                if (!isFunctionActionAccessible(context)) {
+                                  return;
+                                }
+
+                                // Check if the client data is enabled and validate the form
+                                if (state.isClintDataEnabled) {
+                                  if (!clientFormKey.currentState!.validate()) {
+                                    return;
+                                  }
+                                }
+
+                                // Update reservation status to scheduled (not completed)
+                                context
+                                    .read<NewReservationCubit>()
+                                    .updateReservationStatus(false);
+
+                                // Set loading state for schedule button
+                                context
+                                    .read<NewReservationCubit>()
+                                    .updateScheduleRequestStatus(
+                                      RequestStatus.loading,
+                                    );
+
+                                try {
+                                  await onConfirmReservation(
+                                    context,
+                                    salonSettings,
+                                  );
+
+                                  // Reset loading state on success
+                                  if (context.mounted) {
+                                    context
+                                        .read<NewReservationCubit>()
+                                        .updateScheduleRequestStatus(
+                                          RequestStatus.success,
+                                        );
+                                  }
+                                } catch (e) {
+                                  // Reset loading state on error
+                                  if (context.mounted) {
+                                    context
+                                        .read<NewReservationCubit>()
+                                        .updateScheduleRequestStatus(
+                                          RequestStatus.ready,
+                                        );
+                                  }
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
             ),
           ),

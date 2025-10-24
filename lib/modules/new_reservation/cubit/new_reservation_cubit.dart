@@ -733,6 +733,12 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   void updateRequestStatus(RequestStatus status) =>
       emit(state.copyWith(requestStatus: status));
 
+  void updateScheduleRequestStatus(RequestStatus status) =>
+      emit(state.copyWith(scheduleRequestStatus: status));
+
+  void updateCompleteRequestStatus(RequestStatus status) =>
+      emit(state.copyWith(completeRequestStatus: status));
+
   /// Validate the form.
   void validateForm(NewReservationState? customState) {
     bool isValid = true;
