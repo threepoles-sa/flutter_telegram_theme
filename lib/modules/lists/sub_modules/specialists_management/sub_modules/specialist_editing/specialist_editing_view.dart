@@ -263,9 +263,6 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
-    final StackRouter appRouter = context.appRouter;
-    final ButtonStyle? elevatedButtonStyle =
-        context.appTheme.elevatedButtonTheme.style;
     final bool isRtl = context.isRtl;
 
     return Container(
@@ -1284,11 +1281,14 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
 
                   await appRouter.maybePop();
 
+                  if (!context.mounted) {
+                    return;
+                  }
+
                   // Show success message
                   final SpecialistEditingCubit cubit = context
                       .read<SpecialistEditingCubit>();
-                  final String fullPhoneNumber =
-                      '${state.selectedCountry.phoneCode}${phoneController.text}';
+
                   // Show success message
                   await CustomBottomSheet.show(
                     context,
@@ -1296,7 +1296,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                     height: 460,
                     widget: (BuildContext sheetContext) {
                       final TextTheme textTheme = sheetContext.textTheme;
-                      return BlocProvider.value(
+                      return BlocProvider<SpecialistEditingCubit>.value(
                         value: cubit,
                         child: Column(
                           children: <Widget>[
