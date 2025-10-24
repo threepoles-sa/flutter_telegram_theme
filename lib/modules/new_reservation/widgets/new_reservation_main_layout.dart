@@ -893,7 +893,6 @@ class NewReservationMainLayout extends StatelessWidget {
                                 context: context,
                                 title: LocaleKeys.reservation_date.tr(),
                                 initialDate: startDate,
-                                maxDate: DateTime.now(),
                               );
                           dateFieldController.text =
                               pickedDate?.formatDate(dateFormat: dateFormat) ??
