@@ -159,10 +159,13 @@ build:
     - flutter pub get
     - dart run build_runner build --delete-conflicting-outputs
     - flutter build appbundle -t lib/main_staging.dart --release --flavor production --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true
+    - echo "Building staging APK..."
+    - flutter build apk -t lib/main_staging.dart --release --flavor staging --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true
 
   artifacts:
     paths:
       - build/app/outputs/bundle/productionRelease/app-production-release.aab
+      - build/app/outputs/flutter-apk/app-staging-release.apk
     expire_in: 1 day
   <<: *rules_release_only
 
@@ -203,19 +206,27 @@ build_production:
     - flutter pub get
     - dart run build_runner build --delete-conflicting-outputs
     - flutter build appbundle -t lib/main_staging.dart --release --flavor production --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true
+    - echo "Building production staging APK..."
+    - flutter build apk -t lib/main_staging.dart --release --flavor production --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true
 
   artifacts:
     paths:
       - build/app/outputs/bundle/productionRelease/app-production-release.aab
+      - build/app/outputs/flutter-apk/app-production-release.apk
     expire_in: 1 day
   <<: *rules_production_only
 
 deploy:
   stage: deploy
   image: $DEPLOY_IMAGE
+  dependencies:
+    - build
   script:
     - RELEASE_NOTES=$(awk '/^## [0-9]+\.[0-9]+\.[0-9]+/ { if (found) exit; found=1 } found && !/^###/ { print }' CHANGELOG.md || echo "No release notes.")
+    - echo "Deploying production app bundle to Firebase App Distribution..."
     - firebase appdistribution:distribute build/app/outputs/bundle/productionRelease/app-production-release.aab --app "$FIREBASE_APP_ID" --groups tp-company --release-notes "$RELEASE_NOTES" --token "$FIREBASE_TOKEN"
+    - echo "Deploying staging APK to Firebase App Distribution..."
+    - firebase appdistribution:distribute build/app/outputs/flutter-apk/app-staging-release.apk --app "$FIREBASE_APP_ID_STAGING" --groups tp-company --release-notes "$RELEASE_NOTES" --token "$FIREBASE_TOKEN"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
       when: on_success
@@ -229,6 +240,8 @@ deploy_production:
     - RELEASE_NOTES=$(awk '/^## [0-9]+\.[0-9]+\.[0-9]+/ { if (found) exit; found=1 } found && !/^###/ { print }' CHANGELOG.md || echo "No release notes.")
     - echo "Deploying production app bundle to Firebase App Distribution..."
     - firebase appdistribution:distribute build/app/outputs/bundle/productionRelease/app-production-release.aab --app "$FIREBASE_APP_ID_PRODUCTION" --groups tp-company --release-notes "$RELEASE_NOTES" --token "$FIREBASE_TOKEN"
+    - echo "Deploying production APK to Firebase App Distribution..."
+    - firebase appdistribution:distribute build/app/outputs/flutter-apk/app-production-release.apk --app "$FIREBASE_APP_ID_PRODUCTION" --groups tp-company --release-notes "$RELEASE_NOTES" --token "$FIREBASE_TOKEN"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production"'
       when: on_success
