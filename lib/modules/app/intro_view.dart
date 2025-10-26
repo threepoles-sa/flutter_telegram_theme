@@ -118,13 +118,6 @@ class _IntroViewState extends State<IntroView>
     super.dispose();
   }
 
-  /// Wait for the animation to complete before navigating
-  Future<void> _waitForAnimation() async {
-    if (_animationController.isAnimating) {
-      await _animationController.forward();
-    }
-  }
-
   Future<void> loadData() async {
     AppServicesImplementation? appServices;
 
@@ -428,7 +421,6 @@ class _IntroViewState extends State<IntroView>
           return;
         }
         // Wait for animation to complete before navigating
-        await _waitForAnimation();
         if (!context.mounted) {
           return;
         }
@@ -465,7 +457,6 @@ class _IntroViewState extends State<IntroView>
           return;
         }
         // Wait for animation to complete before navigating
-        await _waitForAnimation();
         if (!context.mounted) {
           return;
         }
@@ -761,9 +752,6 @@ class _IntroViewState extends State<IntroView>
     bool routeToOnboarding = false,
     bool isUserLoggedIn = false,
   }) async {
-    // Wait for animation to complete before navigating
-    await _waitForAnimation();
-
     logger.i('Route to onboarding: ${widget.routeTo}');
     final String? routeTo = widget.routeTo;
     if (GetIt.I.isRegistered<EventSender>() &&
