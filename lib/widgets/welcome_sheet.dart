@@ -50,8 +50,8 @@ class _WelcomeSheetState extends State<WelcomeSheet>
     // ),
     // const WelcomePageData(
     //   icon: Icons.people_outline,
-    //   titleKey: LocaleKeys.welcome_manage_specialists,
-    //   descriptionKey: LocaleKeys.welcome_manage_specialists_desc,
+    //   titleKey: LocaleKeys.welcome_manage_team,
+    //   descriptionKey: LocaleKeys.welcome_manage_team_desc,
     //   color: kBlueColor,
     // ),
     // const WelcomePageData(

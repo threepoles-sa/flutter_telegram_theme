@@ -325,7 +325,7 @@ class NewReservationMainLayout extends StatelessWidget {
                                 icon: const Icon(
                                   Icons.person_add_alt_1_outlined,
                                 ),
-                                label: Text(LocaleKeys.add_specialists.tr()),
+                                label: Text(LocaleKeys.add_team.tr()),
                               ),
                         ),
                       ],

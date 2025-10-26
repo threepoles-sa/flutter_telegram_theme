@@ -323,7 +323,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.specialist_details.tr())),
+        appBar: AppBar(title: Text(LocaleKeys.team_member_details.tr())),
         body: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
             BlocProvider<SpecialistDetailsCubit>(
@@ -412,7 +412,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                   ),
                                               child: CustomTooltip(
                                                 message: LocaleKeys
-                                                    .supervisor_permission_list_hint
+                                                    .supervisor_permission_list_hint_team
                                                     .tr(),
                                                 showDuration: const Duration(
                                                   seconds: 30,
@@ -424,7 +424,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                       ),
                                     ),
                                     subtitle: Text(
-                                      LocaleKeys.what_is_supervision.tr(),
+                                      LocaleKeys.what_is_team_supervision.tr(),
                                       style: textTheme.bodyLarge?.copyWith(
                                         color: kDarkWhiteColor500,
                                       ),
@@ -505,7 +505,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                     MainAxisAlignment.spaceBetween,
                                 children: <Widget>[
                                   Text(
-                                    LocaleKeys.specialist_data.tr(),
+                                    LocaleKeys.team_member_data.tr(),
                                     style: infoTitleStyle,
                                   ),
 
