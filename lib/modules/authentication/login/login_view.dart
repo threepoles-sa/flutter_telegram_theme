@@ -96,8 +96,7 @@ class _LoginViewState extends State<LoginView> {
                         onInit: (BuildContext context) {
                           CustomSnackBar.warning(
                             context,
-                            message: LocaleKeys.you_dont_have_account_create_one
-                                .tr(),
+                            message: error.message,
                           );
                         },
                       ),
