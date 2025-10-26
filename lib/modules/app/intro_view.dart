@@ -67,8 +67,7 @@ class _IntroViewState extends State<IntroView>
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
   late Animation<Alignment> _positionAnimation;
-  late Animation<double> _appNameFadeAnimation;
-  late Animation<double> _sloganFadeAnimation;
+  // (App name and slogan removed - no fade animations needed)
 
   // EventSender eventSender = EventSender(
   //   postHogApiKey: Env.postHogApiKey,
@@ -82,44 +81,28 @@ class _IntroViewState extends State<IntroView>
     // Initialize animation controller
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
+      duration: const Duration(milliseconds: 1000),
     );
 
-    // Scale animation: starts at 1.5, ends at 1.0 (smoother initial scale)
-    _scaleAnimation = Tween<double>(begin: 1.5, end: 1.0).animate(
+    // Scale animation: starts at 1.0 to match splash screen (no initial scaling)
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.8).animate(
       CurvedAnimation(
         parent: _animationController,
         curve: const Interval(0.0, 0.5, curve: Curves.easeOut),
       ),
     );
 
-    // Position animation: starts at center, moves slightly up to make room for name/slogan
+    // Position animation: keep centered to match splash screen
     _positionAnimation =
         Tween<Alignment>(
           begin: Alignment.center,
-          end: const Alignment(0.0, -0.15), // Slightly above center
+          end: Alignment.center, // Stay centered like splash
         ).animate(
           CurvedAnimation(
             parent: _animationController,
             curve: const Interval(0.0, 0.6, curve: Curves.easeInOut),
           ),
         );
-
-    // App name fade animation: starts invisible, fades in after logo settles
-    _appNameFadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: const Interval(0.5, 0.8, curve: Curves.easeIn),
-      ),
-    );
-
-    // Slogan fade animation: starts invisible, fades in after app name
-    _sloganFadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: const Interval(0.7, 1.0, curve: Curves.easeIn),
-      ),
-    );
 
     // Start the animation and load data in parallel
     _animationController.forward();
@@ -880,34 +863,7 @@ class _IntroViewState extends State<IntroView>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Image.asset(AppStrings.appLogo, width: 180),
-                      // App name with fade animation
-                      FadeTransition(
-                        opacity: _appNameFadeAnimation,
-                        child: Text(
-                          LocaleKeys.appTitle.tr(),
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      // Slogan with fade animation
-                      FadeTransition(
-                        opacity: _sloganFadeAnimation,
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 8.0),
-                          child: Text(
-                            LocaleKeys.the_easiest_app_to_manage_your_salon
-                                .tr(),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ),
-                      ),
+                      Image.asset(AppStrings.appLogo, width: 150),
                     ],
                   ),
                 ),

@@ -35,6 +35,7 @@ final class AppStrings {
   * Assets paths
   * */
   static const String appLogo = 'assets/images/Shareek_Light.png';
+  
   static const String personPlaceholder =
       'assets/images/person_placeholder.png';
   static const String salonPlaceholder = 'assets/images/salon_placeholder.png';
