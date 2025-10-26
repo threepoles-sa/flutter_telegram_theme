@@ -1330,18 +1330,75 @@ class PurchasesManagementRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [RegisterView]
-class RegisterRoute extends PageRouteInfo<void> {
-  const RegisterRoute({List<PageRouteInfo>? children})
-    : super(RegisterRoute.name, initialChildren: children);
+class RegisterRoute extends PageRouteInfo<RegisterRouteArgs> {
+  RegisterRoute({
+    Key? key,
+    String? initialPhoneNumber,
+    String? initialDialCode,
+    dynamic Function(BuildContext)? onInit,
+    List<PageRouteInfo>? children,
+  }) : super(
+         RegisterRoute.name,
+         args: RegisterRouteArgs(
+           key: key,
+           initialPhoneNumber: initialPhoneNumber,
+           initialDialCode: initialDialCode,
+           onInit: onInit,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'RegisterRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const RegisterView();
+      final args = data.argsAs<RegisterRouteArgs>(
+        orElse: () => const RegisterRouteArgs(),
+      );
+      return RegisterView(
+        key: args.key,
+        initialPhoneNumber: args.initialPhoneNumber,
+        initialDialCode: args.initialDialCode,
+        onInit: args.onInit,
+      );
     },
   );
+}
+
+class RegisterRouteArgs {
+  const RegisterRouteArgs({
+    this.key,
+    this.initialPhoneNumber,
+    this.initialDialCode,
+    this.onInit,
+  });
+
+  final Key? key;
+
+  final String? initialPhoneNumber;
+
+  final String? initialDialCode;
+
+  final dynamic Function(BuildContext)? onInit;
+
+  @override
+  String toString() {
+    return 'RegisterRouteArgs{key: $key, initialPhoneNumber: $initialPhoneNumber, initialDialCode: $initialDialCode, onInit: $onInit}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! RegisterRouteArgs) return false;
+    return key == other.key &&
+        initialPhoneNumber == other.initialPhoneNumber &&
+        initialDialCode == other.initialDialCode;
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^ initialPhoneNumber.hashCode ^ initialDialCode.hashCode;
 }
 
 /// generated route for

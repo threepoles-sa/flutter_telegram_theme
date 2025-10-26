@@ -25,6 +25,7 @@ import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
@@ -74,17 +75,37 @@ class _LoginViewState extends State<LoginView> {
                 ? context.read<LoginCubit>().endLoginProcess()
                 : null,
             onMoveToOTP: () async {
-              final Either<String, Map<String, dynamic>> result = await context
-                  .read<LoginCubit>()
-                  .sendOtp();
+              final Either<ApiException, Map<String, dynamic>> result =
+                  await context.read<LoginCubit>().sendOtp();
 
               if (!context.mounted) {
                 return false;
               }
 
               return result.fold(
-                (String l) {
-                  CustomSnackBar.error(context, message: l);
+                (ApiException error) async {
+                  logger.w(
+                    'Error occurred while sending OTP: ${error.statusCode}',
+                  );
+                  if (error.statusNumber == 404) {
+                    // Route to register page
+                    await context.appRouter.push(
+                      RegisterRoute(
+                        initialDialCode: state.selectedCountry.phoneCode,
+                        initialPhoneNumber: state.phoneNumber,
+                        onInit: (BuildContext context) {
+                          CustomSnackBar.warning(
+                            context,
+                            message: LocaleKeys.you_dont_have_account_create_one
+                                .tr(),
+                          );
+                        },
+                      ),
+                    );
+                  } else {
+                    CustomSnackBar.error(context, message: error.message);
+                  }
+
                   return false;
                 },
                 (Map<String, dynamic> data) {
@@ -311,6 +332,22 @@ class _LoginViewState extends State<LoginView> {
                       ),
                 ),
               ),
+              kVerticalSpace,
+
+              // Register text button
+              BlocBuilder<LoginCubit, LoginState>(
+                buildWhen: (LoginState previous, LoginState current) =>
+                    previous.loginStatus != current.loginStatus,
+                builder: (BuildContext context, LoginState state) =>
+                    ElevatedButton(
+                      style: kElevatedOutlinedButtonTheme,
+                      onPressed: state.loginStatus.isLoading
+                          ? null
+                          : () => appRouter.push(RegisterRoute()),
+                      child: Text(LocaleKeys.create_new_salon_account.tr()),
+                    ),
+              ),
+
               const Spacer(),
 
               // Change app language
@@ -349,36 +386,6 @@ class _LoginViewState extends State<LoginView> {
               kVerticalSpace,
               kVerticalSpace,
 
-              // Register text button
-              BlocBuilder<LoginCubit, LoginState>(
-                buildWhen: (LoginState previous, LoginState current) =>
-                    previous.loginStatus != current.loginStatus,
-                builder: (BuildContext context, LoginState state) => Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Text(
-                      '${LocaleKeys.you_dont_have_account.tr()} ',
-                      style: textTheme.bodyLarge,
-                    ),
-                    GestureDetector(
-                      onTap: () async => state.loginStatus.isLoading
-                          ? null
-                          : appRouter.push(const RegisterRoute()),
-                      child: Text(
-                        LocaleKeys.create_new_salon_account.tr(),
-                        style: textTheme.bodyLarge?.copyWith(
-                          decoration: TextDecoration.underline,
-                          decorationThickness: 1.5,
-                          fontWeight: FontWeight.bold,
-                          color: kDarkGreenColor,
-                          decorationColor: kDarkGreenColor,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              kVerticalSpace,
               const Spacer(),
             ],
           ),

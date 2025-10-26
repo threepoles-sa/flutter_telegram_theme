@@ -1147,5 +1147,6 @@
   "all_posts": "جميع الطلبات",
   "create_post_tags_required": "الرجاء تحديد نوع الطلب",
   "specialist_phone_number_usage_hint": "سيتم استخدام رقم الهاتف هذا لتسجيل الدخول إلى حساب الأخصائي في التطبيق.",
-  "optional_email": "البريد الإلكتروني (اختياري)"
+  "optional_email": "البريد الإلكتروني (اختياري)",
+  "you_dont_have_account_create_one": "عليك تسجيل صالونك للدخول"
 }

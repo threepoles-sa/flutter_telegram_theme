@@ -1148,5 +1148,6 @@ abstract class  LocaleKeys {
   static const create_post_tags_required = 'create_post_tags_required';
   static const specialist_phone_number_usage_hint = 'specialist_phone_number_usage_hint';
   static const optional_email = 'optional_email';
+  static const you_dont_have_account_create_one = 'you_dont_have_account_create_one';
 
 }

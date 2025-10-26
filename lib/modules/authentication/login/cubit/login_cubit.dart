@@ -37,12 +37,12 @@ class LoginCubit extends Cubit<LoginState> {
   LoginCubit({
     required UserRepository userRepository,
     String? currentCountryCode,
-  })  : _userRepository = userRepository,
-        super(
-          LoginState.empty(
-            selectedCountry: CountryHelper.getInitialPhoneCountry(),
-          ),
-        );
+  }) : _userRepository = userRepository,
+       super(
+         LoginState.empty(
+           selectedCountry: CountryHelper.getInitialPhoneCountry(),
+         ),
+       );
 
   /// Check if the user has password.
   /// return true if the user has password, otherwise return false.
@@ -64,7 +64,7 @@ class LoginCubit extends Cubit<LoginState> {
   /// Start the login process.
   /// return true if the login process is successful, otherwise return false.
   ///
-  Future<Either<String, Map<String, dynamic>>> sendOtp() async {
+  Future<Either<ApiException, Map<String, dynamic>>> sendOtp() async {
     try {
       // Login user.
       return _userRepository
@@ -73,26 +73,35 @@ class LoginCubit extends Cubit<LoginState> {
             phoneNumber: state.phoneNumber,
           )
           .then(
-            (Either<ApiException, Map<String, dynamic>> value) =>
-                value.fold((ApiException l) {
-              if (!isClosed) {
-                emit(state.copyWith(loginStatus: RequestStatus.failure));
-              }
-              return Left<String, Map<String, dynamic>>(l.message);
-            }, (Map<String, dynamic> data) {
-              if (!isClosed) {
-                emit(state.copyWith(loginStatus: RequestStatus.success));
-              }
+            (Either<ApiException, Map<String, dynamic>> value) => value.fold(
+              (ApiException l) {
+                if (!isClosed) {
+                  emit(state.copyWith(loginStatus: RequestStatus.failure));
+                }
+                return Left<ApiException, Map<String, dynamic>>(l);
+              },
+              (Map<String, dynamic> data) {
+                if (!isClosed) {
+                  emit(state.copyWith(loginStatus: RequestStatus.success));
+                }
 
-              return Right<String, Map<String, dynamic>>(data);
-            }),
+                return Right<ApiException, Map<String, dynamic>>(data);
+              },
+            ),
           );
     } catch (error) {
       if (!isClosed) {
         emit(state.copyWith(loginStatus: RequestStatus.failure));
       }
       logger.e(error);
-      return Left<String, Map<String, dynamic>>(LocaleKeys.error_happened.tr());
+      return Left<ApiException, Map<String, dynamic>>(
+        ApiException(
+          LocaleKeys.error_happened.tr(),
+          '400',
+          'Unknown Error',
+          body: <String, dynamic>{'error': LocaleKeys.error_happened.tr()},
+        ),
+      );
     }
   }
 
@@ -135,10 +144,7 @@ class LoginCubit extends Cubit<LoginState> {
     };
 
     eventSender?.addEvent(
-      AnalyticsEvent(
-        shareekEventTags.loginAttempt,
-        properties: properties,
-      ),
+      AnalyticsEvent(shareekEventTags.loginAttempt, properties: properties),
     );
     await _userRepository
         .login(
@@ -146,74 +152,76 @@ class LoginCubit extends Cubit<LoginState> {
           phoneNumber: state.phoneNumber,
           verifyVia: isViaQuickLogin ? VerifyVia.device : VerifyVia.password,
           verifyValue: isViaQuickLogin
-              ? await FlutterUdid.consistentUdid
-                  .then((String? value) => value ?? '')
+              ? await FlutterUdid.consistentUdid.then(
+                  (String? value) => value ?? '',
+                )
               : password,
         )
         .then(
-          (Either<ApiException, Map<String, dynamic>> value) =>
-              value.fold((ApiException l) {
-            eventSender?.addEvent(
-              AnalyticsEvent(
-                shareekEventTags.loginFailed,
-                properties: properties,
-              ),
-            );
-            CustomSnackBar.error(
-              context,
-              message: l.message,
-            );
-            if (!isClosed) {
-              emit(state.copyWith(loginStatus: RequestStatus.failure));
-            }
-          }, (Map<String, dynamic> data) async {
-            eventSender?.addEvent(
-              AnalyticsEvent(
-                shareekEventTags.logIn,
-                properties: <String, dynamic>{
-                  AppStrings.userId:
-                      data['data']['attributes']['user_id'] ?? '',
-                  ...properties,
-                },
-              ),
-            );
-            await GetIt.I<AppServices>()
-                .signIn(
-              user: User(
-                id: data['data']['id'] ?? '',
-                phoneNumber: state.phoneNumber,
-                name: '',
-                token: data['data']['attributes']['jwt'] ?? '',
-              ),
-              verificationPurpose: VerificationPurpose.login,
-              context: context,
-            )
-                .then((value) async {
-              if (!isClosed) {
-                emit(state.copyWith(loginStatus: RequestStatus.success));
-              }
-              eventSender?.addRouteToEvent(
-                NavigationBarRoute.name,
-                properties: <String, dynamic>{
-                  AppStrings.userId:
-                      data['data']['attributes']['user_id'] ?? '',
-                  ...properties,
-                },
+          (Either<ApiException, Map<String, dynamic>> value) => value.fold(
+            (ApiException l) {
+              eventSender?.addEvent(
+                AnalyticsEvent(
+                  shareekEventTags.loginFailed,
+                  properties: properties,
+                ),
               );
-              await context.appRouter.pushAndPopUntil(
-                NavigationBarRoute(
-                  onInit: () {
-                    final Salon salon =
-                        GetIt.I<AppServices>().salon ?? kNullSalon;
-                    if (salon.status.isSubscriptionExpired) {
-                      CustomBottomSheet.showSubscriptionBottomSheet(context);
-                    }
+              CustomSnackBar.error(context, message: l.message);
+              if (!isClosed) {
+                emit(state.copyWith(loginStatus: RequestStatus.failure));
+              }
+            },
+            (Map<String, dynamic> data) async {
+              eventSender?.addEvent(
+                AnalyticsEvent(
+                  shareekEventTags.logIn,
+                  properties: <String, dynamic>{
+                    AppStrings.userId:
+                        data['data']['attributes']['user_id'] ?? '',
+                    ...properties,
                   },
                 ),
-                predicate: (Route<dynamic> route) => false,
               );
-            });
-          }),
+              await GetIt.I<AppServices>()
+                  .signIn(
+                    user: User(
+                      id: data['data']['id'] ?? '',
+                      phoneNumber: state.phoneNumber,
+                      name: '',
+                      token: data['data']['attributes']['jwt'] ?? '',
+                    ),
+                    verificationPurpose: VerificationPurpose.login,
+                    context: context,
+                  )
+                  .then((value) async {
+                    if (!isClosed) {
+                      emit(state.copyWith(loginStatus: RequestStatus.success));
+                    }
+                    eventSender?.addRouteToEvent(
+                      NavigationBarRoute.name,
+                      properties: <String, dynamic>{
+                        AppStrings.userId:
+                            data['data']['attributes']['user_id'] ?? '',
+                        ...properties,
+                      },
+                    );
+                    await context.appRouter.pushAndPopUntil(
+                      NavigationBarRoute(
+                        onInit: () {
+                          final Salon salon =
+                              GetIt.I<AppServices>().salon ?? kNullSalon;
+                          if (salon.status.isSubscriptionExpired) {
+                            CustomBottomSheet.showSubscriptionBottomSheet(
+                              context,
+                            );
+                          }
+                        },
+                      ),
+                      predicate: (Route<dynamic> route) => false,
+                    );
+                  });
+            },
+          ),
         );
   }
 
@@ -225,11 +233,7 @@ class LoginCubit extends Cubit<LoginState> {
 
   void setSelectedCountry(Country? country) {
     if (!isClosed) {
-      emit(
-        state.copyWith(
-          selectedCountry: country,
-        ),
-      );
+      emit(state.copyWith(selectedCountry: country));
     }
   }
 }
