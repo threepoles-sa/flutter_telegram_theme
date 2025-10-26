@@ -275,8 +275,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
             : AppBar(
                 title: Text(
                   widget.isEditing
-                      ? LocaleKeys.edit_specialist_info.tr()
-                      : LocaleKeys.adding_new_specialist.tr(),
+                      ? LocaleKeys.edit_team_member_info.tr()
+                      : LocaleKeys.adding_new_team_member.tr(),
                 ),
               ),
         body: SafeArea(
@@ -899,7 +899,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                       Expanded(
                                         child: Text(
                                           LocaleKeys
-                                              .specialist_phone_number_usage_hint
+                                              .team_member_phone_number_usage_hint
                                               .tr(),
                                           style: textTheme.bodySmall?.copyWith(
                                             color: kGrayColor500,
@@ -1028,7 +1028,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                   ),
                                               child: CustomTooltip(
                                                 message: LocaleKeys
-                                                    .supervisor_permission_list_hint
+                                                    .supervisor_permission_list_hint_team
                                                     .tr(),
                                                 showDuration: const Duration(
                                                   seconds: 30,
@@ -1040,7 +1040,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                       ),
                                     ),
                                     subtitle: Text(
-                                      LocaleKeys.what_is_supervision.tr(),
+                                      LocaleKeys.what_is_team_supervision.tr(),
                                       style: textTheme.bodyLarge?.copyWith(
                                         color: kDarkWhiteColor500,
                                       ),

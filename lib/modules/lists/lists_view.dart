@@ -401,7 +401,7 @@ class ListsView extends StatelessWidget {
                             PatternGridTile(
                               key: context.read<ListsCubit>().specialistsKey,
                               icon: Icons.person_add_alt_1_outlined,
-                              title: LocaleKeys.specialists.tr(),
+                              title: LocaleKeys.team.tr(),
                               showIndicator:
                                   !state.isSpecialistsCompleted &&
                                   !state.isSalonSetupDone,
@@ -897,7 +897,7 @@ class _SetupSegmentsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isRtl = context.isRtl;
     List<_SegmentMeta> metas = <_SegmentMeta>[
-      _SegmentMeta(LocaleKeys.specialists.tr(), isSpecialistsCompleted),
+      _SegmentMeta(LocaleKeys.team.tr(), isSpecialistsCompleted),
       _SegmentMeta(LocaleKeys.services.tr(), isServicesCompleted),
       _SegmentMeta(LocaleKeys.working_hours.tr(), isWorkingHoursCompleted),
     ];

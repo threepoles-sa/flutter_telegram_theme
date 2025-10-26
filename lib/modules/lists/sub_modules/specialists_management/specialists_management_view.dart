@@ -75,7 +75,7 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.specialists.tr())),
+        appBar: AppBar(title: Text(LocaleKeys.team.tr())),
         body: BlocProvider<SpecialistsManagementCubit>(
           create: (BuildContext context) => SpecialistsManagementCubit(
             UserRepository(
@@ -109,7 +109,7 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: <Widget>[
                             Text(
-                              LocaleKeys.all_specialists.tr(),
+                              LocaleKeys.all_team.tr(),
                               style: textTheme.titleMedium,
                             ),
                             Text(
@@ -487,7 +487,7 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                         ),
                                       )
                                     : null,
-                                child: Text(LocaleKeys.add_new_specialist.tr()),
+                                child: Text(LocaleKeys.add_new_team_member.tr()),
                               ),
                             ),
                           ),
