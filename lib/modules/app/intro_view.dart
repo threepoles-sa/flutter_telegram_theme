@@ -54,13 +54,21 @@ class IntroView extends StatefulWidget {
   State<IntroView> createState() => _IntroViewState();
 }
 
-class _IntroViewState extends State<IntroView> {
+class _IntroViewState extends State<IntroView>
+    with SingleTickerProviderStateMixin {
   final TextEditingController newPasswordController = TextEditingController();
   final TextEditingController confirmPasswordController =
       TextEditingController();
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final FocusNode confirmPasswordFocusNode = FocusNode();
+
+  // Animation controllers and animations
+  late AnimationController _animationController;
+  late Animation<double> _scaleAnimation;
+  late Animation<Alignment> _positionAnimation;
+  late Animation<double> _appNameFadeAnimation;
+  late Animation<double> _sloganFadeAnimation;
 
   // EventSender eventSender = EventSender(
   //   postHogApiKey: Env.postHogApiKey,
@@ -70,15 +78,68 @@ class _IntroViewState extends State<IntroView> {
   @override
   void initState() {
     super.initState();
+
+    // Initialize animation controller
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
+
+    // Scale animation: starts at 1.5, ends at 1.0 (smoother initial scale)
+    _scaleAnimation = Tween<double>(begin: 1.5, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: const Interval(0.0, 0.5, curve: Curves.easeOut),
+      ),
+    );
+
+    // Position animation: starts at center, moves slightly up to make room for name/slogan
+    _positionAnimation =
+        Tween<Alignment>(
+          begin: Alignment.center,
+          end: const Alignment(0.0, -0.15), // Slightly above center
+        ).animate(
+          CurvedAnimation(
+            parent: _animationController,
+            curve: const Interval(0.0, 0.6, curve: Curves.easeInOut),
+          ),
+        );
+
+    // App name fade animation: starts invisible, fades in after logo settles
+    _appNameFadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: const Interval(0.5, 0.8, curve: Curves.easeIn),
+      ),
+    );
+
+    // Slogan fade animation: starts invisible, fades in after app name
+    _sloganFadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: const Interval(0.7, 1.0, curve: Curves.easeIn),
+      ),
+    );
+
+    // Start the animation and load data in parallel
+    _animationController.forward();
     loadData(); // Fetch data when the splash screen initializes
   }
 
   @override
   void dispose() {
+    _animationController.dispose();
     newPasswordController.dispose();
     confirmPasswordController.dispose();
     confirmPasswordFocusNode.dispose();
     super.dispose();
+  }
+
+  /// Wait for the animation to complete before navigating
+  Future<void> _waitForAnimation() async {
+    if (_animationController.isAnimating) {
+      await _animationController.forward();
+    }
   }
 
   Future<void> loadData() async {
@@ -383,6 +444,11 @@ class _IntroViewState extends State<IntroView> {
         if (!context.mounted) {
           return;
         }
+        // Wait for animation to complete before navigating
+        await _waitForAnimation();
+        if (!context.mounted) {
+          return;
+        }
         context.appRouter.replace(const SwitchAccountRoute());
       } else if (widget.routeTo != null) {
         await routeToNextScreen(
@@ -412,6 +478,11 @@ class _IntroViewState extends State<IntroView> {
             AppStrings.userName: user?.name ?? '',
           },
         );
+        if (!context.mounted) {
+          return;
+        }
+        // Wait for animation to complete before navigating
+        await _waitForAnimation();
         if (!context.mounted) {
           return;
         }
@@ -707,6 +778,9 @@ class _IntroViewState extends State<IntroView> {
     bool routeToOnboarding = false,
     bool isUserLoggedIn = false,
   }) async {
+    // Wait for animation to complete before navigating
+    await _waitForAnimation();
+
     logger.i('Route to onboarding: ${widget.routeTo}');
     final String? routeTo = widget.routeTo;
     if (GetIt.I.isRegistered<EventSender>() &&
@@ -745,10 +819,11 @@ class _IntroViewState extends State<IntroView> {
             },
           ),
         );
-      } else
+      } else {
         logger.i(
           'Navigating to the next screen: ${routeTo.startsWith('/') ? routeTo.substring(1) : routeTo}',
         );
+      }
 
       if (!context.mounted) {
         return;
@@ -792,32 +867,70 @@ class _IntroViewState extends State<IntroView> {
 
     return Scaffold(
       body: Padding(
-        padding: kScaffoldPadding,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
+        padding: const EdgeInsets.fromLTRB(14, 80, 14, 30),
+        child: Stack(
           children: <Widget>[
-            const Spacer(flex: 3),
-
-            // App logo
-            Image.asset(AppStrings.appLogo, width: 150, height: 150),
-            const Spacer(flex: 3),
-
-            Expanded(
-              flex: 2,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+            // App logo with animations - positioned with AlignTransition
+            AnimatedBuilder(
+              animation: _animationController,
+              builder: (BuildContext context, Widget? child) => AlignTransition(
+                alignment: _positionAnimation,
+                child: Transform.scale(
+                  scale: _scaleAnimation.value,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Image.asset(AppStrings.appLogo, width: 180),
+                      // App name with fade animation
+                      FadeTransition(
+                        opacity: _appNameFadeAnimation,
+                        child: Text(
+                          LocaleKeys.appTitle.tr(),
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      // Slogan with fade animation
+                      FadeTransition(
+                        opacity: _sloganFadeAnimation,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 8.0),
+                          child: Text(
+                            LocaleKeys.the_easiest_app_to_manage_your_salon
+                                .tr(),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
+                ),
+              ),
+            ),
 
-                  // App version
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 30),
-                    child: Row(
+            // Bottom section with progress indicator and version
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 30),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    const SizedBox(height: 15),
+
+                    // App version
+                    Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: <Widget>[
@@ -842,8 +955,8 @@ class _IntroViewState extends State<IntroView> {
                         ),
                       ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],

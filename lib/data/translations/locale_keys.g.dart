@@ -1151,5 +1151,6 @@ abstract class  LocaleKeys {
   static const optional_email = 'optional_email';
   static const you_dont_have_account_create_one = 'you_dont_have_account_create_one';
   static const start_now = 'start_now';
+  static const the_easiest_app_to_manage_your_salon = 'the_easiest_app_to_manage_your_salon';
 
 }
