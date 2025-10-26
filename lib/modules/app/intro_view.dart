@@ -863,41 +863,29 @@ class _IntroViewState extends State<IntroView>
               alignment: Alignment.bottomCenter,
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 30),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  spacing: 10,
                   children: <Widget>[
-                    const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                    Text(
+                      LocaleKeys.app_version.tr(),
+                      style: versionTitleStyle,
                     ),
-                    const SizedBox(height: 15),
-
-                    // App version
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: <Widget>[
-                        Text(
-                          LocaleKeys.app_version.tr(),
-                          style: versionTitleStyle,
-                        ),
-
-                        // Version number
-                        FutureBuilder<PackageInfo>(
-                          future: PackageInfo.fromPlatform(),
-                          builder:
-                              (
-                                BuildContext context,
-                                AsyncSnapshot<PackageInfo> snapshot,
-                              ) => snapshot.hasData
-                              ? Text(
-                                  snapshot.data!.version,
-                                  style: versionTitleStyle,
-                                )
-                              : kEmptyWidget,
-                        ),
-                      ],
+                
+                    // Version number
+                    FutureBuilder<PackageInfo>(
+                      future: PackageInfo.fromPlatform(),
+                      builder:
+                          (
+                            BuildContext context,
+                            AsyncSnapshot<PackageInfo> snapshot,
+                          ) => snapshot.hasData
+                          ? Text(
+                              snapshot.data!.version,
+                              style: versionTitleStyle,
+                            )
+                          : kEmptyWidget,
                     ),
                   ],
                 ),
