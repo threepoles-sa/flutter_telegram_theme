@@ -190,6 +190,7 @@ abstract class  LocaleKeys {
   static const setup = 'setup';
   static const complete_the_appointment = 'complete_the_appointment';
   static const schedule_appointment = 'schedule_appointment';
+  static const complete_and_pay = 'complete_and_pay';
   static const complete = 'complete';
   static const edit_phone_number = 'edit_phone_number';
   static const the_account = 'the_account';

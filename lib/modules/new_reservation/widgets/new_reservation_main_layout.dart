@@ -964,7 +964,7 @@ class NewReservationMainLayout extends StatelessWidget {
                           // Complete Reservation Button
                           Expanded(
                             child: IndicatorButton(
-                              text: LocaleKeys.complete_the_appointment.tr(),
+                              text: LocaleKeys.complete_and_pay.tr(),
                               isLoading: state.completeRequestStatus.isLoading,
                               isOutlined: true,
                               onLoadingText: LocaleKeys.confirming.tr(),
