@@ -315,7 +315,7 @@ class _NewReservationViewState extends State<NewReservationView>
                         ) => previous.moduleStatus != current.moduleStatus,
                     builder:
                         (
-                          BuildContext context,
+                          BuildContext cubitContext,
                           NewReservationState state,
                         ) => state.moduleStatus.isLoading
                         ? const Center(child: CircularProgressIndicator())
@@ -325,7 +325,7 @@ class _NewReservationViewState extends State<NewReservationView>
                             isFunctionActionAccessible:
                                 isFunctionActionAccessible,
                             isTablet: ResponsiveBreakpoints.of(
-                              context,
+                              cubitContext,
                             ).largerOrEqualTo(TABLET),
                             state: state,
                             user: user,
@@ -394,7 +394,8 @@ class _NewReservationViewState extends State<NewReservationView>
                                         Function(Reservation)?
                                         onReservationCreated,
                                       }) => NewReservationHelpers.handleConfirmedReservation(
-                                        context: context,
+                                        context: cubitContext,
+                                        cubit: cubitContext.read<NewReservationCubit>(),
                                         appRouter: appRouter,
                                         specialist: specialist,
                                         currency: currency,

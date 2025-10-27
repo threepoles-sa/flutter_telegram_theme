@@ -262,7 +262,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     }
 
     // Show the unified payment sheet used in new_reservation_helpers
-    final Tuple4<PaymentMethod, double, double, bool>?
+    final Tuple5<PaymentMethod, double, double, bool, bool>?
     result = await CustomBottomSheet.showPaymentSheet(
       context: context,
       currency: currency,
@@ -274,7 +274,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
       onConfirm:
           (
             BuildContext sheetContext,
-            Tuple4<PaymentMethod, double, double, bool> result,
+            Tuple5<PaymentMethod, double, double, bool, bool> result,
           ) async {
             // Use a completer to control sheet closing and return flow result
             final Completer<bool> flowCompleter = Completer<bool>();
@@ -294,6 +294,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
             final double cash = result.value2;
             final double credit = result.value3;
             final bool useNearpay = result.value4;
+            final bool isRetrying = result.value5;
 
             // Update reservation payment details in cubit
             cubit.changePaymentMethod(selectedPaymentMethod);
