@@ -22,5 +22,5 @@ final class RemoteConfigKeys {
   static const String feedbackTagsTranslation = 'feedback_tags_tr';
   static const String featureFlags = 'feature_flags';
   static const String fiderConfig = 'fider_config';
-  
+  static const String clientSiteUrl = 'client_site_url';
 }

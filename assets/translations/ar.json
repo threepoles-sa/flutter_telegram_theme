@@ -1122,6 +1122,11 @@
   "url_copied": "تم نسخ الرابط",
   "code_copied": "تم نسخ الكود",
   "copy_code": "نسخ الكود",
+  "salon_path_required": "الرجاء إدخال المسار",
+  "salon_path_length_error": "يجب أن يكون طول المسار بين 3 و 30 حرفًا",
+  "salon_path_invalid_chars": "يُسمح بالأحرف والأرقام والرمزين - و_ فقط",
+  "salon_path_start_end_error": "لا يمكن أن يبدأ أو ينتهي المسار بـ - أو _",
+  "salon_path_numeric_only": "لا يمكن أن يتكون المسار من أرقام فقط",
   "subscriptions_record": "سجل الاشتراكات",
   "manage_subscription": "إدارة الاشتراك",
   "most_popular": "الأكثر شعبية",
@@ -1167,5 +1172,20 @@
   "optional_email": "البريد الإلكتروني (اختياري)",
   "you_dont_have_account_create_one": "عليك تسجيل صالونك للدخول",
   "start_now": "ابدأ الآن",
-  "the_easiest_app_to_manage_your_salon": "أسهل تطبيق لإدارة صالونك"
+  "the_easiest_app_to_manage_your_salon": "أسهل تطبيق لإدارة صالونك",
+  "salon_path": "مسار الصالون",
+  "salon_path_info": "هذا المسار هو الجزء العام الذي يستخدمه الزوار على الويب لعرض صالونك وإجراء الحجوزات.\nيمكن أن يكون لديك مسار حالي واحد ومسار سابق واحد (يُحتفظ به لمدة شهر). عند تغيير المسار، يصبح الحالي سابقًا ويُحفظ لمدة 30 يومًا.",
+  "no_previous_path_available": "لا يوجد مسار سابق متاح",
+  "current_path": "المسار الحالي",
+  "copy_url": "نسخ الرابط",
+  "previous_path": "المسار السابق",
+  "reuse": "إعادة استخدام",
+  "expiring_soon": "سينتهي قريبًا",
+  "expires_in_days": {
+    "zero": "سينتهي قريبًا",
+    "one": "بقي يوم واحد",
+    "other": "{} يوم متبقي"
+  },
+  "new_path": "المسار الجديد",
+  "not_available": "غير متاح"
 }

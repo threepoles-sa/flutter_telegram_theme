@@ -1302,4 +1302,20 @@ abstract class LocaleKeys {
   static const start_now = 'start_now';
   static const the_easiest_app_to_manage_your_salon =
       'the_easiest_app_to_manage_your_salon';
+  static const salon_path_required = 'salon_path_required';
+  static const salon_path_length_error = 'salon_path_length_error';
+  static const salon_path_invalid_chars = 'salon_path_invalid_chars';
+  static const salon_path_start_end_error = 'salon_path_start_end_error';
+  static const salon_path_numeric_only = 'salon_path_numeric_only';
+  static const salon_path = 'salon_path';
+  static const salon_path_info = 'salon_path_info';
+  static const no_previous_path_available = 'no_previous_path_available';
+  static const current_path = 'current_path';
+  static const copy_url = 'copy_url';
+  static const previous_path = 'previous_path';
+  static const reuse = 'reuse';
+  static const expiring_soon = 'expiring_soon';
+  static const expires_in_days = 'expires_in_days';
+  static const new_path = 'new_path';
+  static const not_available = 'not_available';
 }

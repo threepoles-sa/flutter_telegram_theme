@@ -1,0 +1,172 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+
+typedef OnChanged = void Function(String);
+
+class PathInputField extends StatefulWidget {
+  final String? initial;
+  final OnChanged onChanged;
+  final String? Function(String?)? validator;
+  final bool checking;
+  final bool? available;
+  final bool justSaved;
+  final TextEditingController controller;
+
+  const PathInputField({
+    required this.onChanged,
+    required this.controller,
+    super.key,
+    this.initial,
+    this.validator,
+    this.checking = false,
+    this.available,
+    this.justSaved = false,
+  });
+
+  @override
+  State<PathInputField> createState() => _PathInputFieldState();
+}
+
+class _PathInputFieldState extends State<PathInputField> {
+  late final FocusNode _focusNode;
+  bool _suppressAutoValidate = false;
+
+  @override
+  void initState() {
+    _focusNode = FocusNode();
+    super.initState();
+  }
+
+  @override
+  void didUpdateWidget(covariant PathInputField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final TextEditingController effectiveController = widget.controller;
+
+    if (widget.initial != oldWidget.initial &&
+        effectiveController.text.trim() != (widget.initial ?? '').trim()) {
+      final bool hasSelection =
+          effectiveController.selection.isValid &&
+          !effectiveController.selection.isCollapsed;
+      if (!hasSelection && !_focusNode.hasFocus) {
+        effectiveController.value = TextEditingValue(
+          text: widget.initial ?? '',
+          selection: TextSelection.collapsed(
+            offset: (widget.initial ?? '').length,
+          ),
+        );
+      }
+    }
+
+    if (!oldWidget.justSaved && widget.justSaved) {
+      _suppressAutoValidate = true;
+      setState(() {});
+      widget.controller.value = const TextEditingValue(text: '');
+    }
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final TextEditingController effectiveController = widget.controller;
+    final String currentText = effectiveController.text.trim();
+    final String? validationError = widget.validator?.call(currentText);
+    final bool isValid = validationError == null;
+
+    Widget? suffixWidget;
+    if (isValid && currentText.isNotEmpty) {
+      if (widget.checking) {
+        suffixWidget = const SizedBox(
+          width: 60,
+          child: Center(
+            child: SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          ),
+        );
+      } else if (widget.available == true) {
+        suffixWidget = Padding(
+          padding: const EdgeInsets.only(right: 8.0),
+          child: Text(
+            LocaleKeys.available.tr(),
+            style: const TextStyle(
+              color: Colors.green,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        );
+      } else if (widget.available == false) {
+        suffixWidget = Padding(
+          padding: const EdgeInsets.only(right: 8.0),
+          child: Text(
+            LocaleKeys.not_available.tr(),
+            style: const TextStyle(
+              color: Colors.red,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        );
+      }
+    }
+
+    final OutlineInputBorder enabledBorder = OutlineInputBorder(
+      borderRadius: kDefaultRadius,
+      borderSide: BorderSide(
+        color:
+            (validationError != null &&
+                (currentText.isNotEmpty || _focusNode.hasFocus))
+            ? kRedColor
+            : kWhiteColor200,
+      ),
+    );
+
+    final OutlineInputBorder focusedBorder = const OutlineInputBorder(
+      borderRadius: kDefaultRadius,
+      borderSide: BorderSide(color: kSecondaryColor),
+    );
+
+    final OutlineInputBorder errorBorder = const OutlineInputBorder(
+      borderRadius: kDefaultRadius,
+      borderSide: BorderSide(color: kRedColor),
+    );
+    return TextFormField(
+      controller: effectiveController,
+      focusNode: _focusNode,
+      decoration: InputDecoration(
+        label: Text(LocaleKeys.new_path.tr()),
+        counterText: '',
+        filled: true,
+        fillColor: kInputBackgroundColor,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 14,
+        ),
+        enabledBorder: enabledBorder,
+        focusedBorder: focusedBorder,
+        errorBorder: errorBorder,
+        focusedErrorBorder: errorBorder,
+        suffix: suffixWidget,
+        errorStyle: const TextStyle(color: kRedColor, fontSize: 12),
+      ),
+      onChanged: (String v) {
+        if (_suppressAutoValidate) {
+          _suppressAutoValidate = false;
+          setState(() {});
+        }
+        widget.onChanged(v.trim());
+      },
+      validator: (String? value) => widget.validator?.call(value?.trim()),
+      autovalidateMode: (widget.justSaved || _suppressAutoValidate)
+          ? AutovalidateMode.disabled
+          : AutovalidateMode.onUserInteraction,
+    );
+  }
+}

@@ -9,7 +9,6 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/repositories/app_features_repository.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -663,6 +662,13 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               ),
                             ),
                           ),
+                          if (!isUserSpecialist)
+                            PatternGridTile(
+                              icon: Icons.webhook_outlined,
+                              title: LocaleKeys.salon_path.tr(),
+                              onTap: () =>
+                                  context.router.push(const SalonPathRoute()),
+                            ),
                         ];
 
                         return Padding(
