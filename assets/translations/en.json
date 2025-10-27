@@ -691,7 +691,7 @@
   "a_new_specialist_has_been_added_you_can_add_contract": "A new specialist has been added. You can add a new contract",
   "not_now": "Not now",
   "add_contract": "Add contract",
-  "named_specialist_added_successfully": "{specialist_name} specialist added successfully",
+  "named_specialist_added_successfully": "{specialist_name} added successfully",
   "specialist_can_now_login": "{specialist_name} can now log in to Shareek.",
   "share_app_with_specialist": "Share the app with the specialist so they can log in and manage their own transactions directly from their registered number.",
   "share_app_with_specialist_message": "Share the app with {specialist_name} so they can log in and manage their own transactions directly from their registered number.",
@@ -1168,5 +1168,6 @@
   "optional_email": "Email (optional)",
   "you_dont_have_account_create_one": "You need to register your salon to log in",
   "start_now": "Start now",
-  "the_easiest_app_to_manage_your_salon": "The easiest app to manage your salon"
+  "the_easiest_app_to_manage_your_salon": "The easiest app to manage your salon",
+  "payment_was_not_completed": "Payment was not completed"
 }
