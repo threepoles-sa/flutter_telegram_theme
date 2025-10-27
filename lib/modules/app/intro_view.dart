@@ -11,8 +11,6 @@ import 'package:flutter_udid/flutter_udid.dart';
 import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:salon_template/global.dart';
-import 'package:salon_template/services/app_update_service.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -26,12 +24,15 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
+import 'package:salon_template/services/app_update_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -406,6 +407,21 @@ class _IntroViewState extends State<IntroView>
         GetIt.I.registerSingleton<EventSender>(eventSender);
       } else {
         eventSender = GetIt.I<EventSender>();
+      }
+
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final bool isOnboardingShown =
+          prefs.getBool('is_onboarding_shown') ?? false;
+      final String? routeTo = widget.routeTo;
+      final bool hasNoExplicitRoute =
+          routeTo == null || routeTo == '/' || routeTo.isEmpty;
+
+      if (!(!isOnboardingShown && hasNoExplicitRoute)) {
+        if (!mounted) {
+          return;
+        }
+        context.appRouter.replace(const OnboardingRoute());
+        return;
       }
 
       if (appServices?.salon != null && appServices?.user == null) {
@@ -868,11 +884,8 @@ class _IntroViewState extends State<IntroView>
                   crossAxisAlignment: CrossAxisAlignment.center,
                   spacing: 10,
                   children: <Widget>[
-                    Text(
-                      LocaleKeys.app_version.tr(),
-                      style: versionTitleStyle,
-                    ),
-                
+                    Text(LocaleKeys.app_version.tr(), style: versionTitleStyle),
+
                     // Version number
                     FutureBuilder<PackageInfo>(
                       future: PackageInfo.fromPlatform(),

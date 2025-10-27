@@ -34,7 +34,7 @@ class OnboardingControls extends StatelessWidget {
               height: 10,
               width: currentPage == index ? 30 : 10,
               decoration: BoxDecoration(
-                color: currentPage == index ? kDarkGreenColor : kGrayColor500,
+                color: currentPage == index ? kDarkGreenColor : kLightGrayColor,
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: currentPage == index
                     ? <BoxShadow>[
@@ -54,6 +54,7 @@ class OnboardingControls extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: ElevatedButton(
+                style: kElevatedOutlinedButtonTheme,
                 onPressed: currentPage > 0 ? onBackPressed : null,
                 child: Text(LocaleKeys.back.tr()),
               ),
@@ -63,9 +64,7 @@ class OnboardingControls extends StatelessWidget {
               child: ElevatedButton(
                 onPressed: onNextPressed,
                 child: Text(
-                  isLastPage
-                      ? LocaleKeys.start_now.tr()
-                      : LocaleKeys.next.tr(),
+                  isLastPage ? LocaleKeys.start_now.tr() : LocaleKeys.next.tr(),
                 ),
               ),
             ),

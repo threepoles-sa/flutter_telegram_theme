@@ -1,48 +1,44 @@
-import 'package:flutter/material.dart';
-
 class OnboardingPageDataModel {
   final Map<String, String> title;
   final Map<String, String> subtitle;
-  final IconData icon;
+  final String imagePath;
 
   OnboardingPageDataModel({
     required this.title,
     required this.subtitle,
-    required this.icon,
+    required this.imagePath,
   });
 
   static List<OnboardingPageDataModel> getPages = <OnboardingPageDataModel>[
     OnboardingPageDataModel(
       title: <String, String>{
-        'en': 'Discover Your Perfect Salon',
-        'ar': 'اكتشف صالونك المثالي',
+        'en': 'Manage Salon Team',
+        'ar': 'إدارة فريق الصالون',
       },
       subtitle: <String, String>{
-        'en':
-            'Explore a variety of salons in your area with detailed services and reviews.',
-        'ar':
-            'استكشف مجموعة متنوعة من الصالونات في منطقتك مع خدمات وتقييمات مفصلة.',
+        'en': 'Add, assign and manage staff members efficiently.',
+        'ar': 'إضافة وتعيين وإدارة الموظفين بسهولة.',
       },
-      icon: Icons.search,
+      imagePath: 'assets/images/onboarding1.png',
     ),
     OnboardingPageDataModel(
       title: <String, String>{'en': 'Book with Ease', 'ar': 'احجز بسهولة'},
       subtitle: <String, String>{
-        'en': 'Schedule appointments effortlessly with real-time availability.',
-        'ar': 'جدولة المواعيد بسهولة مع التوفر في الوقت الحقيقي.',
+        'en': 'View, confirm and manage reservations with ease.',
+        'ar': 'عرض وتأكيد وإدارة الحجوزات بسهولة.',
       },
-      icon: Icons.calendar_today,
+      imagePath: 'assets/images/onboarding2.png',
     ),
     OnboardingPageDataModel(
       title: <String, String>{
-        'en': 'Enjoy a Premium Experience',
-        'ar': 'استمتع بتجربة مميزة',
+        'en': 'Manage Services & Packages',
+        'ar': 'إدارة الخدمات والباقات',
       },
       subtitle: <String, String>{
-        'en': 'Get personalized recommendations and exclusive offers.',
-        'ar': 'احصل على توصيات مخصصة وعروض حصرية.',
+        'en': 'Create, organize and price services and packages.',
+        'ar': 'إنشاء وتنظيم وتحديد أسعار الخدمات والباقات.',
       },
-      icon: Icons.star_border,
+      imagePath: 'assets/images/onboarding3.png',
     ),
   ];
 }
