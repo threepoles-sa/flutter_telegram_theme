@@ -1318,4 +1318,15 @@ abstract class LocaleKeys {
   static const expires_in_days = 'expires_in_days';
   static const new_path = 'new_path';
   static const not_available = 'not_available';
+  static const cancellation_policy_and_auto_ban =
+      'cancellation_policy_and_auto_ban';
+  static const allow_cancellation_until_hours =
+      'allow_cancellation_until_hours';
+  static const cancellations_before_ban = 'cancellations_before_ban';
+  static const auto_ban_window_days = 'auto_ban_window_days';
+  static const cancellation_auto_ban_inline_hint =
+      'cancellation_auto_ban_inline_hint';
+  static const auto_ban_disabled_hint = 'auto_ban_disabled_hint';
+  static const cancellation_policy_and_auto_ban_description =
+      'cancellation_policy_and_auto_ban_description';
 }

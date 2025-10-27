@@ -563,6 +563,9 @@ class SalonRepository extends AbstractRepository {
               : 'custom',
           'tax': salonSettings.tax.toString(),
           'auto_send_invoices': salonSettings.autoSendInvoice,
+          'user_cancellation_hours': salonSettings.userCancellationHours,
+          'auto_ban_times': salonSettings.autoBanTimes,
+          'auto_ban_days': salonSettings.autoBanDays,
         }),
       );
 

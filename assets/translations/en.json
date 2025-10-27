@@ -1188,5 +1188,13 @@
     "other": "{} days left"
   },
   "new_path": "New path",
-  "not_available": "Not available"
+  "not_available": "Not available",
+
+  "cancellation_policy_and_auto_ban": "Cancellation policy & Auto-ban (threshold + period)",
+  "allow_cancellation_until_hours": "Allow cancellation until (hours before reservation)",
+  "cancellations_before_ban": "Auto‑ban threshold (cancellations)",
+  "auto_ban_window_days": "Auto‑ban period (days)",
+  "auto_ban_disabled_hint": "If Auto-ban days is set to 0, automatic banning is disabled. Customers who are banned will see a message preventing them from booking.",
+  "cancellation_auto_ban_inline_hint": "Auto‑ban triggers when a customer cancels the configured number of times within the specified period. Set the period to 0 to disable auto‑ban.",
+  "cancellation_policy_and_auto_ban_description": "These settings control how customers can cancel reservations and when repeated cancellations will trigger an automatic temporary ban. \n\n• 'Allow cancellation until' sets how many hours before a reservation a customer may cancel.\n• 'Cancellations before ban' is the number of cancellations within the chosen counting period that will mark a customer as banned.\n• 'Counting period (days)' defines the time frame used to count cancellations; set it to 0 to disable auto-ban.\n\nBanned customers cannot make new bookings until the ban expires."
 }
