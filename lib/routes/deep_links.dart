@@ -4,6 +4,7 @@ final class DeepLinks {
   static const String introScreen = '/intro_screen';
   static const String forceUpdateScreen = '/force_update_screen';
   static const String suspendedScreen = '/suspended_screen';
+  static const String onboarding = '/onboarding';
 
   // **************************
   // * Authentication links   *

@@ -837,6 +837,22 @@ class NewReservationRouteArgs {
 }
 
 /// generated route for
+/// [OnboardingView]
+class OnboardingRoute extends PageRouteInfo<void> {
+  const OnboardingRoute({List<PageRouteInfo>? children})
+    : super(OnboardingRoute.name, initialChildren: children);
+
+  static const String name = 'OnboardingRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const OnboardingView();
+    },
+  );
+}
+
+/// generated route for
 /// [OpeningHoursView]
 class OpeningHoursRoute extends PageRouteInfo<OpeningHoursRouteArgs> {
   OpeningHoursRoute({

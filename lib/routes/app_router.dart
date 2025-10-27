@@ -41,6 +41,7 @@ import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentat
 import 'package:salon_template/modules/lists/sub_modules/switch_account/switch_account_view.dart';
 import 'package:salon_template/modules/navigation_bar/navigation_bar_view.dart';
 import 'package:salon_template/modules/new_reservation/new_reservation_view.dart';
+import 'package:salon_template/modules/onboarding/presentation/ui/onboarding_view.dart';
 import 'package:salon_template/modules/post_details/post_details_view.dart';
 import 'package:salon_template/modules/reports/reports_view.dart';
 import 'package:salon_template/modules/reservation_confirm/reservation_confirm_view.dart';
@@ -87,6 +88,7 @@ class AppRouter extends RootStackRouter {
       initial: true,
     ),
     AutoRoute(page: SuspendedRoute.page, path: DeepLinks.suspendedScreen),
+    AutoRoute(page: OnboardingRoute.page, path: DeepLinks.onboarding),
 
     // **************************
     // * Authentication Routes  *
