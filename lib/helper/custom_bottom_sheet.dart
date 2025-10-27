@@ -1219,7 +1219,11 @@ class CustomBottomSheet {
                               }
 
                               if (closeSheet) {
-                                Navigator.maybePop(context);
+                                if(sheetContext.mounted) {
+                                  await Navigator.maybePop(sheetContext);
+                                } else if (context.mounted) {
+                                  await Navigator.maybePop(context);
+                                }
                               } else {
                                 setState(() => isLoading = false);
                               }
