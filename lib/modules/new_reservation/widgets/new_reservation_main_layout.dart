@@ -957,7 +957,8 @@ class NewReservationMainLayout extends StatelessWidget {
                               previous.scheduleRequestStatus !=
                                   current.scheduleRequestStatus ||
                               previous.completeRequestStatus !=
-                                  current.completeRequestStatus,
+                                  current.completeRequestStatus ||
+                              previous.selectedTime != current.selectedTime,
                       builder: (BuildContext context, NewReservationState state) => Row(
                         spacing: 16,
                         children: <Widget>[
@@ -982,6 +983,93 @@ class NewReservationMainLayout extends StatelessWidget {
                                 // Check if the client data is enabled and validate the form
                                 if (state.isClintDataEnabled) {
                                   if (!clientFormKey.currentState!.validate()) {
+                                    return;
+                                  }
+                                }
+
+                                // Check if the selected time is in the future
+                                final DateTime now = DateTime.now();
+                                final DateTime selectedTime =
+                                    state.selectedTime;
+
+                                if (selectedTime.isAfter(now)) {
+                                  // Show confirmation sheet for future appointments
+                                  final bool?
+                                  confirmed = await CustomBottomSheet.show(
+                                    context,
+                                    title: LocaleKeys.warning.tr(),
+                                    height: 350,
+                                    widget: (BuildContext sheetContext) => Center(
+                                      child: Column(
+                                        spacing: 12,
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: <Widget>[
+                                          kGap10,
+                                          const Icon(
+                                            Icons.warning_amber_rounded,
+                                            size: 60,
+                                            color: kYellow,
+                                          ),
+
+                                          Text(
+                                            LocaleKeys
+                                                .future_appointment_warning
+                                                .tr(),
+                                            textAlign: TextAlign.center,
+                                            style: Theme.of(
+                                              sheetContext,
+                                            ).textTheme.titleMedium,
+                                          ),
+                                          const Spacer(),
+
+                                          // Action buttons
+                                          Row(
+                                            spacing: 14,
+                                            children: <Widget>[
+                                              Expanded(
+                                                child: ElevatedButton(
+                                                  style:
+                                                      kElevatedOutlinedButtonTheme,
+                                                  onPressed: () {
+                                                    Navigator.of(
+                                                      sheetContext,
+                                                    ).pop(false);
+                                                  },
+                                                  child: Text(
+                                                    LocaleKeys.back.tr(),
+                                                  ),
+                                                ),
+                                              ),
+                                              Expanded(
+                                                child: ElevatedButton(
+                                                  onPressed: () {
+                                                    Navigator.of(
+                                                      sheetContext,
+                                                    ).pop(true);
+                                                  },
+                                                  child: Text(
+                                                    LocaleKeys.confirm.tr(),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    // onConfirm: (BuildContext ctx) {
+                                    //   Navigator.of(ctx).pop(true);
+                                    // },
+                                    // onCancel: (BuildContext ctx) {
+                                    // },
+                                    // confirmText: LocaleKeys.confirm.tr(),
+                                    // cancelText: LocaleKeys.cancel.tr(),
+                                  );
+
+                                  // If user cancelled, don't proceed
+                                  if (confirmed != true) {
                                     return;
                                   }
                                 }

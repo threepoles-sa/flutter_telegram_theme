@@ -670,6 +670,7 @@
   "reservation_added": "Reservation added",
   "reservation_confirmed": "Reservation confirmed",
   "reservation_confirmed_successfully": "Reservation confirmed successfully",
+  "future_appointment_warning": "The booking time hasn’t come yet. Would you like to proceed and pay now?",
   "refreshing": "Refreshing...",
   "refreshed_successfully": "Refreshed successfully",
   "pull_to_refresh": "Pull to refresh",

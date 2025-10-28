@@ -669,6 +669,7 @@
   "reservation_added": "تمت إضافة الحجز",
   "reservation_confirmed": "تم تأكيد الحجز",
   "reservation_confirmed_successfully": "تم تأكيد الحجز بنجاح",
+  "future_appointment_warning": "وقت الحجز لم يحن بعد. هل ترغب في المتابعة والدفع الآن؟",
   "refreshing": "جاري التحديث...",
   "refreshed_successfully": "تم التحديث بنجاح",
   "pull_to_refresh": "اسحب للتحديث",

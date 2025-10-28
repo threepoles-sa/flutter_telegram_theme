@@ -673,6 +673,7 @@ abstract class  LocaleKeys {
   static const reservation_added = 'reservation_added';
   static const reservation_confirmed = 'reservation_confirmed';
   static const reservation_confirmed_successfully = 'reservation_confirmed_successfully';
+  static const future_appointment_warning = 'future_appointment_warning';
   static const refreshing = 'refreshing';
   static const refreshed_successfully = 'refreshed_successfully';
   static const pull_to_refresh = 'pull_to_refresh';
