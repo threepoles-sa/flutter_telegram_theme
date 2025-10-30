@@ -141,7 +141,7 @@ const Color kPurple300 = Color(0xFF8E8AEF);
 const Color kTransparent = Colors.transparent;
 const Color kInputBackgroundColor = Color(0xFFF9F9F9);
 const Color kItemBackgroundColor = Color(0XFFF4F4F4);
-const Color kCardBorderColor = kLightGrayColor;
+const Color kCardBorderColor = Color(0xFFEEEDED);
 
 const ColorScheme kColorScheme = ColorScheme(
   brightness: Brightness.light,
@@ -152,6 +152,7 @@ const ColorScheme kColorScheme = ColorScheme(
   error: Colors.red,
   onError: kWhiteColor,
   surface: kWhiteColor,
+  outline: kCardBorderColor,
   onSurface: Colors.black,
 );
 
