@@ -207,7 +207,7 @@ class ListsView extends StatelessWidget {
                       backgroundColor: kWhiteColor.withAlpha(100),
                       selectable: false,
                       leadingHeight: 100,
-                      padding: const EdgeInsets.symmetric(
+                      margin: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 8,
                       ),

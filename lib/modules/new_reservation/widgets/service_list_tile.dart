@@ -42,7 +42,7 @@ class ServiceListTile extends StatelessWidget {
           ? CachedNetworkImageProvider(service.imgUrl!)
           : kServicePlaceholder.image,
       selectable: false,
-      padding: EdgeInsets.zero,
+      margin: EdgeInsets.zero,
       elevation: 0,
       onPress: onTap,
       borderColor: removeBorder

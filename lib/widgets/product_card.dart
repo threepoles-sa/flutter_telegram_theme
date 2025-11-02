@@ -34,7 +34,7 @@ class ProductCard extends StatelessWidget {
       selectable: false,
       leadingHeight: 100,
       onPress: onPress,
-      padding: margin,
+      margin: margin,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
