@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/helper/app_transition.dart';
+import 'package:sharik_app_core/utilities/app_transition.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 final class AppTheme {
