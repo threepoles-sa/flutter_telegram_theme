@@ -325,6 +325,22 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                         if (!flowCompleter.isCompleted) {
                           flowCompleter.complete(false);
                         }
+
+                        if (context.mounted) {
+                          PaymentRetryBottomSheet.show(
+                            context: context,
+                            reservation: reservation,
+                            errorMessage: LocaleKeys
+                                .payment_was_not_completed
+                                .tr(),
+                            onSuccess: () {
+                              context.showSuccessSnackBar(
+                                message: LocaleKeys.reservation_confirmed.tr(),
+                              );
+                              widget.onReservationUpdated?.call(reservation);
+                            },
+                          );
+                        }
                       });
                     },
                     onSendTransactionCompleted: (PurchaseResponse result) async {
@@ -379,20 +395,6 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                       if (!flowCompleter.isCompleted) {
                         flowCompleter.complete(false);
                       }
-
-                      if (context.mounted) {
-                        PaymentRetryBottomSheet.show(
-                          context: context,
-                          reservation: reservation,
-                          errorMessage: message,
-                          onSuccess: () {
-                            context.showSuccessSnackBar(
-                              message: LocaleKeys.reservation_confirmed.tr(),
-                            );
-                            widget.onReservationUpdated?.call(reservation);
-                          },
-                        );
-                      }
                     },
                   );
                 } else {
@@ -439,7 +441,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     width: 280,
     child: CustomListTile(
       selectable: false,
-      padding: EdgeInsets.zero,
+      margin: EdgeInsets.zero,
       elevation: 0,
       leadingHeight: 80,
       trailingMargin: 0,
