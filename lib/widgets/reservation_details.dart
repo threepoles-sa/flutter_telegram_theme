@@ -1,10 +1,10 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
-import 'package:three_poles_core_app/helper/date_time_utils.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 
 class ReservationDetails extends StatelessWidget {
@@ -36,10 +36,7 @@ class ReservationDetails extends StatelessWidget {
         children: <Widget>[
           // Reservation time
           verticalSpace,
-          Text(
-            LocaleKeys.time.tr(),
-            style: textTitleStyle,
-          ),
+          Text(LocaleKeys.time.tr(), style: textTitleStyle),
           verticalSpace,
           Text(
             '${LocaleKeys.start_date.tr()}: ${DateTimeUtils.formatDate(reservation.startTime)}',
@@ -47,9 +44,7 @@ class ReservationDetails extends StatelessWidget {
           ),
           verticalSpace,
           Text(
-            '${LocaleKeys.start_time.tr()}: ${DateTimeUtils.formatDateToTime(
-              date: reservation.startTime,
-            )}',
+            '${LocaleKeys.start_time.tr()}: ${DateTimeUtils.formatDateToTime(date: reservation.startTime)}',
             style: textBodyStyle,
           ),
 
@@ -62,10 +57,7 @@ class ReservationDetails extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.start,
               children: <Widget>[
                 verticalSpace,
-                Text(
-                  LocaleKeys.services.tr(),
-                  style: textTitleStyle,
-                ),
+                Text(LocaleKeys.services.tr(), style: textTitleStyle),
                 // Services packages
                 for (ServicesPackage servicesGroup in servicesPackages)
                   Column(
@@ -83,10 +75,7 @@ class ReservationDetails extends StatelessWidget {
                   Column(
                     children: <Widget>[
                       verticalSpace,
-                      Text(
-                        '- ${service.name}',
-                        style: textBodyStyle,
-                      ),
+                      Text('- ${service.name}', style: textBodyStyle),
                     ],
                   ),
 
@@ -96,18 +85,12 @@ class ReservationDetails extends StatelessWidget {
 
           // Reservation cost
           verticalSpace,
-          Text(
-            LocaleKeys.cost.tr(),
-            style: textTitleStyle,
-          ),
+          Text(LocaleKeys.cost.tr(), style: textTitleStyle),
           verticalSpace,
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: <Widget>[
-              Text(
-                '${LocaleKeys.total.tr()}:',
-                style: textBodyStyle,
-              ),
+              Text('${LocaleKeys.total.tr()}:', style: textBodyStyle),
               MoneyText(
                 currency: currency,
                 value: reservation.totalPrice,
@@ -122,10 +105,7 @@ class ReservationDetails extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: <Widget>[
-                    Text(
-                      '${LocaleKeys.discount.tr()}:',
-                      style: textBodyStyle,
-                    ),
+                    Text('${LocaleKeys.discount.tr()}:', style: textBodyStyle),
                     MoneyText(
                       currency: currency,
                       value: reservation.discount,
