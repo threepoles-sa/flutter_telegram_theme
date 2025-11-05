@@ -395,6 +395,10 @@ class _IntroViewState extends State<IntroView>
           flavor: flavor.name,
           deviceId: appServices?.deviceId ?? '',
           userId: appServices?.user?.id ?? '',
+          currentPathGetter: () {
+            final String currentPath = globalAppRouter.currentPath;
+            return currentPath.split('/').last;
+          },
           userProperties: <String, Object>{
             'name': appServices?.user?.name ?? '',
             'phone_number': appServices?.user?.fullPhoneNumber ?? '',
