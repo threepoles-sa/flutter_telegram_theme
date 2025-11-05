@@ -3,6 +3,7 @@ import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
+import 'package:flutter/src/services/text_formatter.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
@@ -22,6 +23,7 @@ import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -217,7 +219,12 @@ class _LoginViewState extends State<LoginView> {
                           enabled: !state.loginStatus.isLoading,
                           keyboardType: TextInputType.phone,
                           maxLength: selectedCountrySettings?.maxLength ?? 0,
-                          inputFormatters: kPhoneNumberFormatter,
+                          inputFormatters: <TextInputFormatter>[
+                            ...kPhoneNumberFormatter,
+                            PhonePasteFormatter(
+                              dialCode: state.selectedCountry.phoneCode,
+                            ),
+                          ],
                           labelWidget: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[

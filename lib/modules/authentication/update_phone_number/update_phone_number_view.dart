@@ -13,6 +13,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/authentication/update_phone_number/cubit/update_phone_number_cubit.dart';
+import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -93,7 +94,12 @@ class UpdatePhoneNumberView extends StatelessWidget {
                               keyboardType: TextInputType.phone,
                               maxLength:
                                   selectedCountrySettings?.maxLength ?? 0,
-                              inputFormatters: kPhoneNumberFormatter,
+                              inputFormatters: <TextInputFormatter>[
+                                ...kPhoneNumberFormatter,
+                                PhonePasteFormatter(
+                                  dialCode: state.selectedCountry.phoneCode,
+                                ),
+                              ],
                               enabled: !state.status.isLoading,
                               labelWidget: Row(
                                 mainAxisSize: MainAxisSize.min,

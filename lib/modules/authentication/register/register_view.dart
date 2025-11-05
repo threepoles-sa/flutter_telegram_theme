@@ -9,6 +9,7 @@ import 'package:event_tracker/helper/event_sender.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
@@ -19,6 +20,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
@@ -411,7 +413,12 @@ class _RegisterViewState extends State<RegisterView> {
                             maxLength: selectedCountrySettings?.maxLength,
                             enabled: !state.requestStatus.isLoading,
                             autoHideSuffix: true,
-                            inputFormatters: kPhoneNumberFormatter,
+                            inputFormatters: <TextInputFormatter>[
+                              ...kPhoneNumberFormatter,
+                              PhonePasteFormatter(
+                                dialCode: state.selectedCountry.phoneCode,
+                              ),
+                            ],
                             isFocused: state.currentFocusNode == 'phone',
                             errorText: LocaleKeys
                                 .you_must_enter_the_phone_number_correctly
