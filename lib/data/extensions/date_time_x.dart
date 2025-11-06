@@ -2,16 +2,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
 extension DateTimeX on DateTime {
   /// Returns date formatted via the user's preferred date format.
   String formatDate({required String dateFormat, String languageCode = 'en'}) =>
-      DateFormat(
-        dateFormat,
-        languageCode,
-      ).format(this);
+      DateFormat(dateFormat, languageCode).format(this);
 
   /// Returns date formatted via the user's preferred time format.
   /// If [onlyAr] is `true`, the returned string will be in Arabic.
@@ -20,16 +16,15 @@ extension DateTimeX on DateTime {
     required String timeFormat,
     bool onlyAr = false,
     String languageCode = 'en',
-  }) =>
-      onlyAr
-          ? DateFormat(timeFormat, languageCode)
-              .format(this)
-              .replaceFirst('AM', 'ص')
-              .replaceFirst('PM', 'م')
-          : DateFormat(timeFormat, languageCode)
-              .format(this)
-              .replaceFirst('AM', LocaleKeys.am.tr())
-              .replaceFirst('PM', LocaleKeys.pm.tr());
+  }) => onlyAr
+      ? DateFormat(
+          timeFormat,
+          languageCode,
+        ).format(this).replaceFirst('AM', 'ص').replaceFirst('PM', 'م')
+      : DateFormat(timeFormat, languageCode)
+            .format(this)
+            .replaceFirst('AM', LocaleKeys.am.tr())
+            .replaceFirst('PM', LocaleKeys.pm.tr());
 
   /// Formats the [DateTime] to a string with the format of `dd/MM/yyyy`.
   String get formatDateToNumbersType => '$year/$month/$day';
@@ -108,10 +103,7 @@ extension DateTimeX on DateTime {
   /// So, if the current [DateTime] is `12:00 PM` and the [dateTime] is `12:04 PM`, the method will return `true`.
   /// But if the current [DateTime] is `12:00 PM` and the [dateTime] is `12:06 PM`, the method will return `false`.
   ///
-  bool isBeforeInTime(
-    DateTime dateTime, {
-    int ignoreMinutes = 0,
-  }) {
+  bool isBeforeInTime(DateTime dateTime, {int ignoreMinutes = 0}) {
     final DateTime firstValue = DateTime(
       2022,
       11,
@@ -148,11 +140,14 @@ extension DateTimeX on DateTime {
       '٦',
       '٧',
       '٨',
-      '٩'
+      '٩',
     ];
     String formattedInput = input;
     for (int i = 0; i < easternArabicDigits.length; i++) {
-      formattedInput = formattedInput.replaceAll(easternArabicDigits[i], i.toString());
+      formattedInput = formattedInput.replaceAll(
+        easternArabicDigits[i],
+        i.toString(),
+      );
     }
     return formattedInput;
   }
@@ -196,4 +191,124 @@ extension DateTimeX on DateTime {
   /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29 12:00:00`.
   String get toServerDateTimeOnlyFormat =>
       DateFormat('yyyy-MM-dd HH:mm:ss', kEnLocale.languageCode).format(toUtc());
+
+  /// for sticky headers
+  String formatDateWithRelativeInfo({
+    required String dateFormat,
+    String languageCode = 'en',
+  }) {
+    final DateTime now = DateTime.now();
+    final DateTime today = DateTime(now.year, now.month, now.day);
+    final DateTime dateOnly = DateTime(year, month, day);
+
+    // Calculate difference in days
+    final int daysDifference = dateOnly.difference(today).inDays;
+
+    // Check if we have relative information
+    String? relativeInfo;
+
+    if (daysDifference == 0) {
+      // Today
+      relativeInfo = LocaleKeys.today.tr();
+    } else if (daysDifference == -1) {
+      // Yesterday
+      relativeInfo = LocaleKeys.yesterday.tr();
+    } else if (daysDifference == 1) {
+      // Tomorrow
+      relativeInfo = LocaleKeys.tomorrow.tr();
+    } else if (daysDifference >= 2 && daysDifference <= 3) {
+      // 2-3 days after
+      relativeInfo = LocaleKeys.days_after.tr(
+        namedArgs: <String, String>{'count': daysDifference.toString()},
+      );
+    } else if (daysDifference <= -2 && daysDifference >= -3) {
+      // 2-3 days before
+      relativeInfo = LocaleKeys.days_before.tr(
+        namedArgs: <String, String>{'count': daysDifference.abs().toString()},
+      );
+    }
+
+    // If we have relative info, return it directly
+    if (relativeInfo != null) {
+      return relativeInfo;
+    }
+
+    // Otherwise, format the date normally
+    String formattedDate;
+
+    // Check if date is in current year
+    if (year == now.year) {
+      // Format: day month_name day_name (e.g., "14 Nov Friday")
+      final String dayNumber = day.toString();
+      String monthName;
+      try {
+        monthName = DateFormat('MMM', languageCode).format(this);
+      } catch (_) {
+        // Fallback to English if the provided locale is unsupported
+        try {
+          monthName = DateFormat('MMM', 'en').format(this);
+        } catch (_) {
+          // Ultimate fallback: numeric month
+          monthName = month.toString();
+        }
+      }
+      final String dayName = getDayName(languageCode);
+      formattedDate = '$dayNumber $monthName $dayName';
+    } else {
+      // For dates not in current year, use full format
+      final String dayName = getDayName(languageCode);
+      final String dateStr = formatDate(dateFormat: dateFormat);
+      formattedDate = '$dateStr $dayName';
+    }
+
+    return formattedDate;
+  }
+
+  /// for details
+  String formatDateWithRelativeInfoForDetails({
+    required String dateFormat,
+    String languageCode = 'en',
+  }) {
+    final DateTime now = DateTime.now();
+    final DateTime today = DateTime(now.year, now.month, now.day);
+    final DateTime dateOnly = DateTime(year, month, day);
+
+    // Calculate difference in days
+    final int daysDifference = dateOnly.difference(today).inDays;
+
+    // Format: "Day_Name Date"
+    final String dayName = getDayName(languageCode);
+    final String dateStr = formatDate(dateFormat: dateFormat);
+    String formattedDate = '$dateStr $dayName';
+
+    // Add relative information if within range
+    String? relativeInfo;
+
+    if (daysDifference == 0) {
+      // Today
+      relativeInfo = LocaleKeys.today.tr();
+    } else if (daysDifference == -1) {
+      // Yesterday
+      relativeInfo = LocaleKeys.yesterday.tr();
+    } else if (daysDifference == 1) {
+      // Tomorrow
+      relativeInfo = LocaleKeys.tomorrow.tr();
+    } else if (daysDifference >= 2 && daysDifference <= 3) {
+      // 2-3 days after
+      relativeInfo = LocaleKeys.days_after.tr(
+        namedArgs: <String, String>{'count': daysDifference.toString()},
+      );
+    } else if (daysDifference <= -2 && daysDifference >= -3) {
+      // 2-3 days before
+      relativeInfo = LocaleKeys.days_before.tr(
+        namedArgs: <String, String>{'count': daysDifference.abs().toString()},
+      );
+    }
+
+    if (relativeInfo != null) {
+      formattedDate = '$formattedDate ($relativeInfo)';
+    }
+
+    return formattedDate;
+  }
 }
