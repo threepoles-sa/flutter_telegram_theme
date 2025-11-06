@@ -752,12 +752,23 @@ class _IntroViewState extends State<IntroView>
     }
   }
 
+  /// Extracts the target path by removing the navigation_bar segment
+  String _extractTargetPath(String path) {
+    final List<String> segments = path
+        .split('/')
+        .where((s) => s.isNotEmpty)
+        .toList();
+    segments.removeWhere((segment) => segment == DeepLinks.navigationBar);
+    return segments.isEmpty ? '/' : '/${segments.join('/')}';
+  }
+
   Future<void> routeToNextScreen({
     bool routeToOnboarding = false,
     bool isUserLoggedIn = false,
   }) async {
-    logger.i('Route to onboarding: ${widget.routeTo}');
+    logger.i('Route to next screen: ${widget.routeTo}');
     final String? routeTo = widget.routeTo;
+
     if (GetIt.I.isRegistered<EventSender>() &&
         GetIt.I.isRegistered<AppServices>()) {
       final EventSender eventSender = GetIt.I<EventSender>();
@@ -775,51 +786,70 @@ class _IntroViewState extends State<IntroView>
     }
 
     if ((routeTo?.length ?? 0) > 1) {
-      if (!routeTo!.contains(DeepLinks.navigationBar)) {
-        logger.i('Navigating to the next screen: $routeTo');
-        if (!context.mounted) {
-          return;
-        }
+      if (!context.mounted) {
+        return;
+      }
 
+      // Check if the route contains navigation_bar
+      if (routeTo!.contains(DeepLinks.navigationBar)) {
+        // Extract the actual target path without navigation_bar
+        final String targetPath = _extractTargetPath(routeTo);
+
+        logger.i('Deep link contains navigation_bar. Target path: $targetPath');
+
+        // Initialize NavigationBar first
         context.appRouter.replace(
           NavigationBarRoute(
             onInit: () {
-              logger.i('Navigating to the next screen: ${context.mounted}');
-              if (context.mounted && routeTo.isNotEmpty) {
-                context.appRouter.pushNamed(
-                  routeTo.startsWith('/') ? routeTo.substring(1) : routeTo,
-                  includePrefixMatches: true,
-                );
+              logger.i('NavigationBar initialized, navigating to: $targetPath');
+
+              if (!context.mounted) {
+                return;
+              }
+
+              // Navigate to the target route after navigation bar is ready
+              if (targetPath.isNotEmpty && targetPath != '/') {
+                // Use a small delay to ensure NavigationBar is fully initialized
+                Future.delayed(const Duration(milliseconds: 100), () {
+                  if (context.mounted) {
+                    final String cleanPath = targetPath;
+
+                    logger.i('Attempting to navigate to: $cleanPath');
+
+                    context.appRouter.navigateNamed(
+                      cleanPath,
+                      includePrefixMatches: true,
+                      onFailure: (NavigationFailure failure) {
+                        logger.e('Navigation failed: ${failure.toString()}');
+                      },
+                    );
+                  }
+                });
               }
             },
           ),
         );
       } else {
-        logger.i(
-          'Navigating to the next screen: ${routeTo.startsWith('/') ? routeTo.substring(1) : routeTo}',
+        // Direct navigation for non-navigation_bar routes
+        logger.i('Direct navigation to: $routeTo');
+
+        context.appRouter.replaceNamed(
+          routeTo,
+          includePrefixMatches: true,
+          onFailure: (NavigationFailure failure) {
+            logger.e(
+              'Failed to navigate to the next screen: ${failure.toString()}',
+            );
+            if (context.mounted) {
+              context.appRouter.replace(
+                isUserLoggedIn
+                    ? NavigationBarRoute() as PageRouteInfo
+                    : const LoginRoute(),
+              );
+            }
+          },
         );
       }
-
-      if (!context.mounted) {
-        return;
-      }
-
-      context.appRouter.replaceNamed(
-        routeTo,
-        includePrefixMatches: true,
-        onFailure: (NavigationFailure failure) {
-          logger.e(
-            'Failed to navigate to the next screen: ${failure.toString()}',
-          );
-          if (context.mounted) {
-            context.appRouter.replace(
-              isUserLoggedIn
-                  ? NavigationBarRoute() as PageRouteInfo
-                  : const LoginRoute(),
-            );
-          }
-        },
-      );
     } else {
       if (!context.mounted) {
         return;
@@ -872,11 +902,8 @@ class _IntroViewState extends State<IntroView>
                   crossAxisAlignment: CrossAxisAlignment.center,
                   spacing: 10,
                   children: <Widget>[
-                    Text(
-                      LocaleKeys.app_version.tr(),
-                      style: versionTitleStyle,
-                    ),
-                
+                    Text(LocaleKeys.app_version.tr(), style: versionTitleStyle),
+
                     // Version number
                     FutureBuilder<PackageInfo>(
                       future: PackageInfo.fromPlatform(),
