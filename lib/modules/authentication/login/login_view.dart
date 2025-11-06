@@ -9,7 +9,6 @@ import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/locale_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -20,6 +19,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/language_selector_dropdown.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
@@ -356,37 +356,17 @@ class _LoginViewState extends State<LoginView> {
               const Spacer(),
 
               // Change app language
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () async {
-                  currentLocale = currentLocale.reversedLocale;
-
+              SimpleLanguageSelector(
+                selectedLanguageCode: currentLocale.languageCode,
+                onLanguageChanged: (String languageCode) async {
+                  setState(() {
+                    currentLocale = Locale(languageCode);
+                  });
                   await LanguageHelper.updateLanguage(
                     context: context,
-                    languageCode: currentLocale.languageCode,
+                    languageCode: languageCode,
                   );
                 },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 6),
-                      child: Text(
-                        LocaleKeys.another_locale.tr(),
-                        style: textTheme.bodyLarge,
-                      ),
-                    ),
-
-                    // Locale icon
-                    Text(
-                      Country.parse(
-                        currentLocale.reversedLocale.isArabic ? 'SA' : 'US',
-                      ).flagEmoji,
-                      style: const TextStyle(fontSize: 20),
-                    ),
-                  ],
-                ),
               ),
               kVerticalSpace,
               kVerticalSpace,

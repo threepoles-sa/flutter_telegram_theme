@@ -29,6 +29,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
@@ -585,8 +586,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                                   children: <InlineSpan>[
                                                                     // Hijri date
                                                                     TextSpan(
-                                                                      text:
-                                                                          '${firstReservation.startTime.getHijriDate(dateFormat: dateFormat, languageCode: languageCode)} ${LocaleKeys.hijri.tr()}',
+                                                                      text: DateTimeUtils.toLatinDigits(
+                                                                        '${firstReservation.startTime.getHijriDate(dateFormat: dateFormat, languageCode: languageCode)} ${LocaleKeys.hijri.tr()}',
+                                                                      ),
                                                                     ),
 
                                                                     const TextSpan(
@@ -597,11 +599,12 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                                     // Gregorian date
                                                                     WidgetSpan(
                                                                       child: Text(
-                                                                        firstReservation
-                                                                            .startTime
-                                                                            .formatDate(
-                                                                              dateFormat: dateFormat,
-                                                                            ),
+                                                                        DateTimeUtils.toLatinDigits(
+                                                                          firstReservation.startTime.formatDate(
+                                                                            dateFormat:
+                                                                                dateFormat,
+                                                                          ),
+                                                                        ),
                                                                         style: textTheme
                                                                             .bodyLarge
                                                                             ?.copyWith(
