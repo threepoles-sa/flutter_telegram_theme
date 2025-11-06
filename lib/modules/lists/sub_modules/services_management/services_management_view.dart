@@ -190,7 +190,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     itemCount: 10,
     itemBuilder: (BuildContext context, int index) => CustomListTile(
       selectable: false,
-      padding: cardPadding,
+      margin: cardPadding,
       title: getShimmerBox(),
       subTitle1: getShimmerBox(),
       trailingWidth: 60,

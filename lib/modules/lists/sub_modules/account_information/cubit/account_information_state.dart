@@ -11,6 +11,7 @@ class AccountInformationState extends Equatable {
   /// Is the picked commercial register image or pdf
   final bool isPickedRegisterPhoto;
   final RequestStatus requestStatus;
+  final RequestStatus loginStatus;
   final String? errorMessage;
 
   final Placemark? placemark;
@@ -32,12 +33,15 @@ class AccountInformationState extends Equatable {
 
     if (user.role.isAdmin) {
       logger.i(
-          'Is there any changes? ${user.name} != $name = ${user.name != name}');
+        'Is there any changes? ${user.name} != $name = ${user.name != name}',
+      );
 
       logger.i(
-          'Is there any changes? ${salon?.name} != $name = ${salon?.name != name}');
+        'Is there any changes? ${salon?.name} != $name = ${salon?.name != name}',
+      );
       logger.i(
-          'Is there any changes? ${salon?.placeGeometry} != $placeGeometry = ${salon?.placeGeometry != placeGeometry}');
+        'Is there any changes? ${salon?.placeGeometry} != $placeGeometry = ${salon?.placeGeometry != placeGeometry}',
+      );
 
       return salon!.name != name || salon?.placeGeometry != placeGeometry;
     } else {
@@ -54,6 +58,7 @@ class AccountInformationState extends Equatable {
     this.email,
     this.salon,
     this.requestStatus = RequestStatus.initial,
+    this.loginStatus = RequestStatus.initial,
     this.errorMessage,
     this.image,
     this.commercialRegister,
@@ -68,6 +73,7 @@ class AccountInformationState extends Equatable {
     User? user,
     Salon? salon,
     RequestStatus? requestStatus,
+    RequestStatus? loginStatus,
     String? errorMessage,
     PlatformFile? image,
     PlatformFile? commercialRegister,
@@ -83,42 +89,42 @@ class AccountInformationState extends Equatable {
     Uint8List? commercialRegisterByte,
     String? name,
     String? email,
-  }) =>
-      AccountInformationState(
-        user: user ?? this.user,
-        salon: salon ?? this.salon,
-        requestStatus: requestStatus ?? this.requestStatus,
-        errorMessage: clearErrorMessage ? null : errorMessage ?? this.errorMessage,
-        image: clearImage ? null : image ?? this.image,
-        commercialRegister: clearCommercialRegister
-            ? null
-            : commercialRegister ?? this.commercialRegister,
-        isPickedRegisterPhoto:
-            isPickedRegisterPhoto ?? this.isPickedRegisterPhoto,
-        placemark: placemark ?? this.placemark,
-        placeGeometry: placeGeometry ?? this.placeGeometry,
-        isPasswordObscure: isPasswordObscure ?? this.isPasswordObscure,
-        currentFocusNode: clearCurrentFocusNode
-            ? null
-            : currentFocusNode ?? this.currentFocusNode,
-        name: name ?? this.name,
-        email: email ?? this.email,
-      );
+  }) => AccountInformationState(
+    user: user ?? this.user,
+    salon: salon ?? this.salon,
+    requestStatus: requestStatus ?? this.requestStatus,
+    loginStatus: loginStatus ?? this.loginStatus,
+    errorMessage: clearErrorMessage ? null : errorMessage ?? this.errorMessage,
+    image: clearImage ? null : image ?? this.image,
+    commercialRegister: clearCommercialRegister
+        ? null
+        : commercialRegister ?? this.commercialRegister,
+    isPickedRegisterPhoto: isPickedRegisterPhoto ?? this.isPickedRegisterPhoto,
+    placemark: placemark ?? this.placemark,
+    placeGeometry: placeGeometry ?? this.placeGeometry,
+    isPasswordObscure: isPasswordObscure ?? this.isPasswordObscure,
+    currentFocusNode: clearCurrentFocusNode
+        ? null
+        : currentFocusNode ?? this.currentFocusNode,
+    name: name ?? this.name,
+    email: email ?? this.email,
+  );
 
   @override
   List<Object?> get props => <Object?>[
-        user,
-        salon,
-        image,
-        requestStatus,
-        errorMessage,
-        commercialRegister,
-        isPickedRegisterPhoto,
-        placemark,
-        placeGeometry,
-        isPasswordObscure,
-        currentFocusNode,
-        name,
-        email,
-      ];
+    user,
+    salon,
+    image,
+    requestStatus,
+    errorMessage,
+    commercialRegister,
+    isPickedRegisterPhoto,
+    placemark,
+    placeGeometry,
+    isPasswordObscure,
+    currentFocusNode,
+    name,
+    email,
+    loginStatus,
+  ];
 }

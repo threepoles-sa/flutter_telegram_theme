@@ -4,6 +4,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
+import 'package:event_tracker/data/analytics_event.dart';
+import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -28,6 +30,7 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
 class PosManagementView extends StatefulWidget {
@@ -50,6 +53,12 @@ class _PosManagementViewState extends State<PosManagementView> {
       GetIt.I.getSafe<AppServices>()?.user?.fullPhoneNumber ?? '';
   late EasyRefreshController _refreshController;
   late ScrollController _scrollController;
+  late String shareekPaymentEnableUrl = AppStrings.shareekPaymentEnableUrl(
+    context.languageCode.toLowerCase(),
+    userPhoneNumber,
+    _appServices?.salon?.name ?? '',
+  );
+  final EventSender? _eventSender = GetIt.I.getSafe<EventSender>();
 
   @override
   void initState() {
@@ -129,12 +138,22 @@ class _PosManagementViewState extends State<PosManagementView> {
                             ? DummyData.posProfile
                             : state.profile,
                         isShimmering: showShimmer,
-                        contactNumber: AppStrings.whatsappContactUrl,
                         salonName: _appServices?.salon?.name ?? '',
                         hasNFC: state.hasNFC,
                         hasLocationPermission: state.hasLocationPermission,
                         hasPhoneStatePermission: state.hasPhoneStatePermission,
                         isAndroid: Platform.isAndroid,
+                        onContactPressed: () {
+                          _eventSender?.addEvent(
+                            AnalyticsEvent(
+                              'shareek_pay_pos_contact_support_clicked',
+                            ),
+                          );
+                          launchUrl(
+                            Uri.parse(shareekPaymentEnableUrl),
+                            mode: LaunchMode.externalApplication,
+                          );
+                        },
                         // bottomWidget: state.profile != null &&
                         //         (state.profile?.status.isActive != true)
                         //     ? Padding(

@@ -39,6 +39,7 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -207,7 +208,7 @@ class ListsView extends StatelessWidget {
                       backgroundColor: kWhiteColor.withAlpha(100),
                       selectable: false,
                       leadingHeight: 100,
-                      padding: const EdgeInsets.symmetric(
+                      margin: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 8,
                       ),
@@ -401,7 +402,7 @@ class ListsView extends StatelessWidget {
                             PatternGridTile(
                               key: context.read<ListsCubit>().specialistsKey,
                               icon: Icons.person_add_alt_1_outlined,
-                              title: LocaleKeys.specialists.tr(),
+                              title: LocaleKeys.team.tr(),
                               showIndicator:
                                   !state.isSpecialistsCompleted &&
                                   !state.isSalonSetupDone,
@@ -646,9 +647,12 @@ class ListsView extends StatelessWidget {
                           PatternGridTile(
                             icon: Icons.gavel,
                             title: LocaleKeys.terms_and_conditions.tr(),
-                            onTap: () => context.pushRoute(
+                            onTap: () {
+                              logger.i('screen_name: ${globalAppRouter.currentPath}');
+                              context.pushRoute(
                               const TermsAndConditionsRoute(),
-                            ),
+                            );
+                            },
                           ),
 
                           if (_appFeaturesRepository.isHelpCenterEnabled)
@@ -897,7 +901,7 @@ class _SetupSegmentsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isRtl = context.isRtl;
     List<_SegmentMeta> metas = <_SegmentMeta>[
-      _SegmentMeta(LocaleKeys.specialists.tr(), isSpecialistsCompleted),
+      _SegmentMeta(LocaleKeys.team.tr(), isSpecialistsCompleted),
       _SegmentMeta(LocaleKeys.services.tr(), isServicesCompleted),
       _SegmentMeta(LocaleKeys.working_hours.tr(), isWorkingHoursCompleted),
     ];

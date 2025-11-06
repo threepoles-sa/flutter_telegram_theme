@@ -142,7 +142,7 @@ class ServicesPackagesTab extends StatelessWidget {
                             Flexible(
                               child: CustomListTile(
                                 selectable: false,
-                                padding: cardPadding,
+                                margin: cardPadding,
                                 elevation: 0,
                                 borderColor: servicePackage.hasNegativeDiscount
                                     ? Colors.orange

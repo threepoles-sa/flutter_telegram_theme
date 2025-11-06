@@ -29,6 +29,7 @@ import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/data/models/password_requirement.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:world_countries/world_countries.dart' hide Country;
@@ -41,10 +42,20 @@ class RegisterCubit extends Cubit<RegisterState> {
   final EventSender? eventSender;
   final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
 
-  RegisterCubit(this._salonRepository, this._userRepository, {this.eventSender})
-    : super(
-        RegisterState(selectedCountry: CountryHelper.getInitialPhoneCountry()),
-      );
+  RegisterCubit(
+    this._salonRepository,
+    this._userRepository, {
+    this.eventSender,
+    String? initialCountryCode,
+    String? initialPhoneNumber,
+  }) : super(
+         RegisterState(
+           selectedCountry: initialCountryCode.isNotBlank
+               ? CountryParser.parsePhoneCode(initialCountryCode ?? '966')
+               : CountryHelper.getInitialPhoneCountry(),
+           phoneNumber: initialPhoneNumber,
+         ),
+       );
 
   /// Load salon logo
   ///

@@ -15,7 +15,8 @@ class CountryHelper {
         return countryCode;
       }
 
-      final String? code = await DeviceRegion.getSIMCountryCode();
+      // final String? code = await DeviceRegion.getSIMCountryCode();
+      final String? code = 'SA';
       if (code != null) {
         countryCode = code;
         return countryCode;
@@ -27,7 +28,7 @@ class CountryHelper {
     }
   }
 
-  static Country getInitialPhoneCountry({String fallbackCountryCode = 'EG'}) {
+  static Country getInitialPhoneCountry({String fallbackCountryCode = 'SA'}) {
     try {
       if (countryCode != null && countryCode!.isNotEmpty) {
         return Country.parse(countryCode!);

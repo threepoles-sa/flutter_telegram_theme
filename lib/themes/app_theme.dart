@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/helper/app_transition.dart';
+import 'package:sharik_app_core/utilities/app_transition.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 final class AppTheme {
@@ -219,11 +219,11 @@ final class AppTheme {
         shape: WidgetStateProperty.all<RoundedRectangleBorder>(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(kRadius),
-            side: const BorderSide(color: kPrimaryColor),
+            side: const BorderSide(color: kBlackColor),
           ),
         ),
         side: WidgetStateProperty.all<BorderSide>(
-          const BorderSide(color: kPrimaryColor, width: 1.0),
+          const BorderSide(color: kBlackColor, width: 1.0),
         ),
         backgroundColor: WidgetStateProperty.all<Color>(kTransparent),
         splashFactory: NoSplash.splashFactory,
@@ -233,10 +233,10 @@ final class AppTheme {
             fontFamily: _appFont,
             fontSize: 17,
             fontWeight: FontWeight.w500,
-            color: kPrimaryColor,
+            color: kBlackColor,
           ),
         ),
-        foregroundColor: WidgetStateProperty.all<Color>(kPrimaryColor),
+        foregroundColor: WidgetStateProperty.all<Color>(kBlackColor),
         elevation: WidgetStateProperty.all<double>(0),
       ),
     ),

@@ -9,28 +9,25 @@ import 'package:event_tracker/helper/event_sender.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/color_x.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/services/country_preferences_service.dart';
+import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
+import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/invitation_code_section.dart';
 import 'package:salon_template/widgets/password_requirements_widget.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
-import 'package:sharik_app_core/data/models/place_geometry.dart';
-import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
@@ -40,7 +37,19 @@ import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
 @RoutePage()
 class RegisterView extends StatefulWidget {
-  const RegisterView({super.key});
+  /// Optional initial phone number (without dial code) to prefill the phone field.
+  final String? initialPhoneNumber;
+
+  /// Optional initial dial code (e.g. '+966' or '966') to pre-select country.
+  final String? initialDialCode;
+
+  final Function(BuildContext)? onInit;
+  const RegisterView({
+    super.key,
+    this.initialPhoneNumber,
+    this.initialDialCode,
+    this.onInit,
+  });
 
   @override
   State<RegisterView> createState() => _RegisterViewState();
@@ -79,6 +88,22 @@ class _RegisterViewState extends State<RegisterView> {
   bool isPickedRegisterPhoto = false;
 
   @override
+  void initState() {
+    super.initState();
+
+    // Prefill phone controller if initial phone provided.
+    if (widget.initialPhoneNumber != null &&
+        widget.initialPhoneNumber!.isNotEmpty) {
+      _phoneController.text = widget.initialPhoneNumber!;
+    }
+
+    // Call onInit callback if provided.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      widget.onInit?.call(context);
+    });
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
@@ -97,13 +122,15 @@ class _RegisterViewState extends State<RegisterView> {
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
     final StackRouter appRouter = context.appRouter;
-    final Size size = context.mediaQuery.size;
 
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
         body: BlocProvider<RegisterCubit>(
           create: (BuildContext context) => RegisterCubit(
+            eventSender: eventSender,
+            initialCountryCode: widget.initialDialCode,
+            initialPhoneNumber: widget.initialPhoneNumber,
             SalonRepository(
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
               userId: '0',
@@ -114,7 +141,6 @@ class _RegisterViewState extends State<RegisterView> {
               userId: '0',
               salonId: '0',
             ),
-            eventSender: eventSender,
           ),
           child: Padding(
             padding: kScaffoldPadding,
@@ -387,7 +413,12 @@ class _RegisterViewState extends State<RegisterView> {
                             maxLength: selectedCountrySettings?.maxLength,
                             enabled: !state.requestStatus.isLoading,
                             autoHideSuffix: true,
-                            inputFormatters: kPhoneNumberFormatter,
+                            inputFormatters: <TextInputFormatter>[
+                              ...kPhoneNumberFormatter,
+                              PhonePasteFormatter(
+                                dialCode: state.selectedCountry.phoneCode,
+                              ),
+                            ],
                             isFocused: state.currentFocusNode == 'phone',
                             errorText: LocaleKeys
                                 .you_must_enter_the_phone_number_correctly
@@ -512,162 +543,162 @@ class _RegisterViewState extends State<RegisterView> {
                       },
                     ),
 
-                    // Location picker
-                    if (!kIsWeb)
-                      BlocBuilder<RegisterCubit, RegisterState>(
-                        buildWhen:
-                            (RegisterState previous, RegisterState current) =>
-                                previous.requestStatus !=
-                                    current.requestStatus ||
-                                previous.placeGeometry !=
-                                    current.placeGeometry ||
-                                previous.address != current.address,
-                        builder: (BuildContext context, RegisterState state) => GestureDetector(
-                          onTap: () async {
-                            if (state.requestStatus.isLoading) {
-                              return;
-                            }
+                    // // Location picker
+                    // if (!kIsWeb)
+                    //   BlocBuilder<RegisterCubit, RegisterState>(
+                    //     buildWhen:
+                    //         (RegisterState previous, RegisterState current) =>
+                    //             previous.requestStatus !=
+                    //                 current.requestStatus ||
+                    //             previous.placeGeometry !=
+                    //                 current.placeGeometry ||
+                    //             previous.address != current.address,
+                    //     builder: (BuildContext context, RegisterState state) => GestureDetector(
+                    //       onTap: () async {
+                    //         if (state.requestStatus.isLoading) {
+                    //           return;
+                    //         }
 
-                            PlaceGeometry placeGeometry =
-                                state.placeGeometry ??
-                                PlaceGeometry(
-                                  geohash: '',
-                                  latitude: 24.774265,
-                                  longitude: 46.738586,
-                                );
+                    //         PlaceGeometry placeGeometry =
+                    //             state.placeGeometry ??
+                    //             PlaceGeometry(
+                    //               geohash: '',
+                    //               latitude: 24.774265,
+                    //               longitude: 46.738586,
+                    //             );
 
-                            await appRouter.push(
-                              PlacePickerRoute(
-                                initialPosition: placeGeometry.getLatLng,
-                                isPickOpeningHours: true,
-                                onPlacePicked: (Map<String, dynamic> result) async {
-                                  context.read<RegisterCubit>().addressChanged(
-                                    address: result['placemark'] as Placemark,
-                                    placeGeometry:
-                                        result['placeGeometry']
-                                            as PlaceGeometry,
-                                    weekDays:
-                                        result['opening_hours']
-                                            as List<WeekDay>?,
-                                  );
+                    //         await appRouter.push(
+                    //           PlacePickerRoute(
+                    //             initialPosition: placeGeometry.getLatLng,
+                    //             isPickOpeningHours: true,
+                    //             onPlacePicked: (Map<String, dynamic> result) async {
+                    //               context.read<RegisterCubit>().addressChanged(
+                    //                 address: result['placemark'] as Placemark,
+                    //                 placeGeometry:
+                    //                     result['placeGeometry']
+                    //                         as PlaceGeometry,
+                    //                 weekDays:
+                    //                     result['opening_hours']
+                    //                         as List<WeekDay>?,
+                    //               );
 
-                                  // Save working hours if is it exist in cache
-                                  // if (result['opening_hours'] != null) {
-                                  //   await appServices.updateTempCacheData(
-                                  //     TempCache(
-                                  //       workingHours: result['opening_hours'],
-                                  //     ),
-                                  //   );
-                                  // }
-                                },
-                              ),
-                            );
-                          },
-                          child: SizedBox(
-                            height: 80,
-                            width: double.maxFinite,
-                            child: ClipRRect(
-                              borderRadius: kDefaultRadius,
-                              child: Stack(
-                                children: <Widget>[
-                                  Image.asset(
-                                    AppStrings.googleMapBGImage,
-                                    width: size.width,
-                                    fit: BoxFit.cover,
-                                  ),
-                                  Container(
-                                    height: 80,
-                                    decoration: BoxDecoration(
-                                      color: kBlackColor.withOpacity2,
-                                    ),
-                                    child: Align(
-                                      alignment: Alignment.center,
-                                      child: Container(
-                                        constraints: const BoxConstraints(
-                                          minHeight: 36,
-                                          maxHeight: 56,
-                                        ),
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 0,
-                                          horizontal: 16,
-                                        ),
-                                        margin: const EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: kWhiteColor,
-                                          borderRadius: BorderRadius.circular(
-                                            300,
-                                          ),
-                                        ),
-                                        child: state.address == null
-                                            ? Column(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: <Widget>[
-                                                  Text(
-                                                    LocaleKeys
-                                                        .salon_location_on_map
-                                                        .tr(),
-                                                    textAlign: TextAlign.center,
-                                                    style: textTheme.bodyLarge
-                                                        ?.copyWith(
-                                                          color:
-                                                              kDarkWhiteColor500,
-                                                        ),
-                                                  ),
-                                                ],
-                                              )
-                                            : Column(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.center,
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: <Widget>[
-                                                  Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                          bottom: 3,
-                                                        ),
-                                                    child: Text(
-                                                      state.address?.locality ??
-                                                          '',
-                                                      style:
-                                                          textTheme.bodyLarge,
-                                                    ),
-                                                  ),
-                                                  Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                          bottom: 4,
-                                                        ),
-                                                    child: Text(
-                                                      state.address?.street ??
-                                                          '',
-                                                      textAlign:
-                                                          TextAlign.center,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: textTheme.bodySmall
-                                                          ?.copyWith(
-                                                            color:
-                                                                kDarkWhiteColor500,
-                                                          ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                    //               // Save working hours if is it exist in cache
+                    //               // if (result['opening_hours'] != null) {
+                    //               //   await appServices.updateTempCacheData(
+                    //               //     TempCache(
+                    //               //       workingHours: result['opening_hours'],
+                    //               //     ),
+                    //               //   );
+                    //               // }
+                    //             },
+                    //           ),
+                    //         );
+                    //       },
+                    //       child: SizedBox(
+                    //         height: 80,
+                    //         width: double.maxFinite,
+                    //         child: ClipRRect(
+                    //           borderRadius: kDefaultRadius,
+                    //           child: Stack(
+                    //             children: <Widget>[
+                    //               Image.asset(
+                    //                 AppStrings.googleMapBGImage,
+                    //                 width: size.width,
+                    //                 fit: BoxFit.cover,
+                    //               ),
+                    //               Container(
+                    //                 height: 80,
+                    //                 decoration: BoxDecoration(
+                    //                   color: kBlackColor.withOpacity2,
+                    //                 ),
+                    //                 child: Align(
+                    //                   alignment: Alignment.center,
+                    //                   child: Container(
+                    //                     constraints: const BoxConstraints(
+                    //                       minHeight: 36,
+                    //                       maxHeight: 56,
+                    //                     ),
+                    //                     padding: const EdgeInsets.symmetric(
+                    //                       vertical: 0,
+                    //                       horizontal: 16,
+                    //                     ),
+                    //                     margin: const EdgeInsets.symmetric(
+                    //                       horizontal: 16,
+                    //                     ),
+                    //                     decoration: BoxDecoration(
+                    //                       color: kWhiteColor,
+                    //                       borderRadius: BorderRadius.circular(
+                    //                         300,
+                    //                       ),
+                    //                     ),
+                    //                     child: state.address == null
+                    //                         ? Column(
+                    //                             mainAxisAlignment:
+                    //                                 MainAxisAlignment.center,
+                    //                             mainAxisSize: MainAxisSize.min,
+                    //                             children: <Widget>[
+                    //                               Text(
+                    //                                 LocaleKeys
+                    //                                     .salon_location_on_map
+                    //                                     .tr(),
+                    //                                 textAlign: TextAlign.center,
+                    //                                 style: textTheme.bodyLarge
+                    //                                     ?.copyWith(
+                    //                                       color:
+                    //                                           kDarkWhiteColor500,
+                    //                                     ),
+                    //                               ),
+                    //                             ],
+                    //                           )
+                    //                         : Column(
+                    //                             mainAxisAlignment:
+                    //                                 MainAxisAlignment.center,
+                    //                             crossAxisAlignment:
+                    //                                 CrossAxisAlignment.center,
+                    //                             mainAxisSize: MainAxisSize.min,
+                    //                             children: <Widget>[
+                    //                               Padding(
+                    //                                 padding:
+                    //                                     const EdgeInsets.only(
+                    //                                       bottom: 3,
+                    //                                     ),
+                    //                                 child: Text(
+                    //                                   state.address?.locality ??
+                    //                                       '',
+                    //                                   style:
+                    //                                       textTheme.bodyLarge,
+                    //                                 ),
+                    //                               ),
+                    //                               Padding(
+                    //                                 padding:
+                    //                                     const EdgeInsets.only(
+                    //                                       bottom: 4,
+                    //                                     ),
+                    //                                 child: Text(
+                    //                                   state.address?.street ??
+                    //                                       '',
+                    //                                   textAlign:
+                    //                                       TextAlign.center,
+                    //                                   overflow:
+                    //                                       TextOverflow.ellipsis,
+                    //                                   style: textTheme.bodySmall
+                    //                                       ?.copyWith(
+                    //                                         color:
+                    //                                             kDarkWhiteColor500,
+                    //                                       ),
+                    //                                 ),
+                    //                               ),
+                    //                             ],
+                    //                           ),
+                    //                   ),
+                    //                 ),
+                    //               ),
+                    //             ],
+                    //           ),
+                    //         ),
+                    //       ),
+                    //     ),
+                    //   ),
 
                     // Password requirements widget (reads password from cubit state)
                     BlocBuilder<RegisterCubit, RegisterState>(

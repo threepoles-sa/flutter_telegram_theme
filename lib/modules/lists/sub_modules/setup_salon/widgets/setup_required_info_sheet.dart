@@ -124,7 +124,7 @@ class SetupRequiredInfoSheet extends StatelessWidget {
                     _buildRequirementItem(
                       context,
                       Icons.people_outline,
-                      LocaleKeys.specialists.tr(),
+                      LocaleKeys.team.tr(),
                     ),
 
                   // If services setup is required

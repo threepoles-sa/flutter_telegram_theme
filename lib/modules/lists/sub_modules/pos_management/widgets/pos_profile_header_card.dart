@@ -12,7 +12,6 @@ import 'package:url_launcher/url_launcher.dart';
 class PosProfileHeaderCard extends StatelessWidget {
   final PosProfile? profile;
   final bool showEditButton;
-  final String contactNumber;
   final String salonName;
   final bool isShimmering;
   final bool hasNFC;
@@ -21,9 +20,10 @@ class PosProfileHeaderCard extends StatelessWidget {
   final bool isAndroid;
   final String phoneNumber;
   final Widget? bottomWidget;
+  final VoidCallback? onContactPressed;
 
   const PosProfileHeaderCard({
-    required this.contactNumber,
+    required this.onContactPressed,
     required this.salonName,
     required this.hasNFC,
     required this.hasLocationPermission,
@@ -88,10 +88,7 @@ class PosProfileHeaderCard extends StatelessWidget {
                         ),
                         kGap10,
                         ElevatedButton(
-                          onPressed: () => launchUrl(
-                            Uri.parse(contactNumber),
-                            mode: LaunchMode.externalApplication,
-                          ),
+                          onPressed: onContactPressed,
                           child: Row(
                             spacing: 8,
                             mainAxisSize: MainAxisSize.min,
@@ -364,10 +361,7 @@ class PosProfileHeaderCard extends StatelessWidget {
                                 if (profile?.status.isActive != true)
                                   Skeleton.ignore(
                                     child: ElevatedButton(
-                                      onPressed: () => launchUrl(
-                                        Uri.parse(contactNumber),
-                                        mode: LaunchMode.externalApplication,
-                                      ),
+                                      onPressed: onContactPressed,
                                       child: Row(
                                         spacing: 8,
                                         mainAxisSize: MainAxisSize.min,

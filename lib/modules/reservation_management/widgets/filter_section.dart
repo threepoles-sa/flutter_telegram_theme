@@ -781,6 +781,9 @@ class FilterSection extends StatelessWidget {
                       )) {
                         return;
                       }
+                      final List<User> specialists = state.specialists
+                          .where((User specialist) => !specialist.role.isAdmin)
+                          .toList();
                       List<String> selectedSpecialistsIds = filterData
                           .specialistsIds
                           .toList();
@@ -798,11 +801,11 @@ class FilterSection extends StatelessWidget {
                                   // Specialists list
                                   Expanded(
                                     child: ListView.builder(
-                                      itemCount: state.specialists.length,
+                                      itemCount: specialists.length,
                                       itemBuilder:
                                           (BuildContext context, int i) {
                                             final User specialist =
-                                                state.specialists[i];
+                                                specialists[i];
                                             final bool isSelected =
                                                 selectedSpecialistsIds.contains(
                                                   specialist.id,

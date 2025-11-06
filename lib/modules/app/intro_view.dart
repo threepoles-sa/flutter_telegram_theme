@@ -48,22 +48,26 @@ class IntroView extends StatefulWidget {
   /// Route name for the next screen.
   final String? routeTo;
 
-  const IntroView({
-    super.key,
-    this.routeTo,
-  });
+  const IntroView({super.key, this.routeTo});
 
   @override
   State<IntroView> createState() => _IntroViewState();
 }
 
-class _IntroViewState extends State<IntroView> {
+class _IntroViewState extends State<IntroView>
+    with SingleTickerProviderStateMixin {
   final TextEditingController newPasswordController = TextEditingController();
   final TextEditingController confirmPasswordController =
       TextEditingController();
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final FocusNode confirmPasswordFocusNode = FocusNode();
+
+  // Animation controllers and animations
+  late AnimationController _animationController;
+  late Animation<double> _scaleAnimation;
+  late Animation<Alignment> _positionAnimation;
+  // (App name and slogan removed - no fade animations needed)
 
   // EventSender eventSender = EventSender(
   //   postHogApiKey: Env.postHogApiKey,
@@ -73,11 +77,41 @@ class _IntroViewState extends State<IntroView> {
   @override
   void initState() {
     super.initState();
+
+    // Initialize animation controller
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1000),
+    );
+
+    // Scale animation: starts at 1.0 to match splash screen (no initial scaling)
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.8).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: const Interval(0.0, 0.5, curve: Curves.easeOut),
+      ),
+    );
+
+    // Position animation: keep centered to match splash screen
+    _positionAnimation =
+        Tween<Alignment>(
+          begin: Alignment.center,
+          end: Alignment.center, // Stay centered like splash
+        ).animate(
+          CurvedAnimation(
+            parent: _animationController,
+            curve: const Interval(0.0, 0.6, curve: Curves.easeInOut),
+          ),
+        );
+
+    // Start the animation and load data in parallel
+    _animationController.forward();
     loadData(); // Fetch data when the splash screen initializes
   }
 
   @override
   void dispose() {
+    _animationController.dispose();
     newPasswordController.dispose();
     confirmPasswordController.dispose();
     confirmPasswordFocusNode.dispose();
@@ -106,8 +140,9 @@ class _IntroViewState extends State<IntroView> {
             store: HiveCacheStore(
               kIsWeb
                   ? null
-                  : await getTemporaryDirectory()
-                      .then((Directory result) => result.path),
+                  : await getTemporaryDirectory().then(
+                      (Directory result) => result.path,
+                    ),
             ),
             policy: CachePolicy.request,
           ),
@@ -132,8 +167,9 @@ class _IntroViewState extends State<IntroView> {
         if (authSettings != null) {
           if (!(activeToken?.isBlank ?? true)) {
             logger.i('Updating token...');
-            apiBaseHelper
-                .updateToken(AppStrings.tokenKey(activeToken?.token ?? ''));
+            apiBaseHelper.updateToken(
+              AppStrings.tokenKey(activeToken?.token ?? ''),
+            );
 
             // Update AppSettingsCache with the active user id.
             // appSettingsCache =
@@ -210,98 +246,89 @@ class _IntroViewState extends State<IntroView> {
           await Future.wait(<Future<bool>>[
             // Get user data & salon data
             userRepository.getCurrentUser().then(
-                  (Either<ApiException, Tuple2<Salon, User>> value) => value
-                      .fold(
-                          (ApiException l) async => userRepository
-                              .refreshToken()
-                              .then(
-                                (Either<ApiException, String> value) =>
-                                    value.fold(
-                                  (ApiException l) async {
-                                    // Close old token
-                                    // Updating auth settings
-                                    final Map<String, UserToken> authUserData =
-                                        Map<String, UserToken>.from(
-                                      authSettings!.loggedUserData,
-                                    );
-                                    authUserData[user?.id ?? '1'] = UserToken(
-                                      salonId:
-                                          authSettings?.activeSalonId ?? '',
-                                      token: user?.token ?? '',
-                                      isAbleToRefresh: false,
-                                      lastUpdated: DateTime.now(),
-                                    );
-                                    authSettings = authSettings?.copyWith(
-                                      activeUserId: user?.id,
-                                      loggedUserData: authUserData,
-                                    );
-                                    await authCache
-                                        .putAuthSettings(authSettings!);
-                                    return false;
-                                  },
-                                  (String r) async {
-                                    logger
-                                        .i('Token refreshed successfully: $r');
-                                    // Update the token
-                                    apiBaseHelper
-                                        .updateToken(AppStrings.tokenKey(r));
-
-                                    // Update the active user token
-                                    authSettings?.loggedUserData[
-                                            authSettings?.activeUserId ?? ''] =
-                                        activeToken.copyWith(token: r);
-
-                                    // Update the auth settings
-                                    await authCache
-                                        .putAuthSettings(authSettings!);
-
-                                    // Retry the request
-                                    return userRepository.getCurrentUser().then(
-                                          (
-                                            Either<ApiException,
-                                                    Tuple2<Salon, User>>
-                                                value,
-                                          ) =>
-                                              value.fold(
-                                            (ApiException l) {
-                                              logger.e(
-                                                'Error occurred while loading user data: ${l.message}',
-                                              );
-                                              return false;
-                                            },
-                                            (Tuple2<Salon, User> r) {
-                                              salon = r.value1;
-                                              user = r.value2;
-                                              return true;
-                                            },
-                                          ),
-                                        );
-                                  },
-                                ),
-                              ), (Tuple2<Salon, User> r) {
-                    logger.i('User: ${r.value2}\nSalon: ${r.value1}');
-                    salon = r.value1;
-                    user = r.value2;
-                    return true;
-                  }),
-                ),
-
-            // Get salon settings
-            salonRepository.getSalonSettings().then(
-                  (Either<ApiException, SalonSettings> value) => value.fold(
-                    (ApiException l) {
-                      logger.e(
-                        'Error occurred while loading salon settings: ${l.message}',
+              (Either<ApiException, Tuple2<Salon, User>> value) => value.fold(
+                (ApiException l) async => userRepository.refreshToken().then(
+                  (Either<ApiException, String> value) => value.fold(
+                    (ApiException l) async {
+                      // Close old token
+                      // Updating auth settings
+                      final Map<String, UserToken> authUserData =
+                          Map<String, UserToken>.from(
+                            authSettings!.loggedUserData,
+                          );
+                      authUserData[user?.id ?? '1'] = UserToken(
+                        salonId: authSettings?.activeSalonId ?? '',
+                        token: user?.token ?? '',
+                        isAbleToRefresh: false,
+                        lastUpdated: DateTime.now(),
                       );
-                      salonSettings = const SalonSettings();
+                      authSettings = authSettings?.copyWith(
+                        activeUserId: user?.id,
+                        loggedUserData: authUserData,
+                      );
+                      await authCache.putAuthSettings(authSettings!);
                       return false;
                     },
-                    (SalonSettings result) {
-                      salonSettings = result;
-                      return true;
+                    (String r) async {
+                      logger.i('Token refreshed successfully: $r');
+                      // Update the token
+                      apiBaseHelper.updateToken(AppStrings.tokenKey(r));
+
+                      // Update the active user token
+                      authSettings?.loggedUserData[authSettings?.activeUserId ??
+                          ''] = activeToken.copyWith(
+                        token: r,
+                      );
+
+                      // Update the auth settings
+                      await authCache.putAuthSettings(authSettings!);
+
+                      // Retry the request
+                      return userRepository.getCurrentUser().then(
+                        (
+                          Either<ApiException, Tuple2<Salon, User>> value,
+                        ) => value.fold(
+                          (ApiException l) {
+                            logger.e(
+                              'Error occurred while loading user data: ${l.message}',
+                            );
+                            return false;
+                          },
+                          (Tuple2<Salon, User> r) {
+                            salon = r.value1;
+                            user = r.value2;
+                            return true;
+                          },
+                        ),
+                      );
                     },
                   ),
                 ),
+                (Tuple2<Salon, User> r) {
+                  logger.i('User: ${r.value2}\nSalon: ${r.value1}');
+                  salon = r.value1;
+                  user = r.value2;
+                  return true;
+                },
+              ),
+            ),
+
+            // Get salon settings
+            salonRepository.getSalonSettings().then(
+              (Either<ApiException, SalonSettings> value) => value.fold(
+                (ApiException l) {
+                  logger.e(
+                    'Error occurred while loading salon settings: ${l.message}',
+                  );
+                  salonSettings = const SalonSettings();
+                  return false;
+                },
+                (SalonSettings result) {
+                  salonSettings = result;
+                  return true;
+                },
+              ),
+            ),
           ]);
         }
 
@@ -316,21 +343,13 @@ class _IntroViewState extends State<IntroView> {
 
         // Set up singleton instance of
         // [ApiBaseHelper], [CacheBase], [AppServices], and [AppUpdateService].
-        GetIt.I.registerSingleton<ApiBaseHelper>(
-          apiBaseHelper,
-        );
-        GetIt.I.registerSingleton<CacheBase>(
-          cacheBase,
-        );
-        GetIt.I.registerSingleton<AppServices>(
-          appServices,
-        );
+        GetIt.I.registerSingleton<ApiBaseHelper>(apiBaseHelper);
+        GetIt.I.registerSingleton<CacheBase>(cacheBase);
+        GetIt.I.registerSingleton<AppServices>(appServices);
 
         // Register repositories
         GetIt.I.registerSingleton<PosRepository>(
-          PosRepository(
-            apiBaseHelper: apiBaseHelper,
-          ),
+          PosRepository(apiBaseHelper: apiBaseHelper),
         );
         GetIt.I.registerSingleton<ReservationRepository>(
           ReservationRepository(
@@ -341,9 +360,7 @@ class _IntroViewState extends State<IntroView> {
         );
         // Register AppUpdateService if not already registered
         if (!GetIt.I.isRegistered<AppUpdateService>()) {
-          GetIt.I.registerSingleton<AppUpdateService>(
-            AppUpdateService(),
-          );
+          GetIt.I.registerSingleton<AppUpdateService>(AppUpdateService());
         }
 
         // // Register the setup helper if the user is a salon owner, and the setup is not completed.
@@ -378,6 +395,16 @@ class _IntroViewState extends State<IntroView> {
           flavor: flavor.name,
           deviceId: appServices?.deviceId ?? '',
           userId: appServices?.user?.id ?? '',
+          currentPathGetter: () {
+            final String currentPath = globalAppRouter.currentPath;
+            return currentPath.split('/').last;
+          },
+          userProperties: <String, Object>{
+            'name': appServices?.user?.name ?? '',
+            'phone_number': appServices?.user?.fullPhoneNumber ?? '',
+            'salon_name': appServices?.salon?.name ?? '',
+            'environment': flavor.name,
+          },
         );
         // Register the event sender if not already registered.
         GetIt.I.registerSingleton<EventSender>(eventSender);
@@ -397,9 +424,11 @@ class _IntroViewState extends State<IntroView> {
         if (!context.mounted) {
           return;
         }
-        context.appRouter.replace(
-          const SwitchAccountRoute(),
-        );
+        // Wait for animation to complete before navigating
+        if (!context.mounted) {
+          return;
+        }
+        context.appRouter.replace(const SwitchAccountRoute());
       } else if (widget.routeTo != null) {
         await routeToNextScreen(
           routeToOnboarding: false,
@@ -431,6 +460,10 @@ class _IntroViewState extends State<IntroView> {
         if (!context.mounted) {
           return;
         }
+        // Wait for animation to complete before navigating
+        if (!context.mounted) {
+          return;
+        }
         context.appRouter.replace(
           NavigationBarRoute(
             onInit: () {
@@ -438,8 +471,7 @@ class _IntroViewState extends State<IntroView> {
                 return;
               }
 
-              if (appServices?.salon?.status.isSubscriptionExpired ??
-                  false) {
+              if (appServices?.salon?.status.isSubscriptionExpired ?? false) {
                 CustomBottomSheet.showSubscriptionBottomSheet(context);
               } else {
                 // Show password sheet if the user not have a password.
@@ -454,8 +486,9 @@ class _IntroViewState extends State<IntroView> {
 
                   bool isNewPasswordVisible = false;
                   bool isConfirmPasswordVisible = false;
-                  const EdgeInsets itemPadding =
-                      EdgeInsets.symmetric(vertical: 8);
+                  const EdgeInsets itemPadding = EdgeInsets.symmetric(
+                    vertical: 8,
+                  );
                   bool isLoading = false;
 
                   if (!context.mounted) {
@@ -482,17 +515,16 @@ class _IntroViewState extends State<IntroView> {
                                     controller: newPasswordController,
                                     isTextObscure: !isNewPasswordVisible,
                                     textInputAction: TextInputAction.next,
-                                    onEditingComplete: () =>
-                                        FocusScope.of(context).requestFocus(
-                                      confirmPasswordFocusNode,
-                                    ),
-                                    validator: (String? password) => password ==
-                                                null ||
+                                    onEditingComplete: () => FocusScope.of(
+                                      context,
+                                    ).requestFocus(confirmPasswordFocusNode),
+                                    validator: (String? password) =>
+                                        password == null ||
                                             password.length < 8 ||
                                             password.contains(RegExp(r'\s'))
                                         ? LocaleKeys
-                                            .please_enter_a_password_that_is_not_less_than_8_characters
-                                            .tr()
+                                              .please_enter_a_password_that_is_not_less_than_8_characters
+                                              .tr()
                                         : null,
                                     labelWidget: RichText(
                                       text: TextSpan(
@@ -503,10 +535,8 @@ class _IntroViewState extends State<IntroView> {
                                         children: <TextSpan>[
                                           TextSpan(
                                             text: ' *',
-                                            style:
-                                                textTheme.bodyMedium?.copyWith(
-                                              color: kRedColor,
-                                            ),
+                                            style: textTheme.bodyMedium
+                                                ?.copyWith(color: kRedColor),
                                           ),
                                         ],
                                       ),
@@ -535,16 +565,16 @@ class _IntroViewState extends State<IntroView> {
                                     controller: confirmPasswordController,
                                     isTextObscure: !isConfirmPasswordVisible,
                                     focusNode: confirmPasswordFocusNode,
-                                    validator: (String? password) => password !=
-                                            newPasswordController.text
+                                    validator: (String? password) =>
+                                        password != newPasswordController.text
                                         ? LocaleKeys.passwords_do_not_match.tr()
                                         : password == null ||
-                                                password.length < 8 ||
-                                                password.contains(RegExp(r'\s'))
-                                            ? LocaleKeys
-                                                .please_enter_a_password_that_is_not_less_than_8_characters
-                                                .tr()
-                                            : null,
+                                              password.length < 8 ||
+                                              password.contains(RegExp(r'\s'))
+                                        ? LocaleKeys
+                                              .please_enter_a_password_that_is_not_less_than_8_characters
+                                              .tr()
+                                        : null,
                                     labelWidget: RichText(
                                       text: TextSpan(
                                         text: LocaleKeys.confirm_password.tr(),
@@ -554,10 +584,8 @@ class _IntroViewState extends State<IntroView> {
                                         children: <TextSpan>[
                                           TextSpan(
                                             text: ' *',
-                                            style:
-                                                textTheme.bodyMedium?.copyWith(
-                                              color: kRedColor,
-                                            ),
+                                            style: textTheme.bodyMedium
+                                                ?.copyWith(color: kRedColor),
                                           ),
                                         ],
                                       ),
@@ -597,95 +625,106 @@ class _IntroViewState extends State<IntroView> {
                                         // Confirm by OTP
                                         await userRepository
                                             .sendOtp(
-                                          dialCode: user.dialCode ?? '',
-                                          phoneNumber: user.phoneNumber ?? '',
-                                        )
+                                              dialCode: user.dialCode ?? '',
+                                              phoneNumber:
+                                                  user.phoneNumber ?? '',
+                                            )
                                             .then((
-                                          Either<ApiException,
-                                                  Map<String, dynamic>>
+                                              Either<
+                                                ApiException,
+                                                Map<String, dynamic>
+                                              >
                                               value,
-                                        ) {
-                                          value.fold(
-                                            (ApiException l) {
-                                              if (context.mounted) {
-                                                CustomSnackBar.error(
-                                                  context,
-                                                  message: l.message,
-                                                );
-                                              }
-                                            },
-                                            (Map<String, dynamic> data) async {
-                                              if (context.mounted) {
-                                                context.appRouter.push(
-                                                  OtpRoute(
-                                                    dialCode:
-                                                        user.dialCode ?? '',
-                                                    phoneNumber:
-                                                        user.phoneNumber ?? '',
-                                                    otp: data['otp'] ??
-                                                        data['code'] ??
-                                                        '',
-                                                    objectId:
-                                                        data['object_id'] ?? '',
-                                                    verificationPurpose:
-                                                        VerificationPurpose
-                                                            .updatePassword,
-                                                    onOtpValidated: () async {
-                                                      // Update password
-                                                      await userRepository
-                                                          .updateUser(
-                                                        userId: user.id ?? '',
-                                                        password:
-                                                            newPasswordController
-                                                                .text,
-                                                      )
-                                                          .then(
-                                                        (
-                                                          Either<ApiException,
-                                                                  User>
-                                                              value,
-                                                        ) {
-                                                          value.fold(
-                                                            (ApiException l) {
-                                                              if (context
-                                                                  .mounted) {
-                                                                CustomSnackBar
-                                                                    .error(
-                                                                  context,
-                                                                  message:
-                                                                      l.message,
+                                            ) {
+                                              value.fold(
+                                                (ApiException l) {
+                                                  if (context.mounted) {
+                                                    CustomSnackBar.error(
+                                                      context,
+                                                      message: l.message,
+                                                    );
+                                                  }
+                                                },
+                                                (
+                                                  Map<String, dynamic> data,
+                                                ) async {
+                                                  if (context.mounted) {
+                                                    context.appRouter.push(
+                                                      OtpRoute(
+                                                        dialCode:
+                                                            user.dialCode ?? '',
+                                                        phoneNumber:
+                                                            user.phoneNumber ??
+                                                            '',
+                                                        otp:
+                                                            data['otp'] ??
+                                                            data['code'] ??
+                                                            '',
+                                                        objectId:
+                                                            data['object_id'] ??
+                                                            '',
+                                                        verificationPurpose:
+                                                            VerificationPurpose
+                                                                .updatePassword,
+                                                        onOtpValidated: () async {
+                                                          // Update password
+                                                          await userRepository
+                                                              .updateUser(
+                                                                userId:
+                                                                    user.id ??
+                                                                    '',
+                                                                password:
+                                                                    newPasswordController
+                                                                        .text,
+                                                              )
+                                                              .then((
+                                                                Either<
+                                                                  ApiException,
+                                                                  User
+                                                                >
+                                                                value,
+                                                              ) {
+                                                                value.fold(
+                                                                  (
+                                                                    ApiException
+                                                                    l,
+                                                                  ) {
+                                                                    if (context
+                                                                        .mounted) {
+                                                                      CustomSnackBar.error(
+                                                                        context,
+                                                                        message:
+                                                                            l.message,
+                                                                      );
+                                                                    }
+                                                                  },
+                                                                  (User r) {
+                                                                    if (context
+                                                                        .mounted) {
+                                                                      CustomSnackBar.successful(
+                                                                        context,
+                                                                        message: LocaleKeys
+                                                                            .password_updated_successfully
+                                                                            .tr(),
+                                                                      );
+                                                                      Navigator.of(
+                                                                        context,
+                                                                      ).pop();
+                                                                    }
+                                                                  },
                                                                 );
-                                                              }
-                                                            },
-                                                            (User r) {
-                                                              if (context
-                                                                  .mounted) {
-                                                                CustomSnackBar
-                                                                    .successful(
-                                                                  context,
-                                                                  message:
-                                                                      LocaleKeys
-                                                                          .password_updated_successfully
-                                                                          .tr(),
-                                                                );
-                                                                Navigator.of(
-                                                                  context,
-                                                                ).pop();
-                                                              }
-                                                            },
+                                                              });
+                                                          setState(
+                                                            () => isLoading =
+                                                                true,
                                                           );
                                                         },
-                                                      );
-                                                      setState(
-                                                        () => isLoading = true,
-                                                      );
-                                                    },
-                                                  ),
-                                                );
-                                              }
-                                            },
-                                          );
-                                        });
+                                                      ),
+                                                    );
+                                                  }
+                                                },
+                                              );
+                                            });
                                       }
                                     },
                                   ),
@@ -699,9 +738,7 @@ class _IntroViewState extends State<IntroView> {
                   ).then((value) async {
                     // Update app settings to prevent showing the password sheet again.
                     await GetIt.I<AppServices>().updateAppSettings(
-                      appSettings.copyWith(
-                        isPasswordSheetShown: true,
-                      ),
+                      appSettings.copyWith(isPasswordSheetShown: true),
                     );
                   });
                 }
@@ -715,12 +752,23 @@ class _IntroViewState extends State<IntroView> {
     }
   }
 
+  /// Extracts the target path by removing the navigation_bar segment
+  String _extractTargetPath(String path) {
+    final List<String> segments = path
+        .split('/')
+        .where((s) => s.isNotEmpty)
+        .toList();
+    segments.removeWhere((segment) => segment == DeepLinks.navigationBar);
+    return segments.isEmpty ? '/' : '/${segments.join('/')}';
+  }
+
   Future<void> routeToNextScreen({
     bool routeToOnboarding = false,
     bool isUserLoggedIn = false,
   }) async {
-    logger.i('Route to onboarding: ${widget.routeTo}');
+    logger.i('Route to next screen: ${widget.routeTo}');
     final String? routeTo = widget.routeTo;
+
     if (GetIt.I.isRegistered<EventSender>() &&
         GetIt.I.isRegistered<AppServices>()) {
       final EventSender eventSender = GetIt.I<EventSender>();
@@ -738,50 +786,70 @@ class _IntroViewState extends State<IntroView> {
     }
 
     if ((routeTo?.length ?? 0) > 1) {
-      if (!routeTo!.contains(DeepLinks.navigationBar)) {
-        logger.i('Navigating to the next screen: $routeTo');
-        if (!context.mounted) {
-          return;
-        }
-
-        context.appRouter.replace(
-          NavigationBarRoute(
-            onInit: () {
-              logger.i('Navigating to the next screen: ${context.mounted}');
-              if (context.mounted && routeTo.isNotEmpty) {
-                context.appRouter.pushNamed(
-                  routeTo.startsWith('/') ? routeTo.substring(1) : routeTo,
-                  includePrefixMatches: true,
-                );
-              }
-            },
-          ),
-        );
-      } else
-        logger.i(
-          'Navigating to the next screen: ${routeTo.startsWith('/') ? routeTo.substring(1) : routeTo}',
-        );
-
       if (!context.mounted) {
         return;
       }
 
-      context.appRouter.replaceNamed(
-        routeTo,
-        includePrefixMatches: true,
-        onFailure: (NavigationFailure failure) {
-          logger.e(
-            'Failed to navigate to the next screen: ${failure.toString()}',
-          );
-          if (context.mounted) {
-            context.appRouter.replace(
-              isUserLoggedIn
-                  ? NavigationBarRoute() as PageRouteInfo
-                  : const LoginRoute(),
+      // Check if the route contains navigation_bar
+      if (routeTo!.contains(DeepLinks.navigationBar)) {
+        // Extract the actual target path without navigation_bar
+        final String targetPath = _extractTargetPath(routeTo);
+
+        logger.i('Deep link contains navigation_bar. Target path: $targetPath');
+
+        // Initialize NavigationBar first
+        context.appRouter.replace(
+          NavigationBarRoute(
+            onInit: () {
+              logger.i('NavigationBar initialized, navigating to: $targetPath');
+
+              if (!context.mounted) {
+                return;
+              }
+
+              // Navigate to the target route after navigation bar is ready
+              if (targetPath.isNotEmpty && targetPath != '/') {
+                // Use a small delay to ensure NavigationBar is fully initialized
+                Future.delayed(const Duration(milliseconds: 100), () {
+                  if (context.mounted) {
+                    final String cleanPath = targetPath;
+
+                    logger.i('Attempting to navigate to: $cleanPath');
+
+                    context.appRouter.navigateNamed(
+                      cleanPath,
+                      includePrefixMatches: true,
+                      onFailure: (NavigationFailure failure) {
+                        logger.e('Navigation failed: ${failure.toString()}');
+                      },
+                    );
+                  }
+                });
+              }
+            },
+          ),
+        );
+      } else {
+        // Direct navigation for non-navigation_bar routes
+        logger.i('Direct navigation to: $routeTo');
+
+        context.appRouter.replaceNamed(
+          routeTo,
+          includePrefixMatches: true,
+          onFailure: (NavigationFailure failure) {
+            logger.e(
+              'Failed to navigate to the next screen: ${failure.toString()}',
             );
-          }
-        },
-      );
+            if (context.mounted) {
+              context.appRouter.replace(
+                isUserLoggedIn
+                    ? NavigationBarRoute() as PageRouteInfo
+                    : const LoginRoute(),
+              );
+            }
+          },
+        );
+      }
     } else {
       if (!context.mounted) {
         return;
@@ -804,68 +872,54 @@ class _IntroViewState extends State<IntroView> {
 
     return Scaffold(
       body: Padding(
-        padding: kScaffoldPadding,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
+        padding: const EdgeInsets.fromLTRB(14, 80, 14, 30),
+        child: Stack(
           children: <Widget>[
-            const Spacer(
-              flex: 3,
-            ),
-
-            // App logo
-            Image.asset(
-              AppStrings.appLogo,
-              width: 150,
-              height: 150,
-            ),
-            const Spacer(
-              flex: 3,
-            ),
-
-            Expanded(
-              flex: 2,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                    ),
+            // App logo with animations - positioned with AlignTransition
+            AnimatedBuilder(
+              animation: _animationController,
+              builder: (BuildContext context, Widget? child) => AlignTransition(
+                alignment: _positionAnimation,
+                child: Transform.scale(
+                  scale: _scaleAnimation.value,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Image.asset(AppStrings.appLogo, width: 150),
+                    ],
                   ),
+                ),
+              ),
+            ),
 
-                  // App version
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 30),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: <Widget>[
-                        Text(
-                          LocaleKeys.app_version.tr(),
-                          style: versionTitleStyle,
-                        ),
+            // Bottom section with progress indicator and version
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 30),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  spacing: 10,
+                  children: <Widget>[
+                    Text(LocaleKeys.app_version.tr(), style: versionTitleStyle),
 
-                        // Version number
-                        FutureBuilder<PackageInfo>(
-                          future: PackageInfo.fromPlatform(),
-                          builder: (
+                    // Version number
+                    FutureBuilder<PackageInfo>(
+                      future: PackageInfo.fromPlatform(),
+                      builder:
+                          (
                             BuildContext context,
                             AsyncSnapshot<PackageInfo> snapshot,
-                          ) =>
-                              snapshot.hasData
-                                  ? Text(
-                                      snapshot.data!.version,
-                                      style: versionTitleStyle,
-                                    )
-                                  : kEmptyWidget,
-                        ),
-                      ],
+                          ) => snapshot.hasData
+                          ? Text(
+                              snapshot.data!.version,
+                              style: versionTitleStyle,
+                            )
+                          : kEmptyWidget,
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],

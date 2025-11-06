@@ -149,8 +149,8 @@ class _OtpViewState extends State<OtpView> {
       AnalyticsEvent(
         eventTags.otpRequested,
         properties: <String, dynamic>{
-          'dialCode': widget.dialCode,
-          'phoneNumber': widget.phoneNumber,
+          'dial_code': widget.dialCode,
+          'phone_number': widget.phoneNumber,
           'verificationPurpose': widget.verificationPurpose.name,
         },
       ),
@@ -174,8 +174,8 @@ class _OtpViewState extends State<OtpView> {
         AnalyticsEvent(
           eventTags.otpSent,
           properties: <String, dynamic>{
-            'dialCode': widget.dialCode,
-            'phoneNumber': widget.phoneNumber,
+            'dial_code': widget.dialCode,
+            'phone_number': widget.phoneNumber,
             'verificationPurpose': widget.verificationPurpose.name,
           },
         ),
@@ -325,8 +325,8 @@ class _OtpViewState extends State<OtpView> {
         AnalyticsEvent(
           eventTags.otpFailedToSend,
           properties: <String, dynamic>{
-            'dialCode': widget.dialCode,
-            'phoneNumber': widget.phoneNumber,
+            'dial_code': widget.dialCode,
+            'phone_number': widget.phoneNumber,
             'verificationPurpose': widget.verificationPurpose.name,
             'errorMessage': errorMessage,
           },

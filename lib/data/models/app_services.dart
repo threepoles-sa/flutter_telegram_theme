@@ -158,12 +158,16 @@ class AppServicesImplementation extends AppServices {
     AuthSettings? authSettings,
     SalonSettings? salonSettings,
   }) : userSettingsCubit = UserSettingsCubit(
-          userPreferences: AppSettingsCache(cacheBase, userId: user?.id ?? '')
-              .getUserPreferences(userId: user?.id),
-          salonSettings: salonSettings,
-          appSettings: AppSettingsCache(cacheBase, userId: user?.id ?? '')
-              .getAppSettings(userId: user?.id),
-        ) {
+         userPreferences: AppSettingsCache(
+           cacheBase,
+           userId: user?.id ?? '',
+         ).getUserPreferences(userId: user?.id),
+         salonSettings: salonSettings,
+         appSettings: AppSettingsCache(
+           cacheBase,
+           userId: user?.id ?? '',
+         ).getAppSettings(userId: user?.id),
+       ) {
     super.deviceId = deviceId;
     super.user = user;
     super._salon = salon;
@@ -229,10 +233,10 @@ class AppServicesImplementation extends AppServices {
     }
 
     GetIt.I.getSafe<ListsCubit>()?.checkSalonSetupStatus(
-          isSpecialistsCompleted: isSpecialistsCompleted,
-          isServicesCompleted: isServicesCompleted,
-          isWorkingHoursCompleted: isWorkingHoursCompleted,
-        );
+      isSpecialistsCompleted: isSpecialistsCompleted,
+      isServicesCompleted: isServicesCompleted,
+      isWorkingHoursCompleted: isWorkingHoursCompleted,
+    );
   }
 
   @override
@@ -241,9 +245,20 @@ class AppServicesImplementation extends AppServices {
     required VerificationPurpose verificationPurpose,
     required BuildContext context,
   }) async {
+    final String? salonName = salon?.name;
+    final String fullPhoneNumber = user.fullPhoneNumber;
+
     // Update user Id in EventSender
     if (GetIt.I.isRegistered<EventSender>()) {
-      GetIt.I<EventSender>().setUserId(user.id);
+      GetIt.I<EventSender>().setUserId(
+        user.id,
+        userProperties: <String, Object>{
+          if (salonName != null) 'salon_name': salonName,
+          'name': user.name,
+          'phone_number': fullPhoneNumber,
+          'environment': flavor.name,
+        },
+      );
     } else {
       GetIt.I.registerSingleton<EventSender>(
         EventSender(
@@ -251,7 +266,17 @@ class AppServicesImplementation extends AppServices {
           postHogHost: Env.postHogHost,
           flavor: flavor.name,
           userId: user.id,
+          userProperties: <String, Object>{
+            if (salonName != null) 'salon_name': salonName,
+            'name': user.name,
+            'phone_number': fullPhoneNumber,
+            'environment': flavor.name,
+          },
           deviceId: deviceId,
+          currentPathGetter: () {
+            final String currentPath = globalAppRouter.currentPath;
+            return currentPath.split('/').last;
+          },
         ),
       );
     }
@@ -260,15 +285,19 @@ class AppServicesImplementation extends AppServices {
     appSettingsCache = appSettingsCache.copyWith(userId: user.id ?? '0');
 
     // Get user preferences
-    final UserPreferences userPreferences =
-        appSettingsCache.getUserPreferences(userId: user.id);
+    final UserPreferences userPreferences = appSettingsCache.getUserPreferences(
+      userId: user.id,
+    );
     userSettingsCubit.updateUserPreferences(userPreferences);
-    userSettingsCubit
-        .updateAppSettings(appSettingsCache.getAppSettings(userId: user.id));
+    userSettingsCubit.updateAppSettings(
+      appSettingsCache.getAppSettings(userId: user.id),
+    );
 
     // Update language if the current language is different from the user language
-    logger.i('userPreferences.language: ${userPreferences.language}\n'
-        'context.languageCode: ${context.languageCode}');
+    logger.i(
+      'userPreferences.language: ${userPreferences.language}\n'
+      'context.languageCode: ${context.languageCode}',
+    );
     if (userPreferences.language.isNotBlank &&
         userPreferences.language != context.languageCode) {
       await LanguageHelper.updateLanguage(
@@ -294,30 +323,30 @@ class AppServicesImplementation extends AppServices {
     await Future.wait(<Future<bool>>[
       // Get user data & salon data
       userRepository.getCurrentUser().then(
-            (Either<ApiException, Tuple2<Salon, User>> value) =>
-                value.fold((ApiException l) => false, (Tuple2<Salon, User> r) {
+        (Either<ApiException, Tuple2<Salon, User>> value) =>
+            value.fold((ApiException l) => false, (Tuple2<Salon, User> r) {
               logger.i('User: ${r.value1}\nSalon: ${r.value2}');
               this.user = r.value2;
               _salon = r.value1;
               return true;
             }),
-          ),
+      ),
 
       // Get salon settings
       salonRepository.getSalonSettings().then(
-            (Either<ApiException, SalonSettings> value) => value.fold(
-              (ApiException l) {
-                logger.e(
-                  'Error occurred while loading salon settings: ${l.message}',
-                );
-                return false;
-              },
-              (SalonSettings r) {
-                userSettingsCubit.updateSalonSettings(r);
-                return true;
-              },
-            ),
-          ),
+        (Either<ApiException, SalonSettings> value) => value.fold(
+          (ApiException l) {
+            logger.e(
+              'Error occurred while loading salon settings: ${l.message}',
+            );
+            return false;
+          },
+          (SalonSettings r) {
+            userSettingsCubit.updateSalonSettings(r);
+            return true;
+          },
+        ),
+      ),
     ]);
 
     // Update user token
@@ -341,8 +370,9 @@ class AppServicesImplementation extends AppServices {
       await updateAuthSettings(newAuthSettings);
     } else {
       // Update auth settings
-      final Map<String, UserToken> authUserData =
-          Map<String, UserToken>.from(authSettings!.loggedUserData);
+      final Map<String, UserToken> authUserData = Map<String, UserToken>.from(
+        authSettings!.loggedUserData,
+      );
       authUserData[user.id ?? '1'] = UserToken(
         salonId: _salon?.id ?? '',
         token: this.user?.token ?? user.token ?? '',
@@ -372,52 +402,56 @@ class AppServicesImplementation extends AppServices {
   Future<void> signOut({bool isLogoutPermanently = false}) async {
     final NearpayHelper? nearpayHelper = GetIt.I.getSafe<NearpayHelper>();
 
-    await Future.wait(
-      <Future<void>>[
-        // Update [authSettings]
-        updateAuthSettings(
-          authSettings?.customCopyWith(
-                removeActiveUserId: true,
-                removeActiveSalonId: isLogoutPermanently,
-                nearpayUuid:
-                    isLogoutPermanently ? <String, String>{} : authSettings?.nearpayUuid,
-                isSwitchUserEnable: !isLogoutPermanently &&
-                    (authSettings?.isSwitchUserEnable ?? false),
-              ) ??
-              AuthSettings(
-                quickLoginUserPhoneNumber:
-                    !kIsWeb ? authSettings?.quickLoginUserPhoneNumber : null,
-                isQuickLoginOwner:
-                    !kIsWeb ? authSettings?.isQuickLoginOwner ?? false : false,
-                loggedUserData:
-                    authSettings?.loggedUserData ?? <String, UserToken>{},
-                isSwitchUserEnable: !isLogoutPermanently &&
-                    (authSettings?.isSwitchUserEnable ?? false),
-                activeSalonId:
-                    isLogoutPermanently ? null : authSettings?.activeSalonId,
-                nearpayUuid: isLogoutPermanently
-                    ? <String, String>{}
-                    : authSettings?.nearpayUuid ?? <String, String>{},
-              ),
-        ),
+    await Future.wait(<Future<void>>[
+      // Update [authSettings]
+      updateAuthSettings(
+        authSettings?.customCopyWith(
+              removeActiveUserId: true,
+              removeActiveSalonId: isLogoutPermanently,
+              nearpayUuid: isLogoutPermanently
+                  ? <String, String>{}
+                  : authSettings?.nearpayUuid,
+              isSwitchUserEnable:
+                  !isLogoutPermanently &&
+                  (authSettings?.isSwitchUserEnable ?? false),
+            ) ??
+            AuthSettings(
+              quickLoginUserPhoneNumber: !kIsWeb
+                  ? authSettings?.quickLoginUserPhoneNumber
+                  : null,
+              isQuickLoginOwner: !kIsWeb
+                  ? authSettings?.isQuickLoginOwner ?? false
+                  : false,
+              loggedUserData:
+                  authSettings?.loggedUserData ?? <String, UserToken>{},
+              isSwitchUserEnable:
+                  !isLogoutPermanently &&
+                  (authSettings?.isSwitchUserEnable ?? false),
+              activeSalonId: isLogoutPermanently
+                  ? null
+                  : authSettings?.activeSalonId,
+              nearpayUuid: isLogoutPermanently
+                  ? <String, String>{}
+                  : authSettings?.nearpayUuid ?? <String, String>{},
+            ),
+      ),
 
-        // Remove old data
-        GetIt.I<CacheBase>().removeAllCacheData(),
+      // Remove old data
+      GetIt.I<CacheBase>().removeAllCacheData(),
 
-        // Clear all Hive boxes data
-        _clearAllHiveBoxes(),
+      // Clear all Hive boxes data
+      _clearAllHiveBoxes(),
 
-        // Send logout request to the server
-        UserRepository(
-          userId: user?.id ?? '',
-          apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-          salonId: _salon?.id ?? '',
-        ).logout(),
+      // Send logout request to the server
+      UserRepository(
+        userId: user?.id ?? '',
+        apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+        salonId: _salon?.id ?? '',
+      ).logout(),
 
-        // Logout from NearPay SDK
-        if (nearpayHelper != null) nearpayHelper.logout(),
-      ],
-    );
+      // Logout from NearPay SDK
+      if (nearpayHelper != null) nearpayHelper.logout(),
+    ]);
 
     // Remove token from ApiBaseHelper
     GetIt.I<ApiBaseHelper>().removeToken();
@@ -546,8 +580,9 @@ class AppServicesImplementation extends AppServices {
       user = user?.copyWith(token: token);
 
       // Updating auth settings
-      final Map<String, UserToken> authUserData =
-          Map<String, UserToken>.from(authSettings!.loggedUserData);
+      final Map<String, UserToken> authUserData = Map<String, UserToken>.from(
+        authSettings!.loggedUserData,
+      );
       authUserData[user?.id ?? '1'] = UserToken(
         salonId: _salon?.id ?? '',
         token: token,
@@ -562,8 +597,9 @@ class AppServicesImplementation extends AppServices {
       await updateAuthSettings(updatedAuthSettings);
     } else {
       // Updating auth settings
-      final Map<String, UserToken> authUserData =
-          Map<String, UserToken>.from(authSettings!.loggedUserData);
+      final Map<String, UserToken> authUserData = Map<String, UserToken>.from(
+        authSettings!.loggedUserData,
+      );
       authUserData[user?.id ?? '1'] = UserToken(
         salonId: _salon?.id ?? '',
         token: user?.token ?? '',
@@ -588,8 +624,9 @@ class AppServicesImplementation extends AppServices {
     if (authSettings != null) {
       final String? userId = user?.id;
       if (userId != null) {
-        final Map<String, UserToken> authUserData =
-            Map<String, UserToken>.from(authSettings!.loggedUserData);
+        final Map<String, UserToken> authUserData = Map<String, UserToken>.from(
+          authSettings!.loggedUserData,
+        );
 
         if (authUserData.containsKey(userId)) {
           // Update salon ID for the current user
@@ -616,8 +653,8 @@ class AppServicesImplementation extends AppServices {
       );
 
       // Get and update salon settings
-      final Either<ApiException, SalonSettings> result =
-          await salonRepository.getSalonSettings();
+      final Either<ApiException, SalonSettings> result = await salonRepository
+          .getSalonSettings();
 
       result.fold(
         (ApiException exception) {
@@ -640,16 +677,19 @@ class AppServicesImplementation extends AppServices {
     appSettingsCache = appSettingsCache.copyWith(userId: user.id ?? '0');
 
     // Update user preferences and app settings
-    final UserPreferences userPreferences =
-        appSettingsCache.getUserPreferences(userId: user.id);
+    final UserPreferences userPreferences = appSettingsCache.getUserPreferences(
+      userId: user.id,
+    );
     userSettingsCubit.updateUserPreferences(userPreferences);
-    userSettingsCubit
-        .updateAppSettings(appSettingsCache.getAppSettings(userId: user.id));
+    userSettingsCubit.updateAppSettings(
+      appSettingsCache.getAppSettings(userId: user.id),
+    );
 
     // Update token in ApiBaseHelper
     if (user.token.isNotBlank) {
-      GetIt.I<ApiBaseHelper>()
-          .updateToken(AppStrings.tokenKey(user.token ?? ''));
+      GetIt.I<ApiBaseHelper>().updateToken(
+        AppStrings.tokenKey(user.token ?? ''),
+      );
     }
 
     // Update OneSignal user data

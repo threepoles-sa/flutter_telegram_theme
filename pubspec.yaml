@@ -4,7 +4,7 @@ description: A new Flutter project.
 # Prevent accidental publishing to pub.dev.
 publish_to: "none"
 
-version: 1.6.5+127
+version: 1.6.8+131
 
 environment:
   sdk: ">=3.8.0 <4.0.0"
@@ -119,7 +119,7 @@ dependencies:
   http_cache_hive_store: ^5.0.1
 
   # Services
-  # sentry_flutter: ^9.6.0
+  sentry_flutter: ^8.14.2
   onesignal_flutter: ^5.3.0
   google_maps_flutter: ^2.6.1
   place_picker_google: ^0.0.20
@@ -164,7 +164,6 @@ dev_dependencies:
   logger: ^2.5.0
   flutter_launcher_icons: ^0.14.4
   pretty_dio_logger: ^1.4.0
-  sentry_flutter: ^8.14.2
 
 dependency_overrides:
   intl: ^0.19.0

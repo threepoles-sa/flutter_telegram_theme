@@ -40,13 +40,12 @@ import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cub
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/modules/new_reservation/widgets/time_picker_section.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/services/country_preferences_service.dart';
+import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:salon_template/services/payment_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/custom_auto_complete_text_field/custom_auto_complete_text_field.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
-import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/payment_retry_bottom_sheet.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
@@ -64,6 +63,7 @@ import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:sharik_app_core/widgets/indicator_button.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:system_settings_2/system_settings_2.dart';
@@ -315,7 +315,7 @@ class _NewReservationViewState extends State<NewReservationView>
                         ) => previous.moduleStatus != current.moduleStatus,
                     builder:
                         (
-                          BuildContext context,
+                          BuildContext cubitContext,
                           NewReservationState state,
                         ) => state.moduleStatus.isLoading
                         ? const Center(child: CircularProgressIndicator())
@@ -325,7 +325,7 @@ class _NewReservationViewState extends State<NewReservationView>
                             isFunctionActionAccessible:
                                 isFunctionActionAccessible,
                             isTablet: ResponsiveBreakpoints.of(
-                              context,
+                              cubitContext,
                             ).largerOrEqualTo(TABLET),
                             state: state,
                             user: user,
@@ -394,7 +394,9 @@ class _NewReservationViewState extends State<NewReservationView>
                                         Function(Reservation)?
                                         onReservationCreated,
                                       }) => NewReservationHelpers.handleConfirmedReservation(
-                                        context: context,
+                                        context: cubitContext,
+                                        cubit: cubitContext
+                                            .read<NewReservationCubit>(),
                                         appRouter: appRouter,
                                         specialist: specialist,
                                         currency: currency,

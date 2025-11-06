@@ -4,6 +4,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:event_tracker/event_tracking.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +35,7 @@ import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
@@ -55,6 +57,7 @@ class AccountInformationView extends StatefulWidget {
 class _AccountInformationViewState extends State<AccountInformationView> {
   final AppServices appServices = GetIt.I.get<AppServices>();
   final ApiBaseHelper apiHelper = GetIt.I.get<ApiBaseHelper>();
+  final EventSender? eventSender = GetIt.I.getSafe<EventSender>();
 
   late final TextEditingController nameController = TextEditingController();
   late final TextEditingController phoneController = TextEditingController();
@@ -362,6 +365,206 @@ class _AccountInformationViewState extends State<AccountInformationView> {
         showSheet: true,
         action: FunctionAction.other,
       );
+
+  void deleteAccountButton(
+    BuildContext context,
+    AccountInformationCubit cubit,
+  ) => CustomBottomSheet.show(
+    context,
+    height: 400,
+    widget: (BuildContext sheetContext) {
+      final ThemeData appTheme = context.appTheme;
+      final TextTheme textTheme = appTheme.textTheme;
+      return BlocProvider<AccountInformationCubit>.value(
+        value: cubit,
+        child: Column(
+          children: <Widget>[
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 34),
+                child: Column(
+                  mainAxisSize: MainAxisSize.max,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    const Spacer(),
+
+                    // Warning image.
+                    Center(
+                      child: Image.asset(
+                        AppStrings.warningSignImage,
+                        width: 100,
+                        height: 100,
+                      ),
+                    ),
+                    const Spacer(),
+
+                    // Title
+                    Text(
+                      LocaleKeys.delete_account_confirmation_message.tr(),
+                      maxLines: 3,
+                      style: textTheme.headlineSmall?.copyWith(
+                        color: kBlackColor,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    kVerticalSpace,
+
+                    // Description
+                    Text(
+                      LocaleKeys.delete_account_message.tr(),
+                      // maxLines: 3,
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: kDarkWhiteColor500,
+                      ),
+                    ),
+
+                    // Data loss warning
+                    // Padding(
+                    //   padding: const EdgeInsets.only(
+                    //     top: 12.0,
+                    //   ),
+                    //   child: Text(
+                    //     LocaleKeys
+                    //         .deleted_data_includes
+                    //         .tr(),
+                    //     style: textTheme.bodyMedium
+                    //         ?.copyWith(
+                    //       color: kRedColor,
+                    //       fontWeight: FontWeight.w500,
+                    //     ),
+                    //   ),
+                    // ),
+                    const Spacer(),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: Row(
+                spacing: 15,
+                children: <Widget>[
+                  // Completing data button
+                  Expanded(
+                    child:
+                        BlocBuilder<
+                          AccountInformationCubit,
+                          AccountInformationState
+                        >(
+                          buildWhen:
+                              (
+                                AccountInformationState previous,
+                                AccountInformationState current,
+                              ) => previous.loginStatus != current.loginStatus,
+                          builder:
+                              (
+                                BuildContext context,
+                                AccountInformationState state,
+                              ) => IndicatorButton(
+                                isLoading: state.loginStatus.isLoading,
+                                text: LocaleKeys.delete_account.tr(),
+                                onLoadingText: LocaleKeys
+                                    .sending_verification_code
+                                    .tr(),
+                                bgColor: kRedColor,
+                                onPressed: () async {
+                                  if(state.loginStatus.isLoading){
+                                    return;
+                                  }
+
+                                  // Send event
+                                  eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      'send_delete_account_otp',
+                                    ),
+                                  );
+
+                                  // Send verification code
+                                  final Either<String, Map<String, dynamic>>
+                                  result = await context
+                                      .read<AccountInformationCubit>()
+                                      .sendDeletingOtp();
+
+                                  result.fold(
+                                    (String error) => CustomSnackBar.error(
+                                      context,
+                                      message: error,
+                                    ),
+                                    (Map<String, dynamic> data) async {
+                                      await Navigator.of(context).maybePop();
+
+                                      if(!context.mounted){
+                                        return;
+                                      }
+
+                                      // Move to OTP screen
+                                      await context.appRouter
+                                          .push(
+                                            OtpRoute(
+                                              dialCode:
+                                                  state.user.dialCode ?? '',
+                                              phoneNumber:
+                                                  state.user.phoneNumber ?? '',
+                                              otp:
+                                                  data['otp'] ??
+                                                  data['code'] ??
+                                                  '',
+                                              objectId: data['object_id'] ?? '',
+                                              verificationPurpose:
+                                                  VerificationPurpose
+                                                      .deleteAccount,
+                                              onOtpValidated: () async {
+                                                // Use salon repository to delete salon
+                                                final SalonRepository
+                                                salonRepository =
+                                                    SalonRepository(
+                                                      userId:
+                                                          state.user.id ?? '',
+                                                      salonId:
+                                                          state.salon?.id ?? '',
+                                                      apiBaseHelper: apiHelper,
+                                                    );
+                                                final Either<ApiException, void>
+                                                result = await salonRepository
+                                                    .deleteSalon();
+                                                return result.fold(
+                                                  (ApiException error) {
+                                                    throw error;
+                                                  },
+                                                  (_) {
+                                                    return;
+                                                  },
+                                                );
+                                              },
+                                            ),
+                                          )
+                                          .then((Object? value) async {
+                                            // No action needed after OTP flow
+                                          });
+                                    },
+                                  );
+                                },
+                              ),
+                        ),
+                  ),
+
+                  // Close button
+                  Expanded(
+                    child: ElevatedButton(
+                      style: kElevatedOutlinedButtonTheme,
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(LocaleKeys.cancel.tr()),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -1569,199 +1772,8 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                   child: Padding(
                                     padding: itemPadding,
                                     child: TextButton(
-                                      onPressed: () => CustomBottomSheet.show(
-                                        context,
-                                        height: 400,
-                                        widget: (BuildContext sheetContext) => Column(
-                                          children: <Widget>[
-                                            Expanded(
-                                              child: Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 34,
-                                                    ),
-                                                child: Column(
-                                                  mainAxisSize:
-                                                      MainAxisSize.max,
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: <Widget>[
-                                                    const Spacer(),
-
-                                                    // Warning image.
-                                                    Center(
-                                                      child: Image.asset(
-                                                        AppStrings
-                                                            .warningSignImage,
-                                                        width: 100,
-                                                        height: 100,
-                                                      ),
-                                                    ),
-                                                    const Spacer(),
-
-                                                    // Title
-                                                    Text(
-                                                      LocaleKeys
-                                                          .delete_account_confirmation_message
-                                                          .tr(),
-                                                      maxLines: 3,
-                                                      style: textTheme
-                                                          .headlineSmall
-                                                          ?.copyWith(
-                                                            color: kBlackColor,
-                                                            fontWeight:
-                                                                FontWeight.w500,
-                                                          ),
-                                                    ),
-                                                    kVerticalSpace,
-
-                                                    // Description
-                                                    Text(
-                                                      LocaleKeys
-                                                          .delete_account_message
-                                                          .tr(),
-                                                      // maxLines: 3,
-                                                      style: textTheme.bodyLarge
-                                                          ?.copyWith(
-                                                            color:
-                                                                kDarkWhiteColor500,
-                                                          ),
-                                                    ),
-
-                                                    // Data loss warning
-                                                    // Padding(
-                                                    //   padding: const EdgeInsets.only(
-                                                    //     top: 12.0,
-                                                    //   ),
-                                                    //   child: Text(
-                                                    //     LocaleKeys
-                                                    //         .deleted_data_includes
-                                                    //         .tr(),
-                                                    //     style: textTheme.bodyMedium
-                                                    //         ?.copyWith(
-                                                    //       color: kRedColor,
-                                                    //       fontWeight: FontWeight.w500,
-                                                    //     ),
-                                                    //   ),
-                                                    // ),
-                                                    const Spacer(),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                            Padding(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    vertical: 8.0,
-                                                  ),
-                                              child: Row(
-                                                children: <Widget>[
-                                                  // Completing data button
-                                                  Expanded(
-                                                    child: ElevatedButton(
-                                                      style: appTheme
-                                                          .elevatedButtonTheme
-                                                          .style
-                                                          ?.copyWith(
-                                                            backgroundColor:
-                                                                WidgetStateProperty.all(
-                                                                  kRedColor,
-                                                                ),
-                                                          ),
-                                                      onPressed: () {
-                                                        // Move to OTP screen
-                                                        appRouter.push(
-                                                          OtpRoute(
-                                                            dialCode:
-                                                                state
-                                                                    .user
-                                                                    .dialCode ??
-                                                                '',
-                                                            phoneNumber:
-                                                                state
-                                                                    .user
-                                                                    .phoneNumber ??
-                                                                '',
-                                                            otp: '',
-                                                            objectId: '',
-                                                            verificationPurpose:
-                                                                VerificationPurpose
-                                                                    .deleteAccount,
-                                                            onOtpValidated: () async {
-                                                              // Use salon repository to delete salon
-                                                              final SalonRepository
-                                                              salonRepository =
-                                                                  SalonRepository(
-                                                                    userId:
-                                                                        state
-                                                                            .user
-                                                                            .id ??
-                                                                        '',
-                                                                    salonId:
-                                                                        state
-                                                                            .salon
-                                                                            ?.id ??
-                                                                        '',
-                                                                    apiBaseHelper:
-                                                                        apiHelper,
-                                                                  );
-                                                              final Either<
-                                                                ApiException,
-                                                                void
-                                                              >
-                                                              result =
-                                                                  await salonRepository
-                                                                      .deleteSalon();
-                                                              return result.fold(
-                                                                (
-                                                                  ApiException
-                                                                  error,
-                                                                ) {
-                                                                  throw error;
-                                                                },
-                                                                (_) {
-                                                                  return;
-                                                                },
-                                                              );
-                                                            },
-                                                          ),
-                                                        );
-                                                        Navigator.of(
-                                                          context,
-                                                        ).maybePop();
-                                                      },
-                                                      child: Text(
-                                                        LocaleKeys
-                                                            .delete_account
-                                                            .tr(),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  const SizedBox(width: 15),
-
-                                                  // Close button
-                                                  Expanded(
-                                                    child: ElevatedButton(
-                                                      style:
-                                                          kElevatedOutlinedButtonTheme,
-                                                      onPressed: () =>
-                                                          Navigator.of(
-                                                            context,
-                                                          ).pop(),
-                                                      child: Text(
-                                                        LocaleKeys.cancel.tr(),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      // Underline text
+                                      onPressed: () =>
+                                          deleteAccountButton(context, context.read<AccountInformationCubit>()),
                                       child: Text(
                                         LocaleKeys.delete_account.tr(),
                                         style: textTheme.titleMedium?.copyWith(

@@ -4,6 +4,7 @@ final class RemoteConfigKeys {
   static const String isInvoiceGenerationEnabled = 'invoice_generation_enabled';
   static const String isDeactivateContractEnabled =
       'deactivate_contract_enabled';
+  static const String shareekPaymentEnableUrl = 'shareek_payment_enable_url';
   static const String supportNumber = 'support_number';
   static const String minimumAppVersionAndroid = 'minimum_app_version_android';
   static const String minimumAppVersionIOS = 'minimum_app_version_ios';

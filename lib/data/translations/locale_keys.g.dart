@@ -189,6 +189,8 @@ abstract class  LocaleKeys {
   static const not_exist = 'not_exist';
   static const setup = 'setup';
   static const complete_the_appointment = 'complete_the_appointment';
+  static const schedule_appointment = 'schedule_appointment';
+  static const complete_and_pay = 'complete_and_pay';
   static const complete = 'complete';
   static const edit_phone_number = 'edit_phone_number';
   static const the_account = 'the_account';
@@ -235,6 +237,7 @@ abstract class  LocaleKeys {
   static const late = 'late';
   static const edit_specialist_info = 'edit_specialist_info';
   static const add_new_specialist = 'add_new_specialist';
+  static const add_new_team_member = 'add_new_team_member';
   static const there_are_crossed_time_slots = 'there_are_crossed_time_slots';
   static const there_is_work_shift_has_finish_time = 'there_is_work_shift_has_finish_time';
   static const periods_equal_time_error = 'periods_equal_time_error';
@@ -637,6 +640,10 @@ abstract class  LocaleKeys {
   static const bought_date = 'bought_date';
   static const all_specialists = 'all_specialists';
   static const specialist_details = 'specialist_details';
+  static const team_member_details = 'team_member_details';
+  static const team_member_data = 'team_member_data';
+  static const what_is_team_supervision = 'what_is_team_supervision';
+  static const supervisor_permission_list_hint_team = 'supervisor_permission_list_hint_team';
   static const service_time_per_client = 'service_time_per_client';
   static const incentive_or_deduction = 'incentive_or_deduction';
   static const what_is_supervision = 'what_is_supervision';
@@ -666,6 +673,8 @@ abstract class  LocaleKeys {
   static const reservation_added = 'reservation_added';
   static const reservation_confirmed = 'reservation_confirmed';
   static const reservation_confirmed_successfully = 'reservation_confirmed_successfully';
+  static const future_appointment_warning = 'future_appointment_warning';
+  static const past_appointment_warning = 'past_appointment_warning';
   static const refreshing = 'refreshing';
   static const refreshed_successfully = 'refreshed_successfully';
   static const pull_to_refresh = 'pull_to_refresh';
@@ -685,7 +694,12 @@ abstract class  LocaleKeys {
   static const add_contract_details = 'add_contract_details';
   static const congratulations_added_successfully = 'congratulations_added_successfully';
   static const a_new_specialist_has_been_added_you_can_add_contract = 'a_new_specialist_has_been_added_you_can_add_contract';
-  static const adding_contract = 'adding_contract';
+  static const add_contract = 'add_contract';
+  static const named_specialist_added_successfully = 'named_specialist_added_successfully';
+  static const specialist_can_now_login = 'specialist_can_now_login';
+  static const share_app_with_specialist = 'share_app_with_specialist';
+  static const share_app_with_specialist_message = 'share_app_with_specialist_message';
+  static const specialist_invitation_message = 'specialist_invitation_message';
   static const not_now = 'not_now';
   static const updated_successfully = 'updated_successfully';
   static const select_exchange_date = 'select_exchange_date';
@@ -956,6 +970,16 @@ abstract class  LocaleKeys {
   static const complete_salon_profile_desc = 'complete_salon_profile_desc';
   static const add_specialists = 'add_specialists';
   static const add_specialists_desc = 'add_specialists_desc';
+  static const edit_team_member_info = 'edit_team_member_info';
+  static const adding_new_team_member = 'adding_new_team_member';
+  static const team = 'team';
+  static const the_team = 'the_team';
+  static const add_team = 'add_team';
+  static const add_team_desc = 'add_team_desc';
+  static const welcome_manage_team = 'welcome_manage_team';
+  static const welcome_manage_team_desc = 'welcome_manage_team_desc';
+  static const all_team = 'all_team';
+  static const team_reports = 'team_reports';
   static const setup_services = 'setup_services';
   static const setup_services_desc = 'setup_services_desc';
   static const configure_working_hours = 'configure_working_hours';
@@ -1141,6 +1165,11 @@ abstract class  LocaleKeys {
   static const all_posts = 'all_posts';
   static const create_post_tags_required = 'create_post_tags_required';
   static const specialist_phone_number_usage_hint = 'specialist_phone_number_usage_hint';
+  static const team_member_phone_number_usage_hint = 'team_member_phone_number_usage_hint';
   static const optional_email = 'optional_email';
+  static const you_dont_have_account_create_one = 'you_dont_have_account_create_one';
+  static const start_now = 'start_now';
+  static const the_easiest_app_to_manage_your_salon = 'the_easiest_app_to_manage_your_salon';
+  static const payment_was_not_completed = 'payment_was_not_completed';
 
 }

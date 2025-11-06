@@ -27,7 +27,8 @@ class SetupSalonView extends StatelessWidget {
     bool isSpecialistDone,
     bool isServicesDone,
     bool isOpeningHoursDone,
-  )? onSetupCompleted;
+  )?
+  onSetupCompleted;
   final AppServices appServices = GetIt.I<AppServices>();
 
   SetupSalonView({this.onSetupCompleted, super.key});
@@ -37,68 +38,63 @@ class SetupSalonView extends StatelessWidget {
     required String title,
     required TextStyle textStyle,
     required bool isDone,
-  }) =>
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8.0),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Container(
-            decoration: ShapeDecoration(
-              color: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(4),
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8.0),
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        decoration: ShapeDecoration(
+          color: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+        ),
+        width: double.infinity,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: <Widget>[
+            Container(
+              clipBehavior: Clip.antiAlias,
+              margin: const EdgeInsetsDirectional.only(end: 8),
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                color: kTransparent,
+                shape: BoxShape.circle,
+                border: Border.fromBorderSide(
+                  BorderSide(
+                    color: isDone ? kPrimaryColor : kBlackColor900,
+                    width: 2,
+                  ),
+                ),
+              ),
+              child: Icon(
+                Icons.check,
+                size: 16,
+                color: isDone ? kPrimaryColor : kTransparent,
               ),
             ),
-            width: double.infinity,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.end,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                Container(
-                  clipBehavior: Clip.antiAlias,
-                  margin: const EdgeInsetsDirectional.only(
-                    end: 8,
-                  ),
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    color: kTransparent,
-                    shape: BoxShape.circle,
-                    border: Border.fromBorderSide(
-                      BorderSide(
-                        color: isDone ? kPrimaryColor : kBlackColor900,
-                        width: 2,
-                      ),
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.check,
-                    size: 16,
-                    color: isDone ? kPrimaryColor : kTransparent,
-                  ),
-                ),
-                Text(
-                  title,
-                  textAlign: TextAlign.right,
-                  style: textStyle,
-                  // textStyle.copyWith(
-                  //   decoration: isDone
-                  //       ? TextDecoration.lineThrough
-                  //       : TextDecoration.none,
-                  // ),
-                ),
-                const Spacer(),
-                const Icon(
-                  Icons.arrow_forward_ios,
-                  color: kBlackColor900,
-                  size: 22,
-                ),
-              ],
+            Text(
+              title,
+              textAlign: TextAlign.right,
+              style: textStyle,
+              // textStyle.copyWith(
+              //   decoration: isDone
+              //       ? TextDecoration.lineThrough
+              //       : TextDecoration.none,
+              // ),
             ),
-          ),
+            const Spacer(),
+            const Icon(
+              Icons.arrow_forward_ios,
+              color: kBlackColor900,
+              size: 22,
+            ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -106,17 +102,14 @@ class SetupSalonView extends StatelessWidget {
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
     const EdgeInsetsGeometry scaffoldPadding = kScaffoldPadding;
-    final TextStyle titleStyle =
-        textTheme.titleMedium!.copyWith(fontWeight: FontWeight.w400);
+    final TextStyle titleStyle = textTheme.titleMedium!.copyWith(
+      fontWeight: FontWeight.w400,
+    );
 
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            LocaleKeys.complete_your_data.tr(),
-          ),
-        ),
+        appBar: AppBar(title: Text(LocaleKeys.complete_your_data.tr())),
         body: BlocProvider<SetupSalonCubit>(
           create: (BuildContext context) {
             final Salon? salon = appServices.salon;
@@ -181,9 +174,7 @@ class SetupSalonView extends StatelessWidget {
                   //  - Services
                   //  - Working hours
                   Container(
-                    margin: const EdgeInsets.symmetric(
-                      vertical: 16,
-                    ),
+                    margin: const EdgeInsets.symmetric(vertical: 16),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 8,
@@ -211,7 +202,7 @@ class SetupSalonView extends StatelessWidget {
                               },
                             ),
                           ),
-                          title: LocaleKeys.specialists.tr(),
+                          title: LocaleKeys.team.tr(),
                           textStyle: titleStyle,
                           isDone: state.isSpecialistDone,
                         ),

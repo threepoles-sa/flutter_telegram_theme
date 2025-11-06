@@ -288,7 +288,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     } catch (e, s) {
       logger.e('Error checking POS readiness', error: e, stackTrace: s);
       // set failure
-      emit(state.copyWith(posReadinessStatus: RequestStatus.failure));
+      safeEmit(state.copyWith(posReadinessStatus: RequestStatus.failure));
       return LocaleKeys.error_happened.tr();
     }
   }
@@ -730,8 +730,22 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     }
   }
 
-  void updateRequestStatus(RequestStatus status) =>
-      emit(state.copyWith(requestStatus: status));
+  void updateRequestStatus(RequestStatus status) {
+    final RequestStatus? currentStatus = !status.isLoading ? status : null;
+    emit(
+      state.copyWith(
+        requestStatus: status,
+        scheduleRequestStatus: currentStatus,
+        completeRequestStatus: currentStatus,
+      ),
+    );
+  }
+
+  void updateScheduleRequestStatus(RequestStatus status) =>
+      emit(state.copyWith(scheduleRequestStatus: status));
+
+  void updateCompleteRequestStatus(RequestStatus status) =>
+      emit(state.copyWith(completeRequestStatus: status));
 
   /// Validate the form.
   void validateForm(NewReservationState? customState) {

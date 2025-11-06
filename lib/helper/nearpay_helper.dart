@@ -386,6 +386,7 @@ class NearpayHelperImpl implements NearpayHelper {
             logger.i(
               'User authenticated successfully. UUID: ${user?.userUUID}',
             );
+            errorMessage = null;
             return null;
           } catch (e, s) {
             await Sentry.captureException(e, stackTrace: s);

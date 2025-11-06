@@ -325,7 +325,7 @@ class NewReservationMainLayout extends StatelessWidget {
                                 icon: const Icon(
                                   Icons.person_add_alt_1_outlined,
                                 ),
-                                label: Text(LocaleKeys.add_specialists.tr()),
+                                label: Text(LocaleKeys.add_team.tr()),
                               ),
                         ),
                       ],
@@ -786,98 +786,6 @@ class NewReservationMainLayout extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  // Reservation status is done or not
-                  Center(
-                    child:
-                        BlocBuilder<NewReservationCubit, NewReservationState>(
-                          buildWhen:
-                              (
-                                NewReservationState previous,
-                                NewReservationState current,
-                              ) =>
-                                  previous.isDone != current.isDone ||
-                                  previous.selectedTime !=
-                                      current.selectedTime ||
-                                  previous.requestStatus !=
-                                      current.requestStatus,
-                          builder:
-                              (
-                                BuildContext context,
-                                NewReservationState state,
-                              ) => LayoutBuilder(
-                                builder:
-                                    (
-                                      BuildContext context,
-                                      BoxConstraints constraints,
-                                    ) {
-                                      final double buttonWidth =
-                                          (constraints.maxWidth / 2) - 1.5;
-
-                                      final bool isPastTime =
-                                          state.selectedTime.isPast;
-
-                                      return ToggleButtons(
-                                        constraints: BoxConstraints(
-                                          minWidth: buttonWidth,
-                                          maxWidth: buttonWidth,
-                                        ),
-                                        isSelected: <bool>[
-                                          state.isDone,
-                                          !state.isDone,
-                                        ],
-                                        onPressed:
-                                            state.requestStatus.isLoading ||
-                                                isPastTime
-                                            ? null
-                                            : (int selected) => context
-                                                  .read<NewReservationCubit>()
-                                                  .updateReservationStatus(
-                                                    selected == 0,
-                                                  ),
-                                        children: <Widget>[
-                                          ToggleOption(
-                                            isSelected: state.isDone,
-                                            title: LocaleKeys.completed.tr(),
-                                          ),
-                                          ToggleOption(
-                                            isSelected: !state.isDone,
-                                            title: LocaleKeys.scheduled.tr(),
-                                          ),
-                                        ],
-                                      );
-                                    },
-                              ),
-                        ),
-                  ),
-
-                  // Show message when toggle is disabled due to past time
-                  BlocBuilder<NewReservationCubit, NewReservationState>(
-                    buildWhen:
-                        (
-                          NewReservationState previous,
-                          NewReservationState current,
-                        ) => previous.selectedTime != current.selectedTime,
-                    builder: (BuildContext context, NewReservationState state) {
-                      final bool isPastTime = state.selectedTime.isPast;
-                      if (!isPastTime) return const SizedBox.shrink();
-
-                      return Padding(
-                        padding: const EdgeInsets.only(top: 8.0),
-                        child: Center(
-                          child: Text(
-                            LocaleKeys.past_reservations_must_be_completed.tr(),
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: kGrayColor500,
-                              fontStyle: FontStyle.italic,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-
-                  const SizedBox(height: kDefaultPadding),
                   BlocBuilder<NewReservationCubit, NewReservationState>(
                     builder: (BuildContext context, NewReservationState state) {
                       final DateTime startDate = state.selectedTime;
@@ -893,7 +801,6 @@ class NewReservationMainLayout extends StatelessWidget {
                                 context: context,
                                 title: LocaleKeys.reservation_date.tr(),
                                 initialDate: startDate,
-                                maxDate: DateTime.now(),
                               );
                           dateFieldController.text =
                               pickedDate?.formatDate(dateFormat: dateFormat) ??
@@ -958,7 +865,7 @@ class NewReservationMainLayout extends StatelessWidget {
           ),
         ),
 
-        // Confirm button
+        // Action buttons
         SafeArea(
           top: false,
           bottom: true,
@@ -1017,12 +924,11 @@ class NewReservationMainLayout extends StatelessWidget {
                         ),
                       ],
                     )
-                  : IndicatorButton(
+                  : isEdit
+                  ? IndicatorButton(
                       text: LocaleKeys.confirm.tr(),
                       isLoading: state.requestStatus.isLoading,
-                      onLoadingText: isEdit
-                          ? LocaleKeys.saving_changes.tr()
-                          : LocaleKeys.confirming.tr(),
+                      onLoadingText: LocaleKeys.saving_changes.tr(),
                       onPressed: () async {
                         // Early return if already loading
                         if (state.requestStatus.isLoading) {
@@ -1041,6 +947,354 @@ class NewReservationMainLayout extends StatelessWidget {
                         }
                         onConfirmReservation(context, salonSettings);
                       },
+                    )
+                  : BlocBuilder<NewReservationCubit, NewReservationState>(
+                      buildWhen:
+                          (
+                            NewReservationState previous,
+                            NewReservationState current,
+                          ) =>
+                              previous.scheduleRequestStatus !=
+                                  current.scheduleRequestStatus ||
+                              previous.completeRequestStatus !=
+                                  current.completeRequestStatus ||
+                              previous.selectedTime != current.selectedTime,
+                      builder: (BuildContext context, NewReservationState state) => Row(
+                        spacing: 16,
+                        children: <Widget>[
+                          // Complete Reservation Button
+                          Expanded(
+                            child: IndicatorButton(
+                              text: LocaleKeys.complete_and_pay.tr(),
+                              isLoading: state.completeRequestStatus.isLoading,
+                              isOutlined: true,
+                              onLoadingText: LocaleKeys.confirming.tr(),
+                              onPressed: () async {
+                                // Early return if already loading
+                                if (state.scheduleRequestStatus.isLoading ||
+                                    state.completeRequestStatus.isLoading) {
+                                  return;
+                                }
+
+                                if (!isFunctionActionAccessible(context)) {
+                                  return;
+                                }
+
+                                // Check if the client data is enabled and validate the form
+                                if (state.isClintDataEnabled) {
+                                  if (!clientFormKey.currentState!.validate()) {
+                                    return;
+                                  }
+                                }
+
+                                // Check if the selected time is in the future
+                                // but don't show a warning if it's the same minute.
+                                final DateTime now = DateTime.now();
+                                final DateTime selectedTime =
+                                    state.selectedTime;
+
+                                // Truncate both times to the minute so that
+                                // any time within the same minute is treated as "not future"
+                                final DateTime nowTruncated = DateTime(
+                                  now.year,
+                                  now.month,
+                                  now.day,
+                                  now.hour,
+                                  now.minute,
+                                );
+                                final DateTime selectedTruncated = DateTime(
+                                  selectedTime.year,
+                                  selectedTime.month,
+                                  selectedTime.day,
+                                  selectedTime.hour,
+                                  selectedTime.minute,
+                                );
+
+                                if (selectedTruncated.isAfter(nowTruncated)) {
+                                  // Show confirmation sheet for future appointments
+                                  final bool?
+                                  confirmed = await CustomBottomSheet.show(
+                                    context,
+                                    title: LocaleKeys.warning.tr(),
+                                    height: 350,
+                                    widget: (BuildContext sheetContext) => Center(
+                                      child: Column(
+                                        spacing: 12,
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: <Widget>[
+                                          kGap10,
+                                          const Icon(
+                                            Icons.warning_amber_rounded,
+                                            size: 60,
+                                            color: kYellow,
+                                          ),
+
+                                          Text(
+                                            LocaleKeys
+                                                .future_appointment_warning
+                                                .tr(),
+                                            textAlign: TextAlign.center,
+                                            style: Theme.of(
+                                              sheetContext,
+                                            ).textTheme.titleMedium,
+                                          ),
+                                          const Spacer(),
+
+                                          // Action buttons
+                                          Row(
+                                            spacing: 14,
+                                            children: <Widget>[
+                                              Expanded(
+                                                child: ElevatedButton(
+                                                  style:
+                                                      kElevatedOutlinedButtonTheme,
+                                                  onPressed: () {
+                                                    Navigator.of(
+                                                      sheetContext,
+                                                    ).pop(false);
+                                                  },
+                                                  child: Text(
+                                                    LocaleKeys.back.tr(),
+                                                  ),
+                                                ),
+                                              ),
+                                              Expanded(
+                                                child: ElevatedButton(
+                                                  onPressed: () {
+                                                    Navigator.of(
+                                                      sheetContext,
+                                                    ).pop(true);
+                                                  },
+                                                  child: Text(
+                                                    LocaleKeys.confirm.tr(),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    // onConfirm: (BuildContext ctx) {
+                                    //   Navigator.of(ctx).pop(true);
+                                    // },
+                                    // onCancel: (BuildContext ctx) {
+                                    // },
+                                    // confirmText: LocaleKeys.confirm.tr(),
+                                    // cancelText: LocaleKeys.cancel.tr(),
+                                  );
+
+                                  // If user cancelled, don't proceed
+                                  if (confirmed != true) {
+                                    return;
+                                  }
+                                }
+
+                                // Update reservation status to completed
+                                context
+                                    .read<NewReservationCubit>()
+                                    .updateReservationStatus(true);
+
+                                // Set loading state for complete button
+                                context
+                                    .read<NewReservationCubit>()
+                                    .updateCompleteRequestStatus(
+                                      RequestStatus.loading,
+                                    );
+
+                                try {
+                                  await onConfirmReservation(
+                                    context,
+                                    salonSettings,
+                                  );
+
+                                  // Reset loading state on success
+                                  if (context.mounted) {
+                                    context
+                                        .read<NewReservationCubit>()
+                                        .updateCompleteRequestStatus(
+                                          RequestStatus.success,
+                                        );
+                                  }
+                                } catch (e) {
+                                  // Reset loading state on error
+                                  if (context.mounted) {
+                                    context
+                                        .read<NewReservationCubit>()
+                                        .updateCompleteRequestStatus(
+                                          RequestStatus.ready,
+                                        );
+                                  }
+                                }
+                              },
+                            ),
+                          ),
+
+                          // Schedule Reservation Button
+                          Expanded(
+                            child: IndicatorButton(
+                              text: LocaleKeys.schedule_appointment.tr(),
+                              isLoading: state.scheduleRequestStatus.isLoading,
+                              onLoadingText: LocaleKeys.confirming.tr(),
+                              onPressed: () async {
+                                // Early return if already loading
+                                if (state.scheduleRequestStatus.isLoading ||
+                                    state.completeRequestStatus.isLoading) {
+                                  return;
+                                }
+
+                                if (!isFunctionActionAccessible(context)) {
+                                  return;
+                                }
+
+                                // Check if the client data is enabled and validate the form
+                                if (state.isClintDataEnabled) {
+                                  if (!clientFormKey.currentState!.validate()) {
+                                    return;
+                                  }
+                                }
+
+                                // If the selected time is in the past and the
+                                // appointment hasn't been completed yet, warn
+                                // the user before scheduling.
+                                final DateTime nowForSchedule = DateTime.now();
+                                final DateTime selectedForSchedule =
+                                    state.selectedTime;
+
+                                final DateTime nowTruncatedForSchedule =
+                                    DateTime(
+                                      nowForSchedule.year,
+                                      nowForSchedule.month,
+                                      nowForSchedule.day,
+                                      nowForSchedule.hour,
+                                      nowForSchedule.minute,
+                                    );
+                                final DateTime selectedTruncatedForSchedule =
+                                    DateTime(
+                                      selectedForSchedule.year,
+                                      selectedForSchedule.month,
+                                      selectedForSchedule.day,
+                                      selectedForSchedule.hour,
+                                      selectedForSchedule.minute,
+                                    );
+
+                                if (selectedTruncatedForSchedule.isBefore(
+                                  nowTruncatedForSchedule,
+                                )) {
+                                  final bool?
+                                  proceed = await CustomBottomSheet.show(
+                                    context,
+                                    title: LocaleKeys.warning.tr(),
+                                    height: 350,
+                                    widget: (BuildContext sheetContext) => Center(
+                                      child: Column(
+                                        spacing: 12,
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: <Widget>[
+                                          kGap10,
+                                          const Icon(
+                                            Icons.warning_amber_rounded,
+                                            size: 60,
+                                            color: kYellow,
+                                          ),
+
+                                          Text(
+                                            LocaleKeys.past_appointment_warning
+                                                .tr(),
+                                            textAlign: TextAlign.center,
+                                            style: Theme.of(
+                                              sheetContext,
+                                            ).textTheme.titleMedium,
+                                          ),
+                                          const Spacer(),
+
+                                          // Action buttons
+                                          Row(
+                                            spacing: 14,
+                                            children: <Widget>[
+                                              Expanded(
+                                                child: ElevatedButton(
+                                                  style:
+                                                      kElevatedOutlinedButtonTheme,
+                                                  onPressed: () {
+                                                    Navigator.of(
+                                                      sheetContext,
+                                                    ).pop(false);
+                                                  },
+                                                  child: Text(
+                                                    LocaleKeys.back.tr(),
+                                                  ),
+                                                ),
+                                              ),
+                                              Expanded(
+                                                child: ElevatedButton(
+                                                  onPressed: () {
+                                                    Navigator.of(
+                                                      sheetContext,
+                                                    ).pop(true);
+                                                  },
+                                                  child: Text(
+                                                    LocaleKeys.confirm.tr(),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+
+                                  if (proceed != true) {
+                                    return;
+                                  }
+                                }
+
+                                // Update reservation status to scheduled (not completed)
+                                context
+                                    .read<NewReservationCubit>()
+                                    .updateReservationStatus(false);
+
+                                // Set loading state for schedule button
+                                context
+                                    .read<NewReservationCubit>()
+                                    .updateScheduleRequestStatus(
+                                      RequestStatus.loading,
+                                    );
+
+                                try {
+                                  await onConfirmReservation(
+                                    context,
+                                    salonSettings,
+                                  );
+
+                                  // Reset loading state on success
+                                  if (context.mounted) {
+                                    context
+                                        .read<NewReservationCubit>()
+                                        .updateScheduleRequestStatus(
+                                          RequestStatus.success,
+                                        );
+                                  }
+                                } catch (e) {
+                                  // Reset loading state on error
+                                  if (context.mounted) {
+                                    context
+                                        .read<NewReservationCubit>()
+                                        .updateScheduleRequestStatus(
+                                          RequestStatus.ready,
+                                        );
+                                  }
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
             ),
           ),

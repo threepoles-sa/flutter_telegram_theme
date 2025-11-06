@@ -3,6 +3,8 @@ part of 'new_reservation_cubit.dart';
 class NewReservationState extends Equatable {
   final RequestStatus moduleStatus;
   final RequestStatus requestStatus;
+  final RequestStatus scheduleRequestStatus;
+  final RequestStatus completeRequestStatus;
   final DateTime selectedTime;
   final String? selectedSpecialistId;
   final List<Service> selectedServices;
@@ -57,6 +59,8 @@ class NewReservationState extends Equatable {
     required this.selectedCountry,
     this.moduleStatus = RequestStatus.initial,
     this.requestStatus = RequestStatus.initial,
+    this.scheduleRequestStatus = RequestStatus.initial,
+    this.completeRequestStatus = RequestStatus.initial,
     this.selectedSpecialistId,
     this.selectedServices = const <Service>[],
     this.selectedServicesPackages = const <ServicesPackage>[],
@@ -93,6 +97,8 @@ class NewReservationState extends Equatable {
   NewReservationState copyWith({
     RequestStatus? moduleStatus,
     RequestStatus? requestStatus,
+    RequestStatus? scheduleRequestStatus,
+    RequestStatus? completeRequestStatus,
     DateTime? selectedTime,
     String? selectedSpecialistId,
     List<Service>? selectedServices,
@@ -129,6 +135,8 @@ class NewReservationState extends Equatable {
   }) => NewReservationState(
     moduleStatus: moduleStatus ?? this.moduleStatus,
     requestStatus: requestStatus ?? this.requestStatus,
+    scheduleRequestStatus: scheduleRequestStatus ?? this.scheduleRequestStatus,
+    completeRequestStatus: completeRequestStatus ?? this.completeRequestStatus,
     selectedTime: selectedTime ?? this.selectedTime,
     selectedSpecialistId: selectedSpecialistId ?? this.selectedSpecialistId,
     selectedServices: selectedServices ?? this.selectedServices,
@@ -362,6 +370,8 @@ class NewReservationState extends Equatable {
   List<Object?> get props => <Object?>[
     moduleStatus,
     requestStatus,
+    scheduleRequestStatus,
+    completeRequestStatus,
     selectedTime,
     selectedSpecialistId,
     selectedServices,

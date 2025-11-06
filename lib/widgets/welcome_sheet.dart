@@ -38,33 +38,34 @@ class _WelcomeSheetState extends State<WelcomeSheet>
   late final PageController _pageController;
   late final AnimationController _fadeController;
   late final Animation<double> _fadeAnimation;
+  late final int _totalPages = _pages.length;
   int _currentPage = 0;
 
   final List<WelcomePageData> _pages = <WelcomePageData>[
-    const WelcomePageData(
-      icon: Icons.calendar_today_outlined,
-      titleKey: LocaleKeys.welcome_manage_reservations,
-      descriptionKey: LocaleKeys.welcome_manage_reservations_desc,
-      color: kPrimaryColor,
-    ),
-    const WelcomePageData(
-      icon: Icons.people_outline,
-      titleKey: LocaleKeys.welcome_manage_specialists,
-      descriptionKey: LocaleKeys.welcome_manage_specialists_desc,
-      color: kBlueColor,
-    ),
-    const WelcomePageData(
-      icon: Icons.analytics_outlined,
-      titleKey: LocaleKeys.welcome_track_business,
-      descriptionKey: LocaleKeys.welcome_track_business_desc,
-      color: kOrangeColor,
-    ),
-    const WelcomePageData(
-      icon: Icons.settings_outlined,
-      titleKey: LocaleKeys.welcome_customize_salon,
-      descriptionKey: LocaleKeys.welcome_customize_salon_desc,
-      color: kGreenColor,
-    ),
+    // const WelcomePageData(
+    //   icon: Icons.calendar_today_outlined,
+    //   titleKey: LocaleKeys.welcome_manage_reservations,
+    //   descriptionKey: LocaleKeys.welcome_manage_reservations_desc,
+    //   color: kPrimaryColor,
+    // ),
+    // const WelcomePageData(
+    //   icon: Icons.people_outline,
+    //   titleKey: LocaleKeys.welcome_manage_team,
+    //   descriptionKey: LocaleKeys.welcome_manage_team_desc,
+    //   color: kBlueColor,
+    // ),
+    // const WelcomePageData(
+    //   icon: Icons.analytics_outlined,
+    //   titleKey: LocaleKeys.welcome_track_business,
+    //   descriptionKey: LocaleKeys.welcome_track_business_desc,
+    //   color: kOrangeColor,
+    // ),
+    // const WelcomePageData(
+    //   icon: Icons.settings_outlined,
+    //   titleKey: LocaleKeys.welcome_customize_salon,
+    //   descriptionKey: LocaleKeys.welcome_customize_salon_desc,
+    //   color: kGreenColor,
+    // ),
     WelcomePageData(
       icon: Icons.rocket_launch_outlined,
       titleKey: LocaleKeys.setup_your_salon.tr(),
@@ -81,14 +82,8 @@ class _WelcomeSheetState extends State<WelcomeSheet>
       duration: kAnimationDuration,
       vsync: this,
     );
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(
-      CurvedAnimation(
-        parent: _fadeController,
-        curve: Curves.easeInOut,
-      ),
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
     );
     _fadeController.forward();
   }
@@ -135,9 +130,7 @@ class _WelcomeSheetState extends State<WelcomeSheet>
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Column(
         spacing: 20,
@@ -147,21 +140,14 @@ class _WelcomeSheetState extends State<WelcomeSheet>
             padding: const EdgeInsets.symmetric(vertical: 12),
             decoration: const BoxDecoration(
               border: Border(
-                bottom: BorderSide(
-                  color: kWhiteColor200,
-                  width: 1,
-                ),
+                bottom: BorderSide(color: kWhiteColor200, width: 1),
               ),
             ),
             child: Row(
               spacing: 12,
               children: <Widget>[
                 // App logo
-                Image.asset(
-                  AppStrings.appLogo,
-                  width: 40,
-                  height: 40,
-                ),
+                Image.asset(AppStrings.appLogo, width: 40, height: 40),
 
                 // Welcome title
                 Expanded(
@@ -193,15 +179,12 @@ class _WelcomeSheetState extends State<WelcomeSheet>
                   child: Container(
                     padding: const EdgeInsets.all(4),
                     decoration: kContainerCircleDecoration.copyWith(
-                      border: Border.all(
-                        color: kRedColor,
-                        width: 1,
-                      ),
+                      color: Colors.grey,
                     ),
                     child: const Icon(
                       Icons.close_rounded,
-                      color: kRedColor,
-                      size: 18,
+                      color: kWhiteColor,
+                      size: 20,
                     ),
                   ),
                 ),
@@ -216,6 +199,7 @@ class _WelcomeSheetState extends State<WelcomeSheet>
               child: Column(
                 children: <Widget>[
                   // Page indicator
+                  if( _totalPages > 1 )
                   Container(
                     padding: const EdgeInsets.symmetric(vertical: 20),
                     child: PageViewDotIndicator(
@@ -244,8 +228,9 @@ class _WelcomeSheetState extends State<WelcomeSheet>
                         return index == _pages.length - 1
                             ? _buildSetupStepsPage(page, textTheme)
                             : Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 32),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 32,
+                                ),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: <Widget>[
@@ -305,26 +290,15 @@ class _WelcomeSheetState extends State<WelcomeSheet>
                 spacing: 16,
                 children: <Widget>[
                   // Previous button
-                  if (_currentPage > 0)
+                  if (_currentPage > 0 || _totalPages < 2)
                     Expanded(
-                      child: OutlinedButton(
+                      child: ElevatedButton(
+                        style: kElevatedOutlinedButtonTheme,
                         onPressed: _previousPage,
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(
-                            color: kPrimaryColor,
-                            width: 1.5,
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
                         child: Text(
-                          LocaleKeys.previous.tr(),
-                          style: textTheme.bodyLarge?.copyWith(
-                            color: kPrimaryColor,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          _totalPages < 2
+                              ? LocaleKeys.not_now.tr()
+                              : LocaleKeys.previous.tr(),
                         ),
                       ),
                     ),
@@ -334,7 +308,9 @@ class _WelcomeSheetState extends State<WelcomeSheet>
                     child: ElevatedButton(
                       onPressed: _nextPage,
                       child: Text(
-                        _currentPage == _pages.length - 1
+                        _totalPages < 2
+                            ? LocaleKeys.start_now.tr()
+                            : _currentPage == _totalPages - 1
                             ? LocaleKeys.welcome_get_started.tr()
                             : LocaleKeys.next.tr(),
                       ),
@@ -389,11 +365,7 @@ class _WelcomeSheetState extends State<WelcomeSheet>
               color: page.color.withAlpha(26),
               borderRadius: BorderRadius.circular(40),
             ),
-            child: Icon(
-              page.icon,
-              size: 40,
-              color: page.color,
-            ),
+            child: Icon(page.icon, size: 40, color: page.color),
           ),
           const Gap(24),
 
@@ -409,9 +381,7 @@ class _WelcomeSheetState extends State<WelcomeSheet>
 
           Text(
             page.descriptionKey,
-            style: textTheme.bodyMedium?.copyWith(
-              color: kGrayColor500,
-            ),
+            style: textTheme.bodyMedium?.copyWith(color: kGrayColor500),
             textAlign: TextAlign.center,
           ),
           const Gap(32),
@@ -444,14 +414,10 @@ class _WelcomeSheetState extends State<WelcomeSheet>
                           color: colors[0].withAlpha(90),
                           borderRadius: BorderRadius.circular(24),
                         ),
-                        child: Icon(
-                          step.icon,
-                          color: colors[0],
-                          size: 24,
-                        ),
+                        child: Icon(step.icon, color: colors[0], size: 24),
                       ),
                       const Gap(16),
-            
+
                       // Step content
                       Expanded(
                         child: Column(

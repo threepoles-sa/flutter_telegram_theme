@@ -360,7 +360,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                           children: <Widget>[
                             Text(
                               _currentPage == 0
-                                  ? LocaleKeys.specialists.tr()
+                                  ? LocaleKeys.team.tr()
                                   : LocaleKeys.services.tr(),
                               textAlign: TextAlign.center,
                               style: context.appTheme.textTheme.titleMedium
