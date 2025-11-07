@@ -67,6 +67,8 @@ class _IntroViewState extends State<IntroView>
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
   late Animation<Alignment> _positionAnimation;
+  final Future<PackageInfo> _packageInfo = PackageInfo.fromPlatform();
+  String? appVersion;
   // (App name and slogan removed - no fade animations needed)
 
   // EventSender eventSender = EventSender(
@@ -120,6 +122,29 @@ class _IntroViewState extends State<IntroView>
 
   Future<void> loadData() async {
     AppServicesImplementation? appServices;
+    final userSettingsCubit = GetIt.I<UserSettingsCubit>();
+    AppSettings appSettings = userSettingsCubit.state.appSettings;
+    bool showWhatsNewSheet = false;
+
+    // Get app version
+    _packageInfo.then((PackageInfo packageInfo) {
+      logger.i('App Version: ${packageInfo.version}');
+      setState(() {
+        // Update appVersion if needed
+        appVersion = packageInfo.version;
+      });
+
+      // Check if there an update to show Whats New Sheet
+      final String? oldVersion = appSettings.appVersion;
+
+      if (oldVersion != null && oldVersion != appVersion) {
+        showWhatsNewSheet = true;
+        
+      }
+
+      appSettings = appSettings.copyWith(appVersion: appVersion);
+      userSettingsCubit.updateAppSettings(appSettings);
+    });
 
     try {
       CountryHelper.getCountryCode();
@@ -436,8 +461,6 @@ class _IntroViewState extends State<IntroView>
         );
       } else {
         final User? user = appServices?.user;
-        final AppSettings appSettings =
-            GetIt.I<UserSettingsCubit>().state.appSettings;
 
         // Show password sheet if the user not have a password.
         if (!(user?.hasPassword ?? true) && !appSettings.isPasswordSheetShown) {
@@ -473,275 +496,274 @@ class _IntroViewState extends State<IntroView>
 
               if (appServices?.salon?.status.isSubscriptionExpired ?? false) {
                 CustomBottomSheet.showSubscriptionBottomSheet(context);
-              } else {
-                // Show password sheet if the user not have a password.
-                if (!(appServices?.user?.hasPassword ?? true) &&
-                    appSettings.isPasswordSheetShown) {
-                  final User user = appServices?.user ?? kNullUser;
-                  final UserRepository userRepository = UserRepository(
-                    apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                    userId: user.id ?? '',
-                    salonId: appServices?.salon?.id ?? '',
-                  );
+              }
+              // Show password sheet if the user not have a password.
+              else if (!(appServices?.user?.hasPassword ?? true) &&
+                  appSettings.isPasswordSheetShown) {
+                final User user = appServices?.user ?? kNullUser;
+                final UserRepository userRepository = UserRepository(
+                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                  userId: user.id ?? '',
+                  salonId: appServices?.salon?.id ?? '',
+                );
 
-                  bool isNewPasswordVisible = false;
-                  bool isConfirmPasswordVisible = false;
-                  const EdgeInsets itemPadding = EdgeInsets.symmetric(
-                    vertical: 8,
-                  );
-                  bool isLoading = false;
+                bool isNewPasswordVisible = false;
+                bool isConfirmPasswordVisible = false;
+                const EdgeInsets itemPadding = EdgeInsets.symmetric(
+                  vertical: 8,
+                );
+                bool isLoading = false;
 
-                  if (!context.mounted) {
-                    return;
-                  }
+                if (!context.mounted) {
+                  return;
+                }
 
-                  CustomBottomSheet.show(
-                    context,
-                    title: LocaleKeys.add_password_to_your_account.tr(),
-                    height: 350,
-                    widget: (BuildContext sheetContext) => Center(
-                      child: StatefulBuilder(
-                        builder: (BuildContext context, setState) {
-                          final TextTheme textTheme = context.textTheme;
+                CustomBottomSheet.show(
+                  context,
+                  title: LocaleKeys.add_password_to_your_account.tr(),
+                  height: 350,
+                  widget: (BuildContext sheetContext) => Center(
+                    child: StatefulBuilder(
+                      builder: (BuildContext context, setState) {
+                        final TextTheme textTheme = context.textTheme;
 
-                          return Form(
-                            key: formKey,
-                            child: Column(
-                              children: <Widget>[
-                                // - New password
-                                Padding(
-                                  padding: itemPadding,
-                                  child: BorderlessTextField(
-                                    controller: newPasswordController,
-                                    isTextObscure: !isNewPasswordVisible,
-                                    textInputAction: TextInputAction.next,
-                                    onEditingComplete: () => FocusScope.of(
-                                      context,
-                                    ).requestFocus(confirmPasswordFocusNode),
-                                    validator: (String? password) =>
-                                        password == null ||
+                        return Form(
+                          key: formKey,
+                          child: Column(
+                            children: <Widget>[
+                              // - New password
+                              Padding(
+                                padding: itemPadding,
+                                child: BorderlessTextField(
+                                  controller: newPasswordController,
+                                  isTextObscure: !isNewPasswordVisible,
+                                  textInputAction: TextInputAction.next,
+                                  onEditingComplete: () => FocusScope.of(
+                                    context,
+                                  ).requestFocus(confirmPasswordFocusNode),
+                                  validator: (String? password) =>
+                                      password == null ||
+                                          password.length < 8 ||
+                                          password.contains(RegExp(r'\s'))
+                                      ? LocaleKeys
+                                            .please_enter_a_password_that_is_not_less_than_8_characters
+                                            .tr()
+                                      : null,
+                                  labelWidget: RichText(
+                                    text: TextSpan(
+                                      text: LocaleKeys.new_password.tr(),
+                                      style: textTheme.bodyMedium?.copyWith(
+                                        color: kBlackColor900,
+                                      ),
+                                      children: <TextSpan>[
+                                        TextSpan(
+                                          text: ' *',
+                                          style: textTheme.bodyMedium?.copyWith(
+                                            color: kRedColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  suffixWidget: GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        isNewPasswordVisible =
+                                            !isNewPasswordVisible;
+                                      });
+                                    },
+                                    child: Icon(
+                                      isNewPasswordVisible
+                                          ? Icons.visibility
+                                          : Icons.visibility_off,
+                                      color: kBlackColor,
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              // - Confirm password
+                              Padding(
+                                padding: itemPadding,
+                                child: BorderlessTextField(
+                                  controller: confirmPasswordController,
+                                  isTextObscure: !isConfirmPasswordVisible,
+                                  focusNode: confirmPasswordFocusNode,
+                                  validator: (String? password) =>
+                                      password != newPasswordController.text
+                                      ? LocaleKeys.passwords_do_not_match.tr()
+                                      : password == null ||
                                             password.length < 8 ||
                                             password.contains(RegExp(r'\s'))
-                                        ? LocaleKeys
-                                              .please_enter_a_password_that_is_not_less_than_8_characters
-                                              .tr()
-                                        : null,
-                                    labelWidget: RichText(
-                                      text: TextSpan(
-                                        text: LocaleKeys.new_password.tr(),
-                                        style: textTheme.bodyMedium?.copyWith(
-                                          color: kBlackColor900,
-                                        ),
-                                        children: <TextSpan>[
-                                          TextSpan(
-                                            text: ' *',
-                                            style: textTheme.bodyMedium
-                                                ?.copyWith(color: kRedColor),
+                                      ? LocaleKeys
+                                            .please_enter_a_password_that_is_not_less_than_8_characters
+                                            .tr()
+                                      : null,
+                                  labelWidget: RichText(
+                                    text: TextSpan(
+                                      text: LocaleKeys.confirm_password.tr(),
+                                      style: textTheme.bodyMedium?.copyWith(
+                                        color: kBlackColor900,
+                                      ),
+                                      children: <TextSpan>[
+                                        TextSpan(
+                                          text: ' *',
+                                          style: textTheme.bodyMedium?.copyWith(
+                                            color: kRedColor,
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                    suffixWidget: GestureDetector(
-                                      onTap: () {
-                                        setState(() {
-                                          isNewPasswordVisible =
-                                              !isNewPasswordVisible;
-                                        });
-                                      },
-                                      child: Icon(
-                                        isNewPasswordVisible
-                                            ? Icons.visibility
-                                            : Icons.visibility_off,
-                                        color: kBlackColor,
-                                      ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                ),
-
-                                // - Confirm password
-                                Padding(
-                                  padding: itemPadding,
-                                  child: BorderlessTextField(
-                                    controller: confirmPasswordController,
-                                    isTextObscure: !isConfirmPasswordVisible,
-                                    focusNode: confirmPasswordFocusNode,
-                                    validator: (String? password) =>
-                                        password != newPasswordController.text
-                                        ? LocaleKeys.passwords_do_not_match.tr()
-                                        : password == null ||
-                                              password.length < 8 ||
-                                              password.contains(RegExp(r'\s'))
-                                        ? LocaleKeys
-                                              .please_enter_a_password_that_is_not_less_than_8_characters
-                                              .tr()
-                                        : null,
-                                    labelWidget: RichText(
-                                      text: TextSpan(
-                                        text: LocaleKeys.confirm_password.tr(),
-                                        style: textTheme.bodyMedium?.copyWith(
-                                          color: kBlackColor900,
-                                        ),
-                                        children: <TextSpan>[
-                                          TextSpan(
-                                            text: ' *',
-                                            style: textTheme.bodyMedium
-                                                ?.copyWith(color: kRedColor),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    suffixWidget: GestureDetector(
-                                      onTap: () {
-                                        setState(() {
-                                          isConfirmPasswordVisible =
-                                              !isConfirmPasswordVisible;
-                                        });
-                                      },
-                                      child: Icon(
-                                        isConfirmPasswordVisible
-                                            ? Icons.visibility
-                                            : Icons.visibility_off,
-                                        color: kBlackColor,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const Spacer(),
-
-                                // - Save button
-                                Padding(
-                                  padding: itemPadding,
-                                  child: IndicatorButton(
-                                    text: LocaleKeys.confirm_by_otp.tr(),
-                                    onLoadingText: LocaleKeys.confirming.tr(),
-                                    isLoading: isLoading,
-                                    onPressed: () async {
-                                      // Validate form
-                                      if (formKey.currentState?.validate() ??
-                                          false) {
-                                        // Start loading
-                                        setState(() => isLoading = true);
-
-                                        // Confirm by OTP
-                                        await userRepository
-                                            .sendOtp(
-                                              dialCode: user.dialCode ?? '',
-                                              phoneNumber:
-                                                  user.phoneNumber ?? '',
-                                            )
-                                            .then((
-                                              Either<
-                                                ApiException,
-                                                Map<String, dynamic>
-                                              >
-                                              value,
-                                            ) {
-                                              value.fold(
-                                                (ApiException l) {
-                                                  if (context.mounted) {
-                                                    CustomSnackBar.error(
-                                                      context,
-                                                      message: l.message,
-                                                    );
-                                                  }
-                                                },
-                                                (
-                                                  Map<String, dynamic> data,
-                                                ) async {
-                                                  if (context.mounted) {
-                                                    context.appRouter.push(
-                                                      OtpRoute(
-                                                        dialCode:
-                                                            user.dialCode ?? '',
-                                                        phoneNumber:
-                                                            user.phoneNumber ??
-                                                            '',
-                                                        otp:
-                                                            data['otp'] ??
-                                                            data['code'] ??
-                                                            '',
-                                                        objectId:
-                                                            data['object_id'] ??
-                                                            '',
-                                                        verificationPurpose:
-                                                            VerificationPurpose
-                                                                .updatePassword,
-                                                        onOtpValidated: () async {
-                                                          // Update password
-                                                          await userRepository
-                                                              .updateUser(
-                                                                userId:
-                                                                    user.id ??
-                                                                    '',
-                                                                password:
-                                                                    newPasswordController
-                                                                        .text,
-                                                              )
-                                                              .then((
-                                                                Either<
-                                                                  ApiException,
-                                                                  User
-                                                                >
-                                                                value,
-                                                              ) {
-                                                                value.fold(
-                                                                  (
-                                                                    ApiException
-                                                                    l,
-                                                                  ) {
-                                                                    if (context
-                                                                        .mounted) {
-                                                                      CustomSnackBar.error(
-                                                                        context,
-                                                                        message:
-                                                                            l.message,
-                                                                      );
-                                                                    }
-                                                                  },
-                                                                  (User r) {
-                                                                    if (context
-                                                                        .mounted) {
-                                                                      CustomSnackBar.successful(
-                                                                        context,
-                                                                        message: LocaleKeys
-                                                                            .password_updated_successfully
-                                                                            .tr(),
-                                                                      );
-                                                                      Navigator.of(
-                                                                        context,
-                                                                      ).pop();
-                                                                    }
-                                                                  },
-                                                                );
-                                                              });
-                                                          setState(
-                                                            () => isLoading =
-                                                                true,
-                                                          );
-                                                        },
-                                                      ),
-                                                    );
-                                                  }
-                                                },
-                                              );
-                                            });
-                                      }
+                                  suffixWidget: GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        isConfirmPasswordVisible =
+                                            !isConfirmPasswordVisible;
+                                      });
                                     },
+                                    child: Icon(
+                                      isConfirmPasswordVisible
+                                          ? Icons.visibility
+                                          : Icons.visibility_off,
+                                      color: kBlackColor,
+                                    ),
                                   ),
                                 ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
+                              ),
+                              const Spacer(),
+
+                              // - Save button
+                              Padding(
+                                padding: itemPadding,
+                                child: IndicatorButton(
+                                  text: LocaleKeys.confirm_by_otp.tr(),
+                                  onLoadingText: LocaleKeys.confirming.tr(),
+                                  isLoading: isLoading,
+                                  onPressed: () async {
+                                    // Validate form
+                                    if (formKey.currentState?.validate() ??
+                                        false) {
+                                      // Start loading
+                                      setState(() => isLoading = true);
+
+                                      // Confirm by OTP
+                                      await userRepository
+                                          .sendOtp(
+                                            dialCode: user.dialCode ?? '',
+                                            phoneNumber: user.phoneNumber ?? '',
+                                          )
+                                          .then((
+                                            Either<
+                                              ApiException,
+                                              Map<String, dynamic>
+                                            >
+                                            value,
+                                          ) {
+                                            value.fold(
+                                              (ApiException l) {
+                                                if (context.mounted) {
+                                                  CustomSnackBar.error(
+                                                    context,
+                                                    message: l.message,
+                                                  );
+                                                }
+                                              },
+                                              (
+                                                Map<String, dynamic> data,
+                                              ) async {
+                                                if (context.mounted) {
+                                                  context.appRouter.push(
+                                                    OtpRoute(
+                                                      dialCode:
+                                                          user.dialCode ?? '',
+                                                      phoneNumber:
+                                                          user.phoneNumber ??
+                                                          '',
+                                                      otp:
+                                                          data['otp'] ??
+                                                          data['code'] ??
+                                                          '',
+                                                      objectId:
+                                                          data['object_id'] ??
+                                                          '',
+                                                      verificationPurpose:
+                                                          VerificationPurpose
+                                                              .updatePassword,
+                                                      onOtpValidated: () async {
+                                                        // Update password
+                                                        await userRepository
+                                                            .updateUser(
+                                                              userId:
+                                                                  user.id ?? '',
+                                                              password:
+                                                                  newPasswordController
+                                                                      .text,
+                                                            )
+                                                            .then((
+                                                              Either<
+                                                                ApiException,
+                                                                User
+                                                              >
+                                                              value,
+                                                            ) {
+                                                              value.fold(
+                                                                (
+                                                                  ApiException
+                                                                  l,
+                                                                ) {
+                                                                  if (context
+                                                                      .mounted) {
+                                                                    CustomSnackBar.error(
+                                                                      context,
+                                                                      message: l
+                                                                          .message,
+                                                                    );
+                                                                  }
+                                                                },
+                                                                (User r) {
+                                                                  if (context
+                                                                      .mounted) {
+                                                                    CustomSnackBar.successful(
+                                                                      context,
+                                                                      message: LocaleKeys
+                                                                          .password_updated_successfully
+                                                                          .tr(),
+                                                                    );
+                                                                    Navigator.of(
+                                                                      context,
+                                                                    ).pop();
+                                                                  }
+                                                                },
+                                                              );
+                                                            });
+                                                        setState(
+                                                          () =>
+                                                              isLoading = true,
+                                                        );
+                                                      },
+                                                    ),
+                                                  );
+                                                }
+                                              },
+                                            );
+                                          });
+                                    }
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
-                  ).then((value) async {
-                    // Update app settings to prevent showing the password sheet again.
-                    await GetIt.I<AppServices>().updateAppSettings(
-                      appSettings.copyWith(isPasswordSheetShown: true),
-                    );
-                  });
-                }
+                  ),
+                ).then((value) async {
+                  // Update app settings to prevent showing the password sheet again.
+                  await GetIt.I<AppServices>().updateAppSettings(
+                    appSettings.copyWith(isPasswordSheetShown: true),
+                  );
+                });
               }
             },
           ),
@@ -756,9 +778,11 @@ class _IntroViewState extends State<IntroView>
   String _extractTargetPath(String path) {
     final List<String> segments = path
         .split('/')
-        .where((s) => s.isNotEmpty)
+        .where((String s) => s.isNotEmpty)
         .toList();
-    segments.removeWhere((segment) => segment == DeepLinks.navigationBar);
+    segments.removeWhere(
+      (String segment) => segment == DeepLinks.navigationBar,
+    );
     return segments.isEmpty ? '/' : '/${segments.join('/')}';
   }
 
@@ -905,19 +929,9 @@ class _IntroViewState extends State<IntroView>
                     Text(LocaleKeys.app_version.tr(), style: versionTitleStyle),
 
                     // Version number
-                    FutureBuilder<PackageInfo>(
-                      future: PackageInfo.fromPlatform(),
-                      builder:
-                          (
-                            BuildContext context,
-                            AsyncSnapshot<PackageInfo> snapshot,
-                          ) => snapshot.hasData
-                          ? Text(
-                              snapshot.data!.version,
-                              style: versionTitleStyle,
-                            )
-                          : kEmptyWidget,
-                    ),
+                    appVersion != null
+                        ? Text(appVersion ?? '', style: versionTitleStyle)
+                        : kEmptyWidget,
                   ],
                 ),
               ),
