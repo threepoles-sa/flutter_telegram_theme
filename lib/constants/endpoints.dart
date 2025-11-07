@@ -19,7 +19,7 @@ final class Endpoints {
   static const String salons = '/salons';
   static const String deactivateSalon = '$salons/deactivate';
 
-  static const String customers = '/customers';
+  static const String customers = '/salons/customers';
   static const String contract = '/salon_contracts';
   static const String salonContracts = '/salonContracts';
   static const String deactivateContract = '$salonContracts/deactivate';
