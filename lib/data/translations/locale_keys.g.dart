@@ -1171,5 +1171,6 @@ abstract class  LocaleKeys {
   static const start_now = 'start_now';
   static const the_easiest_app_to_manage_your_salon = 'the_easiest_app_to_manage_your_salon';
   static const payment_was_not_completed = 'payment_was_not_completed';
+  static const whats_new = 'whats_new';
 
 }
