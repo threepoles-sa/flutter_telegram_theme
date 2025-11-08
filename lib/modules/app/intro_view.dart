@@ -12,6 +12,7 @@ import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/modules/whats_new/whats_new_view.dart';
 import 'package:salon_template/services/app_update_service.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -108,7 +109,67 @@ class _IntroViewState extends State<IntroView>
 
     // Start the animation and load data in parallel
     _animationController.forward();
-    loadData(); // Fetch data when the splash screen initializes
+    // Fetch data when the splash screen initializes
+    loadData();
+
+    // Also, update appVersion as soon as PackageInfo is available so the
+    // UI doesn't wait for the longer loadData() process to finish.
+    _packageInfo.then((PackageInfo info) {
+      if (mounted) {
+        setState(() {
+          appVersion = info.version;
+        });
+      }
+    }).ignore();
+  }
+
+  Future<void> _maybeShowWhatsNewSheet(
+    AppServicesImplementation? appServices,
+    AppSettings appSettings,
+  ) async {
+    try {
+      // Ensure package info is available
+      final PackageInfo packageInfo = await _packageInfo;
+      // Update visible app version in the UI
+      if (context.mounted) {
+        setState(() {
+          appVersion = packageInfo.version;
+        });
+      }
+      logger.i('App Version: ${packageInfo.version}');
+
+      final String? oldVersion = appSettings.appVersion;
+      final String newVersion = packageInfo.version;
+
+      // Decide whether to show the sheet. Here we show when versions differ.
+      final bool shouldShow = oldVersion != null && oldVersion != newVersion;
+
+      if (shouldShow) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) {
+            CustomBottomSheet.show(
+              context,
+              isDismissible: true,
+              enableDrag: true,
+              isScrollControlled: true,
+              useRootNavigator: true,
+              confirmText: LocaleKeys.close.tr(),
+              onConfirm: (BuildContext context) =>
+                  Navigator.of(context).maybePop(),
+              widget: (BuildContext context) => const WhatsNewView(),
+            );
+          }
+        });
+      }
+
+      // Persist the new version in app settings so the sheet won't show again
+      final AppSettings updated = appSettings.copyWith(appVersion: newVersion);
+      if (appServices != null) {
+        await appServices.updateAppSettings(updated);
+      }
+    } catch (e, s) {
+      logger.e('Failed to show Whats New sheet', error: e, stackTrace: s);
+    }
   }
 
   @override
@@ -122,29 +183,9 @@ class _IntroViewState extends State<IntroView>
 
   Future<void> loadData() async {
     AppServicesImplementation? appServices;
-    final userSettingsCubit = GetIt.I<UserSettingsCubit>();
-    AppSettings appSettings = userSettingsCubit.state.appSettings;
-    bool showWhatsNewSheet = false;
 
-    // Get app version
-    _packageInfo.then((PackageInfo packageInfo) {
-      logger.i('App Version: ${packageInfo.version}');
-      setState(() {
-        // Update appVersion if needed
-        appVersion = packageInfo.version;
-      });
-
-      // Check if there an update to show Whats New Sheet
-      final String? oldVersion = appSettings.appVersion;
-
-      if (oldVersion != null && oldVersion != appVersion) {
-        showWhatsNewSheet = true;
-        
-      }
-
-      appSettings = appSettings.copyWith(appVersion: appVersion);
-      userSettingsCubit.updateAppSettings(appSettings);
-    });
+    // Note: package info will be awaited where we decide to show the "What's
+    // New" sheet to ensure the version is available before running that logic.
 
     try {
       CountryHelper.getCountryCode();
@@ -410,6 +451,14 @@ class _IntroViewState extends State<IntroView>
             }
           });
         }
+
+        final UserSettingsCubit userSettingsCubit =
+            GetIt.I<UserSettingsCubit>();
+        AppSettings appSettings = userSettingsCubit.state.appSettings;
+
+        // Handle "What's New" sheet in a separate method which ensures
+        // package info is available before showing.
+        await _maybeShowWhatsNewSheet(appServices, appSettings);
       }
 
       EventSender eventSender;
@@ -460,6 +509,9 @@ class _IntroViewState extends State<IntroView>
           isUserLoggedIn: appServices?.user != null,
         );
       } else {
+        final UserSettingsCubit userSettingsCubit =
+            GetIt.I<UserSettingsCubit>();
+        AppSettings appSettings = userSettingsCubit.state.appSettings;
         final User? user = appServices?.user;
 
         // Show password sheet if the user not have a password.

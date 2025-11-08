@@ -9,7 +9,7 @@ class RemoteWhatsNewDataSource extends AbstractRepository {
     required super.apiBaseHelper,
     required super.userId,
     required super.salonId,
-    this.endpoint = '/whats_new',
+    this.endpoint = Endpoints.whatsNew,
   });
 
   Future<Either<ApiException, List<WidgetData>>> fetchWhatsNewWidgets() async {

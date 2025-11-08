@@ -1,9 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:dynamic_page/dynamic_page.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/modules/whats_new/data_sources/local_whats_new_data_source.dart';
 import 'package:salon_template/modules/whats_new/data_sources/remote_whats_new_data_source.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class WhatsNewRepository {
   final RemoteWhatsNewDataSource _remote;
