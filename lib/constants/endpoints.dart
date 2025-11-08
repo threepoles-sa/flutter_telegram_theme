@@ -97,7 +97,7 @@ final class Endpoints {
       '$financialReport/financialManagement/topSpecialists';
 
   static const String termsPage = '/sections/pages/terms';
-  static const String whatsNew = '/sections/pages/terms';
+  static const String whatsNew = '/sections/pages/whats_new';
   static const String helpCenterPage = 'help_center_page';
 
   static const String referralCodes = '/referralCodes';
