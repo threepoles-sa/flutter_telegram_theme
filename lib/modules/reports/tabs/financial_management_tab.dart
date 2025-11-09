@@ -574,6 +574,32 @@ class _MostRevenueSpecialistsCard extends StatelessWidget {
                                 currency: currency,
                               ),
                             ),
+                            SimpleTableRow(
+                              expanded: true,
+                              isDark: true,
+                              titleWidget: (_ReportsViewState().getItem)(
+                                textTheme: textTheme,
+                                title: LocaleKeys.paid_with_cards.tr(),
+                                amount: specialistReport.paidWithCards,
+                                currency: currency,
+                              ),
+                              valueWidget: (_ReportsViewState().getItem)(
+                                textTheme: textTheme,
+                                title: LocaleKeys.paid_cash.tr(),
+                                amount: specialistReport.paidCash,
+                                currency: currency,
+                              ),
+                            ),
+                            SimpleTableRow(
+                              expanded: true,
+                              titleWidget: (_ReportsViewState().getItem)(
+                                textTheme: textTheme,
+                                title: LocaleKeys.paid_with_nearpay.tr(),
+                                amount: specialistReport.paidWithNearpay,
+                                currency: currency,
+                              ),
+                              valueWidget: const SizedBox.shrink(),
+                            ),
                             Padding(
                               padding: const EdgeInsets.symmetric(
                                 vertical: 8.0,

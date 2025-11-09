@@ -496,6 +496,9 @@ abstract class  LocaleKeys {
   static const max_value_is_100 = 'max_value_is_100';
   static const total_income = 'total_income';
   static const total_purchases = 'total_purchases';
+  static const paid_with_cards = 'paid_with_cards';
+  static const paid_cash = 'paid_cash';
+  static const paid_with_nearpay = 'paid_with_nearpay';
   static const income = 'income';
   static const net_income = 'net_income';
   static const contract_type = 'contract_type';
