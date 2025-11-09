@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_terminal_sdk/models/data/purchase_response.dart';
 import 'package:flutter_terminal_sdk/models/nearpay_user_response.dart';
@@ -190,6 +191,11 @@ class PaymentService {
   /// - `false` if not registered or error occurred
   Future<bool> isCurrentDevicePos({required BuildContext context}) async {
     try {
+      // Web doesn't support POS functionality
+      if (kIsWeb) {
+        return false;
+      }
+
       if (!Platform.isAndroid) {
         return false;
       }

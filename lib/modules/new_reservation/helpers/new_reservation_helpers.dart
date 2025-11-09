@@ -778,7 +778,7 @@ final class NewReservationHelpers {
                   specialistKey: specialistKey,
                   clientKey: clientKey,
                   isEdit: isEdit,
-                  isAndroid: Platform.isAndroid,
+                  isAndroid: !kIsWeb && Platform.isAndroid,
                   isTablet: context.mediaQuery.size.width > 768,
                   isNotSpecialist:
                       appServices.user?.role.isNotSpecialist ?? true,
@@ -821,7 +821,7 @@ final class NewReservationHelpers {
                   specialistKey: specialistKey,
                   clientKey: clientKey,
                   isEdit: isEdit,
-                  isAndroid: Platform.isAndroid,
+                  isAndroid: !kIsWeb && Platform.isAndroid,
                   isTablet: context.mediaQuery.size.width > 768,
                   isNotSpecialist:
                       appServices.user?.role.isNotSpecialist ?? true,
@@ -859,7 +859,7 @@ final class NewReservationHelpers {
                   specialistKey: specialistKey,
                   clientKey: clientKey,
                   isEdit: isEdit,
-                  isAndroid: Platform.isAndroid,
+                  isAndroid: !kIsWeb && Platform.isAndroid,
                   isTablet: context.mediaQuery.size.width > 768,
                   isNotSpecialist:
                       appServices.user?.role.isNotSpecialist ?? true,
@@ -898,7 +898,7 @@ final class NewReservationHelpers {
                   specialistKey: specialistKey,
                   clientKey: clientKey,
                   isEdit: isEdit,
-                  isAndroid: Platform.isAndroid,
+                  isAndroid: !kIsWeb && Platform.isAndroid,
                   isTablet: context.mediaQuery.size.width > 768,
                   isNotSpecialist:
                       appServices.user?.role.isNotSpecialist ?? true,

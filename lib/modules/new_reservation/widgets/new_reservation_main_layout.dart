@@ -64,7 +64,7 @@ class NewReservationMainLayout extends StatelessWidget {
   ) => <Widget>[
     // POS Readiness Card
     // Only show POS card if we have a POS profile or NearPay is being used
-    if (Platform.isAndroid)
+    if (!kIsWeb && Platform.isAndroid)
       BlocBuilder<NewReservationCubit, NewReservationState>(
         buildWhen:
             (NewReservationState previous, NewReservationState current) =>

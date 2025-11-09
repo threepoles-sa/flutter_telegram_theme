@@ -4,6 +4,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:event_tracker/event_tracking.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -86,7 +87,7 @@ class _OtpViewState extends State<OtpView> {
       : null;
 
   /// Check if the current platform is Android and not web
-  final bool _isAndroid = Platform.isAndroid;
+  final bool _isAndroid = !kIsWeb && Platform.isAndroid;
 
   @override
   void initState() {

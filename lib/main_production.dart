@@ -11,20 +11,20 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/env.dart';
+import 'package:salon_template/firebase_options.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/bloc_observer.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/modules/app/app.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
-import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/hive/hive_registrar.g.dart' as sharik_hive;
 import 'package:three_poles_core_app/data/models/enums/flavor.dart';
+import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/language_resolver_initializer.dart';
 
 /// The main entry point of the application.
@@ -35,17 +35,15 @@ void main() async {
   flavor = Flavor.production;
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
-  Directory? appDocDir;
 
   // Ensure that the necessary dependencies are initialized.
-  await Future.wait(<Future<void>>[
+  final List<Future<void>> initializations = <Future<void>>[
     EasyLocalization.ensureInitialized(),
     AppNotificationsServices.init(),
     CountryPreferencesService.instance.initialize(),
-    getApplicationDocumentsDirectory().then((Directory directory) {
-      appDocDir = directory;
-    }),
-    Firebase.initializeApp().then((FirebaseApp value) async {
+    Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    ).then((FirebaseApp value) async {
       final FirebaseRemoteConfig remoteConfig = FirebaseRemoteConfig.instance;
       await remoteConfig.setConfigSettings(
         RemoteConfigSettings(
@@ -63,13 +61,22 @@ void main() async {
 
       _setupConnectivityListener(remoteConfig);
     }),
-  ]);
+  ];
 
-  if (appDocDir != null) {
-    Hive.init(appDocDir?.path);
-    sharik_hive.HiveRegistrar(Hive).registerAdapters();
-    dynamic_page_hive.HiveRegistrar(Hive).registerAdapters();
+  // Initialize Hive - web compatible
+  if (kIsWeb) {
+    // For web, Hive uses IndexedDB and doesn't need a path
+    await Hive.initFlutter();
+  } else {
+    // For mobile/desktop, use application documents directory
+    final Directory appDocDir = await Directory.systemTemp.createTemp();
+    await Hive.initFlutter(appDocDir.path);
   }
+
+  await Future.wait(initializations);
+
+  sharik_hive.HiveRegistrar(Hive).registerAdapters();
+  dynamic_page_hive.HiveRegistrar(Hive).registerAdapters();
 
   /* Initializing OneSignal */
   if (!kIsWeb) {
