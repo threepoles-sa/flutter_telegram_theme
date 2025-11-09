@@ -330,8 +330,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                           PaymentRetryBottomSheet.show(
                             context: context,
                             reservation: reservation,
-                            errorMessage: LocaleKeys
-                                .payment_was_not_completed
+                            errorMessage: LocaleKeys.payment_was_not_completed
                                 .tr(),
                             onSuccess: () {
                               context.showSuccessSnackBar(
@@ -709,16 +708,30 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                   // Reservation date and time
                                   SimpleTableRow(
                                     title: LocaleKeys.reservation_date.tr(),
-                                    value:
-                                        '${reservation.startTime.getDayName(languageCode)} ${reservation.startTime.formatDate(dateFormat: dateFormat)} | ${reservation.startTime.formatDateToTime(timeFormat: timeFormat)}',
+                                    valueWidget: Flexible(
+                                      child: Text(
+                                        '${reservation.startTime.formatDateWithRelativeInfoForDetails(dateFormat: dateFormat, languageCode: languageCode)} | ${reservation.startTime.formatDateToTime(timeFormat: timeFormat)}',
+                                        softWrap: true,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        textAlign: TextAlign.end,
+                                      ),
+                                    ),
                                     isDark: true,
                                   ),
 
                                   // Created at
                                   SimpleTableRow(
                                     title: LocaleKeys.created_at.tr(),
-                                    value:
-                                        '${reservation.startTime.getDayName(languageCode)} ${reservation.timeCreated.formatDate(dateFormat: dateFormat)} | ${reservation.timeCreated.formatDateToTime(timeFormat: timeFormat)}',
+                                    valueWidget: Flexible(
+                                      child: Text(
+                                        '${reservation.timeCreated.formatDateWithRelativeInfoForDetails(dateFormat: dateFormat, languageCode: languageCode)} | ${reservation.timeCreated.formatDateToTime(timeFormat: timeFormat)}',
+                                        softWrap: true,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        textAlign: TextAlign.end,
+                                      ),
+                                    ),
                                   ),
 
                                   // Reservation status
