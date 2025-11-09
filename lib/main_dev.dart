@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/env.dart';
@@ -34,6 +35,8 @@ import 'package:three_poles_core_app/widgets/language_resolver_initializer.dart'
 void main() async {
   flavor = Flavor.dev;
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  // ignore: prefer_const_constructors
+  setUrlStrategy(PathUrlStrategy());
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
   // Ensure that the necessary dependencies are initialized.
