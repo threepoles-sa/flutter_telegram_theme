@@ -202,7 +202,7 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                             (int i) => CustomListTile(
                                               leadingHeight: 80,
                                               selectable: false,
-                                              padding: EdgeInsets.zero,
+                                              margin: EdgeInsets.zero,
                                               leading: Shimmer.fromColors(
                                                 baseColor: kBlackColor,
                                                 highlightColor: Colors.white,
@@ -273,7 +273,7 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                                 CustomListTile(
                                                   leadingHeight: 80,
                                                   selectable: false,
-                                                  padding: EdgeInsets.zero,
+                                                  margin: EdgeInsets.zero,
                                                   image:
                                                       specialist.imgUrl.isBlank
                                                       ? kPersonPlaceholder.image

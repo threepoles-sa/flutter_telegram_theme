@@ -213,7 +213,7 @@ class CustomBottomSheet {
   /// - [double] is the amount paid in credit.
   /// - [bool] indicates whether Nearpay (NFC) was selected.
   /// when the user confirms, or null if dismissed.
-  static Future<Tuple4<PaymentMethod, double, double, bool>?> showPaymentSheet({
+  static Future<Tuple5<PaymentMethod, double, double, bool, bool>?> showPaymentSheet({
     required BuildContext context,
     required String currency,
     required double actualPrice,
@@ -226,7 +226,7 @@ class CustomBottomSheet {
     PaymentMethod? defaultPaymentMethod,
     Future<bool> Function(
       BuildContext,
-      Tuple4<PaymentMethod, double, double, bool>,
+      Tuple5<PaymentMethod, double, double, bool, bool>,
     )?
     onConfirm,
   }) async {
@@ -240,6 +240,7 @@ class CustomBottomSheet {
     double cash = selectedPaymentMethod.isCash ? actualPrice : 0;
     double credit = selectedPaymentMethod.isCredit ? actualPrice : 0;
     bool useNearpay = true; // NFC payment (Smart Pay)
+    bool isRetrying = false;
 
     // Flags to track auto-filled state
     bool cashAutoFilled = false;
@@ -1201,13 +1202,14 @@ class CustomBottomSheet {
                                   useNearpay &&
                                   finalCredit > 0;
 
-                              Tuple4<PaymentMethod, double, double, bool>
+                              Tuple5<PaymentMethod, double, double, bool, bool>
                               resultTuple =
-                                  Tuple4<PaymentMethod, double, double, bool>(
+                                  Tuple5<PaymentMethod, double, double, bool, bool>(
                                     selectedPaymentMethod,
                                     selectedPaymentMethod.hasCash ? cash : 0,
                                     finalCredit,
                                     shouldUseNearpay,
+                                    isRetrying,
                                   );
 
                               if (onConfirm != null) {
@@ -1219,8 +1221,13 @@ class CustomBottomSheet {
                               }
 
                               if (closeSheet) {
-                                Navigator.maybePop(context);
+                                if(sheetContext.mounted) {
+                                  await Navigator.maybePop(sheetContext);
+                                } else if (context.mounted) {
+                                  await Navigator.maybePop(context);
+                                }
                               } else {
+                                isRetrying = true;
                                 setState(() => isLoading = false);
                               }
                             }
@@ -1252,11 +1259,12 @@ class CustomBottomSheet {
     }
 
     // If the sheet closed with confirmation, return the selected values.
-    return Tuple4<PaymentMethod, double, double, bool>(
+    return Tuple5<PaymentMethod, double, double, bool, bool>(
       selectedPaymentMethod,
       selectedPaymentMethod.hasCash ? cash : 0,
       selectedPaymentMethod.hasCredit ? credit : 0,
       selectedPaymentMethod.hasCredit && enableNearpay ? useNearpay : false,
+      isRetrying,
     );
   }
 

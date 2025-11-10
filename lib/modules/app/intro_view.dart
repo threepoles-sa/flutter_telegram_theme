@@ -5,6 +5,8 @@ import 'package:dartz/dartz.dart' hide State;
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:event_tracker/event_tracking.dart';
+import 'package:event_tracker/providers/mixpanel_provider.dart';
+import 'package:event_tracker/providers/posthog_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_udid/flutter_udid.dart';
@@ -27,6 +29,9 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/modules/whats_new/whats_new_view.dart';
+import 'package:salon_template/modules/whats_new/repos/whats_new_repository.dart';
+import 'package:dynamic_page/dynamic_page.dart' as dp;
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/services/app_update_service.dart';
@@ -68,6 +73,8 @@ class _IntroViewState extends State<IntroView>
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
   late Animation<Alignment> _positionAnimation;
+  final Future<PackageInfo> _packageInfo = PackageInfo.fromPlatform();
+  String? appVersion;
   // (App name and slogan removed - no fade animations needed)
 
   // EventSender eventSender = EventSender(
@@ -107,7 +114,83 @@ class _IntroViewState extends State<IntroView>
 
     // Start the animation and load data in parallel
     _animationController.forward();
-    loadData(); // Fetch data when the splash screen initializes
+    // Fetch data when the splash screen initializes
+    loadData();
+
+    // Also, update appVersion as soon as PackageInfo is available so the
+    // UI doesn't wait for the longer loadData() process to finish.
+    _packageInfo.then((PackageInfo info) {
+      if (mounted) {
+        setState(() {
+          appVersion = info.version;
+        });
+      }
+    }).ignore();
+  }
+
+  Future<void> _maybeShowWhatsNewSheet(
+    AppServicesImplementation? appServices,
+    AppSettings appSettings,
+  ) async {
+    try {
+      // Ensure package info is available
+      final PackageInfo packageInfo = await _packageInfo;
+      // Update visible app version in the UI
+      if (context.mounted) {
+        setState(() {
+          appVersion = packageInfo.version;
+        });
+      }
+      final String? oldVersion = appSettings.appVersion;
+      final String newVersion = packageInfo.version;
+
+      // If versions differ, attempt to fetch remote 'What's New' widgets first.
+      final bool versionsDiffer =
+          oldVersion != null && oldVersion != newVersion;
+
+      if (versionsDiffer) {
+        final WhatsNewRepository repo = WhatsNewRepository(
+          apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+          userId: appServices?.user?.id,
+          salonId: appServices?.salon?.id,
+        );
+
+        final Either<Exception, List<dp.WidgetData>> result = await repo
+            .getWhatsNewWidgets();
+
+        result.fold((Exception l) => null, (List<dp.WidgetData> widgets) async {
+          // The repository now only performs a remote fetch (no local cache),
+          // so a Right result indicates a successful API response.
+          if (widgets.isNotEmpty) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (context.mounted) {
+                CustomBottomSheet.show(
+                  context,
+                  isDismissible: true,
+                  enableDrag: true,
+                  isScrollControlled: true,
+                  useRootNavigator: true,
+                  title: LocaleKeys.whats_new.tr(),
+                  confirmText: LocaleKeys.close.tr(),
+                  onConfirm: (BuildContext context) =>
+                      Navigator.of(context).maybePop(),
+                  widget: (BuildContext context) => const WhatsNewView(),
+                );
+              }
+            });
+            // Persist the new version in app settings so the sheet won't show again
+            final AppSettings updated = appSettings.copyWith(
+              appVersion: newVersion,
+            );
+            if (appServices != null) {
+              await appServices.updateAppSettings(updated);
+            }
+          }
+        });
+      }
+    } catch (e, s) {
+      logger.e('Failed to show Whats New sheet', error: e, stackTrace: s);
+    }
   }
 
   @override
@@ -119,295 +202,226 @@ class _IntroViewState extends State<IntroView>
     super.dispose();
   }
 
-  Future<void> loadData() async {
-    AppServicesImplementation? appServices;
+  /// Initializes core services (CacheBase, ApiBaseHelper) and returns auth settings
+  Future<
+    ({
+      CacheBase cacheBase,
+      ApiBaseHelper apiBaseHelper,
+      AuthSettings? authSettings,
+      UserToken? activeToken,
+    })
+  >
+  _initializeCoreServices() async {
+    final AuthCache authCache = const AuthCache();
+    final AuthSettings? authSettings = await authCache.getAuthSettings;
+    final UserToken? activeToken = authSettings?.getActiveUser;
 
-    try {
-      CountryHelper.getCountryCode();
-
-      if (!(GetIt.I.isRegistered<AppServices>() &&
-          GetIt.I.isRegistered<ApiBaseHelper>() &&
-          GetIt.I.isRegistered<CacheBase>())) {
-        AuthCache authCache = const AuthCache();
-        AuthSettings? authSettings = await authCache.getAuthSettings;
-        final UserToken? activeToken = authSettings?.getActiveUser;
-
-        // Initializing base classes.
-        // These classes are used by the Repository class.
-        final CacheBase cacheBase = await CacheBase.getInstance();
-        final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance(
-          cacheOptions: CacheOptions(
-            maxStale: const Duration(minutes: 10),
-            store: HiveCacheStore(
-              kIsWeb
-                  ? null
-                  : await getTemporaryDirectory().then(
-                      (Directory result) => result.path,
-                    ),
-            ),
-            policy: CachePolicy.request,
-          ),
-          dio: Dio(
-            BaseOptions(
-              baseUrl: Env.apiUrl,
-              headers: <String, String?>{
-                'Accept': 'application/x.salon.v1+json',
-                'Connection': 'keep-alive',
-                'Authorization': activeToken?.isBlank ?? true
-                    ? null
-                    : AppStrings.tokenKey(activeToken?.token ?? ''),
-                'Content-Type': 'application/json',
-              },
-            ),
-          ),
-        );
-
-        logger.i('AuthSettings: $authSettings');
-        logger.i('ActiveUser: $activeToken');
-
-        if (authSettings != null) {
-          if (!(activeToken?.isBlank ?? true)) {
-            logger.i('Updating token...');
-            apiBaseHelper.updateToken(
-              AppStrings.tokenKey(activeToken?.token ?? ''),
-            );
-
-            // Update AppSettingsCache with the active user id.
-            // appSettingsCache =
-            //     appSettingsCache.copyWith(userId: activeToken?.token ?? '');
-          } else {
-            logger.i('AuthSettings: null');
-          }
-        } else {
-          logger.i('AuthSettings: null');
-        }
-
-        final UserRepository userRepository = UserRepository(
-          apiBaseHelper: apiBaseHelper,
-          userId: authSettings?.activeUserId ?? '',
-          salonId: authSettings?.activeSalonId ?? '',
-        );
-        final SalonRepository salonRepository = SalonRepository(
-          apiBaseHelper: apiBaseHelper,
-          userId: authSettings?.activeUserId ?? '',
-          salonId: authSettings?.activeSalonId ?? '',
-        );
-
-        User? user;
-        Salon? salon;
-        SalonSettings? salonSettings;
-
-        if (activeToken != null) {
-          // // if token is expired, refresh the token
-          // if (activeToken.isExpired) {
-          //   final Either<ApiException, String> refreshedToken =
-          //       await userRepository.refreshToken();
-          //   refreshedToken.fold(
-          //     (ApiException l) async {
-          //       logger.e(
-          //         'Error occurred while refreshing the token: ${l.message}',
-          //       );
-
-          //       // Close old token
-          //       // Updating auth settings
-          //       if (authSettings != null) {
-          //         authSettings
-          //                 ?.loggedUserData[authSettings?.activeUserId ?? ''] =
-          //             activeToken.copyWith(
-          //           isAbleToRefresh: false,
-          //           lastUpdated: DateTime.now(),
-          //         );
-
-          //         authSettings =
-          //             authSettings?.copyWith(isSwitchUserEnable: false);
-          //         await authCache
-          //             .putAuthSettings(authSettings ?? AuthSettings());
-          //       }
-          //     },
-          //     (String r) async {
-          //       logger.i('Token refreshed successfully: $r');
-          //       // Update the token
-          //       apiBaseHelper.updateToken(AppStrings.tokenKey(r));
-
-          //       // Update the active user token
-          //       authSettings?.loggedUserData[authSettings?.activeUserId ?? ''] =
-          //           activeToken.copyWith(
-          //         token: r,
-          //         lastUpdated: DateTime.now(),
-          //         isAbleToRefresh: true,
-          //       );
-
-          //       // Update the auth settings
-          //       await authCache.putAuthSettings(authSettings!);
-          //     },
-          //   );
-          // }
-
-          // Get user data & salon data
-          await Future.wait(<Future<bool>>[
-            // Get user data & salon data
-            userRepository.getCurrentUser().then(
-              (Either<ApiException, Tuple2<Salon, User>> value) => value.fold(
-                (ApiException l) async => userRepository.refreshToken().then(
-                  (Either<ApiException, String> value) => value.fold(
-                    (ApiException l) async {
-                      // Close old token
-                      // Updating auth settings
-                      final Map<String, UserToken> authUserData =
-                          Map<String, UserToken>.from(
-                            authSettings!.loggedUserData,
-                          );
-                      authUserData[user?.id ?? '1'] = UserToken(
-                        salonId: authSettings?.activeSalonId ?? '',
-                        token: user?.token ?? '',
-                        isAbleToRefresh: false,
-                        lastUpdated: DateTime.now(),
-                      );
-                      authSettings = authSettings?.copyWith(
-                        activeUserId: user?.id,
-                        loggedUserData: authUserData,
-                      );
-                      await authCache.putAuthSettings(authSettings!);
-                      return false;
-                    },
-                    (String r) async {
-                      logger.i('Token refreshed successfully: $r');
-                      // Update the token
-                      apiBaseHelper.updateToken(AppStrings.tokenKey(r));
-
-                      // Update the active user token
-                      authSettings?.loggedUserData[authSettings?.activeUserId ??
-                          ''] = activeToken.copyWith(
-                        token: r,
-                      );
-
-                      // Update the auth settings
-                      await authCache.putAuthSettings(authSettings!);
-
-                      // Retry the request
-                      return userRepository.getCurrentUser().then(
-                        (
-                          Either<ApiException, Tuple2<Salon, User>> value,
-                        ) => value.fold(
-                          (ApiException l) {
-                            logger.e(
-                              'Error occurred while loading user data: ${l.message}',
-                            );
-                            return false;
-                          },
-                          (Tuple2<Salon, User> r) {
-                            salon = r.value1;
-                            user = r.value2;
-                            return true;
-                          },
-                        ),
-                      );
-                    },
-                  ),
+    final CacheBase cacheBase = await CacheBase.getInstance();
+    final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance(
+      cacheOptions: CacheOptions(
+        maxStale: const Duration(minutes: 10),
+        store: HiveCacheStore(
+          kIsWeb
+              ? null
+              : await getTemporaryDirectory().then(
+                  (Directory result) => result.path,
                 ),
-                (Tuple2<Salon, User> r) {
-                  logger.i('User: ${r.value2}\nSalon: ${r.value1}');
-                  salon = r.value1;
-                  user = r.value2;
-                  return true;
-                },
-              ),
-            ),
+        ),
+        policy: CachePolicy.request,
+      ),
+      dio: Dio(
+        BaseOptions(
+          baseUrl: Env.apiUrl,
+          headers: <String, String?>{
+            'Accept': 'application/x.salon.v1+json',
+            'Connection': 'keep-alive',
+            'Authorization': activeToken?.isBlank ?? true
+                ? null
+                : AppStrings.tokenKey(activeToken?.token ?? ''),
+            'Content-Type': 'application/json',
+          },
+        ),
+      ),
+    );
 
-            // Get salon settings
-            salonRepository.getSalonSettings().then(
-              (Either<ApiException, SalonSettings> value) => value.fold(
-                (ApiException l) {
-                  logger.e(
-                    'Error occurred while loading salon settings: ${l.message}',
+    logger.i('AuthSettings: $authSettings');
+    logger.i('ActiveUser: $activeToken');
+
+    if (authSettings != null && !(activeToken?.isBlank ?? true)) {
+      logger.i('Updating token...');
+      apiBaseHelper.updateToken(AppStrings.tokenKey(activeToken?.token ?? ''));
+    }
+
+    return (
+      cacheBase: cacheBase,
+      apiBaseHelper: apiBaseHelper,
+      authSettings: authSettings,
+      activeToken: activeToken,
+    );
+  }
+
+  /// Loads user and salon data from remote API
+  Future<({User? user, Salon? salon, SalonSettings? salonSettings})>
+  _loadUserAndSalonData({
+    required UserRepository userRepository,
+    required SalonRepository salonRepository,
+    required AuthSettings? authSettings,
+    required UserToken? activeToken,
+    required ApiBaseHelper apiBaseHelper,
+    required AuthCache authCache,
+  }) async {
+    User? user;
+    Salon? salon;
+    SalonSettings? salonSettings;
+
+    if (activeToken != null) {
+      await Future.wait(<Future<bool>>[
+        // Get user data & salon data
+        userRepository.getCurrentUser().then(
+          (Either<ApiException, Tuple2<Salon, User>> value) => value.fold(
+            (ApiException l) async => userRepository.refreshToken().then(
+              (Either<ApiException, String> value) => value.fold(
+                (ApiException l) async {
+                  // Close old token - Updating auth settings
+                  final Map<String, UserToken> authUserData =
+                      Map<String, UserToken>.from(authSettings!.loggedUserData);
+                  authUserData[user?.id ?? '1'] = UserToken(
+                    salonId: authSettings.activeSalonId ?? '',
+                    token: user?.token ?? '',
+                    isAbleToRefresh: false,
+                    lastUpdated: DateTime.now(),
                   );
-                  salonSettings = const SalonSettings();
+                  final AuthSettings updated = authSettings.copyWith(
+                    activeUserId: user?.id,
+                    loggedUserData: authUserData,
+                  );
+                  await authCache.putAuthSettings(updated);
                   return false;
                 },
-                (SalonSettings result) {
-                  salonSettings = result;
-                  return true;
+                (String r) async {
+                  logger.i('Token refreshed successfully: $r');
+                  apiBaseHelper.updateToken(AppStrings.tokenKey(r));
+
+                  authSettings?.loggedUserData[authSettings.activeUserId ??
+                      ''] = activeToken.copyWith(
+                    token: r,
+                  );
+                  await authCache.putAuthSettings(authSettings!);
+
+                  // Retry the request
+                  return userRepository.getCurrentUser().then(
+                    (
+                      Either<ApiException, Tuple2<Salon, User>> value,
+                    ) => value.fold(
+                      (ApiException l) {
+                        logger.e(
+                          'Error occurred while loading user data: ${l.message}',
+                        );
+                        return false;
+                      },
+                      (Tuple2<Salon, User> r) {
+                        salon = r.value1;
+                        user = r.value2;
+                        return true;
+                      },
+                    ),
+                  );
                 },
               ),
             ),
-          ]);
-        }
-
-        appServices = AppServicesImplementation(
-          cacheBase: cacheBase,
-          deviceId: kIsWeb ? null : await FlutterUdid.consistentUdid,
-          authSettings: authSettings,
-          user: user,
-          salon: salon,
-          salonSettings: salonSettings,
-        );
-
-        // Set up singleton instance of
-        // [ApiBaseHelper], [CacheBase], [AppServices], and [AppUpdateService].
-        GetIt.I.registerSingleton<ApiBaseHelper>(apiBaseHelper);
-        GetIt.I.registerSingleton<CacheBase>(cacheBase);
-        GetIt.I.registerSingleton<AppServices>(appServices);
-
-        // Register repositories
-        GetIt.I.registerSingleton<PosRepository>(
-          PosRepository(apiBaseHelper: apiBaseHelper),
-        );
-        GetIt.I.registerSingleton<ReservationRepository>(
-          ReservationRepository(
-            salonId: appServices.salon?.id,
-            userId: appServices.user?.id,
-            apiBaseHelper: apiBaseHelper,
+            (Tuple2<Salon, User> r) {
+              logger.i('User: ${r.value2}\nSalon: ${r.value1}');
+              salon = r.value1;
+              user = r.value2;
+              return true;
+            },
           ),
-        );
-        // Register AppUpdateService if not already registered
-        if (!GetIt.I.isRegistered<AppUpdateService>()) {
-          GetIt.I.registerSingleton<AppUpdateService>(AppUpdateService());
-        }
+        ),
 
-        // // Register the setup helper if the user is a salon owner, and the setup is not completed.
-        // if ((salon?.status.isActive ?? false) &&
-        //     (appServices.user?.role.isAdmin ?? false) &&
-        //     (((salon?.specialists.length ?? 1) <= 1) ||
-        //         (salon?.weekDays.isEmpty ?? true) ||
-        //         (salon?.services.isEmpty ?? true))) {
-        //   GetIt.I.registerSingleton<SetupSalonHelper>(
-        //     SetupSalonHelperImpl(),
-        //   );
-        // }
+        // Get salon settings
+        salonRepository.getSalonSettings().then(
+          (Either<ApiException, SalonSettings> value) => value.fold(
+            (ApiException l) {
+              logger.e(
+                'Error occurred while loading salon settings: ${l.message}',
+              );
+              salonSettings = const SalonSettings();
+              return false;
+            },
+            (SalonSettings result) {
+              salonSettings = result;
+              return true;
+            },
+          ),
+        ),
+      ]);
+    }
 
-        await GetIt.I.allReady();
+    return (user: user, salon: salon, salonSettings: salonSettings);
+  }
 
-        // Check for app updates after all services are ready
-        if (GetIt.I.isRegistered<AppUpdateService>() && context.mounted) {
-          // Use the improved update check method that handles context better
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (context.mounted) {
-              GetIt.I<AppUpdateService>().checkForUpdateWhenReady();
-            }
-          });
-        }
-      }
+  /// Registers all dependency injection singletons
+  Future<void> _registerDependencies({
+    required ApiBaseHelper apiBaseHelper,
+    required CacheBase cacheBase,
+    required AppServicesImplementation appServices,
+  }) async {
+    GetIt.I.registerSingleton<ApiBaseHelper>(apiBaseHelper);
+    GetIt.I.registerSingleton<CacheBase>(cacheBase);
+    GetIt.I.registerSingleton<AppServices>(appServices);
 
-      EventSender eventSender;
-      if (!GetIt.I.isRegistered<EventSender>()) {
-        eventSender = EventSender(
-          postHogApiKey: Env.postHogApiKey,
-          postHogHost: Env.postHogHost,
-          flavor: flavor.name,
-          deviceId: appServices?.deviceId ?? '',
-          userId: appServices?.user?.id ?? '',
-          userProperties: <String, Object>{
-            'name': appServices?.user?.name ?? '',
-            'phone_number': appServices?.user?.fullPhoneNumber ?? '',
-            'salon_name': appServices?.salon?.name ?? '',
-            'environment': flavor.name,
-          },
-        );
-        // Register the event sender if not already registered.
-        GetIt.I.registerSingleton<EventSender>(eventSender);
-      } else {
-        eventSender = GetIt.I<EventSender>();
-      }
+    // Register repositories
+    GetIt.I.registerSingleton<PosRepository>(
+      PosRepository(apiBaseHelper: apiBaseHelper),
+    );
+    GetIt.I.registerSingleton<ReservationRepository>(
+      ReservationRepository(
+        salonId: appServices.salon?.id,
+        userId: appServices.user?.id,
+        apiBaseHelper: apiBaseHelper,
+      ),
+    );
+
+    // Register AppUpdateService if not already registered
+    if (!GetIt.I.isRegistered<AppUpdateService>()) {
+      GetIt.I.registerSingleton<AppUpdateService>(AppUpdateService());
+    }
+
+    await GetIt.I.allReady();
+  }
+
+  /// Sets up event sender with user properties
+  EventSender _setupEventSender(AppServicesImplementation? appServices) {
+    if (!GetIt.I.isRegistered<EventSender>()) {
+      final EventSender eventSender = EventSender(
+        providers: <AnalyticsProvider>[
+          MixpanelProvider(token: Env.mixpanelToken),
+          PostHogProvider(
+            apiKey: Env.postHogApiKey,
+            host: Env.postHogHost,
+            debug: kDebugMode,
+          ),
+        ],
+        flavor: flavor.name,
+        deviceId: appServices?.deviceId ?? '',
+        userId: appServices?.user?.id ?? '',
+        currentPathGetter: () {
+          final String currentPath = globalAppRouter.currentPath;
+          return currentPath.split('/').last;
+        },
+        userProperties: <String, Object>{
+          'name': appServices?.user?.name ?? '',
+          'phone_number': appServices?.user?.fullPhoneNumber ?? '',
+          'salon_name': appServices?.salon?.name ?? '',
+          'environment': flavor.name,
+        },
+      );
+      GetIt.I.registerSingleton<EventSender>(eventSender);
+      return eventSender;
+    } else {
+      return GetIt.I<EventSender>();
+    }
+  }
 
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       final bool isOnboardingShown =
@@ -424,352 +438,425 @@ class _IntroViewState extends State<IntroView>
         return;
       }
 
-      if (appServices?.salon != null && appServices?.user == null) {
-        // if we have a salon but no user, we push the user to the switch account page.
-        eventSender.addRouteToEvent(
-          SwitchAccountRoute.name,
-          properties: <String, dynamic>{
-            AppStrings.salonName: appServices?.salon?.id ?? '',
-            AppStrings.salonId: appServices?.salon?.id ?? '',
-          },
-        );
-        if (!context.mounted) {
-          return;
-        }
-        // Wait for animation to complete before navigating
-        if (!context.mounted) {
-          return;
-        }
-        context.appRouter.replace(const SwitchAccountRoute());
-      } else if (widget.routeTo != null) {
-        await routeToNextScreen(
-          routeToOnboarding: false,
-          isUserLoggedIn: appServices?.user != null,
-        );
-      } else {
-        final User? user = appServices?.user;
-        final AppSettings appSettings =
-            GetIt.I<UserSettingsCubit>().state.appSettings;
+  /// Handles navigation logic based on app state
+  Future<void> _handleNavigation({
+    required EventSender eventSender,
+    required AppServicesImplementation? appServices,
+  }) async {
+    if (appServices?.salon != null && appServices?.user == null) {
+      // If we have a salon but no user, push to switch account page
+      eventSender.addRouteToEvent(
+        SwitchAccountRoute.name,
+        properties: <String, dynamic>{
+          AppStrings.salonName: appServices?.salon?.id ?? '',
+          AppStrings.salonId: appServices?.salon?.id ?? '',
+        },
+      );
+      if (!context.mounted) return;
 
-        // Show password sheet if the user not have a password.
-        if (!(user?.hasPassword ?? true) && !appSettings.isPasswordSheetShown) {
-          await GetIt.I<AppServices>().updateAppSettings(
-            appSettings.copyWith(
-              isPasswordSheetShown: user?.hasPassword ?? false,
-            ),
-          );
-        }
+      context.appRouter.replace(const SwitchAccountRoute());
+    } else if (widget.routeTo != null) {
+      await routeToNextScreen(
+        routeToOnboarding: false,
+        isUserLoggedIn: appServices?.user != null,
+      );
+    } else {
+      await _navigateToHome(eventSender: eventSender, appServices: appServices);
+    }
+  }
 
-        eventSender.addRouteToEvent(
-          NavigationBarRoute.name,
-          properties: <String, dynamic>{
-            AppStrings.userId: user?.id ?? '',
-            AppStrings.salonId: appServices?.salon?.id ?? '',
-            AppStrings.salonName: appServices?.salon?.name ?? '',
-            AppStrings.userName: user?.name ?? '',
-          },
-        );
-        if (!context.mounted) {
-          return;
-        }
-        // Wait for animation to complete before navigating
-        if (!context.mounted) {
-          return;
-        }
-        context.appRouter.replace(
-          NavigationBarRoute(
-            onInit: () {
-              if (!context.mounted) {
-                return;
-              }
+  /// Navigates to home (NavigationBarRoute) with proper initialization
+  Future<void> _navigateToHome({
+    required EventSender eventSender,
+    required AppServicesImplementation? appServices,
+  }) async {
+    final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
+    final AppSettings appSettings = userSettingsCubit.state.appSettings;
+    final User? user = appServices?.user;
 
-              if (appServices?.salon?.status.isSubscriptionExpired ?? false) {
-                CustomBottomSheet.showSubscriptionBottomSheet(context);
-              } else {
-                // Show password sheet if the user not have a password.
-                if (!(appServices?.user?.hasPassword ?? true) &&
-                    appSettings.isPasswordSheetShown) {
-                  final User user = appServices?.user ?? kNullUser;
-                  final UserRepository userRepository = UserRepository(
-                    apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                    userId: user.id ?? '',
-                    salonId: appServices?.salon?.id ?? '',
-                  );
+    // Show password sheet if the user doesn't have a password
+    if (!(user?.hasPassword ?? true) && !appSettings.isPasswordSheetShown) {
+      await GetIt.I<AppServices>().updateAppSettings(
+        appSettings.copyWith(isPasswordSheetShown: user?.hasPassword ?? false),
+      );
+    }
 
-                  bool isNewPasswordVisible = false;
-                  bool isConfirmPasswordVisible = false;
-                  const EdgeInsets itemPadding = EdgeInsets.symmetric(
-                    vertical: 8,
-                  );
-                  bool isLoading = false;
+    eventSender.addRouteToEvent(
+      NavigationBarRoute.name,
+      properties: <String, dynamic>{
+        AppStrings.userId: user?.id ?? '',
+        AppStrings.salonId: appServices?.salon?.id ?? '',
+        AppStrings.salonName: appServices?.salon?.name ?? '',
+        AppStrings.userName: user?.name ?? '',
+      },
+    );
 
-                  if (!context.mounted) {
-                    return;
-                  }
+    if (!context.mounted) return;
 
-                  CustomBottomSheet.show(
-                    context,
-                    title: LocaleKeys.add_password_to_your_account.tr(),
-                    height: 350,
-                    widget: (BuildContext sheetContext) => Center(
-                      child: StatefulBuilder(
-                        builder: (BuildContext context, setState) {
-                          final TextTheme textTheme = context.textTheme;
+    context.appRouter.replace(
+      NavigationBarRoute(
+        onInit: () => _handleNavigationBarInit(appServices, appSettings),
+      ),
+    );
+  }
 
-                          return Form(
-                            key: formKey,
-                            child: Column(
-                              children: <Widget>[
-                                // - New password
-                                Padding(
-                                  padding: itemPadding,
-                                  child: BorderlessTextField(
-                                    controller: newPasswordController,
-                                    isTextObscure: !isNewPasswordVisible,
-                                    textInputAction: TextInputAction.next,
-                                    onEditingComplete: () => FocusScope.of(
-                                      context,
-                                    ).requestFocus(confirmPasswordFocusNode),
-                                    validator: (String? password) =>
-                                        password == null ||
-                                            password.length < 8 ||
-                                            password.contains(RegExp(r'\s'))
-                                        ? LocaleKeys
-                                              .please_enter_a_password_that_is_not_less_than_8_characters
-                                              .tr()
-                                        : null,
-                                    labelWidget: RichText(
-                                      text: TextSpan(
-                                        text: LocaleKeys.new_password.tr(),
-                                        style: textTheme.bodyMedium?.copyWith(
-                                          color: kBlackColor900,
-                                        ),
-                                        children: <TextSpan>[
-                                          TextSpan(
-                                            text: ' *',
-                                            style: textTheme.bodyMedium
-                                                ?.copyWith(color: kRedColor),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    suffixWidget: GestureDetector(
-                                      onTap: () {
-                                        setState(() {
-                                          isNewPasswordVisible =
-                                              !isNewPasswordVisible;
-                                        });
-                                      },
-                                      child: Icon(
-                                        isNewPasswordVisible
-                                            ? Icons.visibility
-                                            : Icons.visibility_off,
-                                        color: kBlackColor,
-                                      ),
-                                    ),
-                                  ),
-                                ),
+  /// Handles initialization logic after NavigationBar is mounted
+  void _handleNavigationBarInit(
+    AppServicesImplementation? appServices,
+    AppSettings appSettings,
+  ) {
+    if (!context.mounted) return;
 
-                                // - Confirm password
-                                Padding(
-                                  padding: itemPadding,
-                                  child: BorderlessTextField(
-                                    controller: confirmPasswordController,
-                                    isTextObscure: !isConfirmPasswordVisible,
-                                    focusNode: confirmPasswordFocusNode,
-                                    validator: (String? password) =>
-                                        password != newPasswordController.text
-                                        ? LocaleKeys.passwords_do_not_match.tr()
-                                        : password == null ||
-                                              password.length < 8 ||
-                                              password.contains(RegExp(r'\s'))
-                                        ? LocaleKeys
-                                              .please_enter_a_password_that_is_not_less_than_8_characters
-                                              .tr()
-                                        : null,
-                                    labelWidget: RichText(
-                                      text: TextSpan(
-                                        text: LocaleKeys.confirm_password.tr(),
-                                        style: textTheme.bodyMedium?.copyWith(
-                                          color: kBlackColor900,
-                                        ),
-                                        children: <TextSpan>[
-                                          TextSpan(
-                                            text: ' *',
-                                            style: textTheme.bodyMedium
-                                                ?.copyWith(color: kRedColor),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    suffixWidget: GestureDetector(
-                                      onTap: () {
-                                        setState(() {
-                                          isConfirmPasswordVisible =
-                                              !isConfirmPasswordVisible;
-                                        });
-                                      },
-                                      child: Icon(
-                                        isConfirmPasswordVisible
-                                            ? Icons.visibility
-                                            : Icons.visibility_off,
-                                        color: kBlackColor,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const Spacer(),
+    if (appServices?.salon?.status.isSubscriptionExpired ?? false) {
+      CustomBottomSheet.showSubscriptionBottomSheet(context);
+    } else if (!(appServices?.user?.hasPassword ?? true) &&
+        appSettings.isPasswordSheetShown) {
+      _showPasswordSheet(appServices, appSettings);
+    }
+  }
 
-                                // - Save button
-                                Padding(
-                                  padding: itemPadding,
-                                  child: IndicatorButton(
-                                    text: LocaleKeys.confirm_by_otp.tr(),
-                                    onLoadingText: LocaleKeys.confirming.tr(),
-                                    isLoading: isLoading,
-                                    onPressed: () async {
-                                      // Validate form
-                                      if (formKey.currentState?.validate() ??
-                                          false) {
-                                        // Start loading
-                                        setState(() => isLoading = true);
+  /// Shows password creation sheet for users without password
+  void _showPasswordSheet(
+    AppServicesImplementation? appServices,
+    AppSettings appSettings,
+  ) {
+    final User user = appServices?.user ?? kNullUser;
+    final UserRepository userRepository = UserRepository(
+      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+      userId: user.id ?? '',
+      salonId: appServices?.salon?.id ?? '',
+    );
 
-                                        // Confirm by OTP
-                                        await userRepository
-                                            .sendOtp(
-                                              dialCode: user.dialCode ?? '',
-                                              phoneNumber:
-                                                  user.phoneNumber ?? '',
-                                            )
-                                            .then((
-                                              Either<
-                                                ApiException,
-                                                Map<String, dynamic>
-                                              >
-                                              value,
-                                            ) {
-                                              value.fold(
-                                                (ApiException l) {
-                                                  if (context.mounted) {
-                                                    CustomSnackBar.error(
-                                                      context,
-                                                      message: l.message,
-                                                    );
-                                                  }
-                                                },
-                                                (
-                                                  Map<String, dynamic> data,
-                                                ) async {
-                                                  if (context.mounted) {
-                                                    context.appRouter.push(
-                                                      OtpRoute(
-                                                        dialCode:
-                                                            user.dialCode ?? '',
-                                                        phoneNumber:
-                                                            user.phoneNumber ??
-                                                            '',
-                                                        otp:
-                                                            data['otp'] ??
-                                                            data['code'] ??
-                                                            '',
-                                                        objectId:
-                                                            data['object_id'] ??
-                                                            '',
-                                                        verificationPurpose:
-                                                            VerificationPurpose
-                                                                .updatePassword,
-                                                        onOtpValidated: () async {
-                                                          // Update password
-                                                          await userRepository
-                                                              .updateUser(
-                                                                userId:
-                                                                    user.id ??
-                                                                    '',
-                                                                password:
-                                                                    newPasswordController
-                                                                        .text,
-                                                              )
-                                                              .then((
-                                                                Either<
-                                                                  ApiException,
-                                                                  User
-                                                                >
-                                                                value,
-                                                              ) {
-                                                                value.fold(
-                                                                  (
-                                                                    ApiException
-                                                                    l,
-                                                                  ) {
-                                                                    if (context
-                                                                        .mounted) {
-                                                                      CustomSnackBar.error(
-                                                                        context,
-                                                                        message:
-                                                                            l.message,
-                                                                      );
-                                                                    }
-                                                                  },
-                                                                  (User r) {
-                                                                    if (context
-                                                                        .mounted) {
-                                                                      CustomSnackBar.successful(
-                                                                        context,
-                                                                        message: LocaleKeys
-                                                                            .password_updated_successfully
-                                                                            .tr(),
-                                                                      );
-                                                                      Navigator.of(
-                                                                        context,
-                                                                      ).pop();
-                                                                    }
-                                                                  },
-                                                                );
-                                                              });
-                                                          setState(
-                                                            () => isLoading =
-                                                                true,
-                                                          );
-                                                        },
-                                                      ),
-                                                    );
-                                                  }
-                                                },
-                                              );
-                                            });
-                                      }
-                                    },
-                                  ),
-                                ),
-                              ],
+    bool isNewPasswordVisible = false;
+    bool isConfirmPasswordVisible = false;
+    const EdgeInsets itemPadding = EdgeInsets.symmetric(vertical: 8);
+    bool isLoading = false;
+
+    if (!context.mounted) return;
+
+    CustomBottomSheet.show(
+      context,
+      title: LocaleKeys.add_password_to_your_account.tr(),
+      height: 350,
+      widget: (BuildContext sheetContext) => Center(
+        child: StatefulBuilder(
+          builder: (BuildContext context, setState) {
+            final TextTheme textTheme = context.textTheme;
+
+            return Form(
+              key: formKey,
+              child: Column(
+                children: <Widget>[
+                  // New password field
+                  Padding(
+                    padding: itemPadding,
+                    child: BorderlessTextField(
+                      controller: newPasswordController,
+                      isTextObscure: !isNewPasswordVisible,
+                      textInputAction: TextInputAction.next,
+                      onEditingComplete: () => FocusScope.of(
+                        context,
+                      ).requestFocus(confirmPasswordFocusNode),
+                      validator: (String? password) =>
+                          password == null ||
+                              password.length < 8 ||
+                              password.contains(RegExp(r'\s'))
+                          ? LocaleKeys
+                                .please_enter_a_password_that_is_not_less_than_8_characters
+                                .tr()
+                          : null,
+                      labelWidget: RichText(
+                        text: TextSpan(
+                          text: LocaleKeys.new_password.tr(),
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: kBlackColor900,
+                          ),
+                          children: <TextSpan>[
+                            TextSpan(
+                              text: ' *',
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: kRedColor,
+                              ),
                             ),
-                          );
+                          ],
+                        ),
+                      ),
+                      suffixWidget: GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            isNewPasswordVisible = !isNewPasswordVisible;
+                          });
                         },
+                        child: Icon(
+                          isNewPasswordVisible
+                              ? Icons.visibility
+                              : Icons.visibility_off,
+                          color: kBlackColor,
+                        ),
                       ),
                     ),
-                  ).then((value) async {
-                    // Update app settings to prevent showing the password sheet again.
-                    await GetIt.I<AppServices>().updateAppSettings(
-                      appSettings.copyWith(isPasswordSheetShown: true),
-                    );
-                  });
-                }
-              }
-            },
-          ),
-        );
+                  ),
+
+                  // Confirm password field
+                  Padding(
+                    padding: itemPadding,
+                    child: BorderlessTextField(
+                      controller: confirmPasswordController,
+                      isTextObscure: !isConfirmPasswordVisible,
+                      focusNode: confirmPasswordFocusNode,
+                      validator: (String? password) =>
+                          password != newPasswordController.text
+                          ? LocaleKeys.passwords_do_not_match.tr()
+                          : password == null ||
+                                password.length < 8 ||
+                                password.contains(RegExp(r'\s'))
+                          ? LocaleKeys
+                                .please_enter_a_password_that_is_not_less_than_8_characters
+                                .tr()
+                          : null,
+                      labelWidget: RichText(
+                        text: TextSpan(
+                          text: LocaleKeys.confirm_password.tr(),
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: kBlackColor900,
+                          ),
+                          children: <TextSpan>[
+                            TextSpan(
+                              text: ' *',
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: kRedColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      suffixWidget: GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            isConfirmPasswordVisible =
+                                !isConfirmPasswordVisible;
+                          });
+                        },
+                        child: Icon(
+                          isConfirmPasswordVisible
+                              ? Icons.visibility
+                              : Icons.visibility_off,
+                          color: kBlackColor,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+
+                  // Save button
+                  Padding(
+                    padding: itemPadding,
+                    child: IndicatorButton(
+                      text: LocaleKeys.confirm_by_otp.tr(),
+                      onLoadingText: LocaleKeys.confirming.tr(),
+                      isLoading: isLoading,
+                      onPressed: () async {
+                        if (formKey.currentState?.validate() ?? false) {
+                          setState(() => isLoading = true);
+
+                          await userRepository
+                              .sendOtp(
+                                dialCode: user.dialCode ?? '',
+                                phoneNumber: user.phoneNumber ?? '',
+                              )
+                              .then((
+                                Either<ApiException, Map<String, dynamic>>
+                                value,
+                              ) {
+                                value.fold(
+                                  (ApiException l) {
+                                    if (context.mounted) {
+                                      CustomSnackBar.error(
+                                        context,
+                                        message: l.message,
+                                      );
+                                    }
+                                  },
+                                  (Map<String, dynamic> data) async {
+                                    if (context.mounted) {
+                                      context.appRouter.push(
+                                        OtpRoute(
+                                          dialCode: user.dialCode ?? '',
+                                          phoneNumber: user.phoneNumber ?? '',
+                                          otp:
+                                              data['otp'] ?? data['code'] ?? '',
+                                          objectId: data['object_id'] ?? '',
+                                          verificationPurpose:
+                                              VerificationPurpose
+                                                  .updatePassword,
+                                          onOtpValidated: () async {
+                                            await userRepository
+                                                .updateUser(
+                                                  userId: user.id ?? '',
+                                                  password:
+                                                      newPasswordController
+                                                          .text,
+                                                )
+                                                .then((
+                                                  Either<ApiException, User>
+                                                  value,
+                                                ) {
+                                                  value.fold(
+                                                    (ApiException l) {
+                                                      if (context.mounted) {
+                                                        CustomSnackBar.error(
+                                                          context,
+                                                          message: l.message,
+                                                        );
+                                                      }
+                                                    },
+                                                    (User r) {
+                                                      if (context.mounted) {
+                                                        CustomSnackBar.successful(
+                                                          context,
+                                                          message: LocaleKeys
+                                                              .password_updated_successfully
+                                                              .tr(),
+                                                        );
+                                                        Navigator.of(
+                                                          context,
+                                                        ).pop();
+                                                      }
+                                                    },
+                                                  );
+                                                });
+                                            setState(() => isLoading = true);
+                                          },
+                                        ),
+                                      );
+                                    }
+                                  },
+                                );
+                              });
+                        }
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    ).then((value) async {
+      await GetIt.I<AppServices>().updateAppSettings(
+        appSettings.copyWith(isPasswordSheetShown: true),
+      );
+    });
+  }
+
+  Future<void> loadData() async {
+    try {
+      CountryHelper.getCountryCode();
+
+      // Skip initialization if services are already registered
+      if (GetIt.I.isRegistered<AppServices>() &&
+          GetIt.I.isRegistered<ApiBaseHelper>() &&
+          GetIt.I.isRegistered<CacheBase>()) {
+        return;
       }
+
+      // Step 1: Initialize core services and get auth settings
+      final ({
+        UserToken? activeToken,
+        ApiBaseHelper apiBaseHelper,
+        AuthSettings? authSettings,
+        CacheBase cacheBase,
+      })
+      coreServices = await _initializeCoreServices();
+      final AuthCache authCache = const AuthCache();
+
+      // Step 2: Create repositories for data fetching
+      final UserRepository userRepository = UserRepository(
+        apiBaseHelper: coreServices.apiBaseHelper,
+        userId: coreServices.authSettings?.activeUserId ?? '',
+        salonId: coreServices.authSettings?.activeSalonId ?? '',
+      );
+      final SalonRepository salonRepository = SalonRepository(
+        apiBaseHelper: coreServices.apiBaseHelper,
+        userId: coreServices.authSettings?.activeUserId ?? '',
+        salonId: coreServices.authSettings?.activeSalonId ?? '',
+      );
+
+      // Step 3: Load user and salon data
+      final ({Salon? salon, SalonSettings? salonSettings, User? user})
+      userData = await _loadUserAndSalonData(
+        userRepository: userRepository,
+        salonRepository: salonRepository,
+        authSettings: coreServices.authSettings,
+        activeToken: coreServices.activeToken,
+        apiBaseHelper: coreServices.apiBaseHelper,
+        authCache: authCache,
+      );
+
+      // Step 4: Create AppServices instance
+      final AppServicesImplementation appServices = AppServicesImplementation(
+        cacheBase: coreServices.cacheBase,
+        deviceId: kIsWeb ? null : await FlutterUdid.consistentUdid,
+        authSettings: coreServices.authSettings,
+        user: userData.user,
+        salon: userData.salon,
+        salonSettings: userData.salonSettings,
+      );
+
+      // Step 5: Register all dependencies
+      await _registerDependencies(
+        apiBaseHelper: coreServices.apiBaseHelper,
+        cacheBase: coreServices.cacheBase,
+        appServices: appServices,
+      );
+
+      // Step 6: Check for app updates after all services are ready
+      if (GetIt.I.isRegistered<AppUpdateService>() && context.mounted) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) {
+            GetIt.I<AppUpdateService>().checkForUpdateWhenReady();
+          }
+        });
+      }
+
+      // Step 7: Show "What's New" sheet if needed
+      final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
+      final AppSettings appSettings = userSettingsCubit.state.appSettings;
+      await _maybeShowWhatsNewSheet(appServices, appSettings);
+
+      // Step 8: Setup event sender
+      final EventSender eventSender = _setupEventSender(appServices);
+
+      // Step 9: Handle navigation based on app state
+      await _handleNavigation(
+        eventSender: eventSender,
+        appServices: appServices,
+      );
     } catch (e, s) {
       logger.e('Error occurred while loading data', error: e, stackTrace: s);
     }
+  }
+
+  /// Extracts the target path by removing the navigation_bar segment
+  String _extractTargetPath(String path) {
+    final List<String> segments = path
+        .split('/')
+        .where((String s) => s.isNotEmpty)
+        .toList();
+    segments.removeWhere(
+      (String segment) => segment == DeepLinks.navigationBar,
+    );
+    return segments.isEmpty ? '/' : '/${segments.join('/')}';
   }
 
   Future<void> routeToNextScreen({
     bool routeToOnboarding = false,
     bool isUserLoggedIn = false,
   }) async {
-    logger.i('Route to onboarding: ${widget.routeTo}');
+    logger.i('Route to next screen: ${widget.routeTo}');
     final String? routeTo = widget.routeTo;
+
     if (GetIt.I.isRegistered<EventSender>() &&
         GetIt.I.isRegistered<AppServices>()) {
       final EventSender eventSender = GetIt.I<EventSender>();
@@ -787,51 +874,70 @@ class _IntroViewState extends State<IntroView>
     }
 
     if ((routeTo?.length ?? 0) > 1) {
-      if (!routeTo!.contains(DeepLinks.navigationBar)) {
-        logger.i('Navigating to the next screen: $routeTo');
-        if (!context.mounted) {
-          return;
-        }
+      if (!context.mounted) {
+        return;
+      }
 
+      // Check if the route contains navigation_bar
+      if (routeTo!.contains(DeepLinks.navigationBar)) {
+        // Extract the actual target path without navigation_bar
+        final String targetPath = _extractTargetPath(routeTo);
+
+        logger.i('Deep link contains navigation_bar. Target path: $targetPath');
+
+        // Initialize NavigationBar first
         context.appRouter.replace(
           NavigationBarRoute(
             onInit: () {
-              logger.i('Navigating to the next screen: ${context.mounted}');
-              if (context.mounted && routeTo.isNotEmpty) {
-                context.appRouter.pushNamed(
-                  routeTo.startsWith('/') ? routeTo.substring(1) : routeTo,
-                  includePrefixMatches: true,
-                );
+              logger.i('NavigationBar initialized, navigating to: $targetPath');
+
+              if (!context.mounted) {
+                return;
+              }
+
+              // Navigate to the target route after navigation bar is ready
+              if (targetPath.isNotEmpty && targetPath != '/') {
+                // Use a small delay to ensure NavigationBar is fully initialized
+                Future.delayed(const Duration(milliseconds: 100), () {
+                  if (context.mounted) {
+                    final String cleanPath = targetPath;
+
+                    logger.i('Attempting to navigate to: $cleanPath');
+
+                    context.appRouter.navigateNamed(
+                      cleanPath,
+                      includePrefixMatches: true,
+                      onFailure: (NavigationFailure failure) {
+                        logger.e('Navigation failed: ${failure.toString()}');
+                      },
+                    );
+                  }
+                });
               }
             },
           ),
         );
       } else {
-        logger.i(
-          'Navigating to the next screen: ${routeTo.startsWith('/') ? routeTo.substring(1) : routeTo}',
+        // Direct navigation for non-navigation_bar routes
+        logger.i('Direct navigation to: $routeTo');
+
+        context.appRouter.replaceNamed(
+          routeTo,
+          includePrefixMatches: true,
+          onFailure: (NavigationFailure failure) {
+            logger.e(
+              'Failed to navigate to the next screen: ${failure.toString()}',
+            );
+            if (context.mounted) {
+              context.appRouter.replace(
+                isUserLoggedIn
+                    ? NavigationBarRoute() as PageRouteInfo
+                    : const LoginRoute(),
+              );
+            }
+          },
         );
       }
-
-      if (!context.mounted) {
-        return;
-      }
-
-      context.appRouter.replaceNamed(
-        routeTo,
-        includePrefixMatches: true,
-        onFailure: (NavigationFailure failure) {
-          logger.e(
-            'Failed to navigate to the next screen: ${failure.toString()}',
-          );
-          if (context.mounted) {
-            context.appRouter.replace(
-              isUserLoggedIn
-                  ? NavigationBarRoute() as PageRouteInfo
-                  : const LoginRoute(),
-            );
-          }
-        },
-      );
     } else {
       if (!context.mounted) {
         return;
@@ -887,19 +993,9 @@ class _IntroViewState extends State<IntroView>
                     Text(LocaleKeys.app_version.tr(), style: versionTitleStyle),
 
                     // Version number
-                    FutureBuilder<PackageInfo>(
-                      future: PackageInfo.fromPlatform(),
-                      builder:
-                          (
-                            BuildContext context,
-                            AsyncSnapshot<PackageInfo> snapshot,
-                          ) => snapshot.hasData
-                          ? Text(
-                              snapshot.data!.version,
-                              style: versionTitleStyle,
-                            )
-                          : kEmptyWidget,
-                    ),
+                    appVersion != null
+                        ? Text(appVersion ?? '', style: versionTitleStyle)
+                        : kEmptyWidget,
                   ],
                 ),
               ),

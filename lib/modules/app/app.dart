@@ -9,11 +9,12 @@ import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 // import 'package:in_app_update/in_app_update.dart';
 import 'package:responsive_framework/responsive_framework.dart';
-import 'package:salon_template/services/app_update_service.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_material_localizations_delegate.dart';
 import 'package:salon_template/helper/deeplink_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/observer/global_navigation_observer.dart';
+import 'package:salon_template/services/app_update_service.dart';
 import 'package:salon_template/themes/app_theme.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
@@ -90,9 +91,16 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    final List<LocalizationsDelegate<dynamic>> localizationDelegate =
-        List<LocalizationsDelegate<dynamic>>.from(context.localizationDelegates)
-          ..add(CountryLocalizations.delegate);
+    // Add Material and Cupertino delegates with fallback support for custom locales
+    final List<LocalizationsDelegate<dynamic>> localizationDelegates =
+        <LocalizationsDelegate>[
+          const FallbackMaterialLocalizationsDelegate(),
+          const FallbackCupertinoLocalizationsDelegate(),
+          const FallbackWidgetsLocalizationsDelegate(),
+          ...context.localizationDelegates,
+          const TypedLocaleDelegate(),
+          CountryLocalizations.delegate,
+        ];
 
     return ToastificationWrapper(
       child: MaterialApp.router(
@@ -101,8 +109,7 @@ class _MyAppState extends State<MyApp> {
         // returns to the app after it has been killed while running in the
         // background.
         restorationScopeId: null,
-        localizationsDelegates: localizationDelegate
-          ..add(const TypedLocaleDelegate()),
+        localizationsDelegates: localizationDelegates,
         supportedLocales: context.supportedLocales,
         locale: context.locale,
         debugShowCheckedModeBanner: false,
@@ -140,58 +147,54 @@ class _MyAppState extends State<MyApp> {
           deepLinkBuilder: (PlatformDeepLink deepLink) =>
               DeeplinkHandler.handleDeeplink(deepLink),
         ),
-        builder: (BuildContext context, Widget? child) =>
-            Container(
-              color: Theme.of(context).scaffoldBackgroundColor,
-              child: ResponsiveBreakpoints.builder(
-                child: MaxWidthBox(
-                  maxWidth: 1920,
-                  child: Builder(
-                    builder: (BuildContext context) => ResponsiveScaledBox(
-                      width: ResponsiveValue<double?>(
-                        context,
-                        conditionalValues: <Condition<double?>>[
-                          const Condition<double?>.equals(
-                            name: MOBILE,
-                            value: 450,
-                          ),
-                          const Condition<double?>.between(
-                            start: 451,
-                            end: 800,
-                            value: 800,
-                          ),
-                          const Condition<double?>.between(
-                            start: 801,
-                            end: 1200,
-                            value: 1200,
-                          ),
-                          const Condition<double?>.between(
-                            start: 1201,
-                            end: 1920,
-                            value: 1920,
-                          ),
-                          const Condition<double?>.largerThan(
-                            name: '4K',
-                            value: 1920,
-                          ),
-                        ],
-                      ).value,
-                      child: BouncingScrollWrapper.builder(
-                        context,
-                        child!,
-                        dragWithMouse: kIsWeb ? true : false,
+        builder: (BuildContext context, Widget? child) => Container(
+          color: Theme.of(context).scaffoldBackgroundColor,
+          child: ResponsiveBreakpoints.builder(
+            child: MaxWidthBox(
+              maxWidth: 1920,
+              child: Builder(
+                builder: (BuildContext context) => ResponsiveScaledBox(
+                  width: ResponsiveValue<double?>(
+                    context,
+                    conditionalValues: <Condition<double?>>[
+                      const Condition<double?>.equals(name: MOBILE, value: 450),
+                      const Condition<double?>.between(
+                        start: 451,
+                        end: 800,
+                        value: 800,
                       ),
-                    ),
+                      const Condition<double?>.between(
+                        start: 801,
+                        end: 1200,
+                        value: 1200,
+                      ),
+                      const Condition<double?>.between(
+                        start: 1201,
+                        end: 1920,
+                        value: 1920,
+                      ),
+                      const Condition<double?>.largerThan(
+                        name: '4K',
+                        value: 1920,
+                      ),
+                    ],
+                  ).value,
+                  child: BouncingScrollWrapper.builder(
+                    context,
+                    child!,
+                    dragWithMouse: kIsWeb ? true : false,
                   ),
                 ),
-                breakpoints: <Breakpoint>[
-                  const Breakpoint(start: 0, end: 450, name: MOBILE),
-                  const Breakpoint(start: 451, end: 800, name: TABLET),
-                  const Breakpoint(start: 801, end: 1920, name: DESKTOP),
-                  const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
-                ],
               ),
             ),
+            breakpoints: <Breakpoint>[
+              const Breakpoint(start: 0, end: 450, name: MOBILE),
+              const Breakpoint(start: 451, end: 800, name: TABLET),
+              const Breakpoint(start: 801, end: 1920, name: DESKTOP),
+              const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
+            ],
+          ),
+        ),
       ),
     );
   }

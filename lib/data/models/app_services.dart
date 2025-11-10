@@ -1,5 +1,8 @@
 import 'package:dartz/dartz.dart';
+import 'package:event_tracker/data/analytics_provider.dart';
 import 'package:event_tracker/helper/event_sender.dart';
+import 'package:event_tracker/providers/mixpanel_provider.dart';
+import 'package:event_tracker/providers/posthog_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -262,8 +265,14 @@ class AppServicesImplementation extends AppServices {
     } else {
       GetIt.I.registerSingleton<EventSender>(
         EventSender(
-          postHogApiKey: Env.postHogApiKey,
-          postHogHost: Env.postHogHost,
+          providers: <AnalyticsProvider>[
+            MixpanelProvider(token: Env.mixpanelToken),
+            PostHogProvider(
+              apiKey: Env.postHogApiKey,
+              host: Env.postHogHost,
+              debug: kDebugMode,
+            ),
+          ],
           flavor: flavor.name,
           userId: user.id,
           userProperties: <String, Object>{
@@ -273,6 +282,10 @@ class AppServicesImplementation extends AppServices {
             'environment': flavor.name,
           },
           deviceId: deviceId,
+          currentPathGetter: () {
+            final String currentPath = globalAppRouter.currentPath;
+            return currentPath.split('/').last;
+          },
         ),
       );
     }

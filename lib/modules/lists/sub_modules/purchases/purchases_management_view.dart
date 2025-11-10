@@ -25,6 +25,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/cubit/purchases_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/purchase_card.dart';
 import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
@@ -473,77 +474,21 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                             .spaceBetween,
                                                     children: <Widget>[
                                                       // Date
-                                                      Column(
-                                                        mainAxisSize:
-                                                            MainAxisSize.min,
-                                                        crossAxisAlignment:
-                                                            CrossAxisAlignment
-                                                                .start,
-                                                        children: <Widget>[
-                                                          // Day name
-                                                          Text(
-                                                            firstPurchase
-                                                                .boughtAt
-                                                                .getDayName(
+                                                      Text(
+                                                        firstPurchase.boughtAt
+                                                            .formatDateWithRelativeInfo(
+                                                              dateFormat:
+                                                                  dateFormat,
+                                                              languageCode:
                                                                   languageCode,
-                                                                ),
-                                                            style: textTheme
-                                                                .titleMedium
-                                                                ?.copyWith(
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w500,
-                                                                ),
-                                                          ),
-
-                                                          // Date
-                                                          RichText(
-                                                            text: TextSpan(
-                                                              style: textTheme
-                                                                  .bodyLarge
-                                                                  ?.copyWith(
-                                                                    color:
-                                                                        kGrayColor500,
-                                                                  ),
-                                                              children: <InlineSpan>[
-                                                                // Hijri date
-                                                                TextSpan(
-                                                                  text:
-                                                                      '${firstPurchase.boughtAt.getHijriDate(dateFormat: dateFormat, languageCode: languageCode)} ${LocaleKeys.hijri.tr()}',
-                                                                ),
-
-                                                                const TextSpan(
-                                                                  text: ' - ',
-                                                                ),
-
-                                                                // Gregorian date
-                                                                WidgetSpan(
-                                                                  child: Text(
-                                                                    firstPurchase
-                                                                        .boughtAt
-                                                                        .formatDate(
-                                                                          dateFormat:
-                                                                              dateFormat,
-                                                                        ),
-                                                                    style: textTheme
-                                                                        .bodyLarge
-                                                                        ?.copyWith(
-                                                                          color:
-                                                                              kGrayColor500,
-                                                                        ),
-                                                                    textDirection:
-                                                                        TextDirection
-                                                                            .ltr,
-                                                                  ),
-                                                                ),
-                                                                TextSpan(
-                                                                  text:
-                                                                      ' ${LocaleKeys.gregorian.tr()}',
-                                                                ),
-                                                              ],
                                                             ),
-                                                          ),
-                                                        ],
+                                                        style: textTheme
+                                                            .titleMedium
+                                                            ?.copyWith(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w500,
+                                                            ),
                                                       ),
 
                                                       // Numbers of purchases in this day

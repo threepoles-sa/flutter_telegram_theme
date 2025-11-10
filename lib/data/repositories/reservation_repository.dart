@@ -779,12 +779,13 @@ class ReservationRepository extends AbstractRepository {
   ///
   /// Returns new instance of the client with the id.
   Future<Either<ApiException, Client>> createClient(Client client) async {
+    final String endpoint = Endpoints.customers;
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
-            endpoint: Endpoints.customers,
+            endpoint: endpoint,
             body: FormData.fromMap(<String, dynamic>{
-              'name': client.name,
+              if (client.name.isNotBlank) 'nickname': client.name,
               'mobile_number': client.phoneNumber,
               'mobile_country_code': client.dialCode,
             }),
@@ -798,10 +799,7 @@ class ReservationRepository extends AbstractRepository {
       }
 
       return Left<ApiException, Client>(
-        UnknownException(
-          message: 'Failed to create client',
-          url: ordersEndpoint,
-        ),
+        UnknownException(message: 'Failed to create client', url: endpoint),
       );
     } on ApiException catch (error, stackTrace) {
       logger.e('Create client error', error: error, stackTrace: stackTrace);
@@ -809,7 +807,7 @@ class ReservationRepository extends AbstractRepository {
     } catch (error, stackTrace) {
       logger.e('Create client error', error: error, stackTrace: stackTrace);
       return Left<ApiException, Client>(
-        UnknownException(message: error.toString(), url: ordersEndpoint),
+        UnknownException(message: error.toString(), url: endpoint),
       );
     }
   }
@@ -817,6 +815,8 @@ class ReservationRepository extends AbstractRepository {
   /// Get all clients.
   Future<Either<ApiException, List<Client>>> getClients({
     String? userId,
+    String? name,
+    String? phoneNumber,
   }) async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
@@ -830,7 +830,11 @@ class ReservationRepository extends AbstractRepository {
             endpoint: userId == null
                 ? Endpoints.customers
                 : '${Endpoints.customers}/$userId',
-            queryParameters: <String, dynamic>{AppStrings.perPage: 10000},
+            queryParameters: <String, dynamic>{
+              AppStrings.perPage: 100,
+              if (name != null) 'nickname': name,
+              if (phoneNumber != null) 'mobile': phoneNumber,
+            },
           )
           .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 

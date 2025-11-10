@@ -23,71 +23,77 @@ final class Env {
   }
 
   static String get sentryUrl => _get(
-        dev: () => EnvDev.sentryUrl,
-        staging: () => EnvStaging.sentryUrl,
-        prod: () => EnvProd.sentryUrl,
-      );
+    dev: () => EnvDev.sentryUrl,
+    staging: () => EnvStaging.sentryUrl,
+    prod: () => EnvProd.sentryUrl,
+  );
 
   static String get apiUrl => _get(
-        dev: () => EnvDev.apiUrl,
-        staging: () => EnvStaging.apiUrl,
-        prod: () => EnvProd.apiUrl,
-      );
+    dev: () => EnvDev.apiUrl,
+    staging: () => EnvStaging.apiUrl,
+    prod: () => EnvProd.apiUrl,
+  );
 
   static String get oneSignalKey => _get(
-        dev: () => EnvDev.oneSignalKey,
-        staging: () => EnvStaging.oneSignalKey,
-        prod: () => EnvProd.oneSignalKey,
-      );
+    dev: () => EnvDev.oneSignalKey,
+    staging: () => EnvStaging.oneSignalKey,
+    prod: () => EnvProd.oneSignalKey,
+  );
 
   static String get googleMapsApiKey => _get(
-        dev: () => EnvDev.googleMapsApiKey,
-        staging: () => EnvStaging.googleMapsApiKey,
-        prod: () => EnvProd.googleMapsApiKey,
-      );
+    dev: () => EnvDev.googleMapsApiKey,
+    staging: () => EnvStaging.googleMapsApiKey,
+    prod: () => EnvProd.googleMapsApiKey,
+  );
 
   static String get googleMapsPlacesKeyAndroid => _get(
-        dev: () => EnvDev.googleMapsPlacesKeyAndroid,
-        staging: () => EnvStaging.googleMapsPlacesKeyAndroid,
-        prod: () => EnvProd.googleMapsPlacesKeyAndroid,
-      );
+    dev: () => EnvDev.googleMapsPlacesKeyAndroid,
+    staging: () => EnvStaging.googleMapsPlacesKeyAndroid,
+    prod: () => EnvProd.googleMapsPlacesKeyAndroid,
+  );
 
   static String get googleMapsPlacesKeyWeb => _get(
-        dev: () => EnvDev.googleMapsPlacesKeyWeb,
-        staging: () => EnvStaging.googleMapsPlacesKeyWeb,
-        prod: () => EnvProd.googleMapsPlacesKeyWeb,
-      );
+    dev: () => EnvDev.googleMapsPlacesKeyWeb,
+    staging: () => EnvStaging.googleMapsPlacesKeyWeb,
+    prod: () => EnvProd.googleMapsPlacesKeyWeb,
+  );
 
   static int get googleCloudProjectNumber => _get(
-        dev: () => EnvDev.googleCloudProjectNumber,
-        staging: () => EnvStaging.googleCloudProjectNumber,
-        prod: () => EnvProd.googleCloudProjectNumber,
-      );
+    dev: () => EnvDev.googleCloudProjectNumber,
+    staging: () => EnvStaging.googleCloudProjectNumber,
+    prod: () => EnvProd.googleCloudProjectNumber,
+  );
 
   static String get postHogApiKey => _get(
-        dev: () => EnvDev.postHogApiKey,
-        staging: () => EnvStaging.postHogApiKey,
-        prod: () => EnvProd.postHogApiKey,
-      );
+    dev: () => EnvDev.postHogApiKey,
+    staging: () => EnvStaging.postHogApiKey,
+    prod: () => EnvProd.postHogApiKey,
+  );
 
   static String get postHogHost => _get(
-        dev: () => EnvDev.postHogHost,
-        staging: () => EnvStaging.postHogHost,
-        prod: () => EnvProd.postHogHost,
-      );
+    dev: () => EnvDev.postHogHost,
+    staging: () => EnvStaging.postHogHost,
+    prod: () => EnvProd.postHogHost,
+  );
+
+  static String get mixpanelToken => _get(
+    dev: () => EnvDev.mixpanelToken,
+    staging: () => EnvStaging.mixpanelToken,
+    prod: () => EnvProd.mixpanelToken,
+  );
 
   // Feedback Environment
   static String get feedbackApiUrl => _get(
-        dev: () => EnvDev.feedbackApiUrl,
-        staging: () => EnvStaging.feedbackApiUrl,
-        prod: () => EnvProd.feedbackApiUrl,
-      );
+    dev: () => EnvDev.feedbackApiUrl,
+    staging: () => EnvStaging.feedbackApiUrl,
+    prod: () => EnvProd.feedbackApiUrl,
+  );
 
   static String get feedbackApiKey => _get(
-        dev: () => EnvDev.feedbackApiKey,
-        staging: () => EnvStaging.feedbackApiKey,
-        prod: () => EnvProd.feedbackApiKey,
-      );
+    dev: () => EnvDev.feedbackApiKey,
+    staging: () => EnvStaging.feedbackApiKey,
+    prod: () => EnvProd.feedbackApiKey,
+  );
 
   //
   // @EnviedField(varName: 'GEOCODING_KEY')

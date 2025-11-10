@@ -3,12 +3,12 @@ import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
+import 'package:flutter/src/services/text_formatter.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/locale_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -16,19 +16,21 @@ import 'package:salon_template/helper/auth_helper.dart';
 import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/modules/authentication/login/cubit/login_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/services/country_preferences_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/language_selector_dropdown.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
 @RoutePage()
@@ -217,7 +219,12 @@ class _LoginViewState extends State<LoginView> {
                           enabled: !state.loginStatus.isLoading,
                           keyboardType: TextInputType.phone,
                           maxLength: selectedCountrySettings?.maxLength ?? 0,
-                          inputFormatters: kPhoneNumberFormatter,
+                          inputFormatters: <TextInputFormatter>[
+                            ...kPhoneNumberFormatter,
+                            PhonePasteFormatter(
+                              dialCode: state.selectedCountry.phoneCode,
+                            ),
+                          ],
                           labelWidget: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
@@ -325,7 +332,6 @@ class _LoginViewState extends State<LoginView> {
                   builder: (BuildContext context, LoginState state) =>
                       IndicatorButton(
                         text: LocaleKeys.login_short.tr(),
-                        onLoadingText: LocaleKeys.logging_in.tr(),
                         isLoading: state.loginStatus.isLoading,
                         onPressed: () async => login(context, state),
                       ),
@@ -350,37 +356,17 @@ class _LoginViewState extends State<LoginView> {
               const Spacer(),
 
               // Change app language
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () async {
-                  currentLocale = currentLocale.reversedLocale;
-
+              SimpleLanguageSelector(
+                selectedLanguageCode: currentLocale.languageCode,
+                onLanguageChanged: (String languageCode) async {
+                  setState(() {
+                    currentLocale = Locale(languageCode);
+                  });
                   await LanguageHelper.updateLanguage(
                     context: context,
-                    languageCode: currentLocale.languageCode,
+                    languageCode: languageCode,
                   );
                 },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 6),
-                      child: Text(
-                        LocaleKeys.another_locale.tr(),
-                        style: textTheme.bodyLarge,
-                      ),
-                    ),
-
-                    // Locale icon
-                    Text(
-                      Country.parse(
-                        currentLocale.reversedLocale.isArabic ? 'SA' : 'US',
-                      ).flagEmoji,
-                      style: const TextStyle(fontSize: 20),
-                    ),
-                  ],
-                ),
               ),
               kVerticalSpace,
               kVerticalSpace,

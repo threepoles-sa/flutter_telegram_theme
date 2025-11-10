@@ -29,12 +29,10 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/cubit/specialist_editing_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/services/country_preferences_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/custom_tooltip.dart';
@@ -45,7 +43,10 @@ import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/app_permission_helper.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
+import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
 class SpecialistEditingView extends StatefulWidget {
@@ -724,7 +725,14 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                 0,
                                             autoHideSuffix: true,
                                             inputFormatters:
-                                                kPhoneNumberFormatter,
+                                                <TextInputFormatter>[
+                                                  ...kPhoneNumberFormatter,
+                                                  PhonePasteFormatter(
+                                                    dialCode: state
+                                                        .selectedCountry
+                                                        .phoneCode,
+                                                  ),
+                                                ],
                                             isFocused:
                                                 state.currentFocusNode ==
                                                 'phone',

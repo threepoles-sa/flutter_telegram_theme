@@ -20,11 +20,11 @@ import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/modules/app/app.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
-import 'package:salon_template/services/country_preferences_service.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/hive/hive_registrar.g.dart' as sharik_hive;
 import 'package:three_poles_core_app/data/models/enums/flavor.dart';
+import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/language_resolver_initializer.dart';
 
 /// The main entry point of the application.
@@ -94,7 +94,7 @@ void main() async {
     DefaultAssetBundle(
       bundle: SentryAssetBundle(),
       child: EasyLocalization(
-        supportedLocales: const <Locale>[kArLocale, kEnLocale],
+        supportedLocales: kSupportedLocales,
         fallbackLocale: kEnLocale,
         path: 'assets/translations',
         child: LanguageResolverInitializer(child: MyApp(appRouter: appRouter)),
