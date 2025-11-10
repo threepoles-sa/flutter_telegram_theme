@@ -388,7 +388,12 @@ class _ProductsState extends State<Products> {
                     ),
                     Center(
                       child: Padding(
-                        padding: const EdgeInsets.only(bottom: 8.0, top: 16),
+                        padding: const EdgeInsets.only(
+                          bottom: 8.0,
+                          top: 16,
+                          left: 16,
+                          right: 16,
+                        ),
                         child: Text(
                           LocaleKeys.there_are_no_products_currently.tr(),
                           style: textTheme.headlineSmall?.copyWith(
@@ -398,10 +403,13 @@ class _ProductsState extends State<Products> {
                       ),
                     ),
                     Center(
-                      child: Text(
-                        LocaleKeys.no_products_have_been_added.tr(),
-                        style: textTheme.titleMedium?.copyWith(
-                          color: kDarkWhiteColor500,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                        child: Text(
+                          LocaleKeys.no_products_have_been_added.tr(),
+                          style: textTheme.titleMedium?.copyWith(
+                            color: kDarkWhiteColor500,
+                          ),
                         ),
                       ),
                     ),
