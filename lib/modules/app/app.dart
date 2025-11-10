@@ -18,6 +18,7 @@ import 'package:salon_template/services/app_update_service.dart';
 import 'package:salon_template/themes/app_theme.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
+import 'package:world_countries/world_countries.dart';
 
 /// The Widget that configures your application.
 class MyApp extends StatefulWidget {
@@ -93,10 +94,11 @@ class _MyAppState extends State<MyApp> {
     // Add Material and Cupertino delegates with fallback support for custom locales
     final List<LocalizationsDelegate<dynamic>> localizationDelegates =
         <LocalizationsDelegate>[
-          ...context.localizationDelegates,
           const FallbackMaterialLocalizationsDelegate(),
           const FallbackCupertinoLocalizationsDelegate(),
           const FallbackWidgetsLocalizationsDelegate(),
+          ...context.localizationDelegates,
+          const TypedLocaleDelegate(),
           CountryLocalizations.delegate,
         ];
 

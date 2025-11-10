@@ -12,18 +12,17 @@ class FallbackMaterialLocalizationsDelegate
   const FallbackMaterialLocalizationsDelegate();
 
   @override
-  bool isSupported(Locale locale) => true; // Support all locales
+  bool isSupported(Locale locale) {
+    // Only handle locales that are NOT supported by GlobalMaterialLocalizations
+    // Check if the locale is one of the unsupported ones
+    const List<String> unsupportedLocales = <String>['ceb'];
+    return unsupportedLocales.contains(locale.languageCode);
+  }
 
   @override
   Future<MaterialLocalizations> load(Locale locale) async {
-    // Try to load the locale-specific MaterialLocalizations
-    // If it fails, fall back to English
-    try {
-      return await GlobalMaterialLocalizations.delegate.load(locale);
-    } catch (e) {
-      // Fallback to English for unsupported locales
-      return GlobalMaterialLocalizations.delegate.load(const Locale('en'));
-    }
+    // Fallback to English for unsupported locales
+    return GlobalMaterialLocalizations.delegate.load(const Locale('en'));
   }
 
   @override
@@ -37,18 +36,16 @@ class FallbackCupertinoLocalizationsDelegate
   const FallbackCupertinoLocalizationsDelegate();
 
   @override
-  bool isSupported(Locale locale) => true; // Support all locales
+  bool isSupported(Locale locale) {
+    // Only handle locales that are NOT supported by GlobalCupertinoLocalizations
+    const List<String> unsupportedLocales = <String>['ceb'];
+    return unsupportedLocales.contains(locale.languageCode);
+  }
 
   @override
   Future<CupertinoLocalizations> load(Locale locale) async {
-    // Try to load the locale-specific CupertinoLocalizations
-    // If it fails, fall back to English
-    try {
-      return await GlobalCupertinoLocalizations.delegate.load(locale);
-    } catch (e) {
-      // Fallback to English for unsupported locales
-      return GlobalCupertinoLocalizations.delegate.load(const Locale('en'));
-    }
+    // Fallback to English for unsupported locales
+    return GlobalCupertinoLocalizations.delegate.load(const Locale('en'));
   }
 
   @override
@@ -62,18 +59,16 @@ class FallbackWidgetsLocalizationsDelegate
   const FallbackWidgetsLocalizationsDelegate();
 
   @override
-  bool isSupported(Locale locale) => true; // Support all locales
+  bool isSupported(Locale locale) {
+    // Only handle locales that are NOT supported by GlobalWidgetsLocalizations
+    const List<String> unsupportedLocales = <String>['ceb'];
+    return unsupportedLocales.contains(locale.languageCode);
+  }
 
   @override
   Future<WidgetsLocalizations> load(Locale locale) async {
-    // Try to load the locale-specific WidgetsLocalizations
-    // If it fails, fall back to English
-    try {
-      return await GlobalWidgetsLocalizations.delegate.load(locale);
-    } catch (e) {
-      // Fallback to English for unsupported locales
-      return GlobalWidgetsLocalizations.delegate.load(const Locale('en'));
-    }
+    // Fallback to English for unsupported locales
+    return GlobalWidgetsLocalizations.delegate.load(const Locale('en'));
   }
 
   @override

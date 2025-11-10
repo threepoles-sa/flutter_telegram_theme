@@ -132,7 +132,7 @@ class _AppSettingsViewState extends State<AppSettingsView> {
               (Currency currency) => DropdownItem<Currency>(
                 value: currency,
                 label:
-                    '${currency.code} ${context.maybeLocale?.currencyTranslations[currency] ?? ''}',
+                    '${currency.code} ${context.maybeLocale?.currencyTranslations[currency] ?? currency.name}',
               ),
             )
             .toList(),
