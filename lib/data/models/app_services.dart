@@ -281,7 +281,6 @@ class AppServicesImplementation extends AppServices {
             'phone_number': fullPhoneNumber,
             'environment': flavor.name,
           },
-          deviceId: deviceId,
           currentPathGetter: () {
             final String currentPath = globalAppRouter.currentPath;
             return currentPath.split('/').last;
