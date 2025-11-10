@@ -391,8 +391,14 @@ class _IntroViewState extends State<IntroView>
   EventSender _setupEventSender(AppServicesImplementation? appServices) {
     if (!GetIt.I.isRegistered<EventSender>()) {
       final EventSender eventSender = EventSender(
-        postHogApiKey: Env.postHogApiKey,
-        postHogHost: Env.postHogHost,
+        providers: <AnalyticsProvider>[
+          MixpanelProvider(token: Env.mixpanelToken),
+          PostHogProvider(
+            apiKey: Env.postHogApiKey,
+            host: Env.postHogHost,
+            debug: kDebugMode,
+          ),
+        ],
         flavor: flavor.name,
         deviceId: appServices?.deviceId ?? '',
         userId: appServices?.user?.id ?? '',
