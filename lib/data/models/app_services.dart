@@ -1,8 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:event_tracker/data/analytics_provider.dart';
 import 'package:event_tracker/helper/event_sender.dart';
-import 'package:event_tracker/providers/mixpanel_provider.dart';
-import 'package:event_tracker/providers/posthog_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -22,6 +20,8 @@ import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
+import 'package:salon_template/services/event_providers/mixpanel_provider.dart';
+import 'package:salon_template/services/event_providers/posthog_provider.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
