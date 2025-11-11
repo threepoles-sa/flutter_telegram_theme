@@ -131,6 +131,8 @@ dependencies:
   device_region: ^1.4.0
   flutter_terminal_sdk:
     path: ../flutter-terminal-sdk
+  mixpanel_flutter: ^2.4.4
+  posthog_flutter: ^5.6.0
 
   # Core
   three_poles_core_app:
@@ -183,7 +185,6 @@ flutter_launcher_icons:
   adaptive_icon_background: "#ffffff"
   adaptive_icon_foreground: "assets/images/Shareek_Light.png"
   adaptive_icon_monochrome: "assets/images/Shareek_Light.png"
-
 
 flutter:
   uses-material-design: true

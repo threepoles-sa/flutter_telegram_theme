@@ -1606,7 +1606,7 @@ packages:
     source: hosted
     version: "0.0.9+1"
   mixpanel_flutter:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: mixpanel_flutter
       sha256: "0ecd870cceed1cf4600c403e5544b88efa65b8fd3f30fad679702d1ae9e0ac15"
@@ -1985,13 +1985,13 @@ packages:
     source: hosted
     version: "6.0.3"
   posthog_flutter:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: posthog_flutter
-      sha256: c6fd0bd1a5562e999367f4770df67a9fde61b05ce80ebfb2410d71885e9f2aa8
+      sha256: "98ee15a00b1d963462e65f13531d03f67033795181b25a53c56a0e83cd9d2cdd"
       url: "https://pub.dev"
     source: hosted
-    version: "5.6.0"
+    version: "5.9.0"
   pretty_dio_logger:
     dependency: "direct dev"
     description:
@@ -2584,10 +2584,10 @@ packages:
     dependency: transitive
     description:
       name: toastification
-      sha256: "4d97fbfa463dfe83691044cba9f37cb185a79bb9205cfecb655fa1f6be126a13"
+      sha256: "69db2bff425b484007409650d8bcd5ed1ce2e9666293ece74dcd917dacf23112"
       url: "https://pub.dev"
     source: hosted
-    version: "2.3.0"
+    version: "3.0.3"
   tuple:
     dependency: transitive
     description:
