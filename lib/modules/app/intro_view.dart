@@ -141,11 +141,11 @@ class _IntroViewState extends State<IntroView>
         });
       }
       final String? oldVersion = appSettings.appVersion;
-      final String newVersion = packageInfo.version;
+      final String currentVersion = packageInfo.version;
 
       // If versions differ, attempt to fetch remote 'What's New' widgets first.
       final bool versionsDiffer =
-          oldVersion != null && oldVersion != newVersion;
+          oldVersion != null && oldVersion != currentVersion;
 
       if (versionsDiffer) {
         final WhatsNewRepository repo = WhatsNewRepository(
@@ -179,13 +179,25 @@ class _IntroViewState extends State<IntroView>
             });
             // Persist the new version in app settings so the sheet won't show again
             final AppSettings updated = appSettings.copyWith(
-              appVersion: newVersion,
+              appVersion: currentVersion,
             );
             if (appServices != null) {
               await appServices.updateAppSettings(updated);
             }
           }
         });
+      }
+
+      // If oldVersion is null (first launch), just store the current version
+      // to avoid showing "What's New" on first install.
+      // Also to show "What's New" to the next time the app is updated.
+      if (oldVersion == null) {
+        final AppSettings updated = appSettings.copyWith(
+          appVersion: currentVersion,
+        );
+        if (appServices != null) {
+          await appServices.updateAppSettings(updated);
+        }
       }
     } catch (e, s) {
       logger.e('Failed to show Whats New sheet', error: e, stackTrace: s);
