@@ -57,14 +57,18 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
   final AppServices appServices = GetIt.I.get<AppServices>();
 
   final ShareekEventTags _eventTags = ShareekEventTags.instance;
-  final EventSender? _eventSender =
-      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+  final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
+      ? GetIt.I<EventSender>()
+      : null;
   late User currentUser;
   late Salon salon;
-  final EdgeInsetsGeometry rowPadding =
-      const EdgeInsets.symmetric(vertical: 8, horizontal: 12);
-  final EdgeInsetsGeometry cardPadding =
-      const EdgeInsets.symmetric(vertical: 12);
+  final EdgeInsetsGeometry rowPadding = const EdgeInsets.symmetric(
+    vertical: 8,
+    horizontal: 12,
+  );
+  final EdgeInsetsGeometry cardPadding = const EdgeInsets.symmetric(
+    vertical: 12,
+  );
 
   late PurchasesRepository purchasesRepository;
   late UserRepository userRepository;
@@ -87,10 +91,10 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
   }
 
   bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
-        action: FunctionAction.other,
-        showSheet: true,
-        context: context,
-      );
+    action: FunctionAction.other,
+    showSheet: true,
+    context: context,
+  );
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
@@ -98,9 +102,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(LocaleKeys.invoice_summary.tr()),
-        ),
+        appBar: AppBar(title: Text(LocaleKeys.invoice_summary.tr())),
         body: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
             BlocProvider<PurchaseDetailsCubit>(
@@ -113,22 +115,18 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
               value: GetIt.I<UserSettingsCubit>(),
             ),
           ],
-          child: BlocSelector<UserSettingsCubit, UserSettingsState,
-              Tuple3<String, String, Currency?>>(
+          child: BlocSelector<UserSettingsCubit, UserSettingsState, Tuple3<String, String, Currency?>>(
             selector: (UserSettingsState state) =>
                 Tuple3<String, String, Currency?>(
-              state.userPreferences.timeFormat,
-              state.userPreferences.dateFormat,
-              state.salonSettings?.currency,
-            ),
-            builder: (
-              BuildContext context,
-              Tuple3<String, String, Currency?> settings,
-            ) {
+                  state.userPreferences.timeFormat,
+                  state.userPreferences.dateFormat,
+                  state.salonSettings?.currency,
+                ),
+            builder: (BuildContext context, Tuple3<String, String, Currency?> settings) {
               final String timeFormat = settings.value1;
               final String dateFormat = settings.value2;
-              final String currency =
-                  settings.value3?.code ?? '';
+              final String currency = settings.value3?.code ?? '';
+              final String languageCode = context.languageCode;
 
               return BlocBuilder<PurchaseDetailsCubit, PurchaseDetailsState>(
                 builder: (BuildContext context, PurchaseDetailsState state) {
@@ -154,17 +152,18 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                       purchase.paymentMethod.isCashAndCredit;
 
                   // Beneficiary variables
-                  final String beneficiaryName =
-                      beneficiary.role.isAdmin ? salon.name : beneficiary.name;
+                  final String beneficiaryName = beneficiary.role.isAdmin
+                      ? salon.name
+                      : beneficiary.name;
                   final String beneficiaryPhoneNumber =
                       beneficiary.fullPhoneNumber.formatPhoneNumber;
                   final dynamic beneficiaryImagePath = beneficiary.role.isAdmin
                       ? salon.imagePath.isBlank
-                          ? kPersonPlaceholder.image
-                          : salon.imagePath ?? ''
+                            ? kPersonPlaceholder.image
+                            : salon.imagePath ?? ''
                       : beneficiary.imgUrl.isBlank
-                          ? kPersonPlaceholder.image
-                          : beneficiary.imgUrl ?? '';
+                      ? kPersonPlaceholder.image
+                      : beneficiary.imgUrl ?? '';
 
                   // badge variables
                   Color badgeColor = kLightGreenColor;
@@ -212,10 +211,10 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                       backgroundColor: kWhiteColor200,
                                       backgroundImage:
                                           beneficiaryImagePath is ImageProvider
-                                              ? beneficiaryImagePath
-                                              : CachedNetworkImageProvider(
-                                                  beneficiaryImagePath,
-                                                ),
+                                          ? beneficiaryImagePath
+                                          : CachedNetworkImageProvider(
+                                              beneficiaryImagePath,
+                                            ),
                                     ),
                                   ),
                                   Column(
@@ -293,8 +292,8 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                         Padding(
                                           padding:
                                               const EdgeInsetsDirectional.only(
-                                            start: 6,
-                                          ),
+                                                start: 6,
+                                              ),
                                           child: Text(
                                             badgeString,
                                             style: textTheme.titleSmall,
@@ -306,7 +305,9 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                   ),
                                   if ((purchase.supplier?.name.isNotEmpty ??
                                           false) ||
-                                      (purchase.supplier?.phoneNumber
+                                      (purchase
+                                              .supplier
+                                              ?.phoneNumber
                                               .isNotEmpty ??
                                           false)) ...<Widget>[
                                     SimpleTableRow(
@@ -314,11 +315,13 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                       value: purchase.supplier?.name ?? '',
                                     ),
                                     SimpleTableRow(
-                                      title:
-                                          LocaleKeys.supplier_phone_number.tr(),
+                                      title: LocaleKeys.supplier_phone_number
+                                          .tr(),
                                       valueWidget: InkWell(
                                         child: Text(
-                                          purchase.supplier?.fullPhoneNumber
+                                          purchase
+                                                  .supplier
+                                                  ?.fullPhoneNumber
                                                   .formatPhoneNumber ??
                                               '',
                                           textDirection: TextDirection.ltr,
@@ -328,8 +331,10 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                           ),
                                         ),
                                         onTap: () async {
-                                          String phoneNumber = purchase
-                                                  .supplier?.fullPhoneNumber ??
+                                          String phoneNumber =
+                                              purchase
+                                                  .supplier
+                                                  ?.fullPhoneNumber ??
                                               '';
                                           if (phoneNumber.isNotEmpty) {
                                             // Analytics: call supplier
@@ -356,8 +361,8 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                     ),
                                   ],
                                   SimpleTableRow(
-                                    title:
-                                        LocaleKeys.supplier_invoice_number.tr(),
+                                    title: LocaleKeys.supplier_invoice_number
+                                        .tr(),
                                     value: purchase.sourceInvoiceId ?? '',
                                   ),
                                   SimpleTableRow(
@@ -367,13 +372,27 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                   ),
                                   SimpleTableRow(
                                     title: LocaleKeys.created_at.tr(),
-                                    value: purchase.createdAt
-                                        .formatDate(dateFormat: dateFormat),
+                                    valueWidget: Flexible(
+                                      child: Text(
+                                        '${purchase.createdAt.formatDateWithRelativeInfoForDetails(dateFormat: dateFormat, languageCode: languageCode)} | ${purchase.createdAt.formatDateToTime(timeFormat: timeFormat)}',
+                                        softWrap: true,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        textAlign: TextAlign.end,
+                                      ),
+                                    ),
                                   ),
                                   SimpleTableRow(
                                     title: LocaleKeys.bought_date.tr(),
-                                    value:
-                                        '${purchase.boughtAt.formatDate(dateFormat: dateFormat)} - ${purchase.boughtAt.formatDateToTime(timeFormat: timeFormat)}',
+                                    valueWidget: Flexible(
+                                      child: Text(
+                                        '${purchase.boughtAt.formatDateWithRelativeInfoForDetails(dateFormat: dateFormat, languageCode: languageCode)} | ${purchase.boughtAt.formatDateToTime(timeFormat: timeFormat)}',
+                                        softWrap: true,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        textAlign: TextAlign.end,
+                                      ),
+                                    ),
                                     isDark: true,
                                   ),
                                 ],
@@ -494,8 +513,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                     context,
                                     height: 350,
                                     title: LocaleKeys.cancel_this_invoice.tr(),
-                                    widget: (BuildContext sheetContext) =>
-                                        Column(
+                                    widget: (BuildContext sheetContext) => Column(
                                       mainAxisSize: MainAxisSize.min,
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
@@ -523,19 +541,15 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                             maxLines: 3,
                                             style: textTheme.headlineSmall
                                                 ?.copyWith(
-                                              color: kBlackColor,
-                                              fontWeight: FontWeight.w500,
-                                            ),
+                                                  color: kBlackColor,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
                                           ),
                                         ),
                                         const Spacer(),
 
                                         StatefulBuilder(
-                                          builder: (
-                                            BuildContext sheetContext,
-                                            setState,
-                                          ) =>
-                                              Row(
+                                          builder: (BuildContext sheetContext, setState) => Row(
                                             children: <Widget>[
                                               Expanded(
                                                 child: IndicatorButton(
@@ -549,19 +563,21 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                                       return;
                                                     }
                                                     setState(
-                                                        () => isLoading = true);
+                                                      () => isLoading = true,
+                                                    );
                                                     // Analytics: confirm cancel
                                                     _eventSender?.addEvent(
                                                       AnalyticsEvent(
                                                         _eventTags.itemClicked,
-                                                        properties: <String,
-                                                            dynamic>{
-                                                          'item_name':
-                                                              'cancel_invoice',
-                                                          'action': 'confirm',
-                                                          'purchase_id':
-                                                              purchase.id,
-                                                        },
+                                                        properties:
+                                                            <String, dynamic>{
+                                                              'item_name':
+                                                                  'cancel_invoice',
+                                                              'action':
+                                                                  'confirm',
+                                                              'purchase_id':
+                                                                  purchase.id,
+                                                            },
                                                       ),
                                                     );
                                                     try {
@@ -571,59 +587,59 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                                           )
                                                           .then(
                                                             (
-                                                              Either<ApiException,
-                                                                      void>
-                                                                  value,
-                                                            ) =>
-                                                                value.fold((
-                                                              ApiException l,
-                                                            ) {
-                                                              setState(
-                                                                () =>
-                                                                    isLoading =
-                                                                        false,
-                                                              );
-                                                              CustomSnackBar
-                                                                  .error(
-                                                                context,
-                                                                message:
-                                                                    l.message,
-                                                              );
-                                                            }, (r) async {
-                                                              final Purchase
-                                                                  updatedPurchase =
-                                                                  purchase
-                                                                      .copyWith(
-                                                                status:
-                                                                    ElementStatus
-                                                                        .canceled,
-                                                              );
+                                                              Either<
+                                                                ApiException,
+                                                                void
+                                                              >
+                                                              value,
+                                                            ) => value.fold(
+                                                              (ApiException l) {
+                                                                setState(
+                                                                  () =>
+                                                                      isLoading =
+                                                                          false,
+                                                                );
+                                                                CustomSnackBar.error(
+                                                                  context,
+                                                                  message:
+                                                                      l.message,
+                                                                );
+                                                              },
+                                                              (r) async {
+                                                                final Purchase
+                                                                updatedPurchase =
+                                                                    purchase.copyWith(
+                                                                      status: ElementStatus
+                                                                          .canceled,
+                                                                    );
 
-                                                              context
-                                                                  .read<
-                                                                      PurchaseDetailsCubit>()
-                                                                  .updatePurchase(
-                                                                    updatedPurchase,
-                                                                  );
+                                                                context
+                                                                    .read<
+                                                                      PurchaseDetailsCubit
+                                                                    >()
+                                                                    .updatePurchase(
+                                                                      updatedPurchase,
+                                                                    );
 
-                                                              widget
-                                                                  .onPurchaseUpdated
-                                                                  ?.call(
-                                                                updatedPurchase,
-                                                              );
+                                                                widget
+                                                                    .onPurchaseUpdated
+                                                                    ?.call(
+                                                                      updatedPurchase,
+                                                                    );
 
-                                                              await sheetContext
-                                                                  .appRouter
-                                                                  .maybePop();
+                                                                await sheetContext
+                                                                    .appRouter
+                                                                    .maybePop();
 
-                                                              CustomSnackBar
-                                                                  .successful(
-                                                                context,
-                                                                message: LocaleKeys
-                                                                    .invoice_canceled_successfully
-                                                                    .tr(),
-                                                              );
-                                                            }),
+                                                                CustomSnackBar.successful(
+                                                                  context,
+                                                                  message:
+                                                                      LocaleKeys
+                                                                          .invoice_canceled_successfully
+                                                                          .tr(),
+                                                                );
+                                                              },
+                                                            ),
                                                           );
                                                     } catch (e, s) {
                                                       logger.e(

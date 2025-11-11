@@ -36,8 +36,9 @@ class ReportRepository extends AbstractRepository {
       if (!isConnected) {
         // Only use cache for predefined periods, not custom date ranges
         if (periodFilter != null) {
-          return _localReportsDataSource
-              .getCachedGeneralPurchasesReport(periodFilter);
+          return _localReportsDataSource.getCachedGeneralPurchasesReport(
+            periodFilter,
+          );
         } else {
           // For custom date ranges, return no internet error when offline
           return Left<ApiException, FinancialReport>(
@@ -59,29 +60,42 @@ class ReportRepository extends AbstractRepository {
       if (response.isSuccessful && response.data != null) {
         final Map<String, dynamic> dataList =
             response.data['data'] is Map<String, dynamic>
-                ? response.data['data'] as Map<String, dynamic>
-                : <String, dynamic>{};
+            ? response.data['data'] as Map<String, dynamic>
+            : <String, dynamic>{};
 
         FinancialReport financialReport = FinancialReport(
-          totalPurchasesCount: int.tryParse(dataList['purchases_count']?.toString() ?? '') ?? 0,
-          totalPurchases: double.tryParse(dataList['total_amount']?.toString() ?? '') ?? 0,
-          totalPurchasesProductsCount: int.tryParse(dataList['products_count']?.toString() ?? '') ?? 0,
+          totalPurchasesCount:
+              int.tryParse(dataList['purchases_count']?.toString() ?? '') ?? 0,
+          totalPurchases:
+              double.tryParse(dataList['total_amount']?.toString() ?? '') ?? 0,
+          totalPurchasesProductsCount:
+              int.tryParse(dataList['products_count']?.toString() ?? '') ?? 0,
+          paidWithCards:
+              double.tryParse(
+                dataList['purchases_paid_with_cards']?.toString() ?? '',
+              ) ??
+              0,
+          paidCash:
+              double.tryParse(
+                dataList['purchases_paid_cash']?.toString() ?? '',
+              ) ??
+              0,
           higherMonths: dataList['months_by_amount'] is List<dynamic>
               ? (dataList['months_by_amount'] as List<dynamic>)
-                  .map(
-                    (e) => DateTime.tryParse(e.toString()) ?? DateTime.now(),
-                  )
-                  .toList()
+                    .map(
+                      (e) => DateTime.tryParse(e.toString()) ?? DateTime.now(),
+                    )
+                    .toList()
               : <DateTime>[],
         );
         // Only cache data for predefined periods, not custom date ranges
         if (periodFilter != null) {
           await _localReportsDataSource.cacheGeneralPurchasesReport(
-              financialReport, periodFilter);
+            financialReport,
+            periodFilter,
+          );
         }
-        return Right<ApiException, FinancialReport>(
-          financialReport,
-        );
+        return Right<ApiException, FinancialReport>(financialReport);
       } else {
         return Left<ApiException, FinancialReport>(
           UnknownException(
@@ -91,18 +105,10 @@ class ReportRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (e, s) {
-      logger.e(
-        'Error in getGeneralPurchasesReport:',
-        error: e,
-        stackTrace: s,
-      );
+      logger.e('Error in getGeneralPurchasesReport:', error: e, stackTrace: s);
       return Left<ApiException, FinancialReport>(e);
     } catch (e, s) {
-      logger.e(
-        'Error in getGeneralPurchasesReport: ',
-        error: e,
-        stackTrace: s,
-      );
+      logger.e('Error in getGeneralPurchasesReport: ', error: e, stackTrace: s);
       return Left<ApiException, FinancialReport>(
         UnknownException(
           url: Endpoints.generalPurchasesReport,
@@ -151,8 +157,8 @@ class ReportRepository extends AbstractRepository {
       if (response.isSuccessful && response.data != null) {
         final Map<String, dynamic> dataMap =
             response.data['data'] is Map<String, dynamic>
-                ? response.data['data'] as Map<String, dynamic>
-                : <String, dynamic>{};
+            ? response.data['data'] as Map<String, dynamic>
+            : <String, dynamic>{};
 
         FinancialReport financialReport = FinancialReport(
           totalIncome: double.tryParse(dataMap['salon_income'].toString()) ?? 0,
@@ -167,6 +173,11 @@ class ReportRepository extends AbstractRepository {
           totalPercentagesOfIncome:
               double.tryParse(dataMap['total_percentages'].toString()) ?? 0,
           netIncome: double.tryParse(dataMap['net_profit'].toString()) ?? 0,
+          paidWithCards:
+              double.tryParse(dataMap['paid_with_cards'].toString()) ?? 0,
+          paidCash: double.tryParse(dataMap['paid_cash'].toString()) ?? 0,
+          paidWithNearpay:
+              double.tryParse(dataMap['paid_with_nearpay'].toString()) ?? 0,
         );
         // Only cache data for predefined periods, not custom date ranges
         if (periodFilter != null) {
@@ -175,9 +186,7 @@ class ReportRepository extends AbstractRepository {
             periodFilter,
           );
         }
-        return Right<ApiException, FinancialReport>(
-          financialReport,
-        );
+        return Right<ApiException, FinancialReport>(financialReport);
       } else {
         return Left<ApiException, FinancialReport>(
           UnknownException(
@@ -187,18 +196,10 @@ class ReportRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (e, s) {
-      logger.e(
-        'Error in getGeneralReport:',
-        error: e,
-        stackTrace: s,
-      );
+      logger.e('Error in getGeneralReport:', error: e, stackTrace: s);
       return Left<ApiException, FinancialReport>(e);
     } catch (e, s) {
-      logger.e(
-        'Error in getGeneralReport: ',
-        error: e,
-        stackTrace: s,
-      );
+      logger.e('Error in getGeneralReport: ', error: e, stackTrace: s);
       return Left<ApiException, FinancialReport>(
         UnknownException(
           url: Endpoints.generalReport,
@@ -227,8 +228,9 @@ class ReportRepository extends AbstractRepository {
       if (!isConnected) {
         // Only use cache for predefined periods, not custom date ranges
         if (periodFilter != null) {
-          return _localReportsDataSource
-              .getCachedPurchasesBarChartData(periodFilter);
+          return _localReportsDataSource.getCachedPurchasesBarChartData(
+            periodFilter,
+          );
         } else {
           // For custom date ranges, return no internet error when offline
           return Left<ApiException, FinancialReport>(
@@ -269,9 +271,7 @@ class ReportRepository extends AbstractRepository {
             periodFilter,
           );
         }
-        return Right<ApiException, FinancialReport>(
-          financialReport,
-        );
+        return Right<ApiException, FinancialReport>(financialReport);
       } else {
         return Left<ApiException, FinancialReport>(
           UnknownException(
@@ -281,18 +281,10 @@ class ReportRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (e, s) {
-      logger.e(
-        'Error in getPurchasesBarChartData:',
-        error: e,
-        stackTrace: s,
-      );
+      logger.e('Error in getPurchasesBarChartData:', error: e, stackTrace: s);
       return Left<ApiException, FinancialReport>(e);
     } catch (e, s) {
-      logger.e(
-        'Error in getPurchasesBarChartData: ',
-        error: e,
-        stackTrace: s,
-      );
+      logger.e('Error in getPurchasesBarChartData: ', error: e, stackTrace: s);
       return Left<ApiException, FinancialReport>(
         UnknownException(
           url: endpoint,
@@ -355,12 +347,23 @@ class ReportRepository extends AbstractRepository {
               ),
               totalPurchases:
                   double.tryParse(dataMap['total_amount'].toString()) ?? 0,
+              paidWithCards:
+                  double.tryParse(
+                    dataMap['purchases_paid_with_cards'].toString(),
+                  ) ??
+                  0,
+              paidCash:
+                  double.tryParse(dataMap['purchases_paid_cash'].toString()) ??
+                  0,
             ),
           );
         }
         // Only cache data for predefined periods, not custom date ranges
         if (periodFilter != null) {
-          await _localReportsDataSource.cacheUsersPurchases(usersPurchases, periodFilter);
+          await _localReportsDataSource.cacheUsersPurchases(
+            usersPurchases,
+            periodFilter,
+          );
         }
         return Right<ApiException, List<FinancialReport>>(usersPurchases);
       } else {
@@ -372,18 +375,10 @@ class ReportRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (e, s) {
-      logger.e(
-        'Error in getUsersPurchases:',
-        error: e,
-        stackTrace: s,
-      );
+      logger.e('Error in getUsersPurchases:', error: e, stackTrace: s);
       return Left<ApiException, List<FinancialReport>>(e);
     } catch (e, s) {
-      logger.e(
-        'Error in getUsersPurchases: ',
-        error: e,
-        stackTrace: s,
-      );
+      logger.e('Error in getUsersPurchases: ', error: e, stackTrace: s);
       return Left<ApiException, List<FinancialReport>>(
         UnknownException(
           url: endpoint,
@@ -411,8 +406,9 @@ class ReportRepository extends AbstractRepository {
       if (!isConnected) {
         // Only use cache for predefined periods, not custom date ranges
         if (periodFilter != null) {
-          return _localReportsDataSource
-              .getCachedRevenueBarChartData(periodFilter);
+          return _localReportsDataSource.getCachedRevenueBarChartData(
+            periodFilter,
+          );
         } else {
           // For custom date ranges, return no internet error when offline
           return Left<ApiException, FinancialReport>(
@@ -438,14 +434,10 @@ class ReportRepository extends AbstractRepository {
 
         for (final dynamic data in dataList) {
           final Map<String, dynamic> dataMap = data as Map<String, dynamic>;
-          final DateTime date = DateTime.tryParse(
-                dataMap['date'].toString(),
-              ) ??
-              DateTime.now();
-          final double total = double.tryParse(
-                dataMap['total_amount'].toString(),
-              ) ??
-              0;
+          final DateTime date =
+              DateTime.tryParse(dataMap['date'].toString()) ?? DateTime.now();
+          final double total =
+              double.tryParse(dataMap['total_amount'].toString()) ?? 0;
           barChartData[date] = total;
         }
         FinancialReport financialReport = FinancialReport(
@@ -458,9 +450,7 @@ class ReportRepository extends AbstractRepository {
             periodFilter,
           );
         }
-        return Right<ApiException, FinancialReport>(
-          financialReport,
-        );
+        return Right<ApiException, FinancialReport>(financialReport);
       } else {
         return Left<ApiException, FinancialReport>(
           UnknownException(
@@ -470,18 +460,10 @@ class ReportRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (e, s) {
-      logger.e(
-        'Error in getGeneralBarChartData:',
-        error: e,
-        stackTrace: s,
-      );
+      logger.e('Error in getGeneralBarChartData:', error: e, stackTrace: s);
       return Left<ApiException, FinancialReport>(e);
     } catch (e, s) {
-      logger.e(
-        'Error in getGeneralBarChartData: ',
-        error: e,
-        stackTrace: s,
-      );
+      logger.e('Error in getGeneralBarChartData: ', error: e, stackTrace: s);
       return Left<ApiException, FinancialReport>(
         UnknownException(
           url: Endpoints.revenueBarChartData,
@@ -508,7 +490,9 @@ class ReportRepository extends AbstractRepository {
       if (!isConnected) {
         // Only use cache for predefined periods, not custom date ranges
         if (periodFilter != null) {
-          return _localReportsDataSource.getCachedUsersGeneralReports(periodFilter);
+          return _localReportsDataSource.getCachedUsersGeneralReports(
+            periodFilter,
+          );
         } else {
           // For custom date ranges, return no internet error when offline
           return Left<ApiException, List<FinancialReport>>(
@@ -553,12 +537,20 @@ class ReportRepository extends AbstractRepository {
               totalPercentagesOfIncome:
                   double.tryParse(dataMap['total_percentages'].toString()) ?? 0,
               netIncome: double.tryParse(dataMap['net_profit'].toString()) ?? 0,
+              paidWithCards:
+                  double.tryParse(dataMap['paid_with_cards'].toString()) ?? 0,
+              paidCash: double.tryParse(dataMap['paid_cash'].toString()) ?? 0,
+              paidWithNearpay:
+                  double.tryParse(dataMap['paid_with_nearpay'].toString()) ?? 0,
             ),
           );
         }
         // Only cache data for predefined periods, not custom date ranges
         if (periodFilter != null) {
-          await _localReportsDataSource.cacheUsersGeneralReports(usersReports, periodFilter);
+          await _localReportsDataSource.cacheUsersGeneralReports(
+            usersReports,
+            periodFilter,
+          );
         }
         return Right<ApiException, List<FinancialReport>>(usersReports);
       } else {
@@ -570,18 +562,10 @@ class ReportRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (e, s) {
-      logger.e(
-        'Error in getUsersGeneralReports:',
-        error: e,
-        stackTrace: s,
-      );
+      logger.e('Error in getUsersGeneralReports:', error: e, stackTrace: s);
       return Left<ApiException, List<FinancialReport>>(e);
     } catch (e, s) {
-      logger.e(
-        'Error in getUsersGeneralReports: ',
-        error: e,
-        stackTrace: s,
-      );
+      logger.e('Error in getUsersGeneralReports: ', error: e, stackTrace: s);
       return Left<ApiException, List<FinancialReport>>(
         UnknownException(
           url: Endpoints.usersGeneralReports,

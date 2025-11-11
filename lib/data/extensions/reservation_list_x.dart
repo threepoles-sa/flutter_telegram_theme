@@ -1,10 +1,9 @@
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
-
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
 extension ReservationListX on List<Reservation> {
   /// This method responsible to return list separated based on their start time.
@@ -16,8 +15,9 @@ extension ReservationListX on List<Reservation> {
 
     for (int index = 0; index < length; index++) {
       final Reservation currentReservation = this[index];
-      final String currentDay =
-          DateTimeUtils.formatDate(currentReservation.startTime);
+      final String currentDay = DateTimeUtils.formatDate(
+        currentReservation.startTime,
+      );
 
       // Insert reservation to their start time
       if (daysGroups.containsKey(currentDay)) {
@@ -37,17 +37,14 @@ extension ReservationListX on List<Reservation> {
 
       // Sort map entries based on the [sortBy] type.
       daysGroups = Map<String, List<Reservation>>.fromEntries(
-        daysGroups.entries.toList()
-          ..sort(
-            (
-              MapEntry<String, List<Reservation>> a,
-              MapEntry<String, List<Reservation>> b,
-            ) =>
-                sortBy.isNewest
-                    ? b.value.first.startTime.compareTo(a.value.first.startTime)
-                    : a.value.first.startTime
-                        .compareTo(b.value.first.startTime),
-          ),
+        daysGroups.entries.toList()..sort(
+          (
+            MapEntry<String, List<Reservation>> a,
+            MapEntry<String, List<Reservation>> b,
+          ) => sortBy.isNewest
+              ? b.value.first.startTime.compareTo(a.value.first.startTime)
+              : a.value.first.startTime.compareTo(b.value.first.startTime),
+        ),
       );
     }
 
@@ -56,9 +53,7 @@ extension ReservationListX on List<Reservation> {
 
   /// Filter list based on payment method.
   /// It returns list of reservations that their payment method is in the [paymentMethods] list.
-  List<Reservation> paymentMethodsFilter(
-    List<PaymentMethod> paymentMethods,
-  ) =>
+  List<Reservation> paymentMethodsFilter(List<PaymentMethod> paymentMethods) =>
       where(
         (Reservation reservation) => paymentMethods
             .where(
@@ -71,16 +66,17 @@ extension ReservationListX on List<Reservation> {
   /// Filter list based on specialist IDs.
   /// It returns list of reservations that their specialist ID is in the [specialistsIds] list.
   List<Reservation> specialistFilter(List<String> specialistsIds) => where(
-        (Reservation reservation) =>
-            specialistsIds.any((String id) => id == reservation.specialistId),
-      ).toList();
+    (Reservation reservation) =>
+        specialistsIds.any((String id) => id == reservation.specialistId),
+  ).toList();
 
   /// Filter list based on services.
   /// It returns list of reservations that their services is in the [servicesIds] list.
   List<Reservation>? servicesFilter(List<String> servicesIds) => where(
-        (Reservation reservation) => reservation.services
-            .any((Service element) => servicesIds.contains(element.id)),
-      ).toList();
+    (Reservation reservation) => reservation.services.any(
+      (Service element) => servicesIds.contains(element.id),
+    ),
+  ).toList();
 
   /// Filter list based on services packages.
   /// It returns list of reservations that their services packages is in the [servicesGroupIds] list.
@@ -133,12 +129,12 @@ extension ReservationListX on List<Reservation> {
           // Add total income from credit
           specialistDetails[specialist]!['credit'] =
               specialistDetails[specialist]!['credit']! +
-                  reservation.totalPriceCredit;
+              reservation.totalPriceCredit;
 
           // Add total income from credit
           specialistDetails[specialist]!['cash'] =
               specialistDetails[specialist]!['cash']! +
-                  reservation.totalPriceCash;
+              reservation.totalPriceCash;
         }
       });
     }
@@ -156,8 +152,9 @@ extension ReservationListX on List<Reservation> {
     if (filterData.isNotEmpty) {
       // Filter by payment methods
       if (filterData.paymentMethods.isNotEmpty) {
-        filteredReservations = filteredReservations
-            .paymentMethodsFilter(filterData.paymentMethods);
+        filteredReservations = filteredReservations.paymentMethodsFilter(
+          filterData.paymentMethods,
+        );
       }
 
       // Filter by statuses
@@ -185,20 +182,23 @@ extension ReservationListX on List<Reservation> {
 
       // Filter by specialists
       if (filterData.specialistsIds.isNotEmpty) {
-        filteredReservations =
-            filteredReservations.specialistFilter(filterData.specialistsIds);
+        filteredReservations = filteredReservations.specialistFilter(
+          filterData.specialistsIds,
+        );
       }
 
       // Filter by services
       if (filterData.servicesIds.isNotEmpty) {
-        filteredReservations =
-            filteredReservations.servicesFilter(filterData.servicesIds)!;
+        filteredReservations = filteredReservations.servicesFilter(
+          filterData.servicesIds,
+        )!;
       }
 
       // Filter by services packages
       if (filterData.servicesPackageIds.isNotEmpty) {
-        filteredReservations = filteredReservations
-            .servicesGroupsFilter(filterData.servicesPackageIds);
+        filteredReservations = filteredReservations.servicesGroupsFilter(
+          filterData.servicesPackageIds,
+        );
       }
     }
 
