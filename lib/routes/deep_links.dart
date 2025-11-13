@@ -50,7 +50,9 @@ final class DeepLinks {
   static const String subscriptions = 'subscriptions';
   static const String feedback = 'feedback';
   static const String newFeedback = 'new_feedback';
-  
+  static const String shareekWhats = 'shareek_whats';
+  static const String shareekWhatsChat = 'shareek_whats_chat';
+  static const String shareekWhatsConfig = 'shareek_whats_config';
 
   // **************************
   // * App links              *

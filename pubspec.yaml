@@ -58,6 +58,8 @@ dependencies:
   flutter_contacts: ^1.1.9+2
   dynamic_page:
     path: ../tp_flutter_packages/packages/dynamic_page
+  in_app_whatsapp:
+    path: ../tp_flutter_modules/modules/in_app_whatsapp
   nfc_manager: ^4.0.2
   device_info_plus: ^11.5.0
 
@@ -175,6 +177,7 @@ dependency_overrides:
     git:
       url: https://github.com/AHED200/Flutter_Pinput.git
       ref: feat/enableEditingInMiddle
+  freezed_annotation: ^3.0.0
 
 flutter_launcher_icons:
   android: true

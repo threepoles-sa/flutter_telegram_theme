@@ -648,10 +648,12 @@ class ListsView extends StatelessWidget {
                             icon: Icons.gavel,
                             title: LocaleKeys.terms_and_conditions.tr(),
                             onTap: () {
-                              logger.i('screen_name: ${globalAppRouter.currentPath}');
+                              logger.i(
+                                'screen_name: ${globalAppRouter.currentPath}',
+                              );
                               context.pushRoute(
-                              const TermsAndConditionsRoute(),
-                            );
+                                const TermsAndConditionsRoute(),
+                              );
                             },
                           ),
 
@@ -661,6 +663,13 @@ class ListsView extends StatelessWidget {
                               title: LocaleKeys.help_center.tr(),
                               onTap: () => context.pushRoute(HelpCenterRoute()),
                             ),
+                          PatternGridTile(
+                            icon: Icons.info_outline,
+                            title: LocaleKeys.shareek_whats.tr(),
+                            onTap: () => context.pushRoute(
+                              ShareekWhatsRoute(),
+                            ),
+                          ),
                         ],
                       ),
                     ),

@@ -8,6 +8,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   connectivity_plus
   device_region
   firebase_core
+  flutter_inappwebview_windows
   flutter_secure_storage_windows
   flutter_udid
   geolocator_windows

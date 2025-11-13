@@ -1928,6 +1928,90 @@ class SetupSalonRouteArgs {
 }
 
 /// generated route for
+/// [ShareekWhatsChatView]
+class ShareekWhatsChatRoute extends PageRouteInfo<ShareekWhatsChatRouteArgs> {
+  ShareekWhatsChatRoute({
+    Key? key,
+    required String chatId,
+    List<PageRouteInfo>? children,
+  }) : super(
+         ShareekWhatsChatRoute.name,
+         args: ShareekWhatsChatRouteArgs(key: key, chatId: chatId),
+         rawPathParams: {'chatId': chatId},
+         initialChildren: children,
+       );
+
+  static const String name = 'ShareekWhatsChatRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final pathParams = data.inheritedPathParams;
+      final args = data.argsAs<ShareekWhatsChatRouteArgs>(
+        orElse: () =>
+            ShareekWhatsChatRouteArgs(chatId: pathParams.getString('chatId')),
+      );
+      return ShareekWhatsChatView(key: args.key, chatId: args.chatId);
+    },
+  );
+}
+
+class ShareekWhatsChatRouteArgs {
+  const ShareekWhatsChatRouteArgs({this.key, required this.chatId});
+
+  final Key? key;
+
+  final String chatId;
+
+  @override
+  String toString() {
+    return 'ShareekWhatsChatRouteArgs{key: $key, chatId: $chatId}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ShareekWhatsChatRouteArgs) return false;
+    return key == other.key && chatId == other.chatId;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ chatId.hashCode;
+}
+
+/// generated route for
+/// [ShareekWhatsConfigView]
+class ShareekWhatsConfigRoute extends PageRouteInfo<void> {
+  const ShareekWhatsConfigRoute({List<PageRouteInfo>? children})
+    : super(ShareekWhatsConfigRoute.name, initialChildren: children);
+
+  static const String name = 'ShareekWhatsConfigRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ShareekWhatsConfigView();
+    },
+  );
+}
+
+/// generated route for
+/// [ShareekWhatsView]
+class ShareekWhatsRoute extends PageRouteInfo<void> {
+  const ShareekWhatsRoute({List<PageRouteInfo>? children})
+    : super(ShareekWhatsRoute.name, initialChildren: children);
+
+  static const String name = 'ShareekWhatsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ShareekWhatsView();
+    },
+  );
+}
+
+/// generated route for
 /// [SpecialistDetailsView]
 class SpecialistDetailsRoute extends PageRouteInfo<SpecialistDetailsRouteArgs> {
   SpecialistDetailsRoute({
