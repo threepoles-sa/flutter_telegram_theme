@@ -1931,12 +1931,12 @@ class SetupSalonRouteArgs {
 /// [ShareekWhatsChatView]
 class ShareekWhatsChatRoute extends PageRouteInfo<ShareekWhatsChatRouteArgs> {
   ShareekWhatsChatRoute({
-    Key? key,
     required String chatId,
+    Key? key,
     List<PageRouteInfo>? children,
   }) : super(
          ShareekWhatsChatRoute.name,
-         args: ShareekWhatsChatRouteArgs(key: key, chatId: chatId),
+         args: ShareekWhatsChatRouteArgs(chatId: chatId, key: key),
          rawPathParams: {'chatId': chatId},
          initialChildren: children,
        );
@@ -1951,32 +1951,32 @@ class ShareekWhatsChatRoute extends PageRouteInfo<ShareekWhatsChatRouteArgs> {
         orElse: () =>
             ShareekWhatsChatRouteArgs(chatId: pathParams.getString('chatId')),
       );
-      return ShareekWhatsChatView(key: args.key, chatId: args.chatId);
+      return ShareekWhatsChatView(chatId: args.chatId, key: args.key);
     },
   );
 }
 
 class ShareekWhatsChatRouteArgs {
-  const ShareekWhatsChatRouteArgs({this.key, required this.chatId});
-
-  final Key? key;
+  const ShareekWhatsChatRouteArgs({required this.chatId, this.key});
 
   final String chatId;
 
+  final Key? key;
+
   @override
   String toString() {
-    return 'ShareekWhatsChatRouteArgs{key: $key, chatId: $chatId}';
+    return 'ShareekWhatsChatRouteArgs{chatId: $chatId, key: $key}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! ShareekWhatsChatRouteArgs) return false;
-    return key == other.key && chatId == other.chatId;
+    return chatId == other.chatId && key == other.key;
   }
 
   @override
-  int get hashCode => key.hashCode ^ chatId.hashCode;
+  int get hashCode => chatId.hashCode ^ key.hashCode;
 }
 
 /// generated route for

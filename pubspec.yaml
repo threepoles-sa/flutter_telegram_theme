@@ -62,7 +62,7 @@ dependencies:
     path: ../tp_flutter_modules/modules/in_app_whatsapp
   module_config:
     path: ../tp_flutter_modules/modules/module_config
-  nfc_manager: ^4.0.2
+  nfc_manager: ^4.1.1
   device_info_plus: ^11.5.0
 
   # UI Libraries

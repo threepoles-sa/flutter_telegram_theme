@@ -8,6 +8,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   device_region
   flutter_secure_storage_linux
   flutter_udid
+  open_file_linux
   printing
   sentry_flutter
   url_launcher_linux

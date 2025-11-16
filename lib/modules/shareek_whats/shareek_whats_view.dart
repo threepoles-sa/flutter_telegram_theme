@@ -63,7 +63,10 @@ class _ShareekWhatsViewState extends State<ShareekWhatsView> {
         BlocProvider<ChatListBloc>(
           create: (_) => GetIt.I<ChatListBloc>()..add(LoadChats()),
         ),
-        BlocProvider<BotBloc>(create: (_) => GetIt.I<BotBloc>()),
+        BlocProvider<BotBloc>(
+          create: (_) => GetIt.I<BotBloc>()
+            ..add(const InitializeBot(BotConfig(linkWithPhoneNumber: false))),
+        ),
         BlocProvider<ChatBloc>(create: (_) => GetIt.I<ChatBloc>()),
       ],
       child: const _ShareekWhatsBody(),
