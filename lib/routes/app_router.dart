@@ -281,8 +281,10 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: FeedbackRoute.page, path: DeepLinks.feedback),
         AutoRoute(page: CreatePostRoute.page, path: DeepLinks.newFeedback),
         AutoRoute(
+          restorationId: (RouteMatch route) =>
+              '${route.name}-${route.params.get('chatId')}',
           page: ShareekWhatsChatRoute.page,
-          path: DeepLinks.shareekWhatsChat,
+          path: '${DeepLinks.shareekWhatsChat}/:chatId',
         ),
         AutoRoute(
           page: ShareekWhatsConfigRoute.page,

@@ -1180,5 +1180,88 @@
   "start_now": "Sugdi karon",
   "the_easiest_app_to_manage_your_salon": "Ang pinakasayon nga app sa pagdumala sa imong salon",
   "payment_was_not_completed": "Wala makompleto ang pagbayad",
-  "whats_new": "Unsa'y Bag-o"
+  "whats_new": "Unsa'y Bag-o",
+  "in_app_whatsapp": {
+    "app_title": "Shareek Whats",
+    "chat_list": {
+      "error_prefix": "Sayop:",
+      "retry_button": "Sulayi pag-usab",
+      "no_chats_title": "Walay mga chat pa",
+      "no_chats_subtitle": "Sugdi ang pagdawat ug mga mensahe aron makita ang mga chat dinhi",
+      "yesterday": "Gahapon",
+      "unread_count_max": "99+"
+    },
+    "chat": {
+      "error_prefix": "Sayop:",
+      "retry_button": "Sulayi pag-usab",
+      "no_messages_title": "Walay mga mensahe pa",
+      "no_messages_subtitle": "Magpadala ug mensahe aron sugdan ang pakig-istorya",
+      "date_today": "Karon",
+      "date_yesterday": "Gahapon"
+    },
+    "bot_config": {
+      "title": "Pag-configure sa WhatsApp Bot",
+      "connection_success": "✓ Malampuson nga nakonektar sa WhatsApp!",
+      "bot_initialized": "Na-initialize ang bot! I-scan ang QR code aron makakonek.",
+      "error_prefix": "Sayop:",
+      "bot_stopped": "Gihunong ang bot",
+      "bot_connected": "Nakakonek ang bot",
+      "disconnect_button": "Diskonekta",
+      "qr_dialog_title": "I-scan ang QR Code",
+      "qr_instruction_title": "Abli ang WhatsApp sa imong telepono",
+      "qr_instruction_step1": "1. Adto sa Settings > Linked Devices",
+      "qr_instruction_step2": "2. I-tap ang \"Link a Device\"",
+      "qr_instruction_step3": "3. I-scan kini nga QR code",
+      "qr_waiting": "Naghuwat sa scan...",
+      "phone_dialog_title": "I-link ang Device",
+      "phone_instruction_title": "Ibutang kini nga code sa WhatsApp",
+      "phone_instruction_step1": "1. Adto sa Settings > Linked Devices",
+      "phone_instruction_step2": "2. I-tap ang \"Link a Device\"",
+      "phone_instruction_step3": "3. I-tap ang \"Link with phone number instead\"",
+      "phone_instruction_step4": "4. Ibutang ang code sa ibabaw",
+      "phone_waiting": "Naghuwat sa koneksyon...",
+      "scan_qr_card_title": "I-scan kini nga QR code gamit ang WhatsApp",
+      "scan_qr_card_subtitle": "Abli ang WhatsApp > Settings > Linked Devices > Link a Device",
+      "phone_code_card_title": "Ibutang kini nga code sa WhatsApp",
+      "link_with_phone_title": "I-link gamit ang Numero sa Telepono",
+      "link_with_phone_subtitle": "Kuhaa ang code imbis QR",
+      "connect_button": "Konektar sa WhatsApp",
+      "connected_button": "Nakakonek",
+      "info_title": "Giunsa kini pagtrabaho:",
+      "info_step1": "1. I-klik ang 'Connect to WhatsApp'",
+      "info_step2": "2. I-scan ang QR code gamit ang imong WhatsApp app",
+      "info_step3": "3. O i-enable ang 'Link with Phone Number' para sa code",
+      "info_step4": "4. Kung nakakonek, makapadala ka/maka-dawat ug mga mensahe",
+      "info_note": "Nota: Naggamit kini sa WhatsApp Web protocol",
+      "copy_button_tooltip": "Kopyaha ang code sa clipboard",
+      "copy_code_success": "Gikopya sa clipboard",
+      "copy_button": "Kopyaha"
+    },
+    "message_input": {
+      "placeholder": "Isulat ang mensahe...",
+      "send_image": "Ipadala ang Imahe",
+      "send_video": "Ipadala ang Video",
+      "send_audio": "Ipadala ang Audio",
+      "send_document": "Ipadala ang Dokumento",
+      "dialog_title_prefix": "Ipadala",
+      "media_url_label": "Media URL",
+      "media_url_hint": "https://...",
+      "caption_label": "Caption (opsyonal)",
+      "cancel_button": "Kansela",
+      "send_button": "Ipadala"
+    },
+    "message_bubble": {
+      "document": "Dokumento",
+      "location": "Lokasyon",
+      "contact": "Kontak"
+    },
+    "log": {
+      "error_receiving_message": "Sayop sa pagdawat sa mensahe:",
+      "qr_image_received": "Nadawat ang QR Image, nagpakita og dialog...",
+      "phone_code_received": "Nadawat ang phone link code, nagpakita og dialog...",
+      "connection_successful": "Koneksyon malampuson, nagsira sa dialog...",
+      "showing_qr_dialog": "Nagpakita sa QR dialog...",
+      "showing_phone_dialog": "Nagpakita sa phone link code dialog..."
+    }
+  }
 }

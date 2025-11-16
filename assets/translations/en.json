@@ -1201,5 +1201,88 @@
   "bot_initialized_successfully": "Bot initialized successfully",
   "failed_to_initialize_bot": "Failed to initialize bot",
   "message_sent": "Message sent",
-  "failed_to_send_message": "Failed to send message"
+  "failed_to_send_message": "Failed to send message",
+  "in_app_whatsapp": {
+    "app_title": "Shareek Whats",
+    "chat_list": {
+      "error_prefix": "Error:",
+      "retry_button": "Retry",
+      "no_chats_title": "No chats yet",
+      "no_chats_subtitle": "Start receiving messages to see chats here",
+      "yesterday": "Yesterday",
+      "unread_count_max": "99+"
+    },
+    "chat": {
+      "error_prefix": "Error:",
+      "retry_button": "Retry",
+      "no_messages_title": "No messages yet",
+      "no_messages_subtitle": "Send a message to start the conversation",
+      "date_today": "Today",
+      "date_yesterday": "Yesterday"
+    },
+    "bot_config": {
+      "title": "WhatsApp Bot Configuration",
+      "connection_success": "✓ Successfully connected to WhatsApp!",
+      "bot_initialized": "Bot initialized! Scan QR code to connect.",
+      "error_prefix": "Error:",
+      "bot_stopped": "Bot stopped",
+      "bot_connected": "Bot is connected",
+      "disconnect_button": "Disconnect",
+      "qr_dialog_title": "Scan QR Code",
+      "qr_instruction_title": "Open WhatsApp on your phone",
+      "qr_instruction_step1": "1. Go to Settings > Linked Devices",
+      "qr_instruction_step2": "2. Tap \"Link a Device\"",
+      "qr_instruction_step3": "3. Scan this QR code",
+      "qr_waiting": "Waiting for scan...",
+      "phone_dialog_title": "Link Device",
+      "phone_instruction_title": "Enter this code in WhatsApp",
+      "phone_instruction_step1": "1. Go to Settings > Linked Devices",
+      "phone_instruction_step2": "2. Tap \"Link a Device\"",
+      "phone_instruction_step3": "3. Tap \"Link with phone number instead\"",
+      "phone_instruction_step4": "4. Enter the code above",
+      "phone_waiting": "Waiting for connection...",
+      "scan_qr_card_title": "Scan this QR code with WhatsApp",
+      "scan_qr_card_subtitle": "Open WhatsApp > Settings > Linked Devices > Link a Device",
+      "phone_code_card_title": "Enter this code in WhatsApp",
+      "link_with_phone_title": "Link with Phone Number",
+      "link_with_phone_subtitle": "Get a code instead of QR",
+      "connect_button": "Connect to WhatsApp",
+      "connected_button": "Connected",
+      "info_title": "How it works:",
+      "info_step1": "1. Click \"Connect to WhatsApp\"",
+      "info_step2": "2. Scan the QR code with your WhatsApp app",
+      "info_step3": "3. Or enable \"Link with Phone Number\" for a code",
+      "info_step4": "4. Once connected, you can send/receive messages",
+      "info_note": "\n\nNote: This uses WhatsApp Web protocol",
+      "copy_button_tooltip": "Copy code to clipboard",
+      "copy_code_success": "Copied to clipboard",
+      "copy_button": "Copy"
+    },
+    "message_input": {
+      "placeholder": "Type a message...",
+      "send_image": "Send Image",
+      "send_video": "Send Video",
+      "send_audio": "Send Audio",
+      "send_document": "Send Document",
+      "dialog_title_prefix": "Send",
+      "media_url_label": "Media URL",
+      "media_url_hint": "https://...",
+      "caption_label": "Caption (optional)",
+      "cancel_button": "Cancel",
+      "send_button": "Send"
+    },
+    "message_bubble": {
+      "document": "Document",
+      "location": "Location",
+      "contact": "Contact"
+    },
+    "log": {
+      "error_receiving_message": "Error receiving message:",
+      "qr_image_received": "QR Image received, showing dialog...",
+      "phone_code_received": "Phone link code received, showing dialog...",
+      "connection_successful": "Connection successful, closing dialog...",
+      "showing_qr_dialog": "Showing QR dialog...",
+      "showing_phone_dialog": "Showing phone link code dialog..."
+    }
+  }
 }

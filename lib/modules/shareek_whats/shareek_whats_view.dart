@@ -6,25 +6,69 @@ import 'package:in_app_whatsapp/in_app_whatsapp.dart';
 import 'package:nested/nested.dart';
 
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/modules/shareek_whats/di/shareek_whats_locator.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 /// ShareekWhats - WhatsApp Business Integration
 /// Main view displaying the list of WhatsApp chats.
 @RoutePage()
-class ShareekWhatsView extends StatelessWidget {
+class ShareekWhatsView extends StatefulWidget {
   const ShareekWhatsView({super.key});
 
   @override
-  Widget build(BuildContext context) => MultiBlocProvider(
-    providers: <SingleChildWidget>[
-      BlocProvider<ChatListBloc>(
-        create: (_) => GetIt.I<ChatListBloc>()..add(LoadChats()),
-      ),
-      BlocProvider<BotBloc>(create: (_) => GetIt.I<BotBloc>()),
-      BlocProvider<ChatBloc>(create: (_) => GetIt.I<ChatBloc>()),
-    ],
-    child: const _ShareekWhatsBody(),
-  );
+  State<ShareekWhatsView> createState() => _ShareekWhatsViewState();
+}
+
+class _ShareekWhatsViewState extends State<ShareekWhatsView> {
+  bool _isInitialized = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_isInitialized) {
+      // Initialize ModuleConfig with context on first build and wait
+      // for the module's DI to complete before continuing.
+      ShareekWhatsLocator.configureDependencies(context)
+          .then((_) {
+            if (mounted) {
+              setState(() {
+                _isInitialized = true;
+              });
+            }
+          })
+          .catchError((e, s) {
+            // Log and still allow the UI to render so the app doesn't hang.
+            // If DI failed, GetIt lookups will still error — that's intended
+            // so the developer can see the root cause during testing.
+            // Consider showing an error UI here if you prefer.
+            // ignore: avoid_print
+            print('ShareekWhats DI configuration failed: $e');
+            if (mounted) {
+              setState(() {
+                _isInitialized = true;
+              });
+            }
+          });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    return MultiBlocProvider(
+      providers: <SingleChildWidget>[
+        BlocProvider<ChatListBloc>(
+          create: (_) => GetIt.I<ChatListBloc>()..add(LoadChats()),
+        ),
+        BlocProvider<BotBloc>(create: (_) => GetIt.I<BotBloc>()),
+        BlocProvider<ChatBloc>(create: (_) => GetIt.I<ChatBloc>()),
+      ],
+      child: const _ShareekWhatsBody(),
+    );
+  }
 }
 
 class _ShareekWhatsBody extends StatelessWidget {

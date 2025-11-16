@@ -1180,5 +1180,88 @@
   "start_now": "Commencer maintenant",
   "the_easiest_app_to_manage_your_salon": "L'application la plus simple pour gérer votre salon",
   "payment_was_not_completed": "Le paiement n'a pas été finalisé",
-  "whats_new": "Quoi de neuf ?"
+  "whats_new": "Quoi de neuf ?",
+  "in_app_whatsapp": {
+    "app_title": "Shareek Whats",
+    "chat_list": {
+      "error_prefix": "Erreur :",
+      "retry_button": "Réessayer",
+      "no_chats_title": "Aucune conversation pour l'instant",
+      "no_chats_subtitle": "Commencez à recevoir des messages pour voir les conversations ici",
+      "yesterday": "Hier",
+      "unread_count_max": "99+"
+    },
+    "chat": {
+      "error_prefix": "Erreur :",
+      "retry_button": "Réessayer",
+      "no_messages_title": "Aucun message pour l'instant",
+      "no_messages_subtitle": "Envoyez un message pour démarrer la conversation",
+      "date_today": "Aujourd'hui",
+      "date_yesterday": "Hier"
+    },
+    "bot_config": {
+      "title": "Configuration du bot WhatsApp",
+      "connection_success": "✓ Connecté à WhatsApp avec succès !",
+      "bot_initialized": "Bot initialisé ! Scannez le QR code pour vous connecter.",
+      "error_prefix": "Erreur :",
+      "bot_stopped": "Bot arrêté",
+      "bot_connected": "Bot connecté",
+      "disconnect_button": "Déconnecter",
+      "qr_dialog_title": "Scanner le QR Code",
+      "qr_instruction_title": "Ouvrez WhatsApp sur votre téléphone",
+      "qr_instruction_step1": "1. Allez dans Paramètres > Appareils connectés",
+      "qr_instruction_step2": "2. Appuyez sur \"Lier un appareil\"",
+      "qr_instruction_step3": "3. Scannez ce QR code",
+      "qr_waiting": "En attente du scan...",
+      "phone_dialog_title": "Lier l'appareil",
+      "phone_instruction_title": "Entrez ce code dans WhatsApp",
+      "phone_instruction_step1": "1. Allez dans Paramètres > Appareils connectés",
+      "phone_instruction_step2": "2. Appuyez sur \"Lier un appareil\"",
+      "phone_instruction_step3": "3. Appuyez sur \"Lier avec le numéro de téléphone\"",
+      "phone_instruction_step4": "4. Entrez le code ci-dessus",
+      "phone_waiting": "En attente de connexion...",
+      "scan_qr_card_title": "Scannez ce QR code avec WhatsApp",
+      "scan_qr_card_subtitle": "Ouvrez WhatsApp > Paramètres > Appareils connectés > Lier un appareil",
+      "phone_code_card_title": "Entrez ce code dans WhatsApp",
+      "link_with_phone_title": "Lier avec numéro de téléphone",
+      "link_with_phone_subtitle": "Obtenez un code au lieu d'un QR",
+      "connect_button": "Se connecter à WhatsApp",
+      "connected_button": "Connecté",
+      "info_title": "Comment ça marche :",
+      "info_step1": "1. Cliquez sur \"Se connecter à WhatsApp\"",
+      "info_step2": "2. Scannez le QR code avec votre application WhatsApp",
+      "info_step3": "3. Ou activez \"Lier avec numéro de téléphone\" pour obtenir un code",
+      "info_step4": "4. Une fois connecté, vous pouvez envoyer/recevoir des messages",
+      "info_note": "Remarque : Ceci utilise le protocole WhatsApp Web",
+      "copy_button_tooltip": "Copier le code dans le presse-papiers",
+      "copy_code_success": "Copié dans le presse-papiers",
+      "copy_button": "Copier"
+    },
+    "message_input": {
+      "placeholder": "Tapez un message...",
+      "send_image": "Envoyer une image",
+      "send_video": "Envoyer une vidéo",
+      "send_audio": "Envoyer un audio",
+      "send_document": "Envoyer un document",
+      "dialog_title_prefix": "Envoyer",
+      "media_url_label": "URL du média",
+      "media_url_hint": "https://...",
+      "caption_label": "Légende (optionnelle)",
+      "cancel_button": "Annuler",
+      "send_button": "Envoyer"
+    },
+    "message_bubble": {
+      "document": "Document",
+      "location": "Localisation",
+      "contact": "Contact"
+    },
+    "log": {
+      "error_receiving_message": "Erreur lors de la réception du message :",
+      "qr_image_received": "Image QR reçue, affichage de la boîte de dialogue...",
+      "phone_code_received": "Code de liaison téléphonique reçu, affichage de la boîte de dialogue...",
+      "connection_successful": "Connexion réussie, fermeture de la boîte de dialogue...",
+      "showing_qr_dialog": "Affichage de la boîte de dialogue QR...",
+      "showing_phone_dialog": "Affichage de la boîte de dialogue de liaison téléphonique..."
+    }
+  }
 }

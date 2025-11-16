@@ -16,8 +16,8 @@ class ShareekWhatsChatView extends StatefulWidget {
   final String chatId;
 
   const ShareekWhatsChatView({
-    super.key,
     @PathParam('chatId') required this.chatId,
+    super.key,
   });
 
   @override

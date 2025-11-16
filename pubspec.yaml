@@ -60,6 +60,8 @@ dependencies:
     path: ../tp_flutter_packages/packages/dynamic_page
   in_app_whatsapp:
     path: ../tp_flutter_modules/modules/in_app_whatsapp
+  module_config:
+    path: ../tp_flutter_modules/modules/module_config
   nfc_manager: ^4.0.2
   device_info_plus: ^11.5.0
 

@@ -18,7 +18,6 @@ import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/bloc_observer.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/modules/app/app.dart';
-import 'package:salon_template/modules/shareek_whats/di/shareek_whats_locator.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
 import 'package:salon_template/services/one_signal_service.dart';
@@ -76,9 +75,6 @@ void main() async {
   if (!kIsWeb) {
     await OneSignalService.init();
   }
-
-  // Initialize ShareekWhats (WhatsApp) module dependencies
-  await ShareekWhatsLocator.configureDependencies();
 
   // Set up observer for [Bloc] events.
   Bloc.observer = SimpleBlocObserver();

@@ -1200,5 +1200,88 @@
   "bot_initialized_successfully": "تم تهيئة البوت بنجاح",
   "failed_to_initialize_bot": "فشل في تهيئة البوت",
   "message_sent": "تم إرسال الرسالة",
-  "failed_to_send_message": "فشل في إرسال الرسالة"
+  "failed_to_send_message": "فشل في إرسال الرسالة",
+  "in_app_whatsapp": {
+    "app_title": "شريك واتس",
+    "chat_list": {
+      "error_prefix": "خطأ:",
+      "retry_button": "إعادة المحاولة",
+      "no_chats_title": "لا توجد محادثات بعد",
+      "no_chats_subtitle": "ابدأ باستقبال الرسائل لرؤية المحادثات هنا",
+      "yesterday": "أمس",
+      "unread_count_max": "99+"
+    },
+    "chat": {
+      "error_prefix": "خطأ:",
+      "retry_button": "إعادة المحاولة",
+      "no_messages_title": "لا توجد رسائل بعد",
+      "no_messages_subtitle": "أرسل رسالة لبدء المحادثة",
+      "date_today": "اليوم",
+      "date_yesterday": "أمس"
+    },
+    "bot_config": {
+      "title": "إعدادات روبوت واتساب",
+      "connection_success": "✓ تم الاتصال بواتساب بنجاح!",
+      "bot_initialized": "تم تهيئة الروبوت! امسح رمز الاستجابة السريعة للاتصال.",
+      "error_prefix": "خطأ:",
+      "bot_stopped": "تم إيقاف الروبوت",
+      "bot_connected": "الروبوت متصل",
+      "disconnect_button": "قطع الاتصال",
+      "qr_dialog_title": "امسح رمز الاستجابة السريعة",
+      "qr_instruction_title": "افتح واتساب على هاتفك",
+      "qr_instruction_step1": "1. انتقل إلى الإعدادات > الأجهزة المرتبطة",
+      "qr_instruction_step2": "2. انقر على \"ربط جهاز\"",
+      "qr_instruction_step3": "3. امسح رمز الاستجابة السريعة هذا",
+      "qr_waiting": "في انتظار المسح...",
+      "phone_dialog_title": "ربط الجهاز",
+      "phone_instruction_title": "أدخل هذا الرمز في واتساب",
+      "phone_instruction_step1": "1. انتقل إلى الإعدادات > الأجهزة المرتبطة",
+      "phone_instruction_step2": "2. انقر على \"ربط جهاز\"",
+      "phone_instruction_step3": "3. انقر على \"الربط برقم الهاتف بدلاً من ذلك\"",
+      "phone_instruction_step4": "4. أدخل الرمز أعلاه",
+      "phone_waiting": "في انتظار الاتصال...",
+      "scan_qr_card_title": "امسح رمز الاستجابة السريعة باستخدام واتساب",
+      "scan_qr_card_subtitle": "افتح واتساب > الإعدادات > الأجهزة المرتبطة > ربط جهاز",
+      "phone_code_card_title": "أدخل هذا الرمز في واتساب",
+      "link_with_phone_title": "الربط برقم الهاتف",
+      "link_with_phone_subtitle": "احصل على رمز بدلاً من رمز الاستجابة السريعة",
+      "connect_button": "الاتصال بواتساب",
+      "connected_button": "متصل",
+      "info_title": "كيف يعمل:",
+      "info_step1": "1. انقر على \"الاتصال بواتساب\"",
+      "info_step2": "2. امسح رمز الاستجابة السريعة باستخدام تطبيق واتساب",
+      "info_step3": "3. أو قم بتفعيل \"الربط برقم الهاتف\" للحصول على رمز",
+      "info_step4": "4. بمجرد الاتصال، يمكنك إرسال/استقبال الرسائل",
+      "info_note": "\n\nملاحظة: يستخدم هذا بروتوكول واتساب ويب",
+      "copy_button_tooltip": "نسخ الرمز إلى الحافظة",
+      "copy_code_success": "تم نسخ الرمز إلى الحافظة",
+      "copy_button": "نسخ"
+    },
+    "message_input": {
+      "placeholder": "اكتب رسالة...",
+      "send_image": "إرسال صورة",
+      "send_video": "إرسال فيديو",
+      "send_audio": "إرسال صوت",
+      "send_document": "إرسال مستند",
+      "dialog_title_prefix": "إرسال",
+      "media_url_label": "رابط الوسائط",
+      "media_url_hint": "https://...",
+      "caption_label": "التعليق (اختياري)",
+      "cancel_button": "إلغاء",
+      "send_button": "إرسال"
+    },
+    "message_bubble": {
+      "document": "مستند",
+      "location": "الموقع",
+      "contact": "جهة اتصال"
+    },
+    "log": {
+      "error_receiving_message": "خطأ في استقبال الرسالة:",
+      "qr_image_received": "تم استقبال صورة رمز الاستجابة السريعة، عرض الحوار...",
+      "phone_code_received": "تم استقبال رمز ربط الهاتف، عرض الحوار...",
+      "connection_successful": "نجح الاتصال، إغلاق الحوار...",
+      "showing_qr_dialog": "عرض حوار رمز الاستجابة السريعة...",
+      "showing_phone_dialog": "عرض حوار رمز ربط الهاتف..."
+    }
+  }
 }

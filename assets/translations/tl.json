@@ -1180,5 +1180,89 @@
   "start_now": "Simulan ngayon",
   "the_easiest_app_to_manage_your_salon": "Ang pinakamadaling app para pamahalaan ang iyong salon",
   "payment_was_not_completed": "Hindi nakumpleto ang pagbabayad",
-  "whats_new": "Ano ang Bago"
+  "whats_new": "Ano ang Bago",
+  "in_app_whatsapp": {
+    "app_title": "Shareek Whats",
+    "chat_list": {
+      "error_prefix": "Error:",
+      "retry_button": "Subukan muli",
+      "no_chats_title": "Walang chat pa",
+      "no_chats_subtitle": "Magsimulang tumanggap ng mga mensahe para makita ang mga chat dito",
+      "yesterday": "Kahapon",
+      "unread_count_max": "99+"
+    },
+    "chat": {
+      "error_prefix": "Error:",
+      "retry_button": "Subukan muli",
+      "no_messages_title": "Walang mensahe pa",
+      "no_messages_subtitle": "Magpadala ng mensahe upang simulan ang pag-uusap",
+      "date_today": "Ngayon",
+      "date_yesterday": "Kahapon"
+    },
+    "bot_config": {
+      "title": "Pag-configure ng WhatsApp Bot",
+      "connection_success": "✓ Matagumpay na nakakonekta sa WhatsApp!",
+      "bot_initialized": "Na-initialize ang bot! I-scan ang QR code upang kumonekta.",
+      "error_prefix": "Error:",
+      "bot_stopped": "Huminto ang bot",
+      "bot_connected": "Konektado ang bot",
+      "disconnect_button": "Idiskonekta",
+      "qr_dialog_title": "I-scan ang QR Code",
+      "qr_instruction_title": "Buksan ang WhatsApp sa iyong telepono",
+      "qr_instruction_step1": "1. Pumunta sa Settings > Linked Devices",
+      "qr_instruction_step2": "2. I-tap ang \"Link a Device\"",
+      "qr_instruction_step3": "3. I-scan ang QR code na ito",
+      "qr_waiting": "Naghihintay ng scan...",
+      "phone_dialog_title": "I-link ang Device",
+      "phone_instruction_title": "I-enter ang code na ito sa WhatsApp",
+      "phone_instruction_step1": "1. Pumunta sa Settings > Linked Devices",
+      "phone_instruction_step2": "2. I-tap ang \"Link a Device\"",
+      "phone_instruction_step3": "3. I-tap ang \"Link with phone number instead\"",
+      "phone_instruction_step4": "4. I-enter ang code sa itaas",
+      "phone_waiting": "Naghihintay ng koneksyon...",
+      "scan_qr_card_title": "I-scan ang QR code na ito gamit ang WhatsApp",
+      "scan_qr_card_subtitle": "Buksan ang WhatsApp > Settings > Linked Devices > Link a Device",
+      "phone_code_card_title": "I-enter ang code na ito sa WhatsApp",
+      "link_with_phone_title": "I-link gamit ang Numero ng Telepono",
+      "link_with_phone_subtitle": "Kumuha ng code imbes na QR",
+      "connect_button": "Kumonekta sa WhatsApp",
+      "connected_button": "Nakakonekta",
+      "info_title": "Paano ito gumagana:",
+      "info_step1": "1. I-click ang \"Connect to WhatsApp\"",
+      "info_step2": "2. I-scan ang QR code gamit ang iyong WhatsApp app",
+      "info_step3": "3. O i-enable ang \"Link with Phone Number\" para sa code",
+      "info_step4": "4. Kapag nakakonekta, maaari kang magpadala/tumatanggap ng mga mensahe",
+      "info_note": "Tandaan: Ginagamit nito ang WhatsApp Web protocol"
+            ,
+            "copy_button_tooltip": "Kopyaha ang code sa clipboard",
+            "copy_code_success": "Gikopya sa clipboard",
+            "copy_button": "Kopyaha"
+    },
+    "message_input": {
+      "placeholder": "Mag-type ng mensahe...",
+      "send_image": "Magpadala ng Larawan",
+      "send_video": "Magpadala ng Video",
+      "send_audio": "Magpadala ng Audio",
+      "send_document": "Magpadala ng Dokumento",
+      "dialog_title_prefix": "Ipadala",
+      "media_url_label": "Media URL",
+      "media_url_hint": "https://...",
+      "caption_label": "Caption (opsyonal)",
+      "cancel_button": "Kanselahin",
+      "send_button": "Ipadala"
+    },
+    "message_bubble": {
+      "document": "Dokumento",
+      "location": "Lokasyon",
+      "contact": "Contact"
+    },
+    "log": {
+      "error_receiving_message": "Error sa pagtanggap ng mensahe:",
+      "qr_image_received": "Natanggap ang QR Image, ipinapakita ang dialog...",
+      "phone_code_received": "Natanggap ang phone link code, ipinapakita ang dialog...",
+      "connection_successful": "Matagumpay ang koneksyon, isinasara ang dialog...",
+      "showing_qr_dialog": "Ipinapakita ang QR dialog...",
+      "showing_phone_dialog": "Ipinapakita ang phone link code dialog..."
+    }
+  }
 }
