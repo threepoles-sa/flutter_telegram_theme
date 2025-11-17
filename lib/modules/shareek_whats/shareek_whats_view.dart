@@ -60,14 +60,14 @@ class _ShareekWhatsViewState extends State<ShareekWhatsView> {
 
     return MultiBlocProvider(
       providers: <SingleChildWidget>[
-        BlocProvider<ChatListBloc>(
-          create: (_) => GetIt.I<ChatListBloc>()..add(LoadChats()),
+        BlocProvider<ChatListCubit>(
+          create: (_) => GetIt.I<ChatListCubit>()..loadChats(),
         ),
-        BlocProvider<BotBloc>(
-          create: (_) => GetIt.I<BotBloc>()
-            ..add(const InitializeBot(BotConfig(linkWithPhoneNumber: false))),
+        BlocProvider<BotCubit>(
+          create: (_) => GetIt.I<BotCubit>()
+            ..initializeBot(const BotConfig(linkWithPhoneNumber: false)),
         ),
-        BlocProvider<ChatBloc>(create: (_) => GetIt.I<ChatBloc>()),
+        BlocProvider<ChatCubit>(create: (_) => GetIt.I<ChatCubit>()),
       ],
       child: const _ShareekWhatsBody(),
     );
@@ -78,9 +78,9 @@ class _ShareekWhatsBody extends StatelessWidget {
   const _ShareekWhatsBody();
 
   @override
-  Widget build(BuildContext context) => ChatListPage(
+  Widget build(BuildContext context) => ChatListView(
     extraActions: <Widget>[
-      BlocBuilder<BotBloc, BotState>(
+      BlocBuilder<BotCubit, BotState>(
         builder: (BuildContext context, BotState state) {
           if (state is BotInitialized && state.isActive) {
             return IconButton(

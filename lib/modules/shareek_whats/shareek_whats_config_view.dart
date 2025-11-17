@@ -18,10 +18,10 @@ class ShareekWhatsConfigView extends StatefulWidget {
 class _ShareekWhatsConfigViewState extends State<ShareekWhatsConfigView> {
   @override
   Widget build(BuildContext context) => MultiBlocProvider(
-      providers: <SingleChildWidget>[
-        BlocProvider<BotBloc>(create: (_) => GetIt.I<BotBloc>()),
-        BlocProvider<ChatBloc>(create: (_) => GetIt.I<ChatBloc>()),
-      ],
-      child: const BotConfigPage(),
-    );
+    providers: <SingleChildWidget>[
+      BlocProvider<BotCubit>(create: (_) => GetIt.I<BotCubit>()),
+      BlocProvider<ChatCubit>(create: (_) => GetIt.I<ChatCubit>()),
+    ],
+    child: const BotConfigView(),
+  );
 }
