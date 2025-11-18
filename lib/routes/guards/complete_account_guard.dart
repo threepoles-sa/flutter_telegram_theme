@@ -15,6 +15,6 @@ class CompleteAccountGuard extends AutoRouteGuard {
       return;
     }
 
-    resolver.redirectUntil(const CompleteAccountRoute());
+    resolver.redirectUntil(OnboardingRoute(flowTypeParam: 'complete-account'));
   }
 }

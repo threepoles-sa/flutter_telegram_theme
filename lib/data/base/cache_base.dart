@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/core/services/onboarding_storage_helper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// This is a cache base class that provides methods for storing and retrieving data using SharedPreferences.
@@ -84,11 +85,16 @@ final class CacheBase {
     * deviceIdKey
     * */
     final String deviceId = getString(AppStrings.deviceIdKey);
+    final bool isOnboardingShown =
+        await OnboardingStorageHelper.isOnboardingShown();
 
     // Clear all key
     await _prefs?.clear();
 
     // Put back quick_login_settings and deviceIdKey
     await putString(AppStrings.deviceIdKey, deviceId);
+    if (isOnboardingShown) {
+      await OnboardingStorageHelper.setOnboardingShown();
+    }
   }
 }

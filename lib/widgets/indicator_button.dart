@@ -18,6 +18,9 @@ class IndicatorButton extends StatelessWidget {
 
   final double maxWidth;
   final Color bgColor;
+  final Color? textColor;
+  final bool outlined;
+  final Color? borderColor;
 
   const IndicatorButton({
     required this.onPressed,
@@ -30,12 +33,21 @@ class IndicatorButton extends StatelessWidget {
     this.onLoadingText = '',
     this.maxWidth = double.maxFinite,
     this.bgColor = kBlackColor,
+    this.textColor,
+    this.outlined = false,
+    this.borderColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final Color effectiveTextColor =
+        textColor ??
+        (outlined
+            ? (borderColor ?? kWhiteColor)
+            : ((bgColor.computeLuminance() > 0.5) ? kBlackColor : kWhiteColor));
+
     final TextStyle textStyle = context.textTheme.titleMedium!.copyWith(
-      color: kWhiteColor,
+      color: effectiveTextColor,
       fontWeight: FontWeight.w500,
     );
 
@@ -47,8 +59,18 @@ class IndicatorButton extends StatelessWidget {
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeInOut,
         decoration: BoxDecoration(
-          color: bgColor,
+          color: outlined
+              ? Colors.transparent
+              : (isEnabled ? bgColor : bgColor.withOpacity(0.6)),
           borderRadius: BorderRadius.circular(buttonRadius),
+          border: outlined
+              ? Border.all(
+                  color: (isEnabled
+                      ? (borderColor ?? effectiveTextColor)
+                      : (borderColor ?? effectiveTextColor).withOpacity(0.6)),
+                  width: 2,
+                )
+              : null,
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -75,11 +97,12 @@ class IndicatorButton extends StatelessWidget {
                           ),
                         ),
                 child: isLoading
-                    ? const _DotsLoader(
-                        key: ValueKey('loader'),
+                    ? _DotsLoader(
+                        key: const ValueKey('loader'),
                         count: 5,
                         dotSize: 6,
                         gap: 5,
+                        color: effectiveTextColor,
                       )
                     : Text(
                         key: const ValueKey('label'),
@@ -101,12 +124,14 @@ class _DotsLoader extends StatefulWidget {
   final int count;
   final double dotSize;
   final double gap;
+  final Color color;
 
   const _DotsLoader({
     super.key,
     this.count = 5,
     this.dotSize = 6,
     this.gap = 5,
+    this.color = kWhiteColor,
   });
 
   @override
@@ -150,8 +175,8 @@ class _DotsLoaderState extends State<_DotsLoader>
             child: Container(
               width: widget.dotSize,
               height: widget.dotSize,
-              decoration: const BoxDecoration(
-                color: kWhiteColor,
+              decoration: BoxDecoration(
+                color: widget.color,
                 shape: BoxShape.circle,
               ),
             ),

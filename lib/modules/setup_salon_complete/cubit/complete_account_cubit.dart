@@ -17,6 +17,12 @@ part 'complete_account_state.dart';
 class CompleteAccountCubit extends Cubit<CompleteAccountState> {
   final CompleteAccountRepository _repository;
 
+  /// Callback to validate step 1 form (CompleteAccountStep1Screen)
+  bool Function()? validateStep1;
+
+  /// Callback to validate step 2 form (CompleteAccountStep2Screen)
+  bool Function()? validateStep2;
+
   CompleteAccountCubit(UserRepository userRepository)
     : _repository = CompleteAccountRepository(userRepository: userRepository),
       super(const CompleteAccountState());

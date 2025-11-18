@@ -88,7 +88,10 @@ class AppRouter extends RootStackRouter {
       initial: true,
     ),
     AutoRoute(page: SuspendedRoute.page, path: DeepLinks.suspendedScreen),
-    AutoRoute(page: OnboardingRoute.page, path: DeepLinks.onboarding),
+    AutoRoute(
+      page: OnboardingRoute.page,
+      path: '${DeepLinks.onboarding}/:flowType',
+    ),
 
     // **************************
     // * Authentication Routes  *
@@ -98,18 +101,20 @@ class AppRouter extends RootStackRouter {
       path: DeepLinks.login,
       guards: <AutoRouteGuard>[CheckDataGuard()],
     ),
-    AutoRoute(
+    CustomRoute(
       page: OtpRoute.page,
       path: DeepLinks.otp,
       keepHistory: false,
       guards: <AutoRouteGuard>[CheckDataGuard(), OtpGuard()],
+      transitionsBuilder: TransitionsBuilders.fadeIn,
     ),
     AutoRoute(page: CompleteAccountRoute.page, path: DeepLinks.completeAccount),
     AutoRoute(page: UpdatePhoneNumberRoute.page),
-    AutoRoute(
+    CustomRoute(
       page: RegisterRoute.page,
       path: DeepLinks.register,
       guards: <AutoRouteGuard>[CheckDataGuard()],
+      transitionsBuilder: TransitionsBuilders.fadeIn,
     ),
     AutoRoute(
       page: PlacePickerRoute.page,

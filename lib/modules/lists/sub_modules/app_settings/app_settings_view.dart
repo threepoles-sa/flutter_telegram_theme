@@ -12,7 +12,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
-import 'package:salon_template/widgets/language_selector_dropdown.dart';
+import 'package:salon_template/widgets/language_selector_widget.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
@@ -217,29 +217,34 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                                   ),
                                   trailing: Padding(
                                     padding: const EdgeInsets.all(8),
-                                    child: SimpleLanguageSelector(
-                                      selectedLanguageCode:
-                                          state.userPreferences.language ??
-                                          context.languageCode,
-                                      onLanguageChanged: (String languageCode) {
-                                        final String? oldValue =
-                                            state.userPreferences.language;
-                                        _trackSettingChange(
-                                          settingType: 'language',
-                                          oldValue: oldValue,
-                                          newValue: languageCode,
-                                          updateFn: () async {
-                                            context
-                                                .read<AppSettingsCubit>()
-                                                .updateLanguage(
-                                                  context,
-                                                  languageCode,
+                                    child:
+                                        LanguageSelectorWidget(
+                                          selectedLanguageCode:
+                                              state.userPreferences.language ??
+                                              context.languageCode,
+                                          onLanguageChanged:
+                                              (String languageCode) {
+                                                final String? oldValue = state
+                                                    .userPreferences
+                                                    .language;
+                                                _trackSettingChange(
+                                                  settingType: 'language',
+                                                  oldValue: oldValue,
+                                                  newValue: languageCode,
+                                                  updateFn: () async {
+                                                    context
+                                                        .read<
+                                                          AppSettingsCubit
+                                                        >()
+                                                        .updateLanguage(
+                                                          context,
+                                                          languageCode,
+                                                        );
+                                                  },
                                                 );
-                                          },
-                                        );
-                                      },
-                                      enabled: isFunctionActionAccessible(),
-                                    ),
+                                              },
+                                          enabled: isFunctionActionAccessible(),
+                                        ),
                                   ),
                                 ),
 

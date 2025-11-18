@@ -16,12 +16,9 @@ import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
-import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -33,6 +30,8 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
+import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
 @RoutePage()
@@ -132,11 +131,6 @@ class _RegisterViewState extends State<RegisterView> {
             initialCountryCode: widget.initialDialCode,
             initialPhoneNumber: widget.initialPhoneNumber,
             SalonRepository(
-              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-              userId: '0',
-              salonId: '0',
-            ),
-            UserRepository(
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
               userId: '0',
               salonId: '0',

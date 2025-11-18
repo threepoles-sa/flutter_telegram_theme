@@ -8,11 +8,13 @@ import 'package:three_poles_core_app/data/models/password_requirement.dart';
 class PasswordRequirementsWidget extends StatelessWidget {
   final String password;
   final List<PasswordRequirement> requirements;
+  final bool useOnboardingTheme;
 
   const PasswordRequirementsWidget({
     required this.password,
     required this.requirements,
     super.key,
+    this.useOnboardingTheme = false,
   });
 
   int get _passwordStrength {
@@ -72,9 +74,17 @@ class PasswordRequirementsWidget extends StatelessWidget {
           height: 16.0,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isMet ? Colors.green : Colors.grey.shade300,
+            color: isMet
+                ? Colors.green
+                : useOnboardingTheme
+                ? Colors.white.withOpacity(0.2)
+                : Colors.grey.shade300,
             border: Border.all(
-              color: isMet ? Colors.green : Colors.grey.shade400,
+              color: isMet
+                  ? Colors.green
+                  : useOnboardingTheme
+                  ? Colors.white.withOpacity(0.3)
+                  : Colors.grey.shade400,
               width: 1.5,
             ),
           ),
@@ -96,7 +106,11 @@ class PasswordRequirementsWidget extends StatelessWidget {
             duration: const Duration(milliseconds: 300),
             style:
                 textTheme.bodySmall?.copyWith(
-                  color: isMet ? Colors.green.shade700 : Colors.grey.shade600,
+                  color: isMet
+                      ? Colors.green
+                      : useOnboardingTheme
+                      ? Colors.white70
+                      : Colors.grey.shade600,
                   fontWeight: isMet ? FontWeight.w500 : FontWeight.normal,
                 ) ??
                 const TextStyle(),
@@ -113,23 +127,11 @@ class PasswordRequirementsWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: <Color>[
-            kPrimaryColor.withOpacity(0.1),
-            kPrimaryColor.withOpacity(0.05),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: useOnboardingTheme
+            ? const Color(0x14FFFFFF)
+            : Colors.white.withOpacity(0.05),
         borderRadius: BorderRadius.circular(12.0),
-        border: Border.all(color: kPrimaryColor.withOpacity(0.4), width: 1.5),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: kPrimaryColor.withOpacity(0.1),
-            blurRadius: 8.0,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: kPrimaryColor.withOpacity(0.3), width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,7 +146,7 @@ class PasswordRequirementsWidget extends StatelessWidget {
                 ),
                 child: const Icon(
                   Icons.info_outline,
-                  color: kWhiteColor,
+                  color: Colors.white,
                   size: 20.0,
                 ),
               ),
@@ -153,7 +155,7 @@ class PasswordRequirementsWidget extends StatelessWidget {
                 child: Text(
                   LocaleKeys.password_requirements.tr(),
                   style: textTheme.bodyMedium?.copyWith(
-                    color: kBlackColor,
+                    color: useOnboardingTheme ? Colors.white : kBlackColor,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -175,7 +177,9 @@ class PasswordRequirementsWidget extends StatelessWidget {
             width: double.infinity,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(2.0),
-              color: Colors.grey.shade300,
+              color: useOnboardingTheme
+                  ? Colors.white.withOpacity(0.2)
+                  : Colors.grey.shade300,
             ),
             child: FractionallySizedBox(
               alignment: Alignment.centerLeft,

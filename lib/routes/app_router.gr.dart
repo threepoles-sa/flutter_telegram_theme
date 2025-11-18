@@ -838,18 +838,55 @@ class NewReservationRouteArgs {
 
 /// generated route for
 /// [OnboardingView]
-class OnboardingRoute extends PageRouteInfo<void> {
-  const OnboardingRoute({List<PageRouteInfo>? children})
-    : super(OnboardingRoute.name, initialChildren: children);
+class OnboardingRoute extends PageRouteInfo<OnboardingRouteArgs> {
+  OnboardingRoute({
+    Key? key,
+    String? flowTypeParam,
+    List<PageRouteInfo>? children,
+  }) : super(
+         OnboardingRoute.name,
+         args: OnboardingRouteArgs(key: key, flowTypeParam: flowTypeParam),
+         rawPathParams: {'flowType': flowTypeParam},
+         initialChildren: children,
+       );
 
   static const String name = 'OnboardingRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const OnboardingView();
+      final pathParams = data.inheritedPathParams;
+      final args = data.argsAs<OnboardingRouteArgs>(
+        orElse: () => OnboardingRouteArgs(
+          flowTypeParam: pathParams.optString('flowType'),
+        ),
+      );
+      return OnboardingView(key: args.key, flowTypeParam: args.flowTypeParam);
     },
   );
+}
+
+class OnboardingRouteArgs {
+  const OnboardingRouteArgs({this.key, this.flowTypeParam});
+
+  final Key? key;
+
+  final String? flowTypeParam;
+
+  @override
+  String toString() {
+    return 'OnboardingRouteArgs{key: $key, flowTypeParam: $flowTypeParam}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! OnboardingRouteArgs) return false;
+    return key == other.key && flowTypeParam == other.flowTypeParam;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ flowTypeParam.hashCode;
 }
 
 /// generated route for

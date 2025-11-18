@@ -3,10 +3,9 @@ import 'dart:io';
 import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
+import 'package:dynamic_page/dynamic_page.dart' as dp;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:event_tracker/event_tracking.dart';
-import 'package:event_tracker/providers/mixpanel_provider.dart';
-import 'package:event_tracker/providers/posthog_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_udid/flutter_udid.dart';
@@ -17,6 +16,7 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/env.dart';
+import 'package:salon_template/core/services/onboarding_storage_helper.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -29,15 +29,13 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:salon_template/modules/whats_new/whats_new_view.dart';
 import 'package:salon_template/modules/whats_new/repos/whats_new_repository.dart';
-import 'package:dynamic_page/dynamic_page.dart' as dp;
+import 'package:salon_template/modules/whats_new/whats_new_view.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/services/app_update_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -423,26 +421,27 @@ class _IntroViewState extends State<IntroView>
     }
   }
 
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      final bool isOnboardingShown =
-          prefs.getBool('is_onboarding_shown') ?? false;
-      final String? routeTo = widget.routeTo;
-      final bool hasNoExplicitRoute =
-          routeTo == null || routeTo == '/' || routeTo.isEmpty;
-
-      if (!(!isOnboardingShown && hasNoExplicitRoute)) {
-        if (!mounted) {
-          return;
-        }
-        context.appRouter.replace(const OnboardingRoute());
-        return;
-      }
-
   /// Handles navigation logic based on app state
   Future<void> _handleNavigation({
     required EventSender eventSender,
     required AppServicesImplementation? appServices,
   }) async {
+    // Check if onboarding should be shown (for first-time users)
+    final bool isOnboardingShown =
+        await OnboardingStorageHelper.isOnboardingShown();
+    final String? routeTo = widget.routeTo;
+    final bool hasNoExplicitRoute =
+        routeTo == null || routeTo == '/' || routeTo.isEmpty;
+
+    // If onboarding hasn't been shown and there's no explicit route, show onboarding
+    if ((!isOnboardingShown) && hasNoExplicitRoute) {
+      if (!context.mounted) {
+        return;
+      }
+      context.appRouter.replace(OnboardingRoute());
+      return;
+    }
+
     if (appServices?.salon != null && appServices?.user == null) {
       // If we have a salon but no user, push to switch account page
       eventSender.addRouteToEvent(

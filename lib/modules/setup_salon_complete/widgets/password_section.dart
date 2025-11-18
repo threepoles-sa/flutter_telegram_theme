@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_styles.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/password_requirements_widget.dart';
@@ -22,6 +23,7 @@ class PasswordSection extends StatelessWidget {
               p.password != c.password,
           builder: (BuildContext context, CompleteAccountState state) =>
               PasswordRequirementsWidget(
+                useOnboardingTheme: true,
                 password: state.password ?? '',
                 requirements: kPasswordRequirements,
               ),
@@ -33,6 +35,7 @@ class PasswordSection extends StatelessWidget {
               p.isPasswordValid != c.isPasswordValid,
           builder: (BuildContext context, CompleteAccountState state) =>
               BorderlessTextField(
+                useOnboardingTheme: true,
                 key: const ValueKey('complete_password_field'),
                 isTextObscure: state.isPasswordObscure,
                 textInputAction: TextInputAction.done,
@@ -46,7 +49,7 @@ class PasswordSection extends StatelessWidget {
                     Text(
                       LocaleKeys.password.tr(),
                       style: textTheme.bodyLarge?.copyWith(
-                        color: kBlackColor900,
+                        color: OnboardingStyles.secondaryText,
                       ),
                     ),
                     const Text(
@@ -76,7 +79,7 @@ class PasswordSection extends StatelessWidget {
                       state.isPasswordObscure
                           ? Icons.visibility_outlined
                           : Icons.visibility_off_outlined,
-                      color: kBlackColor,
+                      color: Colors.white70,
                     ),
                   ),
                 ),

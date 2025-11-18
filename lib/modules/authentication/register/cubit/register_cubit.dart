@@ -17,7 +17,6 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -37,15 +36,21 @@ import 'package:world_countries/world_countries.dart' hide Country;
 part 'register_state.dart';
 
 class RegisterCubit extends Cubit<RegisterState> {
-  final UserRepository _userRepository;
   final SalonRepository _salonRepository;
   final EventSender? eventSender;
   final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
+  final VoidCallback? onRegistrationComplete;
+
+  /// Callback to validate step 1 form (RegisterStep1Screen)
+  bool Function()? validateStep1;
+
+  /// Callback to validate step 2 form (RegisterStep2Screen)
+  bool Function()? validateStep2;
 
   RegisterCubit(
-    this._salonRepository,
-    this._userRepository, {
+    this._salonRepository, {
     this.eventSender,
+    this.onRegistrationComplete,
     String? initialCountryCode,
     String? initialPhoneNumber,
   }) : super(
@@ -269,6 +274,7 @@ class RegisterCubit extends Cubit<RegisterState> {
                   ),
                 );
                 logger.i('Salon registered successfully');
+
                 context.appRouter.push(
                   OtpRoute(
                     verificationPurpose: VerificationPurpose.register,
@@ -277,8 +283,12 @@ class RegisterCubit extends Cubit<RegisterState> {
                     phoneNumber: state.phoneNumber ?? '',
                     otp: data['otp'] ?? data['code'] ?? '',
                     objectId: data['object_id'] ?? '',
-                    onOtpValidated: () async =>
-                        _updateOpeningHoursAfterRegistration(),
+                    onOtpValidated: () async {
+                      // Update opening hours after registration
+                      await _updateOpeningHoursAfterRegistration();
+
+                      onRegistrationComplete!.call();
+                    },
                   ),
                 );
 
