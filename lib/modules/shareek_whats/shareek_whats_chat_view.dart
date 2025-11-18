@@ -26,8 +26,8 @@ class _ShareekWhatsChatViewState extends State<ShareekWhatsChatView> {
   }
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    create: (context) => GetIt.I<ChatCubit>(),
+  Widget build(BuildContext context) => BlocProvider.value(
+    value: GetIt.I<ChatCubit>(),
     child: ChatView(
       chat: Chat(
         id: widget.chatId,

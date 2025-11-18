@@ -1189,7 +1189,15 @@
       "no_chats_title": "Walang chat pa",
       "no_chats_subtitle": "Magsimulang tumanggap ng mga mensahe para makita ang mga chat dito",
       "yesterday": "Kahapon",
-      "unread_count_max": "99+"
+      "unread_count_max": "99+",
+      "last_message": {
+        "image": "Larawan",
+        "video": "Video",
+        "audio": "Audio",
+        "document": "Dokumento",
+        "location": "Lokasyon",
+        "contact": "Kontakt"
+      }
     },
     "chat": {
       "error_prefix": "Error:",
@@ -1227,16 +1235,33 @@
       "link_with_phone_subtitle": "Kumuha ng code imbes na QR",
       "connect_button": "Kumonekta sa WhatsApp",
       "connected_button": "Nakakonekta",
+      "connection_mode_title": "Pumili ng Paraan ng Pagkonekta",
+      "mode_qr": "QR Code",
+      "mode_phone": "Numero ng Telepono",
+      "phone_input_title": "Ilagay ang Iyong Numero ng Telepono",
+      "country_code": "Code",
+      "phone_number": "Numero ng Telepono",
+      "phone_required": "Kinakailangan ang numero ng telepono",
+      "phone_invalid": "Ang numero ng telepono ay dapat na hindi bababa sa 8 digit",
+      "phone_input_hint": "Ilagay ang iyong WhatsApp numero ng telepono nang walang country code",
+      "qr_mode_info": "Mag-scan ka ng QR code upang ikonekta ang iyong WhatsApp account",
+      "connect_button_qr": "Gumawa ng QR Code",
+      "connect_button_phone": "Magpadala ng Kahilingan sa Pagkonekta",
       "info_title": "Paano ito gumagana:",
       "info_step1": "1. I-click ang \"Connect to WhatsApp\"",
       "info_step2": "2. I-scan ang QR code gamit ang iyong WhatsApp app",
       "info_step3": "3. O i-enable ang \"Link with Phone Number\" para sa code",
       "info_step4": "4. Kapag nakakonekta, maaari kang magpadala/tumatanggap ng mga mensahe",
-      "info_note": "Tandaan: Ginagamit nito ang WhatsApp Web protocol"
-            ,
-            "copy_button_tooltip": "Kopyaha ang code sa clipboard",
-            "copy_code_success": "Gikopya sa clipboard",
-            "copy_button": "Kopyaha"
+      "info_note": "Tandaan: Ginagamit nito ang WhatsApp Web protocol",
+      "copy_button_tooltip": "Kopyaha ang code sa clipboard",
+      "copy_code_success": "Gikopya sa clipboard",
+      "copy_button": "Kopyaha",
+      "logout_button": "Mag-logout",
+      "logout_confirm_title": "Mag-logout at linisin ang session",
+      "logout_confirm_body": "Lilinis nito ang naka-save na session at kakailanganin muli ang pag-authenticate. Magpapatuloy ka ba?",
+      "logged_out_message": "Na-log out",
+      "logout_failed": "Nabigong mag-logout",
+      "cancel_button": "Kanselahin"
     },
     "message_input": {
       "placeholder": "Mag-type ng mensahe...",

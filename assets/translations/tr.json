@@ -1189,7 +1189,15 @@
       "no_chats_title": "Henüz sohbet yok",
       "no_chats_subtitle": "Sohbetleri görmek için mesaj almaya başlayın",
       "yesterday": "Dün",
-      "unread_count_max": "99+"
+      "unread_count_max": "99+",
+      "last_message": {
+        "image": "Resim",
+        "video": "Video",
+        "audio": "Ses",
+        "document": "Belge",
+        "location": "Konum",
+        "contact": "Kişi"
+      }
     },
     "chat": {
       "error_prefix": "Hata:",
@@ -1227,16 +1235,33 @@
       "link_with_phone_subtitle": "QR yerine kod alın",
       "connect_button": "WhatsApp'a Bağlan",
       "connected_button": "Bağlandı",
+      "connection_mode_title": "Bağlantı Yöntemini Seçin",
+      "mode_qr": "QR Kodu",
+      "mode_phone": "Telefon Numarası",
+      "phone_input_title": "Telefon Numaranızı Girin",
+      "country_code": "Kod",
+      "phone_number": "Telefon Numarası",
+      "phone_required": "Telefon numarası gerekli",
+      "phone_invalid": "Telefon numarası en az 8 haneli olmalıdır",
+      "phone_input_hint": "WhatsApp telefon numaranızı ülke kodu olmadan girin",
+      "qr_mode_info": "WhatsApp hesabınızı bağlamak için bir QR kod tarayacaksınız",
+      "connect_button_qr": "QR Kodu Oluştur",
+      "connect_button_phone": "Bağlantı İsteği Gönder",
       "info_title": "Nasıl çalışır:",
       "info_step1": "1. 'WhatsApp'a Bağlan'ı tıklayın",
       "info_step2": "2. QR kodunu WhatsApp uygulamanızla tarayın",
       "info_step3": "3. Veya kod için 'Telefon Numarasıyla Bağla'yı etkinleştirin",
       "info_step4": "4. Bağlandıktan sonra mesaj gönderip/alabilirsiniz",
-      "info_note": "Not: Bu WhatsApp Web protokolünü kullanır"
-            ,
-            "copy_button_tooltip": "Kopyala kodu panoya",
-            "copy_code_success": "Panoya kopyalandı",
-            "copy_button": "Kopyala"
+      "info_note": "Not: Bu WhatsApp Web protokolünü kullanır",
+      "copy_button_tooltip": "Kopyala kodu panoya",
+      "copy_code_success": "Panoya kopyalandı",
+      "copy_button": "Kopyala",
+      "logout_button": "Çıkış Yap",
+      "logout_confirm_title": "Çıkış yap ve oturumu temizle",
+      "logout_confirm_body": "Bu, kaydedilmiş oturumu temizleyecek ve yeniden kimlik doğrulama gerektirecektir. Devam edilsin mi?",
+      "logged_out_message": "Çıkış yapıldı",
+      "logout_failed": "Çıkış başarısız oldu",
+      "cancel_button": "İptal"
     },
     "message_input": {
       "placeholder": "Bir mesaj yazın...",

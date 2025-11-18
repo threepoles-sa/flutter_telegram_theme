@@ -240,8 +240,31 @@ final class AppTheme {
         elevation: WidgetStateProperty.all<double>(0),
       ),
     ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith<Color>((
+          Set<WidgetState> states,
+        ) {
+          if (states.contains(WidgetState.selected)) {
+            return kPrimaryColor;
+          }
+          return kWhiteColor;
+        }),
+      ),
+      selectedIcon: const Icon(Icons.check, size: 16, color: kBlackColor),
+    ),
     inputDecorationTheme: kInputDecorationTheme,
-
+    tabBarTheme: TabBarThemeData(
+      indicatorSize: TabBarIndicatorSize.tab,
+      labelStyle: bodyLargeStyle,
+      unselectedLabelStyle: bodyLargeStyle,
+      unselectedLabelColor: kBlackColor900,
+      labelColor: kBlackColor,
+      indicatorColor: kBlackColor,
+      // Use container decoration similar to the widget-level indicator
+      indicator: kContainerDecoration.copyWith(color: kPrimaryColor),
+      dividerColor: kTransparent,
+    ),
     // Application transition
     pageTransitionsTheme: PageTransitionsTheme(
       builders: <TargetPlatform, PageTransitionsBuilder>{

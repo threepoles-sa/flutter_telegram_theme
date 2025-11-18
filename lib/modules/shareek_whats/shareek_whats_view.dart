@@ -6,6 +6,7 @@ import 'package:in_app_whatsapp/in_app_whatsapp.dart';
 import 'package:nested/nested.dart';
 
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/shareek_whats/di/shareek_whats_locator.dart';
 import 'package:salon_template/routes/app_router.dart';
 
@@ -28,7 +29,9 @@ class _ShareekWhatsViewState extends State<ShareekWhatsView> {
     if (!_isInitialized) {
       // Initialize ModuleConfig with context on first build and wait
       // for the module's DI to complete before continuing.
-      ShareekWhatsLocator.configureDependencies(context)
+      ShareekWhatsLocator.configureDependencies(
+            globalAppRouter.navigatorKey.currentContext ?? context,
+          )
           .then((_) {
             if (mounted) {
               setState(() {
@@ -64,8 +67,7 @@ class _ShareekWhatsViewState extends State<ShareekWhatsView> {
           create: (_) => GetIt.I<ChatListCubit>()..loadChats(),
         ),
         BlocProvider<BotCubit>(
-          create: (_) => GetIt.I<BotCubit>()
-            ..initializeBot(const BotConfig(linkWithPhoneNumber: false)),
+          create: (_) => GetIt.I<BotCubit>()..initializeBot(const BotConfig()),
         ),
         BlocProvider<ChatCubit>(create: (_) => GetIt.I<ChatCubit>()),
       ],
@@ -82,7 +84,7 @@ class _ShareekWhatsBody extends StatelessWidget {
     extraActions: <Widget>[
       BlocBuilder<BotCubit, BotState>(
         builder: (BuildContext context, BotState state) {
-          if (state is BotInitialized && state.isActive) {
+          if (state.isActive) {
             return IconButton(
               icon: const Icon(Icons.circle, color: Colors.green, size: 16),
               onPressed: () {},

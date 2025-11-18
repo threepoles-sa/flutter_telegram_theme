@@ -1210,7 +1210,15 @@
       "no_chats_title": "No chats yet",
       "no_chats_subtitle": "Start receiving messages to see chats here",
       "yesterday": "Yesterday",
-      "unread_count_max": "99+"
+      "unread_count_max": "99+",
+      "last_message": {
+        "image": "Image",
+        "video": "Video",
+        "audio": "Audio",
+        "document": "Document",
+        "location": "Location",
+        "contact": "Contact"
+      }
     },
     "chat": {
       "error_prefix": "Error:",
@@ -1248,6 +1256,18 @@
       "link_with_phone_subtitle": "Get a code instead of QR",
       "connect_button": "Connect to WhatsApp",
       "connected_button": "Connected",
+      "connection_mode_title": "Choose Connection Method",
+      "mode_qr": "QR Code",
+      "mode_phone": "Phone Number",
+      "phone_input_title": "Enter Your Phone Number",
+      "country_code": "Code",
+      "phone_number": "Phone Number",
+      "phone_required": "Phone number is required",
+      "phone_invalid": "Phone number must be at least 8 digits",
+      "phone_input_hint": "Enter your WhatsApp phone number without country code",
+      "qr_mode_info": "You will scan a QR code to link your WhatsApp account",
+      "connect_button_qr": "Generate QR Code",
+      "connect_button_phone": "Send Connection Request",
       "info_title": "How it works:",
       "info_step1": "1. Click \"Connect to WhatsApp\"",
       "info_step2": "2. Scan the QR code with your WhatsApp app",
@@ -1256,7 +1276,13 @@
       "info_note": "\n\nNote: This uses WhatsApp Web protocol",
       "copy_button_tooltip": "Copy code to clipboard",
       "copy_code_success": "Copied to clipboard",
-      "copy_button": "Copy"
+      "copy_button": "Copy",
+      "logout_button": "Logout",
+      "logout_confirm_title": "Logout and clear session",
+      "logout_confirm_body": "This will clear the saved session and require re-authentication. Continue?",
+      "logged_out_message": "Logged out",
+      "logout_failed": "Logout failed",
+      "cancel_button": "Cancel"
     },
     "message_input": {
       "placeholder": "Type a message...",

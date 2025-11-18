@@ -1209,7 +1209,15 @@
       "no_chats_title": "لا توجد محادثات بعد",
       "no_chats_subtitle": "ابدأ باستقبال الرسائل لرؤية المحادثات هنا",
       "yesterday": "أمس",
-      "unread_count_max": "99+"
+      "unread_count_max": "99+",
+      "last_message": {
+        "image": "صورة",
+        "video": "فيديو",
+        "audio": "صوت",
+        "document": "مستند",
+        "location": "الموقع",
+        "contact": "جهة اتصال"
+      }
     },
     "chat": {
       "error_prefix": "خطأ:",
@@ -1247,6 +1255,18 @@
       "link_with_phone_subtitle": "احصل على رمز بدلاً من رمز الاستجابة السريعة",
       "connect_button": "الاتصال بواتساب",
       "connected_button": "متصل",
+      "connection_mode_title": "اختر طريقة الاتصال",
+      "mode_qr": "رمز QR",
+      "mode_phone": "رقم الهاتف",
+      "phone_input_title": "أدخل رقم هاتفك",
+      "country_code": "الرمز",
+      "phone_number": "رقم الهاتف",
+      "phone_required": "رقم الهاتف مطلوب",
+      "phone_invalid": "يجب أن يتكون رقم الهاتف من 8 أرقام على الأقل",
+      "phone_input_hint": "أدخل رقم واتساب الخاص بك بدون رمز البلد",
+      "qr_mode_info": "ستقوم بمسح رمز QR لربط حساب واتساب الخاص بك",
+      "connect_button_qr": "إنشاء رمز QR",
+      "connect_button_phone": "إرسال طلب الاتصال",
       "info_title": "كيف يعمل:",
       "info_step1": "1. انقر على \"الاتصال بواتساب\"",
       "info_step2": "2. امسح رمز الاستجابة السريعة باستخدام تطبيق واتساب",
@@ -1255,7 +1275,14 @@
       "info_note": "\n\nملاحظة: يستخدم هذا بروتوكول واتساب ويب",
       "copy_button_tooltip": "نسخ الرمز إلى الحافظة",
       "copy_code_success": "تم نسخ الرمز إلى الحافظة",
-      "copy_button": "نسخ"
+      "copy_button": "نسخ",
+            "logout_button": "تسجيل الخروج",
+            "logout_confirm_title": "تسجيل الخروج ومسح الجلسة",
+            "logout_confirm_body": "سيؤدي هذا إلى مسح الجلسة المحفوظة وسيتطلب إعادة المصادقة. متابعة؟",
+            "logged_out_message": "تم تسجيل الخروج",
+            "logout_failed": "فشل تسجيل الخروج",
+            "cancel_button": "إلغاء"
+
     },
     "message_input": {
       "placeholder": "اكتب رسالة...",

@@ -1189,7 +1189,15 @@
       "no_chats_title": "Aucune conversation pour l'instant",
       "no_chats_subtitle": "Commencez à recevoir des messages pour voir les conversations ici",
       "yesterday": "Hier",
-      "unread_count_max": "99+"
+      "unread_count_max": "99+",
+      "last_message": {
+        "image": "Image",
+        "video": "Vidéo",
+        "audio": "Audio",
+        "document": "Document",
+        "location": "Localisation",
+        "contact": "Contact"
+      }
     },
     "chat": {
       "error_prefix": "Erreur :",
@@ -1227,6 +1235,18 @@
       "link_with_phone_subtitle": "Obtenez un code au lieu d'un QR",
       "connect_button": "Se connecter à WhatsApp",
       "connected_button": "Connecté",
+      "connection_mode_title": "Choisir la méthode de connexion",
+      "mode_qr": "QR Code",
+      "mode_phone": "Numéro de téléphone",
+      "phone_input_title": "Entrez votre numéro de téléphone",
+      "country_code": "Code",
+      "phone_number": "Numéro de téléphone",
+      "phone_required": "Le numéro de téléphone est requis",
+      "phone_invalid": "Le numéro doit comporter au moins 8 chiffres",
+      "phone_input_hint": "Entrez votre numéro WhatsApp sans indicatif pays",
+      "qr_mode_info": "Vous scannerez un QR code pour lier votre compte WhatsApp",
+      "connect_button_qr": "Générer le QR Code",
+      "connect_button_phone": "Envoyer la demande de connexion",
       "info_title": "Comment ça marche :",
       "info_step1": "1. Cliquez sur \"Se connecter à WhatsApp\"",
       "info_step2": "2. Scannez le QR code avec votre application WhatsApp",
@@ -1235,7 +1255,13 @@
       "info_note": "Remarque : Ceci utilise le protocole WhatsApp Web",
       "copy_button_tooltip": "Copier le code dans le presse-papiers",
       "copy_code_success": "Copié dans le presse-papiers",
-      "copy_button": "Copier"
+      "copy_button": "Copier",
+      "logout_button": "Se déconnecter",
+      "logout_confirm_title": "Se déconnecter et effacer la session",
+      "logout_confirm_body": "Ceci effacera la session enregistrée et nécessitera une nouvelle authentification. Continuer ?",
+      "logged_out_message": "Déconnecté",
+      "logout_failed": "Échec de la déconnexion",
+      "cancel_button": "Annuler"
     },
     "message_input": {
       "placeholder": "Tapez un message...",

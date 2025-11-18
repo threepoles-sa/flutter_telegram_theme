@@ -1189,7 +1189,15 @@
       "no_chats_title": "Walay mga chat pa",
       "no_chats_subtitle": "Sugdi ang pagdawat ug mga mensahe aron makita ang mga chat dinhi",
       "yesterday": "Gahapon",
-      "unread_count_max": "99+"
+      "unread_count_max": "99+",
+      "last_message": {
+        "image": "Hulagway",
+        "video": "Video",
+        "audio": "Audio",
+        "document": "Dokumento",
+        "location": "Lokasyon",
+        "contact": "Kontak"
+      }
     },
     "chat": {
       "error_prefix": "Sayop:",
@@ -1227,6 +1235,18 @@
       "link_with_phone_subtitle": "Kuhaa ang code imbis QR",
       "connect_button": "Konektar sa WhatsApp",
       "connected_button": "Nakakonek",
+      "connection_mode_title": "Pagpili og Pamaagi sa Pagkonektar",
+      "mode_qr": "QR Code",
+      "mode_phone": "Numero sa Telepono",
+      "phone_input_title": "Isulod ang Imong Numero sa Telepono",
+      "country_code": "Code",
+      "phone_number": "Numero sa Telepono",
+      "phone_required": "Gikinahanglan ang numero sa telepono",
+      "phone_invalid": "Ang numero sa telepono kinahanglan 8 ka digit o labaw pa",
+      "phone_input_hint": "Isulod ang imong WhatsApp numero sa telepono nga walay country code",
+      "qr_mode_info": "Mag-scan ka og QR code aron ikonektar ang imong WhatsApp account",
+      "connect_button_qr": "Himua ang QR Code",
+      "connect_button_phone": "Ipadala ang Hangyo sa Pagkonektar",
       "info_title": "Giunsa kini pagtrabaho:",
       "info_step1": "1. I-klik ang 'Connect to WhatsApp'",
       "info_step2": "2. I-scan ang QR code gamit ang imong WhatsApp app",
@@ -1235,7 +1255,13 @@
       "info_note": "Nota: Naggamit kini sa WhatsApp Web protocol",
       "copy_button_tooltip": "Kopyaha ang code sa clipboard",
       "copy_code_success": "Gikopya sa clipboard",
-      "copy_button": "Kopyaha"
+      "copy_button": "Kopyaha",
+      "logout_button": "Çıkış Yap",
+      "logout_confirm_title": "Çıkış yap ve oturumu temizle",
+      "logout_confirm_body": "Bu, kaydedilmiş oturumu temizleyecek ve yeniden kimlik doğrulama gerektirecektir. Devam edilsin mi?",
+      "logged_out_message": "Çıkış yapıldı",
+      "logout_failed": "Çıkış başarısız oldu",
+      "cancel_button": "İptal"
     },
     "message_input": {
       "placeholder": "Isulat ang mensahe...",

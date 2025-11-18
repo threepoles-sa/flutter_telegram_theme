@@ -51,7 +51,7 @@ import 'package:salon_template/modules/salon_settings/salon_settings_view.dart';
 import 'package:salon_template/modules/setup_salon_complete/complete_account_view.dart';
 import 'package:salon_template/modules/shareek_whats/shareek_whats_view.dart';
 import 'package:salon_template/modules/shareek_whats/shareek_whats_chat_view.dart';
-import 'package:salon_template/modules/shareek_whats/shareek_whats_config_view.dart';
+import 'package:salon_template/modules/shareek_whats/shareek_whats_config/shareek_whats_config_view.dart';
 import 'package:salon_template/modules/store/store_view.dart';
 import 'package:salon_template/modules/suspended/suspended_view.dart';
 import 'package:salon_template/modules/terms_conditions/terms_and_conditions_view.dart';
