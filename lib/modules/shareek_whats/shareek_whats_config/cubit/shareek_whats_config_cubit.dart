@@ -24,6 +24,4 @@ class ShareekWhatsConfigCubit extends Cubit<ShareekWhatsConfigState> {
   void clearPhoneNumber() {
     emit(state.copyWith(phoneNumber: ''));
   }
-
-  void setLoading(bool v) => emit(state.copyWith(isLoading: v));
 }

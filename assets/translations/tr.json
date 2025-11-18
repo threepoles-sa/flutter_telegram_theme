@@ -1261,7 +1261,10 @@
       "logout_confirm_body": "Bu, kaydedilmiş oturumu temizleyecek ve yeniden kimlik doğrulama gerektirecektir. Devam edilsin mi?",
       "logged_out_message": "Çıkış yapıldı",
       "logout_failed": "Çıkış başarısız oldu",
-      "cancel_button": "İptal"
+      "cancel_button": "İptal",
+      "copy_code": "Kodu Kopyala",
+      "code_copied": "Kod panoya kopyalandı!",
+      "code_expires": "Bu kodun süresi birkaç dakika içinde dolacak"
     },
     "message_input": {
       "placeholder": "Bir mesaj yazın...",

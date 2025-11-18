@@ -1261,7 +1261,10 @@
       "logout_confirm_body": "اس سے محفوظ شدہ سیشن ختم ہوجائے گا اور دوبارہ لاگ ان درکار ہوگا۔ جاری رکھنا ہے؟",
       "logged_out_message": "لاگ آؤٹ ہوگیا",
       "logout_failed": "لاگ آؤٹ ناکام",
-      "cancel_button": "منسوخ"
+      "cancel_button": "منسوخ",
+      "copy_code": "کوڈ کاپی کریں",
+      "code_copied": "کوڈ کلپ بورڈ میں کاپی ہو گیا!",
+      "code_expires": "اس کوڈ کی میعاد چند منٹوں میں ختم ہوجائے گی"
     },
     "message_input": {
       "placeholder": "ایک پیغام ٹائپ کریں...",

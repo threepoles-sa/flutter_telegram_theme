@@ -1261,7 +1261,10 @@
       "logout_confirm_body": "Ceci effacera la session enregistrée et nécessitera une nouvelle authentification. Continuer ?",
       "logged_out_message": "Déconnecté",
       "logout_failed": "Échec de la déconnexion",
-      "cancel_button": "Annuler"
+      "cancel_button": "Annuler",
+      "copy_code": "Copier le code",
+      "code_copied": "Code copié dans le presse-papiers!",
+      "code_expires": "Ce code expire dans quelques minutes"
     },
     "message_input": {
       "placeholder": "Tapez un message...",

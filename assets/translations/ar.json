@@ -1276,13 +1276,16 @@
       "copy_button_tooltip": "نسخ الرمز إلى الحافظة",
       "copy_code_success": "تم نسخ الرمز إلى الحافظة",
       "copy_button": "نسخ",
-            "logout_button": "تسجيل الخروج",
-            "logout_confirm_title": "تسجيل الخروج ومسح الجلسة",
-            "logout_confirm_body": "سيؤدي هذا إلى مسح الجلسة المحفوظة وسيتطلب إعادة المصادقة. متابعة؟",
-            "logged_out_message": "تم تسجيل الخروج",
-            "logout_failed": "فشل تسجيل الخروج",
-            "cancel_button": "إلغاء"
-
+      "logout_button": "تسجيل الخروج",
+      "logout_confirm_title": "تسجيل الخروج ومسح الجلسة",
+      "logout_confirm_body": "سيؤدي هذا إلى مسح الجلسة المحفوظة وسيتطلب إعادة المصادقة. متابعة؟",
+      "logged_out_message": "تم تسجيل الخروج",
+      "logout_failed": "فشل تسجيل الخروج",
+      "cancel_button": "إلغاء",
+      
+      "copy_code": "نسخ الرمز",
+      "code_copied": "تم نسخ الرمز إلى الحافظة!",
+      "code_expires": "تنتهي صلاحية هذا الرمز خلال بضع دقائق"
     },
     "message_input": {
       "placeholder": "اكتب رسالة...",

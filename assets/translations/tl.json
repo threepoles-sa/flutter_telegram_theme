@@ -1261,7 +1261,10 @@
       "logout_confirm_body": "Lilinis nito ang naka-save na session at kakailanganin muli ang pag-authenticate. Magpapatuloy ka ba?",
       "logged_out_message": "Na-log out",
       "logout_failed": "Nabigong mag-logout",
-      "cancel_button": "Kanselahin"
+      "cancel_button": "Kanselahin",
+      "copy_code": "Kopyahin ang Code",
+      "code_copied": "Nakopya ang code sa clipboard!",
+      "code_expires": "Ang code na ito ay mag-expire sa ilang minuto"
     },
     "message_input": {
       "placeholder": "Mag-type ng mensahe...",

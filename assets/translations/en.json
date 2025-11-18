@@ -1282,7 +1282,10 @@
       "logout_confirm_body": "This will clear the saved session and require re-authentication. Continue?",
       "logged_out_message": "Logged out",
       "logout_failed": "Logout failed",
-      "cancel_button": "Cancel"
+      "cancel_button": "Cancel",
+      "copy_code": "Copy Code",
+      "code_copied": "Code copied to clipboard!",
+      "code_expires": "This code expires in a few minutes"
     },
     "message_input": {
       "placeholder": "Type a message...",

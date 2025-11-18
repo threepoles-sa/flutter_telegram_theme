@@ -10,7 +10,6 @@ import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/modules/shareek_whats/shareek_whats_config/cubit/shareek_whats_config_cubit.dart';
 import 'package:salon_template/modules/shareek_whats/shareek_whats_config/cubit/shareek_whats_config_state.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -76,7 +75,7 @@ class _ShareekWhatsConfigViewState extends State<ShareekWhatsConfigView> {
                   textDirection: TextDirection.ltr,
                   child: BorderlessTextField(
                     controller: _phoneNumberController,
-                    enabled: !formState.isLoading,
+                    enabled: !context.read<BotCubit>().state.isInitializing,
                     keyboardType: TextInputType.phone,
                     maxLength: selectedCountrySettings?.maxLength ?? 0,
                     inputFormatters: <TextInputFormatter>[

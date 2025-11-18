@@ -1261,7 +1261,10 @@
       "logout_confirm_body": "Bu, kaydedilmiş oturumu temizleyecek ve yeniden kimlik doğrulama gerektirecektir. Devam edilsin mi?",
       "logged_out_message": "Çıkış yapıldı",
       "logout_failed": "Çıkış başarısız oldu",
-      "cancel_button": "İptal"
+      "cancel_button": "İptal",
+      "copy_code": "Kopyaha ang Code",
+      "code_copied": "Nakopya ang code sa clipboard!",
+      "code_expires": "Kini nga code moexpire sa pipila ka minuto"
     },
     "message_input": {
       "placeholder": "Isulat ang mensahe...",
