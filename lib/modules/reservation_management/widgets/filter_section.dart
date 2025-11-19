@@ -273,8 +273,14 @@ class FilterSection extends StatelessWidget {
                                             );
                                             appRouter.maybePop(true);
                                           },
-                                          child: Text(
-                                            LocaleKeys.show_results.tr(),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            alignment: Alignment.center,
+                                            child: Text(
+                                              LocaleKeys.show_results.tr(),
+                                              maxLines: 1,
+                                              softWrap: false,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -288,16 +294,22 @@ class FilterSection extends StatelessWidget {
                                             () => sortBy = SortBy.newest,
                                           ),
                                           style: kElevatedOutlinedButtonTheme,
-                                          child: Text(
-                                            LocaleKeys.reset.tr(),
-                                            style: elevatedButtonStyle
-                                                ?.textStyle
-                                                ?.resolve(
-                                                  WidgetState.values.toSet(),
-                                                )
-                                                ?.copyWith(
-                                                  color: kDarkWhiteColor500,
-                                                ),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            alignment: Alignment.center,
+                                            child: Text(
+                                              LocaleKeys.reset.tr(),
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              style: elevatedButtonStyle
+                                                  ?.textStyle
+                                                  ?.resolve(
+                                                    WidgetState.values.toSet(),
+                                                  )
+                                                  ?.copyWith(
+                                                    color: kDarkWhiteColor500,
+                                                  ),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -575,16 +587,22 @@ class FilterSection extends StatelessWidget {
                                             });
                                           },
                                           style: kElevatedOutlinedButtonTheme,
-                                          child: Text(
-                                            LocaleKeys.reset.tr(),
-                                            style: elevatedButtonStyle
-                                                ?.textStyle
-                                                ?.resolve(
-                                                  WidgetState.values.toSet(),
-                                                )
-                                                ?.copyWith(
-                                                  color: kDarkWhiteColor500,
-                                                ),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            alignment: Alignment.center,
+                                            child: Text(
+                                              LocaleKeys.reset.tr(),
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              style: elevatedButtonStyle
+                                                  ?.textStyle
+                                                  ?.resolve(
+                                                    WidgetState.values.toSet(),
+                                                  )
+                                                  ?.copyWith(
+                                                    color: kDarkWhiteColor500,
+                                                  ),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -737,16 +755,22 @@ class FilterSection extends StatelessWidget {
                                             });
                                           },
                                           style: kElevatedOutlinedButtonTheme,
-                                          child: Text(
-                                            LocaleKeys.reset.tr(),
-                                            style: elevatedButtonStyle
-                                                ?.textStyle
-                                                ?.resolve(
-                                                  WidgetState.values.toSet(),
-                                                )
-                                                ?.copyWith(
-                                                  color: kDarkWhiteColor500,
-                                                ),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            alignment: Alignment.center,
+                                            child: Text(
+                                              LocaleKeys.reset.tr(),
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              style: elevatedButtonStyle
+                                                  ?.textStyle
+                                                  ?.resolve(
+                                                    WidgetState.values.toSet(),
+                                                  )
+                                                  ?.copyWith(
+                                                    color: kDarkWhiteColor500,
+                                                  ),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -905,16 +929,23 @@ class FilterSection extends StatelessWidget {
                                               });
                                             },
                                             style: kElevatedOutlinedButtonTheme,
-                                            child: Text(
-                                              LocaleKeys.reset.tr(),
-                                              style: elevatedButtonStyle
-                                                  ?.textStyle
-                                                  ?.resolve(
-                                                    WidgetState.values.toSet(),
-                                                  )
-                                                  ?.copyWith(
-                                                    color: kDarkWhiteColor500,
-                                                  ),
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.center,
+                                              child: Text(
+                                                LocaleKeys.reset.tr(),
+                                                maxLines: 1,
+                                                softWrap: false,
+                                                style: elevatedButtonStyle
+                                                    ?.textStyle
+                                                    ?.resolve(
+                                                      WidgetState.values
+                                                          .toSet(),
+                                                    )
+                                                    ?.copyWith(
+                                                      color: kDarkWhiteColor500,
+                                                    ),
+                                              ),
                                             ),
                                           ),
                                         ),

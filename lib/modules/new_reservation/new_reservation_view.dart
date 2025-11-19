@@ -41,6 +41,7 @@ import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cub
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/modules/new_reservation/widgets/time_picker_section.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/loading_indicator.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:salon_template/services/payment_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';

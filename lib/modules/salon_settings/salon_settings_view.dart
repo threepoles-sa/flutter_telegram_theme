@@ -9,7 +9,6 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/repositories/app_features_repository.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -17,7 +16,6 @@ import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/salon_settings/cubit/salon_settings_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -35,6 +33,7 @@ import 'package:sharik_app_core/widgets/multi_select_dropdown.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/list_extension.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
+import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -139,7 +138,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
               (Currency currency) => DropdownItem<Currency>(
                 value: currency,
                 label:
-                    '${currency.code} ${context.maybeLocale?.currencyTranslations[currency] ?? ''}',
+                    '${currency.code} ${context.maybeLocale?.currencyTranslations[currency] ?? currency.name}',
               ),
             )
             .toList(),
@@ -511,7 +510,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                             ) => DropdownItem<Currency>(
                                               value: currency,
                                               label:
-                                                  '${currency.code} ${context.maybeLocale?.currencyTranslations[currency] ?? ''}',
+                                                  '${currency.code} ${context.maybeLocale?.currencyTranslations[currency] ?? currency.name}',
                                             ),
                                           )
                                           .toList(),
@@ -537,11 +536,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                                     ),
                                               ),
                                               Text(
-                                                context
-                                                        .maybeLocale
-                                                        ?.currencyTranslations[item
-                                                        .value] ??
-                                                    '',
+                                                context.maybeLocale?.currencyTranslations[item.value] ?? item.value.name,
                                                 style: textTheme.bodyLarge
                                                     ?.copyWith(
                                                       color: isSelected
@@ -566,7 +561,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                               ),
                                               Expanded(
                                                 child: Text(
-                                                  ' ${context.maybeLocale?.currencyTranslations[item.value] ?? ''}',
+                                                  ' ${context.maybeLocale?.currencyTranslations[item.value] ?? item.value.name}',
                                                   style: textTheme.bodyLarge,
                                                   overflow:
                                                       TextOverflow.ellipsis,

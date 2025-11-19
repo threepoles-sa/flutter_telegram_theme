@@ -308,16 +308,23 @@ class FilterSection extends StatelessWidget {
                                               });
                                             },
                                             style: kElevatedOutlinedButtonTheme,
-                                            child: Text(
-                                              LocaleKeys.reset.tr(),
-                                              style: elevatedButtonStyle
-                                                  ?.textStyle
-                                                  ?.resolve(
-                                                    WidgetState.values.toSet(),
-                                                  )
-                                                  ?.copyWith(
-                                                    color: kDarkWhiteColor500,
-                                                  ),
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.center,
+                                              child: Text(
+                                                LocaleKeys.reset.tr(),
+                                                maxLines: 1,
+                                                softWrap: false,
+                                                style: elevatedButtonStyle
+                                                    ?.textStyle
+                                                    ?.resolve(
+                                                      WidgetState.values
+                                                          .toSet(),
+                                                    )
+                                                    ?.copyWith(
+                                                      color: kDarkWhiteColor500,
+                                                    ),
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -507,16 +514,23 @@ class FilterSection extends StatelessWidget {
                                               selectedCategories = <String>[];
                                             }),
                                             style: kElevatedOutlinedButtonTheme,
-                                            child: Text(
-                                              LocaleKeys.reset.tr(),
-                                              style: elevatedButtonStyle
-                                                  ?.textStyle
-                                                  ?.resolve(
-                                                    WidgetState.values.toSet(),
-                                                  )
-                                                  ?.copyWith(
-                                                    color: kDarkWhiteColor500,
-                                                  ),
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.center,
+                                              child: Text(
+                                                LocaleKeys.reset.tr(),
+                                                maxLines: 1,
+                                                softWrap: false,
+                                                style: elevatedButtonStyle
+                                                    ?.textStyle
+                                                    ?.resolve(
+                                                      WidgetState.values
+                                                          .toSet(),
+                                                    )
+                                                    ?.copyWith(
+                                                      color: kDarkWhiteColor500,
+                                                    ),
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -659,17 +673,24 @@ class FilterSection extends StatelessWidget {
                                               ),
                                               style:
                                                   kElevatedOutlinedButtonTheme,
-                                              child: Text(
-                                                LocaleKeys.reset.tr(),
-                                                style: elevatedButtonStyle
-                                                    ?.textStyle
-                                                    ?.resolve(
-                                                      WidgetState.values
-                                                          .toSet(),
-                                                    )
-                                                    ?.copyWith(
-                                                      color: kDarkWhiteColor500,
-                                                    ),
+                                              child: FittedBox(
+                                                fit: BoxFit.scaleDown,
+                                                alignment: Alignment.center,
+                                                child: Text(
+                                                  LocaleKeys.reset.tr(),
+                                                  maxLines: 1,
+                                                  softWrap: false,
+                                                  style: elevatedButtonStyle
+                                                      ?.textStyle
+                                                      ?.resolve(
+                                                        WidgetState.values
+                                                            .toSet(),
+                                                      )
+                                                      ?.copyWith(
+                                                        color:
+                                                            kDarkWhiteColor500,
+                                                      ),
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -818,16 +839,23 @@ class FilterSection extends StatelessWidget {
                                                   <PaymentMethod>[],
                                             ),
                                             style: kElevatedOutlinedButtonTheme,
-                                            child: Text(
-                                              LocaleKeys.reset.tr(),
-                                              style: elevatedButtonStyle
-                                                  ?.textStyle
-                                                  ?.resolve(
-                                                    WidgetState.values.toSet(),
-                                                  )
-                                                  ?.copyWith(
-                                                    color: kDarkWhiteColor500,
-                                                  ),
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.center,
+                                              child: Text(
+                                                LocaleKeys.reset.tr(),
+                                                maxLines: 1,
+                                                softWrap: false,
+                                                style: elevatedButtonStyle
+                                                    ?.textStyle
+                                                    ?.resolve(
+                                                      WidgetState.values
+                                                          .toSet(),
+                                                    )
+                                                    ?.copyWith(
+                                                      color: kDarkWhiteColor500,
+                                                    ),
+                                              ),
                                             ),
                                           ),
                                         ),

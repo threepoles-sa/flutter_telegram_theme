@@ -35,6 +35,9 @@ final class EnvProd {
   @EnviedField(varName: 'POSTHOG_HOST')
   static String postHogHost = _EnvProd.postHogHost;
 
+  @EnviedField(varName: 'MIXPANEL_TOKEN')
+  static String mixpanelToken = _EnvProd.mixpanelToken;
+
   // Feedback Environment
   @EnviedField(varName: 'FEEDBACK_API_URL')
   static String feedbackApiUrl = _EnvProd.feedbackApiUrl;

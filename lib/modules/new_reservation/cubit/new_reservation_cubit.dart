@@ -53,6 +53,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   final AppServices _appServices;
   final UserSettingsCubit _userSettingsCubit;
   Timer? _timer;
+  Timer? _clientSearchTimer;
+
+  final Duration clientSearchDebounceDuration = const Duration(
+    milliseconds: 800,
+  );
 
   NewReservationCubit(
     this._appServices,
@@ -467,14 +472,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 (List<User> r) => specialists.addAll(r),
               ),
             ),
-
-      // Retrieve all clients
-      _reservationRepository.getClients().then(
-        (Either<ApiException, List<Client>> value) => value.fold(
-          (ApiException l) => logger.e('Get clients error: ${l.message}'),
-          (List<Client> r) => emit(state.copyWith(clients: r)),
-        ),
-      ),
     ]);
 
     // Check POS readiness after data is loaded
@@ -728,6 +725,104 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           state.client?.copyWith(dialCode: country.phoneCode) ??
           Client(dialCode: country.phoneCode);
       validateForm(state.copyWith(selectedCountry: country, client: client));
+    }
+  }
+
+  /// Search clients by name with debouncing
+  void searchClientsByName(String name) {
+    _clientSearchTimer?.cancel();
+
+    // Update client name in state
+    final Client client =
+        state.client?.copyWith(
+          dialCode: state.selectedCountry.phoneCode,
+          name: name,
+        ) ??
+        Client(dialCode: state.selectedCountry.phoneCode, name: name);
+
+    if (name.trim().isEmpty) {
+      // Clear results if search is empty
+      validateForm(
+        state.copyWith(
+          client: client,
+          clients: <Client>[],
+          isSearchingClients: false,
+        ),
+      );
+      return;
+    }
+
+    // Show loading indicator immediately
+    validateForm(state.copyWith(client: client, isSearchingClients: true));
+
+    _clientSearchTimer = Timer(clientSearchDebounceDuration, () {
+      _performClientSearch(name: name);
+    });
+  }
+
+  /// Search clients by phone number with debouncing
+  void searchClientsByPhone(String phoneNumber) {
+    _clientSearchTimer?.cancel();
+
+    // Update client phone number in state
+    final Client client =
+        state.client?.copyWith(
+          dialCode: state.selectedCountry.phoneCode,
+          phoneNumber: phoneNumber,
+        ) ??
+        Client(
+          phoneNumber: phoneNumber,
+          dialCode: state.selectedCountry.phoneCode,
+        );
+
+    if (phoneNumber.trim().isEmpty) {
+      // Clear results if search is empty
+      validateForm(
+        state.copyWith(
+          client: client,
+          clients: <Client>[],
+          isSearchingClients: false,
+        ),
+      );
+      return;
+    }
+
+    // Show loading indicator immediately
+    validateForm(state.copyWith(client: client, isSearchingClients: true));
+
+    _clientSearchTimer = Timer(clientSearchDebounceDuration, () {
+      _performClientSearch(phoneNumber: phoneNumber);
+    });
+  }
+
+  /// Perform the actual client search via repository
+  Future<void> _performClientSearch({String? name, String? phoneNumber}) async {
+    try {
+      final Either<ApiException, List<Client>> result =
+          await _reservationRepository.getClients(
+            name: name,
+            phoneNumber: phoneNumber,
+          );
+
+      result.fold(
+        (ApiException error) {
+          logger.e('Failed to search clients', error: error);
+          // Keep existing clients on error but stop loading
+          if (!isClosed) {
+            emit(state.copyWith(isSearchingClients: false));
+          }
+        },
+        (List<Client> clients) {
+          if (!isClosed) {
+            emit(state.copyWith(clients: clients, isSearchingClients: false));
+          }
+        },
+      );
+    } catch (e, s) {
+      logger.e('Error searching clients', error: e, stackTrace: s);
+      if (!isClosed) {
+        emit(state.copyWith(isSearchingClients: false));
+      }
     }
   }
 
@@ -1192,6 +1287,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   @override
   Future<void> close() {
     _timer?.cancel();
+    _clientSearchTimer?.cancel();
 
     // Unregister the cubit from GetIt if it was registered
     if (GetIt.I.isRegistered<NewReservationCubit>()) {

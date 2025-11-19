@@ -1871,15 +1871,17 @@ class CustomBottomSheet {
                         dateRangeController.selectedRange = null;
                       }),
                       style: kElevatedOutlinedButtonTheme,
-                      child: Text(
-                        LocaleKeys.reset.tr(),
-                        style: context
-                            .appTheme
-                            .elevatedButtonTheme
-                            .style
-                            ?.textStyle
-                            ?.resolve(WidgetState.values.toSet())
-                            ?.copyWith(color: kDarkWhiteColor500),
+                      child: FittedBox(
+                        child: Text(
+                          LocaleKeys.reset.tr(),
+                          style: context
+                              .appTheme
+                              .elevatedButtonTheme
+                              .style
+                              ?.textStyle
+                              ?.resolve(WidgetState.values.toSet())
+                              ?.copyWith(color: kDarkWhiteColor500),
+                        ),
                       ),
                     ),
                   ),

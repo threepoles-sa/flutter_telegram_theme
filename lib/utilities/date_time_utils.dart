@@ -10,8 +10,74 @@ final class DateTimeUtils {
   DateTimeUtils._();
 
   static const UserPreferences userPreferences = UserPreferences();
-  static DateFormat timeFormat = DateFormat(userPreferences.timeFormat);
-  static DateFormat dateFormat = DateFormat(userPreferences.dateFormat);
+
+  static DateFormat? _timeFormat;
+  static DateFormat get timeFormat {
+    if (_timeFormat != null) return _timeFormat!;
+    try {
+      // Always use English locale for time format to avoid unsupported locale errors
+      _timeFormat = DateFormat(userPreferences.timeFormat, 'en');
+      return _timeFormat!;
+    } catch (e) {
+      // Ultimate fallback
+      _timeFormat = DateFormat('h:mm a', 'en');
+      return _timeFormat!;
+    }
+  }
+
+  static DateFormat? _dateFormat;
+  static DateFormat get dateFormat {
+    if (_dateFormat != null) return _dateFormat!;
+    try {
+      // Always use English locale for date format to avoid unsupported locale errors
+      _dateFormat = DateFormat(userPreferences.dateFormat, 'en');
+      return _dateFormat!;
+    } catch (e) {
+      // Ultimate fallback
+      _dateFormat = DateFormat('yyyy-MM-dd', 'en');
+      return _dateFormat!;
+    }
+  }
+
+  /// Reset cached date formats when locale changes
+  static void resetFormats() {
+    _timeFormat = null;
+    _dateFormat = null;
+  }
+
+  /// Convert any Arabic-Indic or Extended Arabic-Indic digits to ASCII Latin digits.
+  static String toLatinDigits(String input) {
+    const List<String> arabicIndic = <String>[
+      '\u0660',
+      '\u0661',
+      '\u0662',
+      '\u0663',
+      '\u0664',
+      '\u0665',
+      '\u0666',
+      '\u0667',
+      '\u0668',
+      '\u0669',
+    ];
+    const List<String> extendedArabicIndic = <String>[
+      '\u06F0',
+      '\u06F1',
+      '\u06F2',
+      '\u06F3',
+      '\u06F4',
+      '\u06F5',
+      '\u06F6',
+      '\u06F7',
+      '\u06F8',
+      '\u06F9',
+    ];
+    String out = input;
+    for (int i = 0; i < 10; i++) {
+      out = out.replaceAll(arabicIndic[i], i.toString());
+      out = out.replaceAll(extendedArabicIndic[i], i.toString());
+    }
+    return out;
+  }
 
   /// Converts nullable DateTime to non-nullable DateTime
   static DateTime dateTimeAsIs(DateTime? dateTime) => dateTime as DateTime;
@@ -31,12 +97,12 @@ final class DateTimeUtils {
 
   /// Rounds DateTime to the nearest value based on the given roundValue
   DateTime nearestValue(DateTime val, int roundValue) => DateTime(
-        val.year,
-        val.month,
-        val.day,
-        val.hour,
-        <int>[0, 30, 60][(val.minute / roundValue).round()],
-      );
+    val.year,
+    val.month,
+    val.day,
+    val.hour,
+    <int>[0, 30, 60][(val.minute / roundValue).round()],
+  );
 
   /// Checks if the given hour is considered as late night (before 5 AM)
   static bool isLateNight({required int hour}) {
@@ -115,8 +181,9 @@ final class DateTimeUtils {
   static TimeOfDay convertStringToTimeofDay(String value) {
     final List<String> hoursAndMinutes = value.split(':');
     return TimeOfDay(
-      hour:
-          int.parse(hoursAndMinutes[0].substring(0, hoursAndMinutes[0].length)),
+      hour: int.parse(
+        hoursAndMinutes[0].substring(0, hoursAndMinutes[0].length),
+      ),
       minute: int.parse(hoursAndMinutes[1].substring(0, 2)),
     );
   }
@@ -126,41 +193,45 @@ final class DateTimeUtils {
       value.format(context);
 
   /// Formats DateTime to string
-  static String formatDate(DateTime date) => dateFormat.format(date);
+  static String formatDate(DateTime date) {
+    try {
+      return dateFormat.format(date);
+    } catch (e) {
+      // Fallback to English if locale is not supported
+      try {
+        return DateFormat(userPreferences.dateFormat, 'en').format(date);
+      } catch (e) {
+        // Ultimate fallback to ISO format
+        return date.toString().split(' ')[0];
+      }
+    }
+  }
 
   /// Formats DateTime to time string with AM/PM translated based on the given locale.
   /// - [onlyAr] if true, it will return the time with AM/PM translated to Arabic only.
   static String formatDateToTime({
     required DateTime date,
     bool onlyAr = false,
-  }) =>
-      onlyAr
-          ? timeFormat
-              .format(date)
-              .replaceFirst('AM', 'ص')
-              .replaceFirst('PM', 'م')
-          : timeFormat
-              .format(date)
-              .replaceFirst('AM', LocaleKeys.am.tr())
-              .replaceFirst('PM', LocaleKeys.pm.tr());
+  }) => onlyAr
+      ? timeFormat.format(date).replaceFirst('AM', 'ص').replaceFirst('PM', 'م')
+      : timeFormat
+            .format(date)
+            .replaceFirst('AM', LocaleKeys.am.tr())
+            .replaceFirst('PM', LocaleKeys.pm.tr());
 
   /// Formats DateTime to time string with AM/PM translated based on the given locale with date.
   /// - [onlyAr] if true, it will return the time with AM/PM translated to Arabic only.
   static String formatDateWithTime({
     required DateTime date,
     bool onlyAr = false,
-  }) =>
-      onlyAr
-          ? '${timeFormat.format(date).replaceFirst('AM', 'ص').replaceFirst('PM', 'م')} | ${formatDate(date)}'
-          : '${timeFormat.format(date).replaceFirst('AM', LocaleKeys.am.tr()).replaceFirst('PM', LocaleKeys.pm.tr())} | ${formatDate(date)}';
+  }) => onlyAr
+      ? '${timeFormat.format(date).replaceFirst('AM', 'ص').replaceFirst('PM', 'م')} | ${formatDate(date)}'
+      : '${timeFormat.format(date).replaceFirst('AM', LocaleKeys.am.tr()).replaceFirst('PM', LocaleKeys.pm.tr())} | ${formatDate(date)}';
 
   /// Translates AM and PM in the given time string based on the given context
-  static String translateAMandPM(
-    String time,
-  ) =>
-      time
-          .replaceFirst('AM', LocaleKeys.am.tr())
-          .replaceFirst('PM', LocaleKeys.pm.tr());
+  static String translateAMandPM(String time) => time
+      .replaceFirst('AM', LocaleKeys.am.tr())
+      .replaceFirst('PM', LocaleKeys.pm.tr());
 
   /// Formats DateTime to time string with AM/PM translated based on the given locale with date.
   /// param:
@@ -202,8 +273,7 @@ final class DateTimeUtils {
   static String? getMonthName({
     required String languageCode,
     required String month,
-  }) =>
-      languageCode == 'ar' ? arMonths[month] : enMonths[month];
+  }) => languageCode == 'ar' ? arMonths[month] : enMonths[month];
 
   static String? getMonthNameFromIndex({
     required int month,
@@ -213,8 +283,8 @@ final class DateTimeUtils {
     return languageCode == null
         ? enMonths.values.toList()[monthIndex].tr()
         : languageCode == 'ar'
-            ? arMonths.values.toList()[monthIndex]
-            : enMonths.values.toList()[monthIndex];
+        ? arMonths.values.toList()[monthIndex]
+        : enMonths.values.toList()[monthIndex];
   }
 
   /// Parsing date time from server.
@@ -273,8 +343,7 @@ final class DateTimeUtils {
   static String? getWeekDayName({
     required String languageCode,
     required String weekDay,
-  }) =>
-      languageCode == 'ar' ? arWeekDays[weekDay] : enWeekDays[weekDay];
+  }) => languageCode == 'ar' ? arWeekDays[weekDay] : enWeekDays[weekDay];
 
   /// Returns the week day name based on the given locale and week day string
   /// - [languageCode] the language code to use for translation
@@ -282,14 +351,13 @@ final class DateTimeUtils {
   static String? getWeekDayNameFromIndex({
     required int weekDay,
     String? languageCode,
-  }) =>
-      weekDay > 6
-          ? enWeekDays.keys.last.tr()
-          : languageCode == null
-              ? enWeekDays.values.toList()[weekDay].tr()
-              : languageCode == 'ar'
-                  ? arWeekDays.values.toList()[weekDay]
-                  : enWeekDays.values.toList()[weekDay];
+  }) => weekDay > 6
+      ? enWeekDays.keys.last.tr()
+      : languageCode == null
+      ? enWeekDays.values.toList()[weekDay].tr()
+      : languageCode == 'ar'
+      ? arWeekDays.values.toList()[weekDay]
+      : enWeekDays.values.toList()[weekDay];
 
   static const Map<String, String> enWeekDays = <String, String>{
     'Sunday': 'Sunday',

@@ -46,9 +46,25 @@ const Duration kTransitionDuration = Duration(milliseconds: 400);
 const Duration kAnimationDuration = Duration(milliseconds: 250);
 const Duration kFastAnimationDuration = Duration(milliseconds: 150);
 
-// Locales
-const Locale kEnLocale = Locale('en');
-const Locale kArLocale = Locale('ar');
+// Locales (language code only for translation files compatibility)
+const Locale kArLocale = Locale('ar'); // Arabic
+const Locale kEnLocale = Locale('en'); // English
+const Locale kFrLocale = Locale('fr'); // French
+const Locale kUrLocale = Locale('ur'); // Urdu
+const Locale kTrLocale = Locale('tr'); // Turkish
+const Locale kTlLocale = Locale('tl'); // Tagalog
+const Locale kCebLocale = Locale('ceb'); // Cebuano
+
+// Supported locales list - ADD NEW LANGUAGES HERE ONLY
+const List<Locale> kSupportedLocales = <Locale>[
+  kArLocale,
+  kEnLocale,
+  kFrLocale,
+  kUrLocale,
+  kTrLocale,
+  kTlLocale,
+  kCebLocale,
+];
 
 const List<Color> kFontColorPallets = <Color>[
   Color.fromRGBO(84, 82, 91, 1),

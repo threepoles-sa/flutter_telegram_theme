@@ -24,6 +24,7 @@ class NewReservationState extends Equatable {
   final List<User> availableUsers;
   final Reservation? reservation;
   final List<Client> clients;
+  final bool isSearchingClients;
 
   final Reservation? originalReservation;
   final DateTime? originalSelectedTime;
@@ -72,6 +73,7 @@ class NewReservationState extends Equatable {
     this.availableUsers = const <User>[],
     this.reservation,
     this.clients = const <Client>[],
+    this.isSearchingClients = false,
     this.posProfile,
     this.posReadinessStatus = RequestStatus.initial,
     this.isDeviceActivated = false,
@@ -112,6 +114,7 @@ class NewReservationState extends Equatable {
     Reservation? reservation,
     Country? selectedCountry,
     List<Client>? clients,
+    bool? isSearchingClients,
     Reservation? originalReservation,
     DateTime? originalSelectedTime,
     String? originalSpecialistId,
@@ -152,6 +155,7 @@ class NewReservationState extends Equatable {
     reservation: reservation ?? this.reservation,
     selectedCountry: selectedCountry ?? this.selectedCountry,
     clients: clients ?? this.clients,
+    isSearchingClients: isSearchingClients ?? this.isSearchingClients,
     originalReservation: originalReservation ?? this.originalReservation,
     originalSelectedTime: originalSelectedTime ?? this.originalSelectedTime,
     originalSpecialistId: originalSpecialistId ?? this.originalSpecialistId,
@@ -385,6 +389,7 @@ class NewReservationState extends Equatable {
     reservation,
     selectedCountry,
     clients,
+    isSearchingClients,
     originalReservation,
     originalSelectedTime,
     originalSpecialistId,

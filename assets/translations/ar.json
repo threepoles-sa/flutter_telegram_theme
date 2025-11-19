@@ -49,6 +49,11 @@
   "next": "التالي",
   "name": "الإسم",
   "now": "الآن",
+  "today": "اليوم",
+  "yesterday": "أمس",
+  "tomorrow": "غداً",
+  "days_before": "قبل {count} أيام",
+  "days_after": "بعد {count} أيام",
   "opening_hours": "ساعات العمل",
   "open": "مفتوح",
   "order": "طلب",
@@ -488,6 +493,9 @@
   "max_value_is_100": "أعلى قيمة مسموحة 100",
   "total_income": "إجمالي الدخل",
   "total_purchases": "إجمالي المشتريات",
+  "paid_with_cards": "المدفوع بالبطاقات",
+  "paid_cash": "المدفوع نقداً",
+  "paid_with_nearpay": "المدفوع عبر مدفوعات شريك",
   "income": "الدخل",
   "net_income": "صافي الدخل",
   "contract_type": "نوع العقد",
@@ -1170,5 +1178,6 @@
   "you_dont_have_account_create_one": "عليك تسجيل صالونك للدخول",
   "start_now": "ابدأ الآن",
   "the_easiest_app_to_manage_your_salon": "أسهل تطبيق لإدارة صالونك",
-  "payment_was_not_completed": "لم تكتمل عملية الدفع"
+  "payment_was_not_completed": "لم تكتمل عملية الدفع",
+  "whats_new": "ما الجديد؟"
 }

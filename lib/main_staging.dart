@@ -104,7 +104,7 @@ void main() async {
     DefaultAssetBundle(
       bundle: SentryAssetBundle(),
       child: EasyLocalization(
-        supportedLocales: const <Locale>[kArLocale, kEnLocale],
+        supportedLocales: kSupportedLocales,
         fallbackLocale: kEnLocale,
         path: 'assets/translations',
         child: LanguageResolverInitializer(child: MyApp(appRouter: appRouter)),

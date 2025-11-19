@@ -49,6 +49,11 @@
   "next": "Next",
   "name": "Name",
   "now": "Now",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "tomorrow": "Tomorrow",
+  "days_before": "{count} days before",
+  "days_after": "{count} days after",
   "opening_hours": "Opening Hours",
   "open": "Open",
   "order": "Order",
@@ -487,6 +492,9 @@
   "max_value_is_100": "The maximum value is 100",
   "total_income": "Total income",
   "total_purchases": "Total purchases",
+  "paid_with_cards": "Paid with cards",
+  "paid_cash": "Paid cash",
+  "paid_with_nearpay": "Paid via Shareek Pay",
   "income": "Income",
   "net_income": "Net income",
   "contract_type": "Contract type",
@@ -1171,5 +1179,6 @@
   "you_dont_have_account_create_one": "You need to register your salon to log in",
   "start_now": "Start now",
   "the_easiest_app_to_manage_your_salon": "The easiest app to manage your salon",
-  "payment_was_not_completed": "Payment was not completed"
+  "payment_was_not_completed": "Payment was not completed",
+  "whats_new": "What's New"
 }
