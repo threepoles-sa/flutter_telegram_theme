@@ -65,8 +65,7 @@ class _ShareekWhatsConfigViewState extends State<ShareekWhatsConfigView> {
             child: BlocBuilder<ShareekWhatsConfigCubit, ShareekWhatsConfigState>(
               builder: (BuildContext context, ShareekWhatsConfigState formState) {
                 // Determine selected country: prefer form state, fall back to ShareekWhatsConfigCubit if available
-                Country selectedCountry =
-                    formState.selectedCountry;
+                Country selectedCountry = formState.selectedCountry;
 
                 final intl_countries.Country? selectedCountrySettings =
                     selectedCountry.intlCountry;
@@ -146,7 +145,10 @@ class _ShareekWhatsConfigViewState extends State<ShareekWhatsConfigView> {
                     onEditingComplete: () {
                       final String phone =
                           '${selectedCountry.phoneCode}${_phoneNumberController.text.trim()}';
-                      final BotConfig config = BotConfig(phoneNumber: phone);
+                      final BotConfig config = BotConfig(
+                        phoneNumber: phone,
+                        sessionStatus: SessionStatus.uninitialized,
+                      );
                       // Initialize module's BotCubit
                       context.read<BotCubit>().initializeBot(config);
                     },
