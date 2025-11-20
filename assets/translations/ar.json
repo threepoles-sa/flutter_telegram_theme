@@ -1,5 +1,10 @@
 {
   "appTitle": "شريك",
+  "onboarding_progress_step1": "بيانات الحساب",
+  "onboarding_progress_step2": "تخصيص التجربة",
+  "onboarding_progress_step3": "الدعم والانهاء",
+  "paste": "لصق",
+  "invalid_otp_code": "رمز التحقق غير صالح",
   "nav_buttons_home": "الرئيسية",
   "nav_buttons_profile": "الملف الشخصي",
   "nav_buttons_scan": "مسح الرمز",

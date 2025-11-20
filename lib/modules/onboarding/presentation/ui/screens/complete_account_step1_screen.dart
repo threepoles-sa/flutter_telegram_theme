@@ -12,8 +12,6 @@ import 'package:salon_template/modules/setup_salon_complete/cubit/complete_accou
 import 'package:salon_template/modules/setup_salon_complete/widgets/logo_picker.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/salon_name_field.dart';
 
-/// First step of complete account: Basic salon information
-/// Contains: Logo, Salon Name, Location
 class CompleteAccountStep1Screen extends StatefulWidget {
   const CompleteAccountStep1Screen({super.key});
 
@@ -29,6 +27,9 @@ class CompleteAccountStep1ScreenState
   AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
   final TextEditingController _salonNameController = TextEditingController();
   bool _controllersInitialized = false;
+
+  // FIX: Store cubit reference
+  CompleteAccountCubit? _cubit;
 
   /// Validate step 1 form
   bool validateForm() {
@@ -46,13 +47,11 @@ class CompleteAccountStep1ScreenState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final CompleteAccountCubit? completeAccountCubit = context
-          .read<CompleteAccountCubit?>();
-      if (completeAccountCubit != null) {
-        completeAccountCubit.validateStep1 = validateForm;
-        // Initialize controller from cubit state
-        if (completeAccountCubit.state.salonName != null) {
-          _salonNameController.text = completeAccountCubit.state.salonName!;
+      _cubit = context.read<CompleteAccountCubit?>();
+      if (_cubit != null) {
+        _cubit!.validateStep1 = validateForm;
+        if (_cubit!.state.salonName != null) {
+          _salonNameController.text = _cubit!.state.salonName!;
         }
       }
     });
@@ -60,11 +59,8 @@ class CompleteAccountStep1ScreenState
 
   @override
   void dispose() {
-    final CompleteAccountCubit? completeAccountCubit = context
-        .read<CompleteAccountCubit?>();
-    if (completeAccountCubit != null) {
-      completeAccountCubit.validateStep1 = null;
-    }
+    // FIX: Use stored reference
+    _cubit?.validateStep1 = null;
     _salonNameController.dispose();
     super.dispose();
   }
@@ -86,63 +82,75 @@ class CompleteAccountStep1ScreenState
           child: Form(
             key: _formKey,
             autovalidateMode: _autovalidateMode,
-            child: SingleChildScrollView(
+            child: CustomScrollView(
               physics: const BouncingScrollPhysics(),
-              child: Column(
-                spacing: 20,
-                children: <Widget>[
-                  kGap60,
-                  // Page title
-                  StaggeredAnimationItem(
-                    delay: const Duration(milliseconds: 100),
-                    child: Center(
-                      child: Text(
-                        LocaleKeys.complete_salon_profile.tr(),
-                        style: OnboardingStyles.headlineStyle(context),
-                      ),
-                    ),
-                  ),
-
-                  // Subtitle
-                  StaggeredAnimationItem(
-                    delay: const Duration(milliseconds: 200),
-                    child: Center(
-                      child: Text(
-                        LocaleKeys.complete_salon_profile_desc.tr(),
-                        textAlign: TextAlign.center,
-                        style: OnboardingStyles.bodyStyle(context),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // Logo picker
-                  StaggeredAnimationItem(
-                    delay: const Duration(milliseconds: 300),
-                    child: Column(
-                      children: <Widget>[
-                        const LogoPicker(),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8.0),
-                          child: Text(
-                            LocaleKeys.salon_logo.tr(),
-                            style: textTheme.titleMedium?.copyWith(
-                              color: OnboardingStyles.primaryText,
-                            ),
-                          ),
+              slivers: <Widget>[
+                // Top content
+                SliverList(
+                  delegate: SliverChildListDelegate(<Widget>[
+                    // Page title
+                    StaggeredAnimationItem(
+                      delay: const Duration(milliseconds: 700),
+                      child: Center(
+                        child: Text(
+                          LocaleKeys.complete_salon_profile.tr(),
+                          style: OnboardingStyles.headlineStyle(context),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                    // Subtitle
+                    StaggeredAnimationItem(
+                      delay: const Duration(milliseconds: 600),
+                      child: Center(
+                        child: Text(
+                          LocaleKeys.complete_salon_profile_desc.tr(),
+                          textAlign: TextAlign.center,
+                          style: OnboardingStyles.bodyStyle(context),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 40),
+                  ]),
+                ),
 
-                  // Salon name
-                  StaggeredAnimationItem(
-                    delay: const Duration(milliseconds: 400),
-                    child: SalonNameField(controller: _salonNameController),
+                // Vertically centered content
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      // Logo picker
+                      StaggeredAnimationItem(
+                        delay: const Duration(milliseconds: 500),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: <Widget>[
+                            const LogoPicker(),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 8.0,
+                              ),
+                              child: Text(
+                                LocaleKeys.salon_logo.tr(),
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: OnboardingStyles.primaryText,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      // Salon name
+                      StaggeredAnimationItem(
+                        delay: const Duration(milliseconds: 400),
+                        child: SalonNameField(controller: _salonNameController),
+                      ),
+                      const SizedBox(height: 150),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         );

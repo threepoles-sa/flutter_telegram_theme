@@ -4,15 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/onboarding_view.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/gradient_background.dart';
 
-enum RevealShape { circle, roundedRect }
-
 class AnimatedBackground extends StatefulWidget {
   final bool isExpanded;
   final Offset? revealCenter;
   final VoidCallback? onExpandedComplete;
   final VoidCallback? onCollapsedComplete;
   final int shakeToken;
-  final RevealShape revealShape;
   final Rect? revealRect;
   final double? revealBorderRadius;
   final bool fullyCollapsed;
@@ -25,7 +22,6 @@ class AnimatedBackground extends StatefulWidget {
     this.onExpandedComplete,
     this.onCollapsedComplete,
     this.shakeToken = 0,
-    this.revealShape = RevealShape.circle,
     this.revealRect,
     this.revealBorderRadius,
     this.fullyCollapsed = false,
@@ -85,7 +81,6 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
   @override
   Widget build(BuildContext context) {
     final Size screenSize = MediaQuery.of(context).size;
-    final double maxRadius = _getMaxRadius(screenSize, widget.revealCenter);
 
     return AnimatedBuilder(
       animation: _animation,
@@ -115,10 +110,8 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
           );
         }
 
-        // Rounded-rect reveal (e.g., expanding card) takes precedence when provided
-        if (widget.revealShape == RevealShape.roundedRect &&
-            widget.revealRect != null &&
-            _animation.value < 1.0) {
+        // Rounded-rect reveal animation (expanding from button to full screen)
+        if (widget.revealRect != null && _animation.value < 1.0) {
           return Stack(
             children: <Widget>[
               Container(color: Colors.white),
@@ -129,23 +122,6 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
                   progress: _animation.value,
                   screenSize: screenSize,
                   fullyCollapsed: false,
-                ),
-                child: GradientBackground(shakeToken: widget.shakeToken),
-              ),
-            ],
-          );
-        }
-
-        // Fallback to circular reveal
-        if (widget.revealCenter != null && _animation.value < 1.0) {
-          final double currentRadius = maxRadius * _animation.value;
-          return Stack(
-            children: <Widget>[
-              Container(color: Colors.white),
-              ClipPath(
-                clipper: _CircleClipper(
-                  center: widget.revealCenter!,
-                  radius: currentRadius,
                 ),
                 child: GradientBackground(shakeToken: widget.shakeToken),
               ),
@@ -167,39 +143,10 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
       },
     );
   }
-
-  double _getMaxRadius(Size size, Offset? center) {
-    if (center == null) return size.longestSide;
-
-    final double dx = center.dx > size.width / 2
-        ? center.dx
-        : size.width - center.dx;
-    final double dy = center.dy > size.height / 2
-        ? center.dy
-        : size.height - center.dy;
-
-    return math.sqrt(dx * dx + dy * dy) * 1.2;
-  }
 }
 
-class _CircleClipper extends CustomClipper<Path> {
-  final Offset center;
-  final double radius;
-
-  _CircleClipper({required this.center, required this.radius});
-
-  @override
-  Path getClip(Size size) {
-    final Path path = Path();
-    path.addOval(Rect.fromCircle(center: center, radius: radius));
-    return path;
-  }
-
-  @override
-  bool shouldReclip(_CircleClipper oldClipper) =>
-      oldClipper.radius != radius || oldClipper.center != center;
-}
-
+/// Custom clipper for rounded rectangle reveal animation
+/// Inflates from a base rectangle (e.g., button) to fill the entire screen
 class _RRectInflateClipper extends CustomClipper<Path> {
   final Rect baseRect;
   final double baseRadius;

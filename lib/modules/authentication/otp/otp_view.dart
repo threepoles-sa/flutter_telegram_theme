@@ -132,8 +132,71 @@ class _OtpViewState extends State<OtpView> {
   }
 
   String _extractCode(String? code) {
-    final RegExp exp = RegExp(r'(\d{4})');
+    final RegExp exp = RegExp(r'(\d{6})');
     return exp.stringMatch(code ?? '') ?? '';
+  }
+
+  Future<void> _pasteCode(BuildContext context) async {
+    final ClipboardData? data = await Clipboard.getData(Clipboard.kTextPlain);
+    if (data?.text != null && data!.text!.isNotEmpty) {
+      final String code = _extractCode(data.text);
+      if (code.length == otpLength) {
+        // Unfocus to dismiss keyboard
+        FocusScope.of(context).unfocus();
+        await Future.delayed(const Duration(milliseconds: 100));
+
+        // Retry mechanism to ensure the code is set correctly
+        for (int i = 0; i < 3; i++) {
+          // Completely clear using value to reset both text and cursor
+          otpController.value = const TextEditingValue(
+            text: '',
+            selection: TextSelection.collapsed(offset: 0),
+          );
+
+          // Wait for Pinput to reset
+          await Future.delayed(const Duration(milliseconds: 50));
+
+          // Set the full code
+          otpController.value = TextEditingValue(
+            text: code,
+            selection: TextSelection.collapsed(offset: code.length),
+          );
+
+          // Wait for Pinput to process
+          await Future.delayed(const Duration(milliseconds: 100));
+
+          // Check if successful
+          if (otpController.text.length == otpLength) {
+            if (mounted) {
+              context.read<OtpCubit>().changeButtonStatus(true);
+              _submitForm(context);
+            }
+            return; // Success, exit function
+          }
+
+          // If we are here, it failed (length != 6), so we loop again
+          debugPrint('Paste attempt ${i + 1} failed. Retrying...');
+        }
+      } else {
+        // Show error if code is invalid
+        if (context.mounted) {
+          CustomSnackBar.error(
+            context,
+            message: LocaleKeys.invalid_otp_code.tr(),
+            clearOldSnack: true,
+          );
+        }
+      }
+    } else {
+      // Show error if clipboard is empty
+      if (context.mounted) {
+        CustomSnackBar.error(
+          context,
+          message: LocaleKeys.invalid_otp_code.tr(),
+          clearOldSnack: true,
+        );
+      }
+    }
   }
 
   @override
@@ -317,7 +380,7 @@ class _OtpViewState extends State<OtpView> {
           break;
         case VerificationPurpose.deleteAccount:
           await appRouter.pushAndPopUntil(
-            const LoginRoute(),
+            OnboardingRoute(),
             predicate: (Route<dynamic> route) => false,
           );
 
@@ -436,7 +499,7 @@ class _OtpViewState extends State<OtpView> {
                   textDirection: TextDirection.ltr,
                   style: textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: useOnboardingTheme ? Colors.white : kWhiteColor,
+                    color: useOnboardingTheme ? Colors.white : kBlackColor,
                   ),
                 ),
 
@@ -448,7 +511,7 @@ class _OtpViewState extends State<OtpView> {
                     style: textTheme.bodyLarge?.copyWith(
                       decoration: TextDecoration.underline,
                       fontWeight: FontWeight.w500,
-                      color: useOnboardingTheme ? Colors.white : kWhiteColor,
+                      color: useOnboardingTheme ? Colors.white : kBlackColor,
                     ),
                   ),
                 ),
@@ -524,23 +587,55 @@ class _OtpViewState extends State<OtpView> {
           ),
           kVerticalSpace,
 
-          // Confirm button
-          BlocBuilder<OtpCubit, OtpState>(
-            buildWhen: (OtpState previous, OtpState current) =>
-                current.isButtonEnabled != previous.isButtonEnabled ||
-                current.requestStatus != previous.requestStatus,
-            builder: (BuildContext context, OtpState state) => IndicatorButton(
-              onPressed: () async =>
-                  state.isButtonEnabled && !state.requestStatus.isLoading
-                  ? _submitForm(context)
-                  : null,
-              isLoading: state.requestStatus.isLoading,
-              isEnabled: state.isButtonEnabled,
-              text: LocaleKeys.check_otp_code.tr(),
-              onLoadingText: LocaleKeys.verifying_the_code.tr(),
-              bgColor: useOnboardingTheme ? Colors.white : Colors.black,
-              textColor: useOnboardingTheme ? Colors.black : null,
-            ),
+          // Buttons Row
+          Row(
+            children: <Widget>[
+              // Paste Button
+              Expanded(
+                child: Builder(
+                  builder: (BuildContext context) => IndicatorButton(
+                    onPressed: () => _pasteCode(context),
+                    isLoading: false,
+                    text: LocaleKeys.paste.tr(),
+                    outlined: true,
+                    icon: Icon(
+                      Icons.paste,
+                      size: 20,
+                      color: useOnboardingTheme ? Colors.white : kBlackColor,
+                    ),
+                    borderColor: useOnboardingTheme
+                        ? Colors.white
+                        : kBlackColor,
+                    textColor: useOnboardingTheme ? Colors.white : kBlackColor,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              // Confirm button
+              Expanded(
+                child: BlocBuilder<OtpCubit, OtpState>(
+                  buildWhen: (OtpState previous, OtpState current) =>
+                      current.isButtonEnabled != previous.isButtonEnabled ||
+                      current.requestStatus != previous.requestStatus,
+                  builder: (BuildContext context, OtpState state) =>
+                      IndicatorButton(
+                        onPressed: () async =>
+                            state.isButtonEnabled &&
+                                !state.requestStatus.isLoading
+                            ? _submitForm(context)
+                            : null,
+                        isLoading: state.requestStatus.isLoading,
+                        isEnabled: state.isButtonEnabled,
+                        text: LocaleKeys.check_otp_code.tr(),
+                        onLoadingText: LocaleKeys.verifying_the_code.tr(),
+                        bgColor: useOnboardingTheme
+                            ? Colors.white
+                            : Colors.black,
+                        textColor: useOnboardingTheme ? Colors.black : null,
+                      ),
+                ),
+              ),
+            ],
           ),
           kVerticalSpace,
 
@@ -660,6 +755,7 @@ class _OtpViewState extends State<OtpView> {
         appBar: AppBar(
           centerTitle: true,
           title: Text(LocaleKeys.otp.tr(), textAlign: TextAlign.center),
+          systemOverlayStyle: SystemUiOverlayStyle.dark,
         ),
         body: content,
       ),

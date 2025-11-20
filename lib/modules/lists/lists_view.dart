@@ -648,10 +648,12 @@ class ListsView extends StatelessWidget {
                             icon: Icons.gavel,
                             title: LocaleKeys.terms_and_conditions.tr(),
                             onTap: () {
-                              logger.i('screen_name: ${globalAppRouter.currentPath}');
+                              logger.i(
+                                'screen_name: ${globalAppRouter.currentPath}',
+                              );
                               context.pushRoute(
-                              const TermsAndConditionsRoute(),
-                            );
+                                const TermsAndConditionsRoute(),
+                              );
                             },
                           ),
 
@@ -764,7 +766,9 @@ class ListsView extends StatelessWidget {
                                                                   '/${DeepLinks.switchAccount}',
                                                                 )
                                                           : await appRouter.replace(
-                                                              const LoginRoute(),
+                                                              OnboardingRoute(
+                                                                        isLoginMode: true,
+                                                              ),
                                                             ),
                                                     );
                                               },

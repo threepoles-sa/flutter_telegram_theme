@@ -47,7 +47,7 @@ class LogoPicker extends StatelessWidget {
                     );
                   }),
             child: CircleAvatar(
-              radius: 40,
+              radius: 60,
               backgroundColor: OnboardingStyles.cardColor,
               backgroundImage: salonLogo != null
                   ? (salonLogo.path == null
@@ -58,6 +58,7 @@ class LogoPicker extends StatelessWidget {
                   ? const Icon(
                       Icons.add_photo_alternate_outlined,
                       color: OnboardingStyles.secondaryText,
+                      size: 40,
                     )
                   : null,
             ),

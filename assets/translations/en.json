@@ -1,5 +1,10 @@
 {
   "appTitle": "Shareek",
+  "onboarding_progress_step1": "Account Data",
+  "onboarding_progress_step2": "Experience Customization",
+  "onboarding_progress_step3": "Support and Finish",
+  "paste": "Paste",
+  "invalid_otp_code": "Invalid OTP code",
   "nav_buttons_home": "Home",
   "nav_buttons_profile": "Profile",
   "nav_buttons_scan": "Scan",

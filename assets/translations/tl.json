@@ -1,5 +1,10 @@
 {
   "appTitle": "Shareek",
+  "onboarding_progress_step1": "Data ng Account",
+  "onboarding_progress_step2": "Pag-customize ng Karanasan",
+  "onboarding_progress_step3": "Suporta at Tapusin",
+  "paste": "Idikit",
+  "invalid_otp_code": "Hindi wastong OTP code",
   "nav_buttons_home": "Home",
   "nav_buttons_profile": "Profile",
   "nav_buttons_scan": "I-scan",

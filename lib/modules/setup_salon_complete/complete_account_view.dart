@@ -23,7 +23,6 @@ import 'package:salon_template/widgets/invitation_code_section.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
-@RoutePage()
 class CompleteAccountView extends StatefulWidget {
   const CompleteAccountView({super.key});
 
@@ -101,10 +100,10 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
                                     } catch (_) {}
                                   }
                                   if (!context.mounted) return;
-                                  await appRouter.pushAndPopUntil(
-                                    const LoginRoute(),
-                                    predicate: (Route<dynamic> r) => false,
-                                  );
+                                  // await appRouter.pushAndPopUntil(
+                                  //   const LoginRoute(),
+                                  //   predicate: (Route<dynamic> r) => false,
+                                  // );
                                 },
                                 child: Text(LocaleKeys.sign_out.tr()),
                               ),

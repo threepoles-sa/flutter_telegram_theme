@@ -37,20 +37,28 @@ class SupportScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            kGap60,
             StaggeredAnimationItem(
-              delay: const Duration(milliseconds: 100),
-              duration: const Duration(milliseconds: 300),
-              child: Text(title, style: OnboardingStyles.titleStyle(context)),
+              delay: const Duration(milliseconds: 700),
+              slideDuration: const Duration(milliseconds: 300),
+              child: Center(
+                child: Text(
+                  title,
+                  style: OnboardingStyles.titleStyle(context),
+                  textAlign: TextAlign.center,
+                ),
+              ),
             ),
             const SizedBox(height: 12),
             StaggeredAnimationItem(
-              delay: const Duration(milliseconds: 250),
-              child: Text(
-                subtitle,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(color: Colors.white70),
+              delay: const Duration(milliseconds: 700),
+              child: Center(
+                child: Text(
+                  subtitle,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyLarge?.copyWith(color: Colors.white70),
+                  textAlign: TextAlign.center,
+                ),
               ),
             ),
             const SizedBox(height: 32),
@@ -75,7 +83,7 @@ class SupportScreen extends StatelessWidget {
                             option.icon ?? Icons.support_agent;
 
                         return StaggeredAnimationItem(
-                          delay: Duration(milliseconds: 400 + (index * 100)),
+                          delay: Duration(milliseconds: 600 - (index * 100)),
                           child: Padding(
                             padding: const EdgeInsets.only(bottom: 12),
                             child: OnboardingOptionCard(
@@ -93,6 +101,7 @@ class SupportScreen extends StatelessWidget {
                           ),
                         );
                       }),
+                  const SizedBox(height: 150),
                 ],
               ),
             ),

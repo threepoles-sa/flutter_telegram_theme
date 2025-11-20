@@ -1,5 +1,10 @@
 {
   "appTitle": "Shareek",
+  "onboarding_progress_step1": "Data sa Account",
+  "onboarding_progress_step2": "Pag-customize sa Kasinatian",
+  "onboarding_progress_step3": "Suporta ug Tapuson",
+  "paste": "Idikit",
+  "invalid_otp_code": "Dili balido nga OTP code",
   "nav_buttons_home": "Panimalay",
   "nav_buttons_profile": "Profile",
   "nav_buttons_scan": "I-scan",

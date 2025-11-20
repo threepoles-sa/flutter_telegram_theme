@@ -1,4 +1,3 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hijri/hijri_calendar.dart';
@@ -23,9 +22,6 @@ final class LanguageHelper {
     required String languageCode,
     bool updateWithCache = true,
   }) async {
-    // Update language in app
-    await context.setLocale(Locale(languageCode));
-
     // Reset cached date formats for the new locale
     DateTimeUtils.resetFormats();
 

@@ -7,9 +7,7 @@ import 'package:salon_template/data/models/fider/fider_post.dart';
 import 'package:salon_template/data/repositories/feedback_repository.dart';
 import 'package:salon_template/modules/app/force_update_view.dart';
 import 'package:salon_template/modules/app/intro_view.dart';
-import 'package:salon_template/modules/authentication/login/login_view.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
-import 'package:salon_template/modules/authentication/register/register_view.dart';
 import 'package:salon_template/modules/authentication/update_phone_number/update_phone_number_view.dart';
 import 'package:salon_template/modules/base_view/base_view.dart';
 import 'package:salon_template/modules/create_post/create_post_view.dart';
@@ -49,7 +47,6 @@ import 'package:salon_template/modules/reservation_details/reservation_details_v
 import 'package:salon_template/modules/reservation_management/reservation_management_base_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_view.dart';
 import 'package:salon_template/modules/salon_settings/salon_settings_view.dart';
-import 'package:salon_template/modules/setup_salon_complete/complete_account_view.dart';
 import 'package:salon_template/modules/store/store_view.dart';
 import 'package:salon_template/modules/suspended/suspended_view.dart';
 import 'package:salon_template/modules/terms_conditions/terms_and_conditions_view.dart';
@@ -88,18 +85,13 @@ class AppRouter extends RootStackRouter {
       initial: true,
     ),
     AutoRoute(page: SuspendedRoute.page, path: DeepLinks.suspendedScreen),
-    AutoRoute(
-      page: OnboardingRoute.page,
-      path: '${DeepLinks.onboarding}/:flowType',
-    ),
 
     // **************************
     // * Authentication Routes  *
     // **************************
     AutoRoute(
-      page: LoginRoute.page,
-      path: DeepLinks.login,
-      guards: <AutoRouteGuard>[CheckDataGuard()],
+      page: OnboardingRoute.page,
+      path: DeepLinks.onboarding,
     ),
     CustomRoute(
       page: OtpRoute.page,
@@ -108,14 +100,7 @@ class AppRouter extends RootStackRouter {
       guards: <AutoRouteGuard>[CheckDataGuard(), OtpGuard()],
       transitionsBuilder: TransitionsBuilders.fadeIn,
     ),
-    AutoRoute(page: CompleteAccountRoute.page, path: DeepLinks.completeAccount),
     AutoRoute(page: UpdatePhoneNumberRoute.page),
-    CustomRoute(
-      page: RegisterRoute.page,
-      path: DeepLinks.register,
-      guards: <AutoRouteGuard>[CheckDataGuard()],
-      transitionsBuilder: TransitionsBuilders.fadeIn,
-    ),
     AutoRoute(
       page: PlacePickerRoute.page,
       path: DeepLinks.placePicker,

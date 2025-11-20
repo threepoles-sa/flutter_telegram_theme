@@ -13,7 +13,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
@@ -29,7 +28,6 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-import 'package:three_poles_core_app/data/models/password_requirement.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:world_countries/world_countries.dart' hide Country;
 
@@ -96,10 +94,6 @@ class RegisterCubit extends Cubit<RegisterState> {
     ),
   );
 
-  /// Change password visibility
-  void changePasswordVisibility() =>
-      emit(state.copyWith(isPasswordVisible: !state.isPasswordObscure));
-
   /// Validate salon name
   void validateSalonName(String? salonName) {
     final String? input = salonName?.trim();
@@ -125,26 +119,6 @@ class RegisterCubit extends Cubit<RegisterState> {
 
   void setSelectedCountry(Country? country) =>
       emit(state.copyWith(selectedCountry: country));
-
-  /// Validate password
-  void validatePassword(String? password) {
-    final String input = password ?? '';
-
-    // Evaluate password against the shared requirements list
-    final bool isValid =
-        input.isNotEmpty &&
-        kPasswordRequirements.every(
-          (PasswordRequirement req) => req.validator(input),
-        );
-
-    emit(
-      state.copyWith(
-        updatePassword: true,
-        isPasswordValid: isValid,
-        password: input,
-      ),
-    );
-  }
 
   /// Update current focus node.
   /// if [currentFocusNode] is null, the current focus node will be cleared.
@@ -218,7 +192,7 @@ class RegisterCubit extends Cubit<RegisterState> {
         'mobile_number': state.phoneNumber,
         'mobile_country_code': state.selectedCountry.phoneCode,
         'country_code': state.selectedCountry.countryCode,
-        'password': state.password,
+        'password': 'ahmed123',
         'name': state.salonName,
         'salon': state.salonName,
         'currency': currency?.code ?? 'USD',

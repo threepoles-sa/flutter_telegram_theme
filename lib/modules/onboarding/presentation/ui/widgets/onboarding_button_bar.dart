@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
-import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_config.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_state.dart';
 import 'package:salon_template/modules/onboarding/presentation/screens/onboarding_screen_builder.dart';
@@ -32,7 +31,7 @@ class OnboardingButtonBar extends StatelessWidget {
     // Map PageView index to config index based on flow type
     final int configIndex = OnboardingScreenBuilder.getConfigIndex(
       state.currentScreenIndex,
-      state.flowType,
+      state.isCompleteAccount,
     );
 
     final OnboardingScreenConfig? config = OnboardingScreenConfig.getConfig(
@@ -80,13 +79,9 @@ class OnboardingButtonBar extends StatelessWidget {
         (isRegisterScreen && registerLoading) ||
         (isCompleteAccountScreen && completeAccountLoading);
 
-    // Determine previous button text based on flow type and position
+    // Determine previous button text based on flow and position
     String previousButtonText;
-    if (state.flowType == OnboardingFlowType.register &&
-        state.currentScreenIndex == 0) {
-      previousButtonText = LocaleKeys.back.tr();
-    } else if (state.flowType == OnboardingFlowType.completeAccount &&
-        state.currentScreenIndex == 0) {
+    if (state.isCompleteAccount && state.currentScreenIndex == 0) {
       previousButtonText = LocaleKeys.sign_out.tr();
     } else {
       previousButtonText = LocaleKeys.previous.tr();

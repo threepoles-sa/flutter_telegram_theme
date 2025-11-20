@@ -16,7 +16,7 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/env.dart';
-import 'package:salon_template/core/services/onboarding_storage_helper.dart';
+import 'package:salon_template/core/services/onboarding_prefetch_service.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -29,6 +29,11 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/modules/onboarding/data/datasources/onboarding_dummy_data_source.dart';
+import 'package:salon_template/modules/onboarding/data/datasources/onboarding_local_data_source.dart';
+import 'package:salon_template/modules/onboarding/data/datasources/onboarding_remote_data_source.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_content_model.dart';
+import 'package:salon_template/modules/onboarding/data/repositories/onboarding_repository.dart';
 import 'package:salon_template/modules/whats_new/repos/whats_new_repository.dart';
 import 'package:salon_template/modules/whats_new/whats_new_view.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -426,22 +431,6 @@ class _IntroViewState extends State<IntroView>
     required EventSender eventSender,
     required AppServicesImplementation? appServices,
   }) async {
-    // Check if onboarding should be shown (for first-time users)
-    final bool isOnboardingShown =
-        await OnboardingStorageHelper.isOnboardingShown();
-    final String? routeTo = widget.routeTo;
-    final bool hasNoExplicitRoute =
-        routeTo == null || routeTo == '/' || routeTo.isEmpty;
-
-    // If onboarding hasn't been shown and there's no explicit route, show onboarding
-    if ((!isOnboardingShown) && hasNoExplicitRoute) {
-      if (!context.mounted) {
-        return;
-      }
-      context.appRouter.replace(OnboardingRoute());
-      return;
-    }
-
     if (appServices?.salon != null && appServices?.user == null) {
       // If we have a salon but no user, push to switch account page
       eventSender.addRouteToEvent(
@@ -456,7 +445,7 @@ class _IntroViewState extends State<IntroView>
       context.appRouter.replace(const SwitchAccountRoute());
     } else if (widget.routeTo != null) {
       await routeToNextScreen(
-        routeToOnboarding: false,
+        routeTo: widget.routeTo ?? '',
         isUserLoggedIn: appServices?.user != null,
       );
     } else {
@@ -827,7 +816,25 @@ class _IntroViewState extends State<IntroView>
       // Step 8: Setup event sender
       final EventSender eventSender = _setupEventSender(appServices);
 
-      // Step 9: Handle navigation based on app state
+      // Step 9: Prefetch onboarding content and register singleton
+      final OnboardingRepository onboardingRepository = OnboardingRepository(
+        remoteDataSource: OnboardingRemoteDataSource(
+          coreServices.apiBaseHelper,
+        ),
+        localDataSource: OnboardingLocalDataSource(),
+        dummyDataSource: OnboardingDummyDataSource(),
+      );
+      final OnboardingContentModel onboardingContent =
+          await onboardingRepository.fetchOnboardingContent();
+      if (!GetIt.I.isRegistered<OnboardingPrefetchService>()) {
+        GetIt.I.registerSingleton<OnboardingPrefetchService>(
+          OnboardingPrefetchService(content: onboardingContent),
+        );
+      } else {
+        GetIt.I<OnboardingPrefetchService>().setContent(onboardingContent);
+      }
+
+      // Step 10: Handle navigation based on app state
       await _handleNavigation(
         eventSender: eventSender,
         appServices: appServices,
@@ -850,11 +857,17 @@ class _IntroViewState extends State<IntroView>
   }
 
   Future<void> routeToNextScreen({
-    bool routeToOnboarding = false,
-    bool isUserLoggedIn = false,
+    required String routeTo,
+    required bool isUserLoggedIn,
   }) async {
-    logger.i('Route to next screen: ${widget.routeTo}');
-    final String? routeTo = widget.routeTo;
+    // If navigating to onboarding, ensure prefetch and registration first
+    if (routeTo == '/onboarding' || routeTo == OnboardingRoute.name) {
+      // Prefetch already handled in loadData, so just navigate
+      context.appRouter.replace(OnboardingRoute());
+      return;
+    }
+
+    logger.i('Route to next screen: $routeTo');
 
     if (GetIt.I.isRegistered<EventSender>() &&
         GetIt.I.isRegistered<AppServices>()) {
@@ -862,7 +875,7 @@ class _IntroViewState extends State<IntroView>
       final AppServices appServices = GetIt.I<AppServices>();
 
       eventSender.addRouteToEvent(
-        routeTo ?? '',
+        routeTo,
         properties: <String, dynamic>{
           AppStrings.salonId: appServices.salon?.id ?? '',
           AppStrings.userId: appServices.user?.id ?? '',
@@ -872,13 +885,13 @@ class _IntroViewState extends State<IntroView>
       );
     }
 
-    if ((routeTo?.length ?? 0) > 1) {
+    if ((routeTo.length) > 1) {
       if (!context.mounted) {
         return;
       }
 
       // Check if the route contains navigation_bar
-      if (routeTo!.contains(DeepLinks.navigationBar)) {
+      if (routeTo.contains(DeepLinks.navigationBar)) {
         // Extract the actual target path without navigation_bar
         final String targetPath = _extractTargetPath(routeTo);
 
@@ -931,7 +944,7 @@ class _IntroViewState extends State<IntroView>
               context.appRouter.replace(
                 isUserLoggedIn
                     ? NavigationBarRoute() as PageRouteInfo
-                    : const LoginRoute(),
+                    : OnboardingRoute(),
               );
             }
           },
@@ -945,7 +958,7 @@ class _IntroViewState extends State<IntroView>
       context.appRouter.replace(
         isUserLoggedIn
             ? NavigationBarRoute() as PageRouteInfo
-            : const LoginRoute(),
+            : OnboardingRoute(),
       );
     }
   }

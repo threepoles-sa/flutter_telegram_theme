@@ -39,14 +39,15 @@ class PreviousExperienceScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              kGap60,
               StaggeredAnimationItem(
-                delay: const Duration(milliseconds: 100),
-                duration: const Duration(milliseconds: 300),
-                child: Text(
-                  title,
-                  style: OnboardingStyles.titleStyle(context),
-                  textAlign: TextAlign.center,
+                delay: const Duration(milliseconds: 700),
+                slideDuration: const Duration(milliseconds: 300),
+                child: Center(
+                  child: Text(
+                    title,
+                    style: OnboardingStyles.titleStyle(context),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
@@ -69,7 +70,7 @@ class PreviousExperienceScreen extends StatelessWidget {
                         final IconData icon = option.icon ?? Icons.help_outline;
 
                         return StaggeredAnimationItem(
-                          delay: Duration(milliseconds: 300 + (index * 100)),
+                          delay: Duration(milliseconds: 600 - (index * 100)),
                           child: Padding(
                             padding: const EdgeInsets.only(bottom: 12),
                             child: OnboardingOptionCard(
@@ -89,47 +90,127 @@ class PreviousExperienceScreen extends StatelessWidget {
                       },
                     ),
                     if (selectedOptionId != null)
-                      Builder(
-                        builder: (BuildContext context) {
-                          final OnboardingOptionModel? selectedOption = state
-                              .content
-                              ?.previousExperience
-                              .options
-                              ?.firstWhere(
-                                (OnboardingOptionModel o) =>
-                                    o.id == selectedOptionId,
-                                orElse: () => const OnboardingOptionModel(
-                                  id: '',
-                                  text: <String, String>{},
-                                ),
-                              );
-                          if (selectedOption == null ||
-                              !selectedOption.showField) {
-                            return const SizedBox.shrink();
-                          }
-                          final String? label = selectedOption.getFieldHint(
-                            context.locale.languageCode,
-                          );
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: TextField(
-                              autofocus: false,
-                              onChanged: (String v) => context
-                                  .read<OnboardingCubit>()
-                                  .updateTextInput(
-                                    screenId: screenId,
-                                    textInput: v,
+                      StaggeredAnimationItem(
+                        key: ValueKey(selectedOptionId),
+                        delay: const Duration(milliseconds: 700),
+                        child: Builder(
+                          builder: (BuildContext context) {
+                            final OnboardingOptionModel? selectedOption = state
+                                .content
+                                ?.previousExperience
+                                .options
+                                ?.firstWhere(
+                                  (OnboardingOptionModel o) =>
+                                      o.id == selectedOptionId,
+                                  orElse: () => const OnboardingOptionModel(
+                                    id: '',
+                                    text: <String, String>{},
                                   ),
-                              style: const TextStyle(
-                                color: OnboardingStyles.primaryText,
+                                );
+                            if (selectedOption == null ||
+                                !selectedOption.showField) {
+                              return const SizedBox.shrink();
+                            }
+                            final List<OnboardingOptionModel>? otherOptions =
+                                selectedOption.getOtherOptions();
+                            final String? fieldTitle = selectedOption
+                                .getFieldTitle(context.locale.languageCode);
+                            final String? label = selectedOption.getFieldHint(
+                              context.locale.languageCode,
+                            );
+
+                            // Get currently selected other-options for this parent
+                            final List<String> selectedOthers =
+                                state
+                                    .answers[screenId]
+                                    ?.otherOptionsSelections?[selectedOptionId] ??
+                                <String>[];
+
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  if (otherOptions != null &&
+                                      otherOptions.isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                        bottom: 12,
+                                      ),
+                                      child: GridView.count(
+                                        crossAxisCount: 2,
+                                        crossAxisSpacing: 12,
+                                        mainAxisSpacing: 12,
+                                        childAspectRatio: 2.5,
+                                        shrinkWrap: true,
+                                        physics:
+                                            const NeverScrollableScrollPhysics(),
+                                        children: otherOptions.map((
+                                          OnboardingOptionModel o,
+                                        ) {
+                                          final String otherId = o.id;
+                                          final bool isSelected = selectedOthers
+                                              .contains(otherId);
+                                          return OnboardingOptionCard(
+                                            title: o.getText(
+                                              context.locale.languageCode,
+                                            ),
+                                            icon: o.icon ?? Icons.help_outline,
+                                            selected: isSelected,
+                                            dense: true,
+                                            onTap: () {
+                                              context
+                                                  .read<OnboardingCubit>()
+                                                  .toggleOtherOptionSelection(
+                                                    screenId: screenId,
+                                                    parentOptionId:
+                                                        selectedOptionId,
+                                                    otherOptionId: otherId,
+                                                  );
+                                            },
+                                          );
+                                        }).toList(),
+                                      ),
+                                    ),
+                                  if (fieldTitle != null)
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 8),
+                                      child: Text(
+                                        fieldTitle,
+                                        style:
+                                            OnboardingStyles.bodyStyle(
+                                              context,
+                                            ).copyWith(
+                                              fontWeight: FontWeight.w600,
+                                              color:
+                                                  OnboardingStyles.primaryText,
+                                            ),
+                                      ),
+                                    ),
+                                  TextField(
+                                    autofocus: false,
+                                    onChanged: (String v) => context
+                                        .read<OnboardingCubit>()
+                                        .updateTextInput(
+                                          screenId: screenId,
+                                          textInput: v,
+                                        ),
+                                    style: const TextStyle(
+                                      color: OnboardingStyles.primaryText,
+                                    ),
+                                    decoration:
+                                        OnboardingStyles.textFieldDecoration(
+                                          label:
+                                              label ?? LocaleKeys.optional.tr(),
+                                        ),
+                                  ),
+                                ],
                               ),
-                              decoration: OnboardingStyles.textFieldDecoration(
-                                label: label ?? LocaleKeys.optional.tr(),
-                              ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
+                    const SizedBox(height: 150),
                   ],
                 ),
               ),

@@ -9,13 +9,10 @@ import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_styles.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/staggered_animation_item.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
-import 'package:salon_template/modules/setup_salon_complete/widgets/password_section.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/referral_code_field.dart';
 import 'package:salon_template/widgets/invitation_code_section.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 
-/// Second step of complete account: Security and optional information
-/// Contains: Commercial Register, Password, Referral Code
 class CompleteAccountStep2Screen extends StatefulWidget {
   const CompleteAccountStep2Screen({super.key});
 
@@ -33,16 +30,17 @@ class CompleteAccountStep2ScreenState
   final TextEditingController _commercialRegisterNameController =
       TextEditingController();
 
+  // FIX: Store cubit reference
+  CompleteAccountCubit? _cubit;
+
   /// Validate step 2 form
   bool validateForm() {
-    final CompleteAccountCubit? completeAccountCubit = context
-        .read<CompleteAccountCubit?>();
+    final CompleteAccountCubit? completeAccountCubit = _cubit;
     if (completeAccountCubit == null) return false;
 
     final bool formValid = _formKey.currentState?.validate() ?? false;
-    final bool passwordValid = completeAccountCubit.state.isPasswordValid;
 
-    if (formValid && passwordValid) {
+    if (formValid) {
       return true;
     } else {
       setState(() {
@@ -56,97 +54,97 @@ class CompleteAccountStep2ScreenState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final CompleteAccountCubit? completeAccountCubit = context
-          .read<CompleteAccountCubit?>();
-      if (completeAccountCubit != null) {
-        completeAccountCubit.validateStep2 = validateForm;
-        // Don't initialize controllers - keep step 2 fresh every time
-        // This is for security (password) and better UX
+      _cubit = context.read<CompleteAccountCubit?>();
+      if (_cubit != null) {
+        _cubit!.validateStep2 = validateForm;
       }
     });
   }
 
   @override
   void dispose() {
-    final CompleteAccountCubit? completeAccountCubit = context
-        .read<CompleteAccountCubit?>();
-    if (completeAccountCubit != null) {
-      completeAccountCubit.validateStep2 = null;
-    }
+    // FIX: Use stored reference
+    _cubit?.validateStep2 = null;
     _referralCodeController.dispose();
     _commercialRegisterNameController.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) => BlocConsumer<CompleteAccountCubit, CompleteAccountState>(
-    listener: (BuildContext context, CompleteAccountState state) {
-      if (state.status == RequestStatus.success) {
-        // Move to next step
-        final OnboardingCubit onboardingCubit = context.read<OnboardingCubit>();
-        onboardingCubit.nextScreen();
-      }
-    },
-    buildWhen: (CompleteAccountState p, CompleteAccountState c) =>
-        p.status != c.status,
-    builder: (BuildContext context, CompleteAccountState state) => Padding(
-      padding: kScaffoldPadding,
-      child: Form(
-        key: _formKey,
-        autovalidateMode: _autovalidateMode,
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Column(
-            spacing: 20,
-            children: <Widget>[
-              kGap60,
-              // Page title
-              StaggeredAnimationItem(
-                delay: const Duration(milliseconds: 100),
-                child: Center(
-                  child: Text(
-                    LocaleKeys.complete_salon_profile.tr(),
-                    style: OnboardingStyles.headlineStyle(context),
+  Widget build(BuildContext context) =>
+      BlocConsumer<CompleteAccountCubit, CompleteAccountState>(
+        listener: (BuildContext context, CompleteAccountState state) {
+          if (state.status == RequestStatus.success) {
+            final OnboardingCubit onboardingCubit = context
+                .read<OnboardingCubit>();
+            onboardingCubit.nextScreen();
+          }
+        },
+        buildWhen: (CompleteAccountState p, CompleteAccountState c) =>
+            p.status != c.status,
+        builder: (BuildContext context, CompleteAccountState state) => Padding(
+          padding: kScaffoldPadding,
+          child: Form(
+            key: _formKey,
+            autovalidateMode: _autovalidateMode,
+            child: CustomScrollView(
+              physics: const BouncingScrollPhysics(),
+              slivers: <Widget>[
+                // Top content
+                SliverList(
+                  delegate: SliverChildListDelegate(<Widget>[
+                    // Page title
+                    StaggeredAnimationItem(
+                      delay: const Duration(milliseconds: 700),
+                      child: Center(
+                        child: Text(
+                          LocaleKeys.complete_salon_profile.tr(),
+                          style: OnboardingStyles.headlineStyle(context),
+                        ),
+                      ),
+                    ),
+                    // Subtitle
+                    StaggeredAnimationItem(
+                      delay: const Duration(milliseconds: 600),
+                      child: Center(
+                        child: Text(
+                          LocaleKeys.complete_salon_profile_desc.tr(),
+                          textAlign: TextAlign.center,
+                          style: OnboardingStyles.bodyStyle(context),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 40),
+                  ]),
+                ),
+
+                // Vertically centered content
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      StaggeredAnimationItem(
+                        delay: const Duration(milliseconds: 500),
+                        child: InvitationCodeSection(
+                          child: ReferralCodeField(
+                            controller: _referralCodeController,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
 
-              // Subtitle
-              StaggeredAnimationItem(
-                delay: const Duration(milliseconds: 200),
-                child: Center(
-                  child: Text(
-                    LocaleKeys.complete_salon_profile_desc.tr(),
-                    textAlign: TextAlign.center,
-                    style: OnboardingStyles.bodyStyle(context),
-                  ),
+                // Bottom spacer
+                SliverList(
+                  delegate: SliverChildListDelegate(<Widget>[
+                    const SizedBox(height: 150),
+                  ]),
                 ),
-              ),
-
-              const SizedBox(height: 20),
-
-              // Password
-              const StaggeredAnimationItem(
-                delay: Duration(milliseconds: 400),
-                child: PasswordSection(),
-              ),
-
-              // Referral code
-              StaggeredAnimationItem(
-                delay: const Duration(milliseconds: 500),
-                child: InvitationCodeSection(
-                  child: ReferralCodeField(controller: _referralCodeController),
-                ),
-              ),
-
-              // Bottom space for button bar
-              const SizedBox(height: 120),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }

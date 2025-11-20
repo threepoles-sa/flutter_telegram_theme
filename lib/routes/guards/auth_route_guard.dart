@@ -25,7 +25,7 @@ class AuthRouteGuard extends AutoRouteGuard {
       resolver.redirect(const SuspendedRoute());
     } else {
       // if we do not have a user yet, we resume navigation to the sign in page.
-      resolver.redirect(const LoginRoute());
+      resolver.redirect(OnboardingRoute());
     }
   }
 }

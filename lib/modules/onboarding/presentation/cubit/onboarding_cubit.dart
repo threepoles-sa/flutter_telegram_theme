@@ -1,20 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/core/services/onboarding_prefetch_service.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_answer_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_content_model.dart';
-import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_submission_model.dart';
 import 'package:salon_template/modules/onboarding/data/repositories/onboarding_repository.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_state.dart';
-import 'package:salon_template/modules/onboarding/presentation/screens/onboarding_screen_builder.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 
 class OnboardingCubit extends Cubit<OnboardingState> {
   final OnboardingRepository repository;
   final PageController pageController;
+  final bool isLoginMode;
+  final bool isCompleteAccount;
 
-  OnboardingCubit({required this.repository, required this.pageController})
-    : super(const OnboardingState());
+  OnboardingCubit({
+    required this.repository,
+    required this.pageController,
+    required this.isLoginMode,
+    this.isCompleteAccount = false,
+  }) : super(
+         (() {
+           final OnboardingPrefetchService? prefetch = GetIt.I
+               .getSafe<OnboardingPrefetchService>();
+           if (prefetch?.hasContent == true && prefetch!.getContent() != null) {
+             return OnboardingState(
+               isLoginMode: isLoginMode,
+               isCompleteAccount: isCompleteAccount,
+               showBackgroundAnimation: !isCompleteAccount,
+             ).copyWith(content: prefetch.getContent());
+           }
+           return OnboardingState(
+             isLoginMode: isLoginMode,
+             isCompleteAccount: isCompleteAccount,
+             showBackgroundAnimation: !isCompleteAccount,
+           );
+         })(),
+       );
 
   void restoreDefaultSystemUi() {
     SystemChrome.setSystemUIOverlayStyle(
@@ -31,34 +55,13 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   Future<void> initialize() async {
     emit(state.copyWith(isLoading: true, error: null));
 
-    try {
-      final OnboardingContentModel content = await repository
-          .fetchOnboardingContent();
-
-      emit(state.copyWith(content: content, isLoading: false));
-    } catch (e) {
-      emit(state.copyWith(isLoading: false, error: e.toString()));
+    // If prefetch service has content (loaded while in intro view), use it
+    final OnboardingPrefetchService? prefetch = GetIt.I
+        .getSafe<OnboardingPrefetchService>();
+    if (prefetch?.hasContent == true) {
+      emit(state.copyWith(content: prefetch!.getContent(), isLoading: false));
+      return;
     }
-  }
-
-  /// Initializes the onboarding flow with the specified flow type.
-  ///
-  /// This method configures the initial state based on the flow type:
-  /// - Sets the flow type in state
-  /// - Determines if background animation should be shown
-  /// - Sets the starting screen index
-  /// - Fetches onboarding content
-  Future<void> initializeWithFlowType(OnboardingFlowType flowType) async {
-    emit(
-      state.copyWith(
-        isLoading: true,
-        error: null,
-        flowType: flowType,
-        showBackgroundAnimation:
-            OnboardingScreenBuilder.shouldShowBackgroundAnimation(flowType),
-        startScreenIndex: OnboardingScreenBuilder.getStartScreenIndex(flowType),
-      ),
-    );
 
     try {
       final OnboardingContentModel content = await repository
@@ -70,23 +73,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     }
   }
 
-  void setUserWantsToRegister() {
-    emit(state.copyWith(userWantsToRegister: true));
-  }
 
-  void startRegistrationFlow() {
-    emit(state.copyWith(isInRegistrationFlow: true));
-  }
 
-  void setRegistrationData({required String phone, required String dialCode}) {
-    emit(
-      state.copyWith(registrationPhone: phone, registrationDialCode: dialCode),
-    );
-  }
 
-  void completeRegistration() {
-    emit(state.copyWith(isInRegistrationFlow: false));
-  }
 
   void saveAnswer({
     required String screenId,
@@ -148,6 +137,66 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     );
   }
 
+  /// Toggle a nested "other option" selection for a given parent option
+  void toggleOtherOptionSelection({
+    required String screenId,
+    required String parentOptionId,
+    required String otherOptionId,
+    int? maxSelections,
+  }) {
+    final OnboardingAnswerModel? existingAnswer = state.answers[screenId];
+
+    // Prepare current map of other selections
+    final Map<String, List<String>> currentMap =
+        existingAnswer?.otherOptionsSelections != null
+        ? Map<String, List<String>>.from(
+            existingAnswer!.otherOptionsSelections!,
+          )
+        : <String, List<String>>{};
+
+    final List<String> currentForParent = List<String>.from(
+      currentMap[parentOptionId] ?? <String>[],
+    );
+
+    List<String> updatedForParent;
+    if (currentForParent.contains(otherOptionId)) {
+      updatedForParent = List<String>.from(currentForParent)
+        ..remove(otherOptionId);
+    } else {
+      if (maxSelections != null && currentForParent.length >= maxSelections) {
+        // Remove oldest when at max
+        updatedForParent = List<String>.from(currentForParent.skip(1))
+          ..add(otherOptionId);
+      } else {
+        updatedForParent = List<String>.from(currentForParent)
+          ..add(otherOptionId);
+      }
+    }
+
+    // Update the map
+    final Map<String, List<String>> updatedMap = Map<String, List<String>>.from(
+      currentMap,
+    )..[parentOptionId] = updatedForParent;
+
+    // Persist by updating the existing answer (or creating a new one if missing)
+    final Map<String, OnboardingAnswerModel> updatedAnswers =
+        Map<String, OnboardingAnswerModel>.from(state.answers);
+
+    if (existingAnswer == null) {
+      updatedAnswers[screenId] = OnboardingAnswerModel(
+        screenId: screenId,
+        selectedOptionIds: <String>[],
+        otherOptionsSelections: updatedMap,
+      );
+    } else {
+      updatedAnswers[screenId] = existingAnswer.copyWith(
+        otherOptionsSelections: updatedMap,
+      );
+    }
+
+    emit(state.copyWith(answers: updatedAnswers));
+  }
+
   void nextScreen() {
     if (!state.isLastScreen) {
       // Dismiss keyboard before navigation to prevent it from appearing on next screen
@@ -170,6 +219,16 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     }
   }
 
+  void setBackFromValueProp(bool value) {
+    emit(state.copyWith(backFromValueProp: value));
+  }
+
+  /// Persist whether the welcome screen is in login mode so it can be
+  /// restored when returning from other screens (e.g., register).
+  void setWelcomeLoginMode(bool value) {
+    emit(state.copyWith(welcomeLoginMode: value));
+  }
+
   void clearAnswer({required String screenId}) {
     if (!state.answers.containsKey(screenId)) return;
     final Map<String, OnboardingAnswerModel> updatedAnswers =
@@ -180,12 +239,11 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   Future<bool> submitOnboarding() async {
     emit(state.copyWith(isLoading: true));
-
+    print('---===--- ${getSubmission().toJson()}');
     try {
       // TODO: Submit onboarding answers to backend
       // For now, simulate a network call
       await Future<void>.delayed(const Duration(seconds: 2));
-      print('Onboarding submitted: ${getSubmission().toJson()}');
       emit(state.copyWith(isLoading: false, isCompleted: true));
       return true;
     } catch (e) {

@@ -73,6 +73,8 @@ class OnboardingOptionCard extends StatelessWidget {
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                             ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       )
@@ -87,6 +89,8 @@ class OnboardingOptionCard extends StatelessWidget {
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                             ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 6),
                           Text(
@@ -95,6 +99,8 @@ class OnboardingOptionCard extends StatelessWidget {
                               color: OnboardingStyles.tertiaryText,
                               fontSize: 13,
                             ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),

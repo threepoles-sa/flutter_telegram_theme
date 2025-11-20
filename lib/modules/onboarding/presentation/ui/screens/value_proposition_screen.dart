@@ -31,17 +31,18 @@ class ValuePropositionScreen extends StatelessWidget {
           padding: const EdgeInsets.all(24.0),
           child: Column(
             children: <Widget>[
-              kGap60,
               StaggeredAnimationItem(
-                delay: const Duration(milliseconds: 100),
-                duration: const Duration(milliseconds: 300),
-                child: Text(
-                  title,
-                  style: textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white60,
+                delay: const Duration(milliseconds: 700),
+                slideDuration: const Duration(milliseconds: 300),
+                child: Center(
+                  child: Text(
+                    title,
+                    style: textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white60,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-                  textAlign: TextAlign.center,
                 ),
               ),
               const SizedBox(height: 12),
@@ -51,7 +52,7 @@ class ValuePropositionScreen extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       const StaggeredAnimationItem(
-                        delay: Duration(milliseconds: 300),
+                        delay: Duration(milliseconds: 500),
                         child: Icon(
                           Icons.business_center,
                           size: 80,
@@ -60,7 +61,7 @@ class ValuePropositionScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 24),
                       StaggeredAnimationItem(
-                        delay: const Duration(milliseconds: 500),
+                        delay: const Duration(milliseconds: 300),
                         child: Text(
                           subtitle,
                           style: textTheme.headlineSmall?.copyWith(
@@ -73,7 +74,7 @@ class ValuePropositionScreen extends StatelessWidget {
                       if (description != null) ...<Widget>[
                         const SizedBox(height: 12),
                         StaggeredAnimationItem(
-                          delay: const Duration(milliseconds: 700),
+                          delay: const Duration(milliseconds: 100),
                           child: Text(
                             description,
                             style: textTheme.titleMedium?.copyWith(
@@ -87,6 +88,7 @@ class ValuePropositionScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 150),
             ],
           ),
         );

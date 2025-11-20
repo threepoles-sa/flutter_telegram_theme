@@ -28,16 +28,17 @@ class SummaryScreen extends StatelessWidget {
             padding: const EdgeInsets.all(24.0),
             child: Column(
               children: <Widget>[
-                kGap60,
                 StaggeredAnimationItem(
-                  delay: const Duration(milliseconds: 100),
-                  duration: const Duration(milliseconds: 300),
-                  child: Text(
-                    title,
-                    style: OnboardingStyles.headlineStyle(
-                      context,
-                    ).copyWith(color: Colors.white60),
-                    textAlign: TextAlign.center,
+                  delay: const Duration(milliseconds: 700),
+                  slideDuration: const Duration(milliseconds: 300),
+                  child: Center(
+                    child: Text(
+                      title,
+                      style: OnboardingStyles.headlineStyle(
+                        context,
+                      ).copyWith(color: Colors.white60),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -47,7 +48,7 @@ class SummaryScreen extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         const StaggeredAnimationItem(
-                          delay: Duration(milliseconds: 300),
+                          delay: Duration(milliseconds: 500),
                           child: Icon(
                             Icons.check_circle_outline,
                             size: 80,
@@ -56,7 +57,7 @@ class SummaryScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 24),
                         StaggeredAnimationItem(
-                          delay: const Duration(milliseconds: 500),
+                          delay: const Duration(milliseconds: 300),
                           child: Text(
                             subtitle,
                             style: Theme.of(context).textTheme.headlineSmall
@@ -70,7 +71,7 @@ class SummaryScreen extends StatelessWidget {
                         if (description != null) ...<Widget>[
                           const SizedBox(height: 12),
                           StaggeredAnimationItem(
-                            delay: const Duration(milliseconds: 700),
+                            delay: const Duration(milliseconds: 100),
                             child: Text(
                               description,
                               style: Theme.of(context).textTheme.titleMedium
@@ -83,6 +84,7 @@ class SummaryScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SizedBox(height: 150),
               ],
             ),
           );

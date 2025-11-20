@@ -21,6 +21,7 @@ class IndicatorButton extends StatelessWidget {
   final Color? textColor;
   final bool outlined;
   final Color? borderColor;
+  final Widget? icon;
 
   const IndicatorButton({
     required this.onPressed,
@@ -36,6 +37,7 @@ class IndicatorButton extends StatelessWidget {
     this.textColor,
     this.outlined = false,
     this.borderColor,
+    this.icon,
   });
 
   @override
@@ -61,7 +63,7 @@ class IndicatorButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: outlined
               ? Colors.transparent
-              : (isEnabled ? bgColor : bgColor.withOpacity(0.6)),
+              : (isEnabled ? bgColor : bgColor),
           borderRadius: BorderRadius.circular(buttonRadius),
           border: outlined
               ? Border.all(
@@ -97,19 +99,29 @@ class IndicatorButton extends StatelessWidget {
                           ),
                         ),
                 child: isLoading
-                    ? _DotsLoader(
+                    ? DotsLoader(
                         key: const ValueKey('loader'),
                         count: 5,
                         dotSize: 6,
                         gap: 5,
                         color: effectiveTextColor,
                       )
-                    : Text(
-                        key: const ValueKey('label'),
-                        text,
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                        style: textStyle,
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          if (icon != null) ...<Widget>[
+                            icon!,
+                            const SizedBox(width: 8),
+                          ],
+                          Text(
+                            key: const ValueKey('label'),
+                            text,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                            style: textStyle,
+                          ),
+                        ],
                       ),
               ),
             ),
@@ -120,13 +132,13 @@ class IndicatorButton extends StatelessWidget {
   }
 }
 
-class _DotsLoader extends StatefulWidget {
+class DotsLoader extends StatefulWidget {
   final int count;
   final double dotSize;
   final double gap;
   final Color color;
 
-  const _DotsLoader({
+  const DotsLoader({
     super.key,
     this.count = 5,
     this.dotSize = 6,
@@ -135,10 +147,10 @@ class _DotsLoader extends StatefulWidget {
   });
 
   @override
-  State<_DotsLoader> createState() => _DotsLoaderState();
+  State<DotsLoader> createState() => _DotsLoaderState();
 }
 
-class _DotsLoaderState extends State<_DotsLoader>
+class _DotsLoaderState extends State<DotsLoader>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 

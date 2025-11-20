@@ -9,7 +9,9 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
-import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
+import 'package:salon_template/modules/onboarding/data/datasources/onboarding_dummy_data_source.dart';
+import 'package:salon_template/modules/onboarding/data/datasources/onboarding_local_data_source.dart';
+import 'package:salon_template/modules/onboarding/data/datasources/onboarding_remote_data_source.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_config.dart';
 import 'package:salon_template/modules/onboarding/data/repositories/onboarding_repository.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_cubit.dart';
@@ -19,31 +21,23 @@ import 'package:salon_template/modules/onboarding/presentation/ui/screens/welcom
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/animated_background.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_button_bar.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_navigation_handler.dart';
+import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_progress_widget.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
 import 'package:salon_template/widgets/error_state_widget.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
-const Duration kOnboardingTransitionDuration = Duration(milliseconds: 500);
+const Duration kOnboardingTransitionDuration = Duration(milliseconds: 600);
 
 @RoutePage()
 class OnboardingView extends StatefulWidget {
-  const OnboardingView({super.key, @PathParam('flowType') this.flowTypeParam});
+  const OnboardingView({
+    super.key,
+    this.isLoginMode = false,
+    this.isCompleteAccount = false,
+  });
 
-  final String? flowTypeParam;
-
-  OnboardingFlowType get flowType {
-    if (flowTypeParam == null) return OnboardingFlowType.firstLaunch;
-
-    switch (flowTypeParam) {
-      case 'register':
-        return OnboardingFlowType.register;
-      case 'complete-account':
-        return OnboardingFlowType.completeAccount;
-      default:
-        return OnboardingFlowType.firstLaunch;
-    }
-  }
+  final bool isLoginMode;
+  final bool isCompleteAccount;
 
   @override
   State<OnboardingView> createState() => _OnboardingViewState();
@@ -52,20 +46,24 @@ class OnboardingView extends StatefulWidget {
 class _OnboardingViewState extends State<OnboardingView> {
   final PageController _pageController = PageController();
 
-  // Background animation state
+  // Rectangle reveal animation state (button expanding to full background)
   Offset? _revealCenter;
   Rect? _revealRect;
   double? _revealBorderRadius;
+
+  // Background expansion state
   late bool _isBackgroundExpanded;
-  int _shakeToken = 0;
   bool _fullyCollapsed = false;
   bool _fadeToWhite = false;
+
+  // Shake animation token
+  int _shakeToken = 0;
 
   @override
   void initState() {
     super.initState();
-    // For register/completeAccount flows, background should be expanded from start
-    _isBackgroundExpanded = widget.flowType != OnboardingFlowType.firstLaunch;
+    // For complete account flow, background should be expanded from start
+    _isBackgroundExpanded = widget.isCompleteAccount;
   }
 
   void _triggerRectReveal(Rect rect, double borderRadius) {
@@ -95,48 +93,59 @@ class _OnboardingViewState extends State<OnboardingView> {
 
   @override
   Widget build(BuildContext context) {
-    // For firstLaunch and register flows, wrap with RegisterCubit
-    final bool needsRegisterCubit =
-        widget.flowType == OnboardingFlowType.firstLaunch ||
-        widget.flowType == OnboardingFlowType.register;
-
-    if (needsRegisterCubit) {
-      // Create OnboardingCubit first, then RegisterCubit can access it
-      return BlocProvider<OnboardingCubit>(
-        create: (BuildContext context) => OnboardingCubit(
-          repository: OnboardingRepository(),
+    // Always provide RegisterCubit and CompleteAccountCubit for all flows
+    return BlocProvider<OnboardingCubit>(
+      create: (BuildContext context) {
+        final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
+        return OnboardingCubit(
+          repository: OnboardingRepository(
+            remoteDataSource: OnboardingRemoteDataSource(apiBaseHelper),
+            localDataSource: OnboardingLocalDataSource(),
+            dummyDataSource: OnboardingDummyDataSource(),
+          ),
           pageController: _pageController,
-        )..initializeWithFlowType(widget.flowType),
-        child: Builder(
-          builder: (BuildContext context) {
-            // Now we can capture OnboardingCubit in the closure
-            final OnboardingCubit onboardingCubit = context
-                .read<OnboardingCubit>();
+          isLoginMode: widget.isLoginMode,
+          isCompleteAccount: widget.isCompleteAccount,
+        )..initialize();
+      },
+      child: Builder(
+        builder: (BuildContext context) {
+          final OnboardingCubit onboardingCubit = context
+              .read<OnboardingCubit>();
 
-            return BlocProvider<RegisterCubit>(
-              create: (BuildContext context) => RegisterCubit(
-                SalonRepository(
-                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                  userId: '0',
-                  salonId: '0',
-                ),
-                eventSender: GetIt.I.isRegistered<EventSender>()
-                    ? GetIt.I<EventSender>()
-                    : null,
-                // Capture onboardingCubit in closure - no context needed when called
-                onRegistrationComplete: () {
-                  context.maybePop();
-                  // Ensure keyboard is dismissed and give it time to close
-                  FocusManager.instance.primaryFocus?.unfocus();
-                  // Small delay to ensure keyboard animation completes before navigation
-                  Future<void>.delayed(const Duration(milliseconds: 300), () {
-                    onboardingCubit.nextScreen();
-                  });
-                },
+          return BlocProvider<RegisterCubit>(
+            create: (BuildContext context) => RegisterCubit(
+              SalonRepository(
+                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                userId: '0',
+                salonId: '0',
               ),
+              eventSender: GetIt.I.isRegistered<EventSender>()
+                  ? GetIt.I<EventSender>()
+                  : null,
+              onRegistrationComplete: () {
+                context.maybePop();
+                FocusManager.instance.primaryFocus?.unfocus();
+                Future<void>.delayed(const Duration(milliseconds: 300), () {
+                  onboardingCubit.nextScreen();
+                });
+              },
+            ),
+            child: BlocProvider<CompleteAccountCubit>(
+              create: (_) {
+                final ApiBaseHelper api = GetIt.I<ApiBaseHelper>();
+                final AppServices app = GetIt.I<AppServices>();
+                return CompleteAccountCubit(
+                  UserRepository(
+                    apiBaseHelper: api,
+                    salonId: app.salon?.id ?? '',
+                    userId: app.user?.id ?? '',
+                  ),
+                );
+              },
               child: _OnboardingContent(
                 pageController: _pageController,
-                flowType: widget.flowType,
+                isCompleteAccount: widget.isCompleteAccount,
                 onTriggerRectReveal: _triggerRectReveal,
                 isBackgroundExpanded: _isBackgroundExpanded,
                 onExpandBackground: _expandBackground,
@@ -151,48 +160,9 @@ class _OnboardingViewState extends State<OnboardingView> {
                 fadeToWhite: _fadeToWhite,
                 onSetFadeToWhite: _setFadeToWhite,
               ),
-            );
-          },
-        ),
-      );
-    }
-
-    // For completeAccount flow, only OnboardingCubit is needed
-    return BlocProvider<OnboardingCubit>(
-      create: (BuildContext context) => OnboardingCubit(
-        repository: OnboardingRepository(),
-        pageController: _pageController,
-      )..initializeWithFlowType(widget.flowType),
-      child: BlocProvider<CompleteAccountCubit>(
-        create: (_) {
-          final ApiBaseHelper api = GetIt.I<ApiBaseHelper>();
-          final AppServices app = GetIt.I<AppServices>();
-          final CompleteAccountCubit cubit = CompleteAccountCubit(
-            UserRepository(
-              apiBaseHelper: api,
-              salonId: app.salon?.id ?? '',
-              userId: app.user?.id ?? '',
             ),
           );
-          return cubit;
         },
-        child: _OnboardingContent(
-          pageController: _pageController,
-          flowType: widget.flowType,
-          onTriggerRectReveal: _triggerRectReveal,
-          isBackgroundExpanded: _isBackgroundExpanded,
-          onExpandBackground: _expandBackground,
-          onCollapseBackground: _collapseBackground,
-          shakeToken: _shakeToken,
-          onTriggerShake: _triggerShake,
-          revealCenter: _revealCenter,
-          revealRect: _revealRect,
-          revealBorderRadius: _revealBorderRadius,
-          fullyCollapsed: _fullyCollapsed,
-          onSetFullyCollapsed: _setFullyCollapsed,
-          fadeToWhite: _fadeToWhite,
-          onSetFadeToWhite: _setFadeToWhite,
-        ),
       ),
     );
   }
@@ -201,7 +171,7 @@ class _OnboardingViewState extends State<OnboardingView> {
 class _OnboardingContent extends StatefulWidget {
   const _OnboardingContent({
     required this.pageController,
-    required this.flowType,
+    required this.isCompleteAccount,
     required this.onTriggerRectReveal,
     required this.isBackgroundExpanded,
     required this.onExpandBackground,
@@ -218,7 +188,7 @@ class _OnboardingContent extends StatefulWidget {
   });
 
   final PageController pageController;
-  final OnboardingFlowType flowType;
+  final bool isCompleteAccount;
   final Function(Rect, double) onTriggerRectReveal;
   final bool isBackgroundExpanded;
   final VoidCallback onExpandBackground;
@@ -269,7 +239,7 @@ class _OnboardingContentState extends State<_OnboardingContent>
   ) async {
     final int configIndex = OnboardingScreenBuilder.getConfigIndex(
       state.currentScreenIndex,
-      state.flowType,
+      state.isCompleteAccount,
     );
     final OnboardingScreenConfig? config = OnboardingScreenConfig.getConfig(
       configIndex,
@@ -299,9 +269,8 @@ class _OnboardingContentState extends State<_OnboardingContent>
     super.dispose();
   }
 
-  /// Builds the PageView children based on the flow type.
-  ///
-  /// For [OnboardingFlowType.firstLaunch], includes Welcome screen with
+  /// Builds the list of page view children based on flow type.
+  /// For new user flow (!isCompleteAccount), includes Welcome screen with
   /// special animation handling. Other flows skip Welcome and start directly
   /// with ValueProp (no background animation).
   List<Widget> _buildPageViewChildren(
@@ -309,16 +278,9 @@ class _OnboardingContentState extends State<_OnboardingContent>
     OnboardingState state,
   ) {
     final List<Widget> screens = OnboardingScreenBuilder.buildScreens(
-      widget.flowType,
-      collapseBackground: widget.onCollapseBackground,
-      reverseBackgroundAnimation: () async {
-        _fadeController.reverse();
-        await Future.delayed(kOnboardingTransitionDuration);
-      },
-      setFullyCollapsed: widget.onSetFullyCollapsed,
+      widget.isCompleteAccount,
     );
-    final bool shouldAnimateBackground =
-        OnboardingScreenBuilder.shouldShowBackgroundAnimation(widget.flowType);
+    final bool shouldAnimateBackground = !widget.isCompleteAccount;
 
     // For firstLaunch, first screen is Welcome (needs special animation)
     // and second screen is ValueProp (also needs background fade)
@@ -329,45 +291,37 @@ class _OnboardingContentState extends State<_OnboardingContent>
           animation: _screen1FadeAnimation,
           builder: (BuildContext context, Widget? child) =>
               Opacity(opacity: _screen1FadeAnimation.value, child: child),
-          child: Skeletonizer(
-            enabled: state.isLoading,
-            effect: const ShimmerEffect(
-              baseColor: Color(0xFFE0E0E0),
-              highlightColor: Color(0xFFF5F5F5),
-            ),
-            child: WelcomeScreen(
-              onRegisterTap: (Rect globalRect, double radius) async {
-                final RenderBox? bgBox =
-                    _backgroundKey.currentContext?.findRenderObject()
-                        as RenderBox?;
-                if (bgBox != null) {
-                  final Offset localTopLeft = bgBox.globalToLocal(
-                    globalRect.topLeft,
-                  );
-                  final Offset localBottomRight = bgBox.globalToLocal(
-                    globalRect.bottomRight,
-                  );
-                  final Rect localRect = Rect.fromPoints(
-                    localTopLeft,
-                    localBottomRight,
-                  );
-                  widget.onTriggerRectReveal(localRect, radius);
-                } else {
-                  widget.onTriggerRectReveal(globalRect, radius);
-                }
+          child: WelcomeScreen(
+            onRegisterTap: (Rect globalRect, double radius) async {
+              final RenderBox? bgBox =
+                  _backgroundKey.currentContext?.findRenderObject()
+                      as RenderBox?;
+              if (bgBox != null) {
+                final Offset localTopLeft = bgBox.globalToLocal(
+                  globalRect.topLeft,
+                );
+                final Offset localBottomRight = bgBox.globalToLocal(
+                  globalRect.bottomRight,
+                );
+                final Rect localRect = Rect.fromPoints(
+                  localTopLeft,
+                  localBottomRight,
+                );
+                widget.onTriggerRectReveal(localRect, radius);
+              } else {
+                widget.onTriggerRectReveal(globalRect, radius);
+              }
 
-                context.read<OnboardingCubit>().setUserWantsToRegister();
-                widget.onExpandBackground();
+              widget.onExpandBackground();
 
-                // Run background animation then navigate
-                _fadeController.forward();
-                await Future.delayed(kOnboardingTransitionDuration);
+              // Run background animation then navigate
+              _fadeController.forward();
+              await Future.delayed(kOnboardingTransitionDuration);
 
-                if (mounted) {
-                  context.read<OnboardingCubit>().nextScreen();
-                }
-              },
-            ),
+              if (mounted) {
+                context.read<OnboardingCubit>().nextScreen();
+              }
+            },
           ),
         ),
         // Screen 1: Value Proposition (with background fade only, items have their own staggered animations)
@@ -388,14 +342,7 @@ class _OnboardingContentState extends State<_OnboardingContent>
 
       // Only show skeleton on first screen (index 0 = ValueProposition)
       if (entry.key == 0) {
-        return Skeletonizer(
-          enabled: state.isLoading,
-          effect: const ShimmerEffect(
-            baseColor: Color(0xFF2A2A2A),
-            highlightColor: Color(0xFF3A3A3A),
-          ),
-          child: screen,
-        );
+        return screen;
       }
       // All other screens: no skeleton wrapper
       return screen;
@@ -407,33 +354,32 @@ class _OnboardingContentState extends State<_OnboardingContent>
     BuildContext context,
   ) => BlocBuilder<OnboardingCubit, OnboardingState>(
     builder: (BuildContext context, OnboardingState state) {
-      // For firstLaunch: dark after index 0 (Welcome)
-      // For other flows: always dark (no Welcome screen)
-      final bool isDarkScreen =
-          !state.isCompleted &&
-          (state.flowType != OnboardingFlowType.firstLaunch ||
-              state.currentScreenIndex > 0);
+      // No need to check for state.content == null, always render onboarding UI
+      final bool isWelcomeScreen =
+          !widget.isCompleteAccount && state.currentScreenIndex == 0;
 
       return AnnotatedRegion<SystemUiOverlayStyle>(
-        value: isDarkScreen
-            ? SystemUiOverlayStyle.light.copyWith(
-                statusBarColor: Colors.transparent,
-                statusBarBrightness: Brightness.dark,
-                statusBarIconBrightness: Brightness.light,
-                systemNavigationBarColor: kOnBoardingPrimaryColor,
-                systemNavigationBarIconBrightness: Brightness.light,
-              )
-            : SystemUiOverlayStyle.dark.copyWith(
+        value: isWelcomeScreen
+            ? SystemUiOverlayStyle.dark.copyWith(
                 statusBarColor: Colors.transparent,
                 statusBarBrightness: Brightness.light,
                 statusBarIconBrightness: Brightness.dark,
                 systemNavigationBarColor: Colors.white,
                 systemNavigationBarIconBrightness: Brightness.dark,
+              )
+            : SystemUiOverlayStyle.light.copyWith(
+                statusBarColor: Colors.transparent,
+                statusBarBrightness: Brightness.dark,
+                statusBarIconBrightness: Brightness.light,
+                systemNavigationBarColor: kOnBoardingPrimaryColor,
+                systemNavigationBarIconBrightness: Brightness.light,
               ),
         child: PopScope(
           canPop: false,
           onPopInvokedWithResult: (bool didPop, Object? result) async {
-            if (didPop) return;
+            if (didPop) {
+              return;
+            }
             await _handleBackButton(context, state);
           },
           child: Scaffold(
@@ -453,6 +399,11 @@ class _OnboardingContentState extends State<_OnboardingContent>
                   );
                 }
 
+                // Adjust this value to control where fade starts (higher = more fade)
+                const double fadeHeight = 90.0;
+                // Height where content is completely hidden
+                const double completeHideHeight = 30.0;
+
                 return Stack(
                   children: <Widget>[
                     Positioned.fill(
@@ -460,9 +411,6 @@ class _OnboardingContentState extends State<_OnboardingContent>
                         key: _backgroundKey,
                         isExpanded: widget.isBackgroundExpanded,
                         revealCenter: widget.revealCenter,
-                        revealShape: widget.revealRect != null
-                            ? RevealShape.roundedRect
-                            : RevealShape.circle,
                         revealRect: widget.revealRect,
                         revealBorderRadius: widget.revealBorderRadius,
                         shakeToken: widget.shakeToken,
@@ -476,36 +424,145 @@ class _OnboardingContentState extends State<_OnboardingContent>
                     ),
 
                     SafeArea(
-                      child: Column(
-                        children: <Widget>[
-                          Expanded(
-                            child: PageView(
-                              controller: widget.pageController,
-                              physics: const NeverScrollableScrollPhysics(),
-                              onPageChanged: (int index) {
-                                // Trigger shake animation when page changes
-                                widget.onTriggerShake();
+                      child: AnimatedOpacity(
+                        opacity: widget.fadeToWhite ? 0.0 : 1.0,
+                        duration: const Duration(milliseconds: 450),
+                        child: Column(
+                          children: <Widget>[
+                            // Progress Widget
+                            AnimatedBuilder(
+                              animation: _fadeController,
+                              builder: (BuildContext context, Widget? child) {
+                                final double opacity = !state.isCompleteAccount
+                                    ? _screen2FadeAnimation.value
+                                    : 1.0;
+                                return Opacity(opacity: opacity, child: child);
                               },
-                              children: _buildPageViewChildren(context, state),
+                              child: Builder(
+                                builder: (BuildContext context) {
+                                  final int configIndex =
+                                      OnboardingScreenBuilder.getConfigIndex(
+                                        state.currentScreenIndex,
+                                        state.isCompleteAccount,
+                                      );
+                                  final OnboardingScreenConfig? config =
+                                      OnboardingScreenConfig.getConfig(
+                                        configIndex,
+                                      );
+
+                                  if (config == null)
+                                    return const SizedBox.shrink();
+
+                                  return OnboardingProgressWidget(
+                                    currentScreenType: config.type,
+                                    isCompleteAccount: state.isCompleteAccount,
+                                  );
+                                },
+                              ),
                             ),
-                          ),
-                          // Show button bar for all screens except Welcome screen (only in firstLaunch flow)
-                          if (state.flowType !=
-                                  OnboardingFlowType.firstLaunch ||
-                              state.currentScreenIndex > 0)
-                            OnboardingButtonBar(
-                              state: state,
-                              collapseBackground: widget.onCollapseBackground,
-                              reverseBackgroundAnimation: () async {
-                                _fadeController.reverse();
-                                await Future.delayed(
-                                  kOnboardingTransitionDuration,
-                                );
-                              },
-                              setFullyCollapsed: widget.onSetFullyCollapsed,
-                              setFadeToWhite: widget.onSetFadeToWhite,
+                            Expanded(
+                              // Add gradient fade at bottom to prevent harsh cutoff from button bar
+                              child: ShaderMask(
+                                shaderCallback: (Rect bounds) {
+                                  // No shader mask for Welcome screen - show full solid background
+                                  if (!state.isCompleteAccount &&
+                                      state.currentScreenIndex == 0) {
+                                    return const LinearGradient(
+                                      colors: <Color>[
+                                        Colors.black,
+                                        Colors.black,
+                                      ],
+                                      stops: <double>[0.0, 1.0],
+                                    ).createShader(bounds);
+                                  }
+                                  // No gradient needed for Register/CompleteAccount step screens
+                                  if ((!state.isCompleteAccount &&
+                                          (state.currentScreenIndex == 3 ||
+                                              state.currentScreenIndex == 4)) ||
+                                      (state.isCompleteAccount &&
+                                          (state.currentScreenIndex == 2 ||
+                                              state.currentScreenIndex == 3))) {
+                                    // No shader needed for these screens
+                                    return const LinearGradient(
+                                      colors: <Color>[
+                                        Colors.black,
+                                        Colors.black,
+                                      ],
+                                      stops: <double>[0.0, 1.0],
+                                    ).createShader(bounds);
+                                  }
+                                  // Start fading at this point
+                                  final double fadeStart =
+                                      (bounds.height - fadeHeight) /
+                                      bounds.height;
+                                  // Completely hide content at this point
+                                  final double completeHideStart =
+                                      (bounds.height - completeHideHeight) /
+                                      bounds.height;
+
+                                  return LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: <Color>[
+                                      Colors.black, // Opaque (alpha = 1.0)
+                                      Colors
+                                          .black, // Still opaque at fade start
+                                      Colors
+                                          .transparent, // Fully transparent at hide start
+                                    ],
+                                    stops: <double>[
+                                      0.0,
+                                      fadeStart.clamp(0.0, 1.0),
+                                      completeHideStart.clamp(0.0, 1.0),
+                                    ],
+                                  ).createShader(bounds);
+                                },
+                                blendMode: BlendMode.dstIn,
+                                child: PageView(
+                                  controller: widget.pageController,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  onPageChanged: (int index) {
+                                    // Trigger shake animation when page changes
+                                    widget.onTriggerShake();
+                                  },
+                                  children: _buildPageViewChildren(
+                                    context,
+                                    state,
+                                  ),
+                                ),
+                              ),
                             ),
-                        ],
+                            // Show button bar for all screens except Welcome screen (only in new user flow)
+                            if (state.isCompleteAccount ||
+                                state.currentScreenIndex > 0)
+                              AnimatedBuilder(
+                                animation: _fadeController,
+                                builder: (BuildContext context, Widget? child) {
+                                  final double opacity =
+                                      !state.isCompleteAccount
+                                      ? _screen2FadeAnimation.value
+                                      : 1.0;
+                                  return Opacity(
+                                    opacity: opacity,
+                                    child: child,
+                                  );
+                                },
+                                child: OnboardingButtonBar(
+                                  state: state,
+                                  collapseBackground:
+                                      widget.onCollapseBackground,
+                                  reverseBackgroundAnimation: () async {
+                                    _fadeController.reverse();
+                                    await Future.delayed(
+                                      kOnboardingTransitionDuration,
+                                    );
+                                  },
+                                  setFullyCollapsed: widget.onSetFullyCollapsed,
+                                  setFadeToWhite: widget.onSetFadeToWhite,
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ],

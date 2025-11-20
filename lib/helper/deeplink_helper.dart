@@ -94,9 +94,10 @@ class DeeplinkHandler {
 
     final bool isOnAuthPage = globalAppRouter.currentHierarchy().any(
       (HierarchySegment element) => <String>[
-        LoginRoute.name,
+        // LoginRoute.name,
         OtpRoute.name,
-        RegisterRoute.name,
+        OnboardingRoute.name,
+        // RegisterRoute.name,
       ].contains(element.name),
     );
 

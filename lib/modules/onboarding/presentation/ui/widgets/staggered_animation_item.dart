@@ -6,52 +6,92 @@ class StaggeredAnimationItem extends StatefulWidget {
   const StaggeredAnimationItem({
     required this.child,
     required this.delay,
-    this.duration = const Duration(milliseconds: 400),
-    this.slideOffset = const Offset(0, .35),
+    this.fadeDuration = const Duration(milliseconds: 900),
+    this.slideDuration = const Duration(milliseconds: 700),
+    this.slideOffset = const Offset(0, .30),
+    this.startAnimation = true,
     super.key,
   });
 
   final Widget child;
   final Duration delay;
-  final Duration duration;
+  final Duration fadeDuration;
+  final Duration slideDuration;
   final Offset slideOffset;
+  final bool startAnimation;
 
   @override
   State<StaggeredAnimationItem> createState() => _StaggeredAnimationItemState();
 }
 
 class _StaggeredAnimationItemState extends State<StaggeredAnimationItem>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
+    with TickerProviderStateMixin {
+  late AnimationController _fadeController;
+  late AnimationController _slideController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    _fadeController = AnimationController(
+      vsync: this,
+      duration: widget.slideDuration,
+    );
+    _slideController = AnimationController(
+      vsync: this,
+      duration: widget.slideDuration,
+    );
 
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _fadeController, curve: Curves.fastOutSlowIn),
+    );
 
-    _slideAnimation = Tween<Offset>(
-      begin: widget.slideOffset,
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+    _slideAnimation = Tween<Offset>(begin: widget.slideOffset, end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _slideController,
+            curve: Curves.fastOutSlowIn,
+          ),
+        );
 
-    // Start animation after delay
-    Future<void>.delayed(widget.delay, () {
+    // Start animation after delay (only if requested)
+    if (widget.startAnimation) {
+      _scheduleStart();
+    }
+  }
+
+  void _scheduleStart() {
+    Future<void>.delayed(widget.fadeDuration - widget.delay, () {
       if (mounted) {
-        _controller.forward();
+        _fadeController.forward();
+      }
+    });
+
+    Future<void>.delayed(widget.slideDuration - widget.delay, () {
+      if (mounted) {
+        _slideController.forward();
       }
     });
   }
 
   @override
+  void didUpdateWidget(covariant StaggeredAnimationItem oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // If startAnimation transitioned from false->true, (re)start the
+    // animation sequence. Reset controllers so animation plays from
+    // the beginning.
+    if (!oldWidget.startAnimation && widget.startAnimation) {
+      _fadeController.reset();
+      _slideController.reset();
+      _scheduleStart();
+    }
+  }
+
+  @override
   void dispose() {
-    _controller.dispose();
+    _fadeController.dispose();
+    _slideController.dispose();
     super.dispose();
   }
 

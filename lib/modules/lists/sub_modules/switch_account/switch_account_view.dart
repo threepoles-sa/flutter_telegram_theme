@@ -84,7 +84,7 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                 icon: const Icon(Icons.logout, color: kRedColor),
                 onPressed: () async => Future.wait(<Future<Object?>>[
                   appServices.signOut(isLogoutPermanently: true),
-                  appRouter.replace(const LoginRoute()),
+                  appRouter.replace(OnboardingRoute(isLoginMode: true)),
                 ]),
               ),
           ],

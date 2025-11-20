@@ -4,6 +4,11 @@
 
 abstract class  LocaleKeys {
   static const appTitle = 'appTitle';
+  static const onboarding_progress_step1 = 'onboarding_progress_step1';
+  static const onboarding_progress_step2 = 'onboarding_progress_step2';
+  static const onboarding_progress_step3 = 'onboarding_progress_step3';
+  static const paste = 'paste';
+  static const invalid_otp_code = 'invalid_otp_code';
   static const nav_buttons_home = 'nav_buttons_home';
   static const nav_buttons_profile = 'nav_buttons_profile';
   static const nav_buttons_scan = 'nav_buttons_scan';

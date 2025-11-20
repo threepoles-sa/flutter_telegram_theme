@@ -33,7 +33,6 @@ import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
-@RoutePage()
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
 
@@ -93,7 +92,7 @@ class _LoginViewState extends State<LoginView> {
                     // Route to onboarding (register flow)
                     CustomSnackBar.error(context, message: error.message);
                     await context.appRouter.push(
-                      OnboardingRoute(flowTypeParam: 'register'),
+                      OnboardingRoute(isCompleteAccount: false),
                     );
                   } else {
                     CustomSnackBar.warning(context, message: error.message);
@@ -352,8 +351,8 @@ class _LoginViewState extends State<LoginView> {
                         style: kElevatedOutlinedButtonTheme,
                         onPressed: state.loginStatus.isLoading
                             ? null
-                            : () => appRouter.push(
-                                OnboardingRoute(flowTypeParam: 'register'),
+                            : () => AutoRouter.of(context).push(
+                                OnboardingRoute(isCompleteAccount: false),
                               ),
                         child: Text(LocaleKeys.create_new_salon_account.tr()),
                       ),

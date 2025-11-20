@@ -1,5 +1,10 @@
 {
-  "appTitle": "شریک",
+  "appTitle": "Shareek",
+  "onboarding_progress_step1": "اکاؤنٹ کا ڈیٹا",
+  "onboarding_progress_step2": "تجربہ حسب ضرورت",
+  "onboarding_progress_step3": "سپورٹ اور ختم",
+  "paste": "چسپاں کریں",
+  "invalid_otp_code": "غلط OTP کوڈ",
   "nav_buttons_home": "ہوم",
   "nav_buttons_profile": "پروفائل",
   "nav_buttons_scan": "اسکین کریں",

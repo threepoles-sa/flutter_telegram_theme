@@ -29,7 +29,7 @@ class SwitchAccountGuard extends AutoRouteGuard {
     } else {
       // if we do not have a user yet, we resume navigation to the sign in page.
       logger.i('Navigating to the login page.');
-      resolver.redirect(const LoginRoute());
+      resolver.redirect( OnboardingRoute(isLoginMode: true));
     }
   }
 }

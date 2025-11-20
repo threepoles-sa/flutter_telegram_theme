@@ -5,6 +5,8 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/language_info.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+// IMPORTANT: Import your MyApp file so we can access the static 'of' method
+import 'package:salon_template/modules/app/app.dart';
 
 class LanguageSelectorWidget extends StatelessWidget {
   /// The currently selected language code
@@ -45,8 +47,15 @@ class LanguageSelectorWidget extends StatelessWidget {
           final bool isSelected = lang.code == selectedLanguageCode;
 
           return InkWell(
-            onTap: () {
+            onTap: () async {
+              // 1. Close the sheet
               Navigator.of(sheetContext).pop();
+
+              // 2. Trigger the App Wide Animation and Locale Change
+              // Ensure we create a Locale object from the code string
+              await MyApp.of(context)?.changeLanguage(Locale(lang.code));
+
+              // 3. Call your existing callback (for analytics or shared prefs)
               onLanguageChanged(lang.code);
             },
             child: Padding(

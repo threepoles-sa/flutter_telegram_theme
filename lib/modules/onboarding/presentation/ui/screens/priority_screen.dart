@@ -29,18 +29,21 @@ class PriorityScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                kGap60,
                 StaggeredAnimationItem(
-                  delay: const Duration(milliseconds: 100),
-                  duration: const Duration(milliseconds: 300),
-                  child: Text(
-                    title,
-                    style: OnboardingStyles.titleStyle(context),
+                  delay: const Duration(milliseconds: 700),
+                  slideDuration: const Duration(milliseconds: 300),
+                  child: Center(
+                    child: Text(
+                      title,
+                      style: OnboardingStyles.titleStyle(context),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
                 Expanded(
                   child: ListView.builder(
+                    padding: const EdgeInsets.only(bottom: 150),
                     itemCount: state.content?.priority.options?.length ?? 0,
                     itemBuilder: (BuildContext context, int index) {
                       final OnboardingOptionModel option =
@@ -58,7 +61,7 @@ class PriorityScreen extends StatelessWidget {
                       final IconData iconData = option.icon ?? Icons.flag;
 
                       return StaggeredAnimationItem(
-                        delay: Duration(milliseconds: 300 + (index * 100)),
+                        delay: Duration(milliseconds: 600 - (index * 100)),
                         child: Padding(
                           padding: const EdgeInsets.only(bottom: 12),
                           child: OnboardingOptionCard(

@@ -1,33 +1,20 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/core/services/onboarding_storage_helper.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/repositories/services_repository.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:salon_template/helper/salon_setup_helper.dart';
-import 'package:salon_template/helper/welcome_helper.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
-import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
-import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_config.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_state.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/one_signal_service.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
-import 'package:sharik_app_core/data/models/service.dart';
-import 'package:sharik_app_core/data/models/user.dart';
-import 'package:sharik_app_core/data/models/user_preferences.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 
 class OnboardingNavigationHandler {
@@ -43,8 +30,7 @@ class OnboardingNavigationHandler {
 
     switch (config.type) {
       case OnboardingScreenType.salonType:
-        // Start registration flow by moving to register screen
-        cubit.startRegistrationFlow();
+        // Move to register screen
         cubit.nextScreen();
         break;
 
@@ -128,7 +114,6 @@ class OnboardingNavigationHandler {
         if (!context.mounted) {
           return;
         }
-        OnboardingStorageHelper.setOnboardingShown();
         // Fade to white
         setFadeToWhite(true);
         await Future.delayed(const Duration(milliseconds: 450));
@@ -145,103 +130,11 @@ class OnboardingNavigationHandler {
         final AppServices? appServices = GetIt.I.getSafe<AppServices>();
         if (appServices == null) {
           // Fallback to login if no app services
-          AutoRouter.of(context).replace(const LoginRoute());
+          AutoRouter.of(context).replace(OnboardingRoute(isLoginMode: true));
           return;
         }
 
-        final Salon salon = appServices.salon ?? kNullSalon;
-        context.router.replace(
-          NavigationBarRoute(
-            onInit: () {
-              WelcomeHelper.showWelcomeSheet(
-                context,
-                user: appServices.user,
-                salon: salon,
-                onGetStarted: () async {
-                  final TabsRouter? tabsRouter = GetIt.I.getSafe<TabsRouter>();
-                  tabsRouter?.globalRouterKey.currentContext?.appRouter
-                      .popUntilRoot();
-
-                  if (tabsRouter
-                          ?.globalRouterKey
-                          .currentContext
-                          ?.appRouter
-                          .currentChild
-                          ?.name ==
-                      NavigationBarRoute.name) {
-                    tabsRouter?.setActiveIndex(3);
-
-                    final ListsCubit? listsCubit = GetIt.I
-                        .getSafe<ListsCubit>();
-                    if (listsCubit != null) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        listsCubit.scrollToIncompleteSetup();
-                      });
-                    } else {
-                      Future<void>.delayed(
-                        const Duration(milliseconds: 100),
-                        () => GetIt.I
-                            .getSafe<ListsCubit>()
-                            ?.scrollToIncompleteSetup(),
-                      );
-                    }
-                  } else {
-                    List<Service>? availableServices;
-                    List<User>? availableUsers;
-                    final ApiBaseHelper apiBaseHelper =
-                        GetIt.I.getSafe<ApiBaseHelper>() ??
-                        ApiBaseHelper.light(Dio());
-
-                    final ServicesRepository servicesRepository =
-                        ServicesRepository(
-                          salonId: appServices.salon?.id ?? '',
-                          userId: appServices.user?.id ?? '',
-                          apiBaseHelper: apiBaseHelper,
-                        );
-                    final UserRepository userRepository = UserRepository(
-                      salonId: appServices.salon?.id ?? '',
-                      userId: appServices.user?.id ?? '',
-                      apiBaseHelper: apiBaseHelper,
-                    );
-
-                    await Future.wait(<Future<Null>>[
-                      userRepository
-                          .getFilteredUsers(
-                            roles: <String>[
-                              UserRole.specialist.value,
-                              UserRole.supervisor.value,
-                            ],
-                            statuses: <String>[],
-                          )
-                          .then((Either<ApiException, List<User>> result) {
-                            availableUsers = result.getOrElse(() => <User>[]);
-                          }),
-                      servicesRepository
-                          .getAllServices(
-                            userPreferences: const UserPreferences(),
-                          )
-                          .then((Either<ApiException, List<Service>> result) {
-                            availableServices = result.getOrElse(
-                              () => <Service>[],
-                            );
-                          }),
-                    ]);
-
-                    SalonSetupHelper.showSetupRequiredInfoSheet(
-                      tabsRouter?.globalRouterKey.currentContext ?? context,
-                      availableServices: availableServices,
-                      availableUsers: availableUsers,
-                    );
-                  }
-                },
-              );
-
-              if (salon.status.isSubscriptionExpired) {
-                CustomBottomSheet.showSubscriptionBottomSheet(context);
-              }
-            },
-          ),
-        );
+        context.router.replace(NavigationBarRoute());
         break;
 
       case OnboardingScreenType.previousExperience:
@@ -272,21 +165,9 @@ class OnboardingNavigationHandler {
     final OnboardingCubit cubit = context.read<OnboardingCubit>();
     final OnboardingState state = cubit.state;
 
-    // Handle special cases for first screen of non-firstLaunch flows
-    if (state.currentScreenIndex == 0) {
-      if (state.flowType == OnboardingFlowType.register) {
-        // Pop back to login screen, fallback to replace if cannot pop
-        cubit.restoreDefaultSystemUi();
-        final StackRouter router = AutoRouter.of(context);
-        if (router.canPop()) {
-          router.pop();
-        } else {
-          router.replace(const LoginRoute());
-        }
-        return;
-      } else if (state.flowType == OnboardingFlowType.completeAccount) {
-        final TextTheme textTheme = Theme.of(context).textTheme;
-        final StackRouter appRouter = context.appRouter;
+    // Handle special cases for first screen of complete account flow
+    if (state.currentScreenIndex == 0 && state.isCompleteAccount) {
+      final TextTheme textTheme = Theme.of(context).textTheme;
         CustomBottomSheet.show(
           context.router.root.navigatorKey.currentContext ?? context,
           title: LocaleKeys.logout_confirmation_title.tr(),
@@ -314,7 +195,9 @@ class OnboardingNavigationHandler {
                           side: BorderSide.none,
                         ),
                         onPressed: () async {
+                          // Close the bottom sheet first
                           context.router.root.maybePop();
+                          
                           try {
                             await GetIt.I<AppServices>().signOut();
                           } finally {
@@ -325,9 +208,8 @@ class OnboardingNavigationHandler {
                           if (!context.mounted) {
                             return;
                           }
-                          await appRouter.pushAndPopUntil(
-                            const LoginRoute(),
-                            predicate: (Route<dynamic> r) => false,
+                          context.replaceRoute(
+                            OnboardingRoute(isLoginMode: true, key: UniqueKey()),
                           );
                         },
                         child: Text(LocaleKeys.sign_out.tr()),
@@ -348,7 +230,6 @@ class OnboardingNavigationHandler {
           ),
         );
         return;
-      }
     }
 
     // Clear current screen answer when going back
@@ -357,12 +238,24 @@ class OnboardingNavigationHandler {
     }
 
     if (config.type == OnboardingScreenType.valueProposition &&
-        state.flowType == OnboardingFlowType.firstLaunch) {
-      // Screen 1 → 0: run background animation then navigate (only for firstLaunch)
+        !state.isCompleteAccount) {
+      cubit.setBackFromValueProp(true);
+
+      Future<void> reverseFuture = Future<void>.value();
+      if (context.mounted) {
+        reverseFuture = reverseBackgroundAnimation();
+      }
+
+      // Trigger collapse immediately so reveal starts reversing
       collapseBackground();
-      await reverseBackgroundAnimation();
+
+      await reverseFuture;
+
       if (context.mounted) {
         cubit.previousScreen();
+        Future<void>.delayed(const Duration(milliseconds: 80), () {
+          if (context.mounted) cubit.setBackFromValueProp(false);
+        });
       }
     } else {
       // All other screens: just navigate (staggered animations handle the rest)

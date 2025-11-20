@@ -31,17 +31,18 @@ class TopFeaturesScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            kGap60,
             StaggeredAnimationItem(
-              delay: const Duration(milliseconds: 100),
-              duration: const Duration(milliseconds: 300),
+              delay: const Duration(milliseconds: 700),
+              slideDuration: const Duration(milliseconds: 300),
               child: Row(
                 children: <Widget>[
                   Expanded(
-                    child: Text(
-                      title,
-                      style: OnboardingStyles.titleStyle(context),
-                      textAlign: TextAlign.center,
+                    child: Center(
+                      child: Text(
+                        title,
+                        style: OnboardingStyles.titleStyle(context),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -57,6 +58,7 @@ class TopFeaturesScreen extends StatelessWidget {
             const SizedBox(height: 24),
             Expanded(
               child: ListView.builder(
+                padding: const EdgeInsets.only(bottom: 150),
                 itemCount: state.content?.topFeatures.options?.length ?? 0,
                 itemBuilder: (BuildContext context, int index) {
                   final OnboardingOptionModel option =
@@ -73,7 +75,7 @@ class TopFeaturesScreen extends StatelessWidget {
                   final IconData iconData = option.icon ?? Icons.star;
 
                   return StaggeredAnimationItem(
-                    delay: Duration(milliseconds: 300 + (index * 80)),
+                    delay: Duration(milliseconds: 600 - (index * 100)),
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: OnboardingOptionCard(
