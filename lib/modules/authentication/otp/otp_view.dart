@@ -590,52 +590,49 @@ class _OtpViewState extends State<OtpView> {
           kVerticalSpace,
 
           // Buttons Row
-          Row(
+          Column(
+            spacing: 20,
             children: <Widget>[
               // Paste Button
-              Expanded(
-                child: Builder(
-                  builder: (BuildContext context) => IndicatorButton(
-                    onPressed: () => _pasteCode(context),
-                    isLoading: false,
-                    text: LocaleKeys.paste.tr(),
-                    outlined: true,
-                    icon: Icon(
-                      Icons.paste,
-                      size: 20,
-                      color: useOnboardingTheme ? Colors.white : kBlackColor,
-                    ),
-                    borderColor: useOnboardingTheme
-                        ? Colors.white
-                        : kBlackColor,
-                    textColor: useOnboardingTheme ? Colors.white : kBlackColor,
+              Builder(
+                builder: (BuildContext context) => IndicatorButton(
+                  onPressed: () => _pasteCode(context),
+                  isLoading: false,
+                  text: LocaleKeys.paste.tr(),
+                  outlined: true,
+                  icon: Icon(
+                    Icons.paste,
+                    size: 20,
+                    color: useOnboardingTheme ? Colors.white : kBlackColor,
                   ),
+                  borderColor: useOnboardingTheme
+                      ? Colors.white
+                      : kBlackColor,
+                  textColor: useOnboardingTheme ? Colors.white : kBlackColor,
                 ),
               ),
-              const SizedBox(width: 12),
+              
               // Confirm button
-              Expanded(
-                child: BlocBuilder<OtpCubit, OtpState>(
-                  buildWhen: (OtpState previous, OtpState current) =>
-                      current.isButtonEnabled != previous.isButtonEnabled ||
-                      current.requestStatus != previous.requestStatus,
-                  builder: (BuildContext context, OtpState state) =>
-                      IndicatorButton(
-                        onPressed: () async =>
-                            state.isButtonEnabled &&
-                                !state.requestStatus.isLoading
-                            ? _submitForm(context)
-                            : null,
-                        isLoading: state.requestStatus.isLoading,
-                        isEnabled: state.isButtonEnabled,
-                        text: LocaleKeys.check_otp_code.tr(),
-                        onLoadingText: LocaleKeys.verifying_the_code.tr(),
-                        bgColor: useOnboardingTheme
-                            ? Colors.white
-                            : Colors.black,
-                        textColor: useOnboardingTheme ? Colors.black : null,
-                      ),
-                ),
+              BlocBuilder<OtpCubit, OtpState>(
+                buildWhen: (OtpState previous, OtpState current) =>
+                    current.isButtonEnabled != previous.isButtonEnabled ||
+                    current.requestStatus != previous.requestStatus,
+                builder: (BuildContext context, OtpState state) =>
+                    IndicatorButton(
+                      onPressed: () async =>
+                          state.isButtonEnabled &&
+                              !state.requestStatus.isLoading
+                          ? _submitForm(context)
+                          : null,
+                      isLoading: state.requestStatus.isLoading,
+                      isEnabled: state.isButtonEnabled,
+                      text: LocaleKeys.check_otp_code.tr(),
+                      onLoadingText: LocaleKeys.verifying_the_code.tr(),
+                      bgColor: useOnboardingTheme
+                          ? Colors.white
+                          : Colors.black,
+                      textColor: useOnboardingTheme ? Colors.black : null,
+                    ),
               ),
             ],
           ),

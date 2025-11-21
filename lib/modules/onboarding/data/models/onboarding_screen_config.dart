@@ -202,7 +202,7 @@ class OnboardingScreenConfig {
   static String _getConfirmText() => LocaleKeys.confirm.tr();
   static String _getSendVerificationCodeText() =>
       LocaleKeys.send_verification_code.tr();
-  static String _getVerifyText() => LocaleKeys.check_otp_code.tr();
+  static String _getVerifyText() => LocaleKeys.confirm.tr();
   static String _getSaveText() => LocaleKeys.save.tr();
 
   static OnboardingScreenConfig? getConfig(int index) => screens[index];
