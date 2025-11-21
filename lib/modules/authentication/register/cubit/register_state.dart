@@ -13,12 +13,18 @@ class RegisterState extends Equatable {
 
   final Country selectedCountry;
 
+  /// OTP-related fields for onboarding integration
+  final String? otpDialCode;
+  final String? otpPhoneNumber;
+  final String? otpCode;
+  final String? otpObjectId;
+  final Object? registrationRequestBody;
+
   /// Is salon name valid.
   final bool isSalonNameValid;
 
   // /// Is phone number valid.
   final bool isPhoneNumberValid;
-
 
   /// Is referral code valid.
   final bool isReferralCodeValid;
@@ -38,6 +44,11 @@ class RegisterState extends Equatable {
     this.weekDays,
     this.salonLogo,
     this.commercialRegister,
+    this.otpDialCode,
+    this.otpPhoneNumber,
+    this.otpCode,
+    this.otpObjectId,
+    this.registrationRequestBody,
     this.isSalonNameValid = false,
     this.isPhoneNumberValid = false,
     this.isReferralCodeValid = true,
@@ -58,8 +69,14 @@ class RegisterState extends Equatable {
     bool? isPhoneNumberValid,
     bool? isReferralCodeValid,
     String? currentFocusNode,
+    String? otpDialCode,
+    String? otpPhoneNumber,
+    String? otpCode,
+    String? otpObjectId,
+    Object? registrationRequestBody,
     bool clearCommercialRegister = false,
     bool clearCurrentFocusNode = false,
+    bool clearOtpData = false,
     Uint8List? commercialRegisterByte,
     Country? selectedCountry,
   }) => RegisterState(
@@ -81,14 +98,22 @@ class RegisterState extends Equatable {
         ? null
         : currentFocusNode ?? this.currentFocusNode,
     selectedCountry: selectedCountry ?? this.selectedCountry,
+    otpDialCode: clearOtpData ? null : (otpDialCode ?? this.otpDialCode),
+    otpPhoneNumber: clearOtpData
+        ? null
+        : (otpPhoneNumber ?? this.otpPhoneNumber),
+    otpCode: clearOtpData ? null : (otpCode ?? this.otpCode),
+    otpObjectId: clearOtpData ? null : (otpObjectId ?? this.otpObjectId),
+    registrationRequestBody: clearOtpData
+        ? null
+        : (registrationRequestBody ?? this.registrationRequestBody),
   );
 
   /// Is form valid.
   /// Validate [salonName], [phoneNumber] and [password].
   /// Returns true if the form is valid, otherwise returns false.
   ///
-  bool get isFormValid =>
-      isSalonNameValid && isPhoneNumberValid;
+  bool get isFormValid => isSalonNameValid && isPhoneNumberValid;
 
   @override
   List<Object?> get props => <Object?>[
@@ -106,5 +131,10 @@ class RegisterState extends Equatable {
     isReferralCodeValid,
     selectedCountry,
     currentFocusNode,
+    otpDialCode,
+    otpPhoneNumber,
+    otpCode,
+    otpObjectId,
+    registrationRequestBody,
   ];
 }

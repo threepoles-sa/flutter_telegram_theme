@@ -27,12 +27,11 @@ class OnboardingState extends Equatable {
     this.showBackgroundAnimation = true,
   });
 
-  int get totalScreens => isCompleteAccount ? 9 : 10;
+  int get totalScreens => isCompleteAccount ? 9 : 11;
 
   bool get canGoBack => currentScreenIndex > 0;
   bool get isLastScreen => currentScreenIndex >= totalScreens - 1;
   double get progress => (currentScreenIndex + 1) / totalScreens;
-
 
   OnboardingState copyWith({
     bool? isCompleteAccount,
@@ -58,7 +57,6 @@ class OnboardingState extends Equatable {
     backFromValueProp: backFromValueProp ?? this.backFromValueProp,
     isLoginMode: welcomeLoginMode ?? this.isLoginMode,
   );
-
 
   @override
   List<Object?> get props => <Object?>[

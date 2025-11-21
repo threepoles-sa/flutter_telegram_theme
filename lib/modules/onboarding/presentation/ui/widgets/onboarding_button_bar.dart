@@ -2,10 +2,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_config.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_state.dart';
 import 'package:salon_template/modules/onboarding/presentation/screens/onboarding_screen_builder.dart';
+import 'package:salon_template/modules/onboarding/presentation/ui/screens/otp_onboarding_screen.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_navigation_handler.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -56,6 +58,11 @@ class OnboardingButtonBar extends StatelessWidget {
         : null;
     final bool registerLoading =
         registerCubit?.state.requestStatus.isLoading ?? false;
+
+    // Check if this is OTP verification screen
+    final bool isOtpScreen =
+        config.type == OnboardingScreenType.otpVerification;
+    final OtpCubit? otpCubit = isOtpScreen ? context.read<OtpCubit?>() : null;
 
     // Check if this is complete account screen and CompleteAccountCubit is available
     final bool isCompleteAccountScreen =
@@ -133,7 +140,34 @@ class OnboardingButtonBar extends StatelessWidget {
                 ),
                 const SizedBox(width: 16),
                 Expanded(
-                  child: isRegisterScreen && registerCubit != null
+                  child: isOtpScreen && otpCubit != null
+                      ? BlocBuilder<OtpCubit, OtpState>(
+                          bloc: otpCubit,
+                          builder: (BuildContext context, OtpState otpState) =>
+                              IndicatorButton(
+                                text: nextButtonText,
+                                isLoading: otpState.requestStatus.isLoading,
+                                onLoadingText: LocaleKeys.verifying_the_code
+                                    .tr(),
+                                bgColor: Colors.white,
+                                textColor: Colors.black,
+                                isEnabled:
+                                    otpState.isButtonEnabled &&
+                                    !otpState.requestStatus.isLoading,
+                                onPressed: () async {
+                                  // For OTP screen, call submitOtpValidation directly
+                                  // Find the OTP screen in the current context
+                                  final otpScreenKey = context
+                                      .findAncestorStateOfType<
+                                        OtpOnboardingScreenState
+                                      >();
+                                  if (otpScreenKey != null) {
+                                    await otpScreenKey.submitOtpValidation();
+                                  }
+                                },
+                              ),
+                        )
+                      : isRegisterScreen && registerCubit != null
                       ? BlocBuilder<RegisterCubit, RegisterState>(
                           bloc: registerCubit,
                           builder:

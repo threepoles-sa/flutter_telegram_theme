@@ -18,11 +18,9 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
-import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
-import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
@@ -249,24 +247,17 @@ class RegisterCubit extends Cubit<RegisterState> {
                 );
                 logger.i('Salon registered successfully');
 
-                context.appRouter.push(
-                  OtpRoute(
-                    verificationPurpose: VerificationPurpose.register,
-                    dialCode: state.selectedCountry.phoneCode,
+                // Store OTP data in state instead of pushing route
+                emit(
+                  state.copyWith(
+                    requestStatus: RequestStatus.success,
+                    otpDialCode: state.selectedCountry.phoneCode,
+                    otpPhoneNumber: state.phoneNumber ?? '',
+                    otpCode: data['otp'] ?? data['code'] ?? '',
+                    otpObjectId: data['object_id'] ?? '',
                     registrationRequestBody: requestBody,
-                    phoneNumber: state.phoneNumber ?? '',
-                    otp: data['otp'] ?? data['code'] ?? '',
-                    objectId: data['object_id'] ?? '',
-                    onOtpValidated: () async {
-                      // Update opening hours after registration
-                      await _updateOpeningHoursAfterRegistration();
-
-                      onRegistrationComplete!.call();
-                    },
                   ),
                 );
-
-                emit(state.copyWith(requestStatus: RequestStatus.success));
               },
             ),
           );
@@ -288,6 +279,16 @@ class RegisterCubit extends Cubit<RegisterState> {
       }
       emit(state.copyWith(requestStatus: RequestStatus.failure));
     }
+  }
+
+  /// Complete registration after OTP validation
+  /// Should be called from the onboarding flow after OTP is successfully validated
+  Future<void> completeRegistration() async {
+    // Update opening hours after registration
+    await _updateOpeningHoursAfterRegistration();
+
+    // Call the registration complete callback
+    onRegistrationComplete?.call();
   }
 
   Future<void> _updateOpeningHoursAfterRegistration() async {

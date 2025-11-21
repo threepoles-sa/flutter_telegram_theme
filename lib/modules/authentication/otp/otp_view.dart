@@ -25,7 +25,9 @@ import 'package:salon_template/helper/welcome_helper.dart';
 import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_repository.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_config.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_background_scaffold.dart';
+import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_progress_widget.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_styles.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
@@ -743,6 +745,10 @@ class _OtpViewState extends State<OtpView> {
             statusBarColor: Colors.transparent,
             statusBarIconBrightness: Brightness.light,
           ),
+        ),
+        progressWidget: const OnboardingProgressWidget(
+          currentScreenType: OnboardingScreenType.registerStep2,
+          isCompleteAccount: false,
         ),
         body: Padding(padding: kScaffoldPadding, child: content),
       );

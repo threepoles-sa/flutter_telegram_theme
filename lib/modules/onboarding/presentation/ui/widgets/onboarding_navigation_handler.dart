@@ -15,6 +15,7 @@ import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/one_signal_service.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 
 class OnboardingNavigationHandler {
@@ -58,10 +59,20 @@ class OnboardingNavigationHandler {
 
           if (isStep2Valid) {
             await registerCubit2.registerSalon(context);
+            // After successful registration, move to OTP screen
+            if (registerCubit2.state.requestStatus == RequestStatus.success) {
+              cubit.nextScreen();
+            }
           }
         } else {
           cubit.nextScreen();
         }
+        break;
+
+      case OnboardingScreenType.otpVerification:
+        // OTP validation is handled by the button bar
+        // which calls submitOtpValidation on the screen
+        // This case doesn't need additional handling
         break;
 
       case OnboardingScreenType.completeAccountStep1:
@@ -168,68 +179,68 @@ class OnboardingNavigationHandler {
     // Handle special cases for first screen of complete account flow
     if (state.currentScreenIndex == 0 && state.isCompleteAccount) {
       final TextTheme textTheme = Theme.of(context).textTheme;
-        CustomBottomSheet.show(
-          context.router.root.navigatorKey.currentContext ?? context,
-          title: LocaleKeys.logout_confirmation_title.tr(),
-          height: 220,
-          widget: (BuildContext sheetContext) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Text(
-                LocaleKeys.logout_confirmation_message.tr(),
-                style: textTheme.titleLarge,
-                softWrap: true,
-                maxLines: 4,
-              ),
-              SafeArea(
-                top: false,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: <Widget>[
-                    Expanded(
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: kRedColor,
-                          foregroundColor: kWhiteColor,
-                          side: BorderSide.none,
-                        ),
-                        onPressed: () async {
-                          // Close the bottom sheet first
-                          context.router.root.maybePop();
-                          
+      CustomBottomSheet.show(
+        context.router.root.navigatorKey.currentContext ?? context,
+        title: LocaleKeys.logout_confirmation_title.tr(),
+        height: 220,
+        widget: (BuildContext sheetContext) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            Text(
+              LocaleKeys.logout_confirmation_message.tr(),
+              style: textTheme.titleLarge,
+              softWrap: true,
+              maxLines: 4,
+            ),
+            SafeArea(
+              top: false,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: <Widget>[
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: kRedColor,
+                        foregroundColor: kWhiteColor,
+                        side: BorderSide.none,
+                      ),
+                      onPressed: () async {
+                        // Close the bottom sheet first
+                        context.router.root.maybePop();
+
+                        try {
+                          await GetIt.I<AppServices>().signOut();
+                        } finally {
                           try {
-                            await GetIt.I<AppServices>().signOut();
-                          } finally {
-                            try {
-                              await OneSignalService.logoutUser();
-                            } catch (_) {}
-                          }
-                          if (!context.mounted) {
-                            return;
-                          }
-                          context.replaceRoute(
-                            OnboardingRoute(isLoginMode: true, key: UniqueKey()),
-                          );
-                        },
-                        child: Text(LocaleKeys.sign_out.tr()),
-                      ),
+                            await OneSignalService.logoutUser();
+                          } catch (_) {}
+                        }
+                        if (!context.mounted) {
+                          return;
+                        }
+                        context.replaceRoute(
+                          OnboardingRoute(isLoginMode: true, key: UniqueKey()),
+                        );
+                      },
+                      child: Text(LocaleKeys.sign_out.tr()),
                     ),
-                    kHorizontalSpace,
-                    Expanded(
-                      child: ElevatedButton(
-                        style: kElevatedOutlinedButtonTheme,
-                        onPressed: () => context.router.root.maybePop(),
-                        child: Text(LocaleKeys.cancel.tr()),
-                      ),
+                  ),
+                  kHorizontalSpace,
+                  Expanded(
+                    child: ElevatedButton(
+                      style: kElevatedOutlinedButtonTheme,
+                      onPressed: () => context.router.root.maybePop(),
+                      child: Text(LocaleKeys.cancel.tr()),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        );
-        return;
+            ),
+          ],
+        ),
+      );
+      return;
     }
 
     // Clear current screen answer when going back

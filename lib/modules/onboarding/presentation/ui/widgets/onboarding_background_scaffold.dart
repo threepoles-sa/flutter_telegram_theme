@@ -8,11 +8,13 @@ import 'package:salon_template/modules/onboarding/presentation/ui/widgets/animat
 class OnboardingBackgroundScaffold extends StatelessWidget {
   final PreferredSizeWidget? appBar;
   final Widget body;
+  final Widget? progressWidget;
 
   const OnboardingBackgroundScaffold({
     required this.body,
     super.key,
     this.appBar,
+    this.progressWidget,
   });
 
   @override
@@ -36,7 +38,14 @@ class OnboardingBackgroundScaffold extends StatelessWidget {
         Scaffold(
           backgroundColor: Colors.transparent,
           appBar: appBar,
-          body: SafeArea(child: body),
+          body: SafeArea(
+            child: Column(
+              children: <Widget>[
+                if (progressWidget != null) progressWidget!,
+                Expanded(child: body),
+              ],
+            ),
+          ),
         ),
       ],
     ),

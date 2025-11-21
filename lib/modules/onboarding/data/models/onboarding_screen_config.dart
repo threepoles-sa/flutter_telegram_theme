@@ -7,8 +7,9 @@ enum OnboardingScreenType {
   welcome,
   valueProposition,
   salonType,
-  registerStep1, 
+  registerStep1,
   registerStep2,
+  otpVerification,
   completeAccountStep1,
   completeAccountStep2,
   previousExperience,
@@ -112,9 +113,14 @@ class OnboardingScreenConfig {
       index: 4,
       getNextButtonText: _getSendVerificationCodeText,
     ),
-    5: OnboardingScreenConfig(
-      type: OnboardingScreenType.previousExperience,
+    5: const OnboardingScreenConfig(
+      type: OnboardingScreenType.otpVerification,
       index: 5,
+      getNextButtonText: _getVerifyText,
+    ),
+    6: OnboardingScreenConfig(
+      type: OnboardingScreenType.previousExperience,
+      index: 6,
       screenId: 'previous_experience',
       requiresSelection: true,
       isSkippable: true,
@@ -146,16 +152,16 @@ class OnboardingScreenConfig {
         return true;
       },
     ),
-    6: const OnboardingScreenConfig(
+    7: const OnboardingScreenConfig(
       type: OnboardingScreenType.priority,
-      index: 6,
+      index: 7,
       screenId: 'priority',
       requiresSelection: true,
       getNextButtonText: _getNextText,
     ),
-    7: OnboardingScreenConfig(
+    8: OnboardingScreenConfig(
       type: OnboardingScreenType.topFeatures,
-      index: 7,
+      index: 8,
       screenId: 'top_features',
       requiresSelection: true,
       getNextButtonText: _getNextText,
@@ -166,26 +172,26 @@ class OnboardingScreenConfig {
         return selectedCount == maxSelections;
       },
     ),
-    8: const OnboardingScreenConfig(
+    9: const OnboardingScreenConfig(
       type: OnboardingScreenType.support,
-      index: 8,
+      index: 9,
       screenId: 'support_assignment',
       requiresSelection: true,
       getNextButtonText: _getNextText,
     ),
-    9: const OnboardingScreenConfig(
+    10: const OnboardingScreenConfig(
       type: OnboardingScreenType.summary,
-      index: 9,
+      index: 10,
       getNextButtonText: _getConfirmText,
     ),
-    10: const OnboardingScreenConfig(
+    11: const OnboardingScreenConfig(
       type: OnboardingScreenType.completeAccountStep1,
-      index: 10,
+      index: 11,
       getNextButtonText: _getNextText,
     ),
-    11: const OnboardingScreenConfig(
+    12: const OnboardingScreenConfig(
       type: OnboardingScreenType.completeAccountStep2,
-      index: 11,
+      index: 12,
       getNextButtonText: _getSaveText,
     ),
   };
@@ -196,6 +202,7 @@ class OnboardingScreenConfig {
   static String _getConfirmText() => LocaleKeys.confirm.tr();
   static String _getSendVerificationCodeText() =>
       LocaleKeys.send_verification_code.tr();
+  static String _getVerifyText() => LocaleKeys.check_otp_code.tr();
   static String _getSaveText() => LocaleKeys.save.tr();
 
   static OnboardingScreenConfig? getConfig(int index) => screens[index];

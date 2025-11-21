@@ -87,12 +87,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         final bool backFromValueProp = state.backFromValueProp;
         final String title =
             state.content?.welcome.getTitle(context.locale.languageCode) ??
-                LocaleKeys.welcome.tr();
+            LocaleKeys.welcome.tr();
         final String subtitle =
-            state.content?.welcome.getSubtitle(
-                  context.locale.languageCode,
-                ) ??
-                'Smart Salon Management';
+            state.content?.welcome.getSubtitle(context.locale.languageCode) ??
+            'Smart Salon Management';
 
         return Scaffold(
           backgroundColor: Colors.white,

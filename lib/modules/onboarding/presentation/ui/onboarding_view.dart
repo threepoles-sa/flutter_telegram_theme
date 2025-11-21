@@ -91,81 +91,78 @@ class _OnboardingViewState extends State<OnboardingView> {
     super.dispose();
   }
 
+  // Always provide RegisterCubit and CompleteAccountCubit for all flows
   @override
-  Widget build(BuildContext context) {
-    // Always provide RegisterCubit and CompleteAccountCubit for all flows
-    return BlocProvider<OnboardingCubit>(
-      create: (BuildContext context) {
-        final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
-        return OnboardingCubit(
-          repository: OnboardingRepository(
-            remoteDataSource: OnboardingRemoteDataSource(apiBaseHelper),
-            localDataSource: OnboardingLocalDataSource(),
-            dummyDataSource: OnboardingDummyDataSource(),
-          ),
-          pageController: _pageController,
-          isLoginMode: widget.isLoginMode,
-          isCompleteAccount: widget.isCompleteAccount,
-        )..initialize();
-      },
-      child: Builder(
-        builder: (BuildContext context) {
-          final OnboardingCubit onboardingCubit = context
-              .read<OnboardingCubit>();
+  Widget build(BuildContext context) => BlocProvider<OnboardingCubit>(
+    create: (BuildContext context) {
+      final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
+      return OnboardingCubit(
+        repository: OnboardingRepository(
+          remoteDataSource: OnboardingRemoteDataSource(apiBaseHelper),
+          localDataSource: OnboardingLocalDataSource(),
+          dummyDataSource: OnboardingDummyDataSource(),
+        ),
+        pageController: _pageController,
+        isLoginMode: widget.isLoginMode,
+        isCompleteAccount: widget.isCompleteAccount,
+      )..initialize();
+    },
+    child: Builder(
+      builder: (BuildContext context) {
+        final OnboardingCubit onboardingCubit = context.read<OnboardingCubit>();
 
-          return BlocProvider<RegisterCubit>(
-            create: (BuildContext context) => RegisterCubit(
-              SalonRepository(
-                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                userId: '0',
-                salonId: '0',
-              ),
-              eventSender: GetIt.I.isRegistered<EventSender>()
-                  ? GetIt.I<EventSender>()
-                  : null,
-              onRegistrationComplete: () {
-                context.maybePop();
-                FocusManager.instance.primaryFocus?.unfocus();
-                Future<void>.delayed(const Duration(milliseconds: 300), () {
-                  onboardingCubit.nextScreen();
-                });
-              },
+        return BlocProvider<RegisterCubit>(
+          create: (BuildContext context) => RegisterCubit(
+            SalonRepository(
+              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+              userId: '0',
+              salonId: '0',
             ),
-            child: BlocProvider<CompleteAccountCubit>(
-              create: (_) {
-                final ApiBaseHelper api = GetIt.I<ApiBaseHelper>();
-                final AppServices app = GetIt.I<AppServices>();
-                return CompleteAccountCubit(
-                  UserRepository(
-                    apiBaseHelper: api,
-                    salonId: app.salon?.id ?? '',
-                    userId: app.user?.id ?? '',
-                  ),
-                );
-              },
-              child: _OnboardingContent(
-                pageController: _pageController,
-                isCompleteAccount: widget.isCompleteAccount,
-                onTriggerRectReveal: _triggerRectReveal,
-                isBackgroundExpanded: _isBackgroundExpanded,
-                onExpandBackground: _expandBackground,
-                onCollapseBackground: _collapseBackground,
-                shakeToken: _shakeToken,
-                onTriggerShake: _triggerShake,
-                revealCenter: _revealCenter,
-                revealRect: _revealRect,
-                revealBorderRadius: _revealBorderRadius,
-                fullyCollapsed: _fullyCollapsed,
-                onSetFullyCollapsed: _setFullyCollapsed,
-                fadeToWhite: _fadeToWhite,
-                onSetFadeToWhite: _setFadeToWhite,
-              ),
+            eventSender: GetIt.I.isRegistered<EventSender>()
+                ? GetIt.I<EventSender>()
+                : null,
+            onRegistrationComplete: () {
+              context.maybePop();
+              FocusManager.instance.primaryFocus?.unfocus();
+              Future<void>.delayed(const Duration(milliseconds: 300), () {
+                onboardingCubit.nextScreen();
+              });
+            },
+          ),
+          child: BlocProvider<CompleteAccountCubit>(
+            create: (_) {
+              final ApiBaseHelper api = GetIt.I<ApiBaseHelper>();
+              final AppServices app = GetIt.I<AppServices>();
+              return CompleteAccountCubit(
+                UserRepository(
+                  apiBaseHelper: api,
+                  salonId: app.salon?.id ?? '',
+                  userId: app.user?.id ?? '',
+                ),
+              );
+            },
+            child: _OnboardingContent(
+              pageController: _pageController,
+              isCompleteAccount: widget.isCompleteAccount,
+              onTriggerRectReveal: _triggerRectReveal,
+              isBackgroundExpanded: _isBackgroundExpanded,
+              onExpandBackground: _expandBackground,
+              onCollapseBackground: _collapseBackground,
+              shakeToken: _shakeToken,
+              onTriggerShake: _triggerShake,
+              revealCenter: _revealCenter,
+              revealRect: _revealRect,
+              revealBorderRadius: _revealBorderRadius,
+              fullyCollapsed: _fullyCollapsed,
+              onSetFullyCollapsed: _setFullyCollapsed,
+              fadeToWhite: _fadeToWhite,
+              onSetFadeToWhite: _setFadeToWhite,
             ),
-          );
-        },
-      ),
-    );
-  }
+          ),
+        );
+      },
+    ),
+  );
 }
 
 class _OnboardingContent extends StatefulWidget {

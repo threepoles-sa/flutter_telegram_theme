@@ -25,6 +25,7 @@ class OnboardingProgressWidget extends StatelessWidget {
       case OnboardingScreenType.salonType:
       case OnboardingScreenType.registerStep1:
       case OnboardingScreenType.registerStep2:
+      case OnboardingScreenType.otpVerification:
       case OnboardingScreenType.completeAccountStep1:
       case OnboardingScreenType.completeAccountStep2:
         return 1;
@@ -38,11 +39,50 @@ class OnboardingProgressWidget extends StatelessWidget {
     }
   }
 
+  double _getStepProgress() {
+    switch (currentScreenType) {
+      // Step 1 (5 screens for new user flow with OTP)
+      case OnboardingScreenType.valueProposition:
+        return 0.0; // 1 of 5
+      case OnboardingScreenType.salonType:
+        return 0.2; // 2 of 5
+      case OnboardingScreenType.registerStep1:
+      case OnboardingScreenType.completeAccountStep1:
+        return 0.4; // 3 of 5
+      case OnboardingScreenType.registerStep2:
+      case OnboardingScreenType.completeAccountStep2:
+        return 0.6; // 4 of 5
+      case OnboardingScreenType.otpVerification:
+        return 0.8; // 5 of 5
+
+      // Step 2 (3 screens)
+      case OnboardingScreenType.previousExperience:
+        return 0.0; // 1 of 3
+      case OnboardingScreenType.priority:
+        return 0.5; // 2 of 3
+      case OnboardingScreenType.topFeatures:
+        return 0.75; // 3 of 3
+
+      // Step 3 (2 screens)
+      case OnboardingScreenType.support:
+        return 0.5; // 1 of 2
+      case OnboardingScreenType.summary:
+        return 1.0; // 2 of 2
+
+      default:
+        return 0.0;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Hide on Welcome screen
+    if (currentScreenType == OnboardingScreenType.welcome) {
+      return const SizedBox.shrink();
+    }
+
     final int currentStep = _getCurrentStep();
-    // If step is 0 (Welcome), we don't show the progress bar
-    if (currentStep == 0) return const SizedBox.shrink();
+    final double currentProgress = _getStepProgress();
 
     return SizedBox(
       height: 100,
@@ -53,10 +93,7 @@ class OnboardingProgressWidget extends StatelessWidget {
           decoration: BoxDecoration(
             color: OnboardingStyles.cardColor,
             borderRadius: OnboardingStyles.cardRadius,
-            border: Border.all(
-              color: OnboardingStyles.cardStroke,
-              width: 1.5,
-            ),
+            border: Border.all(color: OnboardingStyles.cardStroke, width: 1.5),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,21 +102,30 @@ class OnboardingProgressWidget extends StatelessWidget {
                 context: context,
                 stepIndex: 1,
                 label: LocaleKeys.onboarding_progress_step1.tr(),
-                currentIndex: currentStep,
+                currentStep: currentStep,
+                progress: currentStep == 1
+                    ? currentProgress
+                    : (currentStep > 1 ? 1.0 : 0.0),
               ),
               const SizedBox(width: 8),
               _buildStepSegment(
                 context: context,
                 stepIndex: 2,
                 label: LocaleKeys.onboarding_progress_step2.tr(),
-                currentIndex: currentStep,
+                currentStep: currentStep,
+                progress: currentStep == 2
+                    ? currentProgress
+                    : (currentStep > 2 ? 1.0 : 0.0),
               ),
               const SizedBox(width: 8),
               _buildStepSegment(
                 context: context,
                 stepIndex: 3,
                 label: LocaleKeys.onboarding_progress_step3.tr(),
-                currentIndex: currentStep,
+                currentStep: currentStep,
+                progress: currentStep == 3
+                    ? currentProgress
+                    : (currentStep > 3 ? 1.0 : 0.0),
               ),
             ],
           ),
@@ -92,25 +138,22 @@ class OnboardingProgressWidget extends StatelessWidget {
     required BuildContext context,
     required int stepIndex,
     required String label,
-    required int currentIndex,
+    required int currentStep,
+    required double progress,
   }) {
-    final bool isCompleted = currentIndex > stepIndex;
-    final bool isActive = currentIndex == stepIndex;
+    final bool isCompleted = currentStep > stepIndex;
+    final bool isActive = currentStep == stepIndex;
 
-    Color color;
     Color textColor;
     FontWeight fontWeight;
 
     if (isCompleted) {
-      color = kPrimaryColor;
       textColor = kPrimaryColor;
       fontWeight = FontWeight.w600;
     } else if (isActive) {
-      color = kPrimaryColor;
       textColor = kPrimaryColor;
       fontWeight = FontWeight.bold;
     } else {
-      color = Colors.white24;
       textColor = OnboardingStyles.secondaryText;
       fontWeight = FontWeight.normal;
     }
@@ -120,17 +163,34 @@ class OnboardingProgressWidget extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
-          AnimatedContainer(
-            duration: kProgressAnimationDuration,
-            height: 6,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(4),
-            ),
+          LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) => Stack(
+                children: <Widget>[
+                  Container(
+                    height: 6,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white24, // Inactive track color
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  AnimatedContainer(
+                    duration: kProgressAnimationDuration,
+                    curve: Curves.easeInOut,
+                    height: 6,
+                    width: constraints.maxWidth * progress,
+                    decoration: BoxDecoration(
+                      color: kPrimaryColor,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ],
+              ),
           ),
           const SizedBox(height: 8),
           AnimatedDefaultTextStyle(
             duration: kProgressAnimationDuration,
+            curve: Curves.easeInOut,
             style: Theme.of(context).textTheme.labelSmall!.copyWith(
               color: textColor,
               fontWeight: fontWeight,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/screens/complete_account_step1_screen.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/screens/complete_account_step2_screen.dart';
+import 'package:salon_template/modules/onboarding/presentation/ui/screens/otp_onboarding_screen.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/screens/previous_experience_screen.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/screens/priority_screen.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/screens/register_step1_screen.dart';
@@ -31,7 +32,7 @@ class OnboardingScreenBuilder {
 
   /// Gets the total screen count for the onboarding flow.
   static int getScreenCount(bool isCompleteAccount) {
-    return isCompleteAccount ? 9 : 10;
+    return isCompleteAccount ? 9 : 11;
   }
 
   /// Determines if background animation should be shown.
@@ -51,28 +52,29 @@ class OnboardingScreenBuilder {
       // 2: SalonType
       // 3: RegisterStep1
       // 4: RegisterStep2
-      // 5: PreviousExperience
-      // 6: Priority
-      // 7: TopFeatures
-      // 8: Support
-      // 9: Summary
+      // 5: OtpVerification
+      // 6: PreviousExperience
+      // 7: Priority
+      // 8: TopFeatures
+      // 9: Support
+      // 10: Summary
       return pageViewIndex;
     }
 
     // Complete account flow: No Welcome, starts at ValueProp
     // 0: ValueProposition -> config 1
     // 1: SalonType -> config 2
-    // 2: CompleteAccountStep1 -> config 10
-    // 3: CompleteAccountStep2 -> config 11
-    // 4: PreviousExperience -> config 5
-    // 5: Priority -> config 6
-    // 6: TopFeatures -> config 7
-    // 7: Support -> config 8
-    // 8: Summary -> config 9
-    if (pageViewIndex == 2) return 10; // CompleteAccountStep1
-    if (pageViewIndex == 3) return 11; // CompleteAccountStep2
+    // 2: CompleteAccountStep1 -> config 11
+    // 3: CompleteAccountStep2 -> config 12
+    // 4: PreviousExperience -> config 6
+    // 5: Priority -> config 7
+    // 6: TopFeatures -> config 8
+    // 7: Support -> config 9
+    // 8: Summary -> config 10
+    if (pageViewIndex == 2) return 11; // CompleteAccountStep1
+    if (pageViewIndex == 3) return 12; // CompleteAccountStep2
     if (pageViewIndex >= 4) {
-      return pageViewIndex + 1; // Shift by 1 for screens after step2
+      return pageViewIndex + 2; // Shift by 2 for screens after step2
     }
     return pageViewIndex + 1; // ValueProposition, SalonType
   }
@@ -80,27 +82,28 @@ class OnboardingScreenBuilder {
   // Private builders for each flow
 
   static List<Widget> _buildNewUserScreens() => <Widget>[
-        const WelcomeScreen(),
-        const ValuePropositionScreen(),
-        const SalonTypeScreen(),
-        const RegisterStep1Screen(),
-        const RegisterStep2Screen(),
-        const PreviousExperienceScreen(),
-        const PriorityScreen(),
-        const TopFeaturesScreen(),
-        const SupportScreen(),
-        const SummaryScreen(),
-      ];
+    const WelcomeScreen(),
+    const ValuePropositionScreen(),
+    const SalonTypeScreen(),
+    const RegisterStep1Screen(),
+    const RegisterStep2Screen(),
+    const OtpOnboardingScreen(),
+    const PreviousExperienceScreen(),
+    const PriorityScreen(),
+    const TopFeaturesScreen(),
+    const SupportScreen(),
+    const SummaryScreen(),
+  ];
 
   static List<Widget> _buildCompleteAccountScreens() => <Widget>[
-        const ValuePropositionScreen(),
-        const SalonTypeScreen(),
-        const CompleteAccountStep1Screen(),
-        const CompleteAccountStep2Screen(),
-        const PreviousExperienceScreen(),
-        const PriorityScreen(),
-        const TopFeaturesScreen(),
-        const SupportScreen(),
-        const SummaryScreen(),
-      ];
+    const ValuePropositionScreen(),
+    const SalonTypeScreen(),
+    const CompleteAccountStep1Screen(),
+    const CompleteAccountStep2Screen(),
+    const PreviousExperienceScreen(),
+    const PriorityScreen(),
+    const TopFeaturesScreen(),
+    const SupportScreen(),
+    const SummaryScreen(),
+  ];
 }
