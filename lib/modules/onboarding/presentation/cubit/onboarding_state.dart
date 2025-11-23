@@ -10,6 +10,7 @@ class OnboardingState extends Equatable {
   final String? error;
   final bool isCompleted;
   final bool backFromValueProp;
+  final bool otpSubmitting;
   final bool isLoginMode;
   final bool isCompleteAccount;
   final bool showBackgroundAnimation;
@@ -25,6 +26,7 @@ class OnboardingState extends Equatable {
     this.backFromValueProp = false,
     this.isCompleteAccount = false,
     this.showBackgroundAnimation = true,
+    this.otpSubmitting = false,
   });
 
   int get totalScreens => isCompleteAccount ? 9 : 11;
@@ -44,6 +46,7 @@ class OnboardingState extends Equatable {
     bool? isCompleted,
     bool? backFromValueProp,
     bool? welcomeLoginMode,
+    bool? otpSubmitting,
   }) => OnboardingState(
     isCompleteAccount: isCompleteAccount ?? this.isCompleteAccount,
     currentScreenIndex: currentScreenIndex ?? this.currentScreenIndex,
@@ -56,6 +59,7 @@ class OnboardingState extends Equatable {
     isCompleted: isCompleted ?? this.isCompleted,
     backFromValueProp: backFromValueProp ?? this.backFromValueProp,
     isLoginMode: welcomeLoginMode ?? this.isLoginMode,
+    otpSubmitting: otpSubmitting ?? this.otpSubmitting,
   );
 
   @override
@@ -70,5 +74,6 @@ class OnboardingState extends Equatable {
     isCompleted,
     backFromValueProp,
     isLoginMode,
+    otpSubmitting,
   ];
 }

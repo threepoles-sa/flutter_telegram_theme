@@ -31,6 +31,7 @@ class CompleteAccountRepository {
     PlatformFile? commercialRegister,
     String? password,
     String? referralCode,
+    Map<String, dynamic>? salonType,
   }) async {
     try {
       MultipartFile? salonLogoFile;
@@ -64,6 +65,7 @@ class CompleteAccountRepository {
         if (salonLogoFile != null) 'image': salonLogoFile,
         if (commercialRegisterFile != null)
           'commercial_register': commercialRegisterFile,
+        if (salonType != null) 'salon_type': salonType,
       };
 
       final ApiBaseHelper api = GetIt.I<ApiBaseHelper>();

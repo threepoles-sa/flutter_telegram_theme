@@ -43,25 +43,25 @@ class OnboardingProgressWidget extends StatelessWidget {
     switch (currentScreenType) {
       // Step 1 (5 screens for new user flow with OTP)
       case OnboardingScreenType.valueProposition:
-        return 0.0; // 1 of 5
+        return 0.2; // 1 of 5
       case OnboardingScreenType.salonType:
-        return 0.2; // 2 of 5
+        return 0.4; // 2 of 5
       case OnboardingScreenType.registerStep1:
       case OnboardingScreenType.completeAccountStep1:
-        return 0.4; // 3 of 5
+        return 0.6; // 3 of 5
       case OnboardingScreenType.registerStep2:
       case OnboardingScreenType.completeAccountStep2:
-        return 0.6; // 4 of 5
+        return 0.8; // 4 of 5
       case OnboardingScreenType.otpVerification:
-        return 0.8; // 5 of 5
+        return 1.0; // 5 of 5
 
       // Step 2 (3 screens)
       case OnboardingScreenType.previousExperience:
-        return 0.0; // 1 of 3
+        return 0.33; // 1 of 3
       case OnboardingScreenType.priority:
-        return 0.5; // 2 of 3
+        return 0.66; // 2 of 3
       case OnboardingScreenType.topFeatures:
-        return 0.75; // 3 of 3
+        return 1.0; // 3 of 3
 
       // Step 3 (2 screens)
       case OnboardingScreenType.support:

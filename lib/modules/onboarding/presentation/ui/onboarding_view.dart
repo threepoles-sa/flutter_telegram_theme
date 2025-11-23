@@ -46,15 +46,9 @@ class OnboardingView extends StatefulWidget {
 class _OnboardingViewState extends State<OnboardingView> {
   final PageController _pageController = PageController();
 
-  // Rectangle reveal animation state (button expanding to full background)
-  Offset? _revealCenter;
-  Rect? _revealRect;
-  double? _revealBorderRadius;
-
   // Background expansion state
   late bool _isBackgroundExpanded;
-  bool _fullyCollapsed = false;
-  bool _fadeToWhite = false;
+  bool _fadeToWhite = true; // Start with white for welcome screen
 
   // Shake animation token
   int _shakeToken = 0;
@@ -62,16 +56,9 @@ class _OnboardingViewState extends State<OnboardingView> {
   @override
   void initState() {
     super.initState();
-    // For complete account flow, background should be expanded from start
-    _isBackgroundExpanded = widget.isCompleteAccount;
-  }
-
-  void _triggerRectReveal(Rect rect, double borderRadius) {
-    setState(() {
-      _revealRect = rect;
-      _revealBorderRadius = borderRadius;
-      _revealCenter = rect.center;
-    });
+    // For normal flow, background should be expanded from start to show gradient
+    // For complete account flow, background should also be expanded
+    _isBackgroundExpanded = true;
   }
 
   void _expandBackground() => setState(() => _isBackgroundExpanded = true);
@@ -79,9 +66,6 @@ class _OnboardingViewState extends State<OnboardingView> {
   void _collapseBackground() => setState(() => _isBackgroundExpanded = false);
 
   void _triggerShake() => setState(() => _shakeToken++);
-
-  void _setFullyCollapsed(bool value) =>
-      setState(() => _fullyCollapsed = value);
 
   void _setFadeToWhite(bool value) => setState(() => _fadeToWhite = value);
 
@@ -105,6 +89,9 @@ class _OnboardingViewState extends State<OnboardingView> {
         pageController: _pageController,
         isLoginMode: widget.isLoginMode,
         isCompleteAccount: widget.isCompleteAccount,
+        eventSender: GetIt.I.isRegistered<EventSender>()
+            ? GetIt.I<EventSender>()
+            : null,
       )..initialize();
     },
     child: Builder(
@@ -144,17 +131,11 @@ class _OnboardingViewState extends State<OnboardingView> {
             child: _OnboardingContent(
               pageController: _pageController,
               isCompleteAccount: widget.isCompleteAccount,
-              onTriggerRectReveal: _triggerRectReveal,
               isBackgroundExpanded: _isBackgroundExpanded,
               onExpandBackground: _expandBackground,
               onCollapseBackground: _collapseBackground,
               shakeToken: _shakeToken,
               onTriggerShake: _triggerShake,
-              revealCenter: _revealCenter,
-              revealRect: _revealRect,
-              revealBorderRadius: _revealBorderRadius,
-              fullyCollapsed: _fullyCollapsed,
-              onSetFullyCollapsed: _setFullyCollapsed,
               fadeToWhite: _fadeToWhite,
               onSetFadeToWhite: _setFadeToWhite,
             ),
@@ -169,34 +150,22 @@ class _OnboardingContent extends StatefulWidget {
   const _OnboardingContent({
     required this.pageController,
     required this.isCompleteAccount,
-    required this.onTriggerRectReveal,
     required this.isBackgroundExpanded,
     required this.onExpandBackground,
     required this.onCollapseBackground,
     required this.shakeToken,
     required this.onTriggerShake,
-    required this.fullyCollapsed,
-    required this.onSetFullyCollapsed,
     required this.fadeToWhite,
     required this.onSetFadeToWhite,
-    this.revealCenter,
-    this.revealRect,
-    this.revealBorderRadius,
   });
 
   final PageController pageController;
   final bool isCompleteAccount;
-  final Function(Rect, double) onTriggerRectReveal;
   final bool isBackgroundExpanded;
   final VoidCallback onExpandBackground;
   final VoidCallback onCollapseBackground;
   final int shakeToken;
   final VoidCallback onTriggerShake;
-  final Offset? revealCenter;
-  final Rect? revealRect;
-  final double? revealBorderRadius;
-  final bool fullyCollapsed;
-  final void Function(bool) onSetFullyCollapsed;
   final bool fadeToWhite;
   final void Function(bool) onSetFadeToWhite;
 
@@ -228,6 +197,9 @@ class _OnboardingContentState extends State<_OnboardingContent>
     _screen2FadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
     );
+
+    // Ensure controller starts at 0 so screen1 (welcome) is visible
+    _fadeController.value = 0.0;
   }
 
   Future<void> _handleBackButton(
@@ -256,6 +228,7 @@ class _OnboardingContentState extends State<_OnboardingContent>
           _fadeController.reverse();
           await Future.delayed(kOnboardingTransitionDuration);
         },
+        setFadeToWhite: widget.onSetFadeToWhite,
       );
     }
   }
@@ -290,25 +263,8 @@ class _OnboardingContentState extends State<_OnboardingContent>
               Opacity(opacity: _screen1FadeAnimation.value, child: child),
           child: WelcomeScreen(
             onRegisterTap: (Rect globalRect, double radius) async {
-              final RenderBox? bgBox =
-                  _backgroundKey.currentContext?.findRenderObject()
-                      as RenderBox?;
-              if (bgBox != null) {
-                final Offset localTopLeft = bgBox.globalToLocal(
-                  globalRect.topLeft,
-                );
-                final Offset localBottomRight = bgBox.globalToLocal(
-                  globalRect.bottomRight,
-                );
-                final Rect localRect = Rect.fromPoints(
-                  localTopLeft,
-                  localBottomRight,
-                );
-                widget.onTriggerRectReveal(localRect, radius);
-              } else {
-                widget.onTriggerRectReveal(globalRect, radius);
-              }
-
+              // Fade from white to gradient when going to value prop
+              widget.onSetFadeToWhite(false);
               widget.onExpandBackground();
 
               // Run background animation then navigate
@@ -379,8 +335,35 @@ class _OnboardingContentState extends State<_OnboardingContent>
             }
             await _handleBackButton(context, state);
           },
-          child: Scaffold(
-            backgroundColor: Colors.transparent,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Positioned.fill(
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeTop: true,
+                  removeBottom: true,
+                  child: AnimatedBackground(
+                    key: _backgroundKey,
+                    isExpanded: widget.isBackgroundExpanded,
+                    shakeToken: widget.shakeToken,
+                    // Only show white fade when we're on the Welcome screen
+                    // (new user flow, index 0). For all other starting points
+                    // (including resuming at previousExperience) force the
+                    // dark background to avoid the white flash.
+                    fadeToWhite: (!widget.isCompleteAccount &&
+                            state.currentScreenIndex == 0)
+                        ? widget.fadeToWhite
+                        : false,
+                    onExpandedComplete: null,
+                    onCollapsedComplete: () {
+                      widget.onCollapseBackground();
+                    },
+                  ),
+                ),
+              ),
+              Scaffold(
+                backgroundColor: Colors.transparent,
             body: BlocConsumer<OnboardingCubit, OnboardingState>(
               listener: (BuildContext context, OnboardingState state) {
                 // Completion is now handled in the button bar
@@ -401,30 +384,8 @@ class _OnboardingContentState extends State<_OnboardingContent>
                 // Height where content is completely hidden
                 const double completeHideHeight = 30.0;
 
-                return Stack(
-                  children: <Widget>[
-                    Positioned.fill(
-                      child: AnimatedBackground(
-                        key: _backgroundKey,
-                        isExpanded: widget.isBackgroundExpanded,
-                        revealCenter: widget.revealCenter,
-                        revealRect: widget.revealRect,
-                        revealBorderRadius: widget.revealBorderRadius,
-                        shakeToken: widget.shakeToken,
-                        fullyCollapsed: widget.fullyCollapsed,
-                        fadeToWhite: widget.fadeToWhite,
-                        onExpandedComplete: null,
-                        onCollapsedComplete: () {
-                          widget.onCollapseBackground();
-                        },
-                      ),
-                    ),
-
-                    SafeArea(
-                      child: AnimatedOpacity(
-                        opacity: widget.fadeToWhite ? 0.0 : 1.0,
-                        duration: const Duration(milliseconds: 450),
-                        child: Column(
+                return SafeArea(
+                      child: Column(
                           children: <Widget>[
                             // Progress Widget
                             AnimatedBuilder(
@@ -554,19 +515,17 @@ class _OnboardingContentState extends State<_OnboardingContent>
                                       kOnboardingTransitionDuration,
                                     );
                                   },
-                                  setFullyCollapsed: widget.onSetFullyCollapsed,
                                   setFadeToWhite: widget.onSetFadeToWhite,
                                 ),
                               ),
                           ],
                         ),
-                      ),
-                    ),
-                  ],
-                );
-              },
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
-          ),
         ),
       );
     },

@@ -16,14 +16,12 @@ class OnboardingButtonBar extends StatelessWidget {
   final OnboardingState state;
   final VoidCallback collapseBackground;
   final Future<void> Function() reverseBackgroundAnimation;
-  final void Function(bool) setFullyCollapsed;
   final void Function(bool) setFadeToWhite;
 
   const OnboardingButtonBar({
     required this.state,
     required this.collapseBackground,
     required this.reverseBackgroundAnimation,
-    required this.setFullyCollapsed,
     required this.setFadeToWhite,
     super.key,
   });
@@ -63,7 +61,6 @@ class OnboardingButtonBar extends StatelessWidget {
     final bool isOtpScreen =
         config.type == OnboardingScreenType.otpVerification;
     final OtpCubit? otpCubit = isOtpScreen ? context.read<OtpCubit?>() : null;
-
     // Check if this is complete account screen and CompleteAccountCubit is available
     final bool isCompleteAccountScreen =
         config.type == OnboardingScreenType.completeAccountStep1 ||
@@ -82,9 +79,10 @@ class OnboardingButtonBar extends StatelessWidget {
     final String nextButtonText = config.getButtonText(state);
 
     final bool isLoading =
-        (config.type == OnboardingScreenType.summary && state.isLoading) ||
-        (isRegisterScreen && registerLoading) ||
-        (isCompleteAccountScreen && completeAccountLoading);
+      (config.type == OnboardingScreenType.summary && state.isLoading) ||
+      (isRegisterScreen && registerLoading) ||
+      (isCompleteAccountScreen && completeAccountLoading) ||
+      (config.type == OnboardingScreenType.otpVerification && state.otpSubmitting);
 
     // Determine previous button text based on flow and position
     String previousButtonText;
@@ -135,6 +133,7 @@ class OnboardingButtonBar extends StatelessWidget {
                       config: config,
                       collapseBackground: collapseBackground,
                       reverseBackgroundAnimation: reverseBackgroundAnimation,
+                      setFadeToWhite: setFadeToWhite,
                     ),
                   ),
                 ),
@@ -157,10 +156,11 @@ class OnboardingButtonBar extends StatelessWidget {
                                 onPressed: () async {
                                   // For OTP screen, call submitOtpValidation directly
                                   // Find the OTP screen in the current context
-                                  final otpScreenKey = context
-                                      .findAncestorStateOfType<
-                                        OtpOnboardingScreenState
-                                      >();
+                                  final OtpOnboardingScreenState? otpScreenKey =
+                                      context
+                                          .findAncestorStateOfType<
+                                            OtpOnboardingScreenState
+                                          >();
                                   if (otpScreenKey != null) {
                                     await otpScreenKey.submitOtpValidation();
                                   }

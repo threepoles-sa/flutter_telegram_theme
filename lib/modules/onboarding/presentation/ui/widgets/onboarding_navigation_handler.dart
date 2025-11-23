@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_answer_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_config.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_state.dart';
@@ -58,7 +60,17 @@ class OnboardingNavigationHandler {
               registerCubit2.validateStep2?.call() ?? false;
 
           if (isStep2Valid) {
-            await registerCubit2.registerSalon(context);
+            final OnboardingAnswerModel? salonTypeAnswer =
+                cubit.state.answers['salon_type'];
+
+            print(
+              '---===--- salonType on register: ${salonTypeAnswer?.toJson()}',
+            );
+            // After building salonType, directly register with salonType only
+            await registerCubit2.registerSalon(
+              context,
+              salonType: salonTypeAnswer?.toJson(),
+            );
             // After successful registration, move to OTP screen
             if (registerCubit2.state.requestStatus == RequestStatus.success) {
               cubit.nextScreen();
@@ -70,9 +82,6 @@ class OnboardingNavigationHandler {
         break;
 
       case OnboardingScreenType.otpVerification:
-        // OTP validation is handled by the button bar
-        // which calls submitOtpValidation on the screen
-        // This case doesn't need additional handling
         break;
 
       case OnboardingScreenType.completeAccountStep1:
@@ -92,7 +101,7 @@ class OnboardingNavigationHandler {
         break;
 
       case OnboardingScreenType.completeAccountStep2:
-        // Validate step 2 and submit complete account
+        // Validate step 2 and submit complete account, including salon type
         final CompleteAccountCubit? completeAccountCubit2 = context
             .read<CompleteAccountCubit?>();
         if (completeAccountCubit2 != null) {
@@ -100,11 +109,20 @@ class OnboardingNavigationHandler {
               completeAccountCubit2.validateStep2?.call() ?? false;
 
           if (isStep2Valid) {
-            await completeAccountCubit2.submit();
+            final OnboardingAnswerModel? salonTypeAnswer =
+                cubit.state.answers['salon_type'];
+            print(
+              '---===--- salonType on complete: ${salonTypeAnswer?.toJson()}',
+            );
+
+            await completeAccountCubit2.submit(
+              salonType: salonTypeAnswer?.toJson(),
+            );
           }
         } else {
           cubit.nextScreen();
         }
+        GetIt.I.get<CacheBase>().putBool('onboarding_incomplete', false);
         break;
 
       case OnboardingScreenType.summary:
@@ -144,7 +162,7 @@ class OnboardingNavigationHandler {
           AutoRouter.of(context).replace(OnboardingRoute(isLoginMode: true));
           return;
         }
-
+        GetIt.I.get<CacheBase>().putBool('onboarding_incomplete', false);
         context.router.replace(NavigationBarRoute());
         break;
 
@@ -172,6 +190,7 @@ class OnboardingNavigationHandler {
     required OnboardingScreenConfig config,
     required VoidCallback collapseBackground,
     required Future<void> Function() reverseBackgroundAnimation,
+    required void Function(bool) setFadeToWhite,
   }) async {
     final OnboardingCubit cubit = context.read<OnboardingCubit>();
     final OnboardingState state = cubit.state;
@@ -251,6 +270,9 @@ class OnboardingNavigationHandler {
     if (config.type == OnboardingScreenType.valueProposition &&
         !state.isCompleteAccount) {
       cubit.setBackFromValueProp(true);
+
+      // Fade from gradient back to white when returning to welcome
+      setFadeToWhite(true);
 
       Future<void> reverseFuture = Future<void>.value();
       if (context.mounted) {

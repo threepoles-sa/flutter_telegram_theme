@@ -31,7 +31,6 @@ class OnboardingBackgroundScaffold extends StatelessWidget {
         const Positioned.fill(
           child: AnimatedBackground(
             isExpanded: true,
-            revealCenter: null,
             shakeToken: 0,
           ),
         ),

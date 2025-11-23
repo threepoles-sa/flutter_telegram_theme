@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_config.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/screens/complete_account_step1_screen.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/screens/complete_account_step2_screen.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/screens/otp_onboarding_screen.dart';
@@ -31,9 +32,8 @@ class OnboardingScreenBuilder {
   }
 
   /// Gets the total screen count for the onboarding flow.
-  static int getScreenCount(bool isCompleteAccount) {
-    return isCompleteAccount ? 9 : 11;
-  }
+  static int getScreenCount(bool isCompleteAccount) =>
+      isCompleteAccount ? 9 : 11;
 
   /// Determines if background animation should be shown.
   ///
@@ -106,4 +106,20 @@ class OnboardingScreenBuilder {
     const SupportScreen(),
     const SummaryScreen(),
   ];
+  static int getIndexForType(
+    OnboardingScreenType type,
+    bool isCompleteAccount,
+  ) {
+    // This is a bit inefficient as it instantiates widgets, but it's safe.
+    // Better would be to have a list of types for each flow.
+    // Since we don't have that exposed, we can infer it from the config index map?
+    // Or just hardcode the known index for PreviousExperience since that's the requirement.
+
+    if (isCompleteAccount) {
+      if (type == OnboardingScreenType.previousExperience) return 4;
+    } else {
+      if (type == OnboardingScreenType.previousExperience) return 6;
+    }
+    return 0;
+  }
 }

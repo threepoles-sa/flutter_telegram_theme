@@ -1,13 +1,20 @@
+import 'package:event_tracker/data/analytics_event.dart';
+import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/core/services/onboarding_prefetch_service.dart';
+import 'package:salon_template/data/base/cache_base.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_answer_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_content_model.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_config.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_submission_model.dart';
 import 'package:salon_template/modules/onboarding/data/repositories/onboarding_repository.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_state.dart';
+import 'package:salon_template/modules/onboarding/presentation/screens/onboarding_screen_builder.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 
 class OnboardingCubit extends Cubit<OnboardingState> {
@@ -15,12 +22,15 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   final PageController pageController;
   final bool isLoginMode;
   final bool isCompleteAccount;
+  final EventSender? eventSender;
+  final ShareekEventTags eventTags = ShareekEventTags.instance;
 
   OnboardingCubit({
     required this.repository,
     required this.pageController,
     required this.isLoginMode,
     this.isCompleteAccount = false,
+    this.eventSender,
   }) : super(
          (() {
            final OnboardingPrefetchService? prefetch = GetIt.I
@@ -52,36 +62,91 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     );
   }
 
+  /// Set OTP submission loading flag so UI (button bar) can show loading.
+  void setOtpSubmitting(bool value) {
+    emit(state.copyWith(otpSubmitting: value));
+  }
+
   Future<void> initialize() async {
+    // Track onboarding start event
+    eventSender?.addEvent(
+      AnalyticsEvent(
+        eventTags.onboardingStarted,
+        properties: <String, dynamic>{
+          'is_login_mode': isLoginMode,
+          'is_complete_account': isCompleteAccount,
+        },
+      ),
+    );
+
     emit(state.copyWith(isLoading: true, error: null));
 
     // If prefetch service has content (loaded while in intro view), use it
     final OnboardingPrefetchService? prefetch = GetIt.I
         .getSafe<OnboardingPrefetchService>();
-    if (prefetch?.hasContent == true) {
+    final bool usedPrefetch = prefetch?.hasContent == true;
+    if (usedPrefetch) {
       emit(state.copyWith(content: prefetch!.getContent(), isLoading: false));
-      return;
+      // don't return here because we still need to check salon status
+      // (e.g. isOnboardingIncomplete) and possibly jump to the resume screen.
     }
 
     try {
-      final OnboardingContentModel content = await repository
-          .fetchOnboardingContent();
+      if (!usedPrefetch) {
+        final OnboardingContentModel content = await repository
+            .fetchOnboardingContent();
 
-      emit(state.copyWith(content: content, isLoading: false));
+        emit(state.copyWith(content: content, isLoading: false));
+      }
     } catch (e) {
+      // Track onboarding error
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          eventTags.onboardingError,
+          properties: <String, dynamic>{
+            'error': e.toString(),
+          },
+        ),
+      );
       emit(state.copyWith(isLoading: false, error: e.toString()));
     }
+
+    // Check if onboarding is incomplete (e.g. user registered but didn't finish flow)
+    final AppServices? appServices = GetIt.I.getSafe<AppServices>();
+    if (appServices?.salon?.status.isOnboardingIncomplete == true ||
+        GetIt.I.get<CacheBase>().getBool('onboarding_incomplete')) {
+      final int index = OnboardingScreenBuilder.getIndexForType(
+        OnboardingScreenType.previousExperience,
+        isCompleteAccount,
+      );
+
+      emit(state.copyWith(currentScreenIndex: index));
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (pageController.hasClients) {
+          pageController.jumpToPage(index);
+        }
+      });
+    }
   }
-
-
-
-
 
   void saveAnswer({
     required String screenId,
     required List<String> selectedOptionIds,
     String? textInput,
   }) {
+    // Track answer selection
+    eventSender?.addEvent(
+      AnalyticsEvent(
+        eventTags.onboardingAnswerSelected,
+        properties: <String, dynamic>{
+          'screen_id': screenId,
+          'selected_options': selectedOptionIds,
+          'has_text_input': textInput != null && textInput.isNotEmpty,
+        },
+      ),
+    );
+
     final Map<String, OnboardingAnswerModel> updatedAnswers =
         Map<String, OnboardingAnswerModel>.from(state.answers);
 
@@ -199,6 +264,17 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   void nextScreen() {
     if (!state.isLastScreen) {
+      // Track screen navigation
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          eventTags.onboardingNextScreen,
+          properties: <String, dynamic>{
+            'from_index': state.currentScreenIndex,
+            'to_index': state.currentScreenIndex + 1,
+          },
+        ),
+      );
+
       // Dismiss keyboard before navigation to prevent it from appearing on next screen
       FocusManager.instance.primaryFocus?.unfocus();
 
@@ -212,6 +288,17 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   void previousScreen() {
     if (state.canGoBack) {
+      // Track back navigation
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          eventTags.onboardingPreviousScreen,
+          properties: <String, dynamic>{
+            'from_index': state.currentScreenIndex,
+            'to_index': state.currentScreenIndex - 1,
+          },
+        ),
+      );
+
       final int prevIndex = state.currentScreenIndex - 1;
       // Jump to avoid conflict with collapse animation
       pageController.jumpToPage(prevIndex);
@@ -238,15 +325,46 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   }
 
   Future<bool> submitOnboarding() async {
+    // Track submission attempt
+    eventSender?.addEvent(
+      AnalyticsEvent(
+        eventTags.onboardingSubmitAttempt,
+        properties: <String, dynamic>{
+          'answers_count': state.answers.length,
+        },
+      ),
+    );
+
     emit(state.copyWith(isLoading: true));
     print('---===--- ${getSubmission().toJson()}');
     try {
       // TODO: Submit onboarding answers to backend
       // For now, simulate a network call
       await Future<void>.delayed(const Duration(seconds: 2));
+
+      // Track successful submission
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          eventTags.onboardingSubmitSuccess,
+          properties: <String, dynamic>{
+            'answers_count': state.answers.length,
+          },
+        ),
+      );
+
       emit(state.copyWith(isLoading: false, isCompleted: true));
       return true;
     } catch (e) {
+      // Track submission failure
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          eventTags.onboardingSubmitFailed,
+          properties: <String, dynamic>{
+            'error': e.toString(),
+          },
+        ),
+      );
+
       emit(state.copyWith(isLoading: false, error: e.toString()));
       return false;
     }

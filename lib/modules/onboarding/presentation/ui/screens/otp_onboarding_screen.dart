@@ -8,6 +8,7 @@ import 'package:get_it/get_it.dart';
 import 'package:otp_autofill/otp_autofill.dart';
 import 'package:pinput/pinput.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -139,7 +140,6 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
       otpCode: otp,
       objectId: objectId,
     );
-
     // Start resend OTP timer
     _otpCubit!.startTimer();
 
@@ -182,7 +182,6 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
             return;
           }
 
-          debugPrint('Paste attempt ${i + 1} failed. Retrying...');
         }
       } else {
         if (mounted) {
@@ -208,23 +207,35 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
 
     final RegisterState registerState = registerCubit.state;
 
-    final String errorMessage = await _otpCubit!.validateOtp(
-      otp: otpController.text,
-      dialCode: registerState.otpDialCode ?? '',
-      phoneNumber: registerState.otpPhoneNumber ?? '',
-      context: context,
-      registrationBody:
-          registerState.registrationRequestBody as Map<String, dynamic>?,
-      onSuccess: () async {
-        // Complete registration (update opening hours)
-        await registerCubit.completeRegistration();
+    String errorMessage = '';
+    try {
+      // Notify onboarding cubit that OTP submission started so the global
+      // Next button can show loading even though the OtpCubit is scoped
+      // inside this screen.
+      onboardingCubit.setOtpSubmitting(true);
 
-        // Move to next onboarding screen
-        if (mounted) {
-          onboardingCubit.nextScreen();
-        }
-      },
-    );
+      errorMessage = await _otpCubit!.validateOtp(
+        otp: otpController.text,
+        dialCode: registerState.otpDialCode ?? '',
+        phoneNumber: registerState.otpPhoneNumber ?? '',
+        context: context,
+        registrationBody:
+            registerState.registrationRequestBody as Map<String, dynamic>?,
+        onSuccess: () async {
+          // Complete registration (update opening hours)
+          await registerCubit.completeRegistration();
+
+          // Move to next onboarding screen
+          if (mounted) {
+            GetIt.I.get<CacheBase>().putBool('onboarding_incomplete', true);
+            onboardingCubit.nextScreen();
+          }
+        },
+      );
+    } finally {
+      // Always clear loading state
+      onboardingCubit.setOtpSubmitting(false);
+    }
 
     if (errorMessage.isNotEmpty && mounted) {
       context.showErrorSnackBar(message: errorMessage);
@@ -277,7 +288,7 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
     // Return BlocProvider wrapping OTP content
     return BlocProvider<OtpCubit>.value(
       value: _otpCubit!,
-      child: Padding(
+      child: SingleChildScrollView(
         padding: kScaffoldPadding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

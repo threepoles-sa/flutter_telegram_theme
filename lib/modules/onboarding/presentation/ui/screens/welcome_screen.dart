@@ -80,7 +80,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
     final bool isArabic = context.locale.languageCode == 'ar';
-    const double cardRadius = 12.0;
 
     return BlocBuilder<OnboardingCubit, OnboardingState>(
       builder: (BuildContext context, OnboardingState state) {
@@ -93,7 +92,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             'Smart Salon Management';
 
         return Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: Colors.transparent,
           body: SafeArea(
             child: BlocProvider<LoginCubit>(
               create: (BuildContext ctx) => LoginCubit(
@@ -354,78 +353,25 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                       LoginState loginState,
                                     ) => Transform.scale(
                                       scale: _buttonScale,
-                                      child: Builder(
-                                        builder: (BuildContext cardContext) =>
-                                            Material(
-                                              color: kOnBoardingPrimaryColor,
-                                              borderRadius:
-                                                  BorderRadius.circular(
-                                                    cardRadius,
-                                                  ),
-                                              child: InkWell(
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                      cardRadius,
-                                                    ),
-                                                onTap: () {
-                                                  if (loginState.isLoading) {
-                                                    return;
-                                                  }
-                                                  if (widget.onRegisterTap !=
-                                                      null) {
-                                                    final RenderBox? rb =
-                                                        cardContext
-                                                                .findRenderObject()
-                                                            as RenderBox?;
-                                                    if (rb != null) {
-                                                      final Offset
-                                                      globalTopLeft = rb
-                                                          .localToGlobal(
-                                                            Offset.zero,
-                                                          );
-                                                      final Rect globalRect =
-                                                          globalTopLeft &
-                                                          rb.size;
-                                                      widget.onRegisterTap!(
-                                                        globalRect,
-                                                        cardRadius,
-                                                      );
-                                                    } else {
-                                                      context
-                                                          .read<
-                                                            OnboardingCubit
-                                                          >()
-                                                          .nextScreen();
-                                                    }
-                                                  } else {
-                                                    context
-                                                        .read<OnboardingCubit>()
-                                                        .nextScreen();
-                                                  }
-                                                },
-                                                child: Container(
-                                                  height: 100,
-                                                  width: double.infinity,
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        horizontal: 20,
-                                                      ),
-                                                  alignment: Alignment.center,
-                                                  child: Text(
-                                                    LocaleKeys
-                                                        .create_new_salon_account
-                                                        .tr(),
-                                                    textAlign: TextAlign.center,
-                                                    style: textTheme.titleLarge
-                                                        ?.copyWith(
-                                                          color: Colors.white,
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                        ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
+                                      child: IndicatorButton(
+                                        text: LocaleKeys.create_new_salon_account.tr(),
+                                        isLoading: false,
+                                        bgColor: kOnBoardingPrimaryColor,
+                                        textColor: Colors.white,
+                                        isEnabled: !loginState.isLoading,
+                                        onPressed: () {
+                                          if (widget.onRegisterTap != null) {
+                                            // Trigger fade animation instead of rect reveal
+                                            widget.onRegisterTap!(
+                                              Rect.zero,
+                                              0,
+                                            );
+                                          } else {
+                                            context
+                                                .read<OnboardingCubit>()
+                                                .nextScreen();
+                                          }
+                                        },
                                       ),
                                     ),
                               ),
@@ -442,13 +388,15 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                               child: BlocBuilder<LoginCubit, LoginState>(
                                 builder: (BuildContext context, LoginState loginState) => Transform.scale(
                                   scale: _buttonScale,
-                                  child: Material(
-                                    color: Colors.transparent,
-                                    child: InkWell(
-                                      borderRadius: BorderRadius.circular(
-                                        cardRadius,
-                                      ),
-                                      onTap: () async {
+                                  child: IndicatorButton(
+                                    text: LocaleKeys.login.tr(),
+                                    isLoading: loginState.isLoading,
+                                    bgColor: Colors.white,
+                                    textColor: kOnBoardingPrimaryColor,
+                                    outlined: true,
+                                    borderColor: kOnBoardingPrimaryColor,
+                                    isEnabled: !loginState.isLoading,
+                                    onPressed: () async {
                                         // If not in login mode, animate into it by first
                                         // hiding the current buttons (slide down + fade),
                                         // then flipping the mode so staggered items run.
@@ -629,44 +577,12 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                           }
                                         }
                                       },
-                                      child: Container(
-                                        height: 100,
-                                        width: double.infinity,
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            cardRadius,
-                                          ),
-                                          border: Border.all(
-                                            color: kOnBoardingPrimaryColor,
-                                            width: 1.5,
-                                          ),
-                                        ),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 20,
-                                        ),
-                                        alignment: Alignment.center,
-                                        child: loginState.isLoading
-                                            ? const DotsLoader(
-                                                color: Colors.black,
-                                                dotSize: 8,
-                                              )
-                                            : Text(
-                                                LocaleKeys.login.tr(),
-                                                textAlign: TextAlign.center,
-                                                style: textTheme.titleLarge
-                                                    ?.copyWith(
-                                                      color:
-                                                          kOnBoardingPrimaryColor,
-                                                      fontWeight:
-                                                          FontWeight.w700,
-                                                    ),
-                                              ),
-                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            );
+                              );
+
+
 
                             // Keep a stable layout: compute ordered buttons and render
                             // them with a fixed gap so spacing remains identical.
