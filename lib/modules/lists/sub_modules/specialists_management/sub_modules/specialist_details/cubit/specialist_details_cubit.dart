@@ -32,28 +32,31 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     emit(state.copyWith(moduleStatus: RequestStatus.success));
   }
 
-  Future<Either<ApiException, User>> changeSupervisorStatus({
-    required bool isSupervisor,
+  
+  Future<Either<ApiException, User>> changeRole({
+    required UserRole role,
   }) async {
-    final User specialist = state.specialist.copyWith(
-      role: isSupervisor ? UserRole.supervisor : UserRole.specialist,
-    );
-    emit(state.copyWith(specialist: specialist));
+    final User oldSpecialist = state.specialist;
+    final User updatedSpecialist = state.specialist.copyWith(role: role);
+    emit(state.copyWith(specialist: updatedSpecialist));
 
-    return _userRepository
-        .changeRole(userId: specialist.id ?? '', isUpgrade: isSupervisor)
-        .then(
-          (Either<ApiException, void> value) => value.fold((ApiException l) {
-            emit(
-              state.copyWith(
-                specialist: state.specialist.copyWith(
-                  role: UserRole.specialist,
-                ),
-              ),
-            );
-            return Left<ApiException, User>(l);
-          }, (r) => Right<ApiException, User>(state.specialist)),
-        );
+    // return _userRepository
+    //     .changeRole(
+    //       userId: updatedSpecialist.id ?? '',
+    //       isUpgrade: role.isSupervisor,
+    //     )
+    //     .then(
+    //       (Either<ApiException, void> value) => value.fold((ApiException l) {
+    //         // Revert on error
+    //         emit(state.copyWith(specialist: oldSpecialist));
+    //         return Left<ApiException, User>(l);
+    //       }, (r) => Right<ApiException, User>(state.specialist)),
+    //     );
+    // TODO: Remove the below lines
+    // Testing purpose only
+    return Future<Either<ApiException, User>>.value(
+      Right<ApiException, User>(state.specialist),
+    );
   }
 
   Future<Either<String, Incentive>> cancelIncentive(Incentive incentive) async {

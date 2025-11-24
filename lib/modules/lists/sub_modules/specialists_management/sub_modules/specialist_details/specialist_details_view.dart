@@ -1,12 +1,13 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -22,7 +23,6 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/cubit/specialist_details_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
@@ -46,6 +46,7 @@ import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
 part 'widgets/current_contract_summary.dart';
+part 'widgets/role_tab_selector.dart';
 
 @RoutePage()
 class SpecialistDetailsView extends StatefulWidget {
@@ -372,119 +373,37 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                     padding: const EdgeInsets.fromLTRB(12, 16, 12, 180),
                     child: Column(
                       children: <Widget>[
-                        // Supervision switch
+                        // Role selection TabBar
                         if (isActive)
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 12.0),
-                            child: BlocBuilder<SpecialistDetailsCubit, SpecialistDetailsState>(
-                              buildWhen:
-                                  (
-                                    SpecialistDetailsState previous,
-                                    SpecialistDetailsState current,
-                                  ) =>
-                                      previous.specialist != current.specialist,
-                              builder:
-                                  (
-                                    BuildContext context,
-                                    SpecialistDetailsState state,
-                                  ) => ListTile(
-                                    tileColor: kTransparent,
-                                    shape: InputBorder.none,
-                                    leading: SvgPicture.asset(
-                                      AppStrings.crown,
-                                      height: 30,
-                                      width: 30,
-                                    ),
-                                    title: RichText(
-                                      text: TextSpan(
-                                        children: <InlineSpan>[
-                                          TextSpan(
-                                            text: LocaleKeys.supervisor.tr(),
-                                            style: textTheme.titleMedium,
-                                          ),
-                                          WidgetSpan(
-                                            alignment:
-                                                PlaceholderAlignment.middle,
-                                            child: Padding(
-                                              padding:
-                                                  const EdgeInsetsDirectional.only(
-                                                    start: 6.0,
-                                                  ),
-                                              child: CustomTooltip(
-                                                message: LocaleKeys
-                                                    .supervisor_permission_list_hint_team
-                                                    .tr(),
-                                                showDuration: const Duration(
-                                                  seconds: 30,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
+                            padding: const EdgeInsets.only(bottom: 20),
+                            child:
+                                BlocBuilder<
+                                  SpecialistDetailsCubit,
+                                  SpecialistDetailsState
+                                >(
+                                  buildWhen:
+                                      (
+                                        SpecialistDetailsState previous,
+                                        SpecialistDetailsState current,
+                                      ) =>
+                                          previous.specialist !=
+                                          current.specialist,
+                                  builder:
+                                      (
+                                        BuildContext context,
+                                        SpecialistDetailsState state,
+                                      ) => RoleTabSelector(
+                                        availableRoles:
+                                            UserRole.values.valuesExceptAdmin,
+                                        currentRole: state.specialist.role,
+                                        onSpecialistUpdated:
+                                            widget.onSpecialistUpdated,
+                                        isFunctionActionAccessible:
+                                            isFunctionActionAccessible,
+                                        textTheme: textTheme,
                                       ),
-                                    ),
-                                    subtitle: Text(
-                                      LocaleKeys.what_is_team_supervision.tr(),
-                                      style: textTheme.bodyLarge?.copyWith(
-                                        color: kDarkWhiteColor500,
-                                      ),
-                                    ),
-                                    trailing: Switch(
-                                      thumbIcon:
-                                          WidgetStateProperty.resolveWith<
-                                            Icon?
-                                          >(
-                                            (Set<WidgetState> states) => Icon(
-                                              Icons.workspace_premium,
-                                              color:
-                                                  states.contains(
-                                                    WidgetState.selected,
-                                                  )
-                                                  ? kPrimaryColor
-                                                  : Colors.white,
-                                              size: 16,
-                                            ),
-                                          ),
-                                      thumbColor:
-                                          WidgetStateProperty.resolveWith<
-                                            Color
-                                          >(
-                                            (Set<WidgetState> states) =>
-                                                states.contains(
-                                                  WidgetState.selected,
-                                                )
-                                                ? kWhiteColor
-                                                : Colors.grey.shade400,
-                                          ),
-                                      value: state.specialist.role.isSupervisor,
-                                      onChanged: (bool value) =>
-                                          PremiumHelper.wrapMethodWithPremium(() {
-                                            if (!isFunctionActionAccessible()) {
-                                              return;
-                                            }
-                                            context
-                                                .read<SpecialistDetailsCubit>()
-                                                .changeSupervisorStatus(
-                                                  isSupervisor: value,
-                                                )
-                                                .then(
-                                                  (
-                                                    Either<ApiException, User>
-                                                    value,
-                                                  ) => value.fold(
-                                                    (ApiException l) => context
-                                                        .showErrorSnackBar(
-                                                          message: l.message,
-                                                        ),
-                                                    (User r) => widget
-                                                        .onSpecialistUpdated
-                                                        ?.call(r),
-                                                  ),
-                                                );
-                                          }, context: context),
-                                    ),
-                                  ),
-                            ),
+                                ),
                           ),
 
                         // Specialist info

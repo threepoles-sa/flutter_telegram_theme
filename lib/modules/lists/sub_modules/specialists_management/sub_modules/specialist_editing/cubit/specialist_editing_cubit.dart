@@ -28,37 +28,39 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     bool isSupervisor = false,
     String? national,
   }) : super(
-          SpecialistEditingState(
-            specialist: specialist,
-            isSupervisor: specialist?.role.isSupervisor ?? false,
-            national: specialist?.nationality,
-            email: specialist?.email,
-            averageServiceTime: specialist?.aveTime,
-            phoneNumber: specialist?.phoneNumber,
-            name: specialist?.name,
-            selectedCountry:
-                CountryParser.tryParsePhoneCode(specialist?.dialCode ?? '') ??
-                    CountryHelper.getInitialPhoneCountry(),
-          ),
-        );
+         SpecialistEditingState(
+           specialist: specialist,
+           selectedRole: _getUserRole(specialist, isSupervisor),
+           national: specialist?.nationality,
+           email: specialist?.email,
+           averageServiceTime: specialist?.aveTime,
+           phoneNumber: specialist?.phoneNumber,
+           name: specialist?.name,
+           selectedCountry:
+               CountryParser.tryParsePhoneCode(specialist?.dialCode ?? '') ??
+               CountryHelper.getInitialPhoneCountry(),
+         ),
+       );
+
+  static UserRole _getUserRole(User? specialist, bool isSupervisor) {
+    if (specialist == null) {
+      return isSupervisor ? UserRole.supervisor : UserRole.specialist;
+    }
+    // If backend marks the role as supervisor, return supervisor
+    if (specialist.role.isSupervisor) {
+      return UserRole.supervisor;
+    }
+    // Otherwise return the stored role (or default to specialist)
+    return specialist.role;
+  }
 
   void setName(String? name) {
     final String? input = name?.trim(); // Trim input
 
     if (input == null || input.isBlank) {
-      emit(
-        state.copyWith(
-          name: input,
-          requestStatus: RequestStatus.initial,
-        ),
-      );
+      emit(state.copyWith(name: input, requestStatus: RequestStatus.initial));
     } else {
-      emit(
-        state.copyWith(
-          name: input,
-          requestStatus: RequestStatus.ready,
-        ),
-      );
+      emit(state.copyWith(name: input, requestStatus: RequestStatus.ready));
     }
   }
 
@@ -77,10 +79,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
       );
     } else {
       emit(
-        state.copyWith(
-          phoneNumber: input,
-          requestStatus: RequestStatus.ready,
-        ),
+        state.copyWith(phoneNumber: input, requestStatus: RequestStatus.ready),
       );
     }
   }
@@ -111,57 +110,41 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     final String input = email?.trim() ?? '';
 
     if (input.isEmail) {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.ready,
-          email: input,
-        ),
-      );
+      emit(state.copyWith(requestStatus: RequestStatus.ready, email: input));
     } else {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.initial,
-          email: input,
-        ),
-      );
+      emit(state.copyWith(requestStatus: RequestStatus.initial, email: input));
     }
   }
 
   /// Update current focus node.
   /// if [currentFocusNode] is null, the current focus node will be cleared.
   void updateCurrentFocusNode(String? currentFocusNode) => emit(
-        state.copyWith(
-          currentFocusNode: currentFocusNode,
-          clearCurrentFocusNode: currentFocusNode == null,
-        ),
-      );
+    state.copyWith(
+      currentFocusNode: currentFocusNode,
+      clearCurrentFocusNode: currentFocusNode == null,
+    ),
+  );
 
-  void setSelectedCountry(Country country) => emit(
-        state.copyWith(
-          selectedCountry: country,
-        ),
-      );
+  void setSelectedCountry(Country country) =>
+      emit(state.copyWith(selectedCountry: country));
 
   /// Load image
   ///
   void imageChanged(PlatformFile? image) =>
       emit(state.copyWith(image: image, requestStatus: RequestStatus.ready));
 
-  void changeSupervisorStatus(bool isSupervisor) => emit(
-        state.copyWith(
-          isSupervisor: isSupervisor,
-          requestStatus: RequestStatus.ready,
-        ),
-      );
+  void changeRole(UserRole role) => emit(
+    state.copyWith(selectedRole: role, requestStatus: RequestStatus.ready),
+  );
+
+  void changeSupervisorStatus(bool isSupervisor) =>
+      changeRole(isSupervisor ? UserRole.supervisor : UserRole.specialist);
 
   void onChangeNationality(String value) =>
       emit(state.copyWith(national: value, requestStatus: RequestStatus.ready));
 
-  void resetState() => emit(
-        SpecialistEditingState(
-          selectedCountry: state.selectedCountry,
-        ),
-      );
+  void resetState() =>
+      emit(SpecialistEditingState(selectedCountry: state.selectedCountry));
 
   Future<Either<ApiException, User>> updateSpecialist({
     required User specialist,
@@ -180,8 +163,8 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                   : null,
               phoneNumber:
                   state.specialist?.phoneNumber != specialist.phoneNumber
-                      ? specialist.phoneNumber
-                      : null,
+                  ? specialist.phoneNumber
+                  : null,
               email: state.specialist?.email != specialist.email
                   ? specialist.email
                   : null,
@@ -216,20 +199,19 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
             ),
 
         // Upgrade or downgrade the role, if is it changed
-        if (state.isSupervisor != specialist.role.isSupervisor)
+        if (_mapSpecialistRoleToUserRole(state.selectedRole) != specialist.role)
           _userRepository.changeRole(
             userId: specialist.id ?? '',
-            isUpgrade: state.isSupervisor,
+            isUpgrade: _mapSpecialistRoleToUserRole(
+              state.selectedRole,
+            ).isSupervisor,
           ),
       ]).then(
         (List<Object?> value) => result?.fold(
           (ApiException l) =>
               emit(state.copyWith(requestStatus: RequestStatus.failure)),
           (User r) => emit(
-            state.copyWith(
-              requestStatus: RequestStatus.success,
-              specialist: r,
-            ),
+            state.copyWith(requestStatus: RequestStatus.success, specialist: r),
           ),
         ),
       );
@@ -267,8 +249,8 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                 // Update local data
                 final AppServices? appServices =
                     GetIt.I.isRegistered<AppServices>()
-                        ? GetIt.I<AppServices>()
-                        : null;
+                    ? GetIt.I<AppServices>()
+                    : null;
 
                 if (appServices != null &&
                     appServices.isAbleToCompleteSetupProcess &&
@@ -282,9 +264,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                         ],
                       ),
                     )
-                    ..updateSetupProgress(
-                      isSpecialistsCompleted: true,
-                    );
+                    ..updateSetupProgress(isSpecialistsCompleted: true);
                 }
 
                 emit(
@@ -304,4 +284,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
       );
     }
   }
+
+  // Selected role is already a `UserRole`, so mapping is identity.
+  UserRole _mapSpecialistRoleToUserRole(UserRole role) => role;
 }

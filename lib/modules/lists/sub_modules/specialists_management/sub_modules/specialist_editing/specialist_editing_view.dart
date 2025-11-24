@@ -13,7 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:lottie/lottie.dart';
@@ -994,7 +994,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                             ),
                           ),
 
-                          // 8- Supervision status
+                          // 8- Role selection
                           Padding(
                             padding: itemPadding,
                             child: BlocBuilder<SpecialistEditingCubit, SpecialistEditingState>(
@@ -1005,99 +1005,239 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                   ) =>
                                       previous.requestStatus !=
                                           current.requestStatus ||
-                                      previous.isSupervisor !=
-                                          current.isSupervisor,
-                              builder:
-                                  (
-                                    BuildContext context,
-                                    SpecialistEditingState state,
-                                  ) => ListTile(
-                                    tileColor: kTransparent,
-                                    shape: InputBorder.none,
-                                    leading: SvgPicture.asset(
-                                      AppStrings.crown,
-                                      height: 30,
-                                      width: 30,
+                                      previous.selectedRole !=
+                                          current.selectedRole,
+                              builder: (BuildContext context, SpecialistEditingState state) => Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  // Role label
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      left: 16.0,
+                                      right: 16.0,
+                                      bottom: 12.0,
                                     ),
-                                    title: RichText(
-                                      text: TextSpan(
-                                        children: <InlineSpan>[
-                                          TextSpan(
-                                            text: LocaleKeys.supervisor.tr(),
-                                            style: textTheme.titleMedium,
+                                    child: Row(
+                                      children: <Widget>[
+                                        Text(
+                                          LocaleKeys.team_member_role.tr(),
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            fontWeight: FontWeight.w500,
                                           ),
-                                          WidgetSpan(
-                                            alignment:
-                                                PlaceholderAlignment.middle,
-                                            child: Padding(
-                                              padding:
-                                                  const EdgeInsetsDirectional.only(
-                                                    start: 6.0,
-                                                  ),
-                                              child: CustomTooltip(
-                                                message: LocaleKeys
-                                                    .supervisor_permission_list_hint_team
-                                                    .tr(),
-                                                showDuration: const Duration(
-                                                  seconds: 30,
-                                                ),
-                                              ),
-                                            ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        CustomTooltip(
+                                          message: LocaleKeys
+                                              .supervisor_permission_list_hint_team
+                                              .tr(),
+                                          showDuration: const Duration(
+                                            seconds: 30,
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                    subtitle: Text(
-                                      LocaleKeys.what_is_team_supervision.tr(),
-                                      style: textTheme.bodyLarge?.copyWith(
-                                        color: kDarkWhiteColor500,
-                                      ),
-                                    ),
-                                    trailing: Switch(
-                                      thumbIcon:
-                                          WidgetStateProperty.resolveWith<
-                                            Icon?
-                                          >(
-                                            (Set<WidgetState> states) => Icon(
-                                              Icons.workspace_premium,
-                                              color:
-                                                  states.contains(
-                                                    WidgetState.selected,
-                                                  )
-                                                  ? kPrimaryColor
-                                                  : Colors.white,
-                                              size: 16,
-                                            ),
-                                          ),
-                                      thumbColor:
-                                          WidgetStateProperty.resolveWith<
-                                            Color
-                                          >(
-                                            (Set<WidgetState> states) =>
-                                                states.contains(
-                                                  WidgetState.selected,
-                                                )
-                                                ? kWhiteColor
-                                                : Colors.grey.shade400,
-                                          ),
-                                      value: state.isSupervisor,
-                                      onChanged: (bool value) =>
-                                          PremiumHelper.wrapMethodWithPremium(
-                                            () {
-                                              state.requestStatus.isLoading
-                                                  ? null
-                                                  : context
-                                                        .read<
-                                                          SpecialistEditingCubit
-                                                        >()
-                                                        .changeSupervisorStatus(
-                                                          value,
-                                                        );
-                                            },
-                                            context: context,
-                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
+
+                                  // Role selection cards
+                                  ...UserRole.values.valuesExceptAdmin.map((
+                                    UserRole role,
+                                  ) {
+                                    final bool isSelected =
+                                        state.selectedRole == role;
+                                    final String roleTitle = _getRoleTitle(
+                                      role,
+                                    );
+                                    final String roleDescription =
+                                        _getRoleDescription(role);
+                                    final IconData roleIcon = _getRoleIcon(
+                                      role,
+                                    );
+
+                                    return AnimatedScale(
+                                      scale: isSelected ? 1.0 : 0.98,
+                                      duration: kFastAnimationDuration,
+                                      curve: Curves.easeInOut,
+                                      child: AnimatedContainer(
+                                        duration: kFastAnimationDuration,
+                                        curve: Curves.easeInOut,
+                                        margin: const EdgeInsets.only(
+                                          bottom: 12.0,
+                                        ),
+                                        child: InkWell(
+                                          onTap: state.requestStatus.isLoading
+                                              ? null
+                                              : () {
+                                                  PremiumHelper.wrapMethodWithPremium(
+                                                    () {
+                                                      context
+                                                          .read<
+                                                            SpecialistEditingCubit
+                                                          >()
+                                                          .changeRole(role);
+                                                    },
+                                                    context: context,
+                                                  );
+                                                },
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                          child: AnimatedContainer(
+                                            duration: kFastAnimationDuration,
+
+                                            curve: Curves.easeInOut,
+                                            padding: const EdgeInsets.all(16),
+                                            decoration: BoxDecoration(
+                                              color: isSelected
+                                                  ? kPrimaryColor.withOpacity(
+                                                      0.1,
+                                                    )
+                                                  : kWhiteColor100,
+                                              border: Border.all(
+                                                color: isSelected
+                                                    ? kPrimaryColor
+                                                    : kWhiteColor300,
+                                                width: isSelected ? 2 : 1,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                              boxShadow: isSelected
+                                                  ? [
+                                                      BoxShadow(
+                                                        color: kPrimaryColor
+                                                            .withOpacity(0.2),
+                                                        blurRadius: 8,
+                                                        offset: const Offset(
+                                                          0,
+                                                          2,
+                                                        ),
+                                                      ),
+                                                    ]
+                                                  : null,
+                                            ),
+                                            child: Row(
+                                              children: <Widget>[
+                                                // Icon
+                                                AnimatedContainer(
+                                                  duration:
+                                                      kFastAnimationDuration,
+                                                  curve: Curves.easeInOut,
+                                                  padding: const EdgeInsets.all(
+                                                    12,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color: isSelected
+                                                        ? kPrimaryColor
+                                                        : kWhiteColor300,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          8,
+                                                        ),
+                                                  ),
+                                                  child: AnimatedSwitcher(
+                                                    duration:
+                                                        kFastAnimationDuration,
+                                                    child: Icon(
+                                                      roleIcon,
+                                                      key: ValueKey<String>(
+                                                        '$role-$isSelected',
+                                                      ),
+                                                      color: isSelected
+                                                          ? kWhiteColor
+                                                          : kGrayColor500,
+                                                      size: 24,
+                                                    ),
+                                                  ),
+                                                ),
+                                                const Gap(16),
+
+                                                // Title and description
+                                                Expanded(
+                                                  child: Column(
+                                                    spacing: 4,
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: <Widget>[
+                                                      AnimatedDefaultTextStyle(
+                                                        duration:
+                                                            kFastAnimationDuration,
+                                                        style:
+                                                            textTheme
+                                                                .titleMedium
+                                                                ?.copyWith(
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w500,
+                                                                  color:
+                                                                      isSelected
+                                                                      ? kPrimaryColor
+                                                                      : kBlackColor,
+                                                                ) ??
+                                                            const TextStyle(),
+                                                        child: Text(roleTitle),
+                                                      ),
+                                                      Text(
+                                                        roleDescription,
+                                                        style: textTheme
+                                                            .bodyMedium
+                                                            ?.copyWith(
+                                                              color:
+                                                                  kDarkWhiteColor500,
+                                                            ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+
+                                                // Selection indicator
+                                                AnimatedSwitcher(
+                                                  duration:
+                                                      kFastAnimationDuration,
+                                                  transitionBuilder:
+                                                      (
+                                                        Widget child,
+                                                        Animation<double>
+                                                        animation,
+                                                      ) => ScaleTransition(
+                                                        scale: animation,
+                                                        child: child,
+                                                      ),
+                                                  child: isSelected
+                                                      ? const Icon(
+                                                          Icons.check_circle,
+                                                          key: ValueKey<bool>(
+                                                            true,
+                                                          ),
+                                                          color: kPrimaryColor,
+                                                          size: 24,
+                                                        )
+                                                      : Container(
+                                                          key:
+                                                              const ValueKey<
+                                                                bool
+                                                              >(false),
+                                                          width: 24,
+                                                          height: 24,
+                                                          decoration: BoxDecoration(
+                                                            shape:
+                                                                BoxShape.circle,
+                                                            border: Border.all(
+                                                              color:
+                                                                  kWhiteColor300,
+                                                              width: 2,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -1258,9 +1398,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                 phoneNumber: phoneController.text,
                 aveTime: serviceTimeController.text,
                 nationality: state.national,
-                role: state.isSupervisor
-                    ? UserRole.supervisor
-                    : UserRole.specialist,
+                role: _mapSpecialistRoleToUserRole(state.selectedRole),
                 email: emailController.text,
               ),
             )
@@ -1496,4 +1634,54 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
       await SharePlus.instance.share(ShareParams(text: textToShare));
     }
   }
+
+  String _getRoleTitle(UserRole role) {
+    switch (role) {
+      case UserRole.specialist:
+        return LocaleKeys.specialist.tr();
+      case UserRole.supervisor:
+        return LocaleKeys.supervisor.tr();
+      // New manager roles may not exist in backend UserRole enum;
+      // if they do, map them to descriptive labels here.
+      case UserRole.appointmentsManager:
+        return LocaleKeys.appointments_manager.tr();
+      case UserRole.purchasesManager:
+        return LocaleKeys.purchases_manager.tr();
+      default:
+        return LocaleKeys.specialist.tr();
+    }
+  }
+
+  String _getRoleDescription(UserRole role) {
+    switch (role) {
+      case UserRole.specialist:
+        return LocaleKeys.specialist_role_description.tr();
+      case UserRole.supervisor:
+        return LocaleKeys.supervisor_tooltip.tr();
+      case UserRole.appointmentsManager:
+        return LocaleKeys.appointments_manager_tooltip.tr();
+      case UserRole.purchasesManager:
+        return LocaleKeys.purchases_manager_tooltip.tr();
+      default:
+        return LocaleKeys.specialist_role_description.tr();
+    }
+  }
+
+  IconData _getRoleIcon(UserRole role) {
+    switch (role) {
+      case UserRole.specialist:
+        return Icons.person;
+      case UserRole.supervisor:
+        return Icons.workspace_premium;
+      case UserRole.appointmentsManager:
+        return Icons.calendar_today;
+      case UserRole.purchasesManager:
+        return Icons.shopping_cart;
+      default:
+        return Icons.person;
+    }
+  }
+
+  // State.selectedRole is already a `UserRole` so this is identity.
+  UserRole _mapSpecialistRoleToUserRole(UserRole role) => role;
 }
