@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+    Allows cleartext (HTTP) traffic. This configuration permits cleartext
+    globally. For production, restrict to specific domains using
+    <domain-config cleartextTrafficPermitted="true">.
+  -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

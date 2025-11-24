@@ -22,6 +22,8 @@ import 'package:three_poles_core_app/data/models/password_requirement.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 
 const String kAppFont = 'DinNext';
+const String kFallbackEmoji = 'FallbackEmoji';
+
 const String kEmailDomain = '@salon.com';
 const double kBorderRadius = 8.0;
 const double kInputBorderRadius = 8.0;

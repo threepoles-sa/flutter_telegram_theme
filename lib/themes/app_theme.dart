@@ -5,6 +5,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 final class AppTheme {
   static const String _appFont = kAppFont;
+  static const String _fallbackEmojiFont = kFallbackEmoji;
 
   double extraFontSize;
 
@@ -45,16 +46,31 @@ final class AppTheme {
   AppTheme({this.extraFontSize = 0}) {
     headlineMediumStyle = headlineMediumStyle.copyWith(
       fontSize: 26 + extraFontSize,
+      fontFamilyFallback: <String>[_fallbackEmojiFont],
     );
-    bodyMediumStyle = bodyMediumStyle.copyWith(fontSize: 12 + extraFontSize);
-    bodyLargeStyle = bodyLargeStyle.copyWith(fontSize: 14 + extraFontSize);
-    bodySmallStyle = bodySmallStyle.copyWith(fontSize: 10 + extraFontSize);
-    titleLargeStyle = titleLargeStyle.copyWith(fontSize: 20 + extraFontSize);
+    bodyMediumStyle = bodyMediumStyle.copyWith(
+      fontSize: 12 + extraFontSize,
+      fontFamilyFallback: <String>[_fallbackEmojiFont],
+    );
+    bodyLargeStyle = bodyLargeStyle.copyWith(
+      fontSize: 14 + extraFontSize,
+      fontFamilyFallback: <String>[_fallbackEmojiFont],
+    );
+    bodySmallStyle = bodySmallStyle.copyWith(
+      fontSize: 10 + extraFontSize,
+      fontFamilyFallback: <String>[_fallbackEmojiFont],
+    );
+    titleLargeStyle = titleLargeStyle.copyWith(
+      fontSize: 20 + extraFontSize,
+      fontFamilyFallback: <String>[_fallbackEmojiFont],
+    );
     headlineSmallStyle = headlineSmallStyle.copyWith(
       fontSize: 22 + extraFontSize,
+      fontFamilyFallback: <String>[_fallbackEmojiFont],
     );
     headlineLargeStyle = headlineLargeStyle.copyWith(
       fontSize: 30 + extraFontSize,
+      fontFamilyFallback: <String>[_fallbackEmojiFont],
     );
   }
 

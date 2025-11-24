@@ -4,7 +4,7 @@ description: A new Flutter project.
 # Prevent accidental publishing to pub.dev.
 publish_to: "none"
 
-version: 2.0.0+136
+version: 2.0.0+137
 
 environment:
   sdk: ">=3.8.0 <4.0.0"
@@ -221,3 +221,6 @@ flutter:
           weight: 300
         - asset: assets/fonts/DinNext/DinNext-ULTRALIGHT.otf
           weight: 200
+    - family: FallbackEmoji
+      fonts:
+        - asset: assets/fonts/NotoColorEmoji.ttf

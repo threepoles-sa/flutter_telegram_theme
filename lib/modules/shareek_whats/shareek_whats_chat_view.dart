@@ -29,11 +29,7 @@ class _ShareekWhatsChatViewState extends State<ShareekWhatsChatView> {
   Widget build(BuildContext context) => BlocProvider.value(
     value: GetIt.I<ChatCubit>(),
     child: ChatView(
-      chat: Chat(
-        id: widget.chatId,
-        name: 'Chat',
-        lastActivityAt: DateTime.now(),
-      ),
+      chatId: widget.chatId,
     ),
   );
 }

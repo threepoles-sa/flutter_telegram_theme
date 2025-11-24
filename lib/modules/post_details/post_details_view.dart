@@ -73,7 +73,6 @@ class _PostDetailsViewContent extends StatefulWidget {
   final FeedbackRepository? feedbackRepository;
 
   const _PostDetailsViewContent({
-    super.key,
     this.onPostUpdated,
     this.feedbackRepository,
   });

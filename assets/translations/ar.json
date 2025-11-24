@@ -1282,7 +1282,6 @@
       "logged_out_message": "تم تسجيل الخروج",
       "logout_failed": "فشل تسجيل الخروج",
       "cancel_button": "إلغاء",
-      
       "copy_code": "نسخ الرمز",
       "code_copied": "تم نسخ الرمز إلى الحافظة!",
       "code_expires": "تنتهي صلاحية هذا الرمز خلال بضع دقائق"
