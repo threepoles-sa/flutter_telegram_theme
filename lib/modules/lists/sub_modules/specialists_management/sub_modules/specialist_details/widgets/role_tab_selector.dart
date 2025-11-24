@@ -168,7 +168,7 @@ class RoleTabSelector extends StatelessWidget {
                               ),
                               child: Column(
                                 spacing: 6,
-                                mainAxisAlignment: MainAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: <Widget>[
                                   Icon(_getRoleIcon(role), size: 18),
                                   Flexible(

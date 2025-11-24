@@ -151,7 +151,8 @@ class ListsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = context.textTheme;
+    final ThemeData theme = Theme.of(context);
+    final TextTheme textTheme = theme.textTheme;
     final TextStyle? versionTitleStyle = textTheme.bodyLarge?.copyWith(
       color: kDarkWhiteColor500,
     );
@@ -241,13 +242,19 @@ class ListsView extends StatelessWidget {
                             // User role
                             Row(
                               spacing: 4,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: <Widget>[
-                                Image.asset(
-                                  userRole.isAdmin
-                                      ? AppStrings.ownerIcon
-                                      : AppStrings.supervisorIcon,
-                                  height: 10,
-                                  width: 10,
+                                // Image.asset(
+                                //   userRole.isAdmin
+                                //       ? AppStrings.ownerIcon
+                                //       : AppStrings.supervisorIcon,
+                                //   height: 10,
+                                //   width: 10,
+                                // ),
+                                Icon(
+                                  user.role.icon,
+                                  size: 16,
+                                  color: theme.primaryColor,
                                 ),
                                 Text(
                                   userRole.isAdmin
@@ -648,10 +655,12 @@ class ListsView extends StatelessWidget {
                             icon: Icons.gavel,
                             title: LocaleKeys.terms_and_conditions.tr(),
                             onTap: () {
-                              logger.i('screen_name: ${globalAppRouter.currentPath}');
+                              logger.i(
+                                'screen_name: ${globalAppRouter.currentPath}',
+                              );
                               context.pushRoute(
-                              const TermsAndConditionsRoute(),
-                            );
+                                const TermsAndConditionsRoute(),
+                              );
                             },
                           ),
 

@@ -126,7 +126,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
       child: Scaffold(
         backgroundColor: kTransparent,
         appBar: AppBar(
-          title: Text(LocaleKeys.the_reservations.tr()),
+          title: Text(LocaleKeys.bookings.tr()),
           backgroundColor: Colors.transparent,
         ),
         body: MultiBlocProvider(
@@ -761,6 +761,41 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                       },
                     ),
                   ),
+
+                  if (user.role.isAppointmentsManager)
+                    BlocBuilder<
+                      ReservationManagementCubit,
+                      ReservationManagementState
+                    >(
+                      builder:
+                          (
+                            BuildContext context,
+                            ReservationManagementState state,
+                          ) => Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                            child: ElevatedButton(
+                              onPressed: () {
+                                if (!appServices.isFunctionAccessible(
+                                  action: FunctionAction.addReservation,
+                                  showSheet: true,
+                                  context: context,
+                                )) {
+                                  return;
+                                }
+                            
+                                appRouter.push(
+                                  NewReservationRoute(
+                                    onReservationCreated: (Reservation value) =>
+                                        context
+                                            .read<ReservationManagementCubit>()
+                                            .updateReservationGroup(),
+                                  ),
+                                );
+                              },
+                              child: Text(LocaleKeys.add_reservation.tr()),
+                            ),
+                          ),
+                    ),
                 ],
               );
             },
