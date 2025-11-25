@@ -21,6 +21,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/premium_helper.dart';
+import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/cubit/specialist_details_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -343,6 +344,15 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
             BlocProvider<UserSettingsCubit>.value(
               value: GetIt.I<UserSettingsCubit>(),
             ),
+            BlocProvider<AvailableRolesCubit>(
+              create: (BuildContext context) => AvailableRolesCubit(
+                UserRepository(
+                  userId: appServices.user?.id ?? '',
+                  salonId: salon.id ?? '',
+                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                ),
+              )..fetchAvailableRoles(),
+            ),
           ],
           child: BlocSelector<UserSettingsCubit, UserSettingsState, Tuple3<String, String, Currency?>>(
             selector: (UserSettingsState state) =>
@@ -399,17 +409,41 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                       (
                                         BuildContext context,
                                         SpecialistDetailsState state,
-                                      ) => RoleTabSelector(
-                                        availableRoles: UserRole
-                                            .predefinedRoles
-                                            .valuesExceptAdmin,
-                                        currentRole: state.specialist.role,
-                                        onSpecialistUpdated:
-                                            widget.onSpecialistUpdated,
-                                        isFunctionActionAccessible:
-                                            isFunctionActionAccessible,
-                                        textTheme: textTheme,
-                                      ),
+                                      ) =>
+                                          BlocBuilder<
+                                            AvailableRolesCubit,
+                                            AvailableRolesState
+                                          >(
+                                            builder:
+                                                (
+                                                  BuildContext context,
+                                                  AvailableRolesState
+                                                  rolesState,
+                                                ) {
+                                                  // Get available roles or default to specialist
+                                                  final List<UserRole>
+                                                  availableRoles =
+                                                      rolesState.hasRoles
+                                                      ? rolesState.roles
+                                                      : <UserRole>[
+                                                          UserRole.specialist,
+                                                        ];
+
+                                                  return RoleTabSelector(
+                                                    availableRoles:
+                                                        availableRoles,
+                                                    currentRole:
+                                                        state.specialist.role,
+                                                    onSpecialistUpdated: widget
+                                                        .onSpecialistUpdated,
+                                                    isFunctionActionAccessible:
+                                                        isFunctionActionAccessible,
+                                                    textTheme: textTheme,
+                                                    isLoading:
+                                                        rolesState.isLoading,
+                                                  );
+                                                },
+                                          ),
                                 ),
                           ),
 
@@ -1196,11 +1230,13 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                         }),
 
                                         // Show more button
-                                        if (PermissionHelper.hasAnyPermission(<Object?>[
-                                          PermissionKey.viewTeamContracts,
-                                          PermissionKey
-                                              .viewTeamIncentivesDeductions,
-                                        ]))
+                                        if (PermissionHelper.hasAnyPermission(
+                                          <Object?>[
+                                            PermissionKey.viewTeamContracts,
+                                            PermissionKey
+                                                .viewTeamIncentivesDeductions,
+                                          ],
+                                        ))
                                           GestureDetector(
                                             behavior: HitTestBehavior.opaque,
                                             onTap: () {

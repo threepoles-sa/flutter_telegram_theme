@@ -5,7 +5,8 @@ final class Endpoints {
   Endpoints._();
 
   static const String orders = '/orders';
-  static String invoice(String reservationId) => '$orders/$reservationId/invoices';
+  static String invoice(String reservationId) =>
+      '$orders/$reservationId/invoices';
   static const String services = '/services';
   static const String packages = '/packages';
   static const String packageServices = '/package_services';
@@ -28,6 +29,7 @@ final class Endpoints {
   static const String users = '/users';
   static const String filteredUsers = '$users/filtered';
   static const String upgradeUser = '$users/upgrade';
+  static const String availableRoles = '$users/roles/available';
   static const String subscriptionDiscount = '/subscription_discount';
   static const String storage = '/storage';
   static const String workingHours = '$salons/workingHours';

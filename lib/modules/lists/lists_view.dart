@@ -59,6 +59,8 @@ class ListsView extends StatelessWidget {
     user = appServices.user ?? kNullUser;
     salon = appServices.salon ?? kNullSalon;
     isSwitchUserEnable = appServices.authSettings?.isSwitchUserEnable ?? false;
+    isUserSpecialist = user.role.isSpecialist;
+    isUserAdmin = user.role.isAdmin;
   }
 
   final BiometricAuthHelper _bioAuth = BiometricAuthHelper();
@@ -393,15 +395,15 @@ class ListsView extends StatelessWidget {
                             onTap: () =>
                                 appRouter.push(const AppSettingsRoute()),
                           ),
-                          if(PermissionHelper.hasPermission(
+                          if (PermissionHelper.hasPermission(
                             PermissionKey.viewSalonSettings,
                           ))
-                          PatternGridTile(
-                            icon: Icons.storefront_outlined,
-                            title: LocaleKeys.salon_settings.tr(),
-                            onTap: () =>
-                                appRouter.push(const SalonSettingsRoute()),
-                          ),
+                            PatternGridTile(
+                              icon: Icons.storefront_outlined,
+                              title: LocaleKeys.salon_settings.tr(),
+                              onTap: () =>
+                                  appRouter.push(const SalonSettingsRoute()),
+                            ),
                           // Feedback tile
                           PatternGridTile(
                             icon: Icons.feedback_outlined,

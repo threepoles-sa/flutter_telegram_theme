@@ -27,6 +27,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/premium_helper.dart';
+import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/cubit/specialist_editing_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -37,6 +38,7 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/custom_tooltip.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -282,17 +284,30 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                 ),
               ),
         body: SafeArea(
-          child: BlocProvider<SpecialistEditingCubit>(
-            create: (BuildContext context) => SpecialistEditingCubit(
-              UserRepository(
-                userId: appServices.user?.id ?? '',
-                salonId: appServices.salon?.id ?? '',
-                apiBaseHelper: apiHelper,
+          child: MultiBlocProvider(
+            providers: <BlocProvider<dynamic>>[
+              BlocProvider<SpecialistEditingCubit>(
+                create: (BuildContext context) => SpecialistEditingCubit(
+                  UserRepository(
+                    userId: appServices.user?.id ?? '',
+                    salonId: appServices.salon?.id ?? '',
+                    apiBaseHelper: apiHelper,
+                  ),
+                  isSupervisor: widget.specialist?.role.isSupervisor ?? false,
+                  national: widget.specialist?.nationality,
+                  specialist: widget.specialist,
+                ),
               ),
-              isSupervisor: widget.specialist?.role.isSupervisor ?? false,
-              national: widget.specialist?.nationality,
-              specialist: widget.specialist,
-            ),
+              BlocProvider<AvailableRolesCubit>(
+                create: (BuildContext context) => AvailableRolesCubit(
+                  UserRepository(
+                    userId: appServices.user?.id ?? '',
+                    salonId: appServices.salon?.id ?? '',
+                    apiBaseHelper: apiHelper,
+                  ),
+                )..fetchAvailableRoles(),
+              ),
+            ],
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
               child: Column(
@@ -1039,204 +1054,368 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                     ),
                                   ),
 
-                                  // Role selection cards
-                                  ...UserRole.predefinedRoles.valuesExceptAdmin.map((
-                                    UserRole role,
-                                  ) {
-                                    final bool isSelected =
-                                        state.selectedRole == role;
-                                    final String roleTitle = _getRoleTitle(
-                                      role,
-                                    );
-                                    final String roleDescription =
-                                        _getRoleDescription(role);
-                                    final IconData roleIcon = _getRoleIcon(
-                                      role,
-                                    );
-
-                                    return AnimatedScale(
-                                      scale: isSelected ? 1.0 : 0.98,
-                                      duration: kFastAnimationDuration,
-                                      curve: Curves.easeInOut,
-                                      child: AnimatedContainer(
-                                        duration: kFastAnimationDuration,
-                                        curve: Curves.easeInOut,
-                                        margin: const EdgeInsets.only(
-                                          bottom: 12.0,
-                                        ),
-                                        child: InkWell(
-                                          onTap: state.requestStatus.isLoading
-                                              ? null
-                                              : () {
-                                                  PremiumHelper.wrapMethodWithPremium(
-                                                    () {
-                                                      context
-                                                          .read<
-                                                            SpecialistEditingCubit
-                                                          >()
-                                                          .changeRole(role);
-                                                    },
-                                                    context: context,
-                                                  );
-                                                },
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                          child: AnimatedContainer(
-                                            duration: kFastAnimationDuration,
-
-                                            curve: Curves.easeInOut,
-                                            padding: const EdgeInsets.all(16),
-                                            decoration: BoxDecoration(
-                                              color: isSelected
-                                                  ? kPrimaryColor.withOpacity(
-                                                      0.1,
-                                                    )
-                                                  : kWhiteColor100,
-                                              border: Border.all(
-                                                color: isSelected
-                                                    ? kPrimaryColor
-                                                    : kWhiteColor300,
-                                                width: isSelected ? 2 : 1,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                              boxShadow: isSelected
-                                                  ? [
-                                                      BoxShadow(
-                                                        color: kPrimaryColor
-                                                            .withOpacity(0.2),
-                                                        blurRadius: 8,
-                                                        offset: const Offset(
-                                                          0,
-                                                          2,
+                                  // Role selection cards with loading state
+                                  BlocBuilder<
+                                    AvailableRolesCubit,
+                                    AvailableRolesState
+                                  >(
+                                    builder:
+                                        (
+                                          BuildContext context,
+                                          AvailableRolesState rolesState,
+                                        ) {
+                                          // Show skeleton loading while fetching roles
+                                          if (rolesState.isLoading) {
+                                            return Skeletonizer(
+                                              enabled: true,
+                                              child: Column(
+                                                children: List<Widget>.generate(
+                                                  3,
+                                                  (int index) => Container(
+                                                    margin:
+                                                        const EdgeInsets.only(
+                                                          bottom: 12.0,
                                                         ),
-                                                      ),
-                                                    ]
-                                                  : null,
-                                            ),
-                                            child: Row(
-                                              children: <Widget>[
-                                                // Icon
-                                                AnimatedContainer(
-                                                  duration:
-                                                      kFastAnimationDuration,
-                                                  curve: Curves.easeInOut,
-                                                  padding: const EdgeInsets.all(
-                                                    12,
-                                                  ),
-                                                  decoration: BoxDecoration(
-                                                    color: isSelected
-                                                        ? kPrimaryColor
-                                                        : kWhiteColor300,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          8,
+                                                    padding:
+                                                        const EdgeInsets.all(
+                                                          16,
                                                         ),
-                                                  ),
-                                                  child: AnimatedSwitcher(
-                                                    duration:
-                                                        kFastAnimationDuration,
-                                                    child: Icon(
-                                                      roleIcon,
-                                                      key: ValueKey<String>(
-                                                        '$role-$isSelected',
+                                                    decoration: BoxDecoration(
+                                                      color: kWhiteColor100,
+                                                      border: Border.all(
+                                                        color: kWhiteColor300,
                                                       ),
-                                                      color: isSelected
-                                                          ? kWhiteColor
-                                                          : kGrayColor500,
-                                                      size: 24,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            12,
+                                                          ),
+                                                    ),
+                                                    child: Row(
+                                                      children: <Widget>[
+                                                        Container(
+                                                          padding:
+                                                              const EdgeInsets.all(
+                                                                12,
+                                                              ),
+                                                          decoration: BoxDecoration(
+                                                            color:
+                                                                kWhiteColor300,
+                                                            borderRadius:
+                                                                BorderRadius.circular(
+                                                                  8,
+                                                                ),
+                                                          ),
+                                                          child: const Icon(
+                                                            Icons.person,
+                                                            color: kWhiteColor,
+                                                          ),
+                                                        ),
+                                                        const SizedBox(
+                                                          width: 16,
+                                                        ),
+                                                        Expanded(
+                                                          child: Column(
+                                                            crossAxisAlignment:
+                                                                CrossAxisAlignment
+                                                                    .start,
+                                                            children: <Widget>[
+                                                              Container(
+                                                                height: 16,
+                                                                width: 120,
+                                                                decoration: BoxDecoration(
+                                                                  color:
+                                                                      kWhiteColor300,
+                                                                  borderRadius:
+                                                                      BorderRadius.circular(
+                                                                        4,
+                                                                      ),
+                                                                ),
+                                                              ),
+                                                              const SizedBox(
+                                                                height: 8,
+                                                              ),
+                                                              Container(
+                                                                height: 12,
+                                                                width: 200,
+                                                                decoration: BoxDecoration(
+                                                                  color:
+                                                                      kWhiteColor300,
+                                                                  borderRadius:
+                                                                      BorderRadius.circular(
+                                                                        4,
+                                                                      ),
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ],
                                                     ),
                                                   ),
                                                 ),
-                                                const Gap(16),
+                                              ),
+                                            );
+                                          }
 
-                                                // Title and description
-                                                Expanded(
-                                                  child: Column(
-                                                    spacing: 4,
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: <Widget>[
-                                                      AnimatedDefaultTextStyle(
-                                                        duration:
-                                                            kFastAnimationDuration,
-                                                        style:
-                                                            textTheme
-                                                                .titleMedium
-                                                                ?.copyWith(
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w500,
-                                                                  color:
-                                                                      isSelected
-                                                                      ? kPrimaryColor
-                                                                      : kBlackColor,
-                                                                ) ??
-                                                            const TextStyle(),
-                                                        child: Text(roleTitle),
-                                                      ),
-                                                      Text(
-                                                        roleDescription,
-                                                        style: textTheme
-                                                            .bodyMedium
-                                                            ?.copyWith(
-                                                              color:
-                                                                  kDarkWhiteColor500,
-                                                            ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
+                                          // Show error message if failed
+                                          if (rolesState
+                                              .requestStatus
+                                              .isFailure) {
+                                            return Padding(
+                                              padding: const EdgeInsets.all(
+                                                16.0,
+                                              ),
+                                              child: Text(
+                                                rolesState.errorMessage ??
+                                                    LocaleKeys.error.tr(),
+                                                style: textTheme.bodyMedium
+                                                    ?.copyWith(
+                                                      color: Colors.red,
+                                                    ),
+                                                textAlign: TextAlign.center,
+                                              ),
+                                            );
+                                          }
 
-                                                // Selection indicator
-                                                AnimatedSwitcher(
+                                          // Show available roles
+                                          final List<UserRole> availableRoles =
+                                              rolesState.roles.isNotEmpty
+                                              ? rolesState.roles
+                                              : <UserRole>[UserRole.specialist];
+
+                                          return Column(
+                                            children: availableRoles.map((
+                                              UserRole role,
+                                            ) {
+                                              final bool isSelected =
+                                                  state.selectedRole == role;
+                                              final String roleTitle =
+                                                  _getRoleTitle(role);
+                                              final String roleDescription =
+                                                  _getRoleDescription(role);
+                                              final IconData roleIcon =
+                                                  _getRoleIcon(role);
+
+                                              return AnimatedScale(
+                                                scale: isSelected ? 1.0 : 0.98,
+                                                duration:
+                                                    kFastAnimationDuration,
+                                                curve: Curves.easeInOut,
+                                                child: AnimatedContainer(
                                                   duration:
                                                       kFastAnimationDuration,
-                                                  transitionBuilder:
-                                                      (
-                                                        Widget child,
-                                                        Animation<double>
-                                                        animation,
-                                                      ) => ScaleTransition(
-                                                        scale: animation,
-                                                        child: child,
-                                                      ),
-                                                  child: isSelected
-                                                      ? const Icon(
-                                                          Icons.check_circle,
-                                                          key: ValueKey<bool>(
-                                                            true,
+                                                  curve: Curves.easeInOut,
+                                                  margin: const EdgeInsets.only(
+                                                    bottom: 12.0,
+                                                  ),
+                                                  child: InkWell(
+                                                    onTap:
+                                                        state
+                                                            .requestStatus
+                                                            .isLoading
+                                                        ? null
+                                                        : () {
+                                                            PremiumHelper.wrapMethodWithPremium(
+                                                              () {
+                                                                context
+                                                                    .read<
+                                                                      SpecialistEditingCubit
+                                                                    >()
+                                                                    .changeRole(
+                                                                      role,
+                                                                    );
+                                                              },
+                                                              context: context,
+                                                            );
+                                                          },
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          12,
+                                                        ),
+                                                    child: AnimatedContainer(
+                                                      duration:
+                                                          kFastAnimationDuration,
+
+                                                      curve: Curves.easeInOut,
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                            16,
                                                           ),
-                                                          color: kPrimaryColor,
-                                                          size: 24,
-                                                        )
-                                                      : Container(
-                                                          key:
-                                                              const ValueKey<
-                                                                bool
-                                                              >(false),
-                                                          width: 24,
-                                                          height: 24,
-                                                          decoration: BoxDecoration(
-                                                            shape:
-                                                                BoxShape.circle,
-                                                            border: Border.all(
-                                                              color:
-                                                                  kWhiteColor300,
-                                                              width: 2,
+                                                      decoration: BoxDecoration(
+                                                        color: isSelected
+                                                            ? kPrimaryColor
+                                                                  .withOpacity(
+                                                                    0.1,
+                                                                  )
+                                                            : kWhiteColor100,
+                                                        border: Border.all(
+                                                          color: isSelected
+                                                              ? kPrimaryColor
+                                                              : kWhiteColor300,
+                                                          width: isSelected
+                                                              ? 2
+                                                              : 1,
+                                                        ),
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              12,
+                                                            ),
+                                                        boxShadow: isSelected
+                                                            ? [
+                                                                BoxShadow(
+                                                                  color: kPrimaryColor
+                                                                      .withOpacity(
+                                                                        0.2,
+                                                                      ),
+                                                                  blurRadius: 8,
+                                                                  offset:
+                                                                      const Offset(
+                                                                        0,
+                                                                        2,
+                                                                      ),
+                                                                ),
+                                                              ]
+                                                            : null,
+                                                      ),
+                                                      child: Row(
+                                                        children: <Widget>[
+                                                          // Icon
+                                                          AnimatedContainer(
+                                                            duration:
+                                                                kFastAnimationDuration,
+                                                            curve: Curves
+                                                                .easeInOut,
+                                                            padding:
+                                                                const EdgeInsets.all(
+                                                                  12,
+                                                                ),
+                                                            decoration: BoxDecoration(
+                                                              color: isSelected
+                                                                  ? kPrimaryColor
+                                                                  : kWhiteColor300,
+                                                              borderRadius:
+                                                                  BorderRadius.circular(
+                                                                    8,
+                                                                  ),
+                                                            ),
+                                                            child: AnimatedSwitcher(
+                                                              duration:
+                                                                  kFastAnimationDuration,
+                                                              child: Icon(
+                                                                roleIcon,
+                                                                key:
+                                                                    ValueKey<
+                                                                      String
+                                                                    >(
+                                                                      '$role-$isSelected',
+                                                                    ),
+                                                                color:
+                                                                    isSelected
+                                                                    ? kWhiteColor
+                                                                    : kGrayColor500,
+                                                                size: 24,
+                                                              ),
                                                             ),
                                                           ),
-                                                        ),
+                                                          const Gap(16),
+
+                                                          // Title and description
+                                                          Expanded(
+                                                            child: Column(
+                                                              spacing: 4,
+                                                              crossAxisAlignment:
+                                                                  CrossAxisAlignment
+                                                                      .start,
+                                                              children: <Widget>[
+                                                                AnimatedDefaultTextStyle(
+                                                                  duration:
+                                                                      kFastAnimationDuration,
+                                                                  style:
+                                                                      textTheme.titleMedium?.copyWith(
+                                                                        fontWeight:
+                                                                            FontWeight.w500,
+                                                                        color:
+                                                                            isSelected
+                                                                            ? kPrimaryColor
+                                                                            : kBlackColor,
+                                                                      ) ??
+                                                                      const TextStyle(),
+                                                                  child: Text(
+                                                                    roleTitle,
+                                                                  ),
+                                                                ),
+                                                                Text(
+                                                                  roleDescription,
+                                                                  style: textTheme
+                                                                      .bodyMedium
+                                                                      ?.copyWith(
+                                                                        color:
+                                                                            kDarkWhiteColor500,
+                                                                      ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+
+                                                          // Selection indicator
+                                                          AnimatedSwitcher(
+                                                            duration:
+                                                                kFastAnimationDuration,
+                                                            transitionBuilder:
+                                                                (
+                                                                  Widget child,
+                                                                  Animation<
+                                                                    double
+                                                                  >
+                                                                  animation,
+                                                                ) => ScaleTransition(
+                                                                  scale:
+                                                                      animation,
+                                                                  child: child,
+                                                                ),
+                                                            child: isSelected
+                                                                ? const Icon(
+                                                                    Icons
+                                                                        .check_circle,
+                                                                    key:
+                                                                        ValueKey<
+                                                                          bool
+                                                                        >(true),
+                                                                    color:
+                                                                        kPrimaryColor,
+                                                                    size: 24,
+                                                                  )
+                                                                : Container(
+                                                                    key:
+                                                                        const ValueKey<
+                                                                          bool
+                                                                        >(
+                                                                          false,
+                                                                        ),
+                                                                    width: 24,
+                                                                    height: 24,
+                                                                    decoration: BoxDecoration(
+                                                                      shape: BoxShape
+                                                                          .circle,
+                                                                      border: Border.all(
+                                                                        color:
+                                                                            kWhiteColor300,
+                                                                        width:
+                                                                            2,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
                                                 ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  }).toList(),
+                                              );
+                                            }).toList(),
+                                          );
+                                        },
+                                  ),
                                 ],
                               ),
                             ),
