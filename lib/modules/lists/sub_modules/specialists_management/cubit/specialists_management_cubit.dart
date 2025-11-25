@@ -8,6 +8,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
 

@@ -19,6 +19,8 @@ import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/permission_helper.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/reports/cubit/reports_cubit.dart';
@@ -63,8 +65,21 @@ class _ReportsViewState extends State<ReportsView>
   late final bool isForSpecialist =
       appServices.user?.role.isSpecialist ?? false;
 
+  int _getVisibleTabCount() {
+    int count = 0;
+    // General reports tab
+    if (PermissionHelper.hasPermission(PermissionKey.viewGeneralReports))
+      count++;
+    // Purchases reports tab
+    if (PermissionHelper.hasPermission(PermissionKey.viewPurchaseReports))
+      count++;
+    // Team reports tab
+    if (PermissionHelper.hasPermission(PermissionKey.viewTeamReports)) count++;
+    return count;
+  }
+
   late final TabController tabController = TabController(
-    length: isForSpecialist ? 2 : 3,
+    length: _getVisibleTabCount(),
     vsync: this,
   );
 
@@ -236,7 +251,60 @@ class _ReportsViewState extends State<ReportsView>
   }
 
   TabBar tabBar(BuildContext context, int index) {
-    final int lastTabIndex = isForSpecialist ? 1 : 2;
+    final List<Tab> visibleTabs = <Tab>[];
+
+    // General reports tab
+    if (PermissionHelper.hasPermission(PermissionKey.viewGeneralReports)) {
+      visibleTabs.add(
+        Tab(
+          child: Center(
+            child: Text(
+              LocaleKeys.general_reports.tr(),
+              overflow: TextOverflow.ellipsis,
+              softWrap: true,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Purchases reports tab
+    if (PermissionHelper.hasPermission(PermissionKey.viewPurchaseReports)) {
+      visibleTabs.add(
+        Tab(
+          child: Center(
+            child: Text(
+              LocaleKeys.purchases.tr(),
+              overflow: TextOverflow.ellipsis,
+              softWrap: true,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Team reports tab
+    if (PermissionHelper.hasPermission(PermissionKey.viewTeamReports)) {
+      visibleTabs.add(
+        Tab(
+          child: Center(
+            child: Text(
+              LocaleKeys.team_reports.tr(),
+              overflow: TextOverflow.ellipsis,
+              softWrap: true,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final int lastTabIndex = visibleTabs.length - 1;
 
     return TabBar(
       isScrollable: false,
@@ -256,42 +324,7 @@ class _ReportsViewState extends State<ReportsView>
         borderRadius: _tabBarBorderRadius(context, index, lastTabIndex),
       ),
       dividerColor: kPrimaryColor100,
-      tabs: <Tab>[
-        Tab(
-          child: Center(
-            child: Text(
-              LocaleKeys.general_reports.tr(),
-              overflow: TextOverflow.ellipsis,
-              softWrap: true,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-        Tab(
-          child: Center(
-            child: Text(
-              LocaleKeys.purchases.tr(),
-              overflow: TextOverflow.ellipsis,
-              softWrap: true,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-        if (!isForSpecialist)
-          Tab(
-            child: Center(
-              child: Text(
-                LocaleKeys.team_reports.tr(),
-                overflow: TextOverflow.ellipsis,
-                softWrap: true,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-      ],
+      tabs: visibleTabs,
     );
   }
 

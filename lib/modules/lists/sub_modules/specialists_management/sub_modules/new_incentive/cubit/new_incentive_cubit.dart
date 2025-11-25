@@ -9,6 +9,7 @@ import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 part 'new_incentive_state.dart';

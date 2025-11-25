@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/extensions/purchase_invoice_list_x.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
@@ -64,7 +65,12 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
       await Future.wait(<Future<void>>[
         _purchasesRepository
             .getPurchases(
-              userId: currentUser.role.isSpecialist ? currentUser.id : null,
+              userId:
+                  !PermissionHelper.hasPermission(
+                    PermissionKey.viewAllPurchases,
+                  )
+                  ? currentUser.id
+                  : null,
               filterData: state.filterData,
             )
             .then(

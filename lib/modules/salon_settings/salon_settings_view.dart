@@ -12,6 +12,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/salon_settings/cubit/salon_settings_cubit.dart';
@@ -24,6 +25,7 @@ import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -63,7 +65,11 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
 
   late final User user = appServices.user!;
 
-  late final bool isUserSpecialist = !user.role.isAdmin;
+  // Permission flags
+  late final bool canViewSettings = PermissionHelper.hasPermission(
+    PermissionKey.viewSalonSettings,
+  );
+  late final bool canEditSettings = PermissionHelper.canEditSalonSettings;
 
   late final TextEditingController taxPercentageController =
       TextEditingController(text: (salonSettings.tax * 100).toString());
@@ -255,10 +261,10 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                       child: BlocBuilder<SalonSettingsCubit, SalonSettingsState>(
                         builder: (BuildContext context, SalonSettingsState state) {
                           final bool isEditingEnabled =
-                              !state.requestStatus.isLoading;
+                              !state.requestStatus.isLoading && canEditSettings;
                           return Column(
                             children: <Widget>[
-                              if (!isUserSpecialist) ...<Widget>[
+                              if (canViewSettings) ...<Widget>[
                                 // 1.2 Salon availability status
                                 getSettingItem(
                                   title: LocaleKeys.salon_availability.tr(),
@@ -487,7 +493,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               ),
 
                               // 1.8 Currency
-                              if (!isUserSpecialist)
+                              if (canViewSettings)
                                 getSettingItem(
                                   title: LocaleKeys.currency.tr(),
                                   trailing: SizedBox(
@@ -536,7 +542,11 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                                     ),
                                               ),
                                               Text(
-                                                context.maybeLocale?.currencyTranslations[item.value] ?? item.value.name,
+                                                context
+                                                        .maybeLocale
+                                                        ?.currencyTranslations[item
+                                                        .value] ??
+                                                    item.value.name,
                                                 style: textTheme.bodyLarge
                                                     ?.copyWith(
                                                       color: isSelected
@@ -607,7 +617,9 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                             !isSalonSetupDone;
 
                         final List<Widget> quickAccessTiles = <Widget>[
-                          if (!isUserSpecialist)
+                          if (PermissionHelper.hasPermission(
+                            PermissionKey.viewPosDevices,
+                          ))
                             PatternGridTile(
                               iconWidget: Image.asset(
                                 context.isRtl
@@ -620,7 +632,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               onTap: () =>
                                   context.router.push(PosManagementRoute()),
                             ),
-                          if (!isUserSpecialist)
+                          if (PermissionHelper.canManageSubscription)
                             PatternGridTile(
                               icon: Icons.subscriptions,
                               title: LocaleKeys.subscriptions_record.tr(),
@@ -643,21 +655,24 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               ),
                             ),
                           ),
-                          PatternGridTile(
-                            key: _listsCubit.workingHoursKey,
-                            icon: Icons.access_time_outlined,
-                            title: LocaleKeys.opening_hours.tr(),
-                            showIndicator: showWorkingHoursIndicator,
-                            indicatorLabel: LocaleKeys.setup_required.tr(),
-                            onTap: () => context.router.push(
-                              OpeningHoursRoute(
-                                onWeekDaysChanged: (_) =>
-                                    _listsCubit.checkSalonSetupStatus(
-                                      isWorkingHoursCompleted: true,
-                                    ),
+                          if (PermissionHelper.hasPermission(
+                            PermissionKey.viewWorkingHours,
+                          ))
+                            PatternGridTile(
+                              key: _listsCubit.workingHoursKey,
+                              icon: Icons.access_time_outlined,
+                              title: LocaleKeys.opening_hours.tr(),
+                              showIndicator: showWorkingHoursIndicator,
+                              indicatorLabel: LocaleKeys.setup_required.tr(),
+                              onTap: () => context.router.push(
+                                OpeningHoursRoute(
+                                  onWeekDaysChanged: (_) =>
+                                      _listsCubit.checkSalonSetupStatus(
+                                        isWorkingHoursCompleted: true,
+                                      ),
+                                ),
                               ),
                             ),
-                          ),
                         ];
 
                         return Padding(
@@ -674,43 +689,45 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
               ),
 
               // 3. Confirm button
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 8,
-                    horizontal: 12,
-                  ),
-                  child: BlocBuilder<SalonSettingsCubit, SalonSettingsState>(
-                    builder: (BuildContext context, SalonSettingsState state) =>
-                        IndicatorButton(
-                          text: LocaleKeys.confirm.tr(),
-                          alignment: Alignment.bottomCenter,
-                          isLoading: state.requestStatus.isLoading,
-                          onLoadingText: LocaleKeys.saving_changes.tr(),
-                          onPressed: () async {
-                            if (isFunctionActionAccessible()) {
-                              // Check if there are any changes to save
-                              if (!state.isThereAnyChanges) {
-                                CustomSnackBar.warning(
-                                  context,
-                                  message: LocaleKeys
-                                      .there_are_no_changes_to_save
-                                      .tr(),
-                                );
-                                return;
-                              }
+              if (canEditSettings)
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8,
+                      horizontal: 12,
+                    ),
+                    child: BlocBuilder<SalonSettingsCubit, SalonSettingsState>(
+                      builder:
+                          (BuildContext context, SalonSettingsState state) =>
+                              IndicatorButton(
+                                text: LocaleKeys.confirm.tr(),
+                                alignment: Alignment.bottomCenter,
+                                isLoading: state.requestStatus.isLoading,
+                                onLoadingText: LocaleKeys.saving_changes.tr(),
+                                onPressed: () async {
+                                  if (isFunctionActionAccessible()) {
+                                    // Check if there are any changes to save
+                                    if (!state.isThereAnyChanges) {
+                                      CustomSnackBar.warning(
+                                        context,
+                                        message: LocaleKeys
+                                            .there_are_no_changes_to_save
+                                            .tr(),
+                                      );
+                                      return;
+                                    }
 
-                              // Proceed with submission
-                              context.read<SalonSettingsCubit>().submit(
-                                context: context,
-                              );
-                            }
-                          },
-                        ),
+                                    // Proceed with submission
+                                    context.read<SalonSettingsCubit>().submit(
+                                      context: context,
+                                    );
+                                  }
+                                },
+                              ),
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
         ),

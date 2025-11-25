@@ -58,7 +58,9 @@ class FilterSection extends StatelessWidget {
                 filterData.statuses.isEmpty &&
                     filterData.paymentMethods.isEmpty &&
                     (filterData.specialistsIds.isEmpty ||
-                        user.role.isSpecialist) &&
+                        !PermissionHelper.hasPermission(
+                          PermissionKey.viewAllAppointments,
+                        )) &&
                     filterData.servicesIds.isEmpty &&
                     filterData.servicesPackageIds.isEmpty &&
                     filterData.statuses.isEmpty &&
@@ -92,9 +94,12 @@ class FilterSection extends StatelessWidget {
                           context,
                           FilterData(
                             sortBy: SortBy.newest,
-                            specialistsIds: user.role.isSpecialist
-                                ? <String>[user.id ?? '']
-                                : <String>[],
+                            specialistsIds:
+                                PermissionHelper.hasPermission(
+                                  PermissionKey.viewAllAppointments,
+                                )
+                                ? <String>[]
+                                : <String>[user.id ?? ''],
                           ),
                         );
                       },

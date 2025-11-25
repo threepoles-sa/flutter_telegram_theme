@@ -15,7 +15,9 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/cubit/specialists_management_cubit.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -329,12 +331,10 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                                               SpecialistsManagementState
                                                               state,
                                                             ) =>
-                                                                currentUser
-                                                                        .role
-                                                                        .isSupervisor ||
-                                                                    !currentUser
-                                                                        .role
-                                                                        .isSpecialist
+                                                                PermissionHelper.hasPermission(
+                                                                  PermissionKey
+                                                                      .activateDeactivateTeam,
+                                                                )
                                                                 ? AnimatedSlidingSwitcher(
                                                                     child:
                                                                         state
@@ -451,48 +451,53 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
               ),
 
               // Add new specialist button
-              SafeArea(
-                top: false,
-                child:
-                    BlocBuilder<
-                      SpecialistsManagementCubit,
-                      SpecialistsManagementState
-                    >(
-                      builder:
-                          (
-                            BuildContext context,
-                            SpecialistsManagementState state,
-                          ) => Align(
-                            alignment: Alignment.bottomCenter,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 8,
-                                horizontal: 12,
-                              ),
-                              child: ElevatedButton(
-                                onPressed: () async =>
-                                    isFunctionActionAccessible()
-                                    ? await appRouter.push(
-                                        SpecialistEditingRoute(
-                                          onSpecialistAdded: (User? specialist) {
-                                            if (specialist != null) {
-                                              context
-                                                  .read<
-                                                    SpecialistsManagementCubit
-                                                  >()
-                                                  .addNewSpecialist(specialist);
-                                            }
-                                            widget.onSpecialistAdded?.call();
-                                          },
-                                        ),
-                                      )
-                                    : null,
-                                child: Text(LocaleKeys.add_new_team_member.tr()),
+              if (PermissionHelper.hasPermission(PermissionKey.addTeamMember))
+                SafeArea(
+                  top: false,
+                  child:
+                      BlocBuilder<
+                        SpecialistsManagementCubit,
+                        SpecialistsManagementState
+                      >(
+                        builder:
+                            (
+                              BuildContext context,
+                              SpecialistsManagementState state,
+                            ) => Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                  horizontal: 12,
+                                ),
+                                child: ElevatedButton(
+                                  onPressed: () async =>
+                                      isFunctionActionAccessible()
+                                      ? await appRouter.push(
+                                          SpecialistEditingRoute(
+                                            onSpecialistAdded: (User? specialist) {
+                                              if (specialist != null) {
+                                                context
+                                                    .read<
+                                                      SpecialistsManagementCubit
+                                                    >()
+                                                    .addNewSpecialist(
+                                                      specialist,
+                                                    );
+                                              }
+                                              widget.onSpecialistAdded?.call();
+                                            },
+                                          ),
+                                        )
+                                      : null,
+                                  child: Text(
+                                    LocaleKeys.add_new_team_member.tr(),
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                    ),
-              ),
+                      ),
+                ),
             ],
           ),
         ),

@@ -213,7 +213,8 @@ class CustomBottomSheet {
   /// - [double] is the amount paid in credit.
   /// - [bool] indicates whether Nearpay (NFC) was selected.
   /// when the user confirms, or null if dismissed.
-  static Future<Tuple5<PaymentMethod, double, double, bool, bool>?> showPaymentSheet({
+  static Future<Tuple5<PaymentMethod, double, double, bool, bool>?>
+  showPaymentSheet({
     required BuildContext context,
     required String currency,
     required double actualPrice,
@@ -1204,7 +1205,13 @@ class CustomBottomSheet {
 
                               Tuple5<PaymentMethod, double, double, bool, bool>
                               resultTuple =
-                                  Tuple5<PaymentMethod, double, double, bool, bool>(
+                                  Tuple5<
+                                    PaymentMethod,
+                                    double,
+                                    double,
+                                    bool,
+                                    bool
+                                  >(
                                     selectedPaymentMethod,
                                     selectedPaymentMethod.hasCash ? cash : 0,
                                     finalCredit,
@@ -1221,7 +1228,7 @@ class CustomBottomSheet {
                               }
 
                               if (closeSheet) {
-                                if(sheetContext.mounted) {
+                                if (sheetContext.mounted) {
                                   await Navigator.maybePop(sheetContext);
                                 } else if (context.mounted) {
                                   await Navigator.maybePop(context);

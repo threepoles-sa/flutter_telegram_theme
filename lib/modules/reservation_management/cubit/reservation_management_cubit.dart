@@ -15,6 +15,7 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
@@ -59,9 +60,12 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
            requestStatus: RequestStatus.loading,
            filterData: FilterData(
              sortBy: SortBy.newest,
-             specialistsIds: currentUser.role.isSpecialist
-                 ? <String>[currentUser.id ?? '']
-                 : <String>[],
+             specialistsIds:
+                 PermissionHelper.hasPermission(
+                   PermissionKey.viewAllAppointments,
+                 )
+                 ? <String>[]
+                 : <String>[currentUser.id ?? ''],
            ),
          ),
        );

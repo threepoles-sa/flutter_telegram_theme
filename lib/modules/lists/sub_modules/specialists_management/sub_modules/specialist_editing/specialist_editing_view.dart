@@ -34,6 +34,7 @@ import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/custom_tooltip.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -1039,7 +1040,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                   ),
 
                                   // Role selection cards
-                                  ...UserRole.values.valuesExceptAdmin.map((
+                                  ...UserRole.predefinedRoles.valuesExceptAdmin.map((
                                     UserRole role,
                                   ) {
                                     final bool isSelected =

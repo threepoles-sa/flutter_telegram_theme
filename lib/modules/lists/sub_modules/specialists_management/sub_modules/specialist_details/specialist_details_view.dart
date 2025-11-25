@@ -32,6 +32,7 @@ import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:sharik_app_core/widgets/contract_record.dart';
@@ -44,6 +45,8 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
+import 'package:salon_template/helper/permission_helper.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 
 part 'widgets/current_contract_summary.dart';
 part 'widgets/role_tab_selector.dart';
@@ -374,7 +377,10 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                     child: Column(
                       children: <Widget>[
                         // Role selection TabBar
-                        if (isActive)
+                        if (isActive &&
+                            PermissionHelper.hasPermission(
+                              PermissionKey.manageTeamRoles,
+                            ))
                           Padding(
                             padding: const EdgeInsets.only(bottom: 20),
                             child:
@@ -394,8 +400,9 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                         BuildContext context,
                                         SpecialistDetailsState state,
                                       ) => RoleTabSelector(
-                                        availableRoles:
-                                            UserRole.values.valuesExceptAdmin,
+                                        availableRoles: UserRole
+                                            .predefinedRoles
+                                            .valuesExceptAdmin,
                                         currentRole: state.specialist.role,
                                         onSpecialistUpdated:
                                             widget.onSpecialistUpdated,
@@ -428,57 +435,63 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                     style: infoTitleStyle,
                                   ),
 
-                                  // Edit specialists button
-                                  GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () async {
-                                      if (!isFunctionActionAccessible()) {
-                                        return;
-                                      }
+                                  // Edit specialists button (permission-gated)
+                                  PermissionHelper.hasPermission(
+                                        PermissionKey.editTeamMember,
+                                      )
+                                      ? InkWell(
+                                          onTap: () async {
+                                            if (!isFunctionActionAccessible()) {
+                                              return;
+                                            }
 
-                                      await appRouter.push(
-                                        SpecialistEditingRoute(
-                                          specialist: context
-                                              .read<SpecialistDetailsCubit>()
-                                              .state
-                                              .specialist,
-                                          onSpecialistUpdated:
-                                              (User updatedUser) {
-                                                context
+                                            await appRouter.push(
+                                              SpecialistEditingRoute(
+                                                specialist: context
                                                     .read<
                                                       SpecialistDetailsCubit
                                                     >()
-                                                    .updateSpecialist(
-                                                      specialist: updatedUser,
-                                                    );
-                                                widget.onSpecialistUpdated
-                                                    ?.call(updatedUser);
-                                              },
-                                        ),
-                                      );
-                                    },
-                                    child: Row(
-                                      children: <Widget>[
-                                        const Icon(
-                                          Icons.edit_outlined,
-                                          color: kDarkGreenColor,
-                                        ),
-                                        Padding(
-                                          padding:
-                                              const EdgeInsetsDirectional.only(
-                                                start: 6,
+                                                    .state
+                                                    .specialist,
+                                                onSpecialistUpdated:
+                                                    (User updatedUser) {
+                                                      context
+                                                          .read<
+                                                            SpecialistDetailsCubit
+                                                          >()
+                                                          .updateSpecialist(
+                                                            specialist:
+                                                                updatedUser,
+                                                          );
+                                                      widget.onSpecialistUpdated
+                                                          ?.call(updatedUser);
+                                                    },
                                               ),
-                                          child: Text(
-                                            LocaleKeys.edit.tr(),
-                                            style: textTheme.bodyLarge
-                                                ?.copyWith(
-                                                  color: kDarkGreenColor,
+                                            );
+                                          },
+                                          child: Row(
+                                            children: <Widget>[
+                                              const Icon(
+                                                Icons.edit_outlined,
+                                                color: kDarkGreenColor,
+                                              ),
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsetsDirectional.only(
+                                                      start: 6,
+                                                    ),
+                                                child: Text(
+                                                  LocaleKeys.edit.tr(),
+                                                  style: textTheme.bodyLarge
+                                                      ?.copyWith(
+                                                        color: kDarkGreenColor,
+                                                      ),
                                                 ),
+                                              ),
+                                            ],
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                                        )
+                                      : kEmptyWidget,
                                 ],
                               ),
                               bodyPadding: EdgeInsets.zero,
@@ -952,7 +965,10 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                         dateFormat: dateFormat,
                                         trailing:
                                             isActive &&
-                                                currentUser.role.isAdmin &&
+                                                PermissionHelper.hasPermission(
+                                                  PermissionKey
+                                                      .manageTeamIncentivesDeductions,
+                                                ) &&
                                                 !incentive.isCancelled
                                             ? GestureDetector(
                                                 behavior:
@@ -978,7 +994,12 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                   // Add incentive or deduction button
                                   Padding(
                                     padding: const EdgeInsets.only(top: 14),
-                                    child: isActive
+                                    child:
+                                        isActive &&
+                                            PermissionHelper.hasPermission(
+                                              PermissionKey
+                                                  .manageTeamIncentivesDeductions,
+                                            )
                                         ? GestureDetector(
                                             behavior: HitTestBehavior.opaque,
                                             onTap: () async {
@@ -1175,69 +1196,76 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                         }),
 
                                         // Show more button
-                                        GestureDetector(
-                                          behavior: HitTestBehavior.opaque,
-                                          onTap: () {
-                                            if (!isFunctionActionAccessible()) {
-                                              return;
-                                            }
-                                            appRouter.push(
-                                              FinancialHistoryRoute(
-                                                specialistId:
-                                                    widget.specialist.id ?? '',
-                                                initQueryContracts:
-                                                    state.queryContracts,
-                                                initQueryIncentives:
-                                                    state.queryIncentives,
-                                                onIncentiveUpdated:
-                                                    (Incentive incentive) {
-                                                      final SpecialistDetailsCubit
-                                                      cubit = context
-                                                          .read<
-                                                            SpecialistDetailsCubit
-                                                          >();
+                                        if (PermissionHelper.hasAnyPermission(<Object?>[
+                                          PermissionKey.viewTeamContracts,
+                                          PermissionKey
+                                              .viewTeamIncentivesDeductions,
+                                        ]))
+                                          GestureDetector(
+                                            behavior: HitTestBehavior.opaque,
+                                            onTap: () {
+                                              if (!isFunctionActionAccessible()) {
+                                                return;
+                                              }
+                                              appRouter.push(
+                                                FinancialHistoryRoute(
+                                                  specialistId:
+                                                      widget.specialist.id ??
+                                                      '',
+                                                  initQueryContracts:
+                                                      state.queryContracts,
+                                                  initQueryIncentives:
+                                                      state.queryIncentives,
+                                                  onIncentiveUpdated:
+                                                      (Incentive incentive) {
+                                                        final SpecialistDetailsCubit
+                                                        cubit = context
+                                                            .read<
+                                                              SpecialistDetailsCubit
+                                                            >();
 
-                                                      if (incentive.deletedAt !=
-                                                          null) {
-                                                        cubit.removeIncentive(
-                                                          incentive,
-                                                        );
-                                                      } else {
-                                                        cubit.updateIncentive(
-                                                          incentive,
-                                                        );
-                                                      }
-                                                    },
-                                              ),
-                                            );
-                                          },
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: <Widget>[
-                                              const Padding(
-                                                padding:
-                                                    EdgeInsetsDirectional.only(
-                                                      end: 6,
-                                                    ),
-                                                child: Icon(
-                                                  Icons.add,
-                                                  color: kDarkGreenColor,
+                                                        if (incentive
+                                                                .deletedAt !=
+                                                            null) {
+                                                          cubit.removeIncentive(
+                                                            incentive,
+                                                          );
+                                                        } else {
+                                                          cubit.updateIncentive(
+                                                            incentive,
+                                                          );
+                                                        }
+                                                      },
                                                 ),
-                                              ),
-                                              Text(
-                                                LocaleKeys.show_more.tr(),
-                                                style: textTheme.titleLarge
-                                                    ?.copyWith(
-                                                      color: kDarkGreenColor,
-                                                      fontWeight:
-                                                          FontWeight.w400,
-                                                    ),
-                                              ),
-                                            ],
+                                              );
+                                            },
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: <Widget>[
+                                                const Padding(
+                                                  padding:
+                                                      EdgeInsetsDirectional.only(
+                                                        end: 6,
+                                                      ),
+                                                  child: Icon(
+                                                    Icons.add,
+                                                    color: kDarkGreenColor,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  LocaleKeys.show_more.tr(),
+                                                  style: textTheme.titleLarge
+                                                      ?.copyWith(
+                                                        color: kDarkGreenColor,
+                                                        fontWeight:
+                                                            FontWeight.w400,
+                                                      ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
-                                        ),
                                         kVerticalSpace,
                                       ],
                                     );

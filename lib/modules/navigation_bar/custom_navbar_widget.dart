@@ -4,17 +4,19 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/navigation_bar/custom_animated_bottom_bar.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 class CustomSalonNavBarWidget extends StatefulWidget {
@@ -157,8 +159,10 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                 }
               },
               items: <BottomNavyBarItem>[
-                // Bookings tab - hidden for purchasesManager
-                if (user.role != UserRole.purchasesManager)
+                // Bookings tab - shown if user has permission
+                if (PermissionHelper.hasPermission(
+                  PermissionKey.viewAppointments,
+                ))
                   BottomNavyBarItem(
                     icon: const Icon(Icons.calendar_today_outlined),
                     title: LocaleKeys.bookings.tr(),
@@ -167,8 +171,8 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                     textAlign: TextAlign.center,
                   ),
 
-                // Store tab - hidden for appointmentsManager
-                if (user.role != UserRole.appointmentsManager)
+                // Store tab - shown if user has permission
+                if (PermissionHelper.hasPermission(PermissionKey.viewPurchases))
                   BottomNavyBarItem(
                     icon: const Icon(Icons.shopping_cart_outlined),
                     title: LocaleKeys.purchases.tr(),

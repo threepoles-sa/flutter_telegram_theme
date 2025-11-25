@@ -31,6 +31,8 @@ import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:world_countries/world_countries.dart';
+import 'package:salon_template/helper/permission_helper.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 
 part 'financial_history_contracts_page.dart';
 part 'financial_history_incentives_page.dart';
@@ -57,7 +59,10 @@ class FinancialHistoryView extends StatefulWidget {
 class _FinancialHistoryViewState extends State<FinancialHistoryView> {
   final AppServices appServices = GetIt.I<AppServices>();
   late final User currentUser;
-  late final bool isAdmin = appServices.user?.role.isAdmin ?? false;
+  late final bool isAdmin = PermissionHelper.hasAnyPermission(<Object?>[
+    PermissionKey.viewTeamContracts,
+    PermissionKey.viewTeamIncentivesDeductions,
+  ]);
   final PageController pageController = PageController();
   final EasyRefreshController easyRefreshController = EasyRefreshController();
   final EasyRefreshController incentivesRefreshController =

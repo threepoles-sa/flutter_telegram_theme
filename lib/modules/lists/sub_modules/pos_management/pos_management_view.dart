@@ -31,6 +31,8 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:salon_template/helper/permission_helper.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 
 @RoutePage()
 class PosManagementView extends StatefulWidget {
@@ -369,7 +371,11 @@ class _PosManagementViewState extends State<PosManagementView> {
                           isShimmering: showShimmer,
                           connectionStatus: connectionStatus,
                           isConnected: device.isSelected,
-                          isSelectable: state.profile?.status.isActive ?? false,
+                          isSelectable:
+                              (state.profile?.status.isActive ?? false) &&
+                              PermissionHelper.hasPermission(
+                                PermissionKey.changeActivePosDevice,
+                              ),
                           onConnect: () async {
                             if (state.connectionStatus.value1.isLoading ||
                                 state.moduleStatus.isLoading) {

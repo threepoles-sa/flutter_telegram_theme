@@ -35,6 +35,8 @@ import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 import 'package:world_countries/world_countries.dart';
+import 'package:salon_template/helper/permission_helper.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 
 @RoutePage()
 class PurchaseDetailsView extends StatefulWidget {
@@ -486,17 +488,28 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                       ),
 
                       // Cancel button outline
-                      // Shows only if the user is not a specialist and the purchase is active.
-                      if (currentUser.role.isAdmin &&
-                          purchase.status.isCompleted)
+                      // Shows if the purchase is active, or if the purchase is completed
+                      // and the user has the delete-purchase permission.
+                      if ((PermissionHelper.canCancelPurchase &&
+                              purchase.status.isCompleted) ||
+                          purchase.status.isActive)
                         SafeArea(
                           top: false,
                           child: Padding(
                             padding: kScaffoldPadding,
                             child: ElevatedButton(
                               style: kRedElevatedOutlinedButtonTheme,
-                              onPressed: () {
+                              onPressed: () async {
                                 if (isFunctionActionAccessible()) {
+                                  // If the purchase is completed, ensure user has permission to delete
+                                  if (purchase.status.isCompleted &&
+                                      !PermissionHelper.checkPermissionWithDialog(
+                                        context: context,
+                                        permissionOrKey:
+                                            PermissionKey.cancelPurchase,
+                                      )) {
+                                    return;
+                                  }
                                   // Analytics: cancel button tap
                                   _eventSender?.addEvent(
                                     AnalyticsEvent(

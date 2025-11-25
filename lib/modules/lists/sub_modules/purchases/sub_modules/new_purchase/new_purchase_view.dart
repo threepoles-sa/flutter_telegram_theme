@@ -26,6 +26,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/new_purchase/cubit/new_purchase_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
@@ -86,6 +87,10 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
   late final User currentUser = appServices.user!;
 
   late final User salonOwner = User(name: salon.name, imgUrl: salon.imagePath);
+
+  late final bool createPurchaseForSelfOnly = !PermissionHelper.hasPermission(
+    PermissionKey.createPurchaseForAllUsers,
+  );
 
   // Controllers
   final PageController pageController = PageController(initialPage: 0);
@@ -193,7 +198,7 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                     salonId: salon.id,
                     apiBaseHelper: apiBaseHelper,
                   ),
-                  selectedBeneficiary: currentUser.role.isSpecialist
+                  selectedBeneficiary: createPurchaseForSelfOnly
                       ? currentUser
                       : null,
                 )..initModule();
@@ -359,7 +364,9 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                                               NewPurchaseState state,
                                             ) => InvoiceData(
                                               isUserSpecialist:
-                                                  currentUser.role.isSpecialist,
+                                                  createPurchaseForSelfOnly,
+                                              createPurchaseForSelfOnly:
+                                                  createPurchaseForSelfOnly,
                                               initialSupplierName:
                                                   state.selectedSupplier?.name,
                                               initialSupplierPhone: state

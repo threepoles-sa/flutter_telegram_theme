@@ -35,13 +35,12 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/salon_setup_helper.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/modules/new_reservation/widgets/time_picker_section.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/loading_indicator.dart';
-import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:salon_template/services/payment_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
@@ -57,6 +56,7 @@ import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/device_model.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
@@ -75,6 +75,7 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
+import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
@@ -240,9 +241,12 @@ class _NewReservationViewState extends State<NewReservationView>
                     .insertSalonData(
                       userPreferences:
                           GetIt.I<UserSettingsCubit>().state.userPreferences,
-                      currentSpecialistId: user.role.isSpecialist
-                          ? user.id
-                          : null,
+                      currentSpecialistId:
+                          PermissionHelper.hasPermission(
+                            PermissionKey.createAppointmentForAllUsers,
+                          )
+                          ? null
+                          : user.id,
                     )
                     .then(
                       (Either<String, NewReservationState> value) => value.fold(

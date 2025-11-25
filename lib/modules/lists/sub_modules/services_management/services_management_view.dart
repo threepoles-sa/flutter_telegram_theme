@@ -19,6 +19,8 @@ import 'package:salon_template/data/extensions/services_package_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/permission_helper.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
@@ -494,7 +496,9 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                     ),
 
                     // Add service button
-                    if (isUserSpecialist == false)
+                    if (PermissionHelper.hasPermission(
+                      PermissionKey.createService,
+                    ))
                       SafeArea(
                         top: false,
                         child: Container(

@@ -4,10 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/user.dart';
+import 'package:salon_template/helper/permission_helper.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
 import 'package:salon_template/modules/navigation_bar/custom_navbar_widget.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 
 @RoutePage()
 class NavigationBarView extends StatefulWidget {
@@ -32,12 +34,21 @@ class _NavigationBarViewState extends State<NavigationBarView> {
     final bool isAppointmentsManager =
         appServices.user?.role == UserRole.appointmentsManager;
 
-    // Build routes based on user role
+    // Check permissions
+    final bool canViewAppointments = PermissionHelper.hasPermission(
+      PermissionKey.viewAppointments,
+    );
+
+    final bool canViewPurchases = PermissionHelper.hasPermission(
+      PermissionKey.viewPurchases,
+    );
+
+    // Build routes based on user permissions/role
     final List<PageRouteInfo> routes = <PageRouteInfo>[
-      // Reservations - hidden for purchasesManager
-      if (!isPurchasesManager) const ReservationManagementBaseRoute(),
-      // Purchases - hidden for appointmentsManager
-      if (!isAppointmentsManager) const PurchasesManagementBaseRoute(),
+      // Reservations - shown if user has permission
+      if (canViewAppointments) const ReservationManagementBaseRoute(),
+      // Purchases - shown if user has permission
+      if (canViewPurchases) const PurchasesManagementBaseRoute(),
       const ReportsRoute(),
       ListsRoute(),
     ];

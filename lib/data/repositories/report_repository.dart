@@ -6,6 +6,7 @@ import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/data/translations/locale_keys.g.dart';
 import 'package:three_poles_core_app/data.dart';
 import 'package:three_poles_core_app/global.dart';

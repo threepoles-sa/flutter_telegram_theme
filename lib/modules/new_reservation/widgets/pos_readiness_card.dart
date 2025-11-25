@@ -2,17 +2,17 @@ part of '../new_reservation_view.dart';
 
 class PosReadinessCard extends StatelessWidget {
   final NewReservationState state;
-  final bool isCurrentUserAdmin;
 
   const PosReadinessCard({
     required this.state,
-    required this.isCurrentUserAdmin,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
+    final bool canViewPosDevices =
+        PermissionHelper.hasPermission(PermissionKey.viewPosDevices);
     final bool isCountrySupported = state.posProfile?.nearPayCountry != null;
     final bool isReady =
         state.posProfile?.status.isActive == true &&
@@ -109,10 +109,10 @@ class PosReadinessCard extends StatelessWidget {
                       _buildIssueChip(
                         context,
                         icon: Icons.account_circle,
-                        title: isCurrentUserAdmin
+                        title: canViewPosDevices
                             ? '${LocaleKeys.smart_pay_inactive_for_your_salon.tr()} ${LocaleKeys.click_here_to_activate.tr()}'
                             : LocaleKeys.smart_pay_inactive_for_your_salon.tr(),
-                        onTap: isCurrentUserAdmin
+                        onTap: canViewPosDevices
                             ? () => context.router.push(
                                 PosManagementRoute(
                                   deviceSelectionCallback:
@@ -179,7 +179,7 @@ class PosReadinessCard extends StatelessWidget {
                           context,
                           icon: Icons.devices,
                           title: LocaleKeys.this_device_not_activated.tr(),
-                          onTap: isCurrentUserAdmin
+                          onTap: canViewPosDevices
                               ? () => context.router.push(
                                   PosManagementRoute(
                                     deviceSelectionCallback:

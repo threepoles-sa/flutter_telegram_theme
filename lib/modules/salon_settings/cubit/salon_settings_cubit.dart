@@ -13,6 +13,7 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/language_helper.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
@@ -111,7 +112,7 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
   );
 
   void updateServicesOrderOption(ServicesOrderOption servicesOrderOption) =>
-      state.user.role.isSpecialist
+      !PermissionHelper.canEditSalonSettings
       ? emit(
           state.copyWith(
             userPreferences: state.userPreferences.copyWith(
@@ -249,7 +250,7 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
 
         // Update the [SalonSettings], if there is any change.
         if (userSettingsState.salonSettings != state.salonSettings &&
-            !state.user.role.isSpecialist)
+            PermissionHelper.canEditSalonSettings)
           _salonRepository
               .updateSalonSettings(state.salonSettings)
               .then(

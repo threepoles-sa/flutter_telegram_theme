@@ -110,7 +110,10 @@ class FilterSection extends StatelessWidget {
                             context,
                             PurchaseDataFilter(
                               sortBy: SortBy.newest,
-                              specialistsIds: user.role.isSpecialist
+                              specialistsIds:
+                                  PermissionHelper.hasPermission(
+                                    PermissionKey.viewAllPurchases,
+                                  )
                                   ? <String>[user.id ?? '']
                                   : <String>[],
                             ),

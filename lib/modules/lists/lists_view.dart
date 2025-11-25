@@ -17,6 +17,8 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/app_features_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/permission_helper.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
@@ -35,6 +37,7 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -55,8 +58,6 @@ class ListsView extends StatelessWidget {
   ListsView({super.key}) {
     user = appServices.user ?? kNullUser;
     salon = appServices.salon ?? kNullSalon;
-    isUserSpecialist = user.role.isSpecialist;
-    isUserAdmin = user.role.isAdmin;
     isSwitchUserEnable = appServices.authSettings?.isSwitchUserEnable ?? false;
   }
 
@@ -392,6 +393,9 @@ class ListsView extends StatelessWidget {
                             onTap: () =>
                                 appRouter.push(const AppSettingsRoute()),
                           ),
+                          if(PermissionHelper.hasPermission(
+                            PermissionKey.viewSalonSettings,
+                          ))
                           PatternGridTile(
                             icon: Icons.storefront_outlined,
                             title: LocaleKeys.salon_settings.tr(),
@@ -405,7 +409,9 @@ class ListsView extends StatelessWidget {
                             onTap: () => appRouter.push(const FeedbackRoute()),
                           ),
                           // Specialists management moved from Salon Settings
-                          if (!user.role.isSpecialist)
+                          if (PermissionHelper.hasPermission(
+                            PermissionKey.viewTeam,
+                          ))
                             PatternGridTile(
                               key: context.read<ListsCubit>().specialistsKey,
                               icon: Icons.person_add_alt_1_outlined,
