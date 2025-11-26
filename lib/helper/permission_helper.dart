@@ -238,13 +238,10 @@ class PermissionHelper {
   static bool get canViewPurchases => hasAnyPermission(<Object>[
     PermissionKey.viewPurchases,
     PermissionKey.viewAllPurchases,
-    PermissionKey.viewOwnPurchases,
   ]);
 
   static bool get canCreatePurchase =>
       hasPermission(PermissionKey.createPurchase);
-
-  static bool get canEditPurchase => hasPermission(PermissionKey.editPurchase);
 
   static bool get canCancelPurchase =>
       hasPermission(PermissionKey.cancelPurchase);
@@ -269,9 +266,6 @@ class PermissionHelper {
       hasPermission(PermissionKey.createService);
 
   static bool get canEditService => hasPermission(PermissionKey.editService);
-
-  static bool get canDeleteService =>
-      hasPermission(PermissionKey.deleteService);
 
   // ===== Settings Permissions =====
   static bool get canEditSalonSettings =>
