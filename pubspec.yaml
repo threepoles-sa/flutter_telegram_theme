@@ -102,12 +102,13 @@ dependencies:
       url: https://github.com/vithanichandresh/flutter-otp-autofill.git
       ref: 4d3398dc91bfc8f4204f5d4011baafa292818dc1
   lottie: ^3.3.1
+  quick_actions: ^1.1.0
   skeletonizer: ^2.0.1
   gap: ^3.0.1
   country_picker:
     git:
       url: https://github.com/AHED200/flutter_country_picker.git
-      ref: 52cdf873103759f84abe043c33a59bc31efc2d85
+      ref: fix/ar
   simple_animations: ^5.2.0
   page_view_dot_indicator: ^2.3.0
   scrollable_positioned_list: ^0.3.8
@@ -166,7 +167,7 @@ dev_dependencies:
   auto_route_generator: ^10.2.3
   freezed: ^3.0.6
   envied_generator: ^1.0.0
-  source_gen: ^2.0.0
+  source_gen: ^4.1.1
   logger: ^2.5.0
   flutter_launcher_icons: ^0.14.4
   pretty_dio_logger: ^1.4.0

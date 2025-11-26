@@ -178,6 +178,16 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
   void selectPaymentMethod(PaymentMethod paymentMethod) =>
       emit(state.copyWith(paymentMethod: paymentMethod, cash: 0, credit: 0));
 
+  /// Change payment method with specific cash and credit values.
+  /// This is useful when switching payment methods and preserving values.
+  void selectPaymentMethodWithValues({
+    required PaymentMethod paymentMethod,
+    required double cash,
+    required double credit,
+  }) => emit(
+    state.copyWith(paymentMethod: paymentMethod, cash: cash, credit: credit),
+  );
+
   void updateCash(double cash) => emit(state.copyWith(cash: cash));
 
   void updateCredit(double credit) => emit(state.copyWith(credit: credit));
