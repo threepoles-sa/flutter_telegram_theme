@@ -35,6 +35,7 @@ import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/services/app_update_service.dart';
 import 'package:salon_template/services/event_providers/mixpanel_provider.dart';
 import 'package:salon_template/services/event_providers/posthog_provider.dart';
+import 'package:salon_template/services/quick_actions_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
@@ -828,6 +829,12 @@ class _IntroViewState extends State<IntroView>
         eventSender: eventSender,
         appServices: appServices,
       );
+
+      // Step 10: Initialize Quick Actions after a short delay (After navigation)
+      Future<void>.delayed(const Duration(milliseconds: 200), () {
+        // Initialize Quick Actions for home screen shortcuts
+        QuickActionsService.instance.initialize();
+      });
     } catch (e, s) {
       logger.e('Error occurred while loading data', error: e, stackTrace: s);
     }
