@@ -273,8 +273,14 @@ class FilterSection extends StatelessWidget {
                                             );
                                             appRouter.maybePop(true);
                                           },
-                                          child: Text(
-                                            LocaleKeys.show_results.tr(),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            alignment: Alignment.center,
+                                            child: Text(
+                                              LocaleKeys.show_results.tr(),
+                                              maxLines: 1,
+                                              softWrap: false,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -288,16 +294,22 @@ class FilterSection extends StatelessWidget {
                                             () => sortBy = SortBy.newest,
                                           ),
                                           style: kElevatedOutlinedButtonTheme,
-                                          child: Text(
-                                            LocaleKeys.reset.tr(),
-                                            style: elevatedButtonStyle
-                                                ?.textStyle
-                                                ?.resolve(
-                                                  WidgetState.values.toSet(),
-                                                )
-                                                ?.copyWith(
-                                                  color: kDarkWhiteColor500,
-                                                ),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            alignment: Alignment.center,
+                                            child: Text(
+                                              LocaleKeys.reset.tr(),
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              style: elevatedButtonStyle
+                                                  ?.textStyle
+                                                  ?.resolve(
+                                                    WidgetState.values.toSet(),
+                                                  )
+                                                  ?.copyWith(
+                                                    color: kDarkWhiteColor500,
+                                                  ),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -575,16 +587,22 @@ class FilterSection extends StatelessWidget {
                                             });
                                           },
                                           style: kElevatedOutlinedButtonTheme,
-                                          child: Text(
-                                            LocaleKeys.reset.tr(),
-                                            style: elevatedButtonStyle
-                                                ?.textStyle
-                                                ?.resolve(
-                                                  WidgetState.values.toSet(),
-                                                )
-                                                ?.copyWith(
-                                                  color: kDarkWhiteColor500,
-                                                ),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            alignment: Alignment.center,
+                                            child: Text(
+                                              LocaleKeys.reset.tr(),
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              style: elevatedButtonStyle
+                                                  ?.textStyle
+                                                  ?.resolve(
+                                                    WidgetState.values.toSet(),
+                                                  )
+                                                  ?.copyWith(
+                                                    color: kDarkWhiteColor500,
+                                                  ),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -737,16 +755,22 @@ class FilterSection extends StatelessWidget {
                                             });
                                           },
                                           style: kElevatedOutlinedButtonTheme,
-                                          child: Text(
-                                            LocaleKeys.reset.tr(),
-                                            style: elevatedButtonStyle
-                                                ?.textStyle
-                                                ?.resolve(
-                                                  WidgetState.values.toSet(),
-                                                )
-                                                ?.copyWith(
-                                                  color: kDarkWhiteColor500,
-                                                ),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            alignment: Alignment.center,
+                                            child: Text(
+                                              LocaleKeys.reset.tr(),
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              style: elevatedButtonStyle
+                                                  ?.textStyle
+                                                  ?.resolve(
+                                                    WidgetState.values.toSet(),
+                                                  )
+                                                  ?.copyWith(
+                                                    color: kDarkWhiteColor500,
+                                                  ),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -781,6 +805,9 @@ class FilterSection extends StatelessWidget {
                       )) {
                         return;
                       }
+                      final List<User> specialists = state.specialists
+                          .where((User specialist) => !specialist.role.isAdmin)
+                          .toList();
                       List<String> selectedSpecialistsIds = filterData
                           .specialistsIds
                           .toList();
@@ -798,11 +825,11 @@ class FilterSection extends StatelessWidget {
                                   // Specialists list
                                   Expanded(
                                     child: ListView.builder(
-                                      itemCount: state.specialists.length,
+                                      itemCount: specialists.length,
                                       itemBuilder:
                                           (BuildContext context, int i) {
                                             final User specialist =
-                                                state.specialists[i];
+                                                specialists[i];
                                             final bool isSelected =
                                                 selectedSpecialistsIds.contains(
                                                   specialist.id,
@@ -902,16 +929,23 @@ class FilterSection extends StatelessWidget {
                                               });
                                             },
                                             style: kElevatedOutlinedButtonTheme,
-                                            child: Text(
-                                              LocaleKeys.reset.tr(),
-                                              style: elevatedButtonStyle
-                                                  ?.textStyle
-                                                  ?.resolve(
-                                                    WidgetState.values.toSet(),
-                                                  )
-                                                  ?.copyWith(
-                                                    color: kDarkWhiteColor500,
-                                                  ),
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.center,
+                                              child: Text(
+                                                LocaleKeys.reset.tr(),
+                                                maxLines: 1,
+                                                softWrap: false,
+                                                style: elevatedButtonStyle
+                                                    ?.textStyle
+                                                    ?.resolve(
+                                                      WidgetState.values
+                                                          .toSet(),
+                                                    )
+                                                    ?.copyWith(
+                                                      color: kDarkWhiteColor500,
+                                                    ),
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -1121,25 +1155,52 @@ class FilterSection extends StatelessWidget {
                               ), // Confirm button
                               SafeArea(
                                 top: false,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 18.0,
-                                  ),
-                                  child: ElevatedButton(
-                                    child: Text(LocaleKeys.show_results.tr()),
-                                    onPressed: () {
-                                      appRouter.maybePop();
-                                      // First, update the local filter data.
-                                      updateFilter(
-                                        context,
-                                        filterData.copyWith(
-                                          servicesIds: selectedService,
-                                          servicesPackageIds:
-                                              selectedServicesPackages,
+                                child: Row(
+                                  spacing: 20,
+                                  children: <Widget>[
+                                    Expanded(
+                                      flex: 4,
+                                      child: ElevatedButton(
+                                        onPressed: () {
+                                          appRouter.maybePop();
+                                          // First, update the local filter data.
+                                          updateFilter(
+                                            context,
+                                            filterData.copyWith(
+                                              servicesIds: selectedService,
+                                              servicesPackageIds:
+                                                  selectedServicesPackages,
+                                            ),
+                                          );
+                                        },
+                                        child: Text(
+                                          LocaleKeys.show_results.tr(),
                                         ),
-                                      );
-                                    },
-                                  ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 2,
+                                      child: ElevatedButton(
+                                        onPressed: () {
+                                          setState(() {
+                                            selectedService.clear();
+                                            selectedServicesPackages.clear();
+                                          });
+                                        },
+                                        style: kElevatedOutlinedButtonTheme,
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment: Alignment.center,
+                                          child: Text(
+                                            LocaleKeys.reset.tr(),
+                                            maxLines: 1,
+                                            softWrap: false,
+                                            style: textTheme.bodyLarge,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],

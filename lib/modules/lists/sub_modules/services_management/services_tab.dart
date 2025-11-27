@@ -158,7 +158,7 @@ class ServicesTab extends StatelessWidget {
                     Flexible(
                       child: CustomListTile(
                         selectable: false,
-                        padding: cardPadding,
+                        margin: cardPadding,
                         title: ConstrainedBox(
                           constraints: titleConstraints,
                           child: Text(
@@ -275,7 +275,7 @@ class ServicesTab extends StatelessWidget {
             (Service service) => CustomListTile(
               key: ValueKey('service_${service.id}'),
               selectable: false,
-              padding: cardPadding,
+              margin: cardPadding,
               title: ConstrainedBox(
                 constraints: titleConstraints,
                 child: Text(
@@ -412,7 +412,7 @@ class ServicesTab extends StatelessWidget {
             return CustomListTile(
               key: ValueKey('placeholder_$serviceKey'),
               selectable: false,
-              padding: cardPadding,
+              margin: cardPadding,
               title: Text(
                 serviceName,
                 style: textTheme.titleMedium,
@@ -539,7 +539,7 @@ class ServicesTab extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 8.0),
                   child: CustomListTile(
                     selectable: false,
-                    padding: cardPadding,
+                    margin: cardPadding,
                     title: Text(
                       serviceName,
                       style: textTheme.titleMedium,

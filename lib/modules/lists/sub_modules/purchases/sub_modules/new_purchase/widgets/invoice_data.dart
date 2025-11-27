@@ -584,7 +584,12 @@ class _InvoiceDataState extends State<InvoiceData>
                               focusNode: widget.supplierPhoneFocusNode,
                               textInputAction: TextInputAction.next,
                               keyboardType: TextInputType.phone,
-                              inputFormatters: kPhoneNumberFormatter,
+                              inputFormatters: <TextInputFormatter>[
+                                ...kPhoneNumberFormatter,
+                                PhonePasteFormatter(
+                                  dialCode: state.selectedCountry.phoneCode,
+                                ),
+                              ],
                               validator: (String? value) =>
                                   FormValidator.phoneNumber(
                                     length:

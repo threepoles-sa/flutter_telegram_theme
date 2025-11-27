@@ -11,6 +11,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_repository.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/cubit/subscriptions_cubit.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
@@ -71,8 +72,8 @@ class OtpCubit extends Cubit<OtpState> {
       AnalyticsEvent(
         shareekEventTags.otpValidationAttempt,
         properties: <String, dynamic>{
-          'dialCode': dialCode,
-          'phoneNumber': phoneNumber,
+          'dial_code': dialCode,
+          'phone_number': phoneNumber,
           'verificationPurpose': verificationPurpose.name,
         },
       ),
@@ -289,9 +290,10 @@ class OtpCubit extends Cubit<OtpState> {
               ? ShareekEventTags.instance.otpValidationSuccess
               : ShareekEventTags.instance.otpValidationSuccess,
           properties: <String, dynamic>{
-            'dialCode': dialCode,
-            'phoneNumber': phoneNumber,
+            'dial_code': dialCode,
+            'phone_number': phoneNumber,
             'verificationPurpose': verificationPurpose.name,
+            'screen_name': globalAppRouter.current.name,
             if (errorMessage.isNotEmpty) 'error': errorMessage,
           },
         ),
@@ -303,8 +305,8 @@ class OtpCubit extends Cubit<OtpState> {
         AnalyticsEvent(
           ShareekEventTags.instance.loginFailed,
           properties: <String, dynamic>{
-            'dialCode': dialCode,
-            'phoneNumber': phoneNumber,
+            'dial_code': dialCode,
+            'phone_number': phoneNumber,
             'verificationPurpose': verificationPurpose.name,
             'error': error.toString(),
           },

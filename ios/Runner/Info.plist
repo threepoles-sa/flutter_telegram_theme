@@ -18,6 +18,11 @@
 		<array>
 			<string>en</string>
 			<string>ar</string>
+			<string>fr</string>
+			<string>ceb</string>
+			<string>tl</string>
+			<string>tr</string>
+			<string>ur</string>
 		</array>
 		<key>CFBundleName</key>
 		<string>salon_template</string>

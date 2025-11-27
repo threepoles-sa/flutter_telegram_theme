@@ -208,6 +208,7 @@ class AppRouter extends RootStackRouter {
         AutoRoute(
           page: NewPurchaseRoute.page,
           path: DeepLinks.newPurchase,
+          restorationId: (RouteMatch route) => route.name,
           guards: <AutoRouteGuard>[SubscriptionGuard()],
         ),
 

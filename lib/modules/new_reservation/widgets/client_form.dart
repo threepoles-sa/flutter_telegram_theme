@@ -49,6 +49,7 @@ class _ClientFormState extends State<ClientForm> {
                 previous.selectedCountry != current.selectedCountry ||
                 previous.clients != current.clients ||
                 previous.client != current.client ||
+                previous.isSearchingClients != current.isSearchingClients ||
                 previous.isClintDataEnabled != current.isClintDataEnabled,
         builder: (BuildContext context, NewReservationState state) {
           final intl_countries.Country? selectedCountrySettings =
@@ -66,12 +67,12 @@ class _ClientFormState extends State<ClientForm> {
                 enabled: !isLoading,
                 suggestions: state.clients,
                 keyboardType: TextInputType.text,
-                textInputAction: TextInputAction.done,
+                textInputAction: TextInputAction.next,
                 controller: widget.clientNameController,
-                textChanged: (String value) =>
-                    _newReservationCubit.setClientName(value),
-                onEditingComplete: () =>
-                    widget.clientPhoneFocusNode.requestFocus(),
+                textChanged: (String value) => _newReservationCubit.searchClientsByName(value),
+                onEditingComplete: () => FocusScope.of(
+                  context,
+                ).requestFocus(widget.clientPhoneFocusNode),
                 itemSorter: (Client? a, Client? b) => a?.name == b?.name
                     ? 0
                     : (a?.name?.length ?? 0) > (b?.name?.length ?? 0)
@@ -138,17 +139,26 @@ class _ClientFormState extends State<ClientForm> {
                     style: fieldLabelTextStyle,
                   ),
                 ),
-                suffixWidget: state.client?.name?.isNotEmpty ?? false
-                    ? GestureDetector(
-                        onTap: () {
-                          if (!state.requestStatus.isLoading) {
-                            widget.clientNameController.clear();
-                            _newReservationCubit.setClientName('');
-                          }
-                        },
-                        child: const ClearWidget(),
-                      )
-                    : kEmptyIcon,
+                suffixWidget: AnimatedSlidingSwitcher(
+                  child: state.isSearchingClients
+                      ? LoadingAnimationWidget.fourRotatingDots(
+                          key: ValueKey('loading_indicator'),
+                          size: 20,
+                          color: context.appTheme.primaryColor,
+                        )
+                      : state.client?.name?.isNotEmpty ?? false
+                      ? GestureDetector(
+                          key: const ValueKey('clear_name_button'),
+                          onTap: () {
+                            if (!state.requestStatus.isLoading) {
+                              widget.clientNameController.clear();
+                              _newReservationCubit.setClientName('');
+                            }
+                          },
+                          child: const ClearWidget(),
+                        )
+                      : kEmptyIcon,
+                ),
               ),
 
               // Phone number
@@ -163,8 +173,9 @@ class _ClientFormState extends State<ClientForm> {
                   controller: widget.clientPhoneController,
                   errorTextDirection: context.isRtl ? TextDirection.rtl : null,
                   suggestions: state.clients,
-                  textChanged: (String value) =>
-                      _newReservationCubit.setClientPhoneNumber(value),
+                  textChanged: (String value) {
+                    _newReservationCubit.searchClientsByPhone(value);
+                  },
                   focusNode: widget.clientPhoneFocusNode,
                   textInputAction: TextInputAction.done,
                   keyboardType: TextInputType.phone,
@@ -192,9 +203,7 @@ class _ClientFormState extends State<ClientForm> {
                         CountryParser.tryParsePhoneCode(value?.dialCode ?? '');
 
                     if (extractedCountry != null) {
-                      _newReservationCubit.setClientDialCode(
-                        extractedCountry,
-                      );
+                      _newReservationCubit.setClientDialCode(extractedCountry);
                     }
 
                     _newReservationCubit.setClient(value);
@@ -279,8 +288,9 @@ class _ClientFormState extends State<ClientForm> {
                                       .favoriteCountries,
                                   selectedCountry: state.selectedCountry,
                                   onSelectCountry: (Country country) {
-                                    _newReservationCubit
-                                        .setClientDialCode(country);
+                                    _newReservationCubit.setClientDialCode(
+                                      country,
+                                    );
                                     CountryPreferencesService.instance
                                         .moveToTop(country.countryCode);
                                   },
@@ -296,18 +306,26 @@ class _ClientFormState extends State<ClientForm> {
                       ),
                     ),
                   ),
-                  suffixWidget: state.client?.phoneNumber?.isNotEmpty ?? false
-                      ? GestureDetector(
-                          onTap: () {
-                            if (!state.requestStatus.isLoading) {
-                              widget.clientPhoneController.clear();
-                              _newReservationCubit
-                                  .setClientPhoneNumber('');
-                            }
-                          },
-                          child: const ClearWidget(),
-                        )
-                      : kEmptyIcon,
+                  suffixWidget: AnimatedSlidingSwitcher(
+                    child: state.isSearchingClients
+                        ? LoadingAnimationWidget.fourRotatingDots(
+                            key: ValueKey('loading_indicator'),
+                            size: 20,
+                            color: context.appTheme.primaryColor,
+                          )
+                        : state.client?.phoneNumber?.isNotEmpty ?? false
+                        ? GestureDetector(
+                            key: const ValueKey('clear_phone_button'),
+                            onTap: () {
+                              if (!state.requestStatus.isLoading) {
+                                widget.clientPhoneController.clear();
+                                _newReservationCubit.setClientPhoneNumber('');
+                              }
+                            },
+                            child: const ClearWidget(),
+                          )
+                        : kEmptyIcon,
+                  ),
                 ),
               ),
             ],

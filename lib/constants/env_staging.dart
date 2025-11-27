@@ -35,6 +35,9 @@ final class EnvStaging {
   @EnviedField(varName: 'POSTHOG_HOST')
   static String postHogHost = _EnvStaging.postHogHost;
 
+  @EnviedField(varName: 'MIXPANEL_TOKEN')
+  static String mixpanelToken = _EnvStaging.mixpanelToken;
+
   // Feedback Environment
   @EnviedField(varName: 'FEEDBACK_API_URL')
   static String feedbackApiUrl = _EnvStaging.feedbackApiUrl;

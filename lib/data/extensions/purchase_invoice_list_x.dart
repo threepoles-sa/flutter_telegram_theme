@@ -1,10 +1,10 @@
 import 'package:collection/collection.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/purchase_data_filter.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
 extension PurchasesInvoiceListX on List<Purchase> {
   /// This method responsible to return list separated based on their start time.
@@ -15,8 +15,9 @@ extension PurchasesInvoiceListX on List<Purchase> {
 
     for (int index = 0; index < length; index++) {
       final Purchase currentPurchase = this[index];
-      final String currentDay =
-          DateTimeUtils.formatDate(currentPurchase.boughtAt);
+      final String currentDay = DateTimeUtils.formatDate(
+        currentPurchase.boughtAt,
+      );
 
       // Insert purchase to their start time
       if (daysGroups.containsKey(currentDay)) {
@@ -35,17 +36,14 @@ extension PurchasesInvoiceListX on List<Purchase> {
 
       // Sort map entries based on the [sortBy] type.
       daysGroups = Map<String, List<Purchase>>.fromEntries(
-        daysGroups.entries.toList()
-          ..sort(
-            (
-              MapEntry<String, List<Purchase>> a,
-              MapEntry<String, List<Purchase>> b,
-            ) =>
-                sortBy.isNewest
-                    ? b.value.first.createdAt.compareTo(a.value.first.createdAt)
-                    : a.value.first.createdAt
-                        .compareTo(b.value.first.createdAt),
-          ),
+        daysGroups.entries.toList()..sort(
+          (
+            MapEntry<String, List<Purchase>> a,
+            MapEntry<String, List<Purchase>> b,
+          ) => sortBy.isNewest
+              ? b.value.first.createdAt.compareTo(a.value.first.createdAt)
+              : a.value.first.createdAt.compareTo(b.value.first.createdAt),
+        ),
       );
     }
 
@@ -53,9 +51,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
   }
 
   /// Filter list based on payment method
-  List<Purchase> paymentMethodsFilter(
-    List<PaymentMethod> paymentMethods,
-  ) =>
+  List<Purchase> paymentMethodsFilter(List<PaymentMethod> paymentMethods) =>
       where(
         (Purchase purchase) => paymentMethods
             .where(
@@ -69,12 +65,11 @@ extension PurchasesInvoiceListX on List<Purchase> {
   List<Purchase> userFilter({
     required List<String> specialistsIds,
     String? salonId = '',
-  }) =>
-      where(
-        (Purchase purchase) =>
-            specialistsIds.any((String id) => id == purchase.beneficiaryId) ||
-            purchase.beneficiaryId == salonId,
-      ).toList();
+  }) => where(
+    (Purchase purchase) =>
+        specialistsIds.any((String id) => id == purchase.beneficiaryId) ||
+        purchase.beneficiaryId == salonId,
+  ).toList();
 
   /// Get details of total income of specialists
   /// Key is the specialist
@@ -90,7 +85,8 @@ extension PurchasesInvoiceListX on List<Purchase> {
         ? forEach((Purchase purchase) {
             if (!purchase.status.isCanceled) {
               // Get the specialist of the purchase
-              final dynamic user = specialistList.firstWhereOrNull(
+              final dynamic user =
+                  specialistList.firstWhereOrNull(
                     (User specialist) =>
                         specialist.id == purchase.beneficiaryId,
                   ) ??
@@ -107,7 +103,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
                 // Add total income from credit
                 specialistDetails[user]!['credit'] =
                     specialistDetails[user]!['credit']! +
-                        purchase.totalPriceCredit;
+                    purchase.totalPriceCredit;
 
                 // Add total income from credit
                 specialistDetails[user]!['cash'] =
@@ -126,10 +122,10 @@ extension PurchasesInvoiceListX on List<Purchase> {
             (User specialist) =>
                 //If the purchase filter is empty, will insert all specialist with 0 income
                 specialistDetails[specialist] = <String, double>{
-              'total': 0,
-              'credit': 0,
-              'cash': 0,
-            },
+                  'total': 0,
+                  'credit': 0,
+                  'cash': 0,
+                },
           );
 
     // Add specialists who didn't have any purchases in the purchase list
@@ -152,8 +148,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
       (
         MapEntry<dynamic, Map<String, double>> a,
         MapEntry<dynamic, Map<String, double>> b,
-      ) =>
-          (b.value['total']?.toInt() ?? 0) - (a.value['total']?.toInt() ?? 1),
+      ) => (b.value['total']?.toInt() ?? 0) - (a.value['total']?.toInt() ?? 1),
     );
 
     return Map<dynamic, Map<String, double>>.fromEntries(values);
@@ -163,52 +158,41 @@ extension PurchasesInvoiceListX on List<Purchase> {
   /// It returns list of purchases that match the filter data.
   /// The relation between the filters is AND.
   ///
-  List<Purchase> filterBy({
-    required PurchaseDataFilter filterData,
-  }) =>
-      where(
-        (Purchase purchase) =>
-            (filterData.statuses.isEmpty ||
-                filterData.statuses.contains(purchase.status)) &&
-            (filterData.paymentMethods.isEmpty ||
-                filterData.paymentMethods.contains(purchase.paymentMethod)) &&
-            (filterData.specialistsIds.isEmpty ||
-                filterData.specialistsIds.any(
-                  (String id) => purchase.beneficiaryId == id,
-                )) &&
-            (filterData.categories.isEmpty ||
-                filterData.categories.contains(purchase.category)) &&
-            (filterData.startDate == null && filterData.endDate == null ||
-                purchase.boughtAt.isAfter(
-                      filterData.startDate!.subtract(const Duration(days: 1)),
-                    ) &&
-                    purchase.boughtAt.isBefore(
-                      filterData.endDate!.add(const Duration(days: 1)),
-                    )),
-      ).toList();
+  List<Purchase> filterBy({required PurchaseDataFilter filterData}) => where(
+    (Purchase purchase) =>
+        (filterData.statuses.isEmpty ||
+            filterData.statuses.contains(purchase.status)) &&
+        (filterData.paymentMethods.isEmpty ||
+            filterData.paymentMethods.contains(purchase.paymentMethod)) &&
+        (filterData.specialistsIds.isEmpty ||
+            filterData.specialistsIds.any(
+              (String id) => purchase.beneficiaryId == id,
+            )) &&
+        (filterData.categories.isEmpty ||
+            filterData.categories.contains(purchase.category)) &&
+        (filterData.startDate == null && filterData.endDate == null ||
+            purchase.boughtAt.isAfter(
+                  filterData.startDate!.subtract(const Duration(days: 1)),
+                ) &&
+                purchase.boughtAt.isBefore(
+                  filterData.endDate!.add(const Duration(days: 1)),
+                )),
+  ).toList();
 
   /// Sort the purchases based on the [SortBy] type.
   void sortPurchases(SortBy sortBy) {
     switch (sortBy) {
       case SortBy.newest:
-        sort(
-          (Purchase a, Purchase b) => b.createdAt.compareTo(a.createdAt),
-        );
+        sort((Purchase a, Purchase b) => b.createdAt.compareTo(a.createdAt));
         break;
       case SortBy.oldest:
-        sort(
-          (Purchase a, Purchase b) => a.createdAt.compareTo(b.createdAt),
-        );
+        sort((Purchase a, Purchase b) => a.createdAt.compareTo(b.createdAt));
         break;
       case SortBy.highest:
-        sort(
-          (Purchase a, Purchase b) => b.totalPrice.compareTo(a.totalPrice),
-        );
+        sort((Purchase a, Purchase b) => b.totalPrice.compareTo(a.totalPrice));
         break;
       case SortBy.lowest:
-        sort(
-          (Purchase a, Purchase b) => a.totalPrice.compareTo(b.totalPrice),
-        );
+        sort((Purchase a, Purchase b) => a.totalPrice.compareTo(b.totalPrice));
         break;
 
       default:

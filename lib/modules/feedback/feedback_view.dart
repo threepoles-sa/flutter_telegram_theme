@@ -480,6 +480,7 @@ class _FeedbackViewState extends State<FeedbackView> {
                         readyText: LocaleKeys.refreshing.tr(),
                         processingText: LocaleKeys.refreshing.tr(),
                         processedText: LocaleKeys.refreshed_successfully.tr(),
+                        failedText: LocaleKeys.failed_refreshed.tr(),
                       ),
                       childBuilder:
                           (BuildContext context, ScrollPhysics physics) =>

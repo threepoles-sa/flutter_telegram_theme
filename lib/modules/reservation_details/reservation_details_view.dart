@@ -262,7 +262,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     }
 
     // Show the unified payment sheet used in new_reservation_helpers
-    final Tuple4<PaymentMethod, double, double, bool>?
+    final Tuple5<PaymentMethod, double, double, bool, bool>?
     result = await CustomBottomSheet.showPaymentSheet(
       context: context,
       currency: currency,
@@ -274,7 +274,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
       onConfirm:
           (
             BuildContext sheetContext,
-            Tuple4<PaymentMethod, double, double, bool> result,
+            Tuple5<PaymentMethod, double, double, bool, bool> result,
           ) async {
             // Use a completer to control sheet closing and return flow result
             final Completer<bool> flowCompleter = Completer<bool>();
@@ -294,6 +294,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
             final double cash = result.value2;
             final double credit = result.value3;
             final bool useNearpay = result.value4;
+            final bool isRetrying = result.value5;
 
             // Update reservation payment details in cubit
             cubit.changePaymentMethod(selectedPaymentMethod);
@@ -323,6 +324,21 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                       Future<void>.delayed(const Duration(seconds: 2), () {
                         if (!flowCompleter.isCompleted) {
                           flowCompleter.complete(false);
+                        }
+
+                        if (context.mounted) {
+                          PaymentRetryBottomSheet.show(
+                            context: context,
+                            reservation: reservation,
+                            errorMessage: LocaleKeys.payment_was_not_completed
+                                .tr(),
+                            onSuccess: () {
+                              context.showSuccessSnackBar(
+                                message: LocaleKeys.reservation_confirmed.tr(),
+                              );
+                              widget.onReservationUpdated?.call(reservation);
+                            },
+                          );
                         }
                       });
                     },
@@ -378,20 +394,6 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                       if (!flowCompleter.isCompleted) {
                         flowCompleter.complete(false);
                       }
-
-                      if (context.mounted) {
-                        PaymentRetryBottomSheet.show(
-                          context: context,
-                          reservation: reservation,
-                          errorMessage: message,
-                          onSuccess: () {
-                            context.showSuccessSnackBar(
-                              message: LocaleKeys.reservation_confirmed.tr(),
-                            );
-                            widget.onReservationUpdated?.call(reservation);
-                          },
-                        );
-                      }
                     },
                   );
                 } else {
@@ -438,7 +440,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     width: 280,
     child: CustomListTile(
       selectable: false,
-      padding: EdgeInsets.zero,
+      margin: EdgeInsets.zero,
       elevation: 0,
       leadingHeight: 80,
       trailingMargin: 0,
@@ -706,16 +708,30 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                   // Reservation date and time
                                   SimpleTableRow(
                                     title: LocaleKeys.reservation_date.tr(),
-                                    value:
-                                        '${reservation.startTime.getDayName(languageCode)} ${reservation.startTime.formatDate(dateFormat: dateFormat)} | ${reservation.startTime.formatDateToTime(timeFormat: timeFormat)}',
+                                    valueWidget: Flexible(
+                                      child: Text(
+                                        '${reservation.startTime.formatDateWithRelativeInfoForDetails(dateFormat: dateFormat, languageCode: languageCode)} | ${reservation.startTime.formatDateToTime(timeFormat: timeFormat)}',
+                                        softWrap: true,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        textAlign: TextAlign.end,
+                                      ),
+                                    ),
                                     isDark: true,
                                   ),
 
                                   // Created at
                                   SimpleTableRow(
                                     title: LocaleKeys.created_at.tr(),
-                                    value:
-                                        '${reservation.startTime.getDayName(languageCode)} ${reservation.timeCreated.formatDate(dateFormat: dateFormat)} | ${reservation.timeCreated.formatDateToTime(timeFormat: timeFormat)}',
+                                    valueWidget: Flexible(
+                                      child: Text(
+                                        '${reservation.timeCreated.formatDateWithRelativeInfoForDetails(dateFormat: dateFormat, languageCode: languageCode)} | ${reservation.timeCreated.formatDateToTime(timeFormat: timeFormat)}',
+                                        softWrap: true,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        textAlign: TextAlign.end,
+                                      ),
+                                    ),
                                   ),
 
                                   // Reservation status

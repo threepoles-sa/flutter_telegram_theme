@@ -22,7 +22,7 @@ final class Endpoints {
   static const String salonPath = '$salons/path';
   static const String salonPathCheck = '$salons/path/check';
 
-  static const String customers = '/customers';
+  static const String customers = '/salons/customers';
   static const String contract = '/salon_contracts';
   static const String salonContracts = '/salonContracts';
   static const String deactivateContract = '$salonContracts/deactivate';
@@ -100,6 +100,7 @@ final class Endpoints {
       '$financialReport/financialManagement/topSpecialists';
 
   static const String termsPage = '/sections/pages/terms';
+  static const String whatsNew = '/sections/pages/whats_new';
   static const String helpCenterPage = 'help_center_page';
 
   static const String referralCodes = '/referralCodes';
