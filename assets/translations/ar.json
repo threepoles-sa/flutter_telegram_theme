@@ -1225,7 +1225,27 @@
       "no_messages_title": "لا توجد رسائل بعد",
       "no_messages_subtitle": "أرسل رسالة لبدء المحادثة",
       "date_today": "اليوم",
-      "date_yesterday": "أمس"
+      "date_yesterday": "أمس",
+      "syncing": "مزامنة الرسائل..."
+    },
+    "media_picker": {
+      "contact": "جهة اتصال",
+      "location": "الموقع",
+      "camera": "الكاميرا",
+      "gallery": "المعرض",
+      "audio": "صوت",
+      "document": "مستند"
+    },
+    "media_preview": {
+      "add_caption": "أضف تعليقًا...",
+      "send": "إرسال",
+      "crop": "قص",
+      "edit": "تعديل"
+    },
+    "audio_recorder": {
+      "recording": "جارٍ التسجيل",
+      "preview": "معاينة",
+      "tap_to_record": "اضغط على الميكروفون للتسجيل"
     },
     "bot_config": {
       "title": "إعدادات روبوت واتساب",

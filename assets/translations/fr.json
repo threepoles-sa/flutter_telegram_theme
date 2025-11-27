@@ -1205,7 +1205,27 @@
       "no_messages_title": "Aucun message pour l'instant",
       "no_messages_subtitle": "Envoyez un message pour démarrer la conversation",
       "date_today": "Aujourd'hui",
-      "date_yesterday": "Hier"
+      "date_yesterday": "Hier",
+      "syncing": "Synchronisation des messages..."
+    },
+    "media_picker": {
+      "contact": "Contact",
+      "location": "Localisation",
+      "camera": "Caméra",
+      "gallery": "Galerie",
+      "audio": "Audio",
+      "document": "Document"
+    },
+    "media_preview": {
+      "add_caption": "Ajouter une légende...",
+      "send": "Envoyer",
+      "crop": "Rogner",
+      "edit": "Modifier"
+    },
+    "audio_recorder": {
+      "recording": "Enregistrement",
+      "preview": "Aperçu",
+      "tap_to_record": "Touchez le micro pour enregistrer"
     },
     "bot_config": {
       "title": "Configuration du bot WhatsApp",

@@ -39,7 +39,7 @@ dependencies:
   easy_localization_loader: ^2.0.1
   awesome_notifications_core: ^0.10.0
   awesome_notifications: ^0.10.1
-  file_picker: ^8.0.3
+  file_picker: ^10.3.7
   flutter_udid: ^4.0.0
   dart_geohash: ^2.1.0
   hijri: ^3.0.0

@@ -1205,7 +1205,27 @@
       "no_messages_title": "Walang mensahe pa",
       "no_messages_subtitle": "Magpadala ng mensahe upang simulan ang pag-uusap",
       "date_today": "Ngayon",
-      "date_yesterday": "Kahapon"
+      "date_yesterday": "Kahapon",
+      "syncing": "Sinusinkronisa ang mga mensahe..."
+    },
+    "media_picker": {
+      "contact": "Kontakt",
+      "location": "Lokasyon",
+      "camera": "Kamera",
+      "gallery": "Galerya",
+      "audio": "Audio",
+      "document": "Dokumento"
+    },
+    "media_preview": {
+      "add_caption": "Magdagdag ng caption...",
+      "send": "Ipadala",
+      "crop": "I-crop",
+      "edit": "I-edit"
+    },
+    "audio_recorder": {
+      "recording": "Nagre-record",
+      "preview": "Preview",
+      "tap_to_record": "I-tap ang mic upang mag-record"
     },
     "bot_config": {
       "title": "Pag-configure ng WhatsApp Bot",

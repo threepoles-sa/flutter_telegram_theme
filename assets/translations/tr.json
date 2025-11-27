@@ -1205,7 +1205,27 @@
       "no_messages_title": "Henüz mesaj yok",
       "no_messages_subtitle": "Konuşmayı başlatmak için bir mesaj gönderin",
       "date_today": "Bugün",
-      "date_yesterday": "Dün"
+      "date_yesterday": "Dün",
+      "syncing": "Mesajlar senkronize ediliyor..."
+    },
+    "media_picker": {
+      "contact": "Kişi",
+      "location": "Konum",
+      "camera": "Kamera",
+      "gallery": "Galeri",
+      "audio": "Ses",
+      "document": "Belge"
+    },
+    "media_preview": {
+      "add_caption": "Bir altyazı ekle...",
+      "send": "Gönder",
+      "crop": "Kırp",
+      "edit": "Düzenle"
+    },
+    "audio_recorder": {
+      "recording": "Kaydediliyor",
+      "preview": "Önizleme",
+      "tap_to_record": "Kaydetmek için mikrofona dokunun"
     },
     "bot_config": {
       "title": "WhatsApp Bot Yapılandırması",

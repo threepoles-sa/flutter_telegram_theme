@@ -118,5 +118,7 @@
 		<true/>
 		<key>com.posthog.posthog.AUTO_INIT</key>
 		<false/>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>This app requires access to the microphone to record audio messages.</string>
 	</dict>
 </plist>

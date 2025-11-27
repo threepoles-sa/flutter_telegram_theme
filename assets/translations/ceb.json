@@ -1205,7 +1205,27 @@
       "no_messages_title": "Walay mga mensahe pa",
       "no_messages_subtitle": "Magpadala ug mensahe aron sugdan ang pakig-istorya",
       "date_today": "Karon",
-      "date_yesterday": "Gahapon"
+      "date_yesterday": "Gahapon",
+      "syncing": "Gisinkronisa ang mga mensahe..."
+    },
+    "media_picker": {
+      "contact": "Kontak",
+      "location": "Lokasyon",
+      "camera": "Kamera",
+      "gallery": "Galerya",
+      "audio": "Audio",
+      "document": "Dokumento"
+    },
+    "media_preview": {
+      "add_caption": "Idugang ang caption...",
+      "send": "Ipadala",
+      "crop": "I-crop",
+      "edit": "I-edit"
+    },
+    "audio_recorder": {
+      "recording": "Nag-record",
+      "preview": "Tan-aw",
+      "tap_to_record": "I-tap ang mic aron mag-record"
     },
     "bot_config": {
       "title": "Pag-configure sa WhatsApp Bot",

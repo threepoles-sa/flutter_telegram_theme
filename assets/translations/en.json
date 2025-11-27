@@ -1226,7 +1226,27 @@
       "no_messages_title": "No messages yet",
       "no_messages_subtitle": "Send a message to start the conversation",
       "date_today": "Today",
-      "date_yesterday": "Yesterday"
+      "date_yesterday": "Yesterday",
+      "syncing": "Syncing messages..."
+    },
+    "media_picker": {
+      "contact": "Contact",
+      "location": "Location",
+      "camera": "Camera",
+      "gallery": "Gallery",
+      "audio": "Audio",
+      "document": "Document"
+    },
+    "media_preview": {
+      "add_caption": "Add a caption...",
+      "send": "Send",
+      "crop": "Crop",
+      "edit": "Edit"
+    },
+    "audio_recorder": {
+      "recording": "Recording",
+      "preview": "Preview",
+      "tap_to_record": "Tap mic to record"
     },
     "bot_config": {
       "title": "WhatsApp Bot Configuration",

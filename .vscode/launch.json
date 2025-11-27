@@ -9,6 +9,17 @@
             "program": "lib/main_dev.dart",
             "args": [
                 "--flavor",
+                "dev"
+            ]
+        },
+        {
+            "name": "Sharik (dev environment, production flavor)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "debug",
+            "program": "lib/main_dev.dart",
+            "args": [
+                "--flavor",
                 "production"
             ]
         },

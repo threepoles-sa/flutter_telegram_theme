@@ -1205,7 +1205,27 @@
       "no_messages_title": "ابھی کوئی پیغامات نہیں",
       "no_messages_subtitle": "گفتگو شروع کرنے کے لیے ایک پیغام بھیجیں",
       "date_today": "آج",
-      "date_yesterday": "کل"
+      "date_yesterday": "کل",
+      "syncing": "پیغامات ہم آہنگ ہو رہے ہیں..."
+    },
+    "media_picker": {
+      "contact": "رابطہ",
+      "location": "مقام",
+      "camera": "کیمرہ",
+      "gallery": "گیلری",
+      "audio": "آواز",
+      "document": "دستاویز"
+    },
+    "media_preview": {
+      "add_caption": "ایک کیپشن شامل کریں...",
+      "send": "بھیجیں",
+      "crop": "کاٹیں",
+      "edit": "ترمیم کریں"
+    },
+    "audio_recorder": {
+      "recording": "ریکارڈنگ",
+      "preview": "پیش نظارہ",
+      "tap_to_record": "ریکارڈ کرنے کے لیے مائیک پر ٹیپ کریں"
     },
     "bot_config": {
       "title": "واٹس ایپ بوٹ کنفیگریشن",
