@@ -1180,5 +1180,7 @@
   "start_now": "Sugdi karon",
   "the_easiest_app_to_manage_your_salon": "Ang pinakasayon nga app sa pagdumala sa imong salon",
   "payment_was_not_completed": "Wala makompleto ang pagbayad",
+  "availability_slot_duration": "Magamit nga mga adlaw para sa kostumer",
+  "availability_slot_duration_hint": "Ang mga adlaw nga magamit sa kostumer aron makahimo og bag-ong reserbasyon.",
   "whats_new": "Unsa'y Bag-o"
 }

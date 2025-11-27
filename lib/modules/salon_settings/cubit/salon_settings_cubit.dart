@@ -372,4 +372,12 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
       salonSettings: state.salonSettings.copyWith(autoBanDays: days),
     ),
   );
+
+  void updateAvailabilitySlotDuration(int days) => emit(
+    state.copyWith(
+      salonSettings: state.salonSettings.copyWith(
+        availabilitySlotDuration: days,
+      ),
+    ),
+  );
 }

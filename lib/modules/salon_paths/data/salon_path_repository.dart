@@ -18,7 +18,7 @@ class SalonPathRepository extends AbstractRepository {
   Future<Either<ApiException, SalonPath>> fetch() async {
     try {
       final Response response = await apiBaseHelper.get(
-        endpoint: Endpoints.salonPath,
+        endpoint: '${Endpoints.salonPath}/current',
       );
       if (response.isSuccessful && response.data != null) {
         final Map<String, dynamic> payload = Map<String, dynamic>.from(
@@ -92,7 +92,7 @@ class SalonPathRepository extends AbstractRepository {
     try {
       final Response response = await apiBaseHelper.post(
         endpoint: Endpoints.salonPath,
-        body: <String, dynamic>{'path': newPath, 'slug': newPath},
+        body: <String, dynamic>{'url': newPath},
       );
 
       if (response.isSuccessful && response.data != null) {

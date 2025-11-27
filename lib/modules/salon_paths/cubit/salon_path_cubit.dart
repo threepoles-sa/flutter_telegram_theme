@@ -135,7 +135,7 @@ class SalonPathCubit extends Cubit<SalonPathState> {
 
     final String? validationError = validateSalonPath(normalized);
     if (validationError == null) {
-      checkCandidate(normalized);
+      // checkCandidate(normalized);
     } else {
       resetAvailability();
     }

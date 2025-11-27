@@ -37,6 +37,8 @@ class CurrentPathCard extends StatelessWidget {
               context,
               message: LocaleKeys.url_copied.tr(),
             );
+
+            HapticFeedback.lightImpact();
           },
           icon: const Icon(Icons.copy, size: 16),
           label: Text(LocaleKeys.copy_url.tr()),

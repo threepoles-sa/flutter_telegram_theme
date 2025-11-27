@@ -12,19 +12,14 @@ class SalonPath {
         ? json['data'] as Map<String, dynamic>
         : json;
 
-    final Map<String, dynamic> attrs =
-        (item['attributes'] as Map<String, dynamic>?) ?? <String, dynamic>{};
-
-    final String? current = (attrs['current'] ?? attrs['slug'] ?? attrs['path'])
-        ?.toString();
-    final String? previous = (attrs['previous'] ?? attrs['previous_slug'])
-        ?.toString();
+    final String? current = item['url']?.toString();
+    final String? previous = item['previous']?.toString();
 
     DateTime? expires;
     final dynamic expiresRaw =
-        attrs['previous_expires_at'] ??
-        attrs['previous_expires_at_iso'] ??
-        attrs['previousExpiresAt'];
+        item['previous_expires_at'] ??
+        item['previous_expires_at_iso'] ??
+        item['previousExpiresAt'];
     if (expiresRaw != null) {
       if (expiresRaw is String) {
         expires = DateTimeUtils.parseServerDateTime(expiresRaw);

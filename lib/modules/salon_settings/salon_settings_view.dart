@@ -75,6 +75,10 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
       TextEditingController(text: salonSettings.autoBanTimes.toString());
   late final TextEditingController autoBanDaysController =
       TextEditingController(text: salonSettings.autoBanDays.toString());
+  late final TextEditingController availabilitySlotDurationController =
+      TextEditingController(
+        text: salonSettings.availabilitySlotDuration.toString(),
+      );
 
   final BiometricAuthHelper bioAuth = BiometricAuthHelper();
 
@@ -179,6 +183,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
     cancellationHoursController.dispose();
     autoBanTimesController.dispose();
     autoBanDaysController.dispose();
+    availabilitySlotDurationController.dispose();
     if (_createdLocalListsCubit && GetIt.I.isRegistered<ListsCubit>()) {
       final ListsCubit cubit = _listsCubit;
       cubit.close();
@@ -548,7 +553,11 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                                     ),
                                               ),
                                               Text(
-                                                context.maybeLocale?.currencyTranslations[item.value] ?? item.value.name,
+                                                context
+                                                        .maybeLocale
+                                                        ?.currencyTranslations[item
+                                                        .value] ??
+                                                    item.value.name,
                                                 style: textTheme.bodyLarge
                                                     ?.copyWith(
                                                       color: isSelected
@@ -751,6 +760,54 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                       ),
                                     ),
                                 ],
+                              ),
+
+                              // Availability slot duration setting
+                              getSettingItem(
+                                titleWidget: Row(
+                                  children: <Widget>[
+                                    Flexible(
+                                      child: Text(
+                                        LocaleKeys.availability_slot_duration
+                                            .tr(),
+                                        style: textTheme.bodyLarge,
+                                        maxLines: 2,
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: tooltipPadding,
+                                      child: CustomTooltip(
+                                        showDuration: const Duration(
+                                          seconds: 20,
+                                        ),
+                                        message: LocaleKeys
+                                            .availability_slot_duration_hint
+                                            .tr(),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                trailing: SizedBox(
+                                  width: 70.0,
+                                  child: BorderlessTextField(
+                                    controller:
+                                        availabilitySlotDurationController,
+                                    keyboardType: TextInputType.number,
+                                    enabled: isEditingEnabled,
+                                    inputFormatters: <TextInputFormatter>[
+                                      FilteringTextInputFormatter.digitsOnly,
+                                    ],
+                                    onChanged: (String v) {
+                                      final int val = int.tryParse(v) ?? 0;
+                                      context
+                                          .read<SalonSettingsCubit>()
+                                          .updateAvailabilitySlotDuration(val);
+                                    },
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: kBlackColor900,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ],
                           );

@@ -476,6 +476,7 @@ class SalonRepository extends AbstractRepository {
         int userCancellationHours = 0;
         int autoBanTimes = 0;
         int autoBanDays = 0;
+        int availabilitySlotDuration = 0;
 
         if (response['settings'] != null) {
           for (final dynamic element
@@ -525,6 +526,11 @@ class SalonRepository extends AbstractRepository {
               case 'auto_send_invoices':
                 autoSendInvoice = map['val'] == 'true';
                 break;
+
+              case 'booking_explore_days':
+                availabilitySlotDuration =
+                    int.tryParse(map['val']?.toString() ?? '') ?? 7;
+                break;
             }
           }
           final SalonSettings salonSettings = SalonSettings(
@@ -538,6 +544,7 @@ class SalonRepository extends AbstractRepository {
             userCancellationHours: userCancellationHours,
             autoBanTimes: autoBanTimes,
             autoBanDays: autoBanDays,
+            availabilitySlotDuration: availabilitySlotDuration,
           );
 
           await _localSalonDataSource.cacheSalonSettings(salonSettings);
@@ -585,6 +592,7 @@ class SalonRepository extends AbstractRepository {
           'user_cancellation_hours': salonSettings.userCancellationHours,
           'auto_ban_times': salonSettings.autoBanTimes,
           'auto_ban_days': salonSettings.autoBanDays,
+          'booking_explore_days': salonSettings.availabilitySlotDuration,
         }),
       );
 

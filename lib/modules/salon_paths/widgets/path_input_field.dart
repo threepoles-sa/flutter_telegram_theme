@@ -50,19 +50,27 @@ class _PathInputFieldState extends State<PathInputField> {
           effectiveController.selection.isValid &&
           !effectiveController.selection.isCollapsed;
       if (!hasSelection && !_focusNode.hasFocus) {
-        effectiveController.value = TextEditingValue(
-          text: widget.initial ?? '',
-          selection: TextSelection.collapsed(
-            offset: (widget.initial ?? '').length,
-          ),
-        );
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          effectiveController.value = TextEditingValue(
+            text: widget.initial ?? '',
+            selection: TextSelection.collapsed(
+              offset: (widget.initial ?? '').length,
+            ),
+          );
+        });
       }
     }
 
     if (!oldWidget.justSaved && widget.justSaved) {
-      _suppressAutoValidate = true;
-      setState(() {});
-      widget.controller.value = const TextEditingValue(text: '');
+      // Schedule state updates after the current build frame to avoid
+      // calling setState/markNeedsBuild during build.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _suppressAutoValidate = true;
+        if (mounted) {
+          setState(() {});
+        }
+        widget.controller.value = const TextEditingValue(text: '');
+      });
     }
   }
 
