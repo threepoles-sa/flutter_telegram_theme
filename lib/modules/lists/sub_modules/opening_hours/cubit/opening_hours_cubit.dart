@@ -7,10 +7,12 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
@@ -117,6 +119,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                   ]
                 : weekDays,
             requestStatus: RequestStatus.success,
+            isLoadingSalon: false,
           ),
         );
 
@@ -327,6 +330,11 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         clearFocusedDayIndex: index == null,
       ),
     );
+  }
+
+  /// Update the selected tab index in the state instead of using local setState
+  void setSelectedTabIndex(int index) {
+    emit(state.copyWith(selectedTabIndex: index));
   }
 
   /// Update address
@@ -589,5 +597,388 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
             ),
           );
     }
+  }
+
+  // ============== SPECIALIST WORKING HOURS METHODS ==============
+
+  /// Load specialists and initialize their working hours
+  Future<void> loadSpecialists(UserRepository userRepository) async {
+    emit(state.copyWith(isLoadingSpecialists: true));
+
+    final Either<ApiException, List<User>> result = await userRepository
+        .getFilteredUsers(
+          statuses: <String>['active', 'inactive'],
+          roles: <String>[UserRole.specialist.value, UserRole.supervisor.value],
+        );
+
+    result.fold(
+      (ApiException error) {
+        emit(state.copyWith(isLoadingSpecialists: false));
+      },
+      (List<User> specialists) {
+        // Initialize each specialist with salon default hours
+        final Map<String, List<WeekDay>> specialistWeekDays =
+            <String, List<WeekDay>>{};
+        final Map<String, List<WeekDay>> originalSpecialistWeekDays =
+            <String, List<WeekDay>>{};
+
+        for (final User specialist in specialists) {
+          if (specialist.id != null) {
+            // Clone salon weekDays for each specialist with userId set
+            final List<WeekDay> clonedDays = state.weekDays
+                .map((WeekDay day) => day.copyWith(userId: specialist.id))
+                .toList();
+
+            specialistWeekDays[specialist.id!] = clonedDays;
+            originalSpecialistWeekDays[specialist.id!] = List<WeekDay>.from(
+              clonedDays,
+            );
+          }
+        }
+
+        emit(
+          state.copyWith(
+            specialists: specialists,
+            specialistWeekDays: specialistWeekDays,
+            originalSpecialistWeekDays: originalSpecialistWeekDays,
+            isLoadingSpecialists: false,
+          ),
+        );
+      },
+    );
+  }
+
+  /// Toggle expansion of a specialist card
+  void toggleSpecialistExpansion(String specialistId) {
+    if (state.expandedSpecialistId == specialistId) {
+      emit(state.copyWith(clearExpandedSpecialistId: true));
+    } else {
+      emit(state.copyWith(expandedSpecialistId: specialistId));
+    }
+  }
+
+  /// Reset a specialist's working hours to salon defaults
+  void resetSpecialistToSalonDefaults(String specialistId) {
+    final Map<String, List<WeekDay>> updatedSpecialistWeekDays =
+        Map<String, List<WeekDay>>.from(state.specialistWeekDays);
+
+    // Clone salon weekDays with specialist userId
+    final List<WeekDay> clonedDays = state.weekDays
+        .map((WeekDay day) => day.copyWith(userId: specialistId))
+        .toList();
+
+    updatedSpecialistWeekDays[specialistId] = clonedDays;
+
+    // Clear any errors for this specialist
+    final Map<String, List<String>> updatedCrossedErrors =
+        Map<String, List<String>>.from(state.specialistCrossedErrors);
+    final Map<String, List<String>> updatedStartTimeErrors =
+        Map<String, List<String>>.from(state.specialistStartTimeErrors);
+    final Map<String, List<String>> updatedEqualTimesErrors =
+        Map<String, List<String>>.from(state.specialistEqualTimesErrors);
+    final Map<String, Set<String>> updatedPeriodErrors =
+        Map<String, Set<String>>.from(state.specialistPeriodErrors);
+
+    updatedCrossedErrors.remove(specialistId);
+    updatedStartTimeErrors.remove(specialistId);
+    updatedEqualTimesErrors.remove(specialistId);
+    updatedPeriodErrors.remove(specialistId);
+
+    emit(
+      state.copyWith(
+        specialistWeekDays: updatedSpecialistWeekDays,
+        specialistCrossedErrors: updatedCrossedErrors,
+        specialistStartTimeErrors: updatedStartTimeErrors,
+        specialistEqualTimesErrors: updatedEqualTimesErrors,
+        specialistPeriodErrors: updatedPeriodErrors,
+      ),
+    );
+  }
+
+  /// Change day status (open/closed) for a specific specialist
+  void changeSpecialistDayStatus(
+    String specialistId,
+    int dayIndex,
+    bool isOpen,
+  ) {
+    final Map<String, List<WeekDay>> updatedSpecialistWeekDays =
+        Map<String, List<WeekDay>>.from(state.specialistWeekDays);
+
+    final List<WeekDay>? days = updatedSpecialistWeekDays[specialistId];
+    if (days == null || dayIndex >= days.length) return;
+
+    final List<WeekDay> updatedDays = List<WeekDay>.from(days);
+    updatedDays[dayIndex] = updatedDays[dayIndex].copyWith(isOpen: isOpen);
+    updatedSpecialistWeekDays[specialistId] = updatedDays;
+
+    emit(state.copyWith(specialistWeekDays: updatedSpecialistWeekDays));
+  }
+
+  /// Add a period to a specific day for a specialist
+  String? addSpecialistPeriod(String specialistId, int dayIndex) {
+    final Map<String, List<WeekDay>> updatedSpecialistWeekDays =
+        Map<String, List<WeekDay>>.from(state.specialistWeekDays);
+
+    final List<WeekDay>? days = updatedSpecialistWeekDays[specialistId];
+    if (days == null || dayIndex >= days.length) return null;
+
+    final WeekDay weekDay = days[dayIndex];
+    final DateTime now = DateTime.now();
+    final int dayOffset = dayIndex - now.weekday;
+
+    final DateTime maxTime = DateTime(
+      now.year,
+      now.month,
+      now.day + dayOffset,
+      23,
+      59,
+    );
+
+    // Check if the last period ends at 11:59 PM
+    if (weekDay.periods.isNotEmpty &&
+        weekDay.periods.last.to.hour == 23 &&
+        weekDay.periods.last.to.minute == 59) {
+      return LocaleKeys.cannot_add_period_after_midnight.tr();
+    }
+
+    final DateTime fromTime = weekDay.periods.isEmpty
+        ? DateTime(
+            now.year,
+            now.month,
+            now.day + dayOffset,
+            now.hour,
+            now.minute,
+          )
+        : DateTime(
+            now.year,
+            now.month,
+            now.day + dayOffset,
+            weekDay.periods.last.to.hour,
+            weekDay.periods.last.to.minute,
+          ).add(const Duration(hours: 1));
+
+    // If the start time is after maxTime (crossed midnight), don't add
+    if (fromTime.isAfter(maxTime)) {
+      return LocaleKeys.cannot_add_period_after_midnight.tr();
+    }
+
+    final DateTime toTime =
+        fromTime.add(const Duration(hours: 1)).isAfter(maxTime)
+        ? maxTime
+        : fromTime.add(const Duration(hours: 1));
+
+    final Period newPeriod = Period(from: fromTime, to: toTime);
+
+    final List<Period> updatedPeriods = List<Period>.from(weekDay.periods)
+      ..add(newPeriod);
+
+    final List<WeekDay> updatedDays = List<WeekDay>.from(days);
+    updatedDays[dayIndex] = weekDay.copyWith(periods: updatedPeriods);
+    updatedSpecialistWeekDays[specialistId] = updatedDays;
+
+    emit(state.copyWith(specialistWeekDays: updatedSpecialistWeekDays));
+
+    // Validate the updated week day
+    _validateSpecialistWeekDay(specialistId, updatedDays[dayIndex], dayIndex);
+
+    return null;
+  }
+
+  /// Remove a period from a specific day for a specialist
+  void removeSpecialistPeriod(
+    String specialistId,
+    int dayIndex,
+    int periodIndex,
+  ) {
+    final Map<String, List<WeekDay>> updatedSpecialistWeekDays =
+        Map<String, List<WeekDay>>.from(state.specialistWeekDays);
+
+    final List<WeekDay>? days = updatedSpecialistWeekDays[specialistId];
+    if (days == null || dayIndex >= days.length) return;
+
+    final WeekDay weekDay = days[dayIndex];
+    if (periodIndex >= weekDay.periods.length) return;
+
+    final List<Period> updatedPeriods = List<Period>.from(weekDay.periods);
+    updatedPeriods.removeAt(periodIndex);
+
+    final List<WeekDay> updatedDays = List<WeekDay>.from(days);
+    updatedDays[dayIndex] = weekDay.copyWith(periods: updatedPeriods);
+    updatedSpecialistWeekDays[specialistId] = updatedDays;
+
+    emit(state.copyWith(specialistWeekDays: updatedSpecialistWeekDays));
+
+    // Validate the updated week day
+    _validateSpecialistWeekDay(specialistId, updatedDays[dayIndex], dayIndex);
+  }
+
+  /// Set time for a period for a specialist
+  void setSpecialistTime({
+    required String specialistId,
+    required int dayIndex,
+    required int periodIndex,
+    required DateTime time,
+    required bool isFrom,
+  }) {
+    final Map<String, List<WeekDay>> updatedSpecialistWeekDays =
+        Map<String, List<WeekDay>>.from(state.specialistWeekDays);
+
+    final List<WeekDay>? days = updatedSpecialistWeekDays[specialistId];
+    if (days == null || dayIndex >= days.length) return;
+
+    final DateTime now = DateTime.now();
+    final WeekDay weekDay = days[dayIndex];
+    final List<Period> periods = List<Period>.from(weekDay.periods);
+
+    if (periodIndex >= periods.length) return;
+
+    // Adjust the time to the correct day
+    final DateTime pickedDateTime = DateTime(
+      now.year,
+      now.month,
+      now.day + dayIndex - now.weekday,
+      time.hour,
+      time.minute,
+    );
+
+    // Create a new period with the updated time
+    final Period newPeriod = isFrom
+        ? periods[periodIndex].copyWith(from: pickedDateTime)
+        : periods[periodIndex].copyWith(to: pickedDateTime);
+
+    periods[periodIndex] = newPeriod;
+
+    // Sort periods by start time
+    periods.sort((Period a, Period b) => a.from.compareTo(b.from));
+
+    final List<WeekDay> updatedDays = List<WeekDay>.from(days);
+    updatedDays[dayIndex] = weekDay.copyWith(periods: periods);
+    updatedSpecialistWeekDays[specialistId] = updatedDays;
+
+    emit(state.copyWith(specialistWeekDays: updatedSpecialistWeekDays));
+
+    // Validate the updated week day
+    _validateSpecialistWeekDay(specialistId, updatedDays[dayIndex], dayIndex);
+  }
+
+  /// Validate a specialist's week day and update errors
+  void _validateSpecialistWeekDay(
+    String specialistId,
+    WeekDay weekDay,
+    int dayIndex,
+  ) {
+    final List<WeekDay>? days = state.specialistWeekDays[specialistId];
+    if (days == null) return;
+
+    final Map<String, dynamic> validationResult = _performValidation(days);
+
+    final List<String> crossedPeriods =
+        validationResult['crossedPeriods'] as List<String>;
+    final List<String> startTimeErrorPeriods =
+        validationResult['startTimeErrors'] as List<String>;
+    final List<String> equalTimesPeriods =
+        validationResult['equalTimesErrors'] as List<String>;
+    final Set<String> specificPeriodErrors =
+        validationResult['specificPeriodErrors'] as Set<String>;
+
+    final Map<String, List<String>> updatedCrossedErrors =
+        Map<String, List<String>>.from(state.specialistCrossedErrors);
+    final Map<String, List<String>> updatedStartTimeErrors =
+        Map<String, List<String>>.from(state.specialistStartTimeErrors);
+    final Map<String, List<String>> updatedEqualTimesErrors =
+        Map<String, List<String>>.from(state.specialistEqualTimesErrors);
+    final Map<String, Set<String>> updatedPeriodErrors =
+        Map<String, Set<String>>.from(state.specialistPeriodErrors);
+
+    if (crossedPeriods.isEmpty) {
+      updatedCrossedErrors.remove(specialistId);
+    } else {
+      updatedCrossedErrors[specialistId] = crossedPeriods;
+    }
+
+    if (startTimeErrorPeriods.isEmpty) {
+      updatedStartTimeErrors.remove(specialistId);
+    } else {
+      updatedStartTimeErrors[specialistId] = startTimeErrorPeriods;
+    }
+
+    if (equalTimesPeriods.isEmpty) {
+      updatedEqualTimesErrors.remove(specialistId);
+    } else {
+      updatedEqualTimesErrors[specialistId] = equalTimesPeriods;
+    }
+
+    if (specificPeriodErrors.isEmpty) {
+      updatedPeriodErrors.remove(specialistId);
+    } else {
+      updatedPeriodErrors[specialistId] = specificPeriodErrors;
+    }
+
+    emit(
+      state.copyWith(
+        specialistCrossedErrors: updatedCrossedErrors,
+        specialistStartTimeErrors: updatedStartTimeErrors,
+        specialistEqualTimesErrors: updatedEqualTimesErrors,
+        specialistPeriodErrors: updatedPeriodErrors,
+      ),
+    );
+  }
+
+  /// Submit specialist working hours to the server
+  Future<Either<String, void>> submitSpecialistForm(String specialistId) async {
+    final List<WeekDay>? weekDays = state.specialistWeekDays[specialistId];
+    if (weekDays == null) {
+      return const Left<String, void>('Specialist not found');
+    }
+
+    // Check for validation errors
+    final List<String>? crossedErrors =
+        state.specialistCrossedErrors[specialistId];
+    final List<String>? startTimeErrors =
+        state.specialistStartTimeErrors[specialistId];
+    final List<String>? equalTimesErrors =
+        state.specialistEqualTimesErrors[specialistId];
+
+    if ((crossedErrors?.isNotEmpty ?? false) ||
+        (startTimeErrors?.isNotEmpty ?? false) ||
+        (equalTimesErrors?.isNotEmpty ?? false)) {
+      if (equalTimesErrors?.isNotEmpty ?? false) {
+        return Left<String, void>(LocaleKeys.periods_equal_time_error.tr());
+      } else if (startTimeErrors?.isNotEmpty ?? false) {
+        return Left<String, void>(
+          LocaleKeys.there_is_work_shift_has_finish_time.tr(),
+        );
+      } else {
+        return Left<String, void>(LocaleKeys.there_are_crossed_time_slots.tr());
+      }
+    }
+
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+    // Submit to server - using the same endpoint but with userId in weekDays
+    final Either<ApiException, void> result = await _salonRepository
+        .updateOpeningHours(weekDays);
+
+    return result.fold(
+      (ApiException error) {
+        emit(state.copyWith(requestStatus: RequestStatus.failure));
+        return Left<String, void>(error.message);
+      },
+      (_) {
+        // Update original specialist weekDays
+        final Map<String, List<WeekDay>> updatedOriginalWeekDays =
+            Map<String, List<WeekDay>>.from(state.originalSpecialistWeekDays);
+        updatedOriginalWeekDays[specialistId] = List<WeekDay>.from(weekDays);
+
+        emit(
+          state.copyWith(
+            requestStatus: RequestStatus.success,
+            originalSpecialistWeekDays: updatedOriginalWeekDays,
+          ),
+        );
+
+        return const Right<String, void>(null);
+      },
+    );
   }
 }

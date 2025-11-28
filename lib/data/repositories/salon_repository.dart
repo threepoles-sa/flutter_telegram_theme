@@ -13,6 +13,7 @@ import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/stage_settings.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
+import 'package:sharik_app_core/utilities/date_time_utils.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -393,38 +394,161 @@ class SalonRepository extends AbstractRepository {
           .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
-        final dynamic workingHoursData =
-            response['data']['attributes']['working_hours'];
-        if (workingHoursData is Map<dynamic, dynamic>) {
-          final dynamic openingHours = workingHoursData['opening_hours'];
-          final dynamic openingDays = workingHoursData['opening_days'];
+        // Support two response formats:
+        // 1) legacy: response['data']['attributes']['working_hours'] -> { opening_hours: {...}, opening_days: {...} }
+        // 2) new: response['data'] is a List of WorkingHours entries with attributes { name_of_day, start_time, end_time, is_active }
+        final dynamic data = response['data'];
 
-          if (openingHours is Map<dynamic, dynamic> &&
-              openingDays is Map<dynamic, dynamic>) {
-            final List<WeekDay> list = openingHours
-                .map<dynamic, WeekDay>((key, value) {
-                  WeekDay weekDay = WeekDay.fromString(
-                    dayName: key,
-                    periods: value as List<dynamic>,
-                    isUtc: true,
-                  );
+        // Legacy format (unchanged)
+        if (data is Map &&
+            data['attributes'] != null &&
+            data['attributes']['working_hours'] is Map<dynamic, dynamic>) {
+          final dynamic workingHoursData = data['attributes']['working_hours'];
+          if (workingHoursData is Map<dynamic, dynamic>) {
+            final dynamic openingHours = workingHoursData['opening_hours'];
+            final dynamic openingDays = workingHoursData['opening_days'];
 
-                  // Set opening status
-                  weekDay = weekDay.copyWith(
-                    isOpen: openingDays[key] as bool? ?? false,
-                  );
+            if (openingHours is Map<dynamic, dynamic> &&
+                openingDays is Map<dynamic, dynamic>) {
+              final List<WeekDay> list = openingHours
+                  .map<dynamic, WeekDay>((key, value) {
+                    WeekDay weekDay = WeekDay.fromString(
+                      dayName: key,
+                      periods: value as List<dynamic>,
+                      isUtc: true,
+                    );
 
-                  return MapEntry<dynamic, WeekDay>(key, weekDay);
-                })
-                .values
-                .toList();
+                    // Set opening status
+                    weekDay = weekDay.copyWith(
+                      isOpen: openingDays[key] as bool? ?? false,
+                    );
 
-            // Sort the list by index
-            list.sort((WeekDay a, WeekDay b) => a.index.compareTo(b.index));
-            await _localSalonDataSource.cacheWorkingHours(list);
-            return Right<ApiException, List<WeekDay>>(list);
+                    return MapEntry<dynamic, WeekDay>(key, weekDay);
+                  })
+                  .values
+                  .toList();
+
+              // Sort the list by index
+              list.sort((WeekDay a, WeekDay b) => a.index.compareTo(b.index));
+              await _localSalonDataSource.cacheWorkingHours(list);
+              return Right<ApiException, List<WeekDay>>(list);
+            }
           }
+          return const Right<ApiException, List<WeekDay>>(<WeekDay>[]);
         }
+
+        // New list-based format
+        if (data is List) {
+          final Map<String, List<String>> periodsByDay =
+              <String, List<String>>{};
+          final Map<String, bool> isOpenByDay = <String, bool>{};
+          final Map<String, String?> userIdByDay = <String, String?>{};
+
+          for (final dynamic entry in data) {
+            try {
+              final Map<String, dynamic> attributes =
+                  (entry as Map<dynamic, dynamic>)['attributes']
+                      as Map<String, dynamic>? ??
+                  <String, dynamic>{};
+
+              final String dayName =
+                  (attributes['name_of_day'] ?? attributes['day_name'] ?? '')
+                      .toString();
+              if (dayName.isEmpty) continue;
+
+              final String start = attributes['start_time']?.toString() ?? '';
+              final String end = attributes['end_time']?.toString() ?? '';
+
+              if (start.isNotEmpty && end.isNotEmpty) {
+                periodsByDay
+                    .putIfAbsent(dayName, () => <String>[])
+                    .add('$start-$end');
+              }
+
+              isOpenByDay[dayName] =
+                  (attributes['is_active'] as bool?) ??
+                  isOpenByDay[dayName] ??
+                  false;
+
+              // capture user_id if present (store as string)
+              final dynamic rawUserId = attributes['user_id'];
+              if (rawUserId != null) {
+                userIdByDay.putIfAbsent(dayName, () => rawUserId.toString());
+              }
+            } catch (_) {
+              // ignore malformed entry
+            }
+          }
+
+          List<WeekDay> list = <WeekDay>[];
+
+          // Create WeekDay entries from collected periods
+          for (final MapEntry<String, List<String>> e in periodsByDay.entries) {
+            WeekDay wd = WeekDay.fromString(
+              dayName: e.key,
+              periods: e.value,
+              isUtc: true,
+            );
+            wd = wd.copyWith(
+              isOpen: isOpenByDay[e.key] ?? false,
+              userId: userIdByDay[e.key],
+            );
+            list.add(wd);
+          }
+
+          // Ensure days that have isOpen but no periods are included
+          for (final MapEntry<String, bool> e in isOpenByDay.entries) {
+            if (!periodsByDay.containsKey(e.key)) {
+              WeekDay wd = WeekDay.fromString(
+                dayName: e.key,
+                periods: <String>[],
+                isUtc: true,
+              );
+              wd = wd.copyWith(isOpen: e.value, userId: userIdByDay[e.key]);
+              list.add(wd);
+            }
+          }
+
+          // Ensure all week days are present. If a day is completely missing
+          // from the response, add it as closed (no periods) so the UI always
+          // has a full 7-day list.
+          for (final String canonicalDay in DateTimeUtils.weekDays) {
+            final bool exists = list.any(
+              (WeekDay wd) =>
+                  wd.name.toLowerCase() == canonicalDay.toLowerCase(),
+            );
+            if (!exists) {
+              WeekDay wd = WeekDay.fromString(
+                dayName: canonicalDay,
+                periods: <String>[],
+                isUtc: true,
+              );
+              wd = wd.copyWith(isOpen: false, userId: null);
+              list.add(wd);
+            }
+          }
+
+          // Sort by canonical index (based on DateTimeUtils.weekDays)
+          list.sort((WeekDay a, WeekDay b) => a.index.compareTo(b.index));
+
+          // Reorder week to start on Monday instead of Sunday.
+          // If you want a different start day, change `desiredStartDay`.
+          const String desiredStartDay = 'monday';
+          final int desiredIndex = DateTimeUtils.weekDays.indexWhere(
+            (String d) => d.toLowerCase() == desiredStartDay,
+          );
+          if (desiredIndex > 0 && list.isNotEmpty) {
+            final List<WeekDay> rotated = <WeekDay>[];
+            for (int i = 0; i < list.length; i++) {
+              rotated.add(list[(desiredIndex + i) % list.length]);
+            }
+            list = rotated;
+          }
+
+          await _localSalonDataSource.cacheWorkingHours(list);
+          return Right<ApiException, List<WeekDay>>(list);
+        }
+
         return const Right<ApiException, List<WeekDay>>(<WeekDay>[]);
       } else {
         return Left<ApiException, List<WeekDay>>(
