@@ -15,115 +15,116 @@ import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 
 part 'opening_hours_state.dart';
 
 class OpeningHoursCubit extends Cubit<OpeningHoursState> {
   final SalonRepository _salonRepository;
+  final UserRepository _userRepository;
 
-  OpeningHoursCubit(this._salonRepository, {required List<WeekDay> weekDays})
-    : super(
-        OpeningHoursState(
-          weekDays: weekDays.isNotEmpty
-              ? weekDays
-              : <WeekDay>[
-                  const WeekDay(
-                    index: 0,
-                    name: LocaleKeys.sunday,
-                    periods: <Period>[],
-                  ),
-                  const WeekDay(
-                    index: 1,
-                    name: LocaleKeys.monday,
-                    periods: <Period>[],
-                  ),
-                  const WeekDay(
-                    index: 2,
-                    name: LocaleKeys.tuesday,
-                    periods: <Period>[],
-                  ),
-                  const WeekDay(
-                    index: 3,
-                    name: LocaleKeys.wednesday,
-                    periods: <Period>[],
-                  ),
-                  const WeekDay(
-                    index: 4,
-                    name: LocaleKeys.thursday,
-                    periods: <Period>[],
-                  ),
-                  const WeekDay(
-                    index: 5,
-                    name: LocaleKeys.friday,
-                    periods: <Period>[],
-                  ),
-                  const WeekDay(
-                    index: 6,
-                    name: LocaleKeys.saturday,
-                    periods: <Period>[],
-                  ),
-                ],
-          originalWeekDays: weekDays.isNotEmpty
-              ? List<WeekDay>.from(weekDays)
-              : null,
-        ),
-      );
+  OpeningHoursCubit(
+    this._salonRepository,
+    this._userRepository, {
+    required List<WeekDay> weekDays,
+  }) : super(
+         OpeningHoursState(
+           weekDays: weekDays.isNotEmpty
+               ? weekDays
+               : <WeekDay>[
+                   const WeekDay(
+                     index: 0,
+                     name: LocaleKeys.sunday,
+                     periods: <Period>[],
+                   ),
+                   const WeekDay(
+                     index: 1,
+                     name: LocaleKeys.monday,
+                     periods: <Period>[],
+                   ),
+                   const WeekDay(
+                     index: 2,
+                     name: LocaleKeys.tuesday,
+                     periods: <Period>[],
+                   ),
+                   const WeekDay(
+                     index: 3,
+                     name: LocaleKeys.wednesday,
+                     periods: <Period>[],
+                   ),
+                   const WeekDay(
+                     index: 4,
+                     name: LocaleKeys.thursday,
+                     periods: <Period>[],
+                   ),
+                   const WeekDay(
+                     index: 5,
+                     name: LocaleKeys.friday,
+                     periods: <Period>[],
+                   ),
+                   const WeekDay(
+                     index: 6,
+                     name: LocaleKeys.saturday,
+                     periods: <Period>[],
+                   ),
+                 ],
+           originalWeekDays: weekDays.isNotEmpty
+               ? List<WeekDay>.from(weekDays)
+               : null,
+         ),
+       );
+
+  /// Default empty week days when no data is available
+  static List<WeekDay> get _defaultWeekDays => <WeekDay>[
+    const WeekDay(index: 0, name: LocaleKeys.sunday, periods: <Period>[]),
+    const WeekDay(index: 1, name: LocaleKeys.monday, periods: <Period>[]),
+    const WeekDay(index: 2, name: LocaleKeys.tuesday, periods: <Period>[]),
+    const WeekDay(index: 3, name: LocaleKeys.wednesday, periods: <Period>[]),
+    const WeekDay(index: 4, name: LocaleKeys.thursday, periods: <Period>[]),
+    const WeekDay(index: 5, name: LocaleKeys.friday, periods: <Period>[]),
+    const WeekDay(index: 6, name: LocaleKeys.saturday, periods: <Period>[]),
+  ];
 
   Future<Either<String, List<WeekDay>>> init() async {
-    // Get the current working hours from the server
-    final Either<ApiException, List<WeekDay>> result = await _salonRepository
-        .getWorkingHours();
+    // Get the owner's user ID
+    final String? ownerId = GetIt.I.isRegistered<AppServices>()
+        ? GetIt.I<AppServices>().user?.id
+        : null;
+
+    // Get working hours grouped by user from the server
+    final Either<ApiException, Map<String, List<WeekDay>>> result =
+        await _salonRepository.getWorkingHoursByUser();
 
     return result.fold(
       (ApiException l) => Left<String, List<WeekDay>>(l.message),
-      (List<WeekDay> weekDays) {
+      (Map<String, List<WeekDay>> workingHoursByUser) {
+        // Find the owner's (salon) working hours
+        // The owner's hours are identified by matching ownerId
+        List<WeekDay> salonWeekDays = <WeekDay>[];
+
+        if (ownerId != null && workingHoursByUser.containsKey(ownerId)) {
+          salonWeekDays = workingHoursByUser[ownerId]!;
+        } else if (workingHoursByUser.isNotEmpty) {
+          // If owner ID not found, use the first available set of hours
+          salonWeekDays = workingHoursByUser.values.first;
+        }
+
         emit(
           state.copyWith(
-            weekDays: weekDays.isEmpty
-                ? <WeekDay>[
-                    const WeekDay(
-                      index: 0,
-                      name: LocaleKeys.sunday,
-                      periods: <Period>[],
-                    ),
-                    const WeekDay(
-                      index: 1,
-                      name: LocaleKeys.monday,
-                      periods: <Period>[],
-                    ),
-                    const WeekDay(
-                      index: 2,
-                      name: LocaleKeys.tuesday,
-                      periods: <Period>[],
-                    ),
-                    const WeekDay(
-                      index: 3,
-                      name: LocaleKeys.wednesday,
-                      periods: <Period>[],
-                    ),
-                    const WeekDay(
-                      index: 4,
-                      name: LocaleKeys.thursday,
-                      periods: <Period>[],
-                    ),
-                    const WeekDay(
-                      index: 5,
-                      name: LocaleKeys.friday,
-                      periods: <Period>[],
-                    ),
-                    const WeekDay(
-                      index: 6,
-                      name: LocaleKeys.saturday,
-                      periods: <Period>[],
-                    ),
-                  ]
-                : weekDays,
+            weekDays: salonWeekDays.isEmpty ? _defaultWeekDays : salonWeekDays,
+            originalWeekDays: salonWeekDays.isEmpty
+                ? null
+                : List<WeekDay>.from(salonWeekDays),
             requestStatus: RequestStatus.success,
             isLoadingSalon: false,
+            workingHoursByUser: workingHoursByUser,
+            ownerId: ownerId,
           ),
         );
 
-        return Right<String, List<WeekDay>>(weekDays);
+        loadSpecialists();
+
+        return Right<String, List<WeekDay>>(salonWeekDays);
       },
     );
   }
@@ -559,7 +560,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
       // Submit form to the server
       return _salonRepository
-          .updateOpeningHours(state.weekDays)
+          .updateWorkingHours(state.weekDays)
           .then(
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) {
@@ -601,11 +602,15 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
   // ============== SPECIALIST WORKING HOURS METHODS ==============
 
-  /// Load specialists and initialize their working hours
-  Future<void> loadSpecialists(UserRepository userRepository) async {
+  /// Load specialists and initialize their working hours.
+  ///
+  /// Uses the working hours from the API grouped by user ID.
+  /// For specialists without their own working hours, falls back to
+  /// the salon owner's (default) working hours.
+  Future<void> loadSpecialists() async {
     emit(state.copyWith(isLoadingSpecialists: true));
 
-    final Either<ApiException, List<User>> result = await userRepository
+    final Either<ApiException, List<User>> result = await _userRepository
         .getFilteredUsers(
           statuses: <String>['active', 'inactive'],
           roles: <String>[UserRole.specialist.value, UserRole.supervisor.value],
@@ -616,23 +621,54 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         emit(state.copyWith(isLoadingSpecialists: false));
       },
       (List<User> specialists) {
-        // Initialize each specialist with salon default hours
         final Map<String, List<WeekDay>> specialistWeekDays =
             <String, List<WeekDay>>{};
         final Map<String, List<WeekDay>> originalSpecialistWeekDays =
             <String, List<WeekDay>>{};
 
+        // Get the owner's hours as fallback (same as salon hours)
+        final List<WeekDay> salonHours = state.weekDays.toList();
+
         for (final User specialist in specialists) {
           if (specialist.id != null) {
-            // Clone salon weekDays for each specialist with userId set
-            final List<WeekDay> clonedDays = state.weekDays
-                .map((WeekDay day) => day.copyWith(userId: specialist.id))
-                .toList();
+            final String specialistId = specialist.id!;
 
-            specialistWeekDays[specialist.id!] = clonedDays;
-            originalSpecialistWeekDays[specialist.id!] = List<WeekDay>.from(
-              clonedDays,
-            );
+            // First check if specialist has custom shifts from API
+            if (state.workingHoursByUser.containsKey(specialistId)) {
+              final List<WeekDay> specialistWorkingHours =
+                  state.workingHoursByUser[specialistId]!;
+
+              // Assign API days to this specialist, preserving userId
+              // And merge with salon defaults for missing days
+              final List<WeekDay> mergedDays = salonHours.map((
+                WeekDay salonDay,
+              ) {
+                // Find matching API day by name
+                final WeekDay apiDay = specialistWorkingHours.firstWhere(
+                  (WeekDay day) =>
+                      day.name.toLowerCase() == salonDay.name.toLowerCase() &&
+                      day.periods.isNotEmpty,
+                  orElse: () => salonDay,
+                );
+
+                return apiDay.copyWith(userId: specialistId);
+              }).toList();
+
+              specialistWeekDays[specialistId] = mergedDays;
+              originalSpecialistWeekDays[specialistId] = mergedDays
+                  .map((WeekDay day) => day.copyWith())
+                  .toList();
+            } else {
+              // No custom shifts, use salon defaults
+              final List<WeekDay> specialistHours = salonHours
+                  .map((WeekDay day) => day.copyWith(userId: specialistId))
+                  .toList();
+
+              specialistWeekDays[specialistId] = specialistHours;
+              originalSpecialistWeekDays[specialistId] = specialistHours
+                  .map((WeekDay day) => day.copyWith())
+                  .toList();
+            }
           }
         }
 
@@ -957,7 +993,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
     // Submit to server - using the same endpoint but with userId in weekDays
     final Either<ApiException, void> result = await _salonRepository
-        .updateOpeningHours(weekDays);
+        .updateWorkingHours(weekDays);
 
     return result.fold(
       (ApiException error) {

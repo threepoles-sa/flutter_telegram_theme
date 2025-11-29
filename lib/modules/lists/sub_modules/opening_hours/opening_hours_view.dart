@@ -35,7 +35,6 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-import 'package:three_poles_core_app/global.dart';
 
 /// The view for the opening hours module.
 /// This view is used to manage the opening hours of the salon.
@@ -115,14 +114,16 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                 salonId: salon.id ?? '',
                 apiBaseHelper: GetIt.I<ApiBaseHelper>(),
               );
+              final SalonRepository salonRepository = SalonRepository(
+                userId: user.id ?? '',
+                salonId: salon.id ?? '',
+                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+              );
 
               final OpeningHoursCubit cubit =
                   OpeningHoursCubit(
-                      SalonRepository(
-                        userId: user.id ?? '',
-                        salonId: salon.id ?? '',
-                        apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                      ),
+                      salonRepository,
+                      userRepository,
                       weekDays: initWeekDays,
                     )
                     ..init().then(
@@ -139,9 +140,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                           );
                         },
                       ),
-                    )
-                    // Load specialists after init
-                    ..loadSpecialists(userRepository);
+                    );
 
               _tabController.animation!.addListener(() {
                 if (_tabController.animation != null) {

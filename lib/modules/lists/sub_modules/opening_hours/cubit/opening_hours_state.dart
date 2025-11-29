@@ -53,6 +53,14 @@ class OpeningHoursState extends Equatable {
   /// Currently selected tab index for Admin tab bar (0 = Salon, 1 = Specialists)
   final int selectedTabIndex;
 
+  /// Working hours grouped by user ID from API.
+  /// Used to properly initialize specialist working hours.
+  /// Key: user_id, Value: List of WeekDay for that user
+  final Map<String, List<WeekDay>> workingHoursByUser;
+
+  /// The owner's user ID (salon owner). Used to identify default salon hours.
+  final String? ownerId;
+
   const OpeningHoursState({
     this.requestStatus = RequestStatus.initial,
     this.weekDays = const <WeekDay>[],
@@ -76,6 +84,8 @@ class OpeningHoursState extends Equatable {
     this.isLoadingSpecialists = false,
     this.isLoadingSalon = true,
     this.selectedTabIndex = 0,
+    this.workingHoursByUser = const <String, List<WeekDay>>{},
+    this.ownerId,
   });
 
   OpeningHoursState copyWith({
@@ -103,6 +113,8 @@ class OpeningHoursState extends Equatable {
     bool? isLoadingSpecialists,
     bool? isLoadingSalon,
     int? selectedTabIndex,
+    Map<String, List<WeekDay>>? workingHoursByUser,
+    String? ownerId,
   }) => OpeningHoursState(
     requestStatus: requestStatus ?? this.requestStatus,
     weekDays: weekDays ?? this.weekDays,
@@ -135,6 +147,8 @@ class OpeningHoursState extends Equatable {
     isLoadingSpecialists: isLoadingSpecialists ?? this.isLoadingSpecialists,
     isLoadingSalon: isLoadingSalon ?? this.isLoadingSalon,
     selectedTabIndex: selectedTabIndex ?? this.selectedTabIndex,
+    workingHoursByUser: workingHoursByUser ?? this.workingHoursByUser,
+    ownerId: ownerId ?? this.ownerId,
   );
 
   bool get isThereAnyChanges {
@@ -275,5 +289,7 @@ class OpeningHoursState extends Equatable {
     isLoadingSpecialists,
     isLoadingSalon,
     selectedTabIndex,
+    workingHoursByUser,
+    ownerId,
   ];
 }

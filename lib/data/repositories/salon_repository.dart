@@ -349,23 +349,38 @@ class SalonRepository extends AbstractRepository {
   /// Update opening hours.
   /// - [weekDays] is the list of [WeekDay] to be updated.
   ///
-  Future<Either<ApiException, void>> updateOpeningHours(
-    List<WeekDay> weekDays,
-  ) async {
+  Future<Either<ApiException, void>> updateWorkingHours(
+    List<WeekDay> weekDays, {
+    List<String>? ids,
+  }) async {
     try {
+      final List<Map<String, dynamic>> workingHours = <Map<String, dynamic>>[];
+      for (final WeekDay day in weekDays) {
+        for (final Period period in day.periods) {
+          workingHours.add(<String, dynamic>{
+            'name_of_day': day.name,
+            'start_time': period.from.toServerDateTimeOnlyFormat,
+            'end_time': period.to.toServerDateTimeOnlyFormat,
+            'is_active': day.isOpen,
+          });
+        }
+        // If a day has no periods but isOpen, include a placeholder entry
+        if (day.periods.isEmpty && day.isOpen) {
+          workingHours.add(<String, dynamic>{
+            'name_of_day': day.name,
+            'start_time': null,
+            'end_time': null,
+            'is_active': day.isOpen,
+          });
+        }
+      }
+
       await apiBaseHelper.post(
         endpoint: Endpoints.workingHours,
-        body: jsonEncode(<String, Map<String, dynamic>>{
-          'opening_days': <String, bool>{
-            for (final WeekDay day in weekDays) day.name: day.isOpen,
-          },
-          'opening_hours': <String, List<String>>{
-            for (final WeekDay day in weekDays)
-              day.name: <String>[
-                for (final Period period in day.periods)
-                  '${period.from.toServerTimeOnlyFormat}-${period.to.toServerTimeOnlyFormat}',
-              ],
-          },
+        headers: <String, dynamic>{'_method': 'PATCH'},
+        body: jsonEncode(<String, dynamic>{
+          'ids': ids ?? <String>[],
+          'working_hours': workingHours,
         }),
       );
       return const Right<ApiException, void>(null);
@@ -381,68 +396,99 @@ class SalonRepository extends AbstractRepository {
     }
   }
 
-  /// Get working hours.
+  /// Update opening hours.
+  /// - [day] is the [WeekDay] to be toggled.
   ///
-  Future<Either<ApiException, List<WeekDay>>> getWorkingHours() async {
+  Future<Either<ApiException, void>> toggleWorkingHoursDay(WeekDay day) async {
+    try {
+      await apiBaseHelper.post(
+        endpoint: '${Endpoints.workingHours}/toggle',
+        headers: <String, dynamic>{'_method': 'PATCH'},
+        body: FormData.fromMap(<String, dynamic>{
+          'name_of_day': day.name,
+          'is_active': day.isOpen,
+        }),
+      );
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(
+          message: error.toString(),
+          url: Endpoints.workingHours,
+        ),
+      );
+    }
+  }
+
+  /// Get working hours grouped by user ID.
+  ///
+  /// Returns a map where:
+  /// - Key is the user ID (as String)
+  /// - Value is the list of WeekDay for that user
+  ///
+  /// The salon owner's working hours (where user_id matches the salon owner)
+  /// represent the default salon working hours.
+  Future<Either<ApiException, Map<String, List<WeekDay>>>>
+  getWorkingHoursByUser() async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
-        return await _localSalonDataSource.getCachedWorkingHours();
+        // For offline, return cached salon hours under empty key
+        final Either<ApiException, List<WeekDay>> cachedResult =
+            await _localSalonDataSource.getCachedWorkingHours();
+        return cachedResult.fold(
+          (ApiException l) => Left<ApiException, Map<String, List<WeekDay>>>(l),
+          (List<WeekDay> r) => Right<ApiException, Map<String, List<WeekDay>>>(
+            <String, List<WeekDay>>{'': r},
+          ),
+        );
       }
+
       final Map<String, dynamic> response = await apiBaseHelper
           .get(endpoint: Endpoints.workingHours)
           .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
-        // Support two response formats:
-        // 1) legacy: response['data']['attributes']['working_hours'] -> { opening_hours: {...}, opening_days: {...} }
-        // 2) new: response['data'] is a List of WorkingHours entries with attributes { name_of_day, start_time, end_time, is_active }
-        final dynamic data = response['data'];
+        final dynamic data = response['data']
+          ..add(<String, Object>{
+            'type': 'WorkingHours',
+            'id': '9',
+            'attributes': <String, Object>{
+              'salon_id': 46,
+              'user_id': 86,
+              'name_of_day': 'sunday',
+              'start_time': '19:00',
+              'end_time': '20:00',
+              'is_active': true,
+              'created_at': '2025-11-28T11:30:34.000000Z',
+              'updated_at': '2025-11-28T11:30:34.000000Z',
+            },
+          })
+          ..add(<String, Object>{
+            'type': 'WorkingHours',
+            'id': '10',
+            'attributes': <String, Object>{
+              'salon_id': 46,
+              'user_id': 86,
+              'name_of_day': 'sunday',
+              'start_time': '21:00',
+              'end_time': '22:00',
+              'is_active': true,
+              'created_at': '2025-11-28T11:30:34.000000Z',
+              'updated_at': '2025-11-28T11:30:34.000000Z',
+            },
+          });
 
-        // Legacy format (unchanged)
-        if (data is Map &&
-            data['attributes'] != null &&
-            data['attributes']['working_hours'] is Map<dynamic, dynamic>) {
-          final dynamic workingHoursData = data['attributes']['working_hours'];
-          if (workingHoursData is Map<dynamic, dynamic>) {
-            final dynamic openingHours = workingHoursData['opening_hours'];
-            final dynamic openingDays = workingHoursData['opening_days'];
-
-            if (openingHours is Map<dynamic, dynamic> &&
-                openingDays is Map<dynamic, dynamic>) {
-              final List<WeekDay> list = openingHours
-                  .map<dynamic, WeekDay>((key, value) {
-                    WeekDay weekDay = WeekDay.fromString(
-                      dayName: key,
-                      periods: value as List<dynamic>,
-                      isUtc: true,
-                    );
-
-                    // Set opening status
-                    weekDay = weekDay.copyWith(
-                      isOpen: openingDays[key] as bool? ?? false,
-                    );
-
-                    return MapEntry<dynamic, WeekDay>(key, weekDay);
-                  })
-                  .values
-                  .toList();
-
-              // Sort the list by index
-              list.sort((WeekDay a, WeekDay b) => a.index.compareTo(b.index));
-              await _localSalonDataSource.cacheWorkingHours(list);
-              return Right<ApiException, List<WeekDay>>(list);
-            }
-          }
-          return const Right<ApiException, List<WeekDay>>(<WeekDay>[]);
-        }
-
-        // New list-based format
+        // Only new list-based format supports user grouping
         if (data is List) {
-          final Map<String, List<String>> periodsByDay =
-              <String, List<String>>{};
-          final Map<String, bool> isOpenByDay = <String, bool>{};
-          final Map<String, String?> userIdByDay = <String, String?>{};
+          // Group entries by user_id
+          // Key: userId -> Map of dayName -> List of period strings
+          final Map<String, Map<String, List<String>>> periodsByUserAndDay =
+              <String, Map<String, List<String>>>{};
+          final Map<String, Map<String, bool>> isOpenByUserAndDay =
+              <String, Map<String, bool>>{};
 
           for (final dynamic entry in data) {
             try {
@@ -456,102 +502,137 @@ class SalonRepository extends AbstractRepository {
                       .toString();
               if (dayName.isEmpty) continue;
 
+              // Get user_id, defaulting to empty string if not present
+              final String userId = (attributes['user_id']?.toString()) ?? '';
+
               final String start = attributes['start_time']?.toString() ?? '';
               final String end = attributes['end_time']?.toString() ?? '';
 
+              // Initialize maps for this user if needed
+              periodsByUserAndDay.putIfAbsent(
+                userId,
+                () => <String, List<String>>{},
+              );
+              isOpenByUserAndDay.putIfAbsent(userId, () => <String, bool>{});
+
               if (start.isNotEmpty && end.isNotEmpty) {
-                periodsByDay
+                periodsByUserAndDay[userId]!
                     .putIfAbsent(dayName, () => <String>[])
                     .add('$start-$end');
               }
 
-              isOpenByDay[dayName] =
+              isOpenByUserAndDay[userId]![dayName] =
                   (attributes['is_active'] as bool?) ??
-                  isOpenByDay[dayName] ??
+                  isOpenByUserAndDay[userId]![dayName] ??
                   false;
-
-              // capture user_id if present (store as string)
-              final dynamic rawUserId = attributes['user_id'];
-              if (rawUserId != null) {
-                userIdByDay.putIfAbsent(dayName, () => rawUserId.toString());
-              }
             } catch (_) {
               // ignore malformed entry
             }
           }
 
-          List<WeekDay> list = <WeekDay>[];
+          // Build the result map
+          final Map<String, List<WeekDay>> result = <String, List<WeekDay>>{};
 
-          // Create WeekDay entries from collected periods
-          for (final MapEntry<String, List<String>> e in periodsByDay.entries) {
-            WeekDay wd = WeekDay.fromString(
-              dayName: e.key,
-              periods: e.value,
-              isUtc: true,
-            );
-            wd = wd.copyWith(
-              isOpen: isOpenByDay[e.key] ?? false,
-              userId: userIdByDay[e.key],
-            );
-            list.add(wd);
-          }
+          for (final String userId in periodsByUserAndDay.keys) {
+            final Map<String, List<String>> periodsByDay =
+                periodsByUserAndDay[userId]!;
+            final Map<String, bool> isOpenByDay =
+                isOpenByUserAndDay[userId] ?? <String, bool>{};
 
-          // Ensure days that have isOpen but no periods are included
-          for (final MapEntry<String, bool> e in isOpenByDay.entries) {
-            if (!periodsByDay.containsKey(e.key)) {
+            List<WeekDay> userWeekDays = <WeekDay>[];
+
+            // Create WeekDay entries from collected periods
+            for (final MapEntry<String, List<String>> e
+                in periodsByDay.entries) {
               WeekDay wd = WeekDay.fromString(
                 dayName: e.key,
-                periods: <String>[],
-                isUtc: true,
+                periods: e.value,
+                isUtc: false,
               );
-              wd = wd.copyWith(isOpen: e.value, userId: userIdByDay[e.key]);
-              list.add(wd);
+              wd = wd.copyWith(
+                isOpen: isOpenByDay[e.key] ?? false,
+                userId: userId.isNotEmpty ? userId : null,
+              );
+              userWeekDays.add(wd);
             }
-          }
 
-          // Ensure all week days are present. If a day is completely missing
-          // from the response, add it as closed (no periods) so the UI always
-          // has a full 7-day list.
-          for (final String canonicalDay in DateTimeUtils.weekDays) {
-            final bool exists = list.any(
-              (WeekDay wd) =>
-                  wd.name.toLowerCase() == canonicalDay.toLowerCase(),
+            // Ensure days that have isOpen but no periods are included
+            for (final MapEntry<String, bool> e in isOpenByDay.entries) {
+              if (!periodsByDay.containsKey(e.key)) {
+                WeekDay wd = WeekDay.fromString(
+                  dayName: e.key,
+                  periods: <String>[],
+                  isUtc: false,
+                );
+                wd = wd.copyWith(
+                  isOpen: e.value,
+                  userId: userId.isNotEmpty ? userId : null,
+                );
+                userWeekDays.add(wd);
+              }
+            }
+
+            // Ensure all week days are present with proper canonical ordering
+            final List<WeekDay> completeWeek = <WeekDay>[];
+            for (int i = 0; i < DateTimeUtils.weekDays.length; i++) {
+              final String canonicalDay = DateTimeUtils.weekDays[i];
+
+              // Find existing day by matching canonical name (case-insensitive)
+              WeekDay? existingDay;
+              for (final WeekDay wd in userWeekDays) {
+                if (wd.name.toLowerCase() == canonicalDay.toLowerCase()) {
+                  existingDay = wd;
+                  break;
+                }
+              }
+
+              if (existingDay != null) {
+                // Use existing day from API
+                completeWeek.add(existingDay);
+              } else {
+                // Create closed day for missing weekday
+                WeekDay wd = WeekDay.fromString(
+                  dayName: canonicalDay,
+                  periods: <String>[],
+                  isUtc: false,
+                );
+                wd = wd.copyWith(
+                  isOpen: false,
+                  userId: userId.isNotEmpty ? userId : null,
+                );
+                completeWeek.add(wd);
+              }
+            }
+
+            userWeekDays = completeWeek;
+
+            // Reorder week to start on Sunday (rotate from Monday-based to Sunday-based)
+            const String desiredStartDay = 'sunday';
+            final int desiredIndex = DateTimeUtils.weekDays.indexWhere(
+              (String d) => d.toLowerCase() == desiredStartDay,
             );
-            if (!exists) {
-              WeekDay wd = WeekDay.fromString(
-                dayName: canonicalDay,
-                periods: <String>[],
-                isUtc: true,
-              );
-              wd = wd.copyWith(isOpen: false, userId: null);
-              list.add(wd);
+            if (desiredIndex > 0 && userWeekDays.isNotEmpty) {
+              final List<WeekDay> rotated = <WeekDay>[];
+              for (int i = 0; i < userWeekDays.length; i++) {
+                rotated.add(
+                  userWeekDays[(desiredIndex + i) % userWeekDays.length],
+                );
+              }
+              userWeekDays = rotated;
             }
+
+            result[userId] = userWeekDays;
           }
 
-          // Sort by canonical index (based on DateTimeUtils.weekDays)
-          list.sort((WeekDay a, WeekDay b) => a.index.compareTo(b.index));
-
-          // Reorder week to start on Monday instead of Sunday.
-          // If you want a different start day, change `desiredStartDay`.
-          const String desiredStartDay = 'monday';
-          final int desiredIndex = DateTimeUtils.weekDays.indexWhere(
-            (String d) => d.toLowerCase() == desiredStartDay,
-          );
-          if (desiredIndex > 0 && list.isNotEmpty) {
-            final List<WeekDay> rotated = <WeekDay>[];
-            for (int i = 0; i < list.length; i++) {
-              rotated.add(list[(desiredIndex + i) % list.length]);
-            }
-            list = rotated;
-          }
-
-          await _localSalonDataSource.cacheWorkingHours(list);
-          return Right<ApiException, List<WeekDay>>(list);
+          return Right<ApiException, Map<String, List<WeekDay>>>(result);
         }
 
-        return const Right<ApiException, List<WeekDay>>(<WeekDay>[]);
+        // Legacy format - return empty map
+        return const Right<ApiException, Map<String, List<WeekDay>>>(
+          <String, List<WeekDay>>{},
+        );
       } else {
-        return Left<ApiException, List<WeekDay>>(
+        return Left<ApiException, Map<String, List<WeekDay>>>(
           UnknownException(
             message: response['message'],
             url: Endpoints.workingHours,
@@ -559,15 +640,15 @@ class SalonRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (error) {
-      logger.e('Error while getting working hours', error: error);
-      return Left<ApiException, List<WeekDay>>(error);
+      logger.e('Error while getting working hours by user', error: error);
+      return Left<ApiException, Map<String, List<WeekDay>>>(error);
     } catch (error, stackTrace) {
       logger.e(
-        'Error while getting working hours',
+        'Error while getting working hours by user',
         error: error,
         stackTrace: stackTrace,
       );
-      return Left<ApiException, List<WeekDay>>(
+      return Left<ApiException, Map<String, List<WeekDay>>>(
         UnknownException(
           message: error.toString(),
           url: Endpoints.workingHours,
