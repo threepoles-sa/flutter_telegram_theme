@@ -984,10 +984,9 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
             // New real period - needs to be created
             // Normalize to current day before sending
             createPeriods.add(
-              _normalizePeriodToCurrentDay(period).copyWith(
-                userId: userId,
-                isPlaceholder: false,
-              ),
+              _normalizePeriodToCurrentDay(
+                period,
+              ).copyWith(userId: userId, isPlaceholder: false),
             );
           } else {
             // Existing period - check if it changed
@@ -1004,10 +1003,9 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
               if (timeChanged) {
                 // Normalize to current day before sending
                 updatePeriods.add(
-                  _normalizePeriodToCurrentDay(period).copyWith(
-                    userId: userId,
-                    isPlaceholder: false,
-                  ),
+                  _normalizePeriodToCurrentDay(
+                    period,
+                  ).copyWith(userId: userId, isPlaceholder: false),
                 );
               }
               // Remove from map to track what's left (deleted periods)
