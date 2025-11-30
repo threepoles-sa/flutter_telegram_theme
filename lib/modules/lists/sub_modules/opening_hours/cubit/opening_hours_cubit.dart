@@ -62,14 +62,19 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     return result.fold(
       (ApiException l) => Left<String, List<WeekDay>>(l.message),
       (Map<String, List<WeekDay>> workingHoursByUser) {
-        // Find the owner's (salon) working hours
-        // The owner's hours are identified by matching ownerId
+        // Find the salon working hours
+        // Salon hours are identified by empty user_id (key is empty string '')
+        // If not found, try ownerId, then fallback to first available
         List<WeekDay> salonWeekDays = <WeekDay>[];
 
-        if (ownerId != null && workingHoursByUser.containsKey(ownerId)) {
+        if (workingHoursByUser.containsKey('')) {
+          // Periods without user_id are salon hours
+          salonWeekDays = workingHoursByUser['']!;
+        } else if (ownerId != null && workingHoursByUser.containsKey(ownerId)) {
+          // Fallback: try owner's ID
           salonWeekDays = workingHoursByUser[ownerId]!;
         } else if (workingHoursByUser.isNotEmpty) {
-          // If owner ID not found, use the first available set of hours
+          // If nothing found, use the first available set of hours
           salonWeekDays = workingHoursByUser.values.first;
         }
 
@@ -571,23 +576,44 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     }
 
     try {
-      // Build list of tasks with tracking
-      final Map<String?, Future<Either<String, void>>> tasksMap =
-          <String?, Future<Either<String, void>>>{};
-
       // Determine if this is a retry (we have failed submissions)
       final bool isRetry = state.failedSubmissions.isNotEmpty;
 
-      // Salon task (userId = null)
+      // Collect all changes first (no I/O, fast)
+      final Map<
+        String?,
+        ({
+          List<WeekDay> periodsToCreate,
+          List<WeekDay> periodsToUpdate,
+          List<String> idsToDelete,
+        })
+      >
+      userChanges =
+          <
+            String?,
+            ({
+              List<WeekDay> periodsToCreate,
+              List<WeekDay> periodsToUpdate,
+              List<String> idsToDelete,
+            })
+          >{};
+
+      // Salon changes (userId = null)
       if (!isRetry || state.failedSubmissions.contains(null)) {
-        tasksMap[null] = _processWorkingHoursChanges(
+        final changes = _collectWorkingHoursChanges(
           currentWeekDays: state.weekDays,
           originalWeekDays: state.originalWeekDays,
           userId: null,
         );
+        // Only add if there are actual changes
+        if (changes.idsToDelete.isNotEmpty ||
+            changes.periodsToCreate.isNotEmpty ||
+            changes.periodsToUpdate.isNotEmpty) {
+          userChanges[null] = changes;
+        }
       }
 
-      // Specialist tasks (only if there are changes or failed previously)
+      // Specialist changes
       for (final String specialistId in state.specialistWeekDays.keys) {
         final List<WeekDay>? currentDays =
             state.specialistWeekDays[specialistId];
@@ -604,22 +630,48 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
             : _hasWorkingHoursChanges(currentDays, originalDays ?? <WeekDay>[]);
 
         if (shouldInclude) {
-          tasksMap[specialistId] = _processWorkingHoursChanges(
+          final changes = _collectWorkingHoursChanges(
             currentWeekDays: currentDays,
             originalWeekDays: originalDays,
             userId: specialistId,
           );
+          // Only add if there are actual changes
+          if (changes.idsToDelete.isNotEmpty ||
+              changes.periodsToCreate.isNotEmpty ||
+              changes.periodsToUpdate.isNotEmpty) {
+            userChanges[specialistId] = changes;
+          }
         }
       }
 
-      // Run all tasks in parallel
-      final Map<String?, Either<String, void>> results = {};
+      // If no changes, skip API calls
+      if (userChanges.isEmpty) {
+        emit(state.copyWith(requestStatus: RequestStatus.success));
+        return const Right<String, void>(null);
+      }
+
+      // Execute all user operations in parallel
+      // Each user's delete runs first, then create/update in parallel
+      final Map<String?, Future<Either<String, void>>> tasksMap =
+          <String?, Future<Either<String, void>>>{};
+
+      for (final entry in userChanges.entries) {
+        tasksMap[entry.key] = _processUserWorkingHours(
+          idsToDelete: entry.value.idsToDelete,
+          periodsToCreate: entry.value.periodsToCreate,
+          periodsToUpdate: entry.value.periodsToUpdate,
+        );
+      }
+
+      // Run all user tasks in parallel
       final List<String?> taskIds = tasksMap.keys.toList();
       final List<Either<String, void>> taskResults = await Future.wait(
         tasksMap.values,
       );
 
       // Map results back to user IDs
+      final Map<String?, Either<String, void>> results =
+          <String?, Either<String, void>>{};
       for (int i = 0; i < taskIds.length; i++) {
         results[taskIds[i]] = taskResults[i];
       }
@@ -842,13 +894,40 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     return updated;
   }
 
-  /// Process working hours changes: create new, update existing, delete removed
-  Future<Either<String, void>> _processWorkingHoursChanges({
+  /// Normalizes a period's times to use the current day's date.
+  /// This ensures consistent date handling when sending to the API.
+  Period _normalizePeriodToCurrentDay(Period period) {
+    final DateTime now = DateTime.now();
+    return period.copyWith(
+      from: DateTime(
+        now.year,
+        now.month,
+        now.day,
+        period.from.hour,
+        period.from.minute,
+      ),
+      to: DateTime(
+        now.year,
+        now.month,
+        now.day,
+        period.to.hour,
+        period.to.minute,
+      ),
+    );
+  }
+
+  /// Collects the working hours changes for a user without executing API calls.
+  /// Returns a record with periodsToCreate, periodsToUpdate, and idsToDelete.
+  ({
+    List<WeekDay> periodsToCreate,
+    List<WeekDay> periodsToUpdate,
+    List<String> idsToDelete,
+  })
+  _collectWorkingHoursChanges({
     required List<WeekDay> currentWeekDays,
     required List<WeekDay>? originalWeekDays,
     required String? userId,
-  }) async {
-    // Collect periods to create (no ID), update (has ID), and delete
+  }) {
     final List<WeekDay> periodsToCreate = <WeekDay>[];
     final List<WeekDay> periodsToUpdate = <WeekDay>[];
     final List<String> idsToDelete = <String>[];
@@ -865,9 +944,11 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         }
       }
       // All current non-placeholder periods should be created
+      // Normalize times to current day before sending
       for (final WeekDay day in currentWeekDays) {
         final List<Period> realPeriods = day.periods
             .where((Period p) => !p.isPlaceholder)
+            .map(_normalizePeriodToCurrentDay)
             .toList();
         if (realPeriods.isNotEmpty) {
           periodsToCreate.add(
@@ -901,8 +982,12 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
           if (period.id == null || period.id!.isEmpty) {
             // New real period - needs to be created
+            // Normalize to current day before sending
             createPeriods.add(
-              period.copyWith(userId: userId, isPlaceholder: false),
+              _normalizePeriodToCurrentDay(period).copyWith(
+                userId: userId,
+                isPlaceholder: false,
+              ),
             );
           } else {
             // Existing period - check if it changed
@@ -917,8 +1002,12 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                   original.to.minute != period.to.minute;
 
               if (timeChanged) {
+                // Normalize to current day before sending
                 updatePeriods.add(
-                  period.copyWith(userId: userId, isPlaceholder: false),
+                  _normalizePeriodToCurrentDay(period).copyWith(
+                    userId: userId,
+                    isPlaceholder: false,
+                  ),
                 );
               }
               // Remove from map to track what's left (deleted periods)
@@ -946,28 +1035,49 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       idsToDelete.addAll(originalPeriodsById.keys);
     }
 
-    // Execute operations in parallel for better performance
-    final List<Future<Either<ApiException, void>>> apiCalls =
-        <Future<Either<ApiException, void>>>[];
+    return (
+      periodsToCreate: periodsToCreate,
+      periodsToUpdate: periodsToUpdate,
+      idsToDelete: idsToDelete,
+    );
+  }
 
+  /// Process working hours changes for a single user: delete, create, update
+  /// Each operation is executed sequentially for the user to maintain data integrity.
+  Future<Either<String, void>> _processUserWorkingHours({
+    required List<String> idsToDelete,
+    required List<WeekDay> periodsToCreate,
+    required List<WeekDay> periodsToUpdate,
+  }) async {
+    // Delete first to avoid conflicts
     if (idsToDelete.isNotEmpty) {
-      apiCalls.add(_salonRepository.deleteWorkingHours(idsToDelete));
+      final Either<ApiException, void> deleteResult = await _salonRepository
+          .deleteWorkingHours(idsToDelete);
+      if (deleteResult.isLeft()) {
+        return Left<String, void>(
+          deleteResult.fold((ApiException l) => l.message, (r) => ''),
+        );
+      }
     }
 
+    // Create and update can run in parallel as they don't conflict
+    final List<Future<Either<ApiException, void>>> parallelCalls =
+        <Future<Either<ApiException, void>>>[];
+
     if (periodsToCreate.isNotEmpty) {
-      apiCalls.add(_salonRepository.createWorkingHours(periodsToCreate));
+      parallelCalls.add(_salonRepository.createWorkingHours(periodsToCreate));
     }
 
     if (periodsToUpdate.isNotEmpty) {
-      apiCalls.add(_salonRepository.updateWorkingHours(periodsToUpdate));
+      parallelCalls.add(_salonRepository.updateWorkingHours(periodsToUpdate));
     }
 
-    if (apiCalls.isNotEmpty) {
-      final List<Either<ApiException, void>> apiResults = await Future.wait(
-        apiCalls,
+    if (parallelCalls.isNotEmpty) {
+      final List<Either<ApiException, void>> results = await Future.wait(
+        parallelCalls,
       );
 
-      for (final Either<ApiException, void> res in apiResults) {
+      for (final Either<ApiException, void> res in results) {
         if (res.isLeft()) {
           return Left<String, void>(
             res.fold((ApiException l) => l.message, (r) => ''),
@@ -977,6 +1087,26 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     }
 
     return const Right<String, void>(null);
+  }
+
+  /// Process working hours changes: create new, update existing, delete removed
+  /// This is kept for backward compatibility and delegates to the new methods.
+  Future<Either<String, void>> _processWorkingHoursChanges({
+    required List<WeekDay> currentWeekDays,
+    required List<WeekDay>? originalWeekDays,
+    required String? userId,
+  }) async {
+    final changes = _collectWorkingHoursChanges(
+      currentWeekDays: currentWeekDays,
+      originalWeekDays: originalWeekDays,
+      userId: userId,
+    );
+
+    return _processUserWorkingHours(
+      idsToDelete: changes.idsToDelete,
+      periodsToCreate: changes.periodsToCreate,
+      periodsToUpdate: changes.periodsToUpdate,
+    );
   }
 
   // ============== SPECIALIST WORKING HOURS METHODS ==============

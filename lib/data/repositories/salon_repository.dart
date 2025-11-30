@@ -381,6 +381,7 @@ class SalonRepository extends AbstractRepository {
         endpoint: Endpoints.workingHours,
         queryParameters: <String, dynamic>{'_method': 'PATCH'},
         body: jsonEncode(<String, dynamic>{
+          'user_id': weekDays.expand((WeekDay day) => day.periods).first.userId,
           'ids': ids,
           'working_hours': workingHours,
         }),
@@ -409,7 +410,6 @@ class SalonRepository extends AbstractRepository {
       for (final WeekDay day in workingHours) {
         for (final Period period in day.periods) {
           workingHoursList.add(<String, dynamic>{
-            'user_id': day.userId,
             'name_of_day': day.name,
             'start_time': period.from.toServerDateTimeOnlyFormatToLocal,
             'end_time': period.to.toServerDateTimeOnlyFormatToLocal,
@@ -420,7 +420,10 @@ class SalonRepository extends AbstractRepository {
 
       await apiBaseHelper.post(
         endpoint: Endpoints.workingHours,
-        body: jsonEncode(<String, dynamic>{'working_hours': workingHoursList}),
+        body: jsonEncode(<String, dynamic>{
+          'user_id': workingHours.expand((WeekDay day) => day.periods).first.userId,
+          'working_hours': workingHoursList,
+        }),
       );
 
       return const Right<ApiException, void>(null);
@@ -658,9 +661,7 @@ class SalonRepository extends AbstractRepository {
                   periods: <String>[],
                   isUtc: false,
                 );
-                wd = wd.copyWith(
-                  userId: userId.isNotEmpty ? userId : null,
-                );
+                wd = wd.copyWith(userId: userId.isNotEmpty ? userId : null);
                 completeWeek.add(wd);
               }
             }
