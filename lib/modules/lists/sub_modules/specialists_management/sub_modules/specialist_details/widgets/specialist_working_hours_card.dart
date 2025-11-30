@@ -4,7 +4,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
+import 'package:lottie/lottie.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
@@ -555,6 +557,16 @@ class _SpecialistWorkingHoursCardState extends State<SpecialistWorkingHoursCard>
     );
   }
 
+  /// Returns an icon based on the time of day
+  /// Sun for daytime (6 AM - 6 PM), Moon for nighttime
+  Widget _getTimeIcon(DateTime time) {
+    final int hour = time.hour;
+    // Daytime: 6 AM (6) to 6 PM (18)
+    return hour >= 6 && hour < 18
+        ? Lottie.asset(AppStrings.sunLottie, height: 40, fit: BoxFit.fill)
+        : Lottie.asset(AppStrings.moonLottie, height: 40, fit: BoxFit.fill);
+  }
+
   Widget _buildPeriodRow(
     BuildContext context,
     int dayIndex,
@@ -686,9 +698,15 @@ class _SpecialistWorkingHoursCardState extends State<SpecialistWorkingHoursCard>
     children: <Widget>[
       Text(label, style: textTheme.labelMedium?.copyWith(color: kGrayColor500)),
 
-      Text(
-        time.formatDateToTime(),
-        style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+      Row(
+        spacing: 4,
+        children: <Widget>[
+          _getTimeIcon(time),
+          Text(
+            time.formatDateToTime(),
+            style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+          ),
+        ],
       ),
     ],
   );
@@ -704,19 +722,22 @@ class _SpecialistWorkingHoursCardState extends State<SpecialistWorkingHoursCard>
     onTap: onTap,
     borderRadius: BorderRadius.circular(8),
     child: Container(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsetsDirectional.fromSTEB(0, 8, 8, 8),
       child: Column(
         spacing: 4,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            label,
-            style: textTheme.labelMedium?.copyWith(color: kGrayColor500),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 8),
+            child: Text(
+              label,
+              style: textTheme.labelMedium?.copyWith(color: kGrayColor500),
+            ),
           ),
+
           Row(
-            spacing: 4,
             children: <Widget>[
-              Icon(Icons.access_time, size: 16, color: colorScheme.primary),
+              _getTimeIcon(time),
 
               Text(
                 time.formatDateToTime(),

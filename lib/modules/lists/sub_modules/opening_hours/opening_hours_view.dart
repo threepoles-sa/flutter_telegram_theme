@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
+import 'package:lottie/lottie.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -756,6 +757,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                       child: FieldContainer(
                                         isFrom: true,
                                         hasError: hasPeriodError,
+                                        time: period.from,
                                         text: period.from.formatDateToTime(
                                           timeFormat: timeFormat,
                                         ),
@@ -816,6 +818,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                       child: FieldContainer(
                                         isFrom: false,
                                         hasError: hasPeriodError,
+                                        time: period.to,
                                         text: period.to.formatDateToTime(
                                           timeFormat: timeFormat,
                                         ),
@@ -1102,14 +1105,25 @@ class FieldContainer extends StatelessWidget {
   final bool isFrom;
   final String text;
   final bool hasError;
+  final DateTime? time;
 
   const FieldContainer({
     required this.isFrom,
-
     required this.text,
     this.hasError = false,
+    this.time,
     super.key,
   });
+
+  /// Returns an icon based on the time of day
+  /// Sun for daytime (6 AM - 6 PM), Moon for nighttime
+  Widget _getTimeIcon(DateTime time) {
+    final int hour = time.hour;
+    // Daytime: 6 AM (6) to 6 PM (18)
+    return hour >= 6 && hour < 18
+        ? Lottie.asset(AppStrings.sunLottie, height: 40, fit: BoxFit.fill)
+        : Lottie.asset(AppStrings.moonLottie, height: 40, fit: BoxFit.fill);
+  }
 
   @override
   Widget build(BuildContext context) => Column(
@@ -1144,14 +1158,23 @@ class FieldContainer extends StatelessWidget {
           top: 0.0,
           bottom: 16.0,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+        padding: const EdgeInsetsDirectional.only(end: 16.0),
         alignment: AlignmentDirectional.centerStart,
-        child: Text(
-          text,
-          style: context.textTheme.titleSmall?.copyWith(
-            color: kBlackColor900,
-            fontWeight: FontWeight.w400,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            // Time-based icon with animation
+            if (time != null) _getTimeIcon(time!),
+
+            // Time text
+            Text(
+              text,
+              style: context.textTheme.titleSmall?.copyWith(
+                color: kBlackColor900,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ],
         ),
       ),
     ],
