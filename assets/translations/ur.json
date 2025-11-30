@@ -68,7 +68,7 @@
   "service": "سروس",
   "services": "سروسز",
   "salon": "سیلون",
-  "as_salon": "As Salon",
+  "as_salon": "سیلون کی طرح",
   "salons": "سیلونز",
   "specialist": "ماہر",
   "specialists": "ماہرین",
@@ -989,6 +989,9 @@
     "other": "{} دن باقی ہیں"
   },
   "working_hours": "کام کے اوقات",
+  "working_now": "اب کام کر رہا ہے",
+  "not_working": "کام نہیں کر رہا",
+  "reset_to_salon_defaults": "سیلون کی ڈیفالٹ سیٹنگز پر دوبارہ سیٹ کریں",
   "add_services": "خدمات شامل کریں",
   "add_customer_information_description": "گاہک کی معلومات شامل کریں",
   "welcome_to_sharik": "خوش آمدید، {salon_name}، شریک پلیٹ فارم پر!",

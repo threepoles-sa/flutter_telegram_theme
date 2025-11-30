@@ -11,11 +11,11 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
-import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/global.dart';
+import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
+import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 
 part 'opening_hours_state.dart';
 
@@ -31,43 +31,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
          OpeningHoursState(
            weekDays: weekDays.isNotEmpty
                ? weekDays
-               : <WeekDay>[
-                   const WeekDay(
-                     index: 0,
-                     name: LocaleKeys.sunday,
-                     periods: <Period>[],
-                   ),
-                   const WeekDay(
-                     index: 1,
-                     name: LocaleKeys.monday,
-                     periods: <Period>[],
-                   ),
-                   const WeekDay(
-                     index: 2,
-                     name: LocaleKeys.tuesday,
-                     periods: <Period>[],
-                   ),
-                   const WeekDay(
-                     index: 3,
-                     name: LocaleKeys.wednesday,
-                     periods: <Period>[],
-                   ),
-                   const WeekDay(
-                     index: 4,
-                     name: LocaleKeys.thursday,
-                     periods: <Period>[],
-                   ),
-                   const WeekDay(
-                     index: 5,
-                     name: LocaleKeys.friday,
-                     periods: <Period>[],
-                   ),
-                   const WeekDay(
-                     index: 6,
-                     name: LocaleKeys.saturday,
-                     periods: <Period>[],
-                   ),
-                 ],
+               : List<WeekDay>.from(_defaultWeekDays),
            originalWeekDays: weekDays.isNotEmpty
                ? List<WeekDay>.from(weekDays)
                : null,
@@ -109,7 +73,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           salonWeekDays = workingHoursByUser.values.first;
         }
 
-        emit(
+        safeEmit(
           state.copyWith(
             weekDays: salonWeekDays.isEmpty ? _defaultWeekDays : salonWeekDays,
             originalWeekDays: salonWeekDays.isEmpty
@@ -213,6 +177,9 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
     emit(state.copyWith(weekDays: weekDays));
 
+    // Sync changes to specialists without custom shifts
+    _syncSalonDayToSpecialists(index, weekDays[index]);
+
     // Validate the updated week day.
     _isWeekDayValid(weekDays[index], index);
 
@@ -229,6 +196,9 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
     emit(state.copyWith(weekDays: weekDays));
 
+    // Sync changes to specialists without custom shifts
+    _syncSalonDayToSpecialists(weekDayIndex, weekDays[weekDayIndex]);
+
     // Validate the updated week day.
     _isWeekDayValid(weekDays[weekDayIndex], weekDayIndex);
   }
@@ -239,6 +209,9 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     weekDays[index] = weekDay;
 
     emit(state.copyWith(weekDays: weekDays));
+
+    // Sync changes to specialists without custom shifts
+    _syncSalonDayToSpecialists(index, weekDays[index]);
   }
 
   void changePeriod({
@@ -310,6 +283,9 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     weekDays[weekDayIndex] = weekDay.copyWith(periods: periods);
 
     emit(state.copyWith(weekDays: weekDays));
+
+    // Sync changes to specialists without custom shifts
+    _syncSalonDayToSpecialists(weekDayIndex, weekDays[weekDayIndex]);
 
     // Validate the updated week day.
     _isWeekDayValid(weekDays[weekDayIndex], weekDayIndex);
@@ -502,7 +478,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
-    // Perform validation using the shared validation function
+    // Perform validation for salon working hours
     final Map<String, dynamic> validationResult = _performValidation(
       state.weekDays,
     );
@@ -542,62 +518,465 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       }
 
       return Left<String, void>(errorMessage);
-    } else {
-      // Clear errors if exit
-      if ((state.startTimeErrors?.isNotEmpty ?? false) ||
-          (state.crossedErrors?.isNotEmpty ?? false) ||
-          (state.equalTimesErrors?.isNotEmpty ?? false) ||
-          (state.periodErrors?.isNotEmpty ?? false)) {
-        emit(
-          state.copyWith(
-            crossedErrors: <String>[],
-            startTimeErrors: <String>[],
-            equalTimesErrors: <String>[],
-            periodErrors: <String>{},
-          ),
+    }
+
+    // Validate all specialists
+    for (final String specialistId in state.specialistWeekDays.keys) {
+      final List<WeekDay>? days = state.specialistWeekDays[specialistId];
+      if (days == null) {
+        continue;
+      }
+
+      final Map<String, dynamic> specialistValidation = _performValidation(
+        days,
+      );
+      final List<String> specialistCrossed =
+          specialistValidation['crossedPeriods'] as List<String>;
+      final List<String> specialistStartTimeErrors =
+          specialistValidation['startTimeErrors'] as List<String>;
+      final List<String> specialistEqualTimes =
+          specialistValidation['equalTimesErrors'] as List<String>;
+
+      if (specialistCrossed.isNotEmpty ||
+          specialistStartTimeErrors.isNotEmpty ||
+          specialistEqualTimes.isNotEmpty) {
+        emit(state.copyWith(requestStatus: RequestStatus.failure));
+
+        String errorMessage;
+        if (specialistEqualTimes.isNotEmpty) {
+          errorMessage = LocaleKeys.periods_equal_time_error.tr();
+        } else if (specialistStartTimeErrors.isNotEmpty) {
+          errorMessage = LocaleKeys.there_is_work_shift_has_finish_time.tr();
+        } else {
+          errorMessage = LocaleKeys.there_are_crossed_time_slots.tr();
+        }
+
+        return Left<String, void>(errorMessage);
+      }
+    }
+
+    // Clear errors
+    if ((state.startTimeErrors?.isNotEmpty ?? false) ||
+        (state.crossedErrors?.isNotEmpty ?? false) ||
+        (state.equalTimesErrors?.isNotEmpty ?? false) ||
+        (state.periodErrors?.isNotEmpty ?? false)) {
+      emit(
+        state.copyWith(
+          crossedErrors: <String>[],
+          startTimeErrors: <String>[],
+          equalTimesErrors: <String>[],
+          periodErrors: <String>{},
+        ),
+      );
+    }
+
+    try {
+      // Build list of tasks with tracking
+      final Map<String?, Future<Either<String, void>>> tasksMap =
+          <String?, Future<Either<String, void>>>{};
+
+      // Determine if this is a retry (we have failed submissions)
+      final bool isRetry = state.failedSubmissions.isNotEmpty;
+
+      // Salon task (userId = null)
+      if (!isRetry || state.failedSubmissions.contains(null)) {
+        tasksMap[null] = _processWorkingHoursChanges(
+          currentWeekDays: state.weekDays,
+          originalWeekDays: state.originalWeekDays,
+          userId: null,
         );
       }
 
-      // Submit form to the server
-      return _salonRepository
-          .updateWorkingHours(state.weekDays)
-          .then(
-            (Either<ApiException, void> value) => value.fold(
-              (ApiException l) {
-                emit(state.copyWith(requestStatus: RequestStatus.failure));
-                return Left<String, void>(l.message);
-              },
-              (r) async {
-                // Update local data
-                final AppServices? appServices =
-                    GetIt.I.isRegistered<AppServices>()
-                    ? GetIt.I<AppServices>()
-                    : null;
+      // Specialist tasks (only if there are changes or failed previously)
+      for (final String specialistId in state.specialistWeekDays.keys) {
+        final List<WeekDay>? currentDays =
+            state.specialistWeekDays[specialistId];
+        final List<WeekDay>? originalDays =
+            state.originalSpecialistWeekDays[specialistId];
 
-                if (appServices != null &&
-                    appServices.isAbleToCompleteSetupProcess &&
-                    !(appServices.salon?.hasWeekDays ?? false)) {
-                  GetIt.I<AppServices>()
-                    ..updateSalon(
-                      GetIt.I<AppServices>().salon!.copyWith(
-                        weekDays: state.weekDays,
-                      ),
-                    )
-                    ..updateSetupProgress(isWorkingHoursCompleted: true);
-                }
+        if (currentDays == null) {
+          continue;
+        }
 
-                emit(
-                  state.copyWith(
-                    requestStatus: RequestStatus.success,
-                    originalWeekDays: List<WeekDay>.from(state.weekDays),
-                  ),
-                );
+        // Include if: (1) it's a retry and this specialist failed, OR (2) it's not a retry and there are changes
+        final bool shouldInclude = isRetry
+            ? state.failedSubmissions.contains(specialistId)
+            : _hasWorkingHoursChanges(currentDays, originalDays ?? <WeekDay>[]);
 
-                return const Right<String, void>(null);
-              },
-            ),
+        if (shouldInclude) {
+          tasksMap[specialistId] = _processWorkingHoursChanges(
+            currentWeekDays: currentDays,
+            originalWeekDays: originalDays,
+            userId: specialistId,
           );
+        }
+      }
+
+      // Run all tasks in parallel
+      final Map<String?, Either<String, void>> results = {};
+      final List<String?> taskIds = tasksMap.keys.toList();
+      final List<Either<String, void>> taskResults = await Future.wait(
+        tasksMap.values,
+      );
+
+      // Map results back to user IDs
+      for (int i = 0; i < taskIds.length; i++) {
+        results[taskIds[i]] = taskResults[i];
+      }
+
+      // Track which submissions failed
+      final Set<String?> newFailedSubmissions = <String?>{};
+      String? firstError;
+
+      for (final MapEntry<String?, Either<String, void>> entry
+          in results.entries) {
+        if (entry.value.isLeft()) {
+          newFailedSubmissions.add(entry.key);
+          firstError ??= entry.value.fold((String l) => l, (r) => '');
+        }
+      }
+
+      // If any failures occurred, update state with failed submissions and return error
+      if (newFailedSubmissions.isNotEmpty) {
+        safeEmit(
+          state.copyWith(
+            requestStatus: RequestStatus.failure,
+            failedSubmissions: newFailedSubmissions,
+          ),
+        );
+        return Left<String, void>(firstError ?? 'Some operations failed');
+      }
+
+      // Update local data
+      final AppServices? appServices = GetIt.I.isRegistered<AppServices>()
+          ? GetIt.I<AppServices>()
+          : null;
+
+      if (appServices != null &&
+          appServices.isAbleToCompleteSetupProcess &&
+          !(appServices.salon?.hasWeekDays ?? false)) {
+        GetIt.I<AppServices>()
+          ..updateSalon(
+            GetIt.I<AppServices>().salon!.copyWith(weekDays: state.weekDays),
+          )
+          ..updateSetupProgress(isWorkingHoursCompleted: true);
+      }
+
+      // Update specialists' default working hours for days without custom shifts
+      final Map<String, List<WeekDay>> updatedSpecialistWeekDays =
+          _updateSpecialistsWithSalonDefaults(
+            state.specialistWeekDays,
+            state.originalSpecialistWeekDays,
+            state.weekDays,
+          );
+
+      emit(
+        state.copyWith(
+          requestStatus: RequestStatus.success,
+          originalWeekDays: List<WeekDay>.from(state.weekDays),
+          specialistWeekDays: updatedSpecialistWeekDays,
+          originalSpecialistWeekDays: Map<String, List<WeekDay>>.from(
+            updatedSpecialistWeekDays.map(
+              (String key, List<WeekDay> value) =>
+                  MapEntry<String, List<WeekDay>>(
+                    key,
+                    value.map((WeekDay day) => day.copyWith()).toList(),
+                  ),
+            ),
+          ),
+          resetSpecialistIds: <String>{},
+          failedSubmissions: <String?>{}, // Clear failed submissions on success
+        ),
+      );
+
+      // Reload data from backend to ensure fresh state
+      await init();
+
+      return const Right<String, void>(null);
+    } catch (error) {
+      emit(state.copyWith(requestStatus: RequestStatus.failure));
+      return Left<String, void>(error.toString());
     }
+  }
+
+  /// Check if there are changes between current and original working hours
+  bool _hasWorkingHoursChanges(
+    List<WeekDay> currentDays,
+    List<WeekDay> originalDays,
+  ) {
+    if (currentDays.length != originalDays.length) {
+      return true;
+    }
+
+    for (int i = 0; i < currentDays.length; i++) {
+      final WeekDay current = currentDays[i];
+      final WeekDay original = originalDays[i];
+
+      if (current.isOpen != original.isOpen) {
+        return true;
+      }
+      if (current.periods.length != original.periods.length) {
+        return true;
+      }
+
+      for (int j = 0; j < current.periods.length; j++) {
+        final Period currentPeriod = current.periods[j];
+        final Period originalPeriod = original.periods[j];
+
+        // Compare times by hour and minute only, not full DateTime
+        if (currentPeriod.id != originalPeriod.id ||
+            currentPeriod.from.hour != originalPeriod.from.hour ||
+            currentPeriod.from.minute != originalPeriod.from.minute ||
+            currentPeriod.to.hour != originalPeriod.to.hour ||
+            currentPeriod.to.minute != originalPeriod.to.minute) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  /// Sync a specific salon day change to specialists without custom shifts
+  /// This is called during editing to immediately reflect changes
+  void _syncSalonDayToSpecialists(int dayIndex, WeekDay newSalonDay) {
+    final Map<String, List<WeekDay>> updatedSpecialistWeekDays =
+        Map<String, List<WeekDay>>.from(state.specialistWeekDays);
+
+    for (final String specialistId in updatedSpecialistWeekDays.keys) {
+      final List<WeekDay>? currentDays =
+          updatedSpecialistWeekDays[specialistId];
+      if (currentDays == null || dayIndex >= currentDays.length) {
+        continue;
+      }
+
+      final WeekDay currentDay = currentDays[dayIndex];
+
+      // Check if this day has custom (non-placeholder) periods
+      final bool hasCustomShifts =
+          !currentDay.isPlaceholder ||
+          currentDay.periods.any((Period p) => !p.isPlaceholder);
+
+      // Only update if no custom shifts
+      if (!hasCustomShifts) {
+        final List<WeekDay> updatedDays = List<WeekDay>.from(currentDays);
+
+        // Clear IDs from salon periods for specialist copy and mark as placeholder
+        final List<Period> clearedPeriods = newSalonDay.periods
+            .map(
+              (Period p) => p
+                  .customCopyWith(clearId: true, userId: specialistId)
+                  .copyWith(isPlaceholder: true),
+            )
+            .toList();
+
+        updatedDays[dayIndex] = newSalonDay.copyWith(
+          userId: specialistId,
+          periods: clearedPeriods,
+          isPlaceholder: true,
+        );
+
+        updatedSpecialistWeekDays[specialistId] = updatedDays;
+      }
+    }
+
+    emit(state.copyWith(specialistWeekDays: updatedSpecialistWeekDays));
+  }
+
+  /// Update specialists' working hours with new salon defaults
+  /// Only updates days that don't have custom shifts (i.e., days that match original salon defaults)
+  Map<String, List<WeekDay>> _updateSpecialistsWithSalonDefaults(
+    Map<String, List<WeekDay>> specialistWeekDays,
+    Map<String, List<WeekDay>> originalSpecialistWeekDays,
+    List<WeekDay> newSalonWeekDays,
+  ) {
+    final Map<String, List<WeekDay>> updated = <String, List<WeekDay>>{};
+
+    for (final String specialistId in specialistWeekDays.keys) {
+      final List<WeekDay>? currentDays = specialistWeekDays[specialistId];
+      final List<WeekDay>? originalDays =
+          originalSpecialistWeekDays[specialistId];
+
+      if (currentDays == null || originalDays == null) {
+        if (currentDays != null) {
+          updated[specialistId] = currentDays;
+        }
+        continue;
+      }
+
+      final List<WeekDay> updatedDays = <WeekDay>[];
+
+      for (int dayIndex = 0; dayIndex < currentDays.length; dayIndex++) {
+        final WeekDay currentDay = currentDays[dayIndex];
+
+        // Check if this day has custom shifts by comparing with original
+        // A day has custom shifts if:
+        // 1. It has periods with IDs (from API/database)
+        // 2. The periods differ from the original defaults
+        final bool hasCustomShifts = currentDay.periods.any(
+          (Period p) => p.id != null && p.id!.isNotEmpty,
+        );
+
+        if (hasCustomShifts) {
+          // Keep specialist's custom shifts unchanged
+          updatedDays.add(currentDay);
+        } else {
+          // Replace with new salon defaults (clear IDs for specialist copy)
+          final WeekDay newSalonDay = newSalonWeekDays[dayIndex];
+          final List<Period> clearedPeriods = newSalonDay.periods
+              .map(
+                (Period p) =>
+                    p.customCopyWith(clearId: true, userId: specialistId),
+              )
+              .toList();
+
+          updatedDays.add(
+            newSalonDay.copyWith(userId: specialistId, periods: clearedPeriods),
+          );
+        }
+      }
+
+      updated[specialistId] = updatedDays;
+    }
+
+    return updated;
+  }
+
+  /// Process working hours changes: create new, update existing, delete removed
+  Future<Either<String, void>> _processWorkingHoursChanges({
+    required List<WeekDay> currentWeekDays,
+    required List<WeekDay>? originalWeekDays,
+    required String? userId,
+  }) async {
+    // Collect periods to create (no ID), update (has ID), and delete
+    final List<WeekDay> periodsToCreate = <WeekDay>[];
+    final List<WeekDay> periodsToUpdate = <WeekDay>[];
+    final List<String> idsToDelete = <String>[];
+
+    // If this specialist was reset, collect all original period IDs for deletion
+    if (userId != null && state.resetSpecialistIds.contains(userId)) {
+      if (originalWeekDays != null) {
+        for (final WeekDay day in originalWeekDays) {
+          for (final Period period in day.periods) {
+            if (period.id != null && period.id!.isNotEmpty) {
+              idsToDelete.add(period.id!);
+            }
+          }
+        }
+      }
+      // All current non-placeholder periods should be created
+      for (final WeekDay day in currentWeekDays) {
+        final List<Period> realPeriods = day.periods
+            .where((Period p) => !p.isPlaceholder)
+            .toList();
+        if (realPeriods.isNotEmpty) {
+          periodsToCreate.add(
+            day.copyWith(userId: userId, periods: realPeriods),
+          );
+        }
+      }
+    } else {
+      // Build a map of original periods by ID for quick lookup
+      final Map<String, Period> originalPeriodsById = <String, Period>{};
+      if (originalWeekDays != null) {
+        for (final WeekDay day in originalWeekDays) {
+          for (final Period period in day.periods) {
+            if (period.id != null) {
+              originalPeriodsById[period.id!] = period;
+            }
+          }
+        }
+      }
+
+      // Process current non-placeholder periods
+      for (final WeekDay day in currentWeekDays) {
+        final List<Period> createPeriods = <Period>[];
+        final List<Period> updatePeriods = <Period>[];
+
+        for (final Period period in day.periods) {
+          // Skip placeholder periods - they shouldn't be persisted
+          if (period.isPlaceholder) {
+            continue;
+          }
+
+          if (period.id == null || period.id!.isEmpty) {
+            // New real period - needs to be created
+            createPeriods.add(
+              period.copyWith(userId: userId, isPlaceholder: false),
+            );
+          } else {
+            // Existing period - check if it changed
+            final Period? original = originalPeriodsById[period.id];
+
+            if (original != null) {
+              // Compare times by hour and minute only, not full DateTime
+              final bool timeChanged =
+                  original.from.hour != period.from.hour ||
+                  original.from.minute != period.from.minute ||
+                  original.to.hour != period.to.hour ||
+                  original.to.minute != period.to.minute;
+
+              if (timeChanged) {
+                updatePeriods.add(
+                  period.copyWith(userId: userId, isPlaceholder: false),
+                );
+              }
+              // Remove from map to track what's left (deleted periods)
+              originalPeriodsById.remove(period.id);
+            }
+            // If original is null but period has ID, it means the period already exists in DB
+            // and hasn't been modified in this session (e.g., after reload), so skip it
+          }
+        }
+
+        if (createPeriods.isNotEmpty) {
+          periodsToCreate.add(
+            day.copyWith(periods: createPeriods, userId: userId),
+          );
+        }
+
+        if (updatePeriods.isNotEmpty) {
+          periodsToUpdate.add(
+            day.copyWith(periods: updatePeriods, userId: userId),
+          );
+        }
+      }
+
+      // Remaining periods in originalPeriodsById were deleted
+      idsToDelete.addAll(originalPeriodsById.keys);
+    }
+
+    // Execute operations in parallel for better performance
+    final List<Future<Either<ApiException, void>>> apiCalls =
+        <Future<Either<ApiException, void>>>[];
+
+    if (idsToDelete.isNotEmpty) {
+      apiCalls.add(_salonRepository.deleteWorkingHours(idsToDelete));
+    }
+
+    if (periodsToCreate.isNotEmpty) {
+      apiCalls.add(_salonRepository.createWorkingHours(periodsToCreate));
+    }
+
+    if (periodsToUpdate.isNotEmpty) {
+      apiCalls.add(_salonRepository.updateWorkingHours(periodsToUpdate));
+    }
+
+    if (apiCalls.isNotEmpty) {
+      final List<Either<ApiException, void>> apiResults = await Future.wait(
+        apiCalls,
+      );
+
+      for (final Either<ApiException, void> res in apiResults) {
+        if (res.isLeft()) {
+          return Left<String, void>(
+            res.fold((ApiException l) => l.message, (r) => ''),
+          );
+        }
+      }
+    }
+
+    return const Right<String, void>(null);
   }
 
   // ============== SPECIALIST WORKING HOURS METHODS ==============
@@ -644,14 +1023,41 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                 WeekDay salonDay,
               ) {
                 // Find matching API day by name
-                final WeekDay apiDay = specialistWorkingHours.firstWhere(
-                  (WeekDay day) =>
-                      day.name.toLowerCase() == salonDay.name.toLowerCase() &&
-                      day.periods.isNotEmpty,
-                  orElse: () => salonDay,
-                );
+                WeekDay? apiDay;
+                try {
+                  apiDay = specialistWorkingHours.firstWhere(
+                    (WeekDay day) =>
+                        day.name.toLowerCase() == salonDay.name.toLowerCase() &&
+                        day.periods.isNotEmpty,
+                  );
+                } catch (_) {
+                  apiDay = null;
+                }
 
-                return apiDay.copyWith(userId: specialistId);
+                if (apiDay != null) {
+                  // Has custom periods from backend - mark as non-placeholder
+                  return apiDay.copyWith(
+                    userId: specialistId,
+                    isPlaceholder: false,
+                    periods: apiDay.periods
+                        .map((Period p) => p.copyWith(isPlaceholder: false))
+                        .toList(),
+                  );
+                } else {
+                  // No custom periods - use salon defaults as placeholders
+                  final List<Period> placeholderPeriods = salonDay.periods
+                      .map(
+                        (Period p) => p
+                            .customCopyWith(clearId: true, userId: specialistId)
+                            .copyWith(isPlaceholder: true),
+                      )
+                      .toList();
+                  return salonDay.copyWith(
+                    userId: specialistId,
+                    isPlaceholder: true,
+                    periods: placeholderPeriods,
+                  );
+                }
               }).toList();
 
               specialistWeekDays[specialistId] = mergedDays;
@@ -659,14 +1065,38 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                   .map((WeekDay day) => day.copyWith())
                   .toList();
             } else {
-              // No custom shifts, use salon defaults
-              final List<WeekDay> specialistHours = salonHours
-                  .map((WeekDay day) => day.copyWith(userId: specialistId))
-                  .toList();
+              // No custom shifts, use salon defaults as placeholders.
+              // Clear any existing period IDs and mark as placeholders
+              final List<WeekDay> specialistHours = salonHours.map((
+                WeekDay day,
+              ) {
+                final List<Period> clearedPeriods = day.periods
+                    .map(
+                      (Period p) => p
+                          .customCopyWith(clearId: true, userId: specialistId)
+                          .copyWith(isPlaceholder: true),
+                    )
+                    .toList();
+
+                return day.copyWith(
+                  userId: specialistId,
+                  periods: clearedPeriods,
+                  isPlaceholder: true,
+                );
+              }).toList();
 
               specialistWeekDays[specialistId] = specialistHours;
+
+              // Keep an original snapshot for this specialist (deep copy,
+              // ensure ids remain cleared).
               originalSpecialistWeekDays[specialistId] = specialistHours
-                  .map((WeekDay day) => day.copyWith())
+                  .map(
+                    (WeekDay day) => day.copyWith(
+                      periods: day.periods
+                          .map((Period p) => p.copyWith(id: null))
+                          .toList(),
+                    ),
+                  )
                   .toList();
             }
           }
@@ -698,12 +1128,22 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     final Map<String, List<WeekDay>> updatedSpecialistWeekDays =
         Map<String, List<WeekDay>>.from(state.specialistWeekDays);
 
-    // Clone salon weekDays with specialist userId
-    final List<WeekDay> clonedDays = state.weekDays
-        .map((WeekDay day) => day.copyWith(userId: specialistId))
-        .toList();
+    // Clone salon weekDays with specialist userId and clear period IDs
+    final List<WeekDay> clonedDays = state.weekDays.map((WeekDay day) {
+      final List<Period> clearedPeriods = day.periods
+          .map(
+            (Period p) => p.customCopyWith(clearId: true, userId: specialistId),
+          )
+          .toList();
+      return day.copyWith(userId: specialistId, periods: clearedPeriods);
+    }).toList();
 
     updatedSpecialistWeekDays[specialistId] = clonedDays;
+
+    // Track this specialist as reset so their old periods get deleted on submit
+    final Set<String> updatedResetIds = Set<String>.from(
+      state.resetSpecialistIds,
+    )..add(specialistId);
 
     // Clear any errors for this specialist
     final Map<String, List<String>> updatedCrossedErrors =
@@ -727,8 +1167,144 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         specialistStartTimeErrors: updatedStartTimeErrors,
         specialistEqualTimesErrors: updatedEqualTimesErrors,
         specialistPeriodErrors: updatedPeriodErrors,
+        resetSpecialistIds: updatedResetIds,
       ),
     );
+  }
+
+  /// Save working hours for a specific specialist
+  Future<Either<String, void>> saveSpecialistWorkingHours(
+    String specialistId,
+  ) async {
+    final List<WeekDay>? currentDays = state.specialistWeekDays[specialistId];
+    if (currentDays == null) {
+      return const Left<String, void>('Specialist working hours not found');
+    }
+
+    // Check if there are changes
+    final List<WeekDay>? originalDays =
+        state.originalSpecialistWeekDays[specialistId];
+    final bool hasChanges = _hasWorkingHoursChanges(
+      currentDays,
+      originalDays ?? <WeekDay>[],
+    );
+
+    if (!hasChanges && !state.resetSpecialistIds.contains(specialistId)) {
+      return const Left<String, void>(AppStrings.noChanges);
+    }
+
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+    // Validate specialist working hours
+    final Map<String, dynamic> validationResult = _performValidation(
+      currentDays,
+    );
+
+    final List<String> crossedPeriods =
+        validationResult['crossedPeriods'] as List<String>;
+    final List<String> startTimeErrorPeriods =
+        validationResult['startTimeErrors'] as List<String>;
+    final List<String> equalTimesPeriods =
+        validationResult['equalTimesErrors'] as List<String>;
+    final Set<String> specificPeriodErrors =
+        validationResult['specificPeriodErrors'] as Set<String>;
+
+    if (crossedPeriods.isNotEmpty ||
+        startTimeErrorPeriods.isNotEmpty ||
+        equalTimesPeriods.isNotEmpty) {
+      // Update specialist-specific errors
+      final Map<String, List<String>> updatedCrossedErrors =
+          Map<String, List<String>>.from(state.specialistCrossedErrors);
+      final Map<String, List<String>> updatedStartTimeErrors =
+          Map<String, List<String>>.from(state.specialistStartTimeErrors);
+      final Map<String, List<String>> updatedEqualTimesErrors =
+          Map<String, List<String>>.from(state.specialistEqualTimesErrors);
+      final Map<String, Set<String>> updatedPeriodErrors =
+          Map<String, Set<String>>.from(state.specialistPeriodErrors);
+
+      updatedCrossedErrors[specialistId] = crossedPeriods;
+      updatedStartTimeErrors[specialistId] = startTimeErrorPeriods;
+      updatedEqualTimesErrors[specialistId] = equalTimesPeriods;
+      updatedPeriodErrors[specialistId] = specificPeriodErrors;
+
+      emit(
+        state.copyWith(
+          requestStatus: RequestStatus.failure,
+          specialistCrossedErrors: updatedCrossedErrors,
+          specialistStartTimeErrors: updatedStartTimeErrors,
+          specialistEqualTimesErrors: updatedEqualTimesErrors,
+          specialistPeriodErrors: updatedPeriodErrors,
+        ),
+      );
+
+      String errorMessage;
+      if (equalTimesPeriods.isNotEmpty) {
+        errorMessage = LocaleKeys.periods_equal_time_error.tr();
+      } else if (startTimeErrorPeriods.isNotEmpty) {
+        errorMessage = LocaleKeys.there_is_work_shift_has_finish_time.tr();
+      } else {
+        errorMessage = LocaleKeys.there_are_crossed_time_slots.tr();
+      }
+
+      return Left<String, void>(errorMessage);
+    }
+
+    try {
+      final Either<String, void> result = await _processWorkingHoursChanges(
+        currentWeekDays: currentDays,
+        originalWeekDays: originalDays,
+        userId: specialistId,
+      );
+
+      if (result.isLeft()) {
+        emit(state.copyWith(requestStatus: RequestStatus.failure));
+        return result;
+      }
+
+      // Update original to match current after successful save
+      final Map<String, List<WeekDay>> updatedOriginalSpecialistWeekDays =
+          Map<String, List<WeekDay>>.from(state.originalSpecialistWeekDays);
+      updatedOriginalSpecialistWeekDays[specialistId] = currentDays
+          .map((WeekDay day) => day.copyWith())
+          .toList();
+
+      // Remove from reset IDs since it's been saved
+      final Set<String> updatedResetIds = Set<String>.from(
+        state.resetSpecialistIds,
+      )..remove(specialistId);
+
+      // Clear any errors for this specialist
+      final Map<String, List<String>> updatedCrossedErrors =
+          Map<String, List<String>>.from(state.specialistCrossedErrors);
+      final Map<String, List<String>> updatedStartTimeErrors =
+          Map<String, List<String>>.from(state.specialistStartTimeErrors);
+      final Map<String, List<String>> updatedEqualTimesErrors =
+          Map<String, List<String>>.from(state.specialistEqualTimesErrors);
+      final Map<String, Set<String>> updatedPeriodErrors =
+          Map<String, Set<String>>.from(state.specialistPeriodErrors);
+
+      updatedCrossedErrors.remove(specialistId);
+      updatedStartTimeErrors.remove(specialistId);
+      updatedEqualTimesErrors.remove(specialistId);
+      updatedPeriodErrors.remove(specialistId);
+
+      emit(
+        state.copyWith(
+          requestStatus: RequestStatus.success,
+          originalSpecialistWeekDays: updatedOriginalSpecialistWeekDays,
+          specialistCrossedErrors: updatedCrossedErrors,
+          specialistStartTimeErrors: updatedStartTimeErrors,
+          specialistEqualTimesErrors: updatedEqualTimesErrors,
+          specialistPeriodErrors: updatedPeriodErrors,
+          resetSpecialistIds: updatedResetIds,
+        ),
+      );
+
+      return const Right<String, void>(null);
+    } catch (error) {
+      emit(state.copyWith(requestStatus: RequestStatus.failure));
+      return Left<String, void>(error.toString());
+    }
   }
 
   /// Change day status (open/closed) for a specific specialist
@@ -741,10 +1317,22 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         Map<String, List<WeekDay>>.from(state.specialistWeekDays);
 
     final List<WeekDay>? days = updatedSpecialistWeekDays[specialistId];
-    if (days == null || dayIndex >= days.length) return;
+    if (days == null || dayIndex >= days.length) {
+      return;
+    }
 
     final List<WeekDay> updatedDays = List<WeekDay>.from(days);
-    updatedDays[dayIndex] = updatedDays[dayIndex].copyWith(isOpen: isOpen);
+    // Convert placeholder to real when editing
+    updatedDays[dayIndex] = updatedDays[dayIndex].copyWith(
+      isOpen: isOpen,
+      isPlaceholder: false,
+      periods: updatedDays[dayIndex].periods
+          .map(
+            (Period p) =>
+                p.isPlaceholder ? p.copyWith(isPlaceholder: false) : p,
+          )
+          .toList(),
+    );
     updatedSpecialistWeekDays[specialistId] = updatedDays;
 
     emit(state.copyWith(specialistWeekDays: updatedSpecialistWeekDays));
@@ -756,7 +1344,9 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         Map<String, List<WeekDay>>.from(state.specialistWeekDays);
 
     final List<WeekDay>? days = updatedSpecialistWeekDays[specialistId];
-    if (days == null || dayIndex >= days.length) return null;
+    if (days == null || dayIndex >= days.length) {
+      return null;
+    }
 
     final WeekDay weekDay = days[dayIndex];
     final DateTime now = DateTime.now();
@@ -803,13 +1393,29 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         ? maxTime
         : fromTime.add(const Duration(hours: 1));
 
-    final Period newPeriod = Period(from: fromTime, to: toTime);
+    // New period is always real (not placeholder)
+    final Period newPeriod = Period(
+      from: fromTime,
+      to: toTime,
+      isPlaceholder: false,
+    );
 
-    final List<Period> updatedPeriods = List<Period>.from(weekDay.periods)
-      ..add(newPeriod);
+    // Convert all existing placeholder periods to real when adding new period
+    final List<Period> updatedPeriods =
+        weekDay.periods
+            .map(
+              (Period p) =>
+                  p.isPlaceholder ? p.copyWith(isPlaceholder: false) : p,
+            )
+            .toList()
+          ..add(newPeriod);
 
     final List<WeekDay> updatedDays = List<WeekDay>.from(days);
-    updatedDays[dayIndex] = weekDay.copyWith(periods: updatedPeriods);
+    // Mark day as non-placeholder when edited
+    updatedDays[dayIndex] = weekDay.copyWith(
+      periods: updatedPeriods,
+      isPlaceholder: false,
+    );
     updatedSpecialistWeekDays[specialistId] = updatedDays;
 
     emit(state.copyWith(specialistWeekDays: updatedSpecialistWeekDays));
@@ -830,16 +1436,30 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         Map<String, List<WeekDay>>.from(state.specialistWeekDays);
 
     final List<WeekDay>? days = updatedSpecialistWeekDays[specialistId];
-    if (days == null || dayIndex >= days.length) return;
+    if (days == null || dayIndex >= days.length) {
+      return;
+    }
 
     final WeekDay weekDay = days[dayIndex];
-    if (periodIndex >= weekDay.periods.length) return;
+    if (periodIndex >= weekDay.periods.length) {
+      return;
+    }
 
+    // Convert remaining placeholder periods to real when removing
     final List<Period> updatedPeriods = List<Period>.from(weekDay.periods);
     updatedPeriods.removeAt(periodIndex);
+    final List<Period> realPeriods = updatedPeriods
+        .map(
+          (Period p) => p.isPlaceholder ? p.copyWith(isPlaceholder: false) : p,
+        )
+        .toList();
 
     final List<WeekDay> updatedDays = List<WeekDay>.from(days);
-    updatedDays[dayIndex] = weekDay.copyWith(periods: updatedPeriods);
+    // Mark day as non-placeholder when edited
+    updatedDays[dayIndex] = weekDay.copyWith(
+      periods: realPeriods,
+      isPlaceholder: false,
+    );
     updatedSpecialistWeekDays[specialistId] = updatedDays;
 
     emit(state.copyWith(specialistWeekDays: updatedSpecialistWeekDays));
@@ -860,13 +1480,17 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         Map<String, List<WeekDay>>.from(state.specialistWeekDays);
 
     final List<WeekDay>? days = updatedSpecialistWeekDays[specialistId];
-    if (days == null || dayIndex >= days.length) return;
+    if (days == null || dayIndex >= days.length) {
+      return;
+    }
 
     final DateTime now = DateTime.now();
     final WeekDay weekDay = days[dayIndex];
     final List<Period> periods = List<Period>.from(weekDay.periods);
 
-    if (periodIndex >= periods.length) return;
+    if (periodIndex >= periods.length) {
+      return;
+    }
 
     // Adjust the time to the correct day
     final DateTime pickedDateTime = DateTime(
@@ -877,18 +1501,35 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       time.minute,
     );
 
-    // Create a new period with the updated time
+    // Create a new period with the updated time and convert from placeholder
     final Period newPeriod = isFrom
-        ? periods[periodIndex].copyWith(from: pickedDateTime)
-        : periods[periodIndex].copyWith(to: pickedDateTime);
+        ? periods[periodIndex].copyWith(
+            from: pickedDateTime,
+            isPlaceholder: false,
+          )
+        : periods[periodIndex].copyWith(
+            to: pickedDateTime,
+            isPlaceholder: false,
+          );
 
     periods[periodIndex] = newPeriod;
 
+    // Convert all other placeholder periods to real when editing
+    final List<Period> realPeriods = periods
+        .map(
+          (Period p) => p.isPlaceholder ? p.copyWith(isPlaceholder: false) : p,
+        )
+        .toList();
+
     // Sort periods by start time
-    periods.sort((Period a, Period b) => a.from.compareTo(b.from));
+    realPeriods.sort((Period a, Period b) => a.from.compareTo(b.from));
 
     final List<WeekDay> updatedDays = List<WeekDay>.from(days);
-    updatedDays[dayIndex] = weekDay.copyWith(periods: periods);
+    // Mark day as non-placeholder when edited
+    updatedDays[dayIndex] = weekDay.copyWith(
+      periods: realPeriods,
+      isPlaceholder: false,
+    );
     updatedSpecialistWeekDays[specialistId] = updatedDays;
 
     emit(state.copyWith(specialistWeekDays: updatedSpecialistWeekDays));
@@ -904,7 +1545,9 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     int dayIndex,
   ) {
     final List<WeekDay>? days = state.specialistWeekDays[specialistId];
-    if (days == null) return;
+    if (days == null) {
+      return;
+    }
 
     final Map<String, dynamic> validationResult = _performValidation(days);
 
@@ -957,64 +1600,6 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         specialistEqualTimesErrors: updatedEqualTimesErrors,
         specialistPeriodErrors: updatedPeriodErrors,
       ),
-    );
-  }
-
-  /// Submit specialist working hours to the server
-  Future<Either<String, void>> submitSpecialistForm(String specialistId) async {
-    final List<WeekDay>? weekDays = state.specialistWeekDays[specialistId];
-    if (weekDays == null) {
-      return const Left<String, void>('Specialist not found');
-    }
-
-    // Check for validation errors
-    final List<String>? crossedErrors =
-        state.specialistCrossedErrors[specialistId];
-    final List<String>? startTimeErrors =
-        state.specialistStartTimeErrors[specialistId];
-    final List<String>? equalTimesErrors =
-        state.specialistEqualTimesErrors[specialistId];
-
-    if ((crossedErrors?.isNotEmpty ?? false) ||
-        (startTimeErrors?.isNotEmpty ?? false) ||
-        (equalTimesErrors?.isNotEmpty ?? false)) {
-      if (equalTimesErrors?.isNotEmpty ?? false) {
-        return Left<String, void>(LocaleKeys.periods_equal_time_error.tr());
-      } else if (startTimeErrors?.isNotEmpty ?? false) {
-        return Left<String, void>(
-          LocaleKeys.there_is_work_shift_has_finish_time.tr(),
-        );
-      } else {
-        return Left<String, void>(LocaleKeys.there_are_crossed_time_slots.tr());
-      }
-    }
-
-    emit(state.copyWith(requestStatus: RequestStatus.loading));
-
-    // Submit to server - using the same endpoint but with userId in weekDays
-    final Either<ApiException, void> result = await _salonRepository
-        .updateWorkingHours(weekDays);
-
-    return result.fold(
-      (ApiException error) {
-        emit(state.copyWith(requestStatus: RequestStatus.failure));
-        return Left<String, void>(error.message);
-      },
-      (_) {
-        // Update original specialist weekDays
-        final Map<String, List<WeekDay>> updatedOriginalWeekDays =
-            Map<String, List<WeekDay>>.from(state.originalSpecialistWeekDays);
-        updatedOriginalWeekDays[specialistId] = List<WeekDay>.from(weekDays);
-
-        emit(
-          state.copyWith(
-            requestStatus: RequestStatus.success,
-            originalSpecialistWeekDays: updatedOriginalWeekDays,
-          ),
-        );
-
-        return const Right<String, void>(null);
-      },
     );
   }
 }

@@ -68,7 +68,7 @@
   "service": "Serbisyo",
   "services": "Mga Serbisyo",
   "salon": "Salon",
-  "as_salon": "As Salon",
+  "as_salon": "Sama sa salon",
   "salons": "Mga Salon",
   "specialist": "Espesyalista",
   "specialists": "Mga Espesyalista",
@@ -989,6 +989,9 @@
     "other": "{} ka adlaw nabilin"
   },
   "working_hours": "Oras sa Trabaho",
+  "working_now": "Nagtrabaho Karon",
+  "not_working": "Wala Nagtrabaho",
+  "reset_to_salon_defaults": "I-reset sa Default sa Salon",
   "add_services": "Idugang ang mga Serbisyo",
   "add_customer_information_description": "Idugang ang impormasyon sa kustomer",
   "welcome_to_sharik": "Welcome, {salon_name}, sa Shareek platform!",

@@ -68,7 +68,7 @@
   "service": "Service",
   "services": "Services",
   "salon": "Salon",
-  "as_salon": "As Salon",
+  "as_salon": "Comme le salon",
   "salons": "Salons",
   "specialist": "Spécialiste",
   "specialists": "Spécialistes",
@@ -989,6 +989,9 @@
     "other": "Il reste {} jours"
   },
   "working_hours": "Heures de travail",
+  "working_now": "Travaille maintenant",
+  "not_working": "Ne travaille pas",
+  "reset_to_salon_defaults": "Réinitialiser aux valeurs par défaut du salon",
   "add_services": "Ajouter des services",
   "add_customer_information_description": "Ajouter les informations du client",
   "welcome_to_sharik": "Bienvenue, {salon_name}, sur la plateforme Shareek !",

@@ -68,7 +68,7 @@
   "service": "Hizmet",
   "services": "Hizmetler",
   "salon": "Salon",
-  "as_salon": "As Salon",
+  "as_salon": "Salon ile aynı",
   "salons": "Salonlar",
   "specialist": "Uzman",
   "specialists": "Uzmanlar",
@@ -989,6 +989,9 @@
     "other": "{} gün kaldı"
   },
   "working_hours": "Çalışma Saatleri",
+  "working_now": "Şu Anda Çalışıyor",
+  "not_working": "Çalışmıyor",
+  "reset_to_salon_defaults": "Salon Varsayılanlarına Sıfırla",
   "add_services": "Hizmet Ekle",
   "add_customer_information_description": "Müşteri bilgilerini ekle",
   "welcome_to_sharik": "Shareek platformuna hoş geldiniz, {salon_name}!",

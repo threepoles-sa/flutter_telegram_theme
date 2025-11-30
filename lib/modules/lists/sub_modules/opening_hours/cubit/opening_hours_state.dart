@@ -61,6 +61,14 @@ class OpeningHoursState extends Equatable {
   /// The owner's user ID (salon owner). Used to identify default salon hours.
   final String? ownerId;
 
+  /// Set of specialist IDs that have been reset to salon defaults.
+  /// These specialists' periods with IDs should be deleted on submit.
+  final Set<String> resetSpecialistIds;
+
+  /// Set of user IDs (null for salon, specialistId for specialists) that failed to submit.
+  /// Used for retry logic - only these will be resubmitted on next attempt.
+  final Set<String?> failedSubmissions;
+
   const OpeningHoursState({
     this.requestStatus = RequestStatus.initial,
     this.weekDays = const <WeekDay>[],
@@ -86,6 +94,8 @@ class OpeningHoursState extends Equatable {
     this.selectedTabIndex = 0,
     this.workingHoursByUser = const <String, List<WeekDay>>{},
     this.ownerId,
+    this.resetSpecialistIds = const <String>{},
+    this.failedSubmissions = const <String?>{},
   });
 
   OpeningHoursState copyWith({
@@ -115,6 +125,8 @@ class OpeningHoursState extends Equatable {
     int? selectedTabIndex,
     Map<String, List<WeekDay>>? workingHoursByUser,
     String? ownerId,
+    Set<String>? resetSpecialistIds,
+    Set<String?>? failedSubmissions,
   }) => OpeningHoursState(
     requestStatus: requestStatus ?? this.requestStatus,
     weekDays: weekDays ?? this.weekDays,
@@ -149,14 +161,19 @@ class OpeningHoursState extends Equatable {
     selectedTabIndex: selectedTabIndex ?? this.selectedTabIndex,
     workingHoursByUser: workingHoursByUser ?? this.workingHoursByUser,
     ownerId: ownerId ?? this.ownerId,
+    resetSpecialistIds: resetSpecialistIds ?? this.resetSpecialistIds,
+    failedSubmissions: failedSubmissions ?? this.failedSubmissions,
   );
-
   bool get isThereAnyChanges {
     // Check salon hours changes
-    if (_areSalonHoursChanged) return true;
+    if (_areSalonHoursChanged) {
+      return true;
+    }
 
     // Check specialist hours changes
-    if (_areSpecialistHoursChanged) return true;
+    if (_areSpecialistHoursChanged) {
+      return true;
+    }
 
     return false;
   }
@@ -207,15 +224,23 @@ class OpeningHoursState extends Equatable {
       final List<WeekDay>? originalDays =
           originalSpecialistWeekDays[specialistId];
 
-      if (currentDays == null || originalDays == null) continue;
-      if (currentDays.length != originalDays.length) return true;
+      if (currentDays == null || originalDays == null) {
+        continue;
+      }
+      if (currentDays.length != originalDays.length) {
+        return true;
+      }
 
       for (int i = 0; i < currentDays.length; i++) {
         final WeekDay currentDay = currentDays[i];
         final WeekDay originalDay = originalDays[i];
 
-        if (currentDay.isOpen != originalDay.isOpen) return true;
-        if (!currentDay.isOpen && !originalDay.isOpen) continue;
+        if (currentDay.isOpen != originalDay.isOpen) {
+          return true;
+        }
+        if (!currentDay.isOpen && !originalDay.isOpen) {
+          continue;
+        }
         if (currentDay.periods.length != originalDay.periods.length) {
           return true;
         }
@@ -239,16 +264,26 @@ class OpeningHoursState extends Equatable {
   /// Check if a specific specialist has changes from the salon default hours
   bool hasSpecialistChangesFromSalon(String specialistId) {
     final List<WeekDay>? specialistDays = specialistWeekDays[specialistId];
-    if (specialistDays == null) return false;
-    if (specialistDays.length != weekDays.length) return true;
+    if (specialistDays == null) {
+      return false;
+    }
+    if (specialistDays.length != weekDays.length) {
+      return true;
+    }
 
     for (int i = 0; i < specialistDays.length; i++) {
       final WeekDay specialistDay = specialistDays[i];
       final WeekDay salonDay = weekDays[i];
 
-      if (specialistDay.isOpen != salonDay.isOpen) return true;
-      if (!specialistDay.isOpen && !salonDay.isOpen) continue;
-      if (specialistDay.periods.length != salonDay.periods.length) return true;
+      if (specialistDay.isOpen != salonDay.isOpen) {
+        return true;
+      }
+      if (!specialistDay.isOpen && !salonDay.isOpen) {
+        continue;
+      }
+      if (specialistDay.periods.length != salonDay.periods.length) {
+        return true;
+      }
 
       for (int j = 0; j < specialistDay.periods.length; j++) {
         final Period sPeriod = specialistDay.periods[j];
@@ -291,5 +326,7 @@ class OpeningHoursState extends Equatable {
     selectedTabIndex,
     workingHoursByUser,
     ownerId,
+    resetSpecialistIds,
+    failedSubmissions,
   ];
 }

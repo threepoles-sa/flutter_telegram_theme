@@ -69,7 +69,7 @@
   "the_services": "الخدمات",
   "services": "خدمات",
   "salon": "صالون",
-  "as_salon": "As Salon",
+  "as_salon": "مثل الصالون",
   "salons": "الصوالين",
   "specialist": "أخصائي",
   "specialists": "الأخصائيين",
@@ -1006,6 +1006,9 @@
     "other": "{} أيام متبقية"
   },
   "working_hours": "ساعات العمل",
+  "working_now": "يعمل الآن",
+  "not_working": "لا يعمل",
+  "reset_to_salon_defaults": "إعادة تعيين إلى إعدادات الصالون",
   "add_services": "إضافة خدمات",
   "add_customer_information_description": "قم بإضافة معلومات العميل",
   "welcome_to_sharik": "مرحبًا، {salon_name}، في منصة شريك!",
