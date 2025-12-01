@@ -744,6 +744,10 @@ class SalonRepository extends AbstractRepository {
             ServicesOrderOption.mostSelling;
         double tax = 0;
         bool autoSendInvoice = true;
+        int userCancellationHours = 0;
+        int autoBanTimes = 0;
+        int autoBanDays = 0;
+        int availabilitySlotDuration = 0;
 
         if (response['settings'] != null) {
           for (final dynamic element
@@ -777,8 +781,26 @@ class SalonRepository extends AbstractRepository {
                 tax = double.tryParse(map['val']) ?? 0.0;
                 break;
 
+              case 'user_cancellation_hours':
+                userCancellationHours =
+                    int.tryParse(map['val']?.toString() ?? '') ?? 24;
+                break;
+
+              case 'auto_ban_times':
+                autoBanTimes = int.tryParse(map['val']?.toString() ?? '') ?? 0;
+                break;
+
+              case 'auto_ban_days':
+                autoBanDays = int.tryParse(map['val']?.toString() ?? '') ?? 0;
+                break;
+
               case 'auto_send_invoices':
                 autoSendInvoice = map['val'] == 'true';
+                break;
+
+              case 'booking_explore_days':
+                availabilitySlotDuration =
+                    int.tryParse(map['val']?.toString() ?? '') ?? 7;
                 break;
             }
           }
@@ -790,6 +812,10 @@ class SalonRepository extends AbstractRepository {
             servicesOrderOption: servicesOrderOption,
             currency: salonSettingsCurrency,
             autoSendInvoice: autoSendInvoice,
+            userCancellationHours: userCancellationHours,
+            autoBanTimes: autoBanTimes,
+            autoBanDays: autoBanDays,
+            availabilitySlotDuration: availabilitySlotDuration,
           );
 
           await _localSalonDataSource.cacheSalonSettings(salonSettings);
@@ -834,6 +860,10 @@ class SalonRepository extends AbstractRepository {
               : 'custom',
           'tax': salonSettings.tax.toString(),
           'auto_send_invoices': salonSettings.autoSendInvoice,
+          'user_cancellation_hours': salonSettings.userCancellationHours,
+          'auto_ban_times': salonSettings.autoBanTimes,
+          'auto_ban_days': salonSettings.autoBanDays,
+          'booking_explore_days': salonSettings.availabilitySlotDuration,
         }),
       );
 

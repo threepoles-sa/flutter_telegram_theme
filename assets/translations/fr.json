@@ -1185,5 +1185,7 @@
   "the_easiest_app_to_manage_your_salon": "L'application la plus simple pour gérer votre salon",
   "payment_was_not_completed": "Le paiement n'a pas été finalisé",
   "whats_new": "Quoi de neuf ?",
-  "add_another_member": "Ajouter un autre membre"
+  "add_another_member": "Ajouter un autre membre",
+  "availability_slot_duration": "Jours disponibles pour le client",
+  "availability_slot_duration_hint": "Les jours disponibles pour que le client crée une nouvelle réservation."
 }

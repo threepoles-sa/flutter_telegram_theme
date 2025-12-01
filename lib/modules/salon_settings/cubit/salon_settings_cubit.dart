@@ -3,6 +3,8 @@ import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+import 'package:event_tracker/data/analytics_event.dart';
+import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -13,6 +15,7 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/language_helper.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
@@ -27,9 +30,6 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:world_countries/world_countries.dart';
-import 'package:event_tracker/data/analytics_event.dart';
-import 'package:event_tracker/helper/event_sender.dart';
-import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 
 part 'salon_settings_state.dart';
 
@@ -148,12 +148,12 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
         properties: <String, dynamic>{
           'item_type': 'settings_update',
           'action': 'attempt',
-          'old_settings': {
+          'old_settings': <String, String>{
             'appSettings': userSettingsState.appSettings.toString(),
             'salonSettings': userSettingsState.salonSettings.toString(),
             'userPreferences': userSettingsState.userPreferences.toString(),
           },
-          'new_settings': {
+          'new_settings': <String, String>{
             'appSettings': state.appSettings.toString(),
             'salonSettings': state.salonSettings.toString(),
             'userPreferences': state.userPreferences.toString(),
@@ -247,9 +247,10 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
               ),
         ],
 
-        // Update the [SalonSettings], if there is any change.
-        if (userSettingsState.salonSettings != state.salonSettings &&
-            !state.user.role.isSpecialist)
+        // Update the [SalonSettings] (includes cancellation & auto-ban fields).
+        // We send these even if other salonSettings didn't change so that the backend
+        // keeps the latest values for these fields.
+        if (!state.user.role.isSpecialist)
           _salonRepository
               .updateSalonSettings(state.salonSettings)
               .then(
@@ -275,13 +276,13 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
               properties: <String, dynamic>{
                 'item_type': 'settings_update',
                 'action': 'failure',
-                'old_settings': {
+                'old_settings': <String, String>{
                   'appSettings': userSettingsState.appSettings.toString(),
                   'salonSettings': userSettingsState.salonSettings.toString(),
                   'userPreferences': userSettingsState.userPreferences
                       .toString(),
                 },
-                'new_settings': {
+                'new_settings': <String, String>{
                   'appSettings': state.appSettings.toString(),
                   'salonSettings': state.salonSettings.toString(),
                   'userPreferences': state.userPreferences.toString(),
@@ -305,13 +306,13 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
               properties: <String, dynamic>{
                 'item_type': 'settings_update',
                 'action': 'success',
-                'old_settings': {
+                'old_settings': <String, String>{
                   'appSettings': userSettingsState.appSettings.toString(),
                   'salonSettings': userSettingsState.salonSettings.toString(),
                   'userPreferences': userSettingsState.userPreferences
                       .toString(),
                 },
-                'new_settings': {
+                'new_settings': <String, String>{
                   'appSettings': state.appSettings.toString(),
                   'salonSettings': state.salonSettings.toString(),
                   'userPreferences': state.userPreferences.toString(),
@@ -335,12 +336,12 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
           properties: <String, dynamic>{
             'item_type': 'settings_update',
             'action': 'error',
-            'old_settings': {
+            'old_settings': <String, String>{
               'appSettings': userSettingsState.appSettings.toString(),
               'salonSettings': userSettingsState.salonSettings.toString(),
               'userPreferences': userSettingsState.userPreferences.toString(),
             },
-            'new_settings': {
+            'new_settings': <String, String>{
               'appSettings': state.appSettings.toString(),
               'salonSettings': state.salonSettings.toString(),
               'userPreferences': state.userPreferences.toString(),
@@ -349,7 +350,34 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
           },
         ),
       );
+
       CustomSnackBar.error(context, message: LocaleKeys.error_happened.tr());
     }
   }
+
+  void updateUserCancellationHours(int hours) => emit(
+    state.copyWith(
+      salonSettings: state.salonSettings.copyWith(userCancellationHours: hours),
+    ),
+  );
+
+  void updateAutoBanTimes(int times) => emit(
+    state.copyWith(
+      salonSettings: state.salonSettings.copyWith(autoBanTimes: times),
+    ),
+  );
+
+  void updateAutoBanDays(int days) => emit(
+    state.copyWith(
+      salonSettings: state.salonSettings.copyWith(autoBanDays: days),
+    ),
+  );
+
+  void updateAvailabilitySlotDuration(int days) => emit(
+    state.copyWith(
+      salonSettings: state.salonSettings.copyWith(
+        availabilitySlotDuration: days,
+      ),
+    ),
+  );
 }

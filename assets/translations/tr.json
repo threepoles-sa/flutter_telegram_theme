@@ -1184,6 +1184,8 @@
   "start_now": "Şimdi başla",
   "the_easiest_app_to_manage_your_salon": "Salonunuzu yönetmek için en kolay uygulama",
   "payment_was_not_completed": "Ödeme tamamlanmadı",
-  "whats_new": "Yenilikler",
-  "add_another_member": "Başka bir üye ekle"
+  "add_another_member": "Başka bir üye ekle",
+  "availability_slot_duration": "Müşteri için uygun günler",
+  "availability_slot_duration_hint": "Müşterinin yeni bir rezervasyon oluşturabileceği uygun günler.",
+  "whats_new": "Yenilikler"
 }

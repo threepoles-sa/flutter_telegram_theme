@@ -1265,6 +1265,11 @@ abstract class LocaleKeys {
   static const url_copied = 'url_copied';
   static const code_copied = 'code_copied';
   static const copy_code = 'copy_code';
+  static const salon_path_required = 'salon_path_required';
+  static const salon_path_length_error = 'salon_path_length_error';
+  static const salon_path_invalid_chars = 'salon_path_invalid_chars';
+  static const salon_path_start_end_error = 'salon_path_start_end_error';
+  static const salon_path_numeric_only = 'salon_path_numeric_only';
   static const subscriptions_record = 'subscriptions_record';
   static const manage_subscription = 'manage_subscription';
   static const most_popular = 'most_popular';
@@ -1315,8 +1320,34 @@ abstract class LocaleKeys {
       'you_dont_have_account_create_one';
   static const start_now = 'start_now';
   static const the_easiest_app_to_manage_your_salon =
+     
       'the_easiest_app_to_manage_your_salon';
+  static const salon_path = 'salon_path';
+  static const salon_path_info = 'salon_path_info';
+  static const no_previous_path_available = 'no_previous_path_available';
+  static const current_path = 'current_path';
+  static const copy_url = 'copy_url';
+  static const previous_path = 'previous_path';
+  static const reuse = 'reuse';
+  static const expiring_soon = 'expiring_soon';
+  static const expires_in_days = 'expires_in_days';
+  static const new_path = 'new_path';
+  static const not_available = 'not_available';
+  static const cancellation_policy_and_auto_ban =
+      'cancellation_policy_and_auto_ban';
+  static const allow_cancellation_until_hours =
+      'allow_cancellation_until_hours';
+  static const cancellations_before_ban = 'cancellations_before_ban';
+  static const auto_ban_window_days = 'auto_ban_window_days';
+  static const auto_ban_disabled_hint = 'auto_ban_disabled_hint';
+  static const cancellation_auto_ban_inline_hint =
+      'cancellation_auto_ban_inline_hint';
+  static const cancellation_policy_and_auto_ban_description =
+      'cancellation_policy_and_auto_ban_description';
+  static const availability_slot_duration = 'availability_slot_duration';
+  static const availability_slot_duration_hint =
+      'availability_slot_duration_hint';
   static const payment_was_not_completed = 'payment_was_not_completed';
   static const whats_new = 'whats_new';
-  static const add_another_member = 'add_another_member';
+
 }
