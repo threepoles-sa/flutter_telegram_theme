@@ -180,7 +180,16 @@ class _SalonPathBodyState extends State<SalonPathBody> {
                       return;
                     }
                     final String candidate = state.candidate ?? '';
-                    context.read<SalonPathCubit>().save(candidate.trim());
+                    context.read<SalonPathCubit>().save(candidate.trim()).then((
+                      bool success,
+                    ) {
+                      if (success) {
+                        _controller.value = const TextEditingValue(
+                          text: '',
+                          selection: TextSelection.collapsed(offset: 0),
+                        );
+                      }
+                    });
                   },
                   isLoading: state.requestStatus.isLoading,
                   text: LocaleKeys.confirm.tr(),

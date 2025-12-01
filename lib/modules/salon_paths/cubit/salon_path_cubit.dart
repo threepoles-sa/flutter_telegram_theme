@@ -23,34 +23,63 @@ class SalonPathCubit extends Cubit<SalonPathState> {
   Future<void> _load() async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     try {
-      final Either<ApiException, SalonPath> result = await _repo.fetch();
-      result.fold(
-        (ApiException error) {
-          logger.e('SalonPathRepository.fetch error: ${error.message}');
-          if (!isClosed) {
-            emit(
-              state.copyWith(
-                requestStatus: RequestStatus.failure,
-                errorMessage: error.message,
-              ),
-            );
-          }
-        },
-        (SalonPath data) {
-          if (!isClosed) {
-            emit(
-              state.copyWith(
-                data: data,
-                requestStatus: RequestStatus.success,
-                checkingAvailability: false,
-                available: null,
-                candidate: null,
-                errorMessage: null,
-              ),
-            );
-          }
-        },
+      // Fetch current and previous paths in parallel
+      final List<dynamic> results = await Future.wait<dynamic>(
+        <Future<dynamic>>[_repo.getCurrentPath(), _repo.getPreviousPath()],
       );
+
+      final Either<ApiException, SalonPath> currentResult =
+          results[0] as Either<ApiException, SalonPath>;
+      final Either<ApiException, SalonPath> previousResult =
+          results[1] as Either<ApiException, SalonPath>;
+
+      ApiException? firstError;
+      SalonPath? currentData;
+      SalonPath? previousData;
+
+      currentResult.fold((ApiException error) {
+        logger.w('SalonPathRepository.getCurrentPath error: ${error.message}');
+        firstError ??= error;
+      }, (SalonPath data) => currentData = data);
+
+      previousResult.fold((ApiException error) {
+        logger.w('SalonPathRepository.getPreviousPath error: ${error.message}');
+        firstError ??= error;
+      }, (SalonPath data) => previousData = data);
+
+      if (currentData == null && previousData == null) {
+        // Both failed
+        if (!isClosed) {
+          emit(
+            state.copyWith(
+              requestStatus: RequestStatus.failure,
+              errorMessage: firstError?.message ?? 'Failed to load salon path',
+            ),
+          );
+        }
+        return;
+      }
+
+      // Merge results: prefer currentData.current for current, and previousData.previous for previous
+      final SalonPath merged = SalonPath(
+        current: currentData?.current ?? previousData?.current ?? '',
+        previous: previousData?.previous ?? currentData?.previous,
+        previousExpiresAt:
+            previousData?.previousExpiresAt ?? currentData?.previousExpiresAt,
+      );
+
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            data: merged,
+            requestStatus: RequestStatus.success,
+            checkingAvailability: false,
+            available: null,
+            candidate: null,
+            errorMessage: null,
+          ),
+        );
+      }
     } catch (e, s) {
       logger.e(
         'Unexpected error in SalonPathCubit._load',
@@ -152,7 +181,7 @@ class SalonPathCubit extends Cubit<SalonPathState> {
     );
   }
 
-  Future<void> save(String newPath) async {
+  Future<bool> save(String newPath) async {
     final String trimmed = newPath.trim();
     final String? validationError = validateSalonPath(trimmed);
     if (validationError != null) {
@@ -164,7 +193,7 @@ class SalonPathCubit extends Cubit<SalonPathState> {
           ),
         );
       }
-      return;
+      return false;
     }
 
     emit(state.copyWith(requestStatus: RequestStatus.loading));
@@ -182,18 +211,9 @@ class SalonPathCubit extends Cubit<SalonPathState> {
             );
           }
         },
-        (SalonPath saved) {
+        (SalonPath saved) async {
           if (!isClosed) {
-            emit(
-              state.copyWith(
-                data: saved,
-                requestStatus: RequestStatus.success,
-                checkingAvailability: false,
-                available: null,
-                candidate: null,
-                justSaved: true,
-              ),
-            );
+            await _load();
           }
         },
       );
@@ -211,7 +231,9 @@ class SalonPathCubit extends Cubit<SalonPathState> {
           ),
         );
       }
+      return false;
     }
+    return true;
   }
 
   Future<void> reusePrevious() async {

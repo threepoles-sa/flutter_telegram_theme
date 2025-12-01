@@ -4,6 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/modules/salon_paths/models/salon_path_model.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -15,7 +16,7 @@ class SalonPathRepository extends AbstractRepository {
     super.userId,
   });
 
-  Future<Either<ApiException, SalonPath>> fetch() async {
+  Future<Either<ApiException, SalonPath>> getCurrentPath() async {
     try {
       final Response response = await apiBaseHelper.get(
         endpoint: '${Endpoints.salonPath}/current',
@@ -25,6 +26,50 @@ class SalonPathRepository extends AbstractRepository {
           response.data!,
         );
         final SalonPath parsed = SalonPath.fromResponse(payload);
+        return Right<ApiException, SalonPath>(parsed);
+      }
+
+      return Left<ApiException, SalonPath>(
+        UnknownException(
+          message:
+              response.data?['message']?.toString() ??
+              'Failed to fetch salon path',
+          url: response.requestOptions.uri.toString(),
+        ),
+      );
+    } on ApiException catch (e) {
+      logger.w('ApiException when fetching salon path: $e');
+      return Left<ApiException, SalonPath>(e);
+    } catch (e, s) {
+      logger.e('Unexpected error fetching salon path', error: e, stackTrace: s);
+      return Left<ApiException, SalonPath>(
+        UnknownException(message: e.toString(), url: Endpoints.salonPath),
+      );
+    }
+  }
+
+  Future<Either<ApiException, SalonPath>> getPreviousPath() async {
+    try {
+      final Response response = await apiBaseHelper.get(
+        endpoint: '${Endpoints.salonPath}/info',
+      );
+      if (response.isSuccessful && response.data != null) {
+        final Map<String, dynamic> payload = Map<String, dynamic>.from(
+          response.data!,
+        );
+
+        final String? previousPath = payload['data']?['previous_url']?['url']
+            ?.toString();
+
+        final DateTime? expiresAt = DateTimeUtils.parseServerDateTime(
+          payload['data']?['previous_url']?['deactivated_at']?.toString() ?? '',
+        );
+
+        final SalonPath parsed = SalonPath(
+          current: '',
+          previous: previousPath,
+          previousExpiresAt: expiresAt,
+        );
         return Right<ApiException, SalonPath>(parsed);
       }
 
