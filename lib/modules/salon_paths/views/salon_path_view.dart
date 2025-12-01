@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -17,6 +18,7 @@ import 'package:salon_template/services/remote_config_service.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 
 @RoutePage()
 class SalonPathView extends StatelessWidget {
@@ -114,6 +116,7 @@ class _SalonPathBodyState extends State<SalonPathBody> {
         }
 
         final String fullUrl = '$base${data.current}';
+        logger.i('Previous path: ${data.previousExpiresAt}');
         return Form(
           key: _formKey,
           child: Column(
@@ -122,6 +125,7 @@ class _SalonPathBodyState extends State<SalonPathBody> {
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
+                    spacing: 12,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       Row(
@@ -141,11 +145,11 @@ class _SalonPathBodyState extends State<SalonPathBody> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
+
                       CurrentPathCard(fullUrl: fullUrl, path: data.current),
-                      const SizedBox(height: 12),
+
                       if (data.previous != null &&
-                          data.previousExpiresAt != null)
+                          data.previousExpiresAt != null && data.isPreviousActive)
                         PreviousPathItem(
                           path: data.previous!,
                           expiresAt: data.previousExpiresAt!,
@@ -153,18 +157,21 @@ class _SalonPathBodyState extends State<SalonPathBody> {
                               context.read<SalonPathCubit>().reusePrevious(),
                           isLoading: state.requestStatus.isLoading,
                         ),
-                      const SizedBox(height: 12),
-                      PathInputField(
-                        controller: _controller,
-                        initial: state.candidate ?? '',
-                        checking: state.checkingAvailability,
-                        available: state.available,
-                        justSaved: state.justSaved,
-                        validator: validateSalonPath,
-                        onChanged: (String v) =>
-                            context.read<SalonPathCubit>().inputChanged(v),
-                      ),
-                      const SizedBox(height: 16),
+
+
+                        PathInputField(
+                          controller: _controller,
+                          initial: state.candidate ?? '',
+                          checking: state.checkingAvailability,
+                          available: state.available,
+                          justSaved: state.justSaved,
+                          validator: validateSalonPath,
+                          onChanged: (String v) =>
+                              context.read<SalonPathCubit>().inputChanged(v),
+                        ),
+
+
+                      const Gap(16),
                     ],
                   ),
                 ),

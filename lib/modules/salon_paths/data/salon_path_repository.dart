@@ -60,15 +60,17 @@ class SalonPathRepository extends AbstractRepository {
 
         final String? previousPath = payload['data']?['previous_url']?['url']
             ?.toString();
-
-        final DateTime? expiresAt = DateTimeUtils.parseServerDateTime(
-          payload['data']?['previous_url']?['deactivated_at']?.toString() ?? '',
-        );
+        final String? previousPathDeactivatedAt =
+            payload['data']?['next_change_at']?.toString();
+        final DateTime? expiresAt = previousPathDeactivatedAt == null
+            ? null
+            : DateTimeUtils.parseServerDateTime(previousPathDeactivatedAt);
 
         final SalonPath parsed = SalonPath(
           current: '',
           previous: previousPath,
           previousExpiresAt: expiresAt,
+          canChangePath: payload['data']?['can_change_now'] ?? true,
         );
         return Right<ApiException, SalonPath>(parsed);
       }

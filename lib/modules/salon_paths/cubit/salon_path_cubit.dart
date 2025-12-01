@@ -66,6 +66,8 @@ class SalonPathCubit extends Cubit<SalonPathState> {
         previous: previousData?.previous ?? currentData?.previous,
         previousExpiresAt:
             previousData?.previousExpiresAt ?? currentData?.previousExpiresAt,
+        canChangePath:
+            previousData?.canChangePath ?? currentData?.canChangePath ?? true,
       );
 
       if (!isClosed) {
@@ -199,7 +201,7 @@ class SalonPathCubit extends Cubit<SalonPathState> {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     try {
       final Either<ApiException, SalonPath> result = await _repo.save(trimmed);
-      result.fold(
+      return result.fold(
         (ApiException error) {
           logger.e('SalonPathRepository.save error: ${error.message}');
           if (!isClosed) {
@@ -210,11 +212,13 @@ class SalonPathCubit extends Cubit<SalonPathState> {
               ),
             );
           }
+          return false;
         },
         (SalonPath saved) async {
           if (!isClosed) {
             await _load();
           }
+          return true;
         },
       );
     } catch (e, s) {
@@ -233,7 +237,6 @@ class SalonPathCubit extends Cubit<SalonPathState> {
       }
       return false;
     }
-    return true;
   }
 
   Future<void> reusePrevious() async {
