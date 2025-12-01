@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -6,12 +7,14 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/salon_setup_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/new_purchase/cubit/new_purchase_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/cubit/services_management_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/service_editing/service_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/cubit/specialists_management_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/specialist_editing_view.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
@@ -52,6 +55,10 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
   bool _hasAddedSpecialist = false;
   bool _hasAddedService = false;
 
+  // Track if we're on preview pages - no longer needed as preview is in PageView
+  // bool _isOnSpecialistPreview = false;
+  // bool _isOnServicePreview = false;
+
   // Pulse animation for the Next/Complete button icon
   late final AnimationController _pulseController;
   late final Animation<double> _pulseAnimation;
@@ -88,7 +95,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
 
     if (_hasAddedSpecialist) {
       // Navigate to the next page if a specialist has been added
-      WidgetsBinding.instance.addPostFrameCallback((_) => _nextPage());
+      WidgetsBinding.instance.addPostFrameCallback((_) => _goToPage(2));
     }
   }
 
@@ -115,10 +122,11 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
       _backButtonStatesController.update(WidgetState.disabled, true);
     }
 
-    // Update next button state
+    // Update next button state for 4-page structure
+    // Page 1 (specialist preview) and Page 3 (service preview) should enable the button
     final bool canProceed =
-        (_currentPage < 1 && _hasAddedSpecialist) ||
-        (_currentPage == 1 && _hasAddedService);
+        (_currentPage == 1 && _hasAddedSpecialist) ||
+        (_currentPage == 3 && _hasAddedService);
 
     if (canProceed) {
       _nextButtonStatesController.update(WidgetState.selected, true);
@@ -175,6 +183,12 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
 
     // New purchase cubit
     GetIt.I.getSafe<NewPurchaseCubit>()?.addUser(specialist);
+
+    // Navigate to specialist preview page
+    _pageController.nextPage(
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeInOutCubic,
+    );
   }
 
   void _onServiceAdded(Service service) {
@@ -217,20 +231,65 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
     if (newReservationCubit != null) {
       newReservationCubit.addService(service);
     }
+
+    // Navigate to service preview page
+    _pageController.nextPage(
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeInOutCubic,
+    );
   }
 
   void _nextPage() {
-    if (_currentPage < 1) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-      );
-    }
+    _pageController.nextPage(
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeInOutCubic,
+    );
+  }
+
+  void _previousPage() {
+    _pageController.previousPage(
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeInOutCubic,
+    );
+  }
+
+  void _goToPage(int page) {
+    _pageController.animateToPage(
+      page,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeInOutCubic,
+    );
   }
 
   void _completeSetup() {
     widget.onSetupCompleted?.call();
+
+    // Capture the context before async operations
+    // Use the root navigator's context for showing the next sheet so it
+    // remains valid after this sheet is popped. Capture it before popping.
+    final BuildContext rootContext = Navigator.of(
+      context,
+      rootNavigator: true,
+    ).context;
+
+    // Close the current setup sheet first
     Navigator.of(context).pop();
+
+    // Show working hours setup sheet after a short delay to allow the
+    // current sheet to close first. Use the root context which stays mounted.
+    Future<void>.delayed(const Duration(milliseconds: 300), () {
+      if (rootContext.mounted) {
+        SalonSetupHelper.showSetupWorkingHoursSheet(
+          rootContext,
+          onSetupNow: () {
+            // Navigate to the opening hours view using the root context's router
+            if (rootContext.mounted) {
+              rootContext.router.push(OpeningHoursRoute());
+            }
+          },
+        );
+      }
+    });
   }
 
   @override
@@ -242,12 +301,8 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
       }
       // Centralized navigation logic
       if (_currentPage > 0) {
-        // If on the second step, go back to the first step
-        _pageController.animateToPage(
-          0,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-        );
+        // Go back to previous page
+        _previousPage();
       } else {
         // Show confirmation dialog before allowing the user to exit
         final bool shouldPop = await _showExitConfirmationDialog(context);
@@ -270,7 +325,8 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
             children: <Widget>[
               // Progress indicator
               PageViewDotIndicator(
-                currentItem: _currentPage,
+                currentItem:
+                    _currentPage ~/ 2, // Map pages 0-1 to step 0, 2-3 to step 1
                 count: 2,
                 unselectedColor: kGrayColor.withAlpha(77),
                 selectedColor: kPrimaryColor,
@@ -288,34 +344,33 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                 children: <Widget>[
                   // Back button
                   Expanded(
-                    child: AnimatedContainer(
-                      duration: kAnimationDuration,
-                      child: ElevatedButton(
-                        statesController: _backButtonStatesController,
-                        onPressed: _currentPage == 1
-                            ? () => _pageController.previousPage(
-                                duration: kAnimationDuration,
-                                curve: Curves.easeInOut,
-                              )
-                            : null,
-                        child: Row(
-                          spacing: 4,
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            const Icon(Icons.arrow_back, size: 18),
-                            Text(
-                              _currentPage == 1
-                                  ? LocaleKeys.specialists.tr()
-                                  : LocaleKeys.back.tr().capitalizeFirst,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
+                    child: _currentPage > 0
+                        ? AnimatedContainer(
+                            duration: kAnimationDuration,
+                            child: ElevatedButton(
+                              statesController: _backButtonStatesController,
+                              onPressed: _currentPage > 0
+                                  ? _previousPage
+                                  : null,
+                              child: Row(
+                                spacing: 4,
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  const Icon(Icons.arrow_back, size: 18),
+                                  Text(
+                                    _currentPage > 0
+                                        ? LocaleKeys.back.tr().capitalizeFirst
+                                        : LocaleKeys.back.tr().capitalizeFirst,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
+                          )
+                        : kEmptyWidget,
                   ),
 
                   // Page title
@@ -359,7 +414,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             Text(
-                              _currentPage == 0
+                              _currentPage <= 1
                                   ? LocaleKeys.team.tr()
                                   : LocaleKeys.services.tr(),
                               textAlign: TextAlign.center,
@@ -373,7 +428,8 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                             Text(
                               LocaleKeys.step_of.tr(
                                 namedArgs: <String, String>{
-                                  'current': (_currentPage + 1).toString(),
+                                  'current': ((_currentPage ~/ 2) + 1)
+                                      .toString(), // Map pages to steps
                                   'total': '2',
                                 },
                               ),
@@ -396,12 +452,9 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                       scale: _pulseAnimation,
                       child: ElevatedButton(
                         statesController: _nextButtonStatesController,
-                        onPressed: _currentPage < 1 && _hasAddedSpecialist
-                            ? () => _pageController.nextPage(
-                                duration: kAnimationDuration,
-                                curve: Curves.easeInOut,
-                              )
-                            : _currentPage == 1 && _hasAddedService
+                        onPressed: (_currentPage < 2 && _hasAddedSpecialist)
+                            ? _nextPage
+                            : (_currentPage < 4 && _hasAddedService)
                             ? _completeSetup
                             : null,
                         child: Row(
@@ -409,7 +462,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             Text(
-                              _currentPage == 0
+                              _currentPage == 1
                                   ? LocaleKeys.services.tr()
                                   : LocaleKeys.complete.tr().capitalizeFirst,
                               style: const TextStyle(
@@ -418,7 +471,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                               ),
                             ),
                             Icon(
-                              _currentPage == 1
+                              _currentPage == 3
                                   ? Icons.check_circle
                                   : Icons.arrow_forward,
                               size: 18,
@@ -438,13 +491,19 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
             child: PageView(
               controller: _pageController,
               onPageChanged: _onPageChanged,
-              // physics: const NeverScrollableScrollPhysics(),
+              physics: const NeverScrollableScrollPhysics(),
               children: <Widget>[
-                // Page 1: Specialists
+                // Page 0: Specialist editing
                 _buildSpecialistPage(_createdSpecialists),
 
-                // Page 2: Services
+                // Page 1: Specialist preview
+                _buildSpecialistPreviewPage(_createdSpecialists),
+
+                // Page 2: Service editing
                 _buildServicePage(_createdServices),
+
+                // Page 3: Service preview
+                _buildServicePreviewPage(_createdServices),
               ],
             ),
           ),
@@ -589,5 +648,329 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
         ),
       ),
     ],
+  );
+
+  Widget _buildSpecialistPreviewPage(List<User> createdSpecialists) => Padding(
+    padding: const EdgeInsets.all(24),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        // Success icon and title
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: kGreenColor.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            children: <Widget>[
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: kGreenColor.withOpacity(0.2),
+                ),
+                child: const Icon(
+                  Icons.check_circle,
+                  size: 32,
+                  color: kGreenColor,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                LocaleKeys.specialist_added_successfully.tr(),
+                style: context.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: kBlackColor900,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${createdSpecialists.length} ${LocaleKeys.specialists.tr()}',
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: kGrayColor500,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+
+        // List of created specialists
+        Expanded(
+          child: ListView.separated(
+            itemCount: createdSpecialists.length,
+            separatorBuilder: (BuildContext context, int index) =>
+                const SizedBox(height: 12),
+            itemBuilder: (BuildContext context, int index) {
+              final User specialist = createdSpecialists[index];
+              return Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: kGrayColor.withOpacity(0.2),
+                    width: 1,
+                  ),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: kPrimaryColor.withOpacity(0.1),
+                      ),
+                      child: const Icon(
+                        Icons.person,
+                        color: kPrimaryColor,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            specialist.name,
+                            style: context.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: kBlackColor900,
+                            ),
+                          ),
+                          if (specialist.email?.isNotEmpty ?? false)
+                            Text(
+                              specialist.email!,
+                              style: context.textTheme.bodySmall?.copyWith(
+                                color: kGrayColor500,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.check_circle,
+                      color: kGreenColor,
+                      size: 24,
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+
+        const SizedBox(height: 24),
+
+        // Buttons
+        Row(
+          spacing: 12,
+          children: <Widget>[
+            // Add another specialist button
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () => _goToPage(0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 8,
+                  children: <Widget>[
+                    const Icon(Icons.add, size: 20),
+                    Flexible(
+                      child: Text(
+                        LocaleKeys.add_another_member.tr(),
+                        softWrap: true,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Move to next step button
+            Expanded(
+              child: ElevatedButton(
+                onPressed: _nextPage,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 8,
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(LocaleKeys.services.tr(), softWrap: true),
+                    ),
+                    const Icon(Icons.arrow_forward, size: 20),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  Widget _buildServicePreviewPage(List<Service> createdServices) => Padding(
+    padding: const EdgeInsets.all(24),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        // Success icon and title
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: kGreenColor.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            children: <Widget>[
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: kGreenColor.withOpacity(0.2),
+                ),
+                child: const Icon(
+                  Icons.check_circle,
+                  size: 32,
+                  color: kGreenColor,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                LocaleKeys.congratulations_added_successfully.tr(),
+                style: context.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: kBlackColor900,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${createdServices.length} ${LocaleKeys.services.tr()}',
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: kGrayColor500,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+
+        // List of created services
+        Expanded(
+          child: ListView.separated(
+            itemCount: createdServices.length,
+            separatorBuilder: (BuildContext context, int index) =>
+                const SizedBox(height: 12),
+            itemBuilder: (BuildContext context, int index) {
+              final Service service = createdServices[index];
+              return Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: kGrayColor.withOpacity(0.2),
+                    width: 1,
+                  ),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: kPrimaryColor.withOpacity(0.1),
+                      ),
+                      child: const Icon(
+                        Icons.content_cut,
+                        color: kPrimaryColor,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            service.name,
+                            style: context.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: kBlackColor900,
+                            ),
+                          ),
+                          Text(
+                            '${service.price}',
+                            style: context.textTheme.bodySmall?.copyWith(
+                              color: kGrayColor500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.check_circle,
+                      color: kGreenColor,
+                      size: 24,
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+
+        const SizedBox(height: 24),
+
+        // Buttons
+        Row(
+          spacing: 12,
+          children: <Widget>[
+            // Add another service button
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () => _goToPage(2),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 8,
+                  children: <Widget>[
+                    const Icon(Icons.add, size: 20),
+                    Flexible(
+                      child: Text(LocaleKeys.add_services.tr(), softWrap: true),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Complete setup button
+            Expanded(
+              child: ElevatedButton(
+                onPressed: _completeSetup,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 8,
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(LocaleKeys.complete.tr(), softWrap: true),
+                    ),
+                    const Icon(Icons.check_circle, size: 20),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
   );
 }
