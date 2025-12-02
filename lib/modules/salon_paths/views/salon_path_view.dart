@@ -128,7 +128,10 @@ class _SalonPathBodyState extends State<SalonPathBody> {
                     spacing: 12,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
+                      // Informational row with an info icon and descriptive text
+                      // Explains how salon path works and what the user can do here.
                       Row(
+                        spacing: 20,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: <Widget>[
                           const Icon(
@@ -136,7 +139,7 @@ class _SalonPathBodyState extends State<SalonPathBody> {
                             color: kDarkGreenColor,
                             size: 30,
                           ),
-                          const SizedBox(width: 20),
+
                           Expanded(
                             child: Text(
                               LocaleKeys.salon_path_info.tr(),
@@ -146,10 +149,18 @@ class _SalonPathBodyState extends State<SalonPathBody> {
                         ],
                       ),
 
+                      // Shows the currently active path (read-only card).
+                      // `fullUrl` is assembled from the remote-config base + current path.
                       CurrentPathCard(fullUrl: fullUrl, path: data.current),
 
+                      // Conditionally show the previous path section.
+                      // We require: previous value exists, an expiry date exists, and
+                      // it is considered active (`isPreviousActive`) before rendering.
+                      // The `PreviousPathItem` widget exposes a reuse action that calls
+                      // `SalonPathCubit.reusePrevious()` when tapped.
                       if (data.previous != null &&
-                          data.previousExpiresAt != null && data.isPreviousActive)
+                          data.previousExpiresAt != null &&
+                          data.isPreviousActive)
                         PreviousPathItem(
                           path: data.previous!,
                           expiresAt: data.previousExpiresAt!,
@@ -158,18 +169,19 @@ class _SalonPathBodyState extends State<SalonPathBody> {
                           isLoading: state.requestStatus.isLoading,
                         ),
 
-
-                        PathInputField(
-                          controller: _controller,
-                          initial: state.candidate ?? '',
-                          checking: state.checkingAvailability,
-                          available: state.available,
-                          justSaved: state.justSaved,
-                          validator: validateSalonPath,
-                          onChanged: (String v) =>
-                              context.read<SalonPathCubit>().inputChanged(v),
-                        ),
-
+                      // Input field where user types a new candidate path.
+                      // Behavior flags are forwarded from state so the UI displays
+                      // checking/available/justSaved states accordingly.
+                      PathInputField(
+                        controller: _controller,
+                        initial: state.candidate ?? '',
+                        checking: state.checkingAvailability,
+                        available: state.available,
+                        justSaved: state.justSaved,
+                        validator: validateSalonPath,
+                        onChanged: (String v) =>
+                            context.read<SalonPathCubit>().inputChanged(v),
+                      ),
 
                       const Gap(16),
                     ],
