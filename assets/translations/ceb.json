@@ -1187,5 +1187,8 @@
   "whats_new": "Unsa'y Bag-o",
   "add_another_member": "Magdugang og laing myembro",
   "availability_slot_duration": "Magamit nga mga adlaw para sa kostumer",
-  "availability_slot_duration_hint": "Ang mga adlaw nga magamit sa kostumer aron makahimo og bag-ong reserbasyon."
+  "availability_slot_duration_hint": "Ang mga adlaw nga magamit sa kostumer aron makahimo og bag-ong reserbasyon.",
+  "legend": "Legenda",
+  "calendar": "Kalendaryo",
+  "list": "Listahan"
 }

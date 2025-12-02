@@ -1213,5 +1213,8 @@
   "availability_slot_duration_hint": "الأيام المتاحة للعميل لإنشاء حجز جديد",
   "payment_was_not_completed": "لم تكتمل عملية الدفع",
   "whats_new": "ما الجديد؟",
-  "add_another_member": "إضافة عضو آخر"
+  "add_another_member": "إضافة عضو آخر",
+  "legend": "المفتاح",
+  "calendar": "التقويم",
+  "list": "القائمة"
 }

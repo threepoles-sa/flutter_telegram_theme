@@ -93,6 +93,133 @@ class BaseRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [CalendarDayDetailView]
+class CalendarDayDetailRoute extends PageRouteInfo<CalendarDayDetailRouteArgs> {
+  CalendarDayDetailRoute({
+    required DateTime date,
+    required List<Reservation> reservations,
+    required List<User> specialists,
+    required List<Service> allServices,
+    required List<ServicesPackage> allServicesPackages,
+    required String currency,
+    required String timeFormat,
+    required String dateFormat,
+    dynamic Function(Reservation)? onReservationUpdated,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         CalendarDayDetailRoute.name,
+         args: CalendarDayDetailRouteArgs(
+           date: date,
+           reservations: reservations,
+           specialists: specialists,
+           allServices: allServices,
+           allServicesPackages: allServicesPackages,
+           currency: currency,
+           timeFormat: timeFormat,
+           dateFormat: dateFormat,
+           onReservationUpdated: onReservationUpdated,
+           key: key,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'CalendarDayDetailRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<CalendarDayDetailRouteArgs>();
+      return CalendarDayDetailView(
+        date: args.date,
+        reservations: args.reservations,
+        specialists: args.specialists,
+        allServices: args.allServices,
+        allServicesPackages: args.allServicesPackages,
+        currency: args.currency,
+        timeFormat: args.timeFormat,
+        dateFormat: args.dateFormat,
+        onReservationUpdated: args.onReservationUpdated,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class CalendarDayDetailRouteArgs {
+  const CalendarDayDetailRouteArgs({
+    required this.date,
+    required this.reservations,
+    required this.specialists,
+    required this.allServices,
+    required this.allServicesPackages,
+    required this.currency,
+    required this.timeFormat,
+    required this.dateFormat,
+    this.onReservationUpdated,
+    this.key,
+  });
+
+  final DateTime date;
+
+  final List<Reservation> reservations;
+
+  final List<User> specialists;
+
+  final List<Service> allServices;
+
+  final List<ServicesPackage> allServicesPackages;
+
+  final String currency;
+
+  final String timeFormat;
+
+  final String dateFormat;
+
+  final dynamic Function(Reservation)? onReservationUpdated;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'CalendarDayDetailRouteArgs{date: $date, reservations: $reservations, specialists: $specialists, allServices: $allServices, allServicesPackages: $allServicesPackages, currency: $currency, timeFormat: $timeFormat, dateFormat: $dateFormat, onReservationUpdated: $onReservationUpdated, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! CalendarDayDetailRouteArgs) return false;
+    return date == other.date &&
+        const ListEquality<Reservation>().equals(
+          reservations,
+          other.reservations,
+        ) &&
+        const ListEquality<User>().equals(specialists, other.specialists) &&
+        const ListEquality<Service>().equals(allServices, other.allServices) &&
+        const ListEquality<ServicesPackage>().equals(
+          allServicesPackages,
+          other.allServicesPackages,
+        ) &&
+        currency == other.currency &&
+        timeFormat == other.timeFormat &&
+        dateFormat == other.dateFormat &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode =>
+      date.hashCode ^
+      const ListEquality<Reservation>().hash(reservations) ^
+      const ListEquality<User>().hash(specialists) ^
+      const ListEquality<Service>().hash(allServices) ^
+      const ListEquality<ServicesPackage>().hash(allServicesPackages) ^
+      currency.hashCode ^
+      timeFormat.hashCode ^
+      dateFormat.hashCode ^
+      key.hashCode;
+}
+
+/// generated route for
 /// [CompleteAccountView]
 class CompleteAccountRoute extends PageRouteInfo<void> {
   const CompleteAccountRoute({List<PageRouteInfo>? children})

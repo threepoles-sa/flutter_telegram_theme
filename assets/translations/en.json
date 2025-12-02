@@ -1214,5 +1214,8 @@
   "availability_slot_duration_hint": "The available days for the customer to create a new reservation.",
   "payment_was_not_completed": "Payment was not completed",
   "add_another_member": "Add another member",
-  "whats_new": "What's New"
+  "whats_new": "What's New",
+  "legend": "Legend",
+  "calendar": "Calendar",
+  "list": "List"
 }

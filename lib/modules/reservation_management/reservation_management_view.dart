@@ -28,6 +28,8 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
+import 'package:salon_template/modules/reservation_management/widgets/reservation_calendar_view.dart';
+import 'package:salon_template/modules/reservation_management/widgets/reservation_calendar_legend.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/filter_box.dart';
@@ -121,651 +123,667 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
     final String languageCode = context.languageCode;
     final StackRouter appRouter = context.appRouter;
 
-    return GradientBackground(
-      color: kPrimaryColor.withAlpha(100),
-      child: Scaffold(
-        backgroundColor: kTransparent,
-        appBar: AppBar(
-          title: Text(LocaleKeys.the_reservations.tr()),
-          backgroundColor: Colors.transparent,
+    return MultiBlocProvider(
+      providers: <BlocProvider>[
+        BlocProvider<ReservationManagementCubit>(
+          create: (BuildContext context) {
+            final ReservationManagementCubit cubit = ReservationManagementCubit(
+              ReservationRepository(
+                apiBaseHelper: apiBaseHelper,
+                salonId: salon.id,
+                userId: user.id ?? '0',
+              ),
+              ServicesRepository(
+                apiBaseHelper: apiBaseHelper,
+                salonId: salon.id,
+                userId: user.id ?? '0',
+              ),
+              UserRepository(
+                apiBaseHelper: apiBaseHelper,
+                salonId: salon.id,
+                userId: user.id ?? '0',
+              ),
+              PosRepository(apiBaseHelper: apiBaseHelper),
+              appServices,
+              currentUser: user,
+            );
+
+            // Register the cubit with GetIt.
+            // It is necessary to register the cubit with GetIt to be able to access it from navigation bar when adding a new reservation.
+            if (!GetIt.I.isRegistered<ReservationManagementCubit>()) {
+              GetIt.I.registerSingleton(cubit);
+              GetIt.I.allReady();
+            }
+            cubit.init();
+
+            return cubit;
+          },
         ),
-        body: MultiBlocProvider(
-          providers: <BlocProvider>[
-            BlocProvider<ReservationManagementCubit>(
-              create: (BuildContext context) {
-                final ReservationManagementCubit cubit =
-                    ReservationManagementCubit(
-                      ReservationRepository(
-                        apiBaseHelper: apiBaseHelper,
-                        salonId: salon.id,
-                        userId: user.id ?? '0',
-                      ),
-                      ServicesRepository(
-                        apiBaseHelper: apiBaseHelper,
-                        salonId: salon.id,
-                        userId: user.id ?? '0',
-                      ),
-                      UserRepository(
-                        apiBaseHelper: apiBaseHelper,
-                        salonId: salon.id,
-                        userId: user.id ?? '0',
-                      ),
-                      PosRepository(apiBaseHelper: apiBaseHelper),
-                      appServices,
-                      currentUser: user,
-                    );
-
-                // Register the cubit with GetIt.
-                // It is necessary to register the cubit with GetIt to be able to access it from navigation bar when adding a new reservation.
-                if (!GetIt.I.isRegistered<ReservationManagementCubit>()) {
-                  GetIt.I.registerSingleton(cubit);
-                  GetIt.I.allReady();
-                }
-                cubit.init();
-
-                return cubit;
-              },
-            ),
-            BlocProvider<UserSettingsCubit>.value(
-              value: GetIt.I<UserSettingsCubit>(),
-            ),
-          ],
-          child: BlocSelector<UserSettingsCubit, UserSettingsState, Tuple2<UserPreferences, Currency?>>(
-            selector: (UserSettingsState state) =>
-                Tuple2<UserPreferences, Currency?>(
-                  state.userPreferences,
-                  state.salonSettings?.currency,
-                ),
-            builder: (BuildContext context, Tuple2<UserPreferences, Currency?> settings) {
-              final UserPreferences userPreferences = settings.value1;
-              final String timeFormat = userPreferences.timeFormat;
-              final String dateFormat = userPreferences.dateFormat;
-              final String currency =
-                  settings.value2?.code ?? settings.value2?.code ?? '';
-
-              return Column(
-                children: <Widget>[
-                  // Filter
-                  BlocBuilder<
-                    ReservationManagementCubit,
-                    ReservationManagementState
-                  >(
-                    builder:
-                        (
-                          BuildContext context,
-                          ReservationManagementState state,
-                        ) => FilterSection(
-                          state: state,
-                          easyRefreshController: easyRefreshController,
-                          scrollController: scrollController,
-                          user: user,
-                          isFunctionActionAccessible:
-                              isFunctionActionAccessible,
-                          currency: currency,
-                          eventTag: _eventTags,
-                          eventSender: _eventSender,
+        BlocProvider<UserSettingsCubit>.value(
+          value: GetIt.I<UserSettingsCubit>(),
+        ),
+      ],
+      child: GradientBackground(
+        color: kPrimaryColor.withAlpha(100),
+        child: Scaffold(
+          backgroundColor: kTransparent,
+          appBar: AppBar(
+            title: Text(LocaleKeys.the_reservations.tr()),
+            backgroundColor: Colors.transparent,
+            actions: <Widget>[
+              // View mode toggle button
+              BlocBuilder<
+                ReservationManagementCubit,
+                ReservationManagementState
+              >(
+                buildWhen:
+                    (
+                      ReservationManagementState previous,
+                      ReservationManagementState current,
+                    ) => previous.viewMode != current.viewMode,
+                builder:
+                    (BuildContext context, ReservationManagementState state) =>
+                        IconButton(
+                          icon: Icon(
+                            state.viewMode == ReservationViewMode.list
+                                ? Icons.calendar_month
+                                : Icons.list,
+                            color: kPrimaryColor,
+                          ),
+                          tooltip: state.viewMode == ReservationViewMode.list
+                              ? LocaleKeys.calendar.tr()
+                              : LocaleKeys.list.tr(),
+                          onPressed: () {
+                            context
+                                .read<ReservationManagementCubit>()
+                                .toggleViewMode();
+                          },
                         ),
-                  ),
+              ),
+            ],
+          ),
+          body:
+              BlocSelector<
+                UserSettingsCubit,
+                UserSettingsState,
+                Tuple2<UserPreferences, Currency?>
+              >(
+                selector: (UserSettingsState state) =>
+                    Tuple2<UserPreferences, Currency?>(
+                      state.userPreferences,
+                      state.salonSettings?.currency,
+                    ),
+                builder: (BuildContext context, Tuple2<UserPreferences, Currency?> settings) {
+                  final UserPreferences userPreferences = settings.value1;
+                  final String timeFormat = userPreferences.timeFormat;
+                  final String dateFormat = userPreferences.dateFormat;
+                  final String currency =
+                      settings.value2?.code ?? settings.value2?.code ?? '';
 
-                  // Content
-                  Expanded(
-                    child: BlocBuilder<ReservationManagementCubit, ReservationManagementState>(
-                      buildWhen:
-                          (
-                            ReservationManagementState previous,
-                            ReservationManagementState current,
-                          ) =>
-                              previous.filterData != current.filterData ||
-                              previous.reservations != current.reservations ||
-                              previous.dailyReservations !=
-                                  current.dailyReservations ||
-                              previous.requestStatus != current.requestStatus,
-                      builder: (BuildContext context, ReservationManagementState state) {
-                        final Map<String, List<Reservation>> dailyReservations =
-                            state.dailyReservations;
+                  return Column(
+                    children: <Widget>[
+                      // Filter
+                      BlocBuilder<
+                        ReservationManagementCubit,
+                        ReservationManagementState
+                      >(
+                        builder:
+                            (
+                              BuildContext context,
+                              ReservationManagementState state,
+                            ) => FilterSection(
+                              state: state,
+                              easyRefreshController: easyRefreshController,
+                              scrollController: scrollController,
+                              user: user,
+                              isFunctionActionAccessible:
+                                  isFunctionActionAccessible,
+                              currency: currency,
+                              eventTag: _eventTags,
+                              eventSender: _eventSender,
+                            ),
+                      ),
 
-                        return EasyRefresh.builder(
-                          controller: easyRefreshController,
-                          refreshOnStart: true,
-                          scrollController: scrollController,
-                          resetAfterRefresh: true,
-                          callRefreshOverOffset: 50,
-                          scrollBehaviorBuilder: (ScrollPhysics? physics) =>
-                              const BouncingScrollBehavior(),
-                          onRefresh: () async {
-                            final bool isSuccess = await context
-                                .read<ReservationManagementCubit>()
-                                .updateReservationGroup(
-                                  userPreferences: userPreferences,
-                                  reloadAllData: true,
-                                );
-
-                            if (isSuccess) {
-                              return IndicatorResult.success;
-                            } else {
-                              return IndicatorResult.fail;
-                            }
-                          },
-                          onLoad: () async {
-                            final bool isSuccess = await context
-                                .read<ReservationManagementCubit>()
-                                .loadMoreReservations();
-
-                            return isSuccess
-                                ? IndicatorResult.success
-                                : IndicatorResult.noMore;
-                          },
-                          header: ClassicHeader(
-                            position: IndicatorPosition.locator,
-                            showMessage: false,
-                            safeArea: true,
-                            clamping: false,
-                            spacing: 0,
-                            triggerOffset: 24,
-                            textBuilder:
-                                (
-                                  BuildContext context,
-                                  IndicatorState state,
-                                  String text,
-                                ) => Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                  ),
-                                  child: Text(
-                                    text,
-                                    style: textTheme.titleMedium?.copyWith(
-                                      color: kDarkWhiteColor500,
-                                    ),
-                                  ),
-                                ),
-                            dragText: LocaleKeys.pull_to_refresh.tr(),
-                            armedText: LocaleKeys.drop_to_refresh.tr(),
-                            readyText: LocaleKeys.refreshing.tr(),
-                            processingText: LocaleKeys.refreshing.tr(),
-                            processedText: LocaleKeys.refreshed_successfully
-                                .tr(),
-                            failedText: LocaleKeys.failed_refreshed.tr(),
-                            noMoreText: LocaleKeys.no_more_data.tr(),
-                            messageText: LocaleKeys.loading.tr(),
-                          ),
-                          footer: ClassicFooter(
-                            position: IndicatorPosition.locator,
-                            triggerOffset: 50,
-                            messageBuilder:
-                                (
-                                  BuildContext context,
-                                  IndicatorState state,
-                                  String? text,
-                                  DateTime? lastUpdated,
-                                ) => Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: <Widget>[
-                                      Text(
-                                        text ?? '',
-                                        style: textTheme.titleMedium?.copyWith(
-                                          color: kDarkWhiteColor500,
-                                        ),
-                                      ),
-                                      if (lastUpdated != null)
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: 5.0,
-                                          ),
-                                          child: Text(
-                                            '${LocaleKeys.last_updated_at.tr()} ${lastUpdated.formatDateToTime(timeFormat: timeFormat)}',
-                                            style: textTheme.bodyMedium
-                                                ?.copyWith(
-                                                  color: kGrayColor500,
-                                                ),
+                      // Content
+                      Expanded(
+                        child:
+                            BlocBuilder<
+                              ReservationManagementCubit,
+                              ReservationManagementState
+                            >(
+                              buildWhen:
+                                  (
+                                    ReservationManagementState previous,
+                                    ReservationManagementState current,
+                                  ) =>
+                                      previous.filterData !=
+                                          current.filterData ||
+                                      previous.reservations !=
+                                          current.reservations ||
+                                      previous.dailyReservations !=
+                                          current.dailyReservations ||
+                                      previous.requestStatus !=
+                                          current.requestStatus ||
+                                      previous.viewMode != current.viewMode,
+                              // Animated transition between views
+                              builder:
+                                  (
+                                    BuildContext context,
+                                    ReservationManagementState state,
+                                  ) => AnimatedSwitcher(
+                                    duration: const Duration(milliseconds: 300),
+                                    switchInCurve: Curves.easeInOut,
+                                    switchOutCurve: Curves.easeInOut,
+                                    transitionBuilder:
+                                        (
+                                          Widget child,
+                                          Animation<double> animation,
+                                        ) => FadeTransition(
+                                          opacity: animation,
+                                          child: SlideTransition(
+                                            position: Tween<Offset>(
+                                              begin: const Offset(0.0, 0.05),
+                                              end: Offset.zero,
+                                            ).animate(animation),
+                                            child: child,
                                           ),
                                         ),
-                                    ],
-                                  ),
-                                ),
-                            textBuilder:
-                                (
-                                  BuildContext context,
-                                  IndicatorState state,
-                                  String text,
-                                ) => Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                  ),
-                                  child: Text(
-                                    text,
-                                    style: textTheme.titleMedium?.copyWith(
-                                      color: kDarkWhiteColor500,
-                                    ),
-                                  ),
-                                ),
-                            dragText: LocaleKeys.pull_to_refresh.tr(),
-                            armedText: LocaleKeys.drop_to_refresh.tr(),
-                            readyText: LocaleKeys.refreshing.tr(),
-                            processingText: LocaleKeys.refreshing.tr(),
-                            processedText: LocaleKeys.refreshed_successfully
-                                .tr(),
-                            failedText: LocaleKeys.failed_refreshed.tr(),
-                            noMoreText: LocaleKeys.no_more_data.tr(),
-                            showMessage: false,
-                          ),
-                          childBuilder: (BuildContext context, ScrollPhysics physics) => CustomScrollView(
-                            physics: physics,
-                            controller: scrollController,
-                            slivers: <Widget>[
-                              const HeaderLocator.sliver(clearExtent: false),
-                              ...dailyReservations.isEmpty
-                                  ? <Widget>[
-                                      state.requestStatus.isLoading
-                                          ? ResponsiveSliverGridList(
-                                              minItemWidth: kMinItemWidthRGL,
-                                              maxItemsPerRow:
-                                                  kMaxItemsPerRowRGL,
-                                              verticalGridMargin:
-                                                  kVerticalGridMargin,
-                                              verticalGridSpacing:
-                                                  kVerticalGridSpacingRGL + 10,
-                                              sliverChildBuilderDelegateOptions:
-                                                  kSliverChildBuilderDelegateOptionsRGL,
-                                              horizontalGridMargin:
-                                                  kHorizontalGridSpacingRGL,
-                                              children: List<Widget>.generate(
-                                                10,
-                                                (int i) =>
-                                                    const ReservationPurchaseShimmerCard(),
-                                              ),
-                                            )
-                                          : SliverPadding(
-                                              padding: EdgeInsets.fromLTRB(
-                                                40,
-                                                size.height * .2,
-                                                40,
-                                                0,
-                                              ),
-                                              sliver: SliverToBoxAdapter(
-                                                child: Column(
-                                                  mainAxisSize:
-                                                      MainAxisSize.max,
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  children: <Widget>[
-                                                    // Image
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                            10.0,
+                                    child:
+                                        state.viewMode ==
+                                            ReservationViewMode.calendar
+                                        ? Column(
+                                            key: const ValueKey(
+                                              'calendar_view',
+                                            ),
+                                            children: <Widget>[
+                                              const ReservationCalendarLegend(),
+                                              Expanded(
+                                                child: ReservationCalendarView(
+                                                  reservations:
+                                                      state.reservations.data,
+                                                  specialists:
+                                                      state.specialists,
+                                                  onDayTap:
+                                                      (
+                                                        DateTime date,
+                                                        List<Reservation>
+                                                        dayReservations,
+                                                      ) {
+                                                        appRouter.push(
+                                                          CalendarDayDetailRoute(
+                                                            date: date,
+                                                            reservations:
+                                                                dayReservations,
+                                                            specialists: state
+                                                                .specialists,
+                                                            allServices: state
+                                                                .allServices,
+                                                            allServicesPackages:
+                                                                state
+                                                                    .allServicesPackages,
+                                                            currency: currency,
+                                                            timeFormat:
+                                                                timeFormat,
+                                                            dateFormat:
+                                                                dateFormat,
+                                                            onReservationUpdated:
+                                                                (
+                                                                  Reservation
+                                                                  value,
+                                                                ) => context
+                                                                    .read<
+                                                                      ReservationManagementCubit
+                                                                    >()
+                                                                    .updateReservation(
+                                                                      value,
+                                                                    ),
                                                           ),
-                                                      child: Image.asset(
-                                                        AppStrings
-                                                            .calenderImage,
-                                                        width: 130,
-                                                      ),
-                                                    ),
-
-                                                    // Title
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsets.symmetric(
-                                                            vertical: 6.0,
-                                                          ),
-                                                      child: Text(
-                                                        LocaleKeys
-                                                            .the_reservations
-                                                            .tr(),
-                                                        style: textTheme
-                                                            .headlineLarge
-                                                            ?.copyWith(
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w500,
-                                                            ),
-                                                      ),
-                                                    ),
-
-                                                    // Subtitle
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsets.symmetric(
-                                                            vertical: 4.0,
-                                                          ),
-                                                      child: Text(
-                                                        LocaleKeys
-                                                            .no_reservations_added_yet
-                                                            .tr(),
-                                                        textAlign:
-                                                            TextAlign.center,
-                                                        style: textTheme
-                                                            .bodyLarge
-                                                            ?.copyWith(
-                                                              color:
-                                                                  kGrayColor500,
-                                                            ),
-                                                      ),
-                                                    ),
-
-                                                    // Button to move to [NewReservationView]
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsets.symmetric(
-                                                            vertical: 20.0,
-                                                          ),
-                                                      child: ElevatedButton(
-                                                        onPressed: () async =>
-                                                            isFunctionActionAccessible(
-                                                              action: FunctionAction
-                                                                  .addReservation,
-                                                            )
-                                                            ? appRouter.push(
-                                                                NewReservationRoute(
-                                                                  onReservationCreated:
-                                                                      (
-                                                                        Reservation
-                                                                        value,
-                                                                      ) =>
-                                                                          context
-                                                                              .read<
-                                                                                ReservationManagementCubit
-                                                                              >()
-                                                                              .isClosed
-                                                                          ? null
-                                                                          : context
-                                                                                .read<
-                                                                                  ReservationManagementCubit
-                                                                                >()
-                                                                                .updateReservationGroup(),
-                                                                ),
-                                                              )
-                                                            : null,
-                                                        child: Text(
-                                                          LocaleKeys
-                                                              .adding_reservation
-                                                              .tr(),
-                                                          style: textTheme
-                                                              .titleLarge
-                                                              ?.copyWith(
-                                                                color:
-                                                                    kWhiteColor,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w500,
-                                                              ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
+                                                        );
+                                                      },
                                                 ),
                                               ),
-                                            ),
-                                    ]
-                                  : <Widget>[
-                                      if (state
-                                              .filterData
-                                              .sortBy
-                                              ?.ableToDateGroup ??
-                                          true)
-                                        ...dailyReservations.keys.map(
-                                          (
-                                            String dayIndex,
-                                          ) => SliverStickyHeader.builder(
-                                            builder:
-                                                (
-                                                  BuildContext context,
-                                                  SliverStickyHeaderState state,
-                                                ) {
-                                                  final Reservation
-                                                  firstReservation =
-                                                      dailyReservations[dayIndex]!
-                                                          .first;
-                                                  return Padding(
-                                                    padding:
-                                                        const EdgeInsets.symmetric(
-                                                          horizontal: 12,
-                                                        ),
-                                                    child: BlurryContainer(
-                                                      blur: 5,
-                                                      elevation: 0,
-                                                      width: double.infinity,
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                            14,
-                                                          ),
-                                                      borderRadius:
-                                                          const BorderRadius.all(
-                                                            Radius.circular(
-                                                              kRadius,
-                                                            ),
-                                                          ),
-                                                      color: kWhiteColor
-                                                          .withOpacity(0.60),
-
-                                                      child: Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: <Widget>[
-                                                          // Date
-                                                          Text(
-                                                            firstReservation
-                                                                .startTime
-                                                                .formatDateWithRelativeInfo(
-                                                                  dateFormat:
-                                                                      dateFormat,
-                                                                  languageCode:
-                                                                      languageCode,
-                                                                ),
-                                                            style: textTheme
-                                                                .titleMedium
-                                                                ?.copyWith(
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w500,
-                                                                ),
-                                                          ),
-
-                                                          // Numbers of reservations in this day
-                                                          Text(
-                                                            '(${dailyReservations[dayIndex]!.length})',
-                                                            style: textTheme
-                                                                .titleMedium
-                                                                ?.copyWith(
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w500,
-                                                                ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  );
-                                                },
-                                            sliver: ResponsiveSliverGridList(
-                                              minItemWidth: kMinItemWidthRGL,
-                                              maxItemsPerRow:
-                                                  kMaxItemsPerRowRGL,
-                                              verticalGridSpacing:
-                                                  kVerticalGridSpacingRGL,
-                                              sliverChildBuilderDelegateOptions:
-                                                  kSliverChildBuilderDelegateOptionsRGL,
-                                              verticalGridMargin:
-                                                  kVerticalGridMargin,
-                                              horizontalGridMargin:
-                                                  kHorizontalGridSpacingRGL,
-                                              children: List<Widget>.generate(
-                                                dailyReservations[dayIndex]!
-                                                    .length,
-                                                (int i) {
-                                                  final Reservation
-                                                  reservation =
-                                                      dailyReservations[dayIndex]![i];
-                                                  final User specialist =
-                                                      state.specialists
-                                                          .firstWhereOrNull(
-                                                            (User element) =>
-                                                                element.id ==
-                                                                reservation
-                                                                    .specialistId,
-                                                          ) ??
-                                                      state
-                                                          .specialists
-                                                          .firstOrNull ??
-                                                      kNullUser;
-                                                  final List<Service> services =
-                                                      reservation.services;
-                                                  final List<ServicesPackage>
-                                                  servicesPackages = reservation
-                                                      .servicesPackage;
-                                                  final User createdBy =
-                                                      state.specialists
-                                                          .firstWhereOrNull(
-                                                            (User element) =>
-                                                                element.id ==
-                                                                reservation
-                                                                    .createdBy,
-                                                          ) ??
-                                                      state
-                                                          .specialists
-                                                          .firstOrNull ??
-                                                      kNullUser;
-
-                                                  return ReservationCard(
-                                                    currency: currency,
-                                                    timeFormat: timeFormat,
-                                                    dateFormat: dateFormat,
-                                                    reservation: reservation,
-                                                    specialist: specialist,
-                                                    services: services,
-                                                    servicesPackages:
-                                                        servicesPackages,
-                                                    onPress: () {
-                                                      sendReservationCardClickEvent(
-                                                        reservation.id ?? '',
-                                                      );
-                                                      return appRouter.push(
-                                                        ReservationDetailsRoute(
-                                                          id:
-                                                              reservation.id ??
-                                                              '',
-                                                          reservation:
-                                                              reservation,
-                                                          specialist:
-                                                              specialist,
-                                                          createdBy: createdBy,
-                                                          onReservationUpdated:
-                                                              (
-                                                                Reservation
-                                                                value,
-                                                              ) => context
-                                                                  .read<
-                                                                    ReservationManagementCubit
-                                                                  >()
-                                                                  .updateReservation(
-                                                                    value,
-                                                                  ),
-                                                        ),
-                                                      );
-                                                    },
-                                                  );
-                                                },
-                                              ),
-                                            ),
+                                            ],
+                                          )
+                                        : _buildListView(
+                                            context,
+                                            state,
+                                            userPreferences,
+                                            timeFormat,
+                                            dateFormat,
+                                            currency,
+                                            appRouter,
+                                            textTheme,
+                                            size,
+                                            languageCode,
                                           ),
-                                        )
-                                      else
-                                        ResponsiveSliverGridList(
-                                          minItemWidth: kMinItemWidthRGL,
-                                          maxItemsPerRow: kMaxItemsPerRowRGL,
-                                          verticalGridSpacing:
-                                              kVerticalGridSpacingRGL,
-                                          sliverChildBuilderDelegateOptions:
-                                              kSliverChildBuilderDelegateOptionsRGL,
-                                          verticalGridMargin:
-                                              kVerticalGridMargin,
-                                          horizontalGridMargin:
-                                              kHorizontalGridSpacingRGL,
-                                          children: state.reservations.data.map((
-                                            Reservation reservation,
-                                          ) {
-                                            final User specialist =
-                                                state.specialists
-                                                    .firstWhereOrNull(
-                                                      (User element) =>
-                                                          element.id ==
-                                                          reservation
-                                                              .specialistId,
-                                                    ) ??
-                                                state.specialists.firstOrNull ??
-                                                kNullUser;
-                                            final User createdBy =
-                                                state.specialists
-                                                    .firstWhereOrNull(
-                                                      (User element) =>
-                                                          element.id ==
-                                                          reservation.createdBy,
-                                                    ) ??
-                                                state.specialists.firstOrNull ??
-                                                kNullUser;
-                                            final List<Service> services =
-                                                reservation.services;
-                                            final List<ServicesPackage>
-                                            servicesPackages =
-                                                reservation.servicesPackage;
+                                  ),
+                            ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+        ),
+      ),
+    );
+  }
 
-                                            return ReservationCard(
-                                              currency: currency,
-                                              dateFormat: dateFormat,
-                                              timeFormat: timeFormat,
-                                              showDate: true,
-                                              reservation: reservation,
-                                              specialist: specialist,
-                                              services: services,
-                                              servicesPackages:
-                                                  servicesPackages,
-                                              onPress: () {
-                                                sendReservationCardClickEvent(
-                                                  reservation.id ?? '',
-                                                );
+  Widget _buildListView(
+    BuildContext context,
+    ReservationManagementState state,
+    UserPreferences userPreferences,
+    String timeFormat,
+    String dateFormat,
+    String currency,
+    StackRouter appRouter,
+    TextTheme textTheme,
+    Size size,
+    String languageCode,
+  ) {
+    final Map<String, List<Reservation>> dailyReservations =
+        state.dailyReservations;
 
-                                                return appRouter.push(
-                                                  ReservationDetailsRoute(
-                                                    id: reservation.id ?? '',
-                                                    reservation: reservation,
-                                                    specialist: specialist,
-                                                    createdBy: createdBy,
-                                                    onReservationUpdated:
-                                                        (
-                                                          Reservation value,
-                                                        ) => context
-                                                            .read<
-                                                              ReservationManagementCubit
-                                                            >()
-                                                            .updateReservation(
-                                                              value,
-                                                            ),
-                                                  ),
-                                                );
-                                              },
-                                            );
-                                          }).toList(),
-                                        ),
-                                    ],
-                              if (dailyReservations.isNotEmpty)
-                                const FooterLocator.sliver(clearExtent: false),
-                            ],
-                          ),
-                        );
-                      },
+    return EasyRefresh.builder(
+      key: const ValueKey('list_view'),
+      controller: easyRefreshController,
+      refreshOnStart: true,
+      scrollController: scrollController,
+      resetAfterRefresh: true,
+      callRefreshOverOffset: 50,
+      scrollBehaviorBuilder: (ScrollPhysics? physics) =>
+          const BouncingScrollBehavior(),
+      onRefresh: () async {
+        final bool isSuccess = await context
+            .read<ReservationManagementCubit>()
+            .updateReservationGroup(
+              userPreferences: userPreferences,
+              reloadAllData: true,
+            );
+
+        if (isSuccess) {
+          return IndicatorResult.success;
+        } else {
+          return IndicatorResult.fail;
+        }
+      },
+      onLoad: () async {
+        final bool isSuccess = await context
+            .read<ReservationManagementCubit>()
+            .loadMoreReservations();
+
+        return isSuccess ? IndicatorResult.success : IndicatorResult.noMore;
+      },
+      header: ClassicHeader(
+        position: IndicatorPosition.locator,
+        showMessage: false,
+        safeArea: true,
+        clamping: false,
+        spacing: 0,
+        triggerOffset: 24,
+        textBuilder:
+            (BuildContext context, IndicatorState state, String text) =>
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    text,
+                    style: textTheme.titleMedium?.copyWith(
+                      color: kDarkWhiteColor500,
                     ),
                   ),
+                ),
+        dragText: LocaleKeys.pull_to_refresh.tr(),
+        armedText: LocaleKeys.drop_to_refresh.tr(),
+        readyText: LocaleKeys.refreshing.tr(),
+        processingText: LocaleKeys.refreshing.tr(),
+        processedText: LocaleKeys.refreshed_successfully.tr(),
+        failedText: LocaleKeys.failed_refreshed.tr(),
+        noMoreText: LocaleKeys.no_more_data.tr(),
+        messageText: LocaleKeys.loading.tr(),
+      ),
+      footer: ClassicFooter(
+        position: IndicatorPosition.locator,
+        triggerOffset: 50,
+        messageBuilder:
+            (
+              BuildContext context,
+              IndicatorState state,
+              String? text,
+              DateTime? lastUpdated,
+            ) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Text(
+                    text ?? '',
+                    style: textTheme.titleMedium?.copyWith(
+                      color: kDarkWhiteColor500,
+                    ),
+                  ),
+                  if (lastUpdated != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 5.0),
+                      child: Text(
+                        '${LocaleKeys.last_updated_at.tr()} ${lastUpdated.formatDateToTime(timeFormat: timeFormat)}',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: kGrayColor500,
+                        ),
+                      ),
+                    ),
                 ],
-              );
-            },
-          ),
-        ),
+              ),
+            ),
+        textBuilder:
+            (BuildContext context, IndicatorState state, String text) =>
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    text,
+                    style: textTheme.titleMedium?.copyWith(
+                      color: kDarkWhiteColor500,
+                    ),
+                  ),
+                ),
+        dragText: LocaleKeys.pull_to_refresh.tr(),
+        armedText: LocaleKeys.drop_to_refresh.tr(),
+        readyText: LocaleKeys.refreshing.tr(),
+        processingText: LocaleKeys.refreshing.tr(),
+        processedText: LocaleKeys.refreshed_successfully.tr(),
+        failedText: LocaleKeys.failed_refreshed.tr(),
+        noMoreText: LocaleKeys.no_more_data.tr(),
+        showMessage: false,
+      ),
+      childBuilder: (BuildContext context, ScrollPhysics physics) => CustomScrollView(
+        physics: physics,
+        controller: scrollController,
+        slivers: <Widget>[
+          const HeaderLocator.sliver(clearExtent: false),
+          ...dailyReservations.isEmpty
+              ? <Widget>[
+                  state.requestStatus.isLoading
+                      ? ResponsiveSliverGridList(
+                          minItemWidth: kMinItemWidthRGL,
+                          maxItemsPerRow: kMaxItemsPerRowRGL,
+                          verticalGridMargin: kVerticalGridMargin,
+                          verticalGridSpacing: kVerticalGridSpacingRGL + 10,
+                          sliverChildBuilderDelegateOptions:
+                              kSliverChildBuilderDelegateOptionsRGL,
+                          horizontalGridMargin: kHorizontalGridSpacingRGL,
+                          children: List<Widget>.generate(
+                            10,
+                            (int i) => const ReservationPurchaseShimmerCard(),
+                          ),
+                        )
+                      : SliverPadding(
+                          padding: EdgeInsets.fromLTRB(
+                            40,
+                            size.height * .2,
+                            40,
+                            0,
+                          ),
+                          sliver: SliverToBoxAdapter(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.max,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: <Widget>[
+                                // Image
+                                Padding(
+                                  padding: const EdgeInsets.all(10.0),
+                                  child: Image.asset(
+                                    AppStrings.calenderImage,
+                                    width: 130,
+                                  ),
+                                ),
+
+                                // Title
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 6.0,
+                                  ),
+                                  child: Text(
+                                    LocaleKeys.the_reservations.tr(),
+                                    style: textTheme.headlineLarge?.copyWith(
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+
+                                // Subtitle
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 4.0,
+                                  ),
+                                  child: Text(
+                                    LocaleKeys.no_reservations_added_yet.tr(),
+                                    textAlign: TextAlign.center,
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: kGrayColor500,
+                                    ),
+                                  ),
+                                ),
+
+                                // Button to move to [NewReservationView]
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 20.0,
+                                  ),
+                                  child: ElevatedButton(
+                                    onPressed: () async =>
+                                        isFunctionActionAccessible(
+                                          action: FunctionAction.addReservation,
+                                        )
+                                        ? appRouter.push(
+                                            NewReservationRoute(
+                                              onReservationCreated: (Reservation value) =>
+                                                  context
+                                                      .read<
+                                                        ReservationManagementCubit
+                                                      >()
+                                                      .isClosed
+                                                  ? null
+                                                  : context
+                                                        .read<
+                                                          ReservationManagementCubit
+                                                        >()
+                                                        .updateReservationGroup(),
+                                            ),
+                                          )
+                                        : null,
+                                    child: Text(
+                                      LocaleKeys.adding_reservation.tr(),
+                                      style: textTheme.titleLarge?.copyWith(
+                                        color: kWhiteColor,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                ]
+              : <Widget>[
+                  if (state.filterData.sortBy?.ableToDateGroup ?? true)
+                    ...dailyReservations.keys.map(
+                      (String dayIndex) => SliverStickyHeader.builder(
+                        builder:
+                            (
+                              BuildContext context,
+                              SliverStickyHeaderState state,
+                            ) {
+                              final Reservation firstReservation =
+                                  dailyReservations[dayIndex]!.first;
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                                child: BlurryContainer(
+                                  blur: 5,
+                                  elevation: 0,
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(14),
+                                  borderRadius: const BorderRadius.all(
+                                    Radius.circular(kRadius),
+                                  ),
+                                  color: kWhiteColor.withOpacity(0.60),
+
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: <Widget>[
+                                      // Date
+                                      Text(
+                                        firstReservation.startTime
+                                            .formatDateWithRelativeInfo(
+                                              dateFormat: dateFormat,
+                                              languageCode: languageCode,
+                                            ),
+                                        style: textTheme.titleMedium?.copyWith(
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+
+                                      // Numbers of reservations in this day
+                                      Text(
+                                        '(${dailyReservations[dayIndex]!.length})',
+                                        style: textTheme.titleMedium?.copyWith(
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                        sliver: ResponsiveSliverGridList(
+                          minItemWidth: kMinItemWidthRGL,
+                          maxItemsPerRow: kMaxItemsPerRowRGL,
+                          verticalGridSpacing: kVerticalGridSpacingRGL,
+                          sliverChildBuilderDelegateOptions:
+                              kSliverChildBuilderDelegateOptionsRGL,
+                          verticalGridMargin: kVerticalGridMargin,
+                          horizontalGridMargin: kHorizontalGridSpacingRGL,
+                          children: List<Widget>.generate(
+                            dailyReservations[dayIndex]!.length,
+                            (int i) {
+                              final Reservation reservation =
+                                  dailyReservations[dayIndex]![i];
+                              final User specialist =
+                                  state.specialists.firstWhereOrNull(
+                                    (User element) =>
+                                        element.id == reservation.specialistId,
+                                  ) ??
+                                  state.specialists.firstOrNull ??
+                                  kNullUser;
+                              final List<Service> services =
+                                  reservation.services;
+                              final List<ServicesPackage> servicesPackages =
+                                  reservation.servicesPackage;
+                              final User createdBy =
+                                  state.specialists.firstWhereOrNull(
+                                    (User element) =>
+                                        element.id == reservation.createdBy,
+                                  ) ??
+                                  state.specialists.firstOrNull ??
+                                  kNullUser;
+
+                              return ReservationCard(
+                                currency: currency,
+                                timeFormat: timeFormat,
+                                dateFormat: dateFormat,
+                                reservation: reservation,
+                                specialist: specialist,
+                                services: services,
+                                servicesPackages: servicesPackages,
+                                onPress: () {
+                                  sendReservationCardClickEvent(
+                                    reservation.id ?? '',
+                                  );
+                                  return appRouter.push(
+                                    ReservationDetailsRoute(
+                                      id: reservation.id ?? '',
+                                      reservation: reservation,
+                                      specialist: specialist,
+                                      createdBy: createdBy,
+                                      onReservationUpdated:
+                                          (Reservation value) => context
+                                              .read<
+                                                ReservationManagementCubit
+                                              >()
+                                              .updateReservation(value),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    ResponsiveSliverGridList(
+                      minItemWidth: kMinItemWidthRGL,
+                      maxItemsPerRow: kMaxItemsPerRowRGL,
+                      verticalGridSpacing: kVerticalGridSpacingRGL,
+                      sliverChildBuilderDelegateOptions:
+                          kSliverChildBuilderDelegateOptionsRGL,
+                      verticalGridMargin: kVerticalGridMargin,
+                      horizontalGridMargin: kHorizontalGridSpacingRGL,
+                      children: state.reservations.data.map((
+                        Reservation reservation,
+                      ) {
+                        final User specialist =
+                            state.specialists.firstWhereOrNull(
+                              (User element) =>
+                                  element.id == reservation.specialistId,
+                            ) ??
+                            state.specialists.firstOrNull ??
+                            kNullUser;
+                        final User createdBy =
+                            state.specialists.firstWhereOrNull(
+                              (User element) =>
+                                  element.id == reservation.createdBy,
+                            ) ??
+                            state.specialists.firstOrNull ??
+                            kNullUser;
+                        final List<Service> services = reservation.services;
+                        final List<ServicesPackage> servicesPackages =
+                            reservation.servicesPackage;
+
+                        return ReservationCard(
+                          currency: currency,
+                          dateFormat: dateFormat,
+                          timeFormat: timeFormat,
+                          showDate: true,
+                          reservation: reservation,
+                          specialist: specialist,
+                          services: services,
+                          servicesPackages: servicesPackages,
+                          onPress: () {
+                            sendReservationCardClickEvent(reservation.id ?? '');
+
+                            return appRouter.push(
+                              ReservationDetailsRoute(
+                                id: reservation.id ?? '',
+                                reservation: reservation,
+                                specialist: specialist,
+                                createdBy: createdBy,
+                                onReservationUpdated: (Reservation value) =>
+                                    context
+                                        .read<ReservationManagementCubit>()
+                                        .updateReservation(value),
+                              ),
+                            );
+                          },
+                        );
+                      }).toList(),
+                    ),
+                ],
+          if (dailyReservations.isNotEmpty)
+            const FooterLocator.sliver(clearExtent: false),
+        ],
       ),
     );
   }

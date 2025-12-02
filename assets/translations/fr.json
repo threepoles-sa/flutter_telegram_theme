@@ -1187,5 +1187,8 @@
   "whats_new": "Quoi de neuf ?",
   "add_another_member": "Ajouter un autre membre",
   "availability_slot_duration": "Jours disponibles pour le client",
-  "availability_slot_duration_hint": "Les jours disponibles pour que le client crée une nouvelle réservation."
+  "availability_slot_duration_hint": "Les jours disponibles pour que le client crée une nouvelle réservation.",
+  "legend": "Légende",
+  "calendar": "Calendrier",
+  "list": "Liste"
 }

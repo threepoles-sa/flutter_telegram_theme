@@ -1187,5 +1187,8 @@
   "add_another_member": "Magdagdag ng isa pang miyembro",
   "availability_slot_duration": "Mga magagamit na araw para sa customer",
   "availability_slot_duration_hint": "Ang mga araw na magagamit ng customer para gumawa ng bagong reserbasyon.",
-  "whats_new": "Ano ang Bago"
+  "whats_new": "Ano ang Bago",
+  "legend": "Paliwanag",
+  "calendar": "Kalendaryo",
+  "list": "Listahan"
 }

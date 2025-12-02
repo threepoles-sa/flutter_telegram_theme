@@ -1210,5 +1210,8 @@ abstract class  LocaleKeys {
   static const payment_was_not_completed = 'payment_was_not_completed';
   static const whats_new = 'whats_new';
   static const add_another_member = 'add_another_member';
+  static const legend = 'legend';
+  static const calendar = 'calendar';
+  static const list = 'list';
 
 }

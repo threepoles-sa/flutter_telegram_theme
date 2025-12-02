@@ -1187,5 +1187,8 @@
   "add_another_member": "Başka bir üye ekle",
   "availability_slot_duration": "Müşteri için uygun günler",
   "availability_slot_duration_hint": "Müşterinin yeni bir rezervasyon oluşturabileceği uygun günler.",
-  "whats_new": "Yenilikler"
+  "whats_new": "Yenilikler",
+  "legend": "Açıklama",
+  "calendar": "Takvim",
+  "list": "Liste"
 }

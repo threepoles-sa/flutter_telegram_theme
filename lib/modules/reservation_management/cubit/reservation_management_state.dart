@@ -1,5 +1,7 @@
 part of 'reservation_management_cubit.dart';
 
+enum ReservationViewMode { list, calendar }
+
 class ReservationManagementState extends Equatable {
   final QueryList<Reservation> reservations;
   final List<User> specialists;
@@ -9,6 +11,7 @@ class ReservationManagementState extends Equatable {
   final List<Service> allServices;
   final List<ServicesPackage> allServicesPackages;
   final List<Client> allClients;
+  final ReservationViewMode viewMode;
 
   const ReservationManagementState({
     this.reservations = const QueryList<Reservation>(data: <Reservation>[]),
@@ -22,6 +25,7 @@ class ReservationManagementState extends Equatable {
       statuses: <ElementStatus>[],
       sortBy: SortBy.newest,
     ),
+    this.viewMode = ReservationViewMode.list,
   });
 
   ReservationManagementState copyWith({
@@ -33,31 +37,33 @@ class ReservationManagementState extends Equatable {
     RequestStatus? requestStatus,
     List<User>? specialists,
     FilterData? filterData,
-  }) =>
-      ReservationManagementState(
-        reservations: reservations ?? this.reservations,
-        dailyReservations: dailyReservations ?? this.dailyReservations,
-        allServices: allServices ?? this.allServices,
-        allServicesPackages: allServicesPackages ?? this.allServicesPackages,
-        allClients: allClients ?? this.allClients,
-        requestStatus: requestStatus ?? this.requestStatus,
-        specialists: specialists ?? this.specialists,
-        filterData: filterData ?? this.filterData,
-      );
+    ReservationViewMode? viewMode,
+  }) => ReservationManagementState(
+    reservations: reservations ?? this.reservations,
+    dailyReservations: dailyReservations ?? this.dailyReservations,
+    allServices: allServices ?? this.allServices,
+    allServicesPackages: allServicesPackages ?? this.allServicesPackages,
+    allClients: allClients ?? this.allClients,
+    requestStatus: requestStatus ?? this.requestStatus,
+    specialists: specialists ?? this.specialists,
+    filterData: filterData ?? this.filterData,
+    viewMode: viewMode ?? this.viewMode,
+  );
 
   @override
   String toString() =>
-      'ReservationManagementState{requestStatus: $requestStatus, reservations: $reservations, specialists: $specialists, dailyReservations: $dailyReservations, filterData: $filterData, allServices: $allServices, allServicesPackages: $allServicesPackages, allClients: $allClients}';
+      'ReservationManagementState{requestStatus: $requestStatus, reservations: $reservations, specialists: $specialists, dailyReservations: $dailyReservations, filterData: $filterData, allServices: $allServices, allServicesPackages: $allServicesPackages, allClients: $allClients, viewMode: $viewMode}';
 
   @override
   List<Object> get props => <Object>[
-        reservations,
-        dailyReservations,
-        allServices,
-        allServicesPackages,
-        allClients,
-        requestStatus,
-        specialists,
-        filterData,
-      ];
+    reservations,
+    dailyReservations,
+    allServices,
+    allServicesPackages,
+    allClients,
+    requestStatus,
+    specialists,
+    filterData,
+    viewMode,
+  ];
 }
