@@ -189,6 +189,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                   unselectedLabelColor: kBlackColor900,
                                   indicatorColor: kBlackColor900,
                                   labelColor: kBlackColor,
+                                  dividerColor: kTransparent,
                                   indicator: BoxDecoration(
                                     color: kPrimaryColor,
                                     borderRadius: context.isRtl
@@ -213,7 +214,6 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                                   ),
                                           ),
                                   ),
-                                  dividerColor: kTransparent,
                                   tabs: <Widget>[
                                     Tab(text: LocaleKeys.salon.tr()),
                                     Tab(text: LocaleKeys.specialists.tr()),

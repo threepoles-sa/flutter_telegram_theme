@@ -5,7 +5,9 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 class ReservationCalendarLegend extends StatefulWidget {
-  const ReservationCalendarLegend({super.key});
+  final VoidCallback? onDismiss;
+
+  const ReservationCalendarLegend({super.key, this.onDismiss});
 
   @override
   State<ReservationCalendarLegend> createState() =>
@@ -51,6 +53,7 @@ class _ReservationCalendarLegendState extends State<ReservationCalendarLegend>
         setState(() {
           _isDismissed = true;
         });
+        widget.onDismiss?.call();
       }
     });
   }

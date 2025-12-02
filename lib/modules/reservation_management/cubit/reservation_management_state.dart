@@ -1,6 +1,6 @@
 part of 'reservation_management_cubit.dart';
 
-enum ReservationViewMode { list, calendar }
+enum ReservationViewMode { list, month, week, threeDays }
 
 class ReservationManagementState extends Equatable {
   final QueryList<Reservation> reservations;

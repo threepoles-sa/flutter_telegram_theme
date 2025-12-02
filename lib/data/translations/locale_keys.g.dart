@@ -1213,5 +1213,6 @@ abstract class  LocaleKeys {
   static const legend = 'legend';
   static const calendar = 'calendar';
   static const list = 'list';
+  static const week = 'week';
 
 }

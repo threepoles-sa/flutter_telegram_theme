@@ -72,14 +72,6 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   void setViewMode(ReservationViewMode viewMode) =>
       emit(state.copyWith(viewMode: viewMode));
 
-  void toggleViewMode() => emit(
-    state.copyWith(
-      viewMode: state.viewMode == ReservationViewMode.list
-          ? ReservationViewMode.calendar
-          : ReservationViewMode.list,
-    ),
-  );
-
   /// Initialize the cubit by loading initial data
   Future<void> init() async {
     eventSender?.addEvent(

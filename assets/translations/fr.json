@@ -1190,5 +1190,6 @@
   "availability_slot_duration_hint": "Les jours disponibles pour que le client crée une nouvelle réservation.",
   "legend": "Légende",
   "calendar": "Calendrier",
-  "list": "Liste"
+  "list": "Liste",
+  "week": "Semaine"
 }
