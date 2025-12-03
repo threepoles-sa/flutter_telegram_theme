@@ -35,6 +35,14 @@ jobs:
           path: tp_flutter_packages
           ref: dev
           token: ${{ secrets.REPO_ACCESS }}
+      
+      - name: Checkout Nearpay Terminal SDK
+        uses: actions/checkout@v4
+        with:
+          repository: threepoles-sa/nearpay-terminal-sdk
+          path: flutter-terminal-sdk
+          ref: master
+          token: ${{ secrets.REPO_ACCESS }}
 
       - name: Checkout TP Flutter Modules
         uses: actions/checkout@v4
