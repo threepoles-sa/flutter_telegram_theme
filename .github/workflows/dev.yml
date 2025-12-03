@@ -36,16 +36,14 @@ jobs:
           ref: dev
           token: ${{ secrets.REPO_ACCESS }}
 
-      # 📦 Checkout TP Flutter Modules
       - name: Checkout TP Flutter Modules
         uses: actions/checkout@v4
         with:
           repository: threepoles-sa/tp_flutter_modules
           path: tp_flutter_modules
-          ref: dev
+          ref: main
           token: ${{ secrets.REPO_ACCESS }}
 
-      # 🛠️ Setup Flutter
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -55,12 +53,10 @@ jobs:
       - name: Flutter version
         run: flutter --version
 
-      # 📥 Install dependencies
       - name: Fetch dependencies
         run: flutter pub get
         working-directory: main_project
 
-      # 🔐 Write ENV files
       - name: Write .env files
         run: |
           # Staging env
@@ -75,7 +71,6 @@ jobs:
           dart run build_runner build --delete-conflicting-outputs
         working-directory: main_project
 
-      # 🏗️ Build Flutter Web
       - name: Build web (release)
         run: |
           flutter build web ./lib/main_staging.dart
@@ -88,7 +83,6 @@ jobs:
           test -d main_project/build/web
           ls -la main_project/build/web | head -n 100
 
-      # 🔐 Setup SSH
       - name: Setup SSH key
         run: |
           mkdir -p ~/.ssh
@@ -96,14 +90,12 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -p ${{ secrets.STAGING_SSH_PORT }} ${{ secrets.STAGING_SSH_HOST }} >> ~/.ssh/known_hosts
 
-      # 📦 Compress + Upload
       - name: Upload build files using tar + scp
         run: |
           tar -czf build.tar.gz -C main_project/build/web .
           scp -i ~/.ssh/id_ed25519 -P ${{ secrets.STAGING_SSH_PORT }} -o StrictHostKeyChecking=no build.tar.gz \
             ${{ secrets.STAGING_SSH_USER }}@${{ secrets.STAGING_SSH_HOST }}:/tmp/
 
-      # 🧩 Extract + Deploy on server
       - name: Extract and deploy on server
         uses: appleboy/ssh-action@v1.0.3
         with:
