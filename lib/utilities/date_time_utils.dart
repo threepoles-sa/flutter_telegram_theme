@@ -292,8 +292,22 @@ final class DateTimeUtils {
   ///
   /// - [dateTimeString] the date time string to parse
   ///
-  static DateTime parseServerDateTime(String dateTimeString) =>
-      DateTime.tryParse('$dateTimeString.000000Z')?.toLocal() ?? DateTime.now();
+  static DateTime parseServerDateTime(String dateTimeString) {
+    // Try parsing as provided first (handles cases with fractional seconds and/or timezone)
+    DateTime? parsed = DateTime.tryParse(dateTimeString);
+    if (parsed != null) return parsed.toLocal();
+
+    // Detect if string already contains timezone information (Z or +hh:mm / -hh:mm)
+    final String trimmed = dateTimeString.trim();
+    final bool hasZ = trimmed.toUpperCase().endsWith('Z');
+    final bool hasOffset = RegExp(r'[\+\-]\d{2}:?\d{2}\$').hasMatch(trimmed);
+
+    // Only append fractional seconds + Z when there is no timezone info
+    final String candidate = (hasZ || hasOffset) ? trimmed : '$trimmed.000000Z';
+
+    parsed = DateTime.tryParse(candidate);
+    return parsed?.toLocal() ?? DateTime.now();
+  }
 
   static final Map<String, String> arMonths = <String, String>{
     'January': 'يناير',

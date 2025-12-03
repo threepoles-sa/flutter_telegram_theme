@@ -320,7 +320,7 @@ class NewReservationMainLayout extends StatelessWidget {
                                       context,
                                       availableServices:
                                           state.availableServices,
-                                      availableUsers: <User>[],
+                                      availableUsers: state.availableUsers,
                                     ),
                                 icon: const Icon(
                                   Icons.person_add_alt_1_outlined,
@@ -589,7 +589,7 @@ class NewReservationMainLayout extends StatelessWidget {
                                           context,
                                           availableServices:
                                               state.availableServices,
-                                          availableUsers: <User>[],
+                                          availableUsers: state.availableUsers,
                                         ),
                                   icon: const Icon(Icons.content_cut_rounded),
                                   label: Text(LocaleKeys.add_services.tr()),

@@ -994,7 +994,7 @@ class OtpRouteArgs {
         verificationPurpose == other.verificationPurpose &&
         objectId == other.objectId &&
         newAccountPassword == other.newAccountPassword &&
-        const MapEquality().equals(
+        const MapEquality<String, dynamic>().equals(
           registrationRequestBody,
           other.registrationRequestBody,
         ) &&
@@ -1010,7 +1010,7 @@ class OtpRouteArgs {
       verificationPurpose.hashCode ^
       objectId.hashCode ^
       newAccountPassword.hashCode ^
-      const MapEquality().hash(registrationRequestBody) ^
+      const MapEquality<String, dynamic>().hash(registrationRequestBody) ^
       confirmPassword.hashCode ^
       key.hashCode;
 }
@@ -1486,8 +1486,11 @@ class ReservationConfirmRouteArgs {
     if (identical(this, other)) return true;
     if (other is! ReservationConfirmRouteArgs) return false;
     return reservation == other.reservation &&
-        const ListEquality().equals(services, other.services) &&
-        const ListEquality().equals(servicesPackages, other.servicesPackages) &&
+        const ListEquality<Service>().equals(services, other.services) &&
+        const ListEquality<ServicesPackage>().equals(
+          servicesPackages,
+          other.servicesPackages,
+        ) &&
         specialist == other.specialist &&
         key == other.key;
   }
@@ -1495,8 +1498,8 @@ class ReservationConfirmRouteArgs {
   @override
   int get hashCode =>
       reservation.hashCode ^
-      const ListEquality().hash(services) ^
-      const ListEquality().hash(servicesPackages) ^
+      const ListEquality<Service>().hash(services) ^
+      const ListEquality<ServicesPackage>().hash(servicesPackages) ^
       specialist.hashCode ^
       key.hashCode;
 }
@@ -1629,6 +1632,22 @@ class ReservationManagementRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [SalonPathView]
+class SalonPathRoute extends PageRouteInfo<void> {
+  const SalonPathRoute({List<PageRouteInfo>? children})
+    : super(SalonPathRoute.name, initialChildren: children);
+
+  static const String name = 'SalonPathRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SalonPathView();
+    },
+  );
+}
+
+/// generated route for
 /// [SalonSettingsView]
 class SalonSettingsRoute extends PageRouteInfo<void> {
   const SalonSettingsRoute({List<PageRouteInfo>? children})
@@ -1722,7 +1741,10 @@ class ServiceEditingRouteArgs {
     return key == other.key &&
         service == other.service &&
         isSetupFlow == other.isSetupFlow &&
-        const ListEquality().equals(existingServices, other.existingServices);
+        const ListEquality<Service>().equals(
+          existingServices,
+          other.existingServices,
+        );
   }
 
   @override
@@ -1730,7 +1752,7 @@ class ServiceEditingRouteArgs {
       key.hashCode ^
       service.hashCode ^
       isSetupFlow.hashCode ^
-      const ListEquality().hash(existingServices);
+      const ListEquality<Service>().hash(existingServices);
 }
 
 /// generated route for
@@ -1857,7 +1879,7 @@ class ServicesPackageEditingRouteArgs {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! ServicesPackageEditingRouteArgs) return false;
-    return const ListEquality().equals(
+    return const ListEquality<Service>().equals(
           availableServices,
           other.availableServices,
         ) &&
@@ -1867,7 +1889,7 @@ class ServicesPackageEditingRouteArgs {
 
   @override
   int get hashCode =>
-      const ListEquality().hash(availableServices) ^
+      const ListEquality<Service>().hash(availableServices) ^
       key.hashCode ^
       servicesPackage.hashCode;
 }
@@ -2007,16 +2029,22 @@ class SpecialistDetailsRouteArgs {
     if (identical(this, other)) return true;
     if (other is! SpecialistDetailsRouteArgs) return false;
     return specialist == other.specialist &&
-        const ListEquality().equals(userContracts, other.userContracts) &&
-        const ListEquality().equals(userIncentives, other.userIncentives) &&
+        const ListEquality<Contract>().equals(
+          userContracts,
+          other.userContracts,
+        ) &&
+        const ListEquality<Incentive>().equals(
+          userIncentives,
+          other.userIncentives,
+        ) &&
         key == other.key;
   }
 
   @override
   int get hashCode =>
       specialist.hashCode ^
-      const ListEquality().hash(userContracts) ^
-      const ListEquality().hash(userIncentives) ^
+      const ListEquality<Contract>().hash(userContracts) ^
+      const ListEquality<Incentive>().hash(userIncentives) ^
       key.hashCode;
 }
 

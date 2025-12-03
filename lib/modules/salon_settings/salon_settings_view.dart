@@ -67,6 +67,18 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
 
   late final TextEditingController taxPercentageController =
       TextEditingController(text: (salonSettings.tax * 100).toString());
+  late final TextEditingController cancellationHoursController =
+      TextEditingController(
+        text: salonSettings.userCancellationHours.toString(),
+      );
+  late final TextEditingController autoBanTimesController =
+      TextEditingController(text: salonSettings.autoBanTimes.toString());
+  late final TextEditingController autoBanDaysController =
+      TextEditingController(text: salonSettings.autoBanDays.toString());
+  late final TextEditingController availabilitySlotDurationController =
+      TextEditingController(
+        text: salonSettings.availabilitySlotDuration.toString(),
+      );
 
   final BiometricAuthHelper bioAuth = BiometricAuthHelper();
 
@@ -167,6 +179,11 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
 
   @override
   void dispose() {
+    taxPercentageController.dispose();
+    cancellationHoursController.dispose();
+    autoBanTimesController.dispose();
+    autoBanDaysController.dispose();
+    availabilitySlotDurationController.dispose();
     if (_createdLocalListsCubit && GetIt.I.isRegistered<ListsCubit>()) {
       final ListsCubit cubit = _listsCubit;
       cubit.close();
@@ -536,7 +553,11 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                                     ),
                                               ),
                                               Text(
-                                                context.maybeLocale?.currencyTranslations[item.value] ?? item.value.name,
+                                                context
+                                                        .maybeLocale
+                                                        ?.currencyTranslations[item
+                                                        .value] ??
+                                                    item.value.name,
                                                 style: textTheme.bodyLarge
                                                     ?.copyWith(
                                                       color: isSelected
@@ -587,6 +608,207 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                     ),
                                   ),
                                 ),
+
+                              // Cancellation policy & auto-ban (expanded inline)
+                              ExpansionTile(
+                                title: Row(
+                                  children: <Widget>[
+                                    Expanded(
+                                      child: Text(
+                                        LocaleKeys
+                                            .cancellation_policy_and_auto_ban
+                                            .tr(),
+                                        style: textTheme.bodyLarge?.copyWith(
+                                          color: kBlackColor900,
+                                        ),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+
+                                    Padding(
+                                      padding: tooltipPadding,
+                                      child: CustomTooltip(
+                                        showDuration: const Duration(
+                                          seconds: 20,
+                                        ),
+                                        message: LocaleKeys
+                                            .cancellation_policy_and_auto_ban_description
+                                            .tr(),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                tilePadding: const EdgeInsets.symmetric(
+                                  horizontal: 16.0,
+                                ),
+                                childrenPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16.0,
+                                  vertical: 8.0,
+                                ),
+                                backgroundColor: Colors.transparent,
+                                collapsedBackgroundColor: Colors.transparent,
+                                shape: const RoundedRectangleBorder(
+                                  side: BorderSide(color: Colors.transparent),
+                                ),
+                                collapsedShape: const RoundedRectangleBorder(
+                                  side: BorderSide(color: Colors.transparent),
+                                ),
+                                children: <Widget>[
+                                  getSettingItem(
+                                    title: LocaleKeys
+                                        .allow_cancellation_until_hours
+                                        .tr(),
+                                    trailing: SizedBox(
+                                      width: 70.0,
+                                      child: BorderlessTextField(
+                                        controller: cancellationHoursController,
+                                        keyboardType: TextInputType.number,
+                                        enabled: isEditingEnabled,
+                                        inputFormatters: <TextInputFormatter>[
+                                          FilteringTextInputFormatter
+                                              .digitsOnly,
+                                        ],
+                                        onChanged: (String v) {
+                                          final int val = int.tryParse(v) ?? 0;
+                                          context
+                                              .read<SalonSettingsCubit>()
+                                              .updateUserCancellationHours(val);
+                                        },
+                                        style: textTheme.bodyLarge?.copyWith(
+                                          color: kBlackColor900,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+
+                                  getSettingItem(
+                                    title: LocaleKeys.cancellations_before_ban
+                                        .tr(),
+                                    trailing: SizedBox(
+                                      width: 70.0,
+                                      child: BorderlessTextField(
+                                        controller: autoBanTimesController,
+                                        keyboardType: TextInputType.number,
+                                        enabled: isEditingEnabled,
+                                        inputFormatters: <TextInputFormatter>[
+                                          FilteringTextInputFormatter
+                                              .digitsOnly,
+                                        ],
+                                        onChanged: (String v) {
+                                          final int val = int.tryParse(v) ?? 0;
+                                          context
+                                              .read<SalonSettingsCubit>()
+                                              .updateAutoBanTimes(val);
+                                        },
+                                        style: textTheme.bodyLarge?.copyWith(
+                                          color: kBlackColor900,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+
+                                  getSettingItem(
+                                    title: LocaleKeys.auto_ban_window_days.tr(),
+                                    trailing: SizedBox(
+                                      width: 70.0,
+                                      child: BorderlessTextField(
+                                        controller: autoBanDaysController,
+                                        keyboardType: TextInputType.number,
+                                        enabled: isEditingEnabled,
+                                        inputFormatters: <TextInputFormatter>[
+                                          FilteringTextInputFormatter
+                                              .digitsOnly,
+                                        ],
+                                        onChanged: (String v) {
+                                          final int val = int.tryParse(v) ?? 0;
+                                          context
+                                              .read<SalonSettingsCubit>()
+                                              .updateAutoBanDays(val);
+                                        },
+                                        style: textTheme.bodyLarge?.copyWith(
+                                          color: kBlackColor900,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      top: 8.0,
+                                      left: 8.0,
+                                      right: 8.0,
+                                    ),
+                                    child: Text(
+                                      LocaleKeys
+                                          .cancellation_auto_ban_inline_hint
+                                          .tr(),
+                                      style: textTheme.bodySmall,
+                                    ),
+                                  ),
+
+                                  if (state.salonSettings.autoBanDays == 0)
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                        top: 8.0,
+                                        left: 8.0,
+                                        right: 8.0,
+                                      ),
+                                      child: Text(
+                                        LocaleKeys.auto_ban_disabled_hint.tr(),
+                                        style: textTheme.bodySmall,
+                                      ),
+                                    ),
+                                ],
+                              ),
+
+                              // Availability slot duration setting
+                              getSettingItem(
+                                titleWidget: Row(
+                                  children: <Widget>[
+                                    Flexible(
+                                      child: Text(
+                                        LocaleKeys.availability_slot_duration
+                                            .tr(),
+                                        style: textTheme.bodyLarge,
+                                        maxLines: 2,
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: tooltipPadding,
+                                      child: CustomTooltip(
+                                        showDuration: const Duration(
+                                          seconds: 20,
+                                        ),
+                                        message: LocaleKeys
+                                            .availability_slot_duration_hint
+                                            .tr(),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                trailing: SizedBox(
+                                  width: 70.0,
+                                  child: BorderlessTextField(
+                                    controller:
+                                        availabilitySlotDurationController,
+                                    keyboardType: TextInputType.number,
+                                    enabled: isEditingEnabled,
+                                    inputFormatters: <TextInputFormatter>[
+                                      FilteringTextInputFormatter.digitsOnly,
+                                    ],
+                                    onChanged: (String v) {
+                                      final int val = int.tryParse(v) ?? 0;
+                                      context
+                                          .read<SalonSettingsCubit>()
+                                          .updateAvailabilitySlotDuration(val);
+                                    },
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: kBlackColor900,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ],
                           );
                         },
@@ -658,6 +880,13 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               ),
                             ),
                           ),
+                          if (!isUserSpecialist)
+                            PatternGridTile(
+                              icon: Icons.webhook_outlined,
+                              title: LocaleKeys.salon_path.tr(),
+                              onTap: () =>
+                                  context.router.push(const SalonPathRoute()),
+                            ),
                         ];
 
                         return Padding(

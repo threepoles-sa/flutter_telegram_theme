@@ -1155,25 +1155,52 @@ class FilterSection extends StatelessWidget {
                               ), // Confirm button
                               SafeArea(
                                 top: false,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 18.0,
-                                  ),
-                                  child: ElevatedButton(
-                                    child: Text(LocaleKeys.show_results.tr()),
-                                    onPressed: () {
-                                      appRouter.maybePop();
-                                      // First, update the local filter data.
-                                      updateFilter(
-                                        context,
-                                        filterData.copyWith(
-                                          servicesIds: selectedService,
-                                          servicesPackageIds:
-                                              selectedServicesPackages,
+                                child: Row(
+                                  spacing: 20,
+                                  children: <Widget>[
+                                    Expanded(
+                                      flex: 4,
+                                      child: ElevatedButton(
+                                        onPressed: () {
+                                          appRouter.maybePop();
+                                          // First, update the local filter data.
+                                          updateFilter(
+                                            context,
+                                            filterData.copyWith(
+                                              servicesIds: selectedService,
+                                              servicesPackageIds:
+                                                  selectedServicesPackages,
+                                            ),
+                                          );
+                                        },
+                                        child: Text(
+                                          LocaleKeys.show_results.tr(),
                                         ),
-                                      );
-                                    },
-                                  ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 2,
+                                      child: ElevatedButton(
+                                        onPressed: () {
+                                          setState(() {
+                                            selectedService.clear();
+                                            selectedServicesPackages.clear();
+                                          });
+                                        },
+                                        style: kElevatedOutlinedButtonTheme,
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment: Alignment.center,
+                                          child: Text(
+                                            LocaleKeys.reset.tr(),
+                                            maxLines: 1,
+                                            softWrap: false,
+                                            style: textTheme.bodyLarge,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],

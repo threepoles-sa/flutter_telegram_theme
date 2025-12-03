@@ -23,6 +23,7 @@ import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/services/event_providers/mixpanel_provider.dart';
 import 'package:salon_template/services/event_providers/posthog_provider.dart';
 import 'package:salon_template/services/one_signal_service.dart';
+import 'package:salon_template/services/quick_actions_service.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
@@ -404,6 +405,9 @@ class AppServicesImplementation extends AppServices {
 
     // Updating user data in app services
     OneSignalService.setUserData(phoneNumber: user.phoneNumber);
+
+    // Initialize Quick Actions for home screen shortcuts
+    QuickActionsService.instance.initialize();
   }
 
   @override
@@ -411,6 +415,9 @@ class AppServicesImplementation extends AppServices {
     final NearpayHelper? nearpayHelper = GetIt.I.getSafe<NearpayHelper>();
 
     await Future.wait(<Future<void>>[
+      // Clear quick actions
+      QuickActionsService.instance.clearShortcuts(),
+
       // Update [authSettings]
       updateAuthSettings(
         authSettings?.customCopyWith(

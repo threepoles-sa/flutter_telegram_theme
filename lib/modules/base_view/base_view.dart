@@ -32,14 +32,17 @@ class BaseView extends StatelessWidget {
   const BaseView({super.key});
 
   Future<void> routeToListsView(BuildContext context) async {
-    // Navigate to the lists view
-    // This will be handled by the TabsRouter in the app
     final TabsRouter? tabsRouter = GetIt.I.getSafe<TabsRouter>();
-    tabsRouter?.globalRouterKey.currentContext?.appRouter.popUntilRoot();
-
     if (tabsRouter
-            ?.globalRouterKey.currentContext?.appRouter.currentChild?.name ==
+            ?.globalRouterKey
+            .currentContext
+            ?.appRouter
+            .currentChild
+            ?.name ==
         NavigationBarRoute.name) {
+      // Navigate to the lists view
+      // This will be handled by the TabsRouter in the app
+      tabsRouter?.globalRouterKey.currentContext?.appRouter.popUntilRoot();
       tabsRouter?.setActiveIndex(3);
 
       // Request focus on the lists view
@@ -74,17 +77,22 @@ class BaseView extends StatelessWidget {
       );
 
       await Future.wait(<Future<Null>>[
-        userRepository.getFilteredUsers(
-          roles: <String>[UserRole.specialist.value, UserRole.supervisor.value],
-          statuses: <String>[],
-        ).then((Either<ApiException, List<User>> result) {
-          availableUsers = result.getOrElse(() => <User>[]);
-        }),
+        userRepository
+            .getFilteredUsers(
+              roles: <String>[
+                UserRole.specialist.value,
+                UserRole.supervisor.value,
+              ],
+              statuses: <String>[],
+            )
+            .then((Either<ApiException, List<User>> result) {
+              availableUsers = result.getOrElse(() => <User>[]);
+            }),
         servicesRepository
             .getAllServices(userPreferences: const UserPreferences())
             .then((Either<ApiException, List<Service>> result) {
-          availableServices = result.getOrElse(() => <Service>[]);
-        }),
+              availableServices = result.getOrElse(() => <Service>[]);
+            }),
       ]);
 
       SalonSetupHelper.showSetupRequiredInfoSheet(
@@ -151,8 +159,9 @@ class BaseView extends StatelessWidget {
                               ),
                               onPressed: () {
                                 appRouter.maybePop();
-                                SystemChannels.platform
-                                    .invokeMethod('SystemNavigator.pop');
+                                SystemChannels.platform.invokeMethod(
+                                  'SystemNavigator.pop',
+                                );
                               },
                               child: Text(LocaleKeys.yes_exit.tr()),
                             ),
@@ -185,16 +194,15 @@ class BaseView extends StatelessWidget {
                   children: <Widget>[
                     // Connectivity Banner
                     BlocBuilder<BaseViewCubit, BaseViewState>(
-                      buildWhen: (
-                        BaseViewState previous,
-                        BaseViewState current,
-                      ) =>
-                          previous.showConnectivityBanner !=
-                              current.showConnectivityBanner ||
-                          previous.isConnected != current.isConnected ||
-                          previous.connectivityDisplayMode !=
-                              current.connectivityDisplayMode ||
-                          previous.showOnlineToast != current.showOnlineToast,
+                      buildWhen:
+                          (BaseViewState previous, BaseViewState current) =>
+                              previous.showConnectivityBanner !=
+                                  current.showConnectivityBanner ||
+                              previous.isConnected != current.isConnected ||
+                              previous.connectivityDisplayMode !=
+                                  current.connectivityDisplayMode ||
+                              previous.showOnlineToast !=
+                                  current.showOnlineToast,
                       builder: (BuildContext context, BaseViewState state) {
                         final bool showBanner =
                             !state.isConnected && state.showConnectivityBanner;
@@ -202,7 +210,8 @@ class BaseView extends StatelessWidget {
                           duration: const Duration(milliseconds: 400),
                           curve: Curves.easeInOut,
                           alignment: Alignment.topCenter,
-                          child: showBanner &&
+                          child:
+                              showBanner &&
                                   state.connectivityDisplayMode ==
                                       ConnectivityDisplayMode.banner
                               ? AnimatedContainer(
@@ -247,21 +256,21 @@ class BaseView extends StatelessWidget {
                               current.showSalonSetupBanner,
                       builder: (BuildContext context, BaseViewState state) =>
                           AnimatedSize(
-                        duration: const Duration(milliseconds: 400),
-                        curve: Curves.easeInOut,
-                        alignment: Alignment.topCenter,
-                        child: state.showSalonSetupBanner
-                            ? SalonSetupBanner(
-                                onTap: () => routeToListsView(context),
-                                onDismiss: () => context
-                                    .read<BaseViewCubit>()
-                                    .hideSalonSetupBanner(),
-                              )
-                            : const SizedBox(
-                                height: 0,
-                                width: double.maxFinite,
-                              ),
-                      ),
+                            duration: const Duration(milliseconds: 400),
+                            curve: Curves.easeInOut,
+                            alignment: Alignment.topCenter,
+                            child: state.showSalonSetupBanner
+                                ? SalonSetupBanner(
+                                    onTap: () => routeToListsView(context),
+                                    onDismiss: () => context
+                                        .read<BaseViewCubit>()
+                                        .hideSalonSetupBanner(),
+                                  )
+                                : const SizedBox(
+                                    height: 0,
+                                    width: double.maxFinite,
+                                  ),
+                          ),
                     ),
 
                     // // Environment banner
@@ -294,9 +303,7 @@ class BaseView extends StatelessWidget {
                     //   ),
 
                     // Main content area
-                    const Expanded(
-                      child: AutoRouter(),
-                    ),
+                    const Expanded(child: AutoRouter()),
                   ],
                 ),
 
