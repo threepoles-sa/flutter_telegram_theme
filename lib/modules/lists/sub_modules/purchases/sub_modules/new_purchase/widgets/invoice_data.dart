@@ -363,52 +363,53 @@ class _InvoiceDataState extends State<InvoiceData>
                             ),
                           ),
 
-                          // Import from contacts button
-                          BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
-                            buildWhen:
-                                (
-                                  NewPurchaseState previous,
-                                  NewPurchaseState current,
-                                ) =>
-                                    previous.requestStatus !=
-                                        current.requestStatus ||
-                                    previous.selectedCountry !=
-                                        current.selectedCountry,
-                            builder:
-                                (
-                                  BuildContext context,
-                                  NewPurchaseState state,
-                                ) => InkWell(
-                                  onTap: state.requestStatus.isLoading
-                                      ? null
-                                      : () => importFromContacts(
-                                          context,
-                                          state
-                                                  .selectedCountry
-                                                  .intlCountry
-                                                  ?.maxLength ??
-                                              0,
-                                        ),
-                                  child: Row(
-                                    spacing: 8,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: <Widget>[
-                                      const Icon(
-                                        Icons.contact_phone,
-                                        size: 18,
-                                        color: kDarkGreenColor,
-                                      ),
-                                      Text(
-                                        LocaleKeys.select_from_contacts.tr(),
-                                        style: textTheme.bodyLarge?.copyWith(
+                          // Import from contacts button (hidden on web)
+                          if (!kIsWeb)
+                            BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
+                              buildWhen:
+                                  (
+                                    NewPurchaseState previous,
+                                    NewPurchaseState current,
+                                  ) =>
+                                      previous.requestStatus !=
+                                          current.requestStatus ||
+                                      previous.selectedCountry !=
+                                          current.selectedCountry,
+                              builder:
+                                  (
+                                    BuildContext context,
+                                    NewPurchaseState state,
+                                  ) => InkWell(
+                                    onTap: state.requestStatus.isLoading
+                                        ? null
+                                        : () => importFromContacts(
+                                            context,
+                                            state
+                                                    .selectedCountry
+                                                    .intlCountry
+                                                    ?.maxLength ??
+                                                0,
+                                          ),
+                                    child: Row(
+                                      spacing: 8,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: <Widget>[
+                                        const Icon(
+                                          Icons.contact_phone,
+                                          size: 18,
                                           color: kDarkGreenColor,
                                         ),
-                                      ),
-                                    ],
+                                        Text(
+                                          LocaleKeys.select_from_contacts.tr(),
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kDarkGreenColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                          ),
+                            ),
                         ],
                       ),
                     ),
