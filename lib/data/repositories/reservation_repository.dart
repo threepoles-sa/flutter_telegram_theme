@@ -1,10 +1,8 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -930,7 +928,7 @@ class ReservationRepository extends AbstractRepository {
   }
 
   /// Download invoice PDF
-  Future<Either<ApiException, File>> downloadInvoice(
+  Future<Either<ApiException, List<int>>> downloadInvoice(
     String reservationId,
   ) async {
     final String endpoint = Endpoints.invoice(reservationId);
@@ -940,9 +938,8 @@ class ReservationRepository extends AbstractRepository {
             endpoint,
             options: Options(responseType: ResponseType.bytes),
           );
-
       if (response.data == null || response.data!.isEmpty) {
-        return Left<ApiException, File>(
+        return Left<ApiException, List<int>>(
           UnknownException(
             message: 'No data received from server',
             url: endpoint,
@@ -950,16 +947,11 @@ class ReservationRepository extends AbstractRepository {
         );
       }
 
-      final Directory tempDir = await getTemporaryDirectory();
-      final String filePath = '${tempDir.path}/invoice_$reservationId.pdf';
-      final File file = File(filePath);
-      await file.writeAsBytes(response.data!);
-
-      return Right<ApiException, File>(file);
+      return Right<ApiException, List<int>>(response.data!);
     } on ApiException catch (error) {
-      return Left<ApiException, File>(error);
+      return Left<ApiException, List<int>>(error);
     } catch (error) {
-      return Left<ApiException, File>(
+      return Left<ApiException, List<int>>(
         UnknownException(message: error.toString(), url: endpoint),
       );
     }

@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "salon-e532c"
+  },
+  "targets": {
+    "salon-e532c": {
+      "hosting": {
+        "staging": [
+          "test-shareek"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

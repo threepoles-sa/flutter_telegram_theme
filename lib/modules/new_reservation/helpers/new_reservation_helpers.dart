@@ -263,8 +263,6 @@ final class NewReservationHelpers {
               reservation.copyWith(specialistId: specialist.id),
             );
           }
-
-    
         },
       );
     }
@@ -778,7 +776,7 @@ final class NewReservationHelpers {
                   specialistKey: specialistKey,
                   clientKey: clientKey,
                   isEdit: isEdit,
-                  isAndroid: Platform.isAndroid,
+                  isAndroid: !kIsWeb && Platform.isAndroid,
                   isTablet: context.mediaQuery.size.width > 768,
                   isNotSpecialist:
                       appServices.user?.role.isNotSpecialist ?? true,
@@ -821,7 +819,7 @@ final class NewReservationHelpers {
                   specialistKey: specialistKey,
                   clientKey: clientKey,
                   isEdit: isEdit,
-                  isAndroid: Platform.isAndroid,
+                  isAndroid: !kIsWeb && Platform.isAndroid,
                   isTablet: context.mediaQuery.size.width > 768,
                   isNotSpecialist:
                       appServices.user?.role.isNotSpecialist ?? true,
@@ -859,7 +857,7 @@ final class NewReservationHelpers {
                   specialistKey: specialistKey,
                   clientKey: clientKey,
                   isEdit: isEdit,
-                  isAndroid: Platform.isAndroid,
+                  isAndroid: !kIsWeb && Platform.isAndroid,
                   isTablet: context.mediaQuery.size.width > 768,
                   isNotSpecialist:
                       appServices.user?.role.isNotSpecialist ?? true,
@@ -898,7 +896,7 @@ final class NewReservationHelpers {
                   specialistKey: specialistKey,
                   clientKey: clientKey,
                   isEdit: isEdit,
-                  isAndroid: Platform.isAndroid,
+                  isAndroid: !kIsWeb && Platform.isAndroid,
                   isTablet: context.mediaQuery.size.width > 768,
                   isNotSpecialist:
                       appServices.user?.role.isNotSpecialist ?? true,
@@ -1272,13 +1270,18 @@ final class NewReservationHelpers {
                           width: constraints.maxWidth * 0.45,
                         ),
                         onPressed: (int selected) {
-                          pageIndex = selected;
-                          // searchQuery = selected == 0 ? '' : searchQuery;
-                          pageController.animateToPage(
-                            selected,
-                            duration: kThemeAnimationDuration,
-                            curve: Curves.easeInOut,
-                          );
+                          if (selected != pageIndex) {
+                            setter(() {
+                              pageIndex = selected;
+                              searchQuery = '';
+                              searchController.clear();
+                            });
+                            pageController.animateToPage(
+                              selected,
+                              duration: kThemeAnimationDuration,
+                              curve: Curves.easeInOut,
+                            );
+                          }
                         },
                         children: <Widget>[
                           ToggleOption(
@@ -1296,6 +1299,7 @@ final class NewReservationHelpers {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 18.0),
                 child: BorderlessTextField(
+                  controller: searchController,
                   labelWidget: Text(
                     LocaleKeys.search_by_service_or_package_name.tr(),
                     style: textTheme.bodyLarge?.copyWith(
@@ -1305,13 +1309,13 @@ final class NewReservationHelpers {
                   ),
                   onChanged: (String value) =>
                       setter(() => searchQuery = value),
-                  suffixWidget: state.searchQuery.isNotEmpty
+                  suffixWidget: searchQuery.isNotEmpty
                       ? IconButton(
                           onPressed: () {
-                            context
-                                .read<NewReservationCubit>()
-                                .updateSearchQuery('');
-                            searchController.clear();
+                            setter(() {
+                              searchQuery = '';
+                              searchController.clear();
+                            });
                           },
                           icon: const Icon(Icons.close, color: kBlackColor),
                         )
@@ -1360,6 +1364,8 @@ final class NewReservationHelpers {
                     onPageChanged: (int page) {
                       setter(() {
                         pageIndex = page;
+                        searchQuery = '';
+                        searchController.clear();
                       });
                     },
                     children: <Widget>[

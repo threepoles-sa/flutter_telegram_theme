@@ -64,7 +64,7 @@ class NewReservationMainLayout extends StatelessWidget {
   ) => <Widget>[
     // POS Readiness Card
     // Only show POS card if we have a POS profile or NearPay is being used
-    if (Platform.isAndroid)
+    if (!kIsWeb && Platform.isAndroid)
       BlocBuilder<NewReservationCubit, NewReservationState>(
         buildWhen:
             (NewReservationState previous, NewReservationState current) =>
@@ -980,18 +980,96 @@ class NewReservationMainLayout extends StatelessWidget {
                                   return;
                                 }
 
+                                // Get the current state from the cubit to ensure we have the latest values
+                                final NewReservationState currentState = context
+                                    .read<NewReservationCubit>()
+                                    .state;
+
                                 // Check if the client data is enabled and validate the form
-                                if (state.isClintDataEnabled) {
+                                if (currentState.isClintDataEnabled) {
                                   if (!clientFormKey.currentState!.validate()) {
                                     return;
                                   }
+                                }
+
+                                // Validate required fields BEFORE checking time
+                                // Check if specialist is selected
+                                if (currentState.selectedSpecialistId == null) {
+                                  CustomSnackBar.warning(
+                                    context,
+                                    message: LocaleKeys.please_select_specialist
+                                        .tr(),
+                                    actionText: LocaleKeys.select.tr(),
+                                    callbacks: ToastificationCallbacks(
+                                      onTap: (ToastificationItem snackBar) async {
+                                        toastification.dismiss(snackBar);
+                                        await NewReservationHelpers._scrollToWidget(
+                                          itemScrollController:
+                                              itemScrollController,
+                                          widgetKey: specialistKey,
+                                          servicesKey: servicesKey,
+                                          specialistKey: specialistKey,
+                                          clientKey: clientKey,
+                                          isEdit: isEdit,
+                                          isAndroid:
+                                              !kIsWeb && Platform.isAndroid,
+                                          isTablet:
+                                              context.mediaQuery.size.width >
+                                              768,
+                                          isNotSpecialist:
+                                              user.role.isNotSpecialist,
+                                        );
+                                      },
+                                    ),
+                                  );
+                                  return;
+                                }
+
+                                // Check if services are required but not selected
+                                final bool isServiceRequiredButNotSelected =
+                                    !(salonSettings.enableBookWithoutService) &&
+                                    currentState.selectedServices.isEmpty &&
+                                    currentState
+                                        .selectedServicesPackages
+                                        .isEmpty;
+
+                                if (isServiceRequiredButNotSelected) {
+                                  CustomSnackBar.warning(
+                                    context,
+                                    message: LocaleKeys
+                                        .you_should_select_service_or_package
+                                        .tr(),
+                                    actionText: LocaleKeys.select.tr(),
+                                    callbacks: ToastificationCallbacks(
+                                      onTap: (ToastificationItem snackBar) async {
+                                        toastification.dismiss(snackBar);
+                                        await NewReservationHelpers._scrollToWidget(
+                                          itemScrollController:
+                                              itemScrollController,
+                                          widgetKey: servicesKey,
+                                          servicesKey: servicesKey,
+                                          specialistKey: specialistKey,
+                                          clientKey: clientKey,
+                                          isEdit: isEdit,
+                                          isAndroid:
+                                              !kIsWeb && Platform.isAndroid,
+                                          isTablet:
+                                              context.mediaQuery.size.width >
+                                              768,
+                                          isNotSpecialist:
+                                              user.role.isNotSpecialist,
+                                        );
+                                      },
+                                    ),
+                                  );
+                                  return;
                                 }
 
                                 // Check if the selected time is in the future
                                 // but don't show a warning if it's the same minute.
                                 final DateTime now = DateTime.now();
                                 final DateTime selectedTime =
-                                    state.selectedTime;
+                                    currentState.selectedTime;
 
                                 // Truncate both times to the minute so that
                                 // any time within the same minute is treated as "not future"
@@ -1149,11 +1227,89 @@ class NewReservationMainLayout extends StatelessWidget {
                                   return;
                                 }
 
+                                // Get the current state from the cubit to ensure we have the latest values
+                                final NewReservationState currentState = context
+                                    .read<NewReservationCubit>()
+                                    .state;
+
                                 // Check if the client data is enabled and validate the form
-                                if (state.isClintDataEnabled) {
+                                if (currentState.isClintDataEnabled) {
                                   if (!clientFormKey.currentState!.validate()) {
                                     return;
                                   }
+                                }
+
+                                // Validate required fields BEFORE checking time
+                                // Check if specialist is selected
+                                if (currentState.selectedSpecialistId == null) {
+                                  CustomSnackBar.warning(
+                                    context,
+                                    message: LocaleKeys.please_select_specialist
+                                        .tr(),
+                                    actionText: LocaleKeys.select.tr(),
+                                    callbacks: ToastificationCallbacks(
+                                      onTap: (ToastificationItem snackBar) async {
+                                        toastification.dismiss(snackBar);
+                                        await NewReservationHelpers._scrollToWidget(
+                                          itemScrollController:
+                                              itemScrollController,
+                                          widgetKey: specialistKey,
+                                          servicesKey: servicesKey,
+                                          specialistKey: specialistKey,
+                                          clientKey: clientKey,
+                                          isEdit: isEdit,
+                                          isAndroid:
+                                              !kIsWeb && Platform.isAndroid,
+                                          isTablet:
+                                              context.mediaQuery.size.width >
+                                              768,
+                                          isNotSpecialist:
+                                              user.role.isNotSpecialist,
+                                        );
+                                      },
+                                    ),
+                                  );
+                                  return;
+                                }
+
+                                // Check if services are required but not selected
+                                final bool isServiceRequiredButNotSelected =
+                                    !(salonSettings.enableBookWithoutService) &&
+                                    currentState.selectedServices.isEmpty &&
+                                    currentState
+                                        .selectedServicesPackages
+                                        .isEmpty;
+
+                                if (isServiceRequiredButNotSelected) {
+                                  CustomSnackBar.warning(
+                                    context,
+                                    message: LocaleKeys
+                                        .you_should_select_service_or_package
+                                        .tr(),
+                                    actionText: LocaleKeys.select.tr(),
+                                    callbacks: ToastificationCallbacks(
+                                      onTap: (ToastificationItem snackBar) async {
+                                        toastification.dismiss(snackBar);
+                                        await NewReservationHelpers._scrollToWidget(
+                                          itemScrollController:
+                                              itemScrollController,
+                                          widgetKey: servicesKey,
+                                          servicesKey: servicesKey,
+                                          specialistKey: specialistKey,
+                                          clientKey: clientKey,
+                                          isEdit: isEdit,
+                                          isAndroid:
+                                              !kIsWeb && Platform.isAndroid,
+                                          isTablet:
+                                              context.mediaQuery.size.width >
+                                              768,
+                                          isNotSpecialist:
+                                              user.role.isNotSpecialist,
+                                        );
+                                      },
+                                    ),
+                                  );
+                                  return;
                                 }
 
                                 // If the selected time is in the past and the
@@ -1161,7 +1317,7 @@ class NewReservationMainLayout extends StatelessWidget {
                                 // the user before scheduling.
                                 final DateTime nowForSchedule = DateTime.now();
                                 final DateTime selectedForSchedule =
-                                    state.selectedTime;
+                                    currentState.selectedTime;
 
                                 final DateTime nowTruncatedForSchedule =
                                     DateTime(
