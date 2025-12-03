@@ -81,7 +81,7 @@ jobs:
 
       - name: Build web (release)
         run: |
-          flutter build web ./lib/main_staging.dart
+          flutter build web ./lib/main_staging.dart --no-tree-shake-icons
         working-directory: main_project
         env:
           CI: true
