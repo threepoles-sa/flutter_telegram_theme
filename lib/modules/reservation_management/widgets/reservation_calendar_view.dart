@@ -12,10 +12,15 @@ class ReservationCalendarView extends StatefulWidget {
   final List<User> specialists;
   final Function(DateTime date, List<Reservation> dayReservations) onDayTap;
 
+  final int? initialPage;
+  final ValueChanged<int>? onPageChanged;
+
   const ReservationCalendarView({
     required this.reservations,
     required this.specialists,
     required this.onDayTap,
+    this.initialPage,
+    this.onPageChanged,
     super.key,
   });
 
@@ -45,15 +50,24 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
       _monthKeys[i] = GlobalKey();
     }
 
-    _currentPageIndex = _allMonths.indexWhere(
-      (DateTime month) =>
-          month.year == _selectedMonth.year &&
-          month.month == _selectedMonth.month,
-    );
+    // Use provided initial page if available, otherwise compute index for selected month
+    _currentPageIndex =
+        widget.initialPage ??
+        _allMonths.indexWhere(
+          (DateTime month) =>
+              month.year == _selectedMonth.year &&
+              month.month == _selectedMonth.month,
+        );
     if (_currentPageIndex == -1) {
       _currentPageIndex = 0;
     }
     _pageController = PageController(initialPage: _currentPageIndex);
+
+    // Ensure selected month matches the actual starting page so the reset
+    // button visibility is correct after switching views.
+    if (_currentPageIndex >= 0 && _currentPageIndex < _allMonths.length) {
+      _selectedMonth = _allMonths[_currentPageIndex];
+    }
     _monthScrollController = ScrollController();
 
     // Scroll to current month after build
@@ -602,6 +616,7 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
               _selectedMonth = _allMonths[index];
             });
             _scrollToMonth(index);
+            widget.onPageChanged?.call(index);
           },
           itemCount: _allMonths.length,
           itemBuilder: (BuildContext context, int index) => Padding(

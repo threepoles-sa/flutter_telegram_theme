@@ -41,9 +41,9 @@ class CalendarDayDetailView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = context.textTheme;
-    final languageCode = context.languageCode;
-    final appRouter = context.appRouter;
+    final TextTheme textTheme = context.textTheme;
+    final String languageCode = context.languageCode;
+    final StackRouter appRouter = context.appRouter;
 
     return GradientBackground(
       color: kPrimaryColor.withAlpha(100),
@@ -64,12 +64,12 @@ class CalendarDayDetailView extends StatelessWidget {
             color: kTransparent,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              children: <Widget>[
                 // Header with count
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(
-                    children: [
+                    children: <Widget>[
                       Text(
                         LocaleKeys.the_reservations.tr(),
                         style: textTheme.headlineSmall?.copyWith(
@@ -102,24 +102,24 @@ class CalendarDayDetailView extends StatelessWidget {
                   child: ListView.builder(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     itemCount: reservations.length,
-                    itemBuilder: (context, index) {
-                      final reservation = reservations[index];
-                      final specialist =
+                    itemBuilder: (BuildContext context, int index) {
+                      final Reservation reservation = reservations[index];
+                      final User specialist =
                           specialists.firstWhereOrNull(
                             (User element) =>
                                 element.id == reservation.specialistId,
                           ) ??
                           specialists.firstOrNull ??
                           kNullUser;
-                      final createdBy =
+                      final User createdBy =
                           specialists.firstWhereOrNull(
                             (User element) =>
                                 element.id == reservation.createdBy,
                           ) ??
                           specialists.firstOrNull ??
                           kNullUser;
-                      final services = reservation.services;
-                      final servicesPackages = reservation.servicesPackage;
+                      final List<Service> services = reservation.services;
+                      final List<ServicesPackage> servicesPackages = reservation.servicesPackage;
 
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 16),

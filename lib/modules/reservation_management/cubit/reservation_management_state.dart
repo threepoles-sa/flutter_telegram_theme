@@ -12,6 +12,10 @@ class ReservationManagementState extends Equatable {
   final List<ServicesPackage> allServicesPackages;
   final List<Client> allClients;
   final ReservationViewMode viewMode;
+  final bool isLegendVisible;
+  final int monthPageIndex;
+  final int weekPageIndex;
+  final int threeDaysPageIndex;
 
   const ReservationManagementState({
     this.reservations = const QueryList<Reservation>(data: <Reservation>[]),
@@ -26,6 +30,10 @@ class ReservationManagementState extends Equatable {
       sortBy: SortBy.newest,
     ),
     this.viewMode = ReservationViewMode.list,
+    this.isLegendVisible = true,
+    this.monthPageIndex = 0,
+    this.weekPageIndex = 52,
+    this.threeDaysPageIndex = 365,
   });
 
   ReservationManagementState copyWith({
@@ -38,6 +46,10 @@ class ReservationManagementState extends Equatable {
     List<User>? specialists,
     FilterData? filterData,
     ReservationViewMode? viewMode,
+    bool? isLegendVisible,
+    int? monthPageIndex,
+    int? weekPageIndex,
+    int? threeDaysPageIndex,
   }) => ReservationManagementState(
     reservations: reservations ?? this.reservations,
     dailyReservations: dailyReservations ?? this.dailyReservations,
@@ -48,6 +60,10 @@ class ReservationManagementState extends Equatable {
     specialists: specialists ?? this.specialists,
     filterData: filterData ?? this.filterData,
     viewMode: viewMode ?? this.viewMode,
+    isLegendVisible: isLegendVisible ?? this.isLegendVisible,
+    monthPageIndex: monthPageIndex ?? this.monthPageIndex,
+    weekPageIndex: weekPageIndex ?? this.weekPageIndex,
+    threeDaysPageIndex: threeDaysPageIndex ?? this.threeDaysPageIndex,
   );
 
   @override
@@ -65,5 +81,9 @@ class ReservationManagementState extends Equatable {
     specialists,
     filterData,
     viewMode,
+    isLegendVisible,
+    monthPageIndex,
+    weekPageIndex,
+    threeDaysPageIndex,
   ];
 }

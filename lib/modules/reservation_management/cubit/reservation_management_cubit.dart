@@ -72,6 +72,22 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   void setViewMode(ReservationViewMode viewMode) =>
       emit(state.copyWith(viewMode: viewMode));
 
+  /// Persist UI state: legend visibility
+  void setLegendVisible(bool visible) =>
+      emit(state.copyWith(isLegendVisible: visible));
+
+  /// Persist month page index (calendar)
+  void setMonthPageIndex(int index) =>
+      emit(state.copyWith(monthPageIndex: index));
+
+  /// Persist week page index
+  void setWeekPageIndex(int index) =>
+      emit(state.copyWith(weekPageIndex: index));
+
+  /// Persist three-days page index
+  void setThreeDaysPageIndex(int index) =>
+      emit(state.copyWith(threeDaysPageIndex: index));
+
   /// Initialize the cubit by loading initial data
   Future<void> init() async {
     eventSender?.addEvent(

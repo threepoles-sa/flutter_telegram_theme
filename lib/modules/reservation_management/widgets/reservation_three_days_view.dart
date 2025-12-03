@@ -10,11 +10,15 @@ class ReservationThreeDaysView extends StatefulWidget {
   final List<Reservation> reservations;
   final List<User> specialists;
   final Function(DateTime date, List<Reservation> dayReservations) onDayTap;
+  final int? initialPage;
+  final ValueChanged<int>? onPageChanged;
 
   const ReservationThreeDaysView({
     required this.reservations,
     required this.specialists,
     required this.onDayTap,
+    this.initialPage,
+    this.onPageChanged,
     super.key,
   });
 
@@ -32,8 +36,8 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView> {
   void initState() {
     super.initState();
 
-    // Start at current day (index 365 = current day in middle of range)
-    _currentPageIndex = 365;
+    // Start at provided initial page or default current day (365)
+    _currentPageIndex = widget.initialPage ?? 365;
     _pageController = PageController(initialPage: _currentPageIndex);
   }
 
@@ -293,6 +297,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView> {
             setState(() {
               _currentPageIndex = index;
             });
+            widget.onPageChanged?.call(index);
           },
           itemBuilder: (BuildContext context, int index) {
             final DateTime startDate = _getStartDateForIndex(index);

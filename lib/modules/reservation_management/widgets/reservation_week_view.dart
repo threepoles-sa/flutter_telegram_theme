@@ -10,11 +10,15 @@ class ReservationWeekView extends StatefulWidget {
   final List<Reservation> reservations;
   final List<User> specialists;
   final Function(DateTime date, List<Reservation> dayReservations) onDayTap;
+  final int? initialPage;
+  final ValueChanged<int>? onPageChanged;
 
   const ReservationWeekView({
     required this.reservations,
     required this.specialists,
     required this.onDayTap,
+    this.initialPage,
+    this.onPageChanged,
     super.key,
   });
 
@@ -31,8 +35,8 @@ class _ReservationWeekViewState extends State<ReservationWeekView> {
   void initState() {
     super.initState();
 
-    // Start at current week (index 52 = current week in middle of range)
-    _currentPageIndex = 52;
+    // Start at provided initial page or default current week (52)
+    _currentPageIndex = widget.initialPage ?? 52;
     _pageController = PageController(initialPage: _currentPageIndex);
   }
 
@@ -289,6 +293,7 @@ class _ReservationWeekViewState extends State<ReservationWeekView> {
             setState(() {
               _currentPageIndex = index;
             });
+            widget.onPageChanged?.call(index);
           },
           itemBuilder: (BuildContext context, int index) {
             final DateTime weekStart = _getWeekStartForIndex(index);
