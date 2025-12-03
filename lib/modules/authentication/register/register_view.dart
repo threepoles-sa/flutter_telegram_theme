@@ -256,32 +256,32 @@ class _RegisterViewState extends State<RegisterView> {
                                   ? null
                                   : DeviceHelper.pickImage().then((
                                       Either<String, FilePickerResult?> value,
-                                    ) {
+                                    ) async {
                                       value.fold(
                                         (String error) => CustomSnackBar.error(
                                           context,
                                           message: error,
                                         ),
-                                        (FilePickerResult? result) {
-                                          final PlatformFile? pickedFile =
+                                        (FilePickerResult? result) async {
+                                          PlatformFile? pickedFile =
                                               result?.files.first;
 
                                           if (pickedFile != null) {
-                                            DeviceHelper.compressImage(
-                                              imageFile: pickedFile.xFile,
-                                              quality: 60,
-                                            ).then((
-                                              PlatformFile? compressedImage,
-                                            ) {
-                                              if (context.mounted &&
-                                                  compressedImage != null) {
-                                                context
-                                                    .read<RegisterCubit>()
-                                                    .salonLogoChanged(
-                                                      compressedImage,
-                                                    );
-                                              }
-                                            });
+                                            // Skip compression on web - it uses path_provider which doesn't work
+                                            if (!kIsWeb) {
+                                              final PlatformFile? compressedImage = await DeviceHelper.compressImage(
+                                                imageFile: pickedFile.xFile,
+                                                quality: 60,
+                                              );
+                                              pickedFile = compressedImage ?? pickedFile;
+                                            }
+                                            if (context.mounted) {
+                                              context
+                                                  .read<RegisterCubit>()
+                                                  .salonLogoChanged(
+                                                    pickedFile,
+                                                  );
+                                            }
                                           }
                                         },
                                       );
