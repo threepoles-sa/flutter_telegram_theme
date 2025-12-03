@@ -245,8 +245,10 @@ class _OtpViewState extends State<OtpView> {
         case VerificationPurpose.login:
         case VerificationPurpose.register:
         case VerificationPurpose.switchAccount:
-          await context.appRouter.pushAndPopUntil(
+          await context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+            const BaseRoute(),
             NavigationBarRoute(
+              key: UniqueKey(),
               onInit: () {
                 final AppServices? appServices = GetIt.I.getSafe<AppServices>();
                 if (appServices == null) {
@@ -354,8 +356,7 @@ class _OtpViewState extends State<OtpView> {
                 }
               },
             ),
-            predicate: (Route<dynamic> route) => false,
-          );
+          ]);
           break;
         case VerificationPurpose.updateAccount:
         case VerificationPurpose.updatePassword:
