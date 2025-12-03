@@ -71,7 +71,7 @@ jobs:
           echo "${{ secrets.ENV_FILE_STAGING }}" | base64 --decode > .env.staging
 
           # Production env
-          echo "${{ secrets.ENV_FILE_PRODUCTION }}" | base64 --decode > .env.production
+          echo "${{ secrets.ENV_FILE_PRODUCTION }}" | base64 --decode > .env.prod
 
           # Dev env (optional)
           cp .env.staging .env.dev
