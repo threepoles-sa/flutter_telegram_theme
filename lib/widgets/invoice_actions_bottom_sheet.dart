@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:pdf/src/pdf/page_format.dart';
 import 'package:printing/printing.dart';
@@ -11,18 +10,22 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 
 class InvoiceActionsBottomSheet extends StatelessWidget {
-  final File pdfFile;
+  final Uint8List pdfBytes;
   final String reservationId;
 
   const InvoiceActionsBottomSheet({
-    required this.pdfFile,
+    required this.pdfBytes,
     required this.reservationId,
     super.key,
   });
 
   Future<void> _shareInvoice(BuildContext context) async {
     try {
-      final XFile xFile = XFile(pdfFile.path, mimeType: 'application/pdf');
+      final XFile xFile = XFile.fromData(
+        pdfBytes,
+        mimeType: 'application/pdf',
+        name: 'invoice_$reservationId.pdf',
+      );
       await SharePlus.instance.share(ShareParams(files: <XFile>[xFile]));
     } catch (e) {
       if (context.mounted) {
@@ -37,7 +40,7 @@ class InvoiceActionsBottomSheet extends StatelessWidget {
   Future<void> _printInvoice(BuildContext context) async {
     try {
       await Printing.layoutPdf(
-        onLayout: (PdfPageFormat format) async => pdfFile.readAsBytes(),
+        onLayout: (PdfPageFormat format) async => pdfBytes,
       );
     } catch (e) {
       if (context.mounted) {
@@ -65,8 +68,8 @@ class InvoiceActionsBottomSheet extends StatelessWidget {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: SfPdfViewer.file(
-                pdfFile,
+              child: SfPdfViewer.memory(
+                pdfBytes,
                 canShowScrollHead: false,
                 canShowScrollStatus: false,
                 enableDoubleTapZooming: false,
@@ -85,7 +88,6 @@ class InvoiceActionsBottomSheet extends StatelessWidget {
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: () {
-                  Navigator.pop(context);
                   _printInvoice(context);
                 },
                 icon: const Icon(Icons.print_outlined, size: 20),
@@ -97,11 +99,10 @@ class InvoiceActionsBottomSheet extends StatelessWidget {
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: () {
-                  Navigator.pop(context);
                   _shareInvoice(context);
                 },
                 icon: const Icon(Icons.share_outlined, size: 20),
-                label:  Text(LocaleKeys.share.tr()),
+                label: Text(LocaleKeys.share.tr()),
                 style: kElevatedOutlinedButtonTheme,
               ),
             ),
