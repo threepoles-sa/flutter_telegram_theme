@@ -267,13 +267,14 @@ final class NewReservationHelpers {
       );
     }
 
-    if (isEdit || isRetrying) {
-      logger.i('Updating existing reservation ID ${state.reservation?.id}');
+    final String? existingReservationId =
+        reservationWithPayment.id ??
+        state.reservation?.id ??
+        createdReservation.id;
+
+    if ((isEdit || isRetrying) && existingReservationId != null) {
       final Reservation existingReservation = reservationWithPayment.copyWith(
-        id:
-            reservationWithPayment.id ??
-            state.reservation?.id ??
-            createdReservation.id,
+        id: existingReservationId,
       );
       operation = cubit.updateReservation(
         existingReservation,
