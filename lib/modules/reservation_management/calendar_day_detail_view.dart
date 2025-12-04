@@ -153,7 +153,7 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                     child: Row(
                       children: <Widget>[
                         IconButton(
-                          icon: const Icon(Icons.close),
+                          icon: const Icon(Icons.keyboard_arrow_down_rounded),
                           onPressed: widget.onCollapse,
                           tooltip: LocaleKeys.close.tr(),
                         ),

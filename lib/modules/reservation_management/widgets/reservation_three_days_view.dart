@@ -32,13 +32,16 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView> {
   late PageController _pageController;
   final DateTime _today = DateTime.now();
   int _currentPageIndex = 0;
+  // Center page index that represents "today" and number of days per page.
+  static const int _centerPageIndex = 365;
+  static const int _daysPerPage = 3;
 
   @override
   void initState() {
     super.initState();
 
-    // Start at provided initial page or default current day (365)
-    _currentPageIndex = widget.initialPage ?? 365;
+    // Start at provided initial page or default current day (center index)
+    _currentPageIndex = widget.initialPage ?? _centerPageIndex;
     _pageController = PageController(initialPage: _currentPageIndex);
   }
 
@@ -50,7 +53,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView> {
 
   /// Get start date based on page index
   DateTime _getStartDateForIndex(int index) {
-    final int daysDiff = index - 365; // 365 is current day
+    // Treat each page as a block of `_daysPerPage` days so a single
+    // page change advances the visible window by 3 days.
+    final int daysDiff = (index - _centerPageIndex) * _daysPerPage;
     return DateTime(
       _today.year,
       _today.month,

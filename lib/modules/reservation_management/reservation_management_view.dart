@@ -110,84 +110,65 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
 
   void _showDayDetailDialog(
     BuildContext context,
-    ReservationManagementState state,
+    ReservationManagementCubit cubit,
     String timeFormat,
     String dateFormat,
     String currency,
   ) {
+    final ReservationManagementState state = cubit.state;
     if (state.expandedDay == null || state.expandedDayContext == null) return;
-    if (_lastExpandedDay == state.expandedDay)
-      return; // Prevent duplicate dialogs
+    // If a dialog is already open, don't push another. Day changes will
+    // be handled by the cubit and the already-open dialog will rebuild.
+    if (_lastExpandedDay != null) return;
 
     _lastExpandedDay = state.expandedDay;
 
     context.router
         .pushWidget(
-          // PageRouteBuilder<void>(
-          //   opaque: false,
-          //   barrierColor: Colors.black54,
-          //   barrierDismissible: true,
-          //   pageBuilder: (BuildContext context, _, __) {
-          //     return Padding(
-          //       padding: const EdgeInsets.symmetric(
-          //         horizontal: 16,
-          //         vertical: 40,
-          //       ),
-          //       child: CalendarDayDetailView(
-          //         selectedDay: state.expandedDay!,
-          //         contextDates: state.expandedDayContext!,
-          //         allReservations: state.reservations.data,
-          //         specialists: state.specialists,
-          //         allServices: state.allServices,
-          //         allServicesPackages: state.allServicesPackages,
-          //         currency: currency,
-          //         timeFormat: timeFormat,
-          //         dateFormat: dateFormat,
-          //         onCollapse: () {
-          //           Navigator.of(context).pop();
-          //         },
-          //         onDayChanged: (DateTime day) => context
-          //             .read<ReservationManagementCubit>()
-          //             .navigateToExpandedDay(day),
-          //         onReservationUpdated: (Reservation value) => context
-          //             .read<ReservationManagementCubit>()
-          //             .updateReservation(value),
-          //       ),
-          //     );
-          //   },
-          //   transitionsBuilder:
-          //       (
-          //         BuildContext context,
-          //         Animation<double> animation,
-          //         Animation<double> secondaryAnimation,
-          //         Widget child,
-          //       ) {
-          //         return FadeTransition(opacity: animation, child: child);
-          //       },
-          // ),
-          CalendarDayDetailView(
-            selectedDay: state.expandedDay!,
-            contextDates: state.expandedDayContext!,
-            allReservations: state.reservations.data,
-            specialists: state.specialists,
-            allServices: state.allServices,
-            allServicesPackages: state.allServicesPackages,
-            currency: currency,
-            timeFormat: timeFormat,
-            dateFormat: dateFormat,
-            onCollapse: () {
-              Navigator.of(context).pop();
-            },
-            onDayChanged: (DateTime day) => context
-                .read<ReservationManagementCubit>()
-                .navigateToExpandedDay(day),
-            onReservationUpdated: (Reservation value) => context
-                .read<ReservationManagementCubit>()
-                .updateReservation(value),
+          // Push a dialog that listens to the cubit so changing the selected
+          // day only updates the existing view instead of opening a new one.
+          BlocProvider<ReservationManagementCubit>.value(
+            value: cubit,
+            child:
+                BlocBuilder<
+                  ReservationManagementCubit,
+                  ReservationManagementState
+                >(
+                  builder:
+                      (
+                        BuildContext context,
+                        ReservationManagementState dlgState,
+                      ) {
+                        if (dlgState.expandedDay == null ||
+                            dlgState.expandedDayContext == null) {
+                          return const SizedBox.shrink();
+                        }
+                        return CalendarDayDetailView(
+                          selectedDay: dlgState.expandedDay!,
+                          contextDates: dlgState.expandedDayContext!,
+                          allReservations: dlgState.reservations.data,
+                          specialists: dlgState.specialists,
+                          allServices: dlgState.allServices,
+                          allServicesPackages: dlgState.allServicesPackages,
+                          currency: currency,
+                          timeFormat: timeFormat,
+                          dateFormat: dateFormat,
+                          onCollapse: () {
+                            Navigator.of(context).pop();
+                          },
+                          onDayChanged: (DateTime day) => context
+                              .read<ReservationManagementCubit>()
+                              .navigateToExpandedDay(day),
+                          onReservationUpdated: (Reservation value) => context
+                              .read<ReservationManagementCubit>()
+                              .updateReservation(value),
+                        );
+                      },
+                ),
           ),
           fullscreenDialog: true,
           opaque: false,
-          transitionDuration: kTransitionDuration,
+          transitionDuration: kAnimationDuration,
           transitionBuilder:
               (
                 BuildContext context,
@@ -217,11 +198,16 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
               ),
         )
         .then((_) {
-          _lastExpandedDay = null;
-          // Ensure state is collapsed when dialog is dismissed
-          if (context.mounted && state.expandedDay != null) {
-            context.read<ReservationManagementCubit>().collapseDayDetail();
-          }
+          Future.delayed(kAnimationDuration, () {
+            // Delay resetting
+            _lastExpandedDay = null;
+            // Ensure state is collapsed when dialog is dismissed
+            if (context.mounted &&
+                context.read<ReservationManagementCubit>().state.expandedDay !=
+                    null) {
+              context.read<ReservationManagementCubit>().collapseDayDetail();
+            }
+          });
         });
   }
 
@@ -602,7 +588,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                             ],
                         body: _buildViewContent(
                           context,
-                          state,
+                          context.read<ReservationManagementCubit>(),
                           userPreferences,
                           timeFormat,
                           dateFormat,
@@ -625,7 +611,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
   /// Build view content based on selected view mode
   Widget _buildViewContent(
     BuildContext context,
-    ReservationManagementState state,
+    ReservationManagementCubit cubit,
     UserPreferences userPreferences,
     String timeFormat,
     String dateFormat,
@@ -635,13 +621,14 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     Size size,
     String languageCode,
   ) {
+    final ReservationManagementState state = cubit.state;
     // Show dialog when day is expanded
     if (state.expandedDay != null && state.expandedDayContext != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) {
           _showDayDetailDialog(
             context,
-            state,
+            cubit,
             timeFormat,
             dateFormat,
             currency,
@@ -694,8 +681,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
           );
           break;
         case ReservationViewMode.threeDays:
-          // 3-day view: provide the current 3 days
-          final int daysDiff = state.threeDaysPageIndex - 365;
+          // 3-day view: provide the current 3-day block.
+          // Pages represent 3-day blocks; adjust offset accordingly.
+          final int pageOffset = state.threeDaysPageIndex - 365;
+          final int daysDiff = pageOffset * 3;
           final DateTime startDate = DateTime(
             DateTime.now().year,
             DateTime.now().month,
@@ -707,12 +696,15 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
           );
           break;
         case ReservationViewMode.month:
-          // Month view: provide all days in the month
-          final DateTime monthDate = DateTime(
-            DateTime.now().year,
-            DateTime.now().month + (state.monthPageIndex - 0),
-            1,
-          );
+          // Month view: provide all days in the month.
+          // `state.monthPageIndex` is an index into a generated months list
+          // that contains previous year, current year, and next year months
+          // (indices 0..35). Map that index back to year/month.
+          final int monthIndex = state.monthPageIndex;
+          final int currentYear = DateTime.now().year;
+          final int year = currentYear + (monthIndex ~/ 12) - 1;
+          final int month = (monthIndex % 12) + 1;
+          final DateTime monthDate = DateTime(year, month, 1);
           final int daysInMonth = DateTime(
             monthDate.year,
             monthDate.month + 1,

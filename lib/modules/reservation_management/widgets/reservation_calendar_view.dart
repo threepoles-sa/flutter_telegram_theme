@@ -486,54 +486,57 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
     onTap: reservations.isEmpty
         ? null
         : () => widget.onDayTap(date, reservations),
-    child: Material(
-      type: MaterialType.transparency,
-      child: Container(
-        margin: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: reservations.isEmpty ? kTransparent : kWhiteColor,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: isToday
-                ? kPrimaryColor
-                : reservations.isEmpty
-                ? kTransparent
-                : kLighterGrayColor,
-            width: isToday ? 2 : 1,
-          ),
-          boxShadow: reservations.isEmpty
-              ? null
-              : <BoxShadow>[
-                  BoxShadow(
-                    color: kBlackColor.withOpacity(0.05),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-        ),
-        child: Column(
-          spacing: 4,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            // Day number
-            Text(
-              date.day.toString(),
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
-                color: reservations.isEmpty ? kGrayColor500 : kBlackColor,
-              ),
+    child: Hero(
+      tag: 'day-${date.year}-${date.month}-${date.day}',
+      child: Material(
+        type: MaterialType.transparency,
+        child: Container(
+          margin: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: reservations.isEmpty ? kTransparent : kWhiteColor,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: isToday
+                  ? kPrimaryColor
+                  : reservations.isEmpty
+                  ? kTransparent
+                  : kLighterGrayColor,
+              width: isToday ? 2 : 1,
             ),
-    
-            // Reservation indicators
-            if (reservations.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: _buildReservationDots(reservations),
+            boxShadow: reservations.isEmpty
+                ? null
+                : <BoxShadow>[
+                    BoxShadow(
+                      color: kBlackColor.withOpacity(0.05),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              // Day number
+              Text(
+                date.day.toString(),
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
+                  color: reservations.isEmpty ? kGrayColor500 : kBlackColor,
                 ),
               ),
-          ],
+
+              // Reservation indicators
+              if (reservations.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: _buildReservationDots(reservations),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     ),
