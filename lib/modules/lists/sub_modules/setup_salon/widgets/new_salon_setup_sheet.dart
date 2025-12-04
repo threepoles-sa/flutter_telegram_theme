@@ -28,11 +28,13 @@ class NewSalonSetupSheet extends StatefulWidget {
 
   final List<User>? availableUsers;
   final List<Service>? availableServices;
+  final bool isServiceFirst;
 
   const NewSalonSetupSheet({
     this.onSetupCompleted,
     this.availableUsers,
     this.availableServices,
+    this.isServiceFirst = false,
     super.key,
   });
 
@@ -93,9 +95,15 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
     // Initialize button states (after pulse controller exists)
     _updateButtonStates();
 
-    if (_hasAddedSpecialist) {
-      // Navigate to the next page if a specialist has been added
-      WidgetsBinding.instance.addPostFrameCallback((_) => _goToPage(2));
+    if (widget.isServiceFirst) {
+      if (_hasAddedService) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _goToPage(2));
+      }
+    } else {
+      if (_hasAddedSpecialist) {
+        // Navigate to the next page if a specialist has been added
+        WidgetsBinding.instance.addPostFrameCallback((_) => _goToPage(2));
+      }
     }
   }
 
@@ -124,9 +132,14 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
 
     // Update next button state for 4-page structure
     // Page 1 (specialist preview) and Page 3 (service preview) should enable the button
+    final bool firstModuleDone =
+        widget.isServiceFirst ? _hasAddedService : _hasAddedSpecialist;
+    final bool secondModuleDone =
+        widget.isServiceFirst ? _hasAddedSpecialist : _hasAddedService;
+
     final bool canProceed =
-        (_currentPage == 1 && _hasAddedSpecialist) ||
-        (_currentPage == 3 && _hasAddedService);
+        (_currentPage == 1 && firstModuleDone) ||
+        (_currentPage == 3 && secondModuleDone);
 
     if (canProceed) {
       _nextButtonStatesController.update(WidgetState.selected, true);
@@ -415,8 +428,12 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                           children: <Widget>[
                             Text(
                               _currentPage <= 1
-                                  ? LocaleKeys.team.tr()
-                                  : LocaleKeys.services.tr(),
+                                  ? (widget.isServiceFirst
+                                      ? LocaleKeys.services.tr()
+                                      : LocaleKeys.team.tr())
+                                  : (widget.isServiceFirst
+                                      ? LocaleKeys.team.tr()
+                                      : LocaleKeys.services.tr()),
                               textAlign: TextAlign.center,
                               style: context.appTheme.textTheme.titleMedium
                                   ?.copyWith(
@@ -452,18 +469,26 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                       scale: _pulseAnimation,
                       child: ElevatedButton(
                         statesController: _nextButtonStatesController,
-                        onPressed: (_currentPage < 2 && _hasAddedSpecialist)
+                        onPressed: (_currentPage < 2 &&
+                                (widget.isServiceFirst
+                                    ? _hasAddedService
+                                    : _hasAddedSpecialist))
                             ? _nextPage
-                            : (_currentPage < 4 && _hasAddedService)
-                            ? _completeSetup
-                            : null,
+                            : (_currentPage < 4 &&
+                                    (widget.isServiceFirst
+                                        ? _hasAddedSpecialist
+                                        : _hasAddedService))
+                                ? _completeSetup
+                                : null,
                         child: Row(
                           spacing: 4,
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             Text(
                               _currentPage == 1
-                                  ? LocaleKeys.services.tr()
+                                  ? (widget.isServiceFirst
+                                      ? LocaleKeys.team.tr()
+                                      : LocaleKeys.services.tr())
                                   : LocaleKeys.complete.tr().capitalizeFirst,
                               style: const TextStyle(
                                 fontSize: 12,
@@ -492,19 +517,33 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
               controller: _pageController,
               onPageChanged: _onPageChanged,
               physics: const NeverScrollableScrollPhysics(),
-              children: <Widget>[
-                // Page 0: Specialist editing
-                _buildSpecialistPage(_createdSpecialists),
+              children: widget.isServiceFirst
+                  ? <Widget>[
+                      // Page 0: Service editing
+                      _buildServicePage(_createdServices),
 
-                // Page 1: Specialist preview
-                _buildSpecialistPreviewPage(_createdSpecialists),
+                      // Page 1: Service preview
+                      _buildServicePreviewPage(_createdServices),
 
-                // Page 2: Service editing
-                _buildServicePage(_createdServices),
+                      // Page 2: Specialist editing
+                      _buildSpecialistPage(_createdSpecialists),
 
-                // Page 3: Service preview
-                _buildServicePreviewPage(_createdServices),
-              ],
+                      // Page 3: Specialist preview
+                      _buildSpecialistPreviewPage(_createdSpecialists),
+                    ]
+                  : <Widget>[
+                      // Page 0: Specialist editing
+                      _buildSpecialistPage(_createdSpecialists),
+
+                      // Page 1: Specialist preview
+                      _buildSpecialistPreviewPage(_createdSpecialists),
+
+                      // Page 2: Service editing
+                      _buildServicePage(_createdServices),
+
+                      // Page 3: Service preview
+                      _buildServicePreviewPage(_createdServices),
+                    ],
             ),
           ),
         ],

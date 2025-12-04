@@ -590,6 +590,7 @@ class NewReservationMainLayout extends StatelessWidget {
                                           availableServices:
                                               state.availableServices,
                                           availableUsers: state.availableUsers,
+                                          isServiceFirst: true,
                                         ),
                                   icon: const Icon(Icons.content_cut_rounded),
                                   label: Text(LocaleKeys.add_services.tr()),
