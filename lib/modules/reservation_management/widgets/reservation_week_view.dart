@@ -1,10 +1,12 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
+import 'package:salon_template/widgets/custom_rect_tween.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/reservation_x.dart';
+import 'package:salon_template/modules/reservation_management/widgets/reservation_timeline_widget.dart';
 
 class ReservationWeekView extends StatefulWidget {
   final List<Reservation> reservations;
@@ -62,24 +64,120 @@ class _ReservationWeekViewState extends State<ReservationWeekView> {
     return _getWeekStart(_today).add(Duration(days: weeksDiff * 7));
   }
 
-  /// Get reservations for a specific day
-  List<Reservation> _getReservationsForDay(DateTime day) =>
-      widget.reservations.where((Reservation reservation) {
-        final DateTime date = reservation.startTime;
-        return date.year == day.year &&
-            date.month == day.month &&
-            date.day == day.day;
-      }).toList();
+  // Date comparison helpers moved inline in header wrapper.
 
-  /// Check if date is today
-  bool _isToday(DateTime date) =>
-      _today.year == date.year &&
-      _today.month == date.month &&
-      _today.day == date.day;
+  // Week header is rendered via _WeekHeaderWrapper when pinned.
 
-  /// Build week header with days
-  Widget _buildWeekHeader(DateTime weekStart) {
+  /// Build week grid with timeline
+  Widget _buildWeekGrid(DateTime weekStart) {
+    // Generate list of dates for the week
+    final List<DateTime> dates = List.generate(
+      7,
+      (int index) => weekStart.add(Duration(days: index)),
+    );
+
+    return ReservationTimelineWidget(
+      dates: dates,
+      allReservations: widget.reservations,
+      onDayTap: widget.onDayTap,
+      hourHeight: 60.0,
+      timeColumnWidth: 60.0,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => PageView.builder(
+    controller: _pageController,
+    scrollDirection: Axis.horizontal,
+    onPageChanged: (int index) {
+      setState(() {
+        _currentPageIndex = index;
+      });
+      widget.onPageChanged?.call(index);
+    },
+    itemBuilder: (BuildContext context, int index) {
+      final DateTime weekStart = _getWeekStartForIndex(index);
+      // Use a CustomScrollView with a pinned SliverPersistentHeader so
+      // the week header remains visible while the timeline scrolls.
+      return CustomScrollView(
+        key: PageStorageKey('week_page_$index'),
+        slivers: <Widget>[
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _WeekHeaderDelegate(
+              weekStart,
+              widget.reservations,
+              widget.onDayTap,
+            ),
+          ),
+          SliverToBoxAdapter(child: _buildWeekGrid(weekStart)),
+        ],
+      );
+    },
+  );
+}
+
+/// SliverPersistentHeaderDelegate for the week header.
+class _WeekHeaderDelegate extends SliverPersistentHeaderDelegate {
+  final DateTime weekStart;
+  final List<Reservation> reservations;
+  final Function(DateTime date, List<Reservation> dayReservations) onDayTap;
+  final double _height = 80.0;
+
+  _WeekHeaderDelegate(this.weekStart, this.reservations, this.onDayTap);
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    // Reuse the existing header builder for consistent UI.
+    return SizedBox(
+      height: _height,
+      child: Material(
+        color: Colors.transparent,
+        child: _WeekHeaderWrapper(
+          weekStart,
+          reservations: reservations,
+          onDayTap: onDayTap,
+        ),
+      ),
+    );
+  }
+
+  @override
+  double get maxExtent => _height;
+
+  @override
+  double get minExtent => _height;
+
+  @override
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) =>
+      true;
+}
+
+// A small wrapper that delegates to the stateful widget's private header builder.
+// We extract header-building logic into this widget so it can be reused by the delegate.
+class _WeekHeaderWrapper extends StatelessWidget {
+  final DateTime weekStart;
+  final List<Reservation> reservations;
+  final Function(DateTime date, List<Reservation> dayReservations) onDayTap;
+
+  const _WeekHeaderWrapper(
+    this.weekStart, {
+    required this.reservations,
+    required this.onDayTap,
+    Key? key,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    // We need access to the _ReservationWeekViewState._buildWeekHeader method.
+    // Since that method is private to the state class, replicate the header UI here
+    // by delegating to the public appearance used in the file (same implementation).
     final TextTheme textTheme = context.textTheme;
+    const double timeColumnWidth = 60.0;
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
@@ -94,218 +192,88 @@ class _ReservationWeekViewState extends State<ReservationWeekView> {
         ],
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: List.generate(7, (int index) {
-          final DateTime date = weekStart.add(Duration(days: index));
-          final bool isToday = _isToday(date);
-          final String weekdayName = DateFormat(
-            'E',
-            context.languageCode,
-          ).format(date);
-
-          return Expanded(
-            child: Column(
-              children: <Widget>[
-                Text(
-                  weekdayName,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: kGrayColor500,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: isToday ? kPrimaryColor : kTransparent,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isToday ? kPrimaryColor : kLighterGrayColor,
-                      width: 1,
-                    ),
-                  ),
-                  child: Text(
-                    date.day.toString(),
-                    style: textTheme.titleSmall?.copyWith(
-                      color: isToday ? kWhiteColor : kBlackColor,
-                      fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }),
-      ),
-    );
-  }
-
-  /// Build week grid
-  Widget _buildWeekGrid(DateTime weekStart) {
-    final TextTheme textTheme = context.textTheme;
-
-    return Padding(
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: List.generate(7, (int index) {
-          final DateTime date = weekStart.add(Duration(days: index));
-          final List<Reservation> dayReservations = _getReservationsForDay(
-            date,
-          );
-          final bool isToday = _isToday(date);
-
-          return Expanded(
-            child: _buildDayCell(date, dayReservations, isToday, textTheme),
-          );
-        }),
-      ),
-    );
-  }
-
-  /// Build individual day cell
-  Widget _buildDayCell(
-    DateTime date,
-    List<Reservation> reservations,
-    bool isToday,
-    TextTheme textTheme,
-  ) => GestureDetector(
-    onTap: reservations.isEmpty
-        ? null
-        : () => widget.onDayTap(date, reservations),
-    child: Container(
-      margin: const EdgeInsets.symmetric(horizontal: 2),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        color: reservations.isEmpty ? kTransparent : kWhiteColor,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: isToday
-              ? kPrimaryColor
-              : reservations.isEmpty
-              ? kTransparent
-              : kLighterGrayColor,
-          width: isToday ? 2 : 1,
-        ),
-        boxShadow: reservations.isEmpty
-            ? null
-            : <BoxShadow>[
-                BoxShadow(
-                  color: kBlackColor.withOpacity(0.05),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
-          // Reservation indicators
-          if (reservations.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: _buildReservationDots(reservations),
-              ),
+          const Gap(timeColumnWidth),
+
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: List.generate(7, (int index) {
+                final DateTime date = weekStart.add(Duration(days: index));
+                final DateTime today = DateTime.now();
+                final bool isToday =
+                    today.year == date.year &&
+                    today.month == date.month &&
+                    today.day == date.day;
+                final String weekdayName = DateFormat(
+                  'E',
+                  context.languageCode,
+                ).format(date);
+
+                return Expanded(
+                  child: Hero(
+                    tag: 'day-${date.year}-${date.month}-${date.day}',
+                    flightShuttleBuilder: kFlightShuttleBuilder,
+                    createRectTween: (Rect? begin, Rect? end) =>
+                        CustomRectTween(begin: begin, end: end),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: GestureDetector(
+                        onTap: () {
+                          final List<Reservation> dayReservations = reservations
+                              .where((Reservation r) {
+                                final DateTime d = r.startTime;
+                                return d.year == date.year &&
+                                    d.month == date.month &&
+                                    d.day == date.day;
+                              })
+                              .toList();
+                          onDayTap.call(date, dayReservations);
+                        },
+                        child: Column(
+                          children: <Widget>[
+                            Text(
+                              weekdayName,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: kGrayColor500,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: isToday ? kPrimaryColor : kTransparent,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: isToday
+                                      ? kPrimaryColor
+                                      : kLighterGrayColor,
+                                  width: 1,
+                                ),
+                              ),
+                              child: Text(
+                                date.day.toString(),
+                                style: textTheme.titleSmall?.copyWith(
+                                  color: isToday ? kWhiteColor : kBlackColor,
+                                  fontWeight: isToday
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
             ),
+          ),
         ],
       ),
-    ),
-  );
-
-  /// Build reservation status dots with counts
-  List<Widget> _buildReservationDots(List<Reservation> reservations) {
-    // Group by status
-    final Map<String, int> statusCounts = <String, int>{};
-    for (final Reservation reservation in reservations) {
-      final String status = reservation.status.name;
-      statusCounts[status] = (statusCounts[status] ?? 0) + 1;
-    }
-
-    // Build rows with dot and count for each status
-    final List<Widget> rows = <Widget>[];
-
-    for (final MapEntry<String, int> entry in statusCounts.entries) {
-      // Find a reservation with this status to get the badge color
-      final Reservation reservation = reservations.firstWhere(
-        (Reservation r) => r.status.name == entry.key,
-      );
-
-      rows.add(
-        Container(
-          margin: const EdgeInsets.only(bottom: 2),
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-          decoration: BoxDecoration(
-            color: reservation.badgeColor.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: reservation.badgeColor.withOpacity(0.3),
-              width: 0.5,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              // Status dot
-              Container(
-                width: 4,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: reservation.badgeColor,
-                  shape: BoxShape.circle,
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: reservation.badgeColor.withOpacity(0.5),
-                      blurRadius: 2,
-                      spreadRadius: 0.5,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 3),
-              // Count
-              Text(
-                entry.value.toString(),
-                style: TextStyle(
-                  fontSize: 8,
-                  fontWeight: FontWeight.bold,
-                  color: reservation.badgeColor,
-                  letterSpacing: 0.3,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return rows;
+    );
   }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: <Widget>[
-      Expanded(
-        child: PageView.builder(
-          controller: _pageController,
-          onPageChanged: (int index) {
-            setState(() {
-              _currentPageIndex = index;
-            });
-            widget.onPageChanged?.call(index);
-          },
-          itemBuilder: (BuildContext context, int index) {
-            final DateTime weekStart = _getWeekStartForIndex(index);
-            return Column(
-              children: <Widget>[
-                _buildWeekHeader(weekStart),
-                Expanded(child: _buildWeekGrid(weekStart)),
-              ],
-            );
-          },
-        ),
-      ),
-    ],
-  );
 }

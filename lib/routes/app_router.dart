@@ -174,10 +174,10 @@ class AppRouter extends RootStackRouter {
                 ),
 
                 // Calendar Day Detail
-                AutoRoute(
-                  page: CalendarDayDetailRoute.page,
-                  path: 'calendar-day',
-                ),
+                // AutoRoute(
+                //   page: CalendarDayDetailRoute.page,
+                //   path: 'calendar-day',
+                // ),
               ],
             ),
 

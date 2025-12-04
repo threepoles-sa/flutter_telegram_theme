@@ -30,7 +30,7 @@ class ViewModeTabBar extends StatelessWidget {
         Tab(icon: const Icon(Icons.list, size: 20), text: LocaleKeys.list.tr()),
         Tab(
           icon: const Icon(Icons.calendar_month, size: 20),
-          text: LocaleKeys.calendar.tr(),
+          text: LocaleKeys.month.tr(),
         ),
         Tab(
           icon: const Icon(Icons.view_week, size: 20),

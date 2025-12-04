@@ -88,6 +88,20 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   void setThreeDaysPageIndex(int index) =>
       emit(state.copyWith(threeDaysPageIndex: index));
 
+  /// Expand a specific day with context dates for navigation
+  void expandDay(DateTime day, List<DateTime> contextDates) =>
+      emit(state.copyWith(expandedDay: day, expandedDayContext: contextDates));
+
+  /// Collapse the expanded day detail view
+  void collapseDayDetail() => emit(state.copyWith(clearExpandedDay: true));
+
+  /// Navigate to a different day in the expanded view
+  void navigateToExpandedDay(DateTime day) {
+    if (state.expandedDayContext != null) {
+      emit(state.copyWith(expandedDay: day));
+    }
+  }
+
   /// Initialize the cubit by loading initial data
   Future<void> init() async {
     eventSender?.addEvent(

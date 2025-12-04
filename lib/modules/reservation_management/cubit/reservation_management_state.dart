@@ -16,8 +16,10 @@ class ReservationManagementState extends Equatable {
   final int monthPageIndex;
   final int weekPageIndex;
   final int threeDaysPageIndex;
+  final DateTime? expandedDay;
+  final List<DateTime>? expandedDayContext;
 
-  const ReservationManagementState({
+  ReservationManagementState({
     this.reservations = const QueryList<Reservation>(data: <Reservation>[]),
     this.dailyReservations = const <String, List<Reservation>>{},
     this.allServices = const <Service>[],
@@ -31,10 +33,15 @@ class ReservationManagementState extends Equatable {
     ),
     this.viewMode = ReservationViewMode.list,
     this.isLegendVisible = true,
-    this.monthPageIndex = 0,
+    // Initialize monthPageIndex to point to the current month in the
+    // generated months list (previous year months [0..11], current year [12..23], next year [24..35]).
+    // Current month index = 12 + (currentMonth - 1)
+    int? monthPageIndex,
     this.weekPageIndex = 52,
     this.threeDaysPageIndex = 365,
-  });
+    this.expandedDay,
+    this.expandedDayContext,
+  }) : monthPageIndex = monthPageIndex ?? (12 + DateTime.now().month - 1);
 
   ReservationManagementState copyWith({
     QueryList<Reservation>? reservations,
@@ -50,6 +57,9 @@ class ReservationManagementState extends Equatable {
     int? monthPageIndex,
     int? weekPageIndex,
     int? threeDaysPageIndex,
+    DateTime? expandedDay,
+    List<DateTime>? expandedDayContext,
+    bool clearExpandedDay = false,
   }) => ReservationManagementState(
     reservations: reservations ?? this.reservations,
     dailyReservations: dailyReservations ?? this.dailyReservations,
@@ -64,6 +74,10 @@ class ReservationManagementState extends Equatable {
     monthPageIndex: monthPageIndex ?? this.monthPageIndex,
     weekPageIndex: weekPageIndex ?? this.weekPageIndex,
     threeDaysPageIndex: threeDaysPageIndex ?? this.threeDaysPageIndex,
+    expandedDay: clearExpandedDay ? null : (expandedDay ?? this.expandedDay),
+    expandedDayContext: clearExpandedDay
+        ? null
+        : (expandedDayContext ?? this.expandedDayContext),
   );
 
   @override
@@ -71,7 +85,7 @@ class ReservationManagementState extends Equatable {
       'ReservationManagementState{requestStatus: $requestStatus, reservations: $reservations, specialists: $specialists, dailyReservations: $dailyReservations, filterData: $filterData, allServices: $allServices, allServicesPackages: $allServicesPackages, allClients: $allClients, viewMode: $viewMode}';
 
   @override
-  List<Object> get props => <Object>[
+  List<Object?> get props => <Object?>[
     reservations,
     dailyReservations,
     allServices,
@@ -85,5 +99,7 @@ class ReservationManagementState extends Equatable {
     monthPageIndex,
     weekPageIndex,
     threeDaysPageIndex,
+    expandedDay,
+    expandedDayContext,
   ];
 }

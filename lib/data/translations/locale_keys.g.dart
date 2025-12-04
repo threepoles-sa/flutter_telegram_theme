@@ -16,6 +16,7 @@ abstract class  LocaleKeys {
   static const days_name_saturday = 'days_name_saturday';
   static const appointment = 'appointment';
   static const appointments = 'appointments';
+  static const reservation = 'reservation';
   static const address = 'address';
   static const about = 'about';
   static const available = 'available';

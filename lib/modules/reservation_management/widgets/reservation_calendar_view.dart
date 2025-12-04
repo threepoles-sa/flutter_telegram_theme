@@ -177,6 +177,7 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeInOut,
             height: 70,
+            alignment: Alignment.center,
             child: Stack(
               children: <Widget>[
                 // Scrollable months with wrap
@@ -187,144 +188,148 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
                   right: _isCurrentMonth ? 0 : 140,
                   top: 0,
                   bottom: 0,
-                  child: SingleChildScrollView(
-                    controller: _monthScrollController,
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.only(
-                      left: 16,
-                      right: 16,
-                      top: 12,
-                      bottom: 12,
-                    ),
-                    child: AnimatedSize(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeInOut,
-                      child: Wrap(
-                        direction: Axis.horizontal,
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: List.generate(_allMonths.length, (int index) {
-                          final DateTime month = _allMonths[index];
-                          final bool isSelected = index == _currentPageIndex;
-                          final bool isCurrentMonth =
-                              month.year == _today.year &&
-                              month.month == _today.month;
+                  child: Center(
+                    child: SingleChildScrollView(
+                      controller: _monthScrollController,
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.only(left: 16, right: 16),
+                      child: AnimatedSize(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                        child: Wrap(
+                          direction: Axis.horizontal,
+                          spacing: 16,
+                          runSpacing: 12,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: List<Widget>.generate(_allMonths.length, (
+                            int index,
+                          ) {
+                            final DateTime month = _allMonths[index];
+                            final bool isSelected = index == _currentPageIndex;
+                            final bool isCurrentMonth =
+                                month.year == _today.year &&
+                                month.month == _today.month;
 
-                          // Check if we need to show year separator
-                          final bool showYearBefore =
-                              index == 0 ||
-                              _allMonths[index - 1].year != month.year;
+                            // Check if we need to show year separator
+                            final bool showYearBefore =
+                                index == 0 ||
+                                _allMonths[index - 1].year != month.year;
 
-                          return Row(
-                            key: _monthKeys[index],
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              // Year separator
-                              if (showYearBefore)
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 300),
-                                  curve: Curves.easeInOut,
-                                  margin: const EdgeInsets.only(right: 8),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 8,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: kPrimaryColor.withOpacity(0.1),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: kPrimaryColor.withOpacity(0.3),
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    month.year.toString(),
-                                    style: textTheme.titleMedium?.copyWith(
-                                      color: kPrimaryColor,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              // Month button
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 300),
-                                curve: Curves.easeInOut,
-                                child: GestureDetector(
-                                  onTap: () {
-                                    _pageController.animateToPage(
-                                      index,
-                                      duration: const Duration(
-                                        milliseconds: 400,
-                                      ),
-                                      curve: Curves.easeInOutCubic,
-                                    );
-                                  },
-                                  child: AnimatedContainer(
+                            return Row(
+                              key: _monthKeys[index],
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: <Widget>[
+                                // Year separator
+                                if (showYearBefore)
+                                  AnimatedContainer(
                                     duration: const Duration(milliseconds: 300),
                                     curve: Curves.easeInOut,
+                                    margin: const EdgeInsets.only(right: 12),
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
+                                      horizontal: 12,
                                       vertical: 8,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: isSelected
-                                          ? kPrimaryColor
-                                          : isCurrentMonth
-                                          ? kPrimaryColor.withOpacity(0.1)
-                                          : kTransparent,
+                                      color: kPrimaryColor.withOpacity(0.1),
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border.all(
-                                        color: isSelected || isCurrentMonth
-                                            ? kPrimaryColor
-                                            : kLighterGrayColor,
-                                        width: isSelected ? 2 : 1,
+                                        color: kPrimaryColor.withOpacity(0.3),
+                                        width: 1,
                                       ),
-                                      boxShadow: isSelected
-                                          ? <BoxShadow>[
-                                              BoxShadow(
-                                                color: kPrimaryColor
-                                                    .withOpacity(0.3),
-                                                blurRadius: 8,
-                                                offset: const Offset(0, 2),
-                                              ),
-                                            ]
-                                          : null,
                                     ),
-                                    child: AnimatedDefaultTextStyle(
+                                    child: Text(
+                                      month.year.toString(),
+                                      style: textTheme.titleMedium?.copyWith(
+                                        color: kPrimaryColor,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                // Month button
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 300),
+                                  curve: Curves.easeInOut,
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      _pageController.animateToPage(
+                                        index,
+                                        duration: const Duration(
+                                          milliseconds: 400,
+                                        ),
+                                        curve: Curves.easeInOutCubic,
+                                      );
+                                    },
+                                    child: AnimatedContainer(
                                       duration: const Duration(
                                         milliseconds: 300,
                                       ),
                                       curve: Curves.easeInOut,
-                                      style:
-                                          textTheme.titleSmall?.copyWith(
-                                            color: isSelected
-                                                ? kWhiteColor
-                                                : isCurrentMonth
-                                                ? kPrimaryColor
-                                                : kBlackColor,
-                                            fontWeight:
-                                                isSelected || isCurrentMonth
-                                                ? FontWeight.bold
-                                                : FontWeight.normal,
-                                          ) ??
-                                          const TextStyle(),
-                                      child: Text(
-                                        DateFormat(
-                                          'MMM',
-                                          context.languageCode,
-                                        ).format(month),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isSelected
+                                            ? kPrimaryColor
+                                            : isCurrentMonth
+                                            ? kPrimaryColor.withOpacity(0.1)
+                                            : kTransparent,
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                          color: isSelected || isCurrentMonth
+                                              ? kPrimaryColor
+                                              : kLighterGrayColor,
+                                          width: isSelected ? 2 : 1,
+                                        ),
+                                        boxShadow: isSelected
+                                            ? <BoxShadow>[
+                                                BoxShadow(
+                                                  color: kPrimaryColor
+                                                      .withOpacity(0.3),
+                                                  blurRadius: 8,
+                                                  offset: const Offset(0, 2),
+                                                ),
+                                              ]
+                                            : null,
+                                      ),
+                                      child: AnimatedDefaultTextStyle(
+                                        duration: const Duration(
+                                          milliseconds: 300,
+                                        ),
+                                        curve: Curves.easeInOut,
+                                        style:
+                                            textTheme.titleSmall?.copyWith(
+                                              color: isSelected
+                                                  ? kWhiteColor
+                                                  : isCurrentMonth
+                                                  ? kPrimaryColor
+                                                  : kBlackColor,
+                                              fontWeight:
+                                                  isSelected || isCurrentMonth
+                                                  ? FontWeight.bold
+                                                  : FontWeight.normal,
+                                            ) ??
+                                            const TextStyle(),
+                                        child: Text(
+                                          DateFormat(
+                                            'MMM',
+                                            context.languageCode,
+                                          ).format(month),
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          );
-                        }),
+                              ],
+                            );
+                          }),
+                        ),
                       ),
                     ),
                   ),
                 ),
+
                 // Animated reset button
                 AnimatedPositioned(
                   duration: const Duration(milliseconds: 300),
@@ -481,8 +486,8 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
     onTap: reservations.isEmpty
         ? null
         : () => widget.onDayTap(date, reservations),
-    child: Hero(
-      tag: 'day-${date.year}-${date.month}-${date.day}',
+    child: Material(
+      type: MaterialType.transparency,
       child: Container(
         margin: const EdgeInsets.all(4),
         decoration: BoxDecoration(
@@ -518,7 +523,7 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
                 color: reservations.isEmpty ? kGrayColor500 : kBlackColor,
               ),
             ),
-
+    
             // Reservation indicators
             if (reservations.isNotEmpty)
               Padding(

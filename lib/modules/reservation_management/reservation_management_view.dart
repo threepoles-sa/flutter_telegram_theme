@@ -29,6 +29,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
+import 'package:salon_template/modules/reservation_management/calendar_day_detail_view.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_calendar_view.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_week_view.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_three_days_view.dart';
@@ -105,6 +106,125 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     }
   }
 
+  DateTime? _lastExpandedDay;
+
+  void _showDayDetailDialog(
+    BuildContext context,
+    ReservationManagementState state,
+    String timeFormat,
+    String dateFormat,
+    String currency,
+  ) {
+    if (state.expandedDay == null || state.expandedDayContext == null) return;
+    if (_lastExpandedDay == state.expandedDay)
+      return; // Prevent duplicate dialogs
+
+    _lastExpandedDay = state.expandedDay;
+
+    context.router
+        .pushWidget(
+          // PageRouteBuilder<void>(
+          //   opaque: false,
+          //   barrierColor: Colors.black54,
+          //   barrierDismissible: true,
+          //   pageBuilder: (BuildContext context, _, __) {
+          //     return Padding(
+          //       padding: const EdgeInsets.symmetric(
+          //         horizontal: 16,
+          //         vertical: 40,
+          //       ),
+          //       child: CalendarDayDetailView(
+          //         selectedDay: state.expandedDay!,
+          //         contextDates: state.expandedDayContext!,
+          //         allReservations: state.reservations.data,
+          //         specialists: state.specialists,
+          //         allServices: state.allServices,
+          //         allServicesPackages: state.allServicesPackages,
+          //         currency: currency,
+          //         timeFormat: timeFormat,
+          //         dateFormat: dateFormat,
+          //         onCollapse: () {
+          //           Navigator.of(context).pop();
+          //         },
+          //         onDayChanged: (DateTime day) => context
+          //             .read<ReservationManagementCubit>()
+          //             .navigateToExpandedDay(day),
+          //         onReservationUpdated: (Reservation value) => context
+          //             .read<ReservationManagementCubit>()
+          //             .updateReservation(value),
+          //       ),
+          //     );
+          //   },
+          //   transitionsBuilder:
+          //       (
+          //         BuildContext context,
+          //         Animation<double> animation,
+          //         Animation<double> secondaryAnimation,
+          //         Widget child,
+          //       ) {
+          //         return FadeTransition(opacity: animation, child: child);
+          //       },
+          // ),
+          CalendarDayDetailView(
+            selectedDay: state.expandedDay!,
+            contextDates: state.expandedDayContext!,
+            allReservations: state.reservations.data,
+            specialists: state.specialists,
+            allServices: state.allServices,
+            allServicesPackages: state.allServicesPackages,
+            currency: currency,
+            timeFormat: timeFormat,
+            dateFormat: dateFormat,
+            onCollapse: () {
+              Navigator.of(context).pop();
+            },
+            onDayChanged: (DateTime day) => context
+                .read<ReservationManagementCubit>()
+                .navigateToExpandedDay(day),
+            onReservationUpdated: (Reservation value) => context
+                .read<ReservationManagementCubit>()
+                .updateReservation(value),
+          ),
+          fullscreenDialog: true,
+          opaque: false,
+          transitionDuration: kTransitionDuration,
+          transitionBuilder:
+              (
+                BuildContext context,
+                Animation<double> animation,
+                Animation<double> secondaryAnimation,
+                Widget child,
+              ) => ClipRect(
+                child: FadeTransition(
+                  opacity: CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOut,
+                  ),
+                  child: SlideTransition(
+                    position:
+                        Tween<Offset>(
+                          begin: const Offset(0.0, 0.05),
+                          end: Offset.zero,
+                        ).animate(
+                          CurvedAnimation(
+                            parent: animation,
+                            curve: Curves.fastOutSlowIn,
+                          ),
+                        ),
+                    child: child,
+                  ),
+                ),
+              ),
+        )
+        .then((_) {
+          _lastExpandedDay = null;
+          // Ensure state is collapsed when dialog is dismissed
+          if (context.mounted && state.expandedDay != null) {
+            context.read<ReservationManagementCubit>().collapseDayDetail();
+          }
+        });
+  }
+
   void sendReservationCardClickEvent(String reservationId) =>
       _eventSender?.addEvent(
         AnalyticsEvent(
@@ -116,6 +236,16 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
           },
         ),
       );
+
+  /// Get the start of the week (Monday) for a given date
+  DateTime _getWeekStart(DateTime date) {
+    final int weekday = date.weekday;
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+    ).subtract(Duration(days: weekday - 1));
+  }
 
   @override
   void dispose() {
@@ -192,250 +322,249 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                       state.userPreferences,
                       state.salonSettings?.currency,
                     ),
-                builder:
-                    (
-                      BuildContext context,
-                      Tuple2<UserPreferences, Currency?> settings,
-                    ) {
-                      final UserPreferences userPreferences = settings.value1;
-                      final String timeFormat = userPreferences.timeFormat;
-                      final String dateFormat = userPreferences.dateFormat;
-                      final String currency =
-                          settings.value2?.code ?? settings.value2?.code ?? '';
+                builder: (BuildContext context, Tuple2<UserPreferences, Currency?> settings) {
+                  final UserPreferences userPreferences = settings.value1;
+                  final String timeFormat = userPreferences.timeFormat;
+                  final String dateFormat = userPreferences.dateFormat;
+                  final String currency =
+                      settings.value2?.code ?? settings.value2?.code ?? '';
 
-                      return BlocBuilder<
-                        ReservationManagementCubit,
-                        ReservationManagementState
-                      >(
-                        builder: (BuildContext context, ReservationManagementState state) {
-                          // Sync TabController with viewMode
-                          final int tabIndex = state.viewMode.index;
-                          if (_tabController.index != tabIndex) {
-                            _tabController.animateTo(tabIndex);
-                          }
+                  return BlocBuilder<
+                    ReservationManagementCubit,
+                    ReservationManagementState
+                  >(
+                    builder: (BuildContext context, ReservationManagementState state) {
+                      // Sync TabController with viewMode
+                      final int tabIndex = state.viewMode.index;
+                      if (_tabController.index != tabIndex) {
+                        _tabController.animateTo(tabIndex);
+                      }
 
-                          // Wrap with EasyRefresh only for list view
-                          if (state.viewMode == ReservationViewMode.list) {
-                            return EasyRefresh.builder(
-                              key: const ValueKey('list_view_refresh'),
-                              controller: easyRefreshController,
-                              refreshOnStart: true,
-                              resetAfterRefresh: true,
-                              callRefreshOverOffset: 50,
-                              scrollBehaviorBuilder: (ScrollPhysics? physics) =>
-                                  const BouncingScrollBehavior(),
-                              onRefresh: () async {
-                                final bool isSuccess = await context
-                                    .read<ReservationManagementCubit>()
-                                    .updateReservationGroup(
-                                      userPreferences: userPreferences,
-                                      reloadAllData: true,
-                                    );
-                                return isSuccess
-                                    ? IndicatorResult.success
-                                    : IndicatorResult.fail;
-                              },
-                              onLoad: () async {
-                                final bool isSuccess = await context
-                                    .read<ReservationManagementCubit>()
-                                    .loadMoreReservations();
-                                return isSuccess
-                                    ? IndicatorResult.success
-                                    : IndicatorResult.noMore;
-                              },
-                              header: ClassicHeader(
-                                position: IndicatorPosition.locator,
-                                showMessage: false,
-                                safeArea: true,
-                                clamping: false,
-                                spacing: 0,
-                                triggerOffset: 24,
-                                textBuilder:
-                                    (
-                                      BuildContext context,
-                                      IndicatorState state,
-                                      String text,
-                                    ) => Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                      ),
-                                      child: Text(
-                                        text,
+                      // Wrap with EasyRefresh only for list view
+                      if (state.viewMode == ReservationViewMode.list) {
+                        return EasyRefresh.builder(
+                          key: const ValueKey('list_view_refresh'),
+                          controller: easyRefreshController,
+                          refreshOnStart: true,
+                          resetAfterRefresh: true,
+                          callRefreshOverOffset: 50,
+                          scrollBehaviorBuilder: (ScrollPhysics? physics) =>
+                              const BouncingScrollBehavior(),
+                          onRefresh: () async {
+                            final bool isSuccess = await context
+                                .read<ReservationManagementCubit>()
+                                .updateReservationGroup(
+                                  userPreferences: userPreferences,
+                                  reloadAllData: true,
+                                );
+                            return isSuccess
+                                ? IndicatorResult.success
+                                : IndicatorResult.fail;
+                          },
+                          onLoad: () async {
+                            final bool isSuccess = await context
+                                .read<ReservationManagementCubit>()
+                                .loadMoreReservations();
+                            return isSuccess
+                                ? IndicatorResult.success
+                                : IndicatorResult.noMore;
+                          },
+                          header: ClassicHeader(
+                            position: IndicatorPosition.locator,
+                            showMessage: false,
+                            safeArea: true,
+                            clamping: false,
+                            spacing: 0,
+                            triggerOffset: 24,
+                            textBuilder:
+                                (
+                                  BuildContext context,
+                                  IndicatorState state,
+                                  String text,
+                                ) => Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                  child: Text(
+                                    text,
+                                    style: textTheme.titleMedium?.copyWith(
+                                      color: kDarkWhiteColor500,
+                                    ),
+                                  ),
+                                ),
+                            dragText: LocaleKeys.pull_to_refresh.tr(),
+                            armedText: LocaleKeys.drop_to_refresh.tr(),
+                            readyText: LocaleKeys.refreshing.tr(),
+                            processingText: LocaleKeys.refreshing.tr(),
+                            processedText: LocaleKeys.refreshed_successfully
+                                .tr(),
+                            failedText: LocaleKeys.failed_refreshed.tr(),
+                            noMoreText: LocaleKeys.no_more_data.tr(),
+                            messageText: LocaleKeys.loading.tr(),
+                          ),
+                          footer: ClassicFooter(
+                            position: IndicatorPosition.locator,
+                            triggerOffset: 50,
+                            messageBuilder:
+                                (
+                                  BuildContext context,
+                                  IndicatorState state,
+                                  String? text,
+                                  DateTime? lastUpdated,
+                                ) => Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: <Widget>[
+                                      Text(
+                                        text ?? '',
                                         style: textTheme.titleMedium?.copyWith(
                                           color: kDarkWhiteColor500,
                                         ),
                                       ),
-                                    ),
-                                dragText: LocaleKeys.pull_to_refresh.tr(),
-                                armedText: LocaleKeys.drop_to_refresh.tr(),
-                                readyText: LocaleKeys.refreshing.tr(),
-                                processingText: LocaleKeys.refreshing.tr(),
-                                processedText: LocaleKeys.refreshed_successfully
-                                    .tr(),
-                                failedText: LocaleKeys.failed_refreshed.tr(),
-                                noMoreText: LocaleKeys.no_more_data.tr(),
-                                messageText: LocaleKeys.loading.tr(),
-                              ),
-                              footer: ClassicFooter(
-                                position: IndicatorPosition.locator,
-                                triggerOffset: 50,
-                                messageBuilder:
-                                    (
-                                      BuildContext context,
-                                      IndicatorState state,
-                                      String? text,
-                                      DateTime? lastUpdated,
-                                    ) => Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                      ),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: <Widget>[
-                                          Text(
-                                            text ?? '',
-                                            style: textTheme.titleMedium
+                                      if (lastUpdated != null)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 5.0,
+                                          ),
+                                          child: Text(
+                                            '${LocaleKeys.last_updated_at.tr()} ${lastUpdated.formatDateToTime(timeFormat: timeFormat)}',
+                                            style: textTheme.bodyMedium
                                                 ?.copyWith(
-                                                  color: kDarkWhiteColor500,
+                                                  color: kGrayColor500,
                                                 ),
                                           ),
-                                          if (lastUpdated != null)
-                                            Padding(
-                                              padding: const EdgeInsets.only(
-                                                bottom: 5.0,
-                                              ),
-                                              child: Text(
-                                                '${LocaleKeys.last_updated_at.tr()} ${lastUpdated.formatDateToTime(timeFormat: timeFormat)}',
-                                                style: textTheme.bodyMedium
-                                                    ?.copyWith(
-                                                      color: kGrayColor500,
-                                                    ),
-                                              ),
-                                            ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                            textBuilder:
+                                (
+                                  BuildContext context,
+                                  IndicatorState state,
+                                  String text,
+                                ) => Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                  child: Text(
+                                    text,
+                                    style: textTheme.titleMedium?.copyWith(
+                                      color: kDarkWhiteColor500,
+                                    ),
+                                  ),
+                                ),
+                            dragText: LocaleKeys.pull_to_refresh.tr(),
+                            armedText: LocaleKeys.drop_to_refresh.tr(),
+                            readyText: LocaleKeys.refreshing.tr(),
+                            processingText: LocaleKeys.refreshing.tr(),
+                            processedText: LocaleKeys.refreshed_successfully
+                                .tr(),
+                            failedText: LocaleKeys.failed_refreshed.tr(),
+                            noMoreText: LocaleKeys.no_more_data.tr(),
+                            showMessage: false,
+                          ),
+                          childBuilder:
+                              (
+                                BuildContext context,
+                                ScrollPhysics physics,
+                              ) => CustomScrollView(
+                                physics: physics,
+                                controller: scrollController,
+                                slivers: <Widget>[
+                                  SliverAppBar(
+                                    expandedHeight: 140,
+                                    automaticallyImplyLeading: false,
+                                    toolbarHeight: 0,
+                                    pinned: true,
+                                    floating: true,
+                                    snap: true,
+                                    stretchTriggerOffset: 100,
+                                    backgroundColor: kWhiteColor,
+                                    elevation: 0,
+                                    stretch: false,
+                                    flexibleSpace: FlexibleSpaceBar(
+                                      background: Column(
+                                        children: <Widget>[
+                                          // FilterSection
+                                          FilterSection(
+                                            state: state,
+                                            easyRefreshController:
+                                                easyRefreshController,
+                                            scrollController: scrollController,
+                                            user: user,
+                                            isFunctionActionAccessible:
+                                                isFunctionActionAccessible,
+                                            currency: currency,
+                                            eventTag: _eventTags,
+                                            eventSender: _eventSender,
+                                          ),
+
+                                          // TabBar
+                                          ViewModeTabBar(
+                                            controller: _tabController,
+                                            onTap: (int index) {
+                                              final ReservationViewMode mode =
+                                                  ReservationViewMode
+                                                      .values[index];
+                                              context
+                                                  .read<
+                                                    ReservationManagementCubit
+                                                  >()
+                                                  .setViewMode(mode);
+                                            },
+                                          ),
                                         ],
                                       ),
                                     ),
-                                textBuilder:
-                                    (
-                                      BuildContext context,
-                                      IndicatorState state,
-                                      String text,
-                                    ) => Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                      ),
-                                      child: Text(
-                                        text,
-                                        style: textTheme.titleMedium?.copyWith(
-                                          color: kDarkWhiteColor500,
-                                        ),
-                                      ),
-                                    ),
-                                dragText: LocaleKeys.pull_to_refresh.tr(),
-                                armedText: LocaleKeys.drop_to_refresh.tr(),
-                                readyText: LocaleKeys.refreshing.tr(),
-                                processingText: LocaleKeys.refreshing.tr(),
-                                processedText: LocaleKeys.refreshed_successfully
-                                    .tr(),
-                                failedText: LocaleKeys.failed_refreshed.tr(),
-                                noMoreText: LocaleKeys.no_more_data.tr(),
-                                showMessage: false,
-                              ),
-                              childBuilder:
-                                  (
-                                    BuildContext context,
-                                    ScrollPhysics physics,
-                                  ) => CustomScrollView(
-                                    physics: physics,
-                                    controller: scrollController,
-                                    slivers: <Widget>[
-                                      SliverAppBar(
-                                        expandedHeight: 140,
-                                        automaticallyImplyLeading: false,
-                                        toolbarHeight: 0,
-                                        pinned: true,
-                                        floating: true,
-                                        snap: true,
-                                        stretchTriggerOffset: 100,
-                                        backgroundColor: kWhiteColor,
-                                        elevation: 0,
-                                        stretch: false,
-                                        flexibleSpace: FlexibleSpaceBar(
-                                          background: Column(
-                                            children: <Widget>[
-                                              // FilterSection
-                                              FilterSection(
-                                                state: state,
-                                                easyRefreshController:
-                                                    easyRefreshController,
-                                                scrollController:
-                                                    scrollController,
-                                                user: user,
-                                                isFunctionActionAccessible:
-                                                    isFunctionActionAccessible,
-                                                currency: currency,
-                                                eventTag: _eventTags,
-                                                eventSender: _eventSender,
-                                              ),
-
-                                              // TabBar
-                                              ViewModeTabBar(
-                                                controller: _tabController,
-                                                onTap: (int index) {
-                                                  final ReservationViewMode
-                                                  mode = ReservationViewMode
-                                                      .values[index];
-                                                  context
-                                                      .read<
-                                                        ReservationManagementCubit
-                                                      >()
-                                                      .setViewMode(mode);
-                                                },
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                      const HeaderLocator.sliver(
-                                        clearExtent: false,
-                                      ),
-                                      ..._buildListViewSlivers(
-                                        context,
-                                        state,
-                                        timeFormat,
-                                        dateFormat,
-                                        currency,
-                                        appRouter,
-                                        textTheme,
-                                        size,
-                                        languageCode,
-                                      ),
-                                      const FooterLocator.sliver(
-                                        clearExtent: false,
-                                      ),
-                                    ],
                                   ),
-                            );
-                          }
+                                  const HeaderLocator.sliver(
+                                    clearExtent: false,
+                                  ),
+                                  ..._buildListViewSlivers(
+                                    context,
+                                    state,
+                                    timeFormat,
+                                    dateFormat,
+                                    currency,
+                                    appRouter,
+                                    textTheme,
+                                    size,
+                                    languageCode,
+                                  ),
+                                  const FooterLocator.sliver(
+                                    clearExtent: false,
+                                  ),
+                                ],
+                              ),
+                        );
+                      }
 
-                          // For non-list views, use regular CustomScrollView
-                          return CustomScrollView(
-                            controller: scrollController,
-                            slivers: <Widget>[
+                      // For non-list views, use NestedScrollView to coordinate SliverAppBar with nested scrolling
+                      return NestedScrollView(
+                        controller: scrollController,
+                        floatHeaderSlivers: true,
+                        headerSliverBuilder:
+                            (
+                              BuildContext context,
+                              bool innerBoxIsScrolled,
+                            ) => <Widget>[
                               SliverAppBar(
                                 expandedHeight: 140,
                                 automaticallyImplyLeading: false,
                                 toolbarHeight: 0,
                                 pinned: true,
-                                floating: true,
-                                snap: true,
+                                floating: false,
+                                snap: false,
                                 stretchTriggerOffset: 100,
                                 backgroundColor: kWhiteColor,
                                 elevation: 0,
                                 stretch: false,
+                                forceElevated: innerBoxIsScrolled,
                                 flexibleSpace: FlexibleSpaceBar(
                                   background: Column(
                                     children: <Widget>[
@@ -470,76 +599,23 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                   ),
                                 ),
                               ),
-                              SliverFillRemaining(
-                                hasScrollBody: true,
-                                fillOverscroll: true,
-                                child:
-                                    BlocBuilder<
-                                      ReservationManagementCubit,
-                                      ReservationManagementState
-                                    >(
-                                      buildWhen:
-                                          (
-                                            ReservationManagementState previous,
-                                            ReservationManagementState current,
-                                          ) =>
-                                              previous.filterData !=
-                                                  current.filterData ||
-                                              previous.reservations !=
-                                                  current.reservations ||
-                                              previous.dailyReservations !=
-                                                  current.dailyReservations ||
-                                              previous.requestStatus !=
-                                                  current.requestStatus ||
-                                              previous.viewMode !=
-                                                  current.viewMode,
-                                      builder:
-                                          (
-                                            BuildContext context,
-                                            ReservationManagementState state,
-                                          ) => AnimatedSwitcher(
-                                            duration: const Duration(
-                                              milliseconds: 300,
-                                            ),
-                                            switchInCurve: Curves.easeInOut,
-                                            switchOutCurve: Curves.easeInOut,
-                                            transitionBuilder:
-                                                (
-                                                  Widget child,
-                                                  Animation<double> animation,
-                                                ) => FadeTransition(
-                                                  opacity: animation,
-                                                  child: SlideTransition(
-                                                    position: Tween<Offset>(
-                                                      begin: const Offset(
-                                                        0.0,
-                                                        0.05,
-                                                      ),
-                                                      end: Offset.zero,
-                                                    ).animate(animation),
-                                                    child: child,
-                                                  ),
-                                                ),
-                                            child: _buildViewContent(
-                                              context,
-                                              state,
-                                              userPreferences,
-                                              timeFormat,
-                                              dateFormat,
-                                              currency,
-                                              appRouter,
-                                              textTheme,
-                                              size,
-                                              languageCode,
-                                            ),
-                                          ),
-                                    ),
-                              ),
                             ],
-                          );
-                        },
+                        body: _buildViewContent(
+                          context,
+                          state,
+                          userPreferences,
+                          timeFormat,
+                          dateFormat,
+                          currency,
+                          appRouter,
+                          textTheme,
+                          size,
+                          languageCode,
+                        ),
                       );
                     },
+                  );
+                },
               ),
         ),
       ),
@@ -559,30 +635,110 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     Size size,
     String languageCode,
   ) {
+    // Show dialog when day is expanded
+    if (state.expandedDay != null && state.expandedDayContext != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) {
+          _showDayDetailDialog(
+            context,
+            state,
+            timeFormat,
+            dateFormat,
+            currency,
+          );
+        }
+      });
+    }
+
+    return _buildCalendarViews(
+      context,
+      state,
+      userPreferences,
+      timeFormat,
+      dateFormat,
+      currency,
+      appRouter,
+      textTheme,
+      size,
+      languageCode,
+    );
+  }
+
+  /// Build calendar views based on view mode
+  Widget _buildCalendarViews(
+    BuildContext context,
+    ReservationManagementState state,
+    UserPreferences userPreferences,
+    String timeFormat,
+    String dateFormat,
+    String currency,
+    StackRouter appRouter,
+    TextTheme textTheme,
+    Size size,
+    String languageCode,
+  ) {
     // Common onDayTap handler for all calendar views
     void onDayTap(DateTime date, List<Reservation> dayReservations) {
-      appRouter.push(
-        CalendarDayDetailRoute(
-          date: date,
-          reservations: dayReservations,
-          specialists: state.specialists,
-          allServices: state.allServices,
-          allServicesPackages: state.allServicesPackages,
-          currency: currency,
-          timeFormat: timeFormat,
-          dateFormat: dateFormat,
-          onReservationUpdated: (Reservation value) => context
-              .read<ReservationManagementCubit>()
-              .updateReservation(value),
-        ),
-      );
+      // Generate context dates based on current view mode
+      final List<DateTime> contextDates;
+      switch (state.viewMode) {
+        case ReservationViewMode.week:
+          // Week view: provide the current week
+          final int weeksDiff = state.weekPageIndex - 52;
+          final DateTime weekStart = _getWeekStart(
+            DateTime.now(),
+          ).add(Duration(days: weeksDiff * 7));
+          contextDates = List.generate(
+            7,
+            (int index) => weekStart.add(Duration(days: index)),
+          );
+          break;
+        case ReservationViewMode.threeDays:
+          // 3-day view: provide the current 3 days
+          final int daysDiff = state.threeDaysPageIndex - 365;
+          final DateTime startDate = DateTime(
+            DateTime.now().year,
+            DateTime.now().month,
+            DateTime.now().day,
+          ).add(Duration(days: daysDiff));
+          contextDates = List.generate(
+            3,
+            (int index) => startDate.add(Duration(days: index)),
+          );
+          break;
+        case ReservationViewMode.month:
+          // Month view: provide all days in the month
+          final DateTime monthDate = DateTime(
+            DateTime.now().year,
+            DateTime.now().month + (state.monthPageIndex - 0),
+            1,
+          );
+          final int daysInMonth = DateTime(
+            monthDate.year,
+            monthDate.month + 1,
+            0,
+          ).day;
+          contextDates = List.generate(
+            daysInMonth,
+            (int index) => DateTime(monthDate.year, monthDate.month, index + 1),
+          );
+          break;
+        default:
+          contextDates = <DateTime>[date];
+      }
+
+      // Expand the day detail inline
+      context.read<ReservationManagementCubit>().expandDay(date, contextDates);
     }
 
     switch (state.viewMode) {
       case ReservationViewMode.list:
         // List view is now handled at root level with EasyRefresh
         // Return empty container as placeholder
-        return const SizedBox.shrink();
+        return Container(
+          key: const ValueKey('list_view_placeholder'),
+          child: const SizedBox.shrink(),
+        );
 
       case ReservationViewMode.month:
         return GestureDetector(
@@ -661,25 +817,14 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                   },
                 ),
               Expanded(
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: (ScrollNotification notification) {
-                    // Allow horizontal scrolling but block vertical
-                    if (notification is ScrollUpdateNotification) {
-                      if (notification.metrics.axis == Axis.vertical) {
-                        return true;
-                      }
-                    }
-                    return false;
-                  },
-                  child: ReservationWeekView(
-                    reservations: state.reservations.data,
-                    specialists: state.specialists,
-                    initialPage: state.weekPageIndex,
-                    onPageChanged: (int index) => context
-                        .read<ReservationManagementCubit>()
-                        .setWeekPageIndex(index),
-                    onDayTap: onDayTap,
-                  ),
+                child: ReservationWeekView(
+                  reservations: state.reservations.data,
+                  specialists: state.specialists,
+                  initialPage: state.weekPageIndex,
+                  onPageChanged: (int index) => context
+                      .read<ReservationManagementCubit>()
+                      .setWeekPageIndex(index),
+                  onDayTap: onDayTap,
                 ),
               ),
             ],
@@ -699,25 +844,14 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                 },
               ),
             Expanded(
-              child: NotificationListener<ScrollNotification>(
-                onNotification: (ScrollNotification notification) {
-                  // Allow horizontal scrolling but block vertical
-                  if (notification is ScrollUpdateNotification) {
-                    if (notification.metrics.axis == Axis.vertical) {
-                      return true;
-                    }
-                  }
-                  return false;
-                },
-                child: ReservationThreeDaysView(
-                  reservations: state.reservations.data,
-                  specialists: state.specialists,
-                  initialPage: state.threeDaysPageIndex,
-                  onPageChanged: (int index) => context
-                      .read<ReservationManagementCubit>()
-                      .setThreeDaysPageIndex(index),
-                  onDayTap: onDayTap,
-                ),
+              child: ReservationThreeDaysView(
+                reservations: state.reservations.data,
+                specialists: state.specialists,
+                initialPage: state.threeDaysPageIndex,
+                onPageChanged: (int index) => context
+                    .read<ReservationManagementCubit>()
+                    .setThreeDaysPageIndex(index),
+                onDayTap: onDayTap,
               ),
             ),
           ],
