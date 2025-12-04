@@ -53,4 +53,4 @@ app.*.map.json
 
 # Xcode related
 /ios/build/
-android/.kotlin/sessions/kotlin-compiler-16623499701874520198.salive
+android/.kotlin/

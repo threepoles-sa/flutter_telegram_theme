@@ -26,12 +26,44 @@ final class NewReservationHelpers {
     }
 
     try {
-      // Compute a sensible default target index using helper calculators.
-      final int targetIndex = _calculateClientIndex(
-        isEdit: isEdit ?? false,
-        isAndroid: isAndroid ?? true,
-      );
-      final String sectionName = 'client';
+      // Determine which section index to scroll to depending on the requested key.
+      final bool android = isAndroid ?? true;
+      final bool editMode = isEdit ?? false;
+      final bool tablet = isTablet ?? false;
+      final bool notSpecialist = isNotSpecialist ?? false;
+
+      int targetIndex;
+      String sectionName;
+
+      if (widgetKey == clientKey) {
+        targetIndex = _calculateClientIndex(
+          isEdit: editMode,
+          isAndroid: android,
+        );
+        sectionName = 'client';
+      } else if (widgetKey == specialistKey) {
+        targetIndex = _calculateSpecialistIndex(
+          isEdit: editMode,
+          isAndroid: android,
+          isNotSpecialist: notSpecialist,
+        );
+        sectionName = 'specialist';
+      } else if (widgetKey == servicesKey) {
+        targetIndex = _calculateServicesIndex(
+          isEdit: editMode,
+          isAndroid: android,
+          isTablet: tablet,
+          isNotSpecialist: notSpecialist,
+        );
+        sectionName = 'services';
+      } else {
+        // Fallback to client section if we don't recognize the key.
+        targetIndex = _calculateClientIndex(
+          isEdit: editMode,
+          isAndroid: android,
+        );
+        sectionName = 'client';
+      }
 
       logger.i('Scrolling to $sectionName section at index: $targetIndex');
       await itemScrollController.scrollTo(
@@ -40,9 +72,66 @@ final class NewReservationHelpers {
         curve: Curves.easeInOut,
         alignment: 0.2,
       );
+
+      // After the list has scrolled, ensure the exact widget is visible and
+      // focused if we can access its BuildContext. This helps when layout
+      // changes or when sections have variable height.
+      if (widgetKey.currentContext != null) {
+        try {
+          await Scrollable.ensureVisible(
+            widgetKey.currentContext!,
+            duration: kTransitionDuration,
+            curve: Curves.easeInOut,
+            alignment: 0.2,
+          );
+          // Attempt to move focus to the widget so keyboard/focus-aware widgets
+          // behave correctly. If the widget has no Focus, this is a no-op.
+          FocusScope.of(
+            widgetKey.currentContext!,
+          ).requestFocus(FocusScope.of(widgetKey.currentContext!).focusedChild);
+        } catch (_) {
+          // Non-fatal: ensureVisible/focus may throw if the element is not mounted
+          // by the time we call it. Swallow any errors and continue.
+        }
+      }
     } catch (e, s) {
       logger.e('Failed to scroll to widget', error: e, stackTrace: s);
     }
+  }
+
+  /// Calculates the index for the Specialist section
+  static int _calculateSpecialistIndex({
+    required bool isEdit,
+    required bool isAndroid,
+    required bool isNotSpecialist,
+  }) {
+    // Start from the client index then account for whether the specialist
+    // section is present.
+    int index = _calculateClientIndex(isEdit: isEdit, isAndroid: isAndroid);
+    if (isNotSpecialist) {
+      // Specialist section follows the client section
+      index += 1;
+    }
+    return index;
+  }
+
+  /// Calculates the index for the Services section
+  static int _calculateServicesIndex({
+    required bool isEdit,
+    required bool isAndroid,
+    required bool isTablet,
+    required bool isNotSpecialist,
+  }) {
+    // Services come after client and optionally after specialist (if present).
+    int index = _calculateClientIndex(isEdit: isEdit, isAndroid: isAndroid);
+    if (isNotSpecialist) {
+      index += 1; // specialist occupies one slot
+    }
+    // If the layout shows services (i.e., not tablet), they appear next
+    if (!isTablet) {
+      index += 1;
+    }
+    return index;
   }
 
   /// Calculates the index for the Client section
