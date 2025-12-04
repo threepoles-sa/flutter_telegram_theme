@@ -153,6 +153,7 @@
   "edit_opening_hours": "Modifier les heures de travail",
   "waiting_time": "Temps d'attente",
   "you_should_fill_this_field": "Vous devez remplir ce champ",
+  "value_must_be_at_least_1": "La valeur doit être au moins 1",
   "add_new_service": "Ajouter un nouveau service",
   "edit_service": "Modifier le service",
   "average_waiting_time": "Temps de service estimé",

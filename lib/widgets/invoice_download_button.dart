@@ -1,7 +1,6 @@
-import 'dart:io';
-
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
@@ -54,7 +53,7 @@ class _InvoiceDownloadButtonState extends State<InvoiceDownloadButton> {
     final ReservationRepository reservationRepository =
         GetIt.I<ReservationRepository>();
 
-    final Either<ApiException, File> result = await reservationRepository
+    final Either<ApiException, List<int>> result = await reservationRepository
         .downloadInvoice(widget.reservationId);
 
     if (!mounted) {
@@ -68,13 +67,13 @@ class _InvoiceDownloadButtonState extends State<InvoiceDownloadButton> {
             .tr();
         context.showErrorSnackBar(message: message);
       },
-      (File pdfFile) async {
+      (List<int> bytes) async {
         if (mounted) {
           widget.onSuccess?.call();
 
           await CustomBottomSheet.showInvoiceActions(
             context,
-            pdfFile: pdfFile,
+            pdfBytes: Uint8List.fromList(bytes),
             reservationId: widget.reservationId,
           );
         }

@@ -1,7 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -129,7 +128,20 @@ class BaseView extends StatelessWidget {
         },
         child: PopScope(
           canPop: false,
-          onPopInvoked: (bool value) {
+          onPopInvokedWithResult: (bool didPop, Object? result) {
+            // Only show exit confirmation if the pop was NOT successful (user pressed back)
+            // and the context is still valid. This prevents showing the dialog during
+            // programmatic navigation like replaceAll.
+            if (didPop) {
+              return; // Pop was successful, route is being removed programmatically
+            }
+
+            // Check if this is a real back button press by verifying the route is still active
+            final ModalRoute<dynamic>? route = ModalRoute.of(context);
+            if (route == null || !route.isCurrent) {
+              return;
+            }
+
             try {
               CustomBottomSheet.show(
                 context,

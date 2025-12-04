@@ -153,6 +153,7 @@
   "edit_opening_hours": "I-edit ang oras ng trabaho",
   "waiting_time": "Oras ng paghihintay",
   "you_should_fill_this_field": "Dapat mong punan ang field na ito",
+  "value_must_be_at_least_1": "Ang halaga ay dapat hindi bababa sa 1",
   "add_new_service": "Magdagdag ng bagong serbisyo",
   "edit_service": "I-edit ang serbisyo",
   "average_waiting_time": "Tinatayang oras ng serbisyo",

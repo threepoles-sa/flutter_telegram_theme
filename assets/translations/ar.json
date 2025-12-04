@@ -154,6 +154,7 @@
   "edit_opening_hours": "تعديل ساعات العمل",
   "waiting_time": "وقت الإنتظار",
   "you_should_fill_this_field": "يجب عليك ملء هذا الحقل",
+  "value_must_be_at_least_1": "يجب أن تكون القيمة لا تقل عن 1",
   "add_new_service": "أضف خدمة جديدة",
   "edit_service": "تعديل الخدمة",
   "average_waiting_time": "وقت الخدمة المقدر",

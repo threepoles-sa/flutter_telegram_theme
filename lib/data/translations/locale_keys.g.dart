@@ -158,6 +158,7 @@ abstract class  LocaleKeys {
   static const edit_opening_hours = 'edit_opening_hours';
   static const waiting_time = 'waiting_time';
   static const you_should_fill_this_field = 'you_should_fill_this_field';
+  static const value_must_be_at_least_1 = 'value_must_be_at_least_1';
   static const add_new_service = 'add_new_service';
   static const edit_service = 'edit_service';
   static const average_waiting_time = 'average_waiting_time';

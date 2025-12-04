@@ -1124,35 +1124,39 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 return Row(
                                   spacing: 16,
                                   children: <Widget>[
-                                    // Import from contacts button
-                                    Expanded(
-                                      child: ElevatedButton.icon(
-                                        style: kElevatedOutlinedButtonTheme,
-                                        icon: const Icon(Icons.import_contacts),
-                                        label: Row(
-                                          spacing: 8,
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: <Widget>[
-                                            Flexible(
-                                              child: Text(
-                                                LocaleKeys.select_from_contacts
-                                                    .tr(),
-                                                softWrap: true,
-                                                textAlign: TextAlign.center,
-                                                maxLines: 2,
+                                    // Import from contacts button (hidden on web)
+                                    if (!kIsWeb)
+                                      Expanded(
+                                        child: ElevatedButton.icon(
+                                          style: kElevatedOutlinedButtonTheme,
+                                          icon: const Icon(
+                                            Icons.import_contacts,
+                                          ),
+                                          label: Row(
+                                            spacing: 8,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              Flexible(
+                                                child: Text(
+                                                  LocaleKeys
+                                                      .select_from_contacts
+                                                      .tr(),
+                                                  softWrap: true,
+                                                  textAlign: TextAlign.center,
+                                                  maxLines: 2,
+                                                ),
                                               ),
-                                            ),
-                                          ],
+                                            ],
+                                          ),
+                                          onPressed: () async =>
+                                              importFromContacts(
+                                                context,
+                                                selectedCountrySettings
+                                                        ?.maxLength ??
+                                                    0,
+                                              ),
                                         ),
-                                        onPressed: () async =>
-                                            importFromContacts(
-                                              context,
-                                              selectedCountrySettings
-                                                      ?.maxLength ??
-                                                  0,
-                                            ),
                                       ),
-                                    ),
 
                                     // Confirm button
                                     Expanded(
