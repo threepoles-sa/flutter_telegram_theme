@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
+import 'package:dynamic_page/dynamic_page.dart' as dp;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/foundation.dart';
@@ -27,9 +28,8 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:salon_template/modules/whats_new/whats_new_view.dart';
 import 'package:salon_template/modules/whats_new/repos/whats_new_repository.dart';
-import 'package:dynamic_page/dynamic_page.dart' as dp;
+import 'package:salon_template/modules/whats_new/whats_new_view.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/services/app_update_service.dart';
@@ -439,6 +439,13 @@ class _IntroViewState extends State<IntroView>
     required EventSender eventSender,
     required AppServicesImplementation? appServices,
   }) async {
+    // Check if routeTo is the intro screen itself (e.g., from browser back button)
+    // In this case, treat it as if there's no routeTo and navigate based on auth state
+    final bool isIntroRoute =
+        widget.routeTo == null ||
+        widget.routeTo == DeepLinks.introScreen ||
+        widget.routeTo!.contains('intro_screen');
+
     if (appServices?.salon != null && appServices?.user == null) {
       // If we have a salon but no user, push to switch account page
       eventSender.addRouteToEvent(
@@ -451,7 +458,7 @@ class _IntroViewState extends State<IntroView>
       if (!context.mounted) return;
 
       context.appRouter.replace(const SwitchAccountRoute());
-    } else if (widget.routeTo != null) {
+    } else if (widget.routeTo != null && !isIntroRoute) {
       await routeToNextScreen(
         routeToOnboarding: false,
         isUserLoggedIn: appServices?.user != null,
@@ -466,24 +473,34 @@ class _IntroViewState extends State<IntroView>
     required EventSender eventSender,
     required AppServicesImplementation? appServices,
   }) async {
-    final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
-    final AppSettings appSettings = userSettingsCubit.state.appSettings;
     final User? user = appServices?.user;
 
+    // If user is not logged in, redirect to login instead of home
+    if (user == null) {
+      if (!context.mounted) return;
+      context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+        const LoginRoute(),
+      ]);
+      return;
+    }
+
+    final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
+    final AppSettings appSettings = userSettingsCubit.state.appSettings;
+
     // Show password sheet if the user doesn't have a password
-    if (!(user?.hasPassword ?? true) && !appSettings.isPasswordSheetShown) {
+    if (!user.hasPassword && !appSettings.isPasswordSheetShown) {
       await GetIt.I<AppServices>().updateAppSettings(
-        appSettings.copyWith(isPasswordSheetShown: user?.hasPassword ?? false),
+        appSettings.copyWith(isPasswordSheetShown: user.hasPassword),
       );
     }
 
     eventSender.addRouteToEvent(
       NavigationBarRoute.name,
       properties: <String, dynamic>{
-        AppStrings.userId: user?.id ?? '',
+        AppStrings.userId: user.id ?? '',
         AppStrings.salonId: appServices?.salon?.id ?? '',
         AppStrings.salonName: appServices?.salon?.name ?? '',
-        AppStrings.userName: user?.name ?? '',
+        AppStrings.userName: user.name,
       },
     );
 
@@ -750,10 +767,42 @@ class _IntroViewState extends State<IntroView>
     try {
       CountryHelper.getCountryCode();
 
-      // Skip initialization if services are already registered
+      // Handle case when services are already registered (e.g., browser back after logout)
       if (GetIt.I.isRegistered<AppServices>() &&
           GetIt.I.isRegistered<ApiBaseHelper>() &&
           GetIt.I.isRegistered<CacheBase>()) {
+        final AppServices appServices = GetIt.I<AppServices>();
+
+        // If user is logged out, redirect to login
+        if (appServices.user == null && appServices.salon == null) {
+          if (context.mounted) {
+            context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+              const LoginRoute(),
+            ]);
+          }
+          return;
+        }
+
+        // If user is logged in, redirect to home
+        if (appServices.user != null) {
+          if (context.mounted) {
+            context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+              NavigationBarRoute(),
+            ]);
+          }
+          return;
+        }
+
+        // If only salon exists (switch account scenario)
+        if (appServices.salon != null) {
+          if (context.mounted) {
+            context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+              const SwitchAccountRoute(),
+            ]);
+          }
+          return;
+        }
+
         return;
       }
 

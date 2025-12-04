@@ -16,20 +16,18 @@ extension ResponsiveX on BuildContext {
   /// Is the current device a desktop?
   bool get isDesktop => ResponsiveBreakpoints.of(this).isDesktop;
 
+  /// Is the current device larger than tablet? (desktop, 4K, etc.)
+  bool get isLargerThanTablet =>
+      ResponsiveBreakpoints.of(this).largerThan(TABLET);
+
   double get smallTitleSize {
     final double defaultValue = textTheme.bodySmall?.fontSize ?? 15;
     return ResponsiveValue<double>(
       this,
       defaultValue: defaultValue,
       conditionalValues: <Condition<double>>[
-        Condition<double>.smallerThan(
-          name: MOBILE,
-          value: defaultValue,
-        ),
-        Condition<double>.largerThan(
-          name: TABLET,
-          value: defaultValue + 10,
-        ),
+        Condition<double>.smallerThan(name: MOBILE, value: defaultValue),
+        Condition<double>.largerThan(name: TABLET, value: defaultValue + 10),
       ],
     ).value;
   }
@@ -40,14 +38,8 @@ extension ResponsiveX on BuildContext {
       this,
       defaultValue: defaultValue,
       conditionalValues: <Condition<double>>[
-        Condition<double>.smallerThan(
-          name: MOBILE,
-          value: defaultValue,
-        ),
-        Condition<double>.largerThan(
-          name: TABLET,
-          value: defaultValue + 10,
-        ),
+        Condition<double>.smallerThan(name: MOBILE, value: defaultValue),
+        Condition<double>.largerThan(name: TABLET, value: defaultValue + 10),
       ],
     ).value;
   }
@@ -58,14 +50,8 @@ extension ResponsiveX on BuildContext {
       this,
       defaultValue: defaultValue,
       conditionalValues: <Condition<double>>[
-        Condition<double>.smallerThan(
-          name: MOBILE,
-          value: defaultValue,
-        ),
-        Condition<double>.largerThan(
-          name: TABLET,
-          value: defaultValue + 10,
-        ),
+        Condition<double>.smallerThan(name: MOBILE, value: defaultValue),
+        Condition<double>.largerThan(name: TABLET, value: defaultValue + 10),
       ],
     ).value;
   }
