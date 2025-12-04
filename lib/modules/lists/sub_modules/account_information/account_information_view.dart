@@ -26,6 +26,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/password_requirements_widget.dart';
+import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -1934,7 +1935,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
               ),
             ),
           ),
-        ),
+        ).webMax(),
       ),
     );
   }
