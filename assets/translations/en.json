@@ -152,6 +152,7 @@
   "edit_opening_hours": "Edit working hours",
   "waiting_time": "Waiting time",
   "you_should_fill_this_field": "You should fill in this field",
+  "value_must_be_at_least_1": "Value must be at least 1",
   "add_new_service": "Add new service",
   "edit_service": "Edit service",
   "average_waiting_time": "Estimated servicing time",

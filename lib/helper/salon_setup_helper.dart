@@ -23,6 +23,7 @@ final class SalonSetupHelper {
     VoidCallback? onSetupCompleted,
     List<User>? availableUsers,
     List<Service>? availableServices,
+    bool isServiceFirst = false,
   }) async => CustomBottomSheet.show(
     context,
     isDismissible: false,
@@ -40,6 +41,7 @@ final class SalonSetupHelper {
       onSetupCompleted: onSetupCompleted,
       availableServices: availableServices,
       availableUsers: availableUsers,
+      isServiceFirst: isServiceFirst,
     ),
   );
 
@@ -70,6 +72,7 @@ final class SalonSetupHelper {
                 onSetupCompleted: onStartSetup,
                 availableUsers: availableUsers,
                 availableServices: availableServices,
+                isServiceFirst: availableUsers.isNotBlank,
               );
 
               onStartSetup?.call();

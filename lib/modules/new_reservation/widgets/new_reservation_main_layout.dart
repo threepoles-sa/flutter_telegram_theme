@@ -155,7 +155,6 @@ class NewReservationMainLayout extends StatelessWidget {
 
     // Client
     Padding(
-      key: clientKey,
       padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
       child: BlocBuilder<NewReservationCubit, NewReservationState>(
         buildWhen:
@@ -172,6 +171,7 @@ class NewReservationMainLayout extends StatelessWidget {
                 context.read<NewReservationCubit>().updateClintAvailability();
               },
               child: InfoCard(
+                key: clientKey,
                 title: Row(
                   spacing: 8,
                   children: <Widget>[
@@ -258,10 +258,10 @@ class NewReservationMainLayout extends StatelessWidget {
     // Specialist selection
     if (user.role.isNotSpecialist)
       Padding(
-        key: specialistKey,
         padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
         child: InfoCard(
           title: RichText(
+            key: specialistKey,
             text: TextSpan(
               text: LocaleKeys.select_specialist.tr(),
               style: textTheme.titleMedium?.copyWith(color: kBlackColor),
@@ -362,7 +362,6 @@ class NewReservationMainLayout extends StatelessWidget {
     // Services picker
     if (!isTablet)
       Padding(
-        key: servicesKey,
         padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
         child: BlocBuilder<NewReservationCubit, NewReservationState>(
           buildWhen:
@@ -385,6 +384,7 @@ class NewReservationMainLayout extends StatelessWidget {
             ];
 
             return InfoCard(
+              key: servicesKey,
               bodyPadding: EdgeInsets.zero,
               title: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -590,6 +590,7 @@ class NewReservationMainLayout extends StatelessWidget {
                                           availableServices:
                                               state.availableServices,
                                           availableUsers: state.availableUsers,
+                                          isServiceFirst: true,
                                         ),
                                   icon: const Icon(Icons.content_cut_rounded),
                                   label: Text(LocaleKeys.add_services.tr()),

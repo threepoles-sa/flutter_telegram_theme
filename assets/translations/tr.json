@@ -152,6 +152,7 @@
   "edit_opening_hours": "Çalışma saatlerini düzenle",
   "waiting_time": "Bekleme süresi",
   "you_should_fill_this_field": "Bu alanı doldurmalısınız",
+  "value_must_be_at_least_1": "Değer en az 1 olmalıdır",
   "add_new_service": "Yeni hizmet ekle",
   "edit_service": "Hizmeti düzenle",
   "average_waiting_time": "Tahmini hizmet süresi",
