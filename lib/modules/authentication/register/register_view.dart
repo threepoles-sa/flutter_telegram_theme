@@ -20,19 +20,20 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
-import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/invitation_code_section.dart';
 import 'package:salon_template/widgets/password_requirements_widget.dart';
+import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
+import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
 @RoutePage()
@@ -269,18 +270,19 @@ class _RegisterViewState extends State<RegisterView> {
                                           if (pickedFile != null) {
                                             // Skip compression on web - it uses path_provider which doesn't work
                                             if (!kIsWeb) {
-                                              final PlatformFile? compressedImage = await DeviceHelper.compressImage(
-                                                imageFile: pickedFile.xFile,
-                                                quality: 60,
-                                              );
-                                              pickedFile = compressedImage ?? pickedFile;
+                                              final PlatformFile?
+                                              compressedImage =
+                                                  await DeviceHelper.compressImage(
+                                                    imageFile: pickedFile.xFile,
+                                                    quality: 60,
+                                                  );
+                                              pickedFile =
+                                                  compressedImage ?? pickedFile;
                                             }
                                             if (context.mounted) {
                                               context
                                                   .read<RegisterCubit>()
-                                                  .salonLogoChanged(
-                                                    pickedFile,
-                                                  );
+                                                  .salonLogoChanged(pickedFile);
                                             }
                                           }
                                         },
@@ -990,7 +992,7 @@ class _RegisterViewState extends State<RegisterView> {
             ),
           ),
         ),
-      ),
+      ).webMax(),
     );
   }
 }
