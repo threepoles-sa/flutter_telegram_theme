@@ -66,48 +66,6 @@ final class NewReservationHelpers {
     return index;
   }
 
-  /// Calculates the index for the Specialist section
-  static int? _calculateSpecialistIndex({
-    required bool isEdit,
-    required bool isAndroid,
-    required bool isNotSpecialist,
-  }) {
-    if (!isNotSpecialist) {
-      return null; // Specialist section is not shown for specialists
-    }
-
-    int index = _calculateClientIndex(isEdit: isEdit, isAndroid: isAndroid);
-
-    // Client section comes before Specialist
-    index++;
-
-    return index;
-  }
-
-  /// Calculates the index for the Services section
-  static int? _calculateServicesIndex({
-    required bool isEdit,
-    required bool isAndroid,
-    required bool isTablet,
-    required bool isNotSpecialist,
-  }) {
-    if (isTablet) {
-      return null; // Services section is not in the list for tablets (it's in sidebar)
-    }
-
-    int index = _calculateClientIndex(isEdit: isEdit, isAndroid: isAndroid);
-
-    // Client section comes before Services
-    index++;
-
-    // Specialist section comes before Services (if shown)
-    if (isNotSpecialist) {
-      index++;
-    }
-
-    return index;
-  }
-
   static Future<void> handleConfirmedReservation({
     required BuildContext context,
     required NewReservationCubit cubit,

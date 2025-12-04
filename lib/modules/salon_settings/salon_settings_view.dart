@@ -669,11 +669,15 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                           FilteringTextInputFormatter
                                               .digitsOnly,
                                         ],
-                                        onChanged: (String v) {
-                                          final int val = int.tryParse(v) ?? 0;
-                                          context
-                                              .read<SalonSettingsCubit>()
-                                              .updateUserCancellationHours(val);
+                                        validator: (String? v) {
+                                          final int val =
+                                              int.tryParse(v ?? '') ?? 0;
+                                          if (val < 1) {
+                                            return LocaleKeys
+                                                .value_must_be_at_least_1
+                                                .tr();
+                                          }
+                                          return null;
                                         },
                                         style: textTheme.bodyLarge?.copyWith(
                                           color: kBlackColor900,
@@ -695,11 +699,15 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                           FilteringTextInputFormatter
                                               .digitsOnly,
                                         ],
-                                        onChanged: (String v) {
-                                          final int val = int.tryParse(v) ?? 0;
-                                          context
-                                              .read<SalonSettingsCubit>()
-                                              .updateAutoBanTimes(val);
+                                        validator: (String? v) {
+                                          final int val =
+                                              int.tryParse(v ?? '') ?? 0;
+                                          if (val < 1) {
+                                            return LocaleKeys
+                                                .value_must_be_at_least_1
+                                                .tr();
+                                          }
+                                          return null;
                                         },
                                         style: textTheme.bodyLarge?.copyWith(
                                           color: kBlackColor900,
@@ -720,11 +728,15 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                           FilteringTextInputFormatter
                                               .digitsOnly,
                                         ],
-                                        onChanged: (String v) {
-                                          final int val = int.tryParse(v) ?? 0;
-                                          context
-                                              .read<SalonSettingsCubit>()
-                                              .updateAutoBanDays(val);
+                                        validator: (String? v) {
+                                          final int val =
+                                              int.tryParse(v ?? '') ?? 0;
+                                          if (val < 1) {
+                                            return LocaleKeys
+                                                .value_must_be_at_least_1
+                                                .tr();
+                                          }
+                                          return null;
                                         },
                                         style: textTheme.bodyLarge?.copyWith(
                                           color: kBlackColor900,
@@ -797,11 +809,15 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                     inputFormatters: <TextInputFormatter>[
                                       FilteringTextInputFormatter.digitsOnly,
                                     ],
-                                    onChanged: (String v) {
-                                      final int val = int.tryParse(v) ?? 0;
-                                      context
-                                          .read<SalonSettingsCubit>()
-                                          .updateAvailabilitySlotDuration(val);
+                                    validator: (String? v) {
+                                      final int val =
+                                          int.tryParse(v ?? '') ?? 0;
+                                      if (val < 1) {
+                                        return LocaleKeys
+                                            .value_must_be_at_least_1
+                                            .tr();
+                                      }
+                                      return null;
                                     },
                                     style: textTheme.bodyLarge?.copyWith(
                                       color: kBlackColor900,
@@ -918,6 +934,10 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                           isLoading: state.requestStatus.isLoading,
                           onLoadingText: LocaleKeys.saving_changes.tr(),
                           onPressed: () async {
+                            if (state.requestStatus.isLoading) {
+                              return;
+                            }
+
                             if (isFunctionActionAccessible()) {
                               // Check if there are any changes to save
                               if (!state.isThereAnyChanges) {

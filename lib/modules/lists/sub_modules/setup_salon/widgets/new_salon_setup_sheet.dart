@@ -132,10 +132,12 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
 
     // Update next button state for 4-page structure
     // Page 1 (specialist preview) and Page 3 (service preview) should enable the button
-    final bool firstModuleDone =
-        widget.isServiceFirst ? _hasAddedService : _hasAddedSpecialist;
-    final bool secondModuleDone =
-        widget.isServiceFirst ? _hasAddedSpecialist : _hasAddedService;
+    final bool firstModuleDone = widget.isServiceFirst
+        ? _hasAddedService
+        : _hasAddedSpecialist;
+    final bool secondModuleDone = widget.isServiceFirst
+        ? _hasAddedSpecialist
+        : _hasAddedService;
 
     final bool canProceed =
         (_currentPage == 1 && firstModuleDone) ||
@@ -429,11 +431,11 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                             Text(
                               _currentPage <= 1
                                   ? (widget.isServiceFirst
-                                      ? LocaleKeys.services.tr()
-                                      : LocaleKeys.team.tr())
+                                        ? LocaleKeys.services.tr()
+                                        : LocaleKeys.team.tr())
                                   : (widget.isServiceFirst
-                                      ? LocaleKeys.team.tr()
-                                      : LocaleKeys.services.tr()),
+                                        ? LocaleKeys.team.tr()
+                                        : LocaleKeys.services.tr()),
                               textAlign: TextAlign.center,
                               style: context.appTheme.textTheme.titleMedium
                                   ?.copyWith(
@@ -469,17 +471,18 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                       scale: _pulseAnimation,
                       child: ElevatedButton(
                         statesController: _nextButtonStatesController,
-                        onPressed: (_currentPage < 2 &&
+                        onPressed:
+                            (_currentPage < 2 &&
                                 (widget.isServiceFirst
                                     ? _hasAddedService
                                     : _hasAddedSpecialist))
                             ? _nextPage
                             : (_currentPage < 4 &&
-                                    (widget.isServiceFirst
-                                        ? _hasAddedSpecialist
-                                        : _hasAddedService))
-                                ? _completeSetup
-                                : null,
+                                  (widget.isServiceFirst
+                                      ? _hasAddedSpecialist
+                                      : _hasAddedService))
+                            ? _completeSetup
+                            : null,
                         child: Row(
                           spacing: 4,
                           mainAxisSize: MainAxisSize.min,
@@ -487,8 +490,8 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                             Text(
                               _currentPage == 1
                                   ? (widget.isServiceFirst
-                                      ? LocaleKeys.team.tr()
-                                      : LocaleKeys.services.tr())
+                                        ? LocaleKeys.team.tr()
+                                        : LocaleKeys.services.tr())
                                   : LocaleKeys.complete.tr().capitalizeFirst,
                               style: const TextStyle(
                                 fontSize: 12,
