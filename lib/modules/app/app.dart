@@ -20,6 +20,18 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 import 'package:world_countries/world_countries.dart';
 
+/// Custom ScrollBehavior to hide scrollbars globally for cleaner web UX.
+class NoScrollbarScrollBehavior extends MaterialScrollBehavior {
+  const NoScrollbarScrollBehavior();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => child;
+}
+
 /// The Widget that configures your application.
 class MyApp extends StatefulWidget {
   final AppRouter appRouter;
@@ -148,43 +160,49 @@ class _MyAppState extends State<MyApp> {
           deepLinkBuilder: (PlatformDeepLink deepLink) =>
               DeeplinkHandler.handleDeeplink(deepLink),
         ),
+        scrollBehavior: const NoScrollbarScrollBehavior(),
         builder: (BuildContext context, Widget? child) => Container(
           color: Theme.of(context).scaffoldBackgroundColor,
           child: ResponsiveBreakpoints.builder(
-            child: MaxWidthBox(
-              maxWidth: 1920,
-              child: Builder(
-                builder: (BuildContext context) => ResponsiveScaledBox(
-                  width: ResponsiveValue<double?>(
-                    context,
-                    conditionalValues: <Condition<double?>>[
-                      const Condition<double?>.equals(name: MOBILE, value: 450),
-                      const Condition<double?>.between(
-                        start: 451,
-                        end: 800,
-                        value: 800,
-                      ),
-                      const Condition<double?>.between(
-                        start: 801,
-                        end: 1200,
-                        value: 1200,
-                      ),
-                      const Condition<double?>.between(
-                        start: 1201,
-                        end: 1920,
-                        value: 1920,
-                      ),
-                      const Condition<double?>.largerThan(
-                        name: '4K',
-                        value: 1920,
-                      ),
-                    ],
-                  ).value,
-                  child: BouncingScrollWrapper.builder(
-                    context,
-                    child!,
-                    dragWithMouse: kIsWeb ? true : false,
+            child: Builder(
+              builder: (BuildContext context) => ResponsiveScaledBox(
+                width: ResponsiveValue<double?>(
+                  context,
+                  conditionalValues: <Condition<double?>>[
+                    const Condition<double?>.equals(name: MOBILE, value: 450),
+                    const Condition<double?>.between(
+                      start: 451,
+                      end: 800,
+                      value: 800,
+                    ),
+                    const Condition<double?>.between(
+                      start: 801,
+                      end: 1200,
+                      value: 1200,
+                    ),
+                    const Condition<double?>.between(
+                      start: 1201,
+                      end: 1602,
+                      value: 1602,
+                    ),
+                    const Condition<double?>.between(
+                      start: 1603,
+                      end: 1920,
+                      value: 1920,
+                    ),
+                    const Condition<double?>.largerThan(
+                      name: '4K',
+                      value: 1920,
+                    ),
+                  ],
+                ).value,
+                child: BouncingScrollWrapper.builder(
+                  context,
+                  ScrollConfiguration(
+                    behavior: const NoScrollbarScrollBehavior(),
+                    child: child!,
                   ),
+                  dragWithMouse: kIsWeb,
                 ),
               ),
             ),
