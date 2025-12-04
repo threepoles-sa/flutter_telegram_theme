@@ -5,7 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
-import 'package:salon_template/modules/navigation_bar/custom_navbar_widget.dart';
+import 'package:salon_template/modules/navigation_bar/widgets/adaptive_navigation_scaffold.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 @RoutePage()
@@ -66,20 +66,16 @@ class _NavigationBarViewState extends State<NavigationBarView> {
               onPopInvoked: (bool value) => context
                   .read<NavigationCubit>()
                   .onPop(context: context, page: tabsRouter.pageCount),
-              child: Scaffold(
-                body: child,
-                bottomNavigationBar:
-                    BlocBuilder<NavigationCubit, NavigationState>(
-                      builder: (BuildContext context, NavigationState state) =>
-                          CustomSalonNavBarWidget(
-                            salon: state.salon,
-                            user: state.user,
-                            currentIndex: index > 1 ? index + 1 : index,
-                            pageController: tabsRouter,
-                            onChanged: (int newIndex) => context
-                                .read<NavigationCubit>()
-                                .changePage(newIndex),
-                          ),
+              child: BlocBuilder<NavigationCubit, NavigationState>(
+                builder: (BuildContext context, NavigationState state) =>
+                    AdaptiveNavigationScaffold(
+                      body: child,
+                      currentIndex: index > 1 ? index + 1 : index,
+                      pageController: tabsRouter,
+                      user: state.user,
+                      salon: state.salon,
+                      onIndexChanged: (int newIndex) =>
+                          context.read<NavigationCubit>().changePage(newIndex),
                     ),
               ),
             );

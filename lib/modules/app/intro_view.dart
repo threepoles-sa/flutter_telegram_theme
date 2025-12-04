@@ -478,7 +478,9 @@ class _IntroViewState extends State<IntroView>
     // If user is not logged in, redirect to login instead of home
     if (user == null) {
       if (!context.mounted) return;
-      context.appRouter.replaceAll([const LoginRoute()]);
+      context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+        const LoginRoute(),
+      ]);
       return;
     }
 
@@ -774,7 +776,9 @@ class _IntroViewState extends State<IntroView>
         // If user is logged out, redirect to login
         if (appServices.user == null && appServices.salon == null) {
           if (context.mounted) {
-            context.appRouter.replaceAll([const LoginRoute()]);
+            context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+              const LoginRoute(),
+            ]);
           }
           return;
         }
@@ -782,7 +786,9 @@ class _IntroViewState extends State<IntroView>
         // If user is logged in, redirect to home
         if (appServices.user != null) {
           if (context.mounted) {
-            context.appRouter.replaceAll([NavigationBarRoute()]);
+            context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+              NavigationBarRoute(),
+            ]);
           }
           return;
         }
@@ -790,7 +796,9 @@ class _IntroViewState extends State<IntroView>
         // If only salon exists (switch account scenario)
         if (appServices.salon != null) {
           if (context.mounted) {
-            context.appRouter.replaceAll([const SwitchAccountRoute()]);
+            context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+              const SwitchAccountRoute(),
+            ]);
           }
           return;
         }
