@@ -20,6 +20,9 @@ extension ResponsiveX on BuildContext {
   bool get isLargerThanTablet =>
       ResponsiveBreakpoints.of(this).largerThan(TABLET);
 
+  /// Is the current device 4K or larger? (>1920px)
+  bool get is4K => ResponsiveBreakpoints.of(this).largerThan(DESKTOP);
+
   double get smallTitleSize {
     final double defaultValue = textTheme.bodySmall?.fontSize ?? 15;
     return ResponsiveValue<double>(
