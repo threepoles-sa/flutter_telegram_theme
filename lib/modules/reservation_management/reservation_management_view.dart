@@ -32,7 +32,6 @@ import 'package:salon_template/modules/reservation_management/cubit/reservation_
 import 'package:salon_template/modules/reservation_management/widgets/reservation_calendar_legend.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_calendar_view.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_three_days_view.dart';
-import 'package:salon_template/modules/reservation_management/widgets/reservation_week_view.dart';
 import 'package:salon_template/modules/reservation_management/widgets/view_mode_tab_bar.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -331,9 +330,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                               ),
                             );
                           },
-                      child:
-                          (state.viewMode == ReservationViewMode.week ||
-                              state.viewMode == ReservationViewMode.threeDays)
+                      child: (state.viewMode == ReservationViewMode.threeDays)
                           ? FloatingActionButton(
                               key: const ValueKey('fab_visible'),
                               mini: true,
@@ -728,17 +725,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
       // Generate context dates based on current view mode
       final List<DateTime> contextDates;
       switch (state.viewMode) {
-        case ReservationViewMode.week:
-          // Week view: provide the current week
-          final int weeksDiff = state.weekPageIndex - 52;
-          final DateTime weekStart = _getWeekStart(
-            DateTime.now(),
-          ).add(Duration(days: weeksDiff * 7));
-          contextDates = List.generate(
-            7,
-            (int index) => weekStart.add(Duration(days: index)),
-          );
-          break;
         case ReservationViewMode.threeDays:
           // 3-day view: provide the current 3-day block.
           // Pages represent 3-day blocks; adjust offset accordingly.
@@ -798,11 +784,11 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
             _previousScale = 1.0;
           },
           onScaleUpdate: (ScaleUpdateDetails details) {
-            // Zoom in to week view (pinch out)
+            // Zoom in to three-days view (pinch out)
             if (details.scale > _previousScale && details.scale > 1.3) {
               _previousScale = 1.0;
               context.read<ReservationManagementCubit>().setViewMode(
-                ReservationViewMode.week,
+                ReservationViewMode.threeDays,
               );
             }
           },
@@ -832,56 +818,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                         .setMonthPageIndex(index),
                     onDayTap: onDayTap,
                   ),
-                ),
-              ),
-            ],
-          ),
-        );
-
-      case ReservationViewMode.week:
-        return GestureDetector(
-          key: const ValueKey('week_view_gesture_detector'),
-          onScaleStart: (ScaleStartDetails details) {
-            _previousScale = 1.0;
-          },
-          onScaleUpdate: (ScaleUpdateDetails details) {
-            // Zoom out to month view (pinch in)
-            if (details.scale < _previousScale && details.scale < 0.7) {
-              _previousScale = 1.0;
-              context.read<ReservationManagementCubit>().setViewMode(
-                ReservationViewMode.month,
-              );
-            }
-          },
-          onScaleEnd: (ScaleEndDetails details) {
-            _previousScale = 1.0;
-          },
-          child: Column(
-            key: const ValueKey('week_view'),
-            children: <Widget>[
-              if (state.isLegendVisible)
-                ReservationCalendarLegend(
-                  onDismiss: () {
-                    context.read<ReservationManagementCubit>().setLegendVisible(
-                      false,
-                    );
-                  },
-                ),
-              Expanded(
-                child: ReservationWeekView(
-                  reservations: state.reservations.data,
-                  specialists: state.specialists,
-                  initialPage: state.weekPageIndex,
-                  onPageChanged: (int index) => context
-                      .read<ReservationManagementCubit>()
-                      .setWeekPageIndex(index),
-                  onDayTap: onDayTap,
-                  isExpanded: _isTimelineExpanded,
-                  onExpandChanged: (bool isExpanded) {
-                    setState(() {
-                      _isTimelineExpanded = isExpanded;
-                    });
-                  },
                 ),
               ),
             ],

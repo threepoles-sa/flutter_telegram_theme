@@ -1,6 +1,6 @@
 part of 'reservation_management_cubit.dart';
 
-enum ReservationViewMode { list, threeDays, week, month }
+enum ReservationViewMode { list, threeDays, month }
 
 class ReservationManagementState extends Equatable {
   final QueryList<Reservation> reservations;
@@ -14,7 +14,6 @@ class ReservationManagementState extends Equatable {
   final ReservationViewMode viewMode;
   final bool isLegendVisible;
   final int monthPageIndex;
-  final int weekPageIndex;
   final int threeDaysPageIndex;
   final DateTime? expandedDay;
   final List<DateTime>? expandedDayContext;
@@ -37,7 +36,6 @@ class ReservationManagementState extends Equatable {
     // generated months list (previous year months [0..11], current year [12..23], next year [24..35]).
     // Current month index = 12 + (currentMonth - 1)
     int? monthPageIndex,
-    this.weekPageIndex = 52,
     this.threeDaysPageIndex = 365,
     this.expandedDay,
     this.expandedDayContext,
@@ -55,7 +53,6 @@ class ReservationManagementState extends Equatable {
     ReservationViewMode? viewMode,
     bool? isLegendVisible,
     int? monthPageIndex,
-    int? weekPageIndex,
     int? threeDaysPageIndex,
     DateTime? expandedDay,
     List<DateTime>? expandedDayContext,
@@ -72,7 +69,6 @@ class ReservationManagementState extends Equatable {
     viewMode: viewMode ?? this.viewMode,
     isLegendVisible: isLegendVisible ?? this.isLegendVisible,
     monthPageIndex: monthPageIndex ?? this.monthPageIndex,
-    weekPageIndex: weekPageIndex ?? this.weekPageIndex,
     threeDaysPageIndex: threeDaysPageIndex ?? this.threeDaysPageIndex,
     expandedDay: clearExpandedDay ? null : (expandedDay ?? this.expandedDay),
     expandedDayContext: clearExpandedDay
@@ -97,7 +93,6 @@ class ReservationManagementState extends Equatable {
     viewMode,
     isLegendVisible,
     monthPageIndex,
-    weekPageIndex,
     threeDaysPageIndex,
     expandedDay,
     expandedDayContext,

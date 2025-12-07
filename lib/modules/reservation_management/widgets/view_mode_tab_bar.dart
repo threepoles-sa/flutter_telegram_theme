@@ -27,13 +27,10 @@ class ViewModeTabBar extends StatelessWidget {
           '3 ${LocaleKeys.days.tr()}',
         ),
 
-        // 2 - Week view
-        _buildTabButton(context, 2, Icons.view_week, LocaleKeys.week.tr()),
-
-        // 3 - Month view
+        // 2 - Month view
         _buildTabButton(
           context,
-          3,
+          2,
           Icons.calendar_month,
           LocaleKeys.month.tr(),
         ),
@@ -54,7 +51,7 @@ class ViewModeTabBar extends StatelessWidget {
     final Color borderColor = isSelected
         ? Colors.transparent
         : kLighterGrayColor;
-    final Color iconTextColor = isSelected ? kWhiteColor : kBlackColor900;
+    final Color iconTextColor = isSelected ? kBlackColor : kBlackColor900;
     final FontWeight fontWeight = isSelected
         ? FontWeight.w600
         : FontWeight.normal;

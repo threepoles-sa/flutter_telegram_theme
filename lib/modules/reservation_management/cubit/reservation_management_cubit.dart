@@ -81,9 +81,6 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   void setMonthPageIndex(int index) =>
       emit(state.copyWith(monthPageIndex: index));
 
-  /// Persist week page index
-  void setWeekPageIndex(int index) =>
-      emit(state.copyWith(weekPageIndex: index));
 
   /// Persist three-days page index
   void setThreeDaysPageIndex(int index) =>
