@@ -14,6 +14,8 @@ class ReservationWeekView extends StatefulWidget {
   final Function(DateTime date, List<Reservation> dayReservations) onDayTap;
   final int? initialPage;
   final ValueChanged<int>? onPageChanged;
+  final bool isExpanded;
+  final Function(bool isExpanded)? onExpandChanged;
 
   const ReservationWeekView({
     required this.reservations,
@@ -21,6 +23,8 @@ class ReservationWeekView extends StatefulWidget {
     required this.onDayTap,
     this.initialPage,
     this.onPageChanged,
+    this.isExpanded = false,
+    this.onExpandChanged,
     super.key,
   });
 
@@ -77,11 +81,14 @@ class _ReservationWeekViewState extends State<ReservationWeekView> {
     );
 
     return ReservationTimelineWidget(
+      key: ValueKey('week_timeline_${weekStart.toIso8601String()}'),
       dates: dates,
       allReservations: widget.reservations,
       onDayTap: widget.onDayTap,
+      onExpandChanged: widget.onExpandChanged,
       hourHeight: 60.0,
       timeColumnWidth: 60.0,
+      isExpanded: widget.isExpanded,
     );
   }
 
