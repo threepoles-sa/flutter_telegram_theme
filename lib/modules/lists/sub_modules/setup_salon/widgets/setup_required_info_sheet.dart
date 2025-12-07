@@ -147,7 +147,7 @@ class SetupRequiredInfoSheet extends StatelessWidget {
                 IndicatorButton(
                   text: LocaleKeys.start_setup.tr(),
                   onPressed: () {
-                    Navigator.of(context).pop();
+                    Navigator.of(context).maybePop();
                     onStartSetup?.call();
                   },
                   isLoading: false,
@@ -157,7 +157,7 @@ class SetupRequiredInfoSheet extends StatelessWidget {
                 // Not now button
                 TextButton(
                   onPressed: () {
-                    Navigator.of(context).pop();
+                    Navigator.of(context).maybePop();
                     onDismiss?.call();
                   },
                   child: Text(
