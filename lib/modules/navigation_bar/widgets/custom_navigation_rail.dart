@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
@@ -62,13 +63,14 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
       salon = widget.salon;
     }
     if (widget.currentIndex != oldWidget.currentIndex) {
-      setState(() {
-        _currentIndex = widget.currentIndex;
-      });
+      _currentIndex = widget.currentIndex;
     }
   }
 
   void _updateIndex(int index) {
+    setState(() {
+      _currentIndex = index;
+    });
     widget.onIndexChanged(index);
     widget.pageController.setActiveIndex(index > 1 ? index - 1 : index);
   }
@@ -100,6 +102,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
   Widget build(BuildContext context) {
     final StackRouter appRouter = context.appRouter;
     final bool isRtl = context.isRtl;
+    final bool isExtended = context.is4K;
 
     return Container(
       decoration: BoxDecoration(
@@ -116,9 +119,12 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
       child: NavigationRail(
         backgroundColor: kWhiteColor,
         selectedIndex: _getRailIndex(),
-        extended: false,
+        extended: isExtended,
         minWidth: 80,
-        labelType: NavigationRailLabelType.all,
+        minExtendedWidth: 220,
+        labelType: isExtended
+            ? NavigationRailLabelType.none
+            : NavigationRailLabelType.all,
         selectedIconTheme: const IconThemeData(color: kPrimaryColor),
         unselectedIconTheme: const IconThemeData(color: kDarkWhiteColor),
         selectedLabelTextStyle: const TextStyle(
