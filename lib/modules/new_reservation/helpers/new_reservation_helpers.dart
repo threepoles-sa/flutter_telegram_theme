@@ -560,6 +560,7 @@ final class NewReservationHelpers {
   }) async {
     final NewReservationCubit cubit = context.read<NewReservationCubit>();
     final NewReservationState state = cubit.state;
+    final bool isDone = state.isDone;
 
     // Prevent multiple simultaneous invocations
     if (state.requestStatus.isLoading) {
@@ -791,9 +792,11 @@ final class NewReservationHelpers {
             state.selectedServicesPackages.isEmpty &&
             state.isDone;
 
-        final bool isSpecialistNotSelected = state.selectedSpecialistId == null;
+        final bool isSpecialistNotSelected =
+            state.selectedSpecialistId == null && state.isDone;
 
         final bool isServiceRequiredButNotSelected =
+            isDone &&
             !(salonSettings.enableBookWithoutService) &&
             state.selectedServices.isEmpty &&
             state.selectedServicesPackages.isEmpty;
@@ -956,6 +959,147 @@ final class NewReservationHelpers {
           // Reset request status before returning
           _updateRequestStatus(context, RequestStatus.ready);
           return;
+        }
+
+        // Final time verification moved here as the last step before any
+        // reservation creation/update or payment orchestration. This centralizes
+        // both the "future appointment" confirmation (for confirmed/resolved
+        // reservations) and the "past appointment" confirmation (for
+        // scheduled/unconfirmed reservations).
+        final DateTime now = DateTime.now();
+        final DateTime selectedTime = state.selectedTime;
+
+        // Truncate both times to the minute so that any time within the same
+        // minute is treated as equivalent (no unnecessary warnings).
+        final DateTime nowTruncated = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour,
+          now.minute,
+        );
+        final DateTime selectedTruncated = DateTime(
+          selectedTime.year,
+          selectedTime.month,
+          selectedTime.day,
+          selectedTime.hour,
+          selectedTime.minute,
+        );
+
+        if (state.isDone) {
+          // Confirmed reservation: warn if appointment is set for the future.
+          if (selectedTruncated.isAfter(nowTruncated)) {
+            final bool? confirmed = await CustomBottomSheet.show(
+              context,
+              title: LocaleKeys.warning.tr(),
+              height: 350,
+              widget: (BuildContext sheetContext) => Center(
+                child: Column(
+                  spacing: 12,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    kGap10,
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      size: 60,
+                      color: kYellow,
+                    ),
+
+                    Text(
+                      LocaleKeys.future_appointment_warning.tr(),
+                      textAlign: TextAlign.center,
+                      style: Theme.of(sheetContext).textTheme.titleMedium,
+                    ),
+                    const Spacer(),
+
+                    Row(
+                      spacing: 14,
+                      children: <Widget>[
+                        Expanded(
+                          child: ElevatedButton(
+                            style: kElevatedOutlinedButtonTheme,
+                            onPressed: () =>
+                                Navigator.of(sheetContext).pop(false),
+                            child: Text(LocaleKeys.back.tr()),
+                          ),
+                        ),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () =>
+                                Navigator.of(sheetContext).pop(true),
+                            child: Text(LocaleKeys.confirm.tr()),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+
+            if (confirmed != true) {
+              _updateRequestStatus(context, RequestStatus.ready);
+              return;
+            }
+          }
+        } else {
+          // Scheduled (not completed) reservation: warn if appointment is in the past.
+          if (selectedTruncated.isBefore(nowTruncated)) {
+            final bool? proceed = await CustomBottomSheet.show(
+              context,
+              title: LocaleKeys.warning.tr(),
+              height: 350,
+              widget: (BuildContext sheetContext) => Center(
+                child: Column(
+                  spacing: 12,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    kGap10,
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      size: 60,
+                      color: kYellow,
+                    ),
+
+                    Text(
+                      LocaleKeys.past_appointment_warning.tr(),
+                      textAlign: TextAlign.center,
+                      style: Theme.of(sheetContext).textTheme.titleMedium,
+                    ),
+                    const Spacer(),
+
+                    Row(
+                      spacing: 14,
+                      children: <Widget>[
+                        Expanded(
+                          child: ElevatedButton(
+                            style: kElevatedOutlinedButtonTheme,
+                            onPressed: () =>
+                                Navigator.of(sheetContext).pop(false),
+                            child: Text(LocaleKeys.back.tr()),
+                          ),
+                        ),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () =>
+                                Navigator.of(sheetContext).pop(true),
+                            child: Text(LocaleKeys.confirm.tr()),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+
+            if (proceed != true) {
+              _updateRequestStatus(context, RequestStatus.ready);
+              return;
+            }
+          }
         }
 
         final double totalPrice =
@@ -1297,11 +1441,6 @@ final class NewReservationHelpers {
                   return false;
                 }
               }).toList();
-
-          final bool hasServicesWithPriceUpdates =
-              servicesWithPriceUpdates.isNotEmpty && pageIndex == 0;
-          final bool hasPackagesWithPriceUpdates =
-              packagesWithPriceUpdates.isNotEmpty && pageIndex == 1;
 
           final bool hasPackagesWithNegativeDiscount = foundedServicesPackages
               .any((ServicesPackage package) => package.hasNegativeDiscount);
