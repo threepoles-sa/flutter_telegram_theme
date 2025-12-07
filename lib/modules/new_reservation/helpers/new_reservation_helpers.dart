@@ -560,6 +560,7 @@ final class NewReservationHelpers {
   }) async {
     final NewReservationCubit cubit = context.read<NewReservationCubit>();
     final NewReservationState state = cubit.state;
+    final bool isDone = state.isDone;
 
     // Prevent multiple simultaneous invocations
     if (state.requestStatus.isLoading) {
@@ -794,6 +795,7 @@ final class NewReservationHelpers {
         final bool isSpecialistNotSelected = state.selectedSpecialistId == null;
 
         final bool isServiceRequiredButNotSelected =
+            isDone &&
             !(salonSettings.enableBookWithoutService) &&
             state.selectedServices.isEmpty &&
             state.selectedServicesPackages.isEmpty;
@@ -1297,11 +1299,6 @@ final class NewReservationHelpers {
                   return false;
                 }
               }).toList();
-
-          final bool hasServicesWithPriceUpdates =
-              servicesWithPriceUpdates.isNotEmpty && pageIndex == 0;
-          final bool hasPackagesWithPriceUpdates =
-              packagesWithPriceUpdates.isNotEmpty && pageIndex == 1;
 
           final bool hasPackagesWithNegativeDiscount = foundedServicesPackages
               .any((ServicesPackage package) => package.hasNegativeDiscount);

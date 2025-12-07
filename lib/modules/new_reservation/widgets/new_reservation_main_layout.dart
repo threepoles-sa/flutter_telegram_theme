@@ -1271,47 +1271,7 @@ class NewReservationMainLayout extends StatelessWidget {
                                     ),
                                   );
                                   return;
-                                }
-
-                                // Check if services are required but not selected
-                                final bool isServiceRequiredButNotSelected =
-                                    !(salonSettings.enableBookWithoutService) &&
-                                    currentState.selectedServices.isEmpty &&
-                                    currentState
-                                        .selectedServicesPackages
-                                        .isEmpty;
-
-                                if (isServiceRequiredButNotSelected) {
-                                  CustomSnackBar.warning(
-                                    context,
-                                    message: LocaleKeys
-                                        .you_should_select_service_or_package
-                                        .tr(),
-                                    actionText: LocaleKeys.select.tr(),
-                                    callbacks: ToastificationCallbacks(
-                                      onTap: (ToastificationItem snackBar) async {
-                                        toastification.dismiss(snackBar);
-                                        await NewReservationHelpers._scrollToWidget(
-                                          itemScrollController:
-                                              itemScrollController,
-                                          widgetKey: servicesKey,
-                                          servicesKey: servicesKey,
-                                          specialistKey: specialistKey,
-                                          clientKey: clientKey,
-                                          isEdit: isEdit,
-                                          isAndroid:
-                                              !kIsWeb && Platform.isAndroid,
-                                          isTablet:
-                                              context.mediaQuery.size.width >
-                                              768,
-                                          isNotSpecialist:
-                                              user.role.isNotSpecialist,
-                                        );
-                                      },
-                                    ),
-                                  );
-                                  return;
-                                }
+                                }        
 
                                 // If the selected time is in the past and the
                                 // appointment hasn't been completed yet, warn
