@@ -3,7 +3,7 @@ name: Deploy Flutter Web (Shareek Salon App - Staging)
 on:
   push:
     branches:
-      - dev
+      - staging
   workflow_dispatch:
 
 concurrency:
@@ -35,7 +35,7 @@ jobs:
           path: tp_flutter_packages
           ref: dev
           token: ${{ secrets.REPO_ACCESS }}
-      
+
       - name: Checkout Nearpay Terminal SDK
         uses: actions/checkout@v4
         with:
