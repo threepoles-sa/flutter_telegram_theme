@@ -295,14 +295,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                   specialist: widget.specialist,
                 ),
               ),
-              BlocProvider<AvailableRolesCubit>(
-                create: (BuildContext context) => AvailableRolesCubit(
-                  UserRepository(
-                    userId: appServices.user?.id ?? '',
-                    salonId: appServices.salon?.id ?? '',
-                    apiBaseHelper: apiHelper,
-                  ),
-                )..fetchAvailableRoles(),
+              BlocProvider<AvailableRolesCubit>.value(
+                value: GetIt.I<AvailableRolesCubit>(),
               ),
             ],
             child: Padding(

@@ -344,14 +344,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
             BlocProvider<UserSettingsCubit>.value(
               value: GetIt.I<UserSettingsCubit>(),
             ),
-            BlocProvider<AvailableRolesCubit>(
-              create: (BuildContext context) => AvailableRolesCubit(
-                UserRepository(
-                  userId: appServices.user?.id ?? '',
-                  salonId: salon.id ?? '',
-                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                ),
-              )..fetchAvailableRoles(),
+            BlocProvider<AvailableRolesCubit>.value(
+              value: GetIt.I<AvailableRolesCubit>(),
             ),
           ],
           child: BlocSelector<UserSettingsCubit, UserSettingsState, Tuple3<String, String, Currency?>>(

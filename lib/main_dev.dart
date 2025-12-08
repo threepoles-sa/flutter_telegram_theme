@@ -50,7 +50,7 @@ void main() async {
       await remoteConfig.setConfigSettings(
         RemoteConfigSettings(
           fetchTimeout: const Duration(seconds: 10),
-          minimumFetchInterval: const Duration(minutes: 30),
+          minimumFetchInterval: const Duration(minutes: 1),
         ),
       );
 

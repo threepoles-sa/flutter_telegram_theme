@@ -38,6 +38,7 @@ import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
+import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -192,6 +193,9 @@ class ListsView extends StatelessWidget {
             BlocProvider<UserSettingsCubit>.value(
               value: GetIt.I<UserSettingsCubit>(),
             ),
+            BlocProvider<AvailableRolesCubit>.value(
+              value: GetIt.I<AvailableRolesCubit>(),
+            ),
           ],
           child: BlocSelector<UserSettingsCubit, UserSettingsState, String>(
             selector: (UserSettingsState state) =>
@@ -243,32 +247,40 @@ class ListsView extends StatelessWidget {
                             ),
 
                             // User role
-                            Row(
-                              spacing: 4,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: <Widget>[
-                                // Image.asset(
-                                //   userRole.isAdmin
-                                //       ? AppStrings.ownerIcon
-                                //       : AppStrings.supervisorIcon,
-                                //   height: 10,
-                                //   width: 10,
-                                // ),
-                                Icon(
-                                  user.role.icon,
-                                  size: 16,
-                                  color: theme.primaryColor,
-                                ),
-                                Text(
-                                  userRole.isAdmin
-                                      ? LocaleKeys.owner.tr()
-                                      : userRole.name.tr(),
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    fontWeight: FontWeight.w500,
-                                    color: kDarkWhiteColor400,
-                                  ),
-                                ),
-                              ],
+                            // Role display — reactive if AvailableRolesCubit is registered
+                            BlocBuilder<
+                              AvailableRolesCubit,
+                              AvailableRolesState
+                            >(
+                              builder:
+                                  (BuildContext ctx, AvailableRolesState st) {
+                                    final UserRole? roleDef = ctx
+                                        .read<AvailableRolesCubit>()
+                                        .getRoleByName(user.role.value);
+                                    return Row(
+                                      spacing: 4,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: <Widget>[
+                                        Icon(
+                                          roleDef?.icon ?? user.role.icon,
+                                          size: 16,
+                                          color: theme.primaryColor,
+                                        ),
+                                        Text(
+                                          roleDef?.name != null
+                                              ? roleDef!.name.tr()
+                                              : (userRole.isAdmin
+                                                    ? LocaleKeys.owner.tr()
+                                                    : userRole.name.tr()),
+                                          style: textTheme.bodyMedium?.copyWith(
+                                            fontWeight: FontWeight.w500,
+                                            color: kDarkWhiteColor400,
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  },
                             ),
                           ],
                         ),
@@ -432,7 +444,9 @@ class ListsView extends StatelessWidget {
                                 ),
                               ),
                             ),
-                          if (!user.role.isAdmin)
+                          if (PermissionHelper.hasPermission(
+                            PermissionKey.viewTeamContracts,
+                          ))
                             PatternGridTile(
                               icon: Icons.account_balance_wallet_outlined,
                               title: LocaleKeys.contracts_record.tr(),

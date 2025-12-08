@@ -7,20 +7,19 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_udid/flutter_udid.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/global.dart';
 
 part 'switch_account_state.dart';
@@ -161,21 +160,21 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
                     emit(state.copyWith(requestStatus: RequestStatus.success));
 
                     if (context.mounted) {
-                      await context.appRouter
-                          .replaceAll(<PageRouteInfo<Object?>>[
-                            const BaseRoute(),
-                            NavigationBarRoute(
-                              onInit: () {
-                                final Salon salon =
-                                    GetIt.I<AppServices>().salon ?? kNullSalon;
-                                if (salon.status.isSubscriptionExpired) {
-                                  CustomBottomSheet.showSubscriptionBottomSheet(
-                                    context,
-                                  );
-                                }
-                              },
-                            ),
-                          ]);
+                      // Suppress exit confirmation while switching accounts to
+                      // avoid showing the exit dialog during navigation.
+                      GetIt.I
+                          .getSafe<BaseViewCubit>()
+                          ?.setSuppressExitConfirmation(true);
+
+                      try {
+                        await context.appRouter.replaceAll(
+                          <PageRouteInfo<Object?>>[const BaseRoute()],
+                        );
+                      } finally {
+                        GetIt.I
+                            .getSafe<BaseViewCubit>()
+                            ?.setSuppressExitConfirmation(false);
+                      }
                     }
                   });
             },

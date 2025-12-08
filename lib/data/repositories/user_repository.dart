@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/src/widgets/icon_data.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/endpoints.dart';
@@ -13,6 +14,7 @@ import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
+import 'package:salon_template/services/ui_remote_elements.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart'
@@ -20,7 +22,6 @@ import 'package:sharik_app_core/data/models/auth_settings.dart'
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
-import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/raw_contract.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -43,6 +44,7 @@ enum VerifyVia {
 
   bool get isViaDevice => this == VerifyVia.device;
 }
+
 
 class UserRepository extends AbstractRepository {
   final String _usersEndpoint = Endpoints.users;
@@ -536,12 +538,13 @@ class UserRepository extends AbstractRepository {
 
             // Change upgrade user role if the created user is a supervisor.
             if (user.role.isSupervisor) {
-              await changeRole(userId: newUser.id ?? '', isUpgrade: true).then((
-                Either<ApiException, void> value,
-              ) {
+              await setUserRole(
+                userId: newUser.id ?? '',
+                role: user.role.value,
+              ).then((Either<ApiException, void> value) {
                 value.fold(
                   (ApiException l) =>
-                      logger.e('Error on changing user role ${l.message}'),
+                      logger.e('Error on setting user role ${l.message}'),
                   (r) => newUser = newUser.copyWith(role: UserRole.supervisor),
                 );
               });
@@ -913,26 +916,40 @@ class UserRepository extends AbstractRepository {
     }
   }
 
-  /// Change user role.
-  /// - [userId] is the id of the user to be updated.
-  /// - [isUpgrade] is user upgrade to supervisor or downgrade to specialist.
-  Future<Either<ApiException, void>> changeRole({
+  /// Set a user's role.
+  ///
+  /// POST /users/roles
+  /// Body:
+  /// {
+  ///   "user_id": "1105",
+  ///   "role": "appointments-manager"
+  /// }
+  Future<Either<ApiException, void>> setUserRole({
     required String userId,
-    required bool isUpgrade,
+    required String role,
   }) async {
+    const String endpoint = '/users/roles';
     try {
-      await apiBaseHelper.post(
-        endpoint: '${Endpoints.upgradeUser}/$userId',
-        body: FormData.fromMap(<String, String>{
-          'action': isUpgrade ? 'upgrade' : 'downgrade',
-        }),
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: <String, dynamic>{'user_id': userId, 'role': role},
       );
-      return const Right<ApiException, void>(null);
+
+      if (response.isSuccessful) {
+        return const Right<ApiException, void>(null);
+      } else {
+        return Left<ApiException, void>(
+          UnknownException(
+            message: response.data?['message'] ?? 'Failed to set user role',
+            url: endpoint,
+          ),
+        );
+      }
     } on ApiException catch (error) {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: _usersEndpoint),
+        UnknownException(message: error.toString(), url: endpoint),
       );
     }
   }
@@ -1307,27 +1324,38 @@ class UserRepository extends AbstractRepository {
   /// Returns list of UserRole values that can be assigned based on server response.
   Future<Either<ApiException, List<UserRole>>> getAvailableRoles() async {
     try {
-      await Future.delayed(const Duration(seconds: 2));
-
-      return Right(
-        UserRole.predefinedRoles
-            .where((UserRole role) => role != UserRole.admin)
-            .toList(),
-      );
-      final Response<dynamic> response = await apiBaseHelper.post(
+      final UIRemoteElements uiRemoteElements = UIRemoteElements.instance;
+      final Response<dynamic> response = await apiBaseHelper.get(
         endpoint: Endpoints.availableRoles,
       );
 
       final List<dynamic> rolesData = response.data['data'] as List<dynamic>;
-      final List<UserRole> roles = rolesData
-          .map((dynamic roleData) => UserRole.fromJson(roleData))
-          .where((UserRole role) => role != UserRole.admin)
-          .toList();
+      final List<UserRole> roles = rolesData.map((roleData) {
+        // Retrieve role's icon
+        final IconData? icon = uiRemoteElements.getRoleIcon(
+          roleData['name'] ?? '',
+        );
+
+        final Map<String, dynamic> roleMap = roleData as Map<String, dynamic>;
+        roleMap['icon'] = icon;
+
+        return UserRole.fromResponse(roleMap);
+      }).toList();
 
       return Right<ApiException, List<UserRole>>(roles);
-    } on ApiException catch (error) {
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error ApiException while fetching available roles',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, List<UserRole>>(error);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while fetching available roles',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, List<UserRole>>(
         UnknownException(
           message: error.toString(),

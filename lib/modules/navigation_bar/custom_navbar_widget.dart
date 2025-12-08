@@ -2,7 +2,9 @@ import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -12,7 +14,6 @@ import 'package:salon_template/modules/navigation_bar/custom_animated_bottom_bar
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -25,12 +26,16 @@ class CustomSalonNavBarWidget extends StatefulWidget {
   final Function(int newIndex)? onChanged;
   final User user;
   final Salon salon;
+  final bool canViewAppointments;
+  final bool canViewPurchases;
 
   const CustomSalonNavBarWidget({
     required this.currentIndex,
     required this.pageController,
     required this.user,
     required this.salon,
+    required this.canViewAppointments,
+    required this.canViewPurchases,
     this.onChanged,
     super.key,
   });
@@ -62,8 +67,7 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
   }
 
   bool get _shouldShowActionButton =>
-      user.role != UserRole.appointmentsManager &&
-      user.role != UserRole.purchasesManager;
+      widget.canViewAppointments && widget.canViewPurchases;
 
   void _updateIndex(int index) {
     widget.onChanged?.call(index);
@@ -254,20 +258,37 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                               color: kWhiteColor,
                               shape: BoxShape.circle,
                             ),
-                            child: Center(
-                              // child: Image.asset(
-                              //   user.role.isAdmin
-                              //       ? AppStrings.ownerIcon
-                              //       : AppStrings.supervisorIcon,
-                              //   height: 10,
-                              //   width: 10,
-                              // ),
-                              child: Icon(
-                                user.role.icon,
-                                size: 10,
-                                color: theme.primaryColor,
-                              ),
-                            ),
+                            child:
+                                BlocBuilder<
+                                  AvailableRolesCubit,
+                                  AvailableRolesState
+                                >(
+                                  builder:
+                                      (
+                                        BuildContext ctx,
+                                        AvailableRolesState st,
+                                      ) {
+                                        UserRole? roleDef;
+                                        try {
+                                          roleDef = ctx
+                                              .read<AvailableRolesCubit>()
+                                              .getRoleByName(user.role.value);
+                                        } catch (_) {
+                                          // AvailableRolesCubit not available in context
+                                        }
+
+                                        return roleDef?.icon == null
+                                            ? kEmptyWidget
+                                            : Center(
+                                                child: Icon(
+                                                  roleDef?.icon ??
+                                                      user.role.icon,
+                                                  size: 10,
+                                                  color: theme.primaryColor,
+                                                ),
+                                              );
+                                      },
+                                ),
                           ),
                         ),
                     ],

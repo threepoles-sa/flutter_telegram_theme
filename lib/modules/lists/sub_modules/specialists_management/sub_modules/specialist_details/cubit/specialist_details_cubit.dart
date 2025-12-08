@@ -11,6 +11,7 @@ import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 
 part 'specialist_details_state.dart';
@@ -33,31 +34,29 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     emit(state.copyWith(moduleStatus: RequestStatus.success));
   }
 
-  
   Future<Either<ApiException, User>> changeRole({
     required UserRole role,
   }) async {
     final User oldSpecialist = state.specialist;
     final User updatedSpecialist = state.specialist.copyWith(role: role);
+
+    if (updatedSpecialist.id.isBlank) {
+      return Left<ApiException, User>(
+        ApiException(LocaleKeys.error_happened.tr(), null, null),
+      );
+    }
+
     emit(state.copyWith(specialist: updatedSpecialist));
 
-    // return _userRepository
-    //     .changeRole(
-    //       userId: updatedSpecialist.id ?? '',
-    //       isUpgrade: role.isSupervisor,
-    //     )
-    //     .then(
-    //       (Either<ApiException, void> value) => value.fold((ApiException l) {
-    //         // Revert on error
-    //         emit(state.copyWith(specialist: oldSpecialist));
-    //         return Left<ApiException, User>(l);
-    //       }, (r) => Right<ApiException, User>(state.specialist)),
-    //     );
-    // TODO: Remove the below lines
-    // Testing purpose only
-    return Future<Either<ApiException, User>>.value(
-      Right<ApiException, User>(state.specialist),
-    );
+    return _userRepository
+        .setUserRole(userId: updatedSpecialist.id ?? '', role: role.value)
+        .then(
+          (Either<ApiException, void> value) => value.fold((ApiException l) {
+            // Revert on error
+            emit(state.copyWith(specialist: oldSpecialist));
+            return Left<ApiException, User>(l);
+          }, (r) => Right<ApiException, User>(state.specialist)),
+        );
   }
 
   Future<Either<String, Incentive>> cancelIncentive(Incentive incentive) async {

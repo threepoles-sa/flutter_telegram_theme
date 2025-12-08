@@ -39,7 +39,11 @@ class BaseView extends StatelessWidget {
     tabsRouter?.globalRouterKey.currentContext?.appRouter.popUntilRoot();
 
     if (tabsRouter
-            ?.globalRouterKey.currentContext?.appRouter.currentChild?.name ==
+            ?.globalRouterKey
+            .currentContext
+            ?.appRouter
+            .currentChild
+            ?.name ==
         NavigationBarRoute.name) {
       tabsRouter?.setActiveIndex(3);
 
@@ -75,17 +79,22 @@ class BaseView extends StatelessWidget {
       );
 
       await Future.wait(<Future<Null>>[
-        userRepository.getFilteredUsers(
-          roles: <String>[UserRole.specialist.value, UserRole.supervisor.value],
-          statuses: <String>[],
-        ).then((Either<ApiException, List<User>> result) {
-          availableUsers = result.getOrElse(() => <User>[]);
-        }),
+        userRepository
+            .getFilteredUsers(
+              roles: <String>[
+                UserRole.specialist.value,
+                UserRole.supervisor.value,
+              ],
+              statuses: <String>[],
+            )
+            .then((Either<ApiException, List<User>> result) {
+              availableUsers = result.getOrElse(() => <User>[]);
+            }),
         servicesRepository
             .getAllServices(userPreferences: const UserPreferences())
             .then((Either<ApiException, List<Service>> result) {
-          availableServices = result.getOrElse(() => <Service>[]);
-        }),
+              availableServices = result.getOrElse(() => <Service>[]);
+            }),
       ]);
 
       SalonSetupHelper.showSetupRequiredInfoSheet(
@@ -122,56 +131,82 @@ class BaseView extends StatelessWidget {
         },
         child: PopScope(
           canPop: false,
-          onPopInvoked: (bool value) {
+          onPopInvokedWithResult: (bool value, Object? result) async {
             try {
-              CustomBottomSheet.show(
-                context,
-                title: LocaleKeys.exit_app.tr(),
-                height: 220,
-                widget: (BuildContext sheetContext) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Text(
-                      LocaleKeys.do_want_really_exit.tr(),
-                      style: textTheme.titleLarge,
-                      softWrap: true,
-                      maxLines: 4,
-                    ),
-                    SafeArea(
-                      top: false,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: <Widget>[
-                          Expanded(
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: kRedColor,
-                                foregroundColor: kWhiteColor,
-                                side: BorderSide.none,
-                              ),
-                              onPressed: () {
-                                appRouter.maybePop();
-                                SystemChannels.platform
-                                    .invokeMethod('SystemNavigator.pop');
-                              },
-                              child: Text(LocaleKeys.yes_exit.tr()),
-                            ),
-                          ),
-                          kHorizontalSpace,
-                          Expanded(
-                            child: ElevatedButton(
-                              style: kElevatedOutlinedButtonTheme,
-                              onPressed: () => appRouter.maybePop(),
-                              child: Text(LocaleKeys.cancel.tr()),
-                            ),
-                          ),
-                        ],
+              logger.i('Exit confirmation dialog result: $result');
+              if (result is bool && result) {
+                // Prevent pop if result is false
+                return;
+              }
+              // Defer showing the bottom sheet to avoid navigator push while
+              // the navigator is locked during widget updates.
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!context.mounted) {
+                  return;
+                }
+                final BaseViewCubit? baseViewCubit =
+                    GetIt.I.isRegistered<BaseViewCubit>()
+                    ? GetIt.I<BaseViewCubit>()
+                    : null;
+
+                // If suppression is enabled (e.g. during account switching),
+                // skip showing the exit confirmation sheet.
+                if (baseViewCubit != null &&
+                    baseViewCubit.state.suppressExitConfirmation) {
+                  return;
+                }
+
+                CustomBottomSheet.show(
+                  context,
+                  title: LocaleKeys.exit_app.tr(),
+                  height: 220,
+                  widget: (BuildContext sheetContext) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Text(
+                        LocaleKeys.do_want_really_exit.tr(),
+                        style: textTheme.titleLarge,
+                        softWrap: true,
+                        maxLines: 4,
                       ),
-                    ),
-                  ],
-                ),
-              );
+                      SafeArea(
+                        top: false,
+                        child: Row(
+                          spacing: 20,
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: <Widget>[
+                            Expanded(
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: kRedColor,
+                                  foregroundColor: kWhiteColor,
+                                  side: BorderSide.none,
+                                ),
+                                onPressed: () {
+                                  appRouter.maybePop();
+                                  SystemChannels.platform.invokeMethod(
+                                    'SystemNavigator.pop',
+                                  );
+                                },
+                                child: Text(LocaleKeys.yes_exit.tr()),
+                              ),
+                            ),
+
+                            Expanded(
+                              child: ElevatedButton(
+                                style: kElevatedOutlinedButtonTheme,
+                                onPressed: () => appRouter.maybePop(),
+                                child: Text(LocaleKeys.cancel.tr()),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              });
             } catch (e, s) {
               logger.e(
                 'Error showing exit confirmation dialog: $e',
@@ -186,16 +221,15 @@ class BaseView extends StatelessWidget {
                   children: <Widget>[
                     // Connectivity Banner
                     BlocBuilder<BaseViewCubit, BaseViewState>(
-                      buildWhen: (
-                        BaseViewState previous,
-                        BaseViewState current,
-                      ) =>
-                          previous.showConnectivityBanner !=
-                              current.showConnectivityBanner ||
-                          previous.isConnected != current.isConnected ||
-                          previous.connectivityDisplayMode !=
-                              current.connectivityDisplayMode ||
-                          previous.showOnlineToast != current.showOnlineToast,
+                      buildWhen:
+                          (BaseViewState previous, BaseViewState current) =>
+                              previous.showConnectivityBanner !=
+                                  current.showConnectivityBanner ||
+                              previous.isConnected != current.isConnected ||
+                              previous.connectivityDisplayMode !=
+                                  current.connectivityDisplayMode ||
+                              previous.showOnlineToast !=
+                                  current.showOnlineToast,
                       builder: (BuildContext context, BaseViewState state) {
                         final bool showBanner =
                             !state.isConnected && state.showConnectivityBanner;
@@ -203,7 +237,8 @@ class BaseView extends StatelessWidget {
                           duration: const Duration(milliseconds: 400),
                           curve: Curves.easeInOut,
                           alignment: Alignment.topCenter,
-                          child: showBanner &&
+                          child:
+                              showBanner &&
                                   state.connectivityDisplayMode ==
                                       ConnectivityDisplayMode.banner
                               ? AnimatedContainer(
@@ -248,21 +283,21 @@ class BaseView extends StatelessWidget {
                               current.showSalonSetupBanner,
                       builder: (BuildContext context, BaseViewState state) =>
                           AnimatedSize(
-                        duration: const Duration(milliseconds: 400),
-                        curve: Curves.easeInOut,
-                        alignment: Alignment.topCenter,
-                        child: state.showSalonSetupBanner
-                            ? SalonSetupBanner(
-                                onTap: () => routeToListsView(context),
-                                onDismiss: () => context
-                                    .read<BaseViewCubit>()
-                                    .hideSalonSetupBanner(),
-                              )
-                            : const SizedBox(
-                                height: 0,
-                                width: double.maxFinite,
-                              ),
-                      ),
+                            duration: const Duration(milliseconds: 400),
+                            curve: Curves.easeInOut,
+                            alignment: Alignment.topCenter,
+                            child: state.showSalonSetupBanner
+                                ? SalonSetupBanner(
+                                    onTap: () => routeToListsView(context),
+                                    onDismiss: () => context
+                                        .read<BaseViewCubit>()
+                                        .hideSalonSetupBanner(),
+                                  )
+                                : const SizedBox(
+                                    height: 0,
+                                    width: double.maxFinite,
+                                  ),
+                          ),
                     ),
 
                     // // Environment banner
@@ -295,9 +330,7 @@ class BaseView extends StatelessWidget {
                     //   ),
 
                     // Main content area
-                    const Expanded(
-                      child: AutoRouter(),
-                    ),
+                    const Expanded(child: AutoRouter()),
                   ],
                 ),
 

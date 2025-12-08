@@ -197,14 +197,6 @@ class PermissionHelper {
   /// Check if user is supervisor
   static bool get isSupervisor => currentUser?.role.isSupervisor ?? false;
 
-  /// Check if user is appointments manager
-  static bool get isAppointmentsManager =>
-      currentUser?.role == UserRole.appointmentsManager;
-
-  /// Check if user is purchases manager
-  static bool get isPurchasesManager =>
-      currentUser?.role == UserRole.purchasesManager;
-
   /// Show permission denied dialog
   static void _showPermissionDeniedDialog(
     BuildContext context,

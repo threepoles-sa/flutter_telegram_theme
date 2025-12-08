@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/helper/permission_helper.dart';
@@ -9,7 +10,6 @@ import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
 import 'package:salon_template/modules/navigation_bar/custom_navbar_widget.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:sharik_app_core/data/models/user_role.dart';
 
 @RoutePage()
 class NavigationBarView extends StatefulWidget {
@@ -29,11 +29,6 @@ class _NavigationBarViewState extends State<NavigationBarView> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isPurchasesManager =
-        appServices.user?.role == UserRole.purchasesManager;
-    final bool isAppointmentsManager =
-        appServices.user?.role == UserRole.appointmentsManager;
-
     // Check permissions
     final bool canViewAppointments = PermissionHelper.hasPermission(
       PermissionKey.viewAppointments,
@@ -53,21 +48,30 @@ class _NavigationBarViewState extends State<NavigationBarView> {
       ListsRoute(),
     ];
 
-    return BlocProvider<NavigationCubit>(
-      create: (BuildContext context) {
-        final NavigationCubit cubit = NavigationCubit(
-          user: appServices.user ?? kNullUser,
-          salon: appServices.salon ?? kNullSalon,
-        );
+    return MultiBlocProvider(
+      providers: <BlocProvider<dynamic>>[
+        // Provide AvailableRolesCubit if registered for navbar and child routes
+        if (GetIt.I.isRegistered<AvailableRolesCubit>())
+          BlocProvider<AvailableRolesCubit>.value(
+            value: GetIt.I<AvailableRolesCubit>(),
+          ),
+        BlocProvider<NavigationCubit>(
+          create: (BuildContext context) {
+            final NavigationCubit cubit = NavigationCubit(
+              user: appServices.user ?? kNullUser,
+              salon: appServices.salon ?? kNullSalon,
+            );
 
-        if (GetIt.I.isRegistered<NavigationCubit>()) {
-          // Unregister the previous instance
-          GetIt.I.unregister<NavigationCubit>();
-        }
-        GetIt.I.registerSingleton<NavigationCubit>(cubit);
+            if (GetIt.I.isRegistered<NavigationCubit>()) {
+              // Unregister the previous instance
+              GetIt.I.unregister<NavigationCubit>();
+            }
+            GetIt.I.registerSingleton<NavigationCubit>(cubit);
 
-        return cubit;
-      },
+            return cubit;
+          },
+        ),
+      ],
       child: AutoTabsRouter.pageView(
         homeIndex: 0,
         physics: const NeverScrollableScrollPhysics(),
@@ -102,9 +106,10 @@ class _NavigationBarViewState extends State<NavigationBarView> {
                                 CustomSalonNavBarWidget(
                                   salon: state.salon,
                                   user: state.user,
+                                  canViewAppointments: canViewAppointments,
+                                  canViewPurchases: canViewPurchases,
                                   currentIndex:
-                                      (isPurchasesManager ||
-                                          isAppointmentsManager)
+                                      (canViewAppointments || canViewPurchases)
                                       ? index
                                       : (index > 1 ? index + 1 : index),
                                   pageController: tabsRouter,

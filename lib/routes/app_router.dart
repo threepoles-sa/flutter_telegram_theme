@@ -146,6 +146,7 @@ class AppRouter extends RootStackRouter {
         AutoRoute(
           page: NavigationBarRoute.page,
           path: DeepLinks.navigationBar,
+          initial: true,
           guards: <AutoRouteGuard>[CheckDataGuard(), AuthRouteGuard()],
           children: <AutoRoute>[
             // Reservation Management

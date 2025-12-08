@@ -98,21 +98,21 @@ class _RoleLabelRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-      padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 12.0),
-      child: Row(
-        children: <Widget>[
-          Text(
-            LocaleKeys.team_member_role.tr(),
-            style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-          ),
-          const SizedBox(width: 8),
-          CustomTooltip(
-            message: LocaleKeys.supervisor_permission_list_hint_team.tr(),
-            showDuration: const Duration(seconds: 30),
-          ),
-        ],
-      ),
-    );
+    padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 12.0),
+    child: Row(
+      children: <Widget>[
+        Text(
+          LocaleKeys.team_member_role.tr(),
+          style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+        ),
+        const SizedBox(width: 8),
+        CustomTooltip(
+          message: LocaleKeys.supervisor_permission_list_hint_team.tr(),
+          showDuration: const Duration(seconds: 30),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Skeleton loader shown while roles are being fetched.
@@ -121,59 +121,59 @@ class _RoleSkeletonLoader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Skeletonizer(
-      enabled: true,
-      child: Column(
-        children: List<Widget>.generate(
-          3,
-          (int index) => Container(
-            margin: const EdgeInsets.only(bottom: 12.0),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: kWhiteColor100,
-              border: Border.all(color: kWhiteColor300),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: <Widget>[
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: kWhiteColor300,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(Icons.person, color: kWhiteColor),
+    enabled: true,
+    child: Column(
+      children: List<Widget>.generate(
+        3,
+        (int index) => Container(
+          margin: const EdgeInsets.only(bottom: 12.0),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: kWhiteColor100,
+            border: Border.all(color: kWhiteColor300),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: <Widget>[
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: kWhiteColor300,
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Container(
-                        height: 16,
-                        width: 120,
-                        decoration: BoxDecoration(
-                          color: kWhiteColor300,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
+                child: const Icon(Icons.person, color: kWhiteColor),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Container(
+                      height: 16,
+                      width: 120,
+                      decoration: BoxDecoration(
+                        color: kWhiteColor300,
+                        borderRadius: BorderRadius.circular(4),
                       ),
-                      const SizedBox(height: 8),
-                      Container(
-                        height: 12,
-                        width: 200,
-                        decoration: BoxDecoration(
-                          color: kWhiteColor300,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      height: 12,
+                      width: 200,
+                      decoration: BoxDecoration(
+                        color: kWhiteColor300,
+                        borderRadius: BorderRadius.circular(4),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
-    );
+    ),
+  );
 }
 
 /// Error message shown when role fetching fails.
@@ -188,13 +188,13 @@ class _RoleErrorMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Text(
-        errorMessage ?? LocaleKeys.error.tr(),
-        style: textTheme.bodyMedium?.copyWith(color: Colors.red),
-        textAlign: TextAlign.center,
-      ),
-    );
+    padding: const EdgeInsets.all(16.0),
+    child: Text(
+      errorMessage ?? LocaleKeys.error.tr(),
+      style: textTheme.bodyMedium?.copyWith(color: Colors.red),
+      textAlign: TextAlign.center,
+    ),
+  );
 }
 
 /// List of role selection cards.
@@ -213,16 +213,16 @@ class _RoleCardsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-      children: availableRoles.map((UserRole role) {
-        final bool isSelected = selectedRole == role;
-        return _RoleCard(
-          role: role,
-          isSelected: isSelected,
-          isLoading: isLoading,
-          textTheme: textTheme,
-        );
-      }).toList(),
-    );
+    children: availableRoles.map((UserRole role) {
+      final bool isSelected = selectedRole == role;
+      return _RoleCard(
+        role: role,
+        isSelected: isSelected,
+        isLoading: isLoading,
+        textTheme: textTheme,
+      );
+    }).toList(),
+  );
 }
 
 /// Individual role selection card.
@@ -241,9 +241,9 @@ class _RoleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String roleTitle = _getRoleTitle(role);
-    final String roleDescription = _getRoleDescription(role);
-    final IconData roleIcon = _getRoleIcon(role);
+    final String roleTitle = role.name;
+    // final String roleDescription = _getRoleDescription(role);
+    final IconData roleIcon = role.icon ?? _getRoleIcon(role);
 
     return AnimatedScale(
       scale: isSelected ? 1.0 : 0.98,
@@ -299,7 +299,7 @@ class _RoleCard extends StatelessWidget {
                 Expanded(
                   child: _RoleTextContent(
                     roleTitle: roleTitle,
-                    roleDescription: roleDescription,
+                    // roleDescription: roleDescription,
                     isSelected: isSelected,
                     textTheme: textTheme,
                   ),
@@ -315,35 +315,35 @@ class _RoleCard extends StatelessWidget {
     );
   }
 
-  String _getRoleTitle(UserRole role) {
-    switch (role) {
-      case UserRole.specialist:
-        return LocaleKeys.specialist.tr();
-      case UserRole.supervisor:
-        return LocaleKeys.supervisor.tr();
-      case UserRole.appointmentsManager:
-        return LocaleKeys.appointments_manager.tr();
-      case UserRole.purchasesManager:
-        return LocaleKeys.purchases_manager.tr();
-      default:
-        return LocaleKeys.specialist.tr();
-    }
-  }
+  // String _getRoleTitle(UserRole role) {
+  //   switch (role) {
+  //     case UserRole.specialist:
+  //       return LocaleKeys.specialist.tr();
+  //     case UserRole.supervisor:
+  //       return LocaleKeys.supervisor.tr();
+  //     case UserRole.appointmentsManager:
+  //       return LocaleKeys.appointments_manager.tr();
+  //     case UserRole.purchasesManager:
+  //       return LocaleKeys.purchases_manager.tr();
+  //     default:
+  //       return LocaleKeys.specialist.tr();
+  //   }
+  // }
 
-  String _getRoleDescription(UserRole role) {
-    switch (role) {
-      case UserRole.specialist:
-        return LocaleKeys.specialist_role_description.tr();
-      case UserRole.supervisor:
-        return LocaleKeys.supervisor_tooltip.tr();
-      case UserRole.appointmentsManager:
-        return LocaleKeys.appointments_manager_tooltip.tr();
-      case UserRole.purchasesManager:
-        return LocaleKeys.purchases_manager_tooltip.tr();
-      default:
-        return LocaleKeys.specialist_role_description.tr();
-    }
-  }
+  // String _getRoleDescription(UserRole role) {
+  //   switch (role) {
+  //     case UserRole.specialist:
+  //       return LocaleKeys.specialist_role_description.tr();
+  //     case UserRole.supervisor:
+  //       return LocaleKeys.supervisor_tooltip.tr();
+  //     case UserRole.appointmentsManager:
+  //       return LocaleKeys.appointments_manager_tooltip.tr();
+  //     case UserRole.purchasesManager:
+  //       return LocaleKeys.purchases_manager_tooltip.tr();
+  //     default:
+  //       return LocaleKeys.specialist_role_description.tr();
+  //   }
+  // }
 
   IconData _getRoleIcon(UserRole role) {
     switch (role) {
@@ -375,60 +375,60 @@ class _RoleIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnimatedContainer(
+    duration: kFastAnimationDuration,
+    curve: Curves.easeInOut,
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: isSelected ? kPrimaryColor : kWhiteColor300,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: AnimatedSwitcher(
       duration: kFastAnimationDuration,
-      curve: Curves.easeInOut,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isSelected ? kPrimaryColor : kWhiteColor300,
-        borderRadius: BorderRadius.circular(8),
+      child: Icon(
+        roleIcon,
+        key: ValueKey<String>('$role-$isSelected'),
+        color: isSelected ? kBlackColor : kBlackColor900,
+        size: 24,
       ),
-      child: AnimatedSwitcher(
-        duration: kFastAnimationDuration,
-        child: Icon(
-          roleIcon,
-          key: ValueKey<String>('$role-$isSelected'),
-          color: isSelected ? kWhiteColor : kGrayColor500,
-          size: 24,
-        ),
-      ),
-    );
+    ),
+  );
 }
 
 /// Text content (title and description) for role card.
 class _RoleTextContent extends StatelessWidget {
+  final String roleTitle;
+  // final String roleDescription;
+  final bool isSelected;
+  final TextTheme textTheme;
+
   const _RoleTextContent({
     required this.roleTitle,
-    required this.roleDescription,
+    // required this.roleDescription,
     required this.isSelected,
     required this.textTheme,
   });
 
-  final String roleTitle;
-  final String roleDescription;
-  final bool isSelected;
-  final TextTheme textTheme;
-
   @override
   Widget build(BuildContext context) => Column(
-      spacing: 4,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        AnimatedDefaultTextStyle(
-          duration: kFastAnimationDuration,
-          style:
-              textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w500,
-                color: isSelected ? kPrimaryColor : kBlackColor,
-              ) ??
-              const TextStyle(),
-          child: Text(roleTitle),
-        ),
-        Text(
-          roleDescription,
-          style: textTheme.bodyMedium?.copyWith(color: kDarkWhiteColor500),
-        ),
-      ],
-    );
+    spacing: 4,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      AnimatedDefaultTextStyle(
+        duration: kFastAnimationDuration,
+        style:
+            textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w500,
+              color: isSelected ? kBlackColor : kBlackColor900,
+            ) ??
+            const TextStyle(),
+        child: Text(roleTitle),
+      ),
+      // Text(
+      //   roleDescription,
+      //   style: textTheme.bodyMedium?.copyWith(color: kDarkWhiteColor500),
+      // ),
+    ],
+  );
 }
 
 /// Selection indicator (checkmark or empty circle).
@@ -439,24 +439,24 @@ class _SelectionIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
-      duration: kFastAnimationDuration,
-      transitionBuilder: (Widget child, Animation<double> animation) =>
-          ScaleTransition(scale: animation, child: child),
-      child: isSelected
-          ? const Icon(
-              Icons.check_circle,
-              key: ValueKey<bool>(true),
-              color: kPrimaryColor,
-              size: 24,
-            )
-          : Container(
-              key: const ValueKey<bool>(false),
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: kWhiteColor300, width: 2),
-              ),
+    duration: kFastAnimationDuration,
+    transitionBuilder: (Widget child, Animation<double> animation) =>
+        ScaleTransition(scale: animation, child: child),
+    child: isSelected
+        ? const Icon(
+            Icons.check_circle,
+            key: ValueKey<bool>(true),
+            color: kBlackColor,
+            size: 24,
+          )
+        : Container(
+            key: const ValueKey<bool>(false),
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: kBlackColor900, width: 2),
             ),
-    );
+          ),
+  );
 }

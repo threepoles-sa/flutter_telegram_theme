@@ -29,7 +29,7 @@ final class Endpoints {
   static const String users = '/users';
   static const String filteredUsers = '$users/filtered';
   static const String upgradeUser = '$users/upgrade';
-  static const String availableRoles = '$users/roles/available';
+  static const String availableRoles = '/roles';
   static const String subscriptionDiscount = '/subscription_discount';
   static const String storage = '/storage';
   static const String workingHours = '$salons/workingHours';

@@ -18,50 +18,21 @@ class RoleTabSelector extends StatelessWidget {
     super.key,
   });
 
-  String _getRoleTitle(UserRole role) {
-    switch (role) {
-      case UserRole.specialist:
-        return LocaleKeys.specialist.tr();
-      case UserRole.supervisor:
-        return LocaleKeys.supervisor.tr();
-      case UserRole.appointmentsManager:
-        return LocaleKeys.appointments_manager.tr();
-      case UserRole.purchasesManager:
-        return LocaleKeys.purchases_manager.tr();
-      default:
-        return LocaleKeys.specialist.tr();
-    }
-  }
 
-  String _getRoleDescription(UserRole role) {
-    switch (role) {
-      case UserRole.specialist:
-        return LocaleKeys.specialist_role_description.tr();
-      case UserRole.supervisor:
-        return LocaleKeys.supervisor_tooltip.tr();
-      case UserRole.appointmentsManager:
-        return LocaleKeys.appointments_manager_tooltip.tr();
-      case UserRole.purchasesManager:
-        return LocaleKeys.purchases_manager_tooltip.tr();
-      default:
-        return LocaleKeys.specialist_role_description.tr();
-    }
-  }
-
-  IconData _getRoleIcon(UserRole role) {
-    switch (role) {
-      case UserRole.specialist:
-        return Icons.person;
-      case UserRole.supervisor:
-        return Icons.workspace_premium;
-      case UserRole.appointmentsManager:
-        return Icons.calendar_today;
-      case UserRole.purchasesManager:
-        return Icons.shopping_cart;
-      default:
-        return Icons.person;
-    }
-  }
+  // String _getRoleDescription(UserRole role) {
+  //   switch (role) {
+  //     case UserRole.specialist:
+  //       return LocaleKeys.specialist_role_description.tr();
+  //     case UserRole.supervisor:
+  //       return LocaleKeys.supervisor_tooltip.tr();
+  //     case UserRole.appointmentsManager:
+  //       return LocaleKeys.appointments_manager_tooltip.tr();
+  //     case UserRole.purchasesManager:
+  //       return LocaleKeys.purchases_manager_tooltip.tr();
+  //     default:
+  //       return LocaleKeys.specialist_role_description.tr();
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -175,10 +146,10 @@ class RoleTabSelector extends StatelessWidget {
                                     spacing: 6,
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: <Widget>[
-                                      Icon(_getRoleIcon(role), size: 18),
+                                      Icon(role.icon, size: 18),
                                       Flexible(
                                         child: AutoSizeText(
-                                          _getRoleTitle(role),
+                                          role.name,
                                           textAlign: TextAlign.center,
                                           maxLines: 2,
                                           wrapWords: false,
@@ -194,32 +165,32 @@ class RoleTabSelector extends StatelessWidget {
                             .toList(),
                       ),
                     ),
-                    AnimatedSwitcher(
-                      duration: kFastAnimationDuration,
-                      transitionBuilder:
-                          (Widget child, Animation<double> animation) =>
-                              ScaleTransition(
-                                scale: CurvedAnimation(
-                                  parent: animation,
-                                  curve: Curves.easeOutBack,
-                                ),
-                                child: FadeTransition(
-                                  opacity: animation,
-                                  child: child,
-                                ),
-                              ),
-                      child: Container(
-                        key: Key('role_description_${currentRole.name}'),
-                        padding: const EdgeInsets.all(16),
-                        child: Text(
-                          _getRoleDescription(currentRole),
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: kDarkWhiteColor500,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
+                    // AnimatedSwitcher(
+                    //   duration: kFastAnimationDuration,
+                    //   transitionBuilder:
+                    //       (Widget child, Animation<double> animation) =>
+                    //           ScaleTransition(
+                    //             scale: CurvedAnimation(
+                    //               parent: animation,
+                    //               curve: Curves.easeOutBack,
+                    //             ),
+                    //             child: FadeTransition(
+                    //               opacity: animation,
+                    //               child: child,
+                    //             ),
+                    //           ),
+                    //   child: Container(
+                    //     key: Key('role_description_${currentRole.name}'),
+                    //     padding: const EdgeInsets.all(16),
+                    //     child: Text(
+                    //       _getRoleDescription(currentRole),
+                    //       style: textTheme.bodyMedium?.copyWith(
+                    //         color: kDarkWhiteColor500,
+                    //       ),
+                    //       textAlign: TextAlign.center,
+                    //     ),
+                    //   ),
+                    // ),
                   ],
                 ),
               ),

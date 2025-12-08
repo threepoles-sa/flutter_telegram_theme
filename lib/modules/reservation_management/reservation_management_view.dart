@@ -764,8 +764,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                     ),
                   ),
 
-                  if (PermissionHelper.hasPermission(
-                    PermissionKey.createAppointment,
+                  if (!PermissionHelper.hasPermission(
+                    PermissionKey.viewPurchases,
                   ))
                     BlocBuilder<
                       ReservationManagementCubit,

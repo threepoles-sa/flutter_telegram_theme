@@ -7,8 +7,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:nested/nested.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
+import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -78,15 +80,22 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
       decoration: kLinearGradientDecoration,
       child: Scaffold(
         appBar: AppBar(title: Text(LocaleKeys.team.tr())),
-        body: BlocProvider<SpecialistsManagementCubit>(
-          create: (BuildContext context) => SpecialistsManagementCubit(
-            UserRepository(
-              salonId: salon.id ?? '',
-              userId: currentUser.id,
-              apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
+        body: MultiBlocProvider(
+          providers: <SingleChildWidget>[
+            BlocProvider<SpecialistsManagementCubit>(
+              create: (BuildContext context) => SpecialistsManagementCubit(
+                UserRepository(
+                  salonId: salon.id ?? '',
+                  userId: currentUser.id,
+                  apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
+                ),
+                isSetup: widget.isSetup,
+              ),
             ),
-            isSetup: widget.isSetup,
-          ),
+            BlocProvider<AvailableRolesCubit>.value(
+              value: GetIt.I<AvailableRolesCubit>(),
+            ),
+          ],
           child: Stack(
             children: <Widget>[
               BlocBuilder<
@@ -288,20 +297,52 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                                     style:
                                                         textTheme.titleMedium,
                                                   ),
-                                                  subTitle1: Text(
-                                                    specialist.role.isSupervisor
-                                                        ? LocaleKeys.supervisor
-                                                              .tr()
-                                                        : LocaleKeys.specialist
-                                                              .tr(),
-                                                    style: textTheme.titleMedium
-                                                        ?.copyWith(
-                                                          color:
-                                                              kDarkWhiteColor500,
-                                                          fontWeight:
-                                                              FontWeight.w400,
-                                                        ),
-                                                  ),
+                                                  subTitle1:
+                                                      BlocBuilder<
+                                                        AvailableRolesCubit,
+                                                        AvailableRolesState
+                                                      >(
+                                                        builder:
+                                                            (
+                                                              BuildContext
+                                                              context,
+                                                              AvailableRolesState
+                                                              state,
+                                                            ) {
+                                                              final roleName =
+                                                                  context
+                                                                      .read<
+                                                                        AvailableRolesCubit
+                                                                      >()
+                                                                      .getRoleByName(
+                                                                        specialist
+                                                                            .role
+                                                                            .value,
+                                                                      )
+                                                                      ?.name ??
+                                                                  (specialist
+                                                                          .role
+                                                                          .isSupervisor
+                                                                      ? LocaleKeys
+                                                                            .supervisor
+                                                                            .tr()
+                                                                      : LocaleKeys
+                                                                            .specialist
+                                                                            .tr());
+                                                              return Text(
+                                                                roleName,
+                                                                style: textTheme
+                                                                    .titleMedium
+                                                                    ?.copyWith(
+                                                                      color:
+                                                                          kDarkWhiteColor500,
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .w400,
+                                                                    ),
+                                                              );
+                                                            },
+                                                      ),
                                                   trailing:
                                                       BlocBuilder<
                                                         SpecialistsManagementCubit,

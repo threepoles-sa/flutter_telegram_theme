@@ -199,13 +199,11 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
               ),
             ),
 
-        // Upgrade or downgrade the role, if is it changed
-        if (_mapSpecialistRoleToUserRole(state.selectedRole) != specialist.role)
-          _userRepository.changeRole(
+        // Update role if changed
+        if (state.selectedRole != specialist.role)
+          _userRepository.setUserRole(
             userId: specialist.id ?? '',
-            isUpgrade: _mapSpecialistRoleToUserRole(
-              state.selectedRole,
-            ).isSupervisor,
+            role: state.selectedRole.value,
           ),
       ]).then(
         (List<Object?> value) => result?.fold(
@@ -285,7 +283,4 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
       );
     }
   }
-
-  // Selected role is already a `UserRole`, so mapping is identity.
-  UserRole _mapSpecialistRoleToUserRole(UserRole role) => role;
 }
