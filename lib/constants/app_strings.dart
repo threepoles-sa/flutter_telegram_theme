@@ -80,6 +80,8 @@ final class AppStrings {
       'assets/images/Shareek_Pay-en-dark.png';
 
   static const String premiumLottie = 'assets/lottie/premium.json';
+  static const String sunLottie = 'assets/lottie/sun.json';
+  static const String moonLottie = 'assets/lottie/moon.json';
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';
   static const String almaraiBoldFontPath =

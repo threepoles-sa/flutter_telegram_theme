@@ -26,12 +26,44 @@ final class NewReservationHelpers {
     }
 
     try {
-      // Compute a sensible default target index using helper calculators.
-      final int targetIndex = _calculateClientIndex(
-        isEdit: isEdit ?? false,
-        isAndroid: isAndroid ?? true,
-      );
-      final String sectionName = 'client';
+      // Determine which section index to scroll to depending on the requested key.
+      final bool android = isAndroid ?? true;
+      final bool editMode = isEdit ?? false;
+      final bool tablet = isTablet ?? false;
+      final bool notSpecialist = isNotSpecialist ?? false;
+
+      int targetIndex;
+      String sectionName;
+
+      if (widgetKey == clientKey) {
+        targetIndex = _calculateClientIndex(
+          isEdit: editMode,
+          isAndroid: android,
+        );
+        sectionName = 'client';
+      } else if (widgetKey == specialistKey) {
+        targetIndex = _calculateSpecialistIndex(
+          isEdit: editMode,
+          isAndroid: android,
+          isNotSpecialist: notSpecialist,
+        );
+        sectionName = 'specialist';
+      } else if (widgetKey == servicesKey) {
+        targetIndex = _calculateServicesIndex(
+          isEdit: editMode,
+          isAndroid: android,
+          isTablet: tablet,
+          isNotSpecialist: notSpecialist,
+        );
+        sectionName = 'services';
+      } else {
+        // Fallback to client section if we don't recognize the key.
+        targetIndex = _calculateClientIndex(
+          isEdit: editMode,
+          isAndroid: android,
+        );
+        sectionName = 'client';
+      }
 
       logger.i('Scrolling to $sectionName section at index: $targetIndex');
       await itemScrollController.scrollTo(
@@ -40,9 +72,66 @@ final class NewReservationHelpers {
         curve: Curves.easeInOut,
         alignment: 0.2,
       );
+
+      // After the list has scrolled, ensure the exact widget is visible and
+      // focused if we can access its BuildContext. This helps when layout
+      // changes or when sections have variable height.
+      if (widgetKey.currentContext != null) {
+        try {
+          await Scrollable.ensureVisible(
+            widgetKey.currentContext!,
+            duration: kTransitionDuration,
+            curve: Curves.easeInOut,
+            alignment: 0.2,
+          );
+          // Attempt to move focus to the widget so keyboard/focus-aware widgets
+          // behave correctly. If the widget has no Focus, this is a no-op.
+          FocusScope.of(
+            widgetKey.currentContext!,
+          ).requestFocus(FocusScope.of(widgetKey.currentContext!).focusedChild);
+        } catch (_) {
+          // Non-fatal: ensureVisible/focus may throw if the element is not mounted
+          // by the time we call it. Swallow any errors and continue.
+        }
+      }
     } catch (e, s) {
       logger.e('Failed to scroll to widget', error: e, stackTrace: s);
     }
+  }
+
+  /// Calculates the index for the Specialist section
+  static int _calculateSpecialistIndex({
+    required bool isEdit,
+    required bool isAndroid,
+    required bool isNotSpecialist,
+  }) {
+    // Start from the client index then account for whether the specialist
+    // section is present.
+    int index = _calculateClientIndex(isEdit: isEdit, isAndroid: isAndroid);
+    if (isNotSpecialist) {
+      // Specialist section follows the client section
+      index += 1;
+    }
+    return index;
+  }
+
+  /// Calculates the index for the Services section
+  static int _calculateServicesIndex({
+    required bool isEdit,
+    required bool isAndroid,
+    required bool isTablet,
+    required bool isNotSpecialist,
+  }) {
+    // Services come after client and optionally after specialist (if present).
+    int index = _calculateClientIndex(isEdit: isEdit, isAndroid: isAndroid);
+    if (isNotSpecialist) {
+      index += 1; // specialist occupies one slot
+    }
+    // If the layout shows services (i.e., not tablet), they appear next
+    if (!isTablet) {
+      index += 1;
+    }
+    return index;
   }
 
   /// Calculates the index for the Client section
@@ -63,48 +152,6 @@ final class NewReservationHelpers {
     }
 
     // Client section comes next
-    return index;
-  }
-
-  /// Calculates the index for the Specialist section
-  static int? _calculateSpecialistIndex({
-    required bool isEdit,
-    required bool isAndroid,
-    required bool isNotSpecialist,
-  }) {
-    if (!isNotSpecialist) {
-      return null; // Specialist section is not shown for specialists
-    }
-
-    int index = _calculateClientIndex(isEdit: isEdit, isAndroid: isAndroid);
-
-    // Client section comes before Specialist
-    index++;
-
-    return index;
-  }
-
-  /// Calculates the index for the Services section
-  static int? _calculateServicesIndex({
-    required bool isEdit,
-    required bool isAndroid,
-    required bool isTablet,
-    required bool isNotSpecialist,
-  }) {
-    if (isTablet) {
-      return null; // Services section is not in the list for tablets (it's in sidebar)
-    }
-
-    int index = _calculateClientIndex(isEdit: isEdit, isAndroid: isAndroid);
-
-    // Client section comes before Services
-    index++;
-
-    // Specialist section comes before Services (if shown)
-    if (isNotSpecialist) {
-      index++;
-    }
-
     return index;
   }
 
@@ -267,13 +314,14 @@ final class NewReservationHelpers {
       );
     }
 
-    if (isEdit || isRetrying) {
-      logger.i('Updating existing reservation ID ${state.reservation?.id}');
+    final String? existingReservationId =
+        reservationWithPayment.id ??
+        state.reservation?.id ??
+        createdReservation.id;
+
+    if ((isEdit || isRetrying) && existingReservationId != null) {
       final Reservation existingReservation = reservationWithPayment.copyWith(
-        id:
-            reservationWithPayment.id ??
-            state.reservation?.id ??
-            createdReservation.id,
+        id: existingReservationId,
       );
       operation = cubit.updateReservation(
         existingReservation,
@@ -512,6 +560,7 @@ final class NewReservationHelpers {
   }) async {
     final NewReservationCubit cubit = context.read<NewReservationCubit>();
     final NewReservationState state = cubit.state;
+    final bool isDone = state.isDone;
 
     // Prevent multiple simultaneous invocations
     if (state.requestStatus.isLoading) {
@@ -743,9 +792,11 @@ final class NewReservationHelpers {
             state.selectedServicesPackages.isEmpty &&
             state.isDone;
 
-        final bool isSpecialistNotSelected = state.selectedSpecialistId == null;
+        final bool isSpecialistNotSelected =
+            state.selectedSpecialistId == null && state.isDone;
 
         final bool isServiceRequiredButNotSelected =
+            isDone &&
             !(salonSettings.enableBookWithoutService) &&
             state.selectedServices.isEmpty &&
             state.selectedServicesPackages.isEmpty;
@@ -776,7 +827,7 @@ final class NewReservationHelpers {
                   specialistKey: specialistKey,
                   clientKey: clientKey,
                   isEdit: isEdit,
-                  isAndroid: Platform.isAndroid,
+                  isAndroid: !kIsWeb && Platform.isAndroid,
                   isTablet: context.mediaQuery.size.width > 768,
                   isNotSpecialist: PermissionHelper.hasPermission(
                     PermissionKey.viewAllAppointments,
@@ -820,7 +871,7 @@ final class NewReservationHelpers {
                   specialistKey: specialistKey,
                   clientKey: clientKey,
                   isEdit: isEdit,
-                  isAndroid: Platform.isAndroid,
+                  isAndroid: !kIsWeb && Platform.isAndroid,
                   isTablet: context.mediaQuery.size.width > 768,
                   isNotSpecialist: PermissionHelper.hasPermission(
                     PermissionKey.viewAllAppointments,
@@ -859,7 +910,7 @@ final class NewReservationHelpers {
                   specialistKey: specialistKey,
                   clientKey: clientKey,
                   isEdit: isEdit,
-                  isAndroid: Platform.isAndroid,
+                  isAndroid: !kIsWeb && Platform.isAndroid,
                   isTablet: context.mediaQuery.size.width > 768,
                   isNotSpecialist: PermissionHelper.hasPermission(
                     PermissionKey.viewAllAppointments,
@@ -899,7 +950,7 @@ final class NewReservationHelpers {
                   specialistKey: specialistKey,
                   clientKey: clientKey,
                   isEdit: isEdit,
-                  isAndroid: Platform.isAndroid,
+                  isAndroid: !kIsWeb && Platform.isAndroid,
                   isTablet: context.mediaQuery.size.width > 768,
                   isNotSpecialist: PermissionHelper.hasPermission(
                     PermissionKey.viewAllAppointments,
@@ -912,6 +963,147 @@ final class NewReservationHelpers {
           // Reset request status before returning
           _updateRequestStatus(context, RequestStatus.ready);
           return;
+        }
+
+        // Final time verification moved here as the last step before any
+        // reservation creation/update or payment orchestration. This centralizes
+        // both the "future appointment" confirmation (for confirmed/resolved
+        // reservations) and the "past appointment" confirmation (for
+        // scheduled/unconfirmed reservations).
+        final DateTime now = DateTime.now();
+        final DateTime selectedTime = state.selectedTime;
+
+        // Truncate both times to the minute so that any time within the same
+        // minute is treated as equivalent (no unnecessary warnings).
+        final DateTime nowTruncated = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour,
+          now.minute,
+        );
+        final DateTime selectedTruncated = DateTime(
+          selectedTime.year,
+          selectedTime.month,
+          selectedTime.day,
+          selectedTime.hour,
+          selectedTime.minute,
+        );
+
+        if (state.isDone) {
+          // Confirmed reservation: warn if appointment is set for the future.
+          if (selectedTruncated.isAfter(nowTruncated)) {
+            final bool? confirmed = await CustomBottomSheet.show(
+              context,
+              title: LocaleKeys.warning.tr(),
+              height: 350,
+              widget: (BuildContext sheetContext) => Center(
+                child: Column(
+                  spacing: 12,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    kGap10,
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      size: 60,
+                      color: kYellow,
+                    ),
+
+                    Text(
+                      LocaleKeys.future_appointment_warning.tr(),
+                      textAlign: TextAlign.center,
+                      style: Theme.of(sheetContext).textTheme.titleMedium,
+                    ),
+                    const Spacer(),
+
+                    Row(
+                      spacing: 14,
+                      children: <Widget>[
+                        Expanded(
+                          child: ElevatedButton(
+                            style: kElevatedOutlinedButtonTheme,
+                            onPressed: () =>
+                                Navigator.of(sheetContext).pop(false),
+                            child: Text(LocaleKeys.back.tr()),
+                          ),
+                        ),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () =>
+                                Navigator.of(sheetContext).pop(true),
+                            child: Text(LocaleKeys.confirm.tr()),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+
+            if (confirmed != true) {
+              _updateRequestStatus(context, RequestStatus.ready);
+              return;
+            }
+          }
+        } else {
+          // Scheduled (not completed) reservation: warn if appointment is in the past.
+          if (selectedTruncated.isBefore(nowTruncated)) {
+            final bool? proceed = await CustomBottomSheet.show(
+              context,
+              title: LocaleKeys.warning.tr(),
+              height: 350,
+              widget: (BuildContext sheetContext) => Center(
+                child: Column(
+                  spacing: 12,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    kGap10,
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      size: 60,
+                      color: kYellow,
+                    ),
+
+                    Text(
+                      LocaleKeys.past_appointment_warning.tr(),
+                      textAlign: TextAlign.center,
+                      style: Theme.of(sheetContext).textTheme.titleMedium,
+                    ),
+                    const Spacer(),
+
+                    Row(
+                      spacing: 14,
+                      children: <Widget>[
+                        Expanded(
+                          child: ElevatedButton(
+                            style: kElevatedOutlinedButtonTheme,
+                            onPressed: () =>
+                                Navigator.of(sheetContext).pop(false),
+                            child: Text(LocaleKeys.back.tr()),
+                          ),
+                        ),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () =>
+                                Navigator.of(sheetContext).pop(true),
+                            child: Text(LocaleKeys.confirm.tr()),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+
+            if (proceed != true) {
+              _updateRequestStatus(context, RequestStatus.ready);
+              return;
+            }
+          }
         }
 
         final double totalPrice =
@@ -1254,11 +1446,6 @@ final class NewReservationHelpers {
                 }
               }).toList();
 
-          final bool hasServicesWithPriceUpdates =
-              servicesWithPriceUpdates.isNotEmpty && pageIndex == 0;
-          final bool hasPackagesWithPriceUpdates =
-              packagesWithPriceUpdates.isNotEmpty && pageIndex == 1;
-
           final bool hasPackagesWithNegativeDiscount = foundedServicesPackages
               .any((ServicesPackage package) => package.hasNegativeDiscount);
 
@@ -1274,13 +1461,18 @@ final class NewReservationHelpers {
                           width: constraints.maxWidth * 0.45,
                         ),
                         onPressed: (int selected) {
-                          pageIndex = selected;
-                          // searchQuery = selected == 0 ? '' : searchQuery;
-                          pageController.animateToPage(
-                            selected,
-                            duration: kThemeAnimationDuration,
-                            curve: Curves.easeInOut,
-                          );
+                          if (selected != pageIndex) {
+                            setter(() {
+                              pageIndex = selected;
+                              searchQuery = '';
+                              searchController.clear();
+                            });
+                            pageController.animateToPage(
+                              selected,
+                              duration: kThemeAnimationDuration,
+                              curve: Curves.easeInOut,
+                            );
+                          }
                         },
                         children: <Widget>[
                           ToggleOption(
@@ -1298,6 +1490,7 @@ final class NewReservationHelpers {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 18.0),
                 child: BorderlessTextField(
+                  controller: searchController,
                   labelWidget: Text(
                     LocaleKeys.search_by_service_or_package_name.tr(),
                     style: textTheme.bodyLarge?.copyWith(
@@ -1307,13 +1500,13 @@ final class NewReservationHelpers {
                   ),
                   onChanged: (String value) =>
                       setter(() => searchQuery = value),
-                  suffixWidget: state.searchQuery.isNotEmpty
+                  suffixWidget: searchQuery.isNotEmpty
                       ? IconButton(
                           onPressed: () {
-                            context
-                                .read<NewReservationCubit>()
-                                .updateSearchQuery('');
-                            searchController.clear();
+                            setter(() {
+                              searchQuery = '';
+                              searchController.clear();
+                            });
                           },
                           icon: const Icon(Icons.close, color: kBlackColor),
                         )
@@ -1362,6 +1555,8 @@ final class NewReservationHelpers {
                     onPageChanged: (int page) {
                       setter(() {
                         pageIndex = page;
+                        searchQuery = '';
+                        searchController.clear();
                       });
                     },
                     children: <Widget>[

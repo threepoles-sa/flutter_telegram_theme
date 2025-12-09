@@ -68,6 +68,7 @@
   "service": "Hizmet",
   "services": "Hizmetler",
   "salon": "Salon",
+  "as_salon": "Salon ile aynı",
   "salons": "Salonlar",
   "specialist": "Uzman",
   "specialist_role_description": "Kendi rezervasyonlarını ve satın alımlarını ekleyebilir ve yalnızca kişisel raporlarını izleyebilir",
@@ -155,6 +156,7 @@
   "edit_opening_hours": "Çalışma saatlerini düzenle",
   "waiting_time": "Bekleme süresi",
   "you_should_fill_this_field": "Bu alanı doldurmalısınız",
+  "value_must_be_at_least_1": "Değer en az 1 olmalıdır",
   "add_new_service": "Yeni hizmet ekle",
   "edit_service": "Hizmeti düzenle",
   "average_waiting_time": "Tahmini hizmet süresi",
@@ -999,6 +1001,9 @@
     "other": "{} gün kaldı"
   },
   "working_hours": "Çalışma Saatleri",
+  "working_now": "Şu Anda Çalışıyor",
+  "not_working": "Çalışmıyor",
+  "reset_to_salon_defaults": "Salon Varsayılanlarına Sıfırla",
   "add_services": "Hizmet Ekle",
   "add_customer_information_description": "Müşteri bilgilerini ekle",
   "welcome_to_sharik": "Shareek platformuna hoş geldiniz, {salon_name}!",
@@ -1191,5 +1196,8 @@
   "start_now": "Şimdi başla",
   "the_easiest_app_to_manage_your_salon": "Salonunuzu yönetmek için en kolay uygulama",
   "payment_was_not_completed": "Ödeme tamamlanmadı",
+  "add_another_member": "Başka bir üye ekle",
+  "availability_slot_duration": "Müşteri için uygun günler",
+  "availability_slot_duration_hint": "Müşterinin yeni bir rezervasyon oluşturabileceği uygun günler.",
   "whats_new": "Yenilikler"
 }

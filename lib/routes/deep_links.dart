@@ -50,6 +50,7 @@ final class DeepLinks {
   static const String subscriptions = 'subscriptions';
   static const String feedback = 'feedback';
   static const String newFeedback = 'new_feedback';
+  static const String salonPath = 'salon_path';
   
 
   // **************************

@@ -1,9 +1,9 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:firebase_remote_config/firebase_remote_config.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -1918,7 +1918,8 @@ class CustomBottomSheet {
     String? errorMessage;
 
     // Platform detection for OTP auto-fill
-    final bool isAndroid = Platform.isAndroid;
+    final bool isAndroid =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     OTPInteractor? otpInteractor;
     late TextEditingController otpController;
     // Guard to prevent callbacks running after the sheet is dismissed
@@ -2140,7 +2141,7 @@ class CustomBottomSheet {
   /// Shows the invoice actions bottom sheet.
   static Future<void> showInvoiceActions(
     BuildContext context, {
-    required File pdfFile,
+    required Uint8List pdfBytes,
     required String reservationId,
   }) => show(
     context,
@@ -2148,7 +2149,7 @@ class CustomBottomSheet {
     height: 600,
     isScrollControlled: true,
     widget: (BuildContext sheetContext) => InvoiceActionsBottomSheet(
-      pdfFile: pdfFile,
+      pdfBytes: pdfBytes,
       reservationId: reservationId,
     ),
   );

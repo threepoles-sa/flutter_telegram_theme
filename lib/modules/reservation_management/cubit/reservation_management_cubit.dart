@@ -5,6 +5,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:equatable/equatable.dart';
 import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -420,6 +421,11 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       }
 
       // Check Requirements
+      // Web doesn't support POS functionality
+      if (kIsWeb) {
+        return false;
+      }
+
       // Ensure the platform is Android
       if (!Platform.isAndroid) {
         return false;

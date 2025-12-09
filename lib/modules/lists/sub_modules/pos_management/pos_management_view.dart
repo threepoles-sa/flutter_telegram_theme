@@ -6,6 +6,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -146,7 +147,7 @@ class _PosManagementViewState extends State<PosManagementView> {
                         hasNFC: state.hasNFC,
                         hasLocationPermission: state.hasLocationPermission,
                         hasPhoneStatePermission: state.hasPhoneStatePermission,
-                        isAndroid: Platform.isAndroid,
+                        isAndroid: !kIsWeb && Platform.isAndroid,
                         onContactPressed: () {
                           _eventSender?.addEvent(
                             AnalyticsEvent(

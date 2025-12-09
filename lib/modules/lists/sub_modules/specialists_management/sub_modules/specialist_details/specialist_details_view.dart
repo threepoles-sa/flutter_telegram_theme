@@ -19,8 +19,11 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
+import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/widgets/specialist_working_hours_card.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
@@ -37,6 +40,7 @@ import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
+import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:sharik_app_core/widgets/contract_record.dart';
@@ -348,6 +352,29 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
             BlocProvider<AvailableRolesCubit>.value(
               value: GetIt.I<AvailableRolesCubit>(),
             ),
+            BlocProvider<OpeningHoursCubit>(
+              create: (BuildContext context) {
+                final List<WeekDay> initWeekDays = salon.weekDays.toList()
+                  ..sort((WeekDay a, WeekDay b) => a.index - b.index);
+
+                final UserRepository userRepository = UserRepository(
+                  userId: currentUser.id ?? '',
+                  salonId: salon.id ?? '',
+                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                );
+                final SalonRepository salonRepository = SalonRepository(
+                  userId: currentUser.id ?? '',
+                  salonId: salon.id ?? '',
+                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                );
+
+                return OpeningHoursCubit(
+                  salonRepository,
+                  userRepository,
+                  weekDays: initWeekDays,
+                )..init();
+              },
+            ),
           ],
           child: BlocSelector<UserSettingsCubit, UserSettingsState, Tuple3<String, String, Currency?>>(
             selector: (UserSettingsState state) =>
@@ -627,6 +654,15 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                           },
                         ),
                         kVerticalSpace,
+
+                        // Working Hours
+                        if (isActive)
+                          SpecialistWorkingHoursCard(
+                            specialistId: state.specialist.id ?? '',
+                            specialistName: state.specialist.name,
+                            isReadOnly: false,
+                          ),
+                        if (isActive) kVerticalSpace,
 
                         // Contract info
                         if (PermissionHelper.hasPermission(

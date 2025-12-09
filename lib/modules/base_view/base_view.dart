@@ -1,7 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -32,11 +31,7 @@ class BaseView extends StatelessWidget {
   const BaseView({super.key});
 
   Future<void> routeToListsView(BuildContext context) async {
-    // Navigate to the lists view
-    // This will be handled by the TabsRouter in the app
     final TabsRouter? tabsRouter = GetIt.I.getSafe<TabsRouter>();
-    tabsRouter?.globalRouterKey.currentContext?.appRouter.popUntilRoot();
-
     if (tabsRouter
             ?.globalRouterKey
             .currentContext
@@ -44,6 +39,9 @@ class BaseView extends StatelessWidget {
             .currentChild
             ?.name ==
         NavigationBarRoute.name) {
+      // Navigate to the lists view
+      // This will be handled by the TabsRouter in the app
+      tabsRouter?.globalRouterKey.currentContext?.appRouter.popUntilRoot();
       tabsRouter?.setActiveIndex(3);
 
       // Request focus on the lists view
@@ -78,11 +76,17 @@ class BaseView extends StatelessWidget {
       );
 
       await Future.wait(<Future<Null>>[
-        userRepository.getFilteredUsers(excludeOwnerUser: true).then((
-          Either<ApiException, List<User>> result,
-        ) {
-          availableUsers = result.getOrElse(() => <User>[]);
-        }),
+        userRepository
+            .getFilteredUsers(
+              roles: <String>[
+                UserRole.specialist.value,
+                UserRole.supervisor.value,
+              ],
+              statuses: <String>[],
+            )
+            .then((Either<ApiException, List<User>> result) {
+              availableUsers = result.getOrElse(() => <User>[]);
+            }),
         servicesRepository
             .getAllServices(userPreferences: const UserPreferences())
             .then((Either<ApiException, List<Service>> result) {
@@ -125,6 +129,19 @@ class BaseView extends StatelessWidget {
         child: PopScope(
           canPop: false,
           onPopInvokedWithResult: (bool value, Object? result) async {
+            // Only show exit confirmation if the pop was NOT successful (user pressed back)
+            // and the context is still valid. This prevents showing the dialog during
+            // programmatic navigation like replaceAll.
+            if (didPop) {
+              return; // Pop was successful, route is being removed programmatically
+            }
+
+            // Check if this is a real back button press by verifying the route is still active
+            final ModalRoute<dynamic>? route = ModalRoute.of(context);
+            if (route == null || !route.isCurrent) {
+              return;
+            }
+
             try {
               logger.i('Exit confirmation dialog result: $result');
               if (result is bool && result) {

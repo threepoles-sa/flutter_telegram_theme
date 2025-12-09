@@ -1,0 +1,128 @@
+name: Deploy Flutter Web (Shareek Salon App - Staging)
+
+on:
+  push:
+    branches:
+      - staging
+  workflow_dispatch:
+
+concurrency:
+  group: dev-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_CHANNEL: stable
+
+jobs:
+  build-and-deploy:
+    name: Build and Deploy
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: http://client.shareek.app/
+
+    steps:
+      - name: Checkout main project
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          path: main_project
+
+      - name: Checkout TP Flutter Packages
+        uses: actions/checkout@v4
+        with:
+          repository: threepoles-sa/tp_flutter_packages
+          path: tp_flutter_packages
+          ref: dev
+          token: ${{ secrets.REPO_ACCESS }}
+
+      - name: Checkout Nearpay Terminal SDK
+        uses: actions/checkout@v4
+        with:
+          repository: threepoles-sa/nearpay-terminal-sdk
+          path: flutter-terminal-sdk
+          ref: master
+          token: ${{ secrets.REPO_ACCESS }}
+
+      - name: Checkout TP Flutter Modules
+        uses: actions/checkout@v4
+        with:
+          repository: threepoles-sa/tp_flutter_modules
+          path: tp_flutter_modules
+          ref: main
+          token: ${{ secrets.REPO_ACCESS }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+
+      - name: Flutter version
+        run: flutter --version
+
+      - name: Fetch dependencies
+        run: flutter pub get
+        working-directory: main_project
+
+      - name: Write .env files
+        run: |
+          # Staging env
+          echo "${{ secrets.ENV_FILE_STAGING }}" | base64 --decode > .env.staging
+
+          # Production env
+          echo "${{ secrets.ENV_FILE_PRODUCTION }}" | base64 --decode > .env.prod
+
+          # Dev env (optional)
+          cp .env.staging .env.dev
+
+          dart run build_runner build --delete-conflicting-outputs
+        working-directory: main_project
+
+      - name: Build web (release)
+        run: |
+          flutter build web ./lib/main_staging.dart --no-tree-shake-icons
+        working-directory: main_project
+        env:
+          CI: true
+
+      - name: Verify build output
+        run: |
+          test -d main_project/build/web
+          ls -la main_project/build/web | head -n 100
+
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.STAGING_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p ${{ secrets.STAGING_SSH_PORT }} ${{ secrets.STAGING_SSH_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Upload build files using tar + scp
+        run: |
+          tar -czf build.tar.gz -C main_project/build/web .
+          scp -i ~/.ssh/id_ed25519 -P ${{ secrets.STAGING_SSH_PORT }} -o StrictHostKeyChecking=no build.tar.gz \
+            ${{ secrets.STAGING_SSH_USER }}@${{ secrets.STAGING_SSH_HOST }}:/tmp/
+
+      - name: Extract and deploy on server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.STAGING_SSH_HOST }}
+          username: ${{ secrets.STAGING_SSH_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          port: ${{ secrets.STAGING_SSH_PORT }}
+          script: |
+            mkdir -p ${{ secrets.STAGING_DEPLOY_PATH }}
+            tar -xzf /tmp/build.tar.gz -C ${{ secrets.STAGING_DEPLOY_PATH }}
+            rm /tmp/build.tar.gz
+            sudo chown -R www-data:www-data "${{ secrets.STAGING_DEPLOY_PATH }}" || true
+            sudo find "${{ secrets.STAGING_DEPLOY_PATH }}" -type d -exec chmod 755 {} \; || true
+            sudo find "${{ secrets.STAGING_DEPLOY_PATH }}" -type f -exec chmod 644 {} \; || true
+
+            # Reload Nginx if available
+            if command -v sudo >/dev/null 2>&1 && sudo nginx -t; then
+              sudo systemctl reload nginx || true
+            fi
+
+      - name: Expose deployment URL
+        run: echo "✅ Deployed successfully to http://client.shareek.app/"

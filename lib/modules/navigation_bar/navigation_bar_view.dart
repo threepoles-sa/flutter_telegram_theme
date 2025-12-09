@@ -7,7 +7,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
-import 'package:salon_template/modules/navigation_bar/custom_navbar_widget.dart';
+import 'package:salon_template/modules/navigation_bar/widgets/adaptive_navigation_scaffold.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 @RoutePage()
@@ -99,7 +99,7 @@ class _NavigationBarViewState extends State<NavigationBarView> {
               body: child,
               bottomNavigationBar: BlocBuilder<NavigationCubit, NavigationState>(
                 builder: (BuildContext context, NavigationState state) =>
-                    CustomSalonNavBarWidget(
+                    AdaptiveNavigationScaffold(
                       salon: state.salon,
                       user: state.user,
                       canViewAppointments: canViewAppointments,

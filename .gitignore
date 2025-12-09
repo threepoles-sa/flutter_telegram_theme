@@ -53,3 +53,4 @@ app.*.map.json
 
 # Xcode related
 /ios/build/
+android/.kotlin/

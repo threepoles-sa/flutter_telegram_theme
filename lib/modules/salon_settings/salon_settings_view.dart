@@ -33,7 +33,6 @@ import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/multi_select_dropdown.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/data/extensions/list_extension.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
@@ -73,6 +72,18 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
 
   late final TextEditingController taxPercentageController =
       TextEditingController(text: (salonSettings.tax * 100).toString());
+  late final TextEditingController cancellationHoursController =
+      TextEditingController(
+        text: salonSettings.userCancellationHours.toString(),
+      );
+  late final TextEditingController autoBanTimesController =
+      TextEditingController(text: salonSettings.autoBanTimes.toString());
+  late final TextEditingController autoBanDaysController =
+      TextEditingController(text: salonSettings.autoBanDays.toString());
+  late final TextEditingController availabilitySlotDurationController =
+      TextEditingController(
+        text: salonSettings.availabilitySlotDuration.toString(),
+      );
 
   final BiometricAuthHelper bioAuth = BiometricAuthHelper();
 
@@ -84,6 +95,8 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
   // Track if we locally created a ListsCubit (when opened directly)
   bool _createdLocalListsCubit = false;
   ListsCubit get _listsCubit => GetIt.I<ListsCubit>();
+
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   @override
   void initState() {
@@ -173,6 +186,11 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
 
   @override
   void dispose() {
+    taxPercentageController.dispose();
+    cancellationHoursController.dispose();
+    autoBanTimesController.dispose();
+    autoBanDaysController.dispose();
+    availabilitySlotDurationController.dispose();
     if (_createdLocalListsCubit && GetIt.I.isRegistered<ListsCubit>()) {
       final ListsCubit cubit = _listsCubit;
       cubit.close();
@@ -251,159 +269,203 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
           child: Column(
             children: <Widget>[
               Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.only(top: 30, bottom: 120),
-                  children: <Widget>[
-                    // Salon settings list
-                    Container(
-                      decoration: kContainerDecoration,
-                      margin: const EdgeInsets.symmetric(horizontal: 12.0),
-                      child: BlocBuilder<SalonSettingsCubit, SalonSettingsState>(
-                        builder: (BuildContext context, SalonSettingsState state) {
-                          final bool isEditingEnabled =
-                              !state.requestStatus.isLoading && canEditSettings;
-                          return Column(
-                            children: <Widget>[
-                              if (canViewSettings) ...<Widget>[
-                                // 1.2 Salon availability status
-                                getSettingItem(
-                                  title: LocaleKeys.salon_availability.tr(),
-                                  trailing: Switch(
-                                    value: state.salonSettings.isAvailable,
-                                    onChanged: (bool value) => isEditingEnabled
-                                        ? context
-                                              .read<SalonSettingsCubit>()
-                                              .updateSalonAvailability(value)
-                                        : null,
-                                  ),
-                                ),
-
-                                // 1.3 TAX percentage
-                                getSettingItem(
-                                  title: LocaleKeys.tax_percentage.tr(),
-                                  trailing: SizedBox(
-                                    width: 70.0,
-                                    child: BorderlessTextField(
-                                      controller: taxPercentageController,
-                                      keyboardType: TextInputType.number,
-                                      enabled: isEditingEnabled,
-                                      inputFormatters: <TextInputFormatter>[
-                                        PriceInputFormatter(),
-                                      ],
-                                      onChanged: (String value) =>
+                child: Form(
+                  key: _formKey,
+                  child: ListView(
+                    padding: const EdgeInsets.only(top: 30, bottom: 120),
+                    children: <Widget>[
+                      // Salon settings list
+                      Container(
+                        decoration: kContainerDecoration,
+                        margin: const EdgeInsets.symmetric(horizontal: 12.0),
+                        child: BlocBuilder<SalonSettingsCubit, SalonSettingsState>(
+                          builder: (BuildContext context, SalonSettingsState state) {
+                            final bool isEditingEnabled =
+                                !state.requestStatus.isLoading;
+                            return Column(
+                              children: <Widget>[
+                                if (!isUserSpecialist) ...<Widget>[
+                                  // 1.2 Salon availability status
+                                  getSettingItem(
+                                    title: LocaleKeys.salon_availability.tr(),
+                                    trailing: Switch(
+                                      value: state.salonSettings.isAvailable,
+                                      onChanged: (bool value) =>
                                           isEditingEnabled
                                           ? context
                                                 .read<SalonSettingsCubit>()
-                                                .updateTax(
-                                                  (double.tryParse(value) ??
-                                                          0) /
-                                                      100,
-                                                )
+                                                .updateSalonAvailability(value)
                                           : null,
-                                      style: textTheme.bodyLarge?.copyWith(
-                                        color: kBlackColor900,
-                                      ),
-                                      prefixWidget: Text(
-                                        '%',
+                                    ),
+                                  ),
+
+                                  // 1.3 TAX percentage
+                                  getSettingItem(
+                                    title: LocaleKeys.tax_percentage.tr(),
+                                    trailing: SizedBox(
+                                      width: 70.0,
+                                      child: BorderlessTextField(
+                                        controller: taxPercentageController,
+                                        keyboardType: TextInputType.number,
+                                        enabled: isEditingEnabled,
+                                        inputFormatters: <TextInputFormatter>[
+                                          PriceInputFormatter(),
+                                        ],
+                                        onChanged: (String value) =>
+                                            isEditingEnabled
+                                            ? context
+                                                  .read<SalonSettingsCubit>()
+                                                  .updateTax(
+                                                    (double.tryParse(value) ??
+                                                            0) /
+                                                        100,
+                                                  )
+                                            : null,
                                         style: textTheme.bodyLarge?.copyWith(
                                           color: kBlackColor900,
+                                        ),
+                                        prefixWidget: Text(
+                                          '%',
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kBlackColor900,
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),
 
-                                // 1.4 Auto check TAX
-                                getSettingItem(
-                                  titleWidget: Row(
-                                    children: <Widget>[
-                                      Text(
-                                        LocaleKeys.auto_check_tax.tr(),
-                                        style: textTheme.bodyLarge,
-                                      ),
-
-                                      // Tooltip
-                                      Padding(
-                                        padding: tooltipPadding,
-                                        child: CustomTooltip(
-                                          message: LocaleKeys
-                                              .the_tax_will_be_updated_automatically_depending_on_your_country
-                                              .tr(),
+                                  // 1.4 Auto check TAX
+                                  getSettingItem(
+                                    titleWidget: Row(
+                                      children: <Widget>[
+                                        Text(
+                                          LocaleKeys.auto_check_tax.tr(),
+                                          style: textTheme.bodyLarge,
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                  trailing: Switch(
-                                    value: state.salonSettings.autoCheckTax,
-                                    onChanged: (bool value) => isEditingEnabled
-                                        ? context
-                                              .read<SalonSettingsCubit>()
-                                              .updateAutoTaxCheckStatus(value)
-                                        : null,
-                                  ),
-                                ),
 
-                                // 1.4.1 Auto send invoice
-                                getSettingItem(
-                                  titleWidget: Row(
-                                    children: <Widget>[
-                                      Text(
-                                        LocaleKeys.auto_send_invoice.tr(),
-                                        style: textTheme.bodyLarge,
-                                      ),
-
-                                      // Tooltip
-                                      Padding(
-                                        padding: tooltipPadding,
-                                        child: CustomTooltip(
-                                          message: LocaleKeys
-                                              .auto_send_invoice_description
-                                              .tr(),
+                                        // Tooltip
+                                        Padding(
+                                          padding: tooltipPadding,
+                                          child: CustomTooltip(
+                                            message: LocaleKeys
+                                                .the_tax_will_be_updated_automatically_depending_on_your_country
+                                                .tr(),
+                                          ),
                                         ),
+                                      ],
+                                    ),
+                                    trailing: Switch(
+                                      value: state.salonSettings.autoCheckTax,
+                                      onChanged: (bool value) =>
+                                          isEditingEnabled
+                                          ? context
+                                                .read<SalonSettingsCubit>()
+                                                .updateAutoTaxCheckStatus(value)
+                                          : null,
+                                    ),
+                                  ),
+
+                                  // 1.4.1 Auto send invoice
+                                  getSettingItem(
+                                    titleWidget: Row(
+                                      children: <Widget>[
+                                        Text(
+                                          LocaleKeys.auto_send_invoice.tr(),
+                                          style: textTheme.bodyLarge,
+                                        ),
+
+                                        // Tooltip
+                                        Padding(
+                                          padding: tooltipPadding,
+                                          child: CustomTooltip(
+                                            message: LocaleKeys
+                                                .auto_send_invoice_description
+                                                .tr(),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    trailing: Switch(
+                                      value:
+                                          state.salonSettings.autoSendInvoice,
+                                      onChanged: isEditingEnabled
+                                          ? (bool value) => context
+                                                .read<SalonSettingsCubit>()
+                                                .updateAutoSendInvoiceStatus(
+                                                  value,
+                                                )
+                                          : null,
+                                    ),
+                                  ),
+
+                                  // 1.5 Hide customer info input
+                                  // ListTile(
+                                  //   title: Text(
+                                  //     LocaleKeys.hide_enter_customer_info.tr(),
+                                  //     style: textTheme.bodyLarge,
+                                  //   ),
+                                  //   trailing: Switch(
+                                  //     value: state.salon.disableCustomerInfoInput,
+                                  //     onChanged: (bool value) {},
+                                  //     // onChanged: (bool value) => context.read<SalonSettingsCubit>().changeDisableCustomerInfoInput(value),
+                                  //   ),
+                                  // ),
+
+                                  // 1.6 Enable book without service
+                                  getSettingItem(
+                                    titleWidget: RichText(
+                                      maxLines: 2,
+                                      text: TextSpan(
+                                        text: LocaleKeys
+                                            .enable_book_without_service
+                                            .tr(),
+                                        style: textTheme.bodyLarge,
+                                        children: <InlineSpan>[
+                                          WidgetSpan(
+                                            child: Padding(
+                                              padding: tooltipPadding,
+                                              child: CustomTooltip(
+                                                message: LocaleKeys
+                                                    .ability_to_create_new_reservation_without_selecting_service
+                                                    .tr(),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
+                                    ),
+                                    trailing: Switch(
+                                      value: state
+                                          .salonSettings
+                                          .enableBookWithoutService,
+                                      onChanged: (bool value) =>
+                                          isEditingEnabled
+                                          ? context
+                                                .read<SalonSettingsCubit>()
+                                                .changeEnableBookWithoutService(
+                                                  value,
+                                                )
+                                          : null,
+                                    ),
                                   ),
-                                  trailing: Switch(
-                                    value: state.salonSettings.autoSendInvoice,
-                                    onChanged: isEditingEnabled
-                                        ? (bool value) => context
-                                              .read<SalonSettingsCubit>()
-                                              .updateAutoSendInvoiceStatus(
-                                                value,
-                                              )
-                                        : null,
-                                  ),
-                                ),
+                                ],
 
-                                // 1.5 Hide customer info input
-                                // ListTile(
-                                //   title: Text(
-                                //     LocaleKeys.hide_enter_customer_info.tr(),
-                                //     style: textTheme.bodyLarge,
-                                //   ),
-                                //   trailing: Switch(
-                                //     value: state.salon.disableCustomerInfoInput,
-                                //     onChanged: (bool value) {},
-                                //     // onChanged: (bool value) => context.read<SalonSettingsCubit>().changeDisableCustomerInfoInput(value),
-                                //   ),
-                                // ),
-
-                                // 1.6 Enable book without service
+                                // 1.7 The way to order services
                                 getSettingItem(
                                   titleWidget: RichText(
                                     maxLines: 2,
                                     text: TextSpan(
-                                      text: LocaleKeys
-                                          .enable_book_without_service
+                                      text: LocaleKeys.way_to_arrange_services
                                           .tr(),
                                       style: textTheme.bodyLarge,
                                       children: <InlineSpan>[
+                                        // Tooltip
                                         WidgetSpan(
                                           child: Padding(
                                             padding: tooltipPadding,
                                             child: CustomTooltip(
                                               message: LocaleKeys
-                                                  .ability_to_create_new_reservation_without_selecting_service
+                                                  .the_way_to_arrange_services_packages_in_the_app
                                                   .tr(),
                                             ),
                                           ),
@@ -411,253 +473,466 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                       ],
                                     ),
                                   ),
-                                  trailing: Switch(
-                                    value: state
-                                        .salonSettings
-                                        .enableBookWithoutService,
-                                    onChanged: (bool value) => isEditingEnabled
+                                  trailing: ToggleButtons(
+                                    constraints: toggleButtonConstraints,
+                                    onPressed: (int index) => isEditingEnabled
                                         ? context
                                               .read<SalonSettingsCubit>()
-                                              .changeEnableBookWithoutService(
-                                                value,
+                                              .updateServicesOrderOption(
+                                                index == 0
+                                                    ? ServicesOrderOption
+                                                          .mostSelling
+                                                    : ServicesOrderOption
+                                                          .custom,
                                               )
                                         : null,
-                                  ),
-                                ),
-                              ],
-
-                              // 1.7 The way to order services
-                              getSettingItem(
-                                titleWidget: RichText(
-                                  maxLines: 2,
-                                  text: TextSpan(
-                                    text: LocaleKeys.way_to_arrange_services
-                                        .tr(),
-                                    style: textTheme.bodyLarge,
-                                    children: <InlineSpan>[
-                                      // Tooltip
-                                      WidgetSpan(
-                                        child: Padding(
-                                          padding: tooltipPadding,
-                                          child: CustomTooltip(
-                                            message: LocaleKeys
-                                                .the_way_to_arrange_services_packages_in_the_app
-                                                .tr(),
-                                          ),
-                                        ),
+                                    isSelected: <bool>[
+                                      state
+                                          .userPreferences
+                                          .servicesOrderOption
+                                          .isMostSelling,
+                                      state
+                                          .userPreferences
+                                          .servicesOrderOption
+                                          .isCustom,
+                                    ],
+                                    children: <Widget>[
+                                      ToggleOption(
+                                        title: LocaleKeys.most_selling.tr(),
+                                        minWidth: 100.0,
+                                        isSelected: state
+                                            .userPreferences
+                                            .servicesOrderOption
+                                            .isMostSelling,
+                                      ),
+                                      ToggleOption(
+                                        title: LocaleKeys.manual.tr(),
+                                        minWidth: 100.0,
+                                        isSelected: state
+                                            .userPreferences
+                                            .servicesOrderOption
+                                            .isCustom,
                                       ),
                                     ],
                                   ),
                                 ),
-                                trailing: ToggleButtons(
-                                  constraints: toggleButtonConstraints,
-                                  onPressed: (int index) => isEditingEnabled
-                                      ? context
-                                            .read<SalonSettingsCubit>()
-                                            .updateServicesOrderOption(
-                                              index == 0
-                                                  ? ServicesOrderOption
-                                                        .mostSelling
-                                                  : ServicesOrderOption.custom,
+
+                                // 1.8 Currency
+                                if (!isUserSpecialist)
+                                  getSettingItem(
+                                    title: LocaleKeys.currency.tr(),
+                                    trailing: SizedBox(
+                                      width: 200,
+                                      child: MultiSelectDropdown<Currency>(
+                                        controller: currencyController,
+                                        searchEnabled: true,
+                                        readOnly: !isEditingEnabled,
+                                        singleSelect: true,
+                                        preventUnselect: true,
+                                        suffixWidget: const Icon(
+                                          Icons.expand_more_outlined,
+                                          color: kBlackColor800,
+                                        ),
+                                        hint: LocaleKeys.select_currency.tr(),
+                                        options: FiatCurrency.list
+                                            .map(
+                                              (
+                                                Currency currency,
+                                              ) => DropdownItem<Currency>(
+                                                value: currency,
+                                                label:
+                                                    '${currency.code} ${context.maybeLocale?.currencyTranslations[currency] ?? currency.name}',
+                                              ),
                                             )
-                                      : null,
-                                  isSelected: <bool>[
-                                    state
-                                        .userPreferences
-                                        .servicesOrderOption
-                                        .isMostSelling,
-                                    state
-                                        .userPreferences
-                                        .servicesOrderOption
-                                        .isCustom,
-                                  ],
+                                            .toList(),
+                                        optionsBuilder:
+                                            (
+                                              DropdownItem<Currency> item,
+                                              bool isSelected,
+                                            ) => Row(
+                                              spacing: 8,
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: <Widget>[
+                                                MoneyText(
+                                                  currency: item.value.code,
+                                                  value: null,
+                                                  currencyStyle: textTheme
+                                                      .bodyLarge
+                                                      ?.copyWith(
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        color: isSelected
+                                                            ? kWhiteColor
+                                                            : kBlackColor,
+                                                      ),
+                                                ),
+                                                Text(
+                                                  context
+                                                          .maybeLocale
+                                                          ?.currencyTranslations[item
+                                                          .value] ??
+                                                      item.value.name,
+                                                  style: textTheme.bodyLarge
+                                                      ?.copyWith(
+                                                        color: isSelected
+                                                            ? kWhiteColor
+                                                            : kBlackColor,
+                                                      ),
+                                                ),
+                                              ],
+                                            ),
+                                        selectedItemBuilder:
+                                            (
+                                              DropdownItem<Currency> item,
+                                            ) => Row(
+                                              children: <Widget>[
+                                                MoneyText(
+                                                  currency: item.value.code,
+                                                  value: null,
+                                                  currencyStyle: textTheme
+                                                      .bodyLarge
+                                                      ?.copyWith(
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                ),
+                                                Expanded(
+                                                  child: Text(
+                                                    ' ${context.maybeLocale?.currencyTranslations[item.value] ?? item.value.name}',
+                                                    style: textTheme.bodyLarge,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                        onSelectionChange:
+                                            (List<Currency> value) =>
+                                                isEditingEnabled &&
+                                                    value.isNotEmpty
+                                                ? context
+                                                      .read<
+                                                        SalonSettingsCubit
+                                                      >()
+                                                      .updateCurrency(
+                                                        value.first,
+                                                      )
+                                                : null,
+                                      ),
+                                    ),
+                                  ),
+
+                                // Cancellation policy & auto-ban (expanded inline)
+                                ExpansionTile(
+                                  title: Row(
+                                    children: <Widget>[
+                                      Expanded(
+                                        child: Text(
+                                          LocaleKeys
+                                              .cancellation_policy_and_auto_ban
+                                              .tr(),
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kBlackColor900,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+
+                                      Padding(
+                                        padding: tooltipPadding,
+                                        child: CustomTooltip(
+                                          showDuration: const Duration(
+                                            seconds: 20,
+                                          ),
+                                          message: LocaleKeys
+                                              .cancellation_policy_and_auto_ban_description
+                                              .tr(),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  tilePadding: const EdgeInsets.symmetric(
+                                    horizontal: 16.0,
+                                  ),
+                                  childrenPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16.0,
+                                    vertical: 8.0,
+                                  ),
+                                  backgroundColor: Colors.transparent,
+                                  collapsedBackgroundColor: Colors.transparent,
+                                  shape: const RoundedRectangleBorder(
+                                    side: BorderSide(color: Colors.transparent),
+                                  ),
+                                  collapsedShape: const RoundedRectangleBorder(
+                                    side: BorderSide(color: Colors.transparent),
+                                  ),
                                   children: <Widget>[
-                                    ToggleOption(
-                                      title: LocaleKeys.most_selling.tr(),
-                                      minWidth: 100.0,
-                                      isSelected: state
-                                          .userPreferences
-                                          .servicesOrderOption
-                                          .isMostSelling,
+                                    getSettingItem(
+                                      title: LocaleKeys
+                                          .allow_cancellation_until_hours
+                                          .tr(),
+                                      trailing: SizedBox(
+                                        width: 70.0,
+                                        child: BorderlessTextField(
+                                          controller:
+                                              cancellationHoursController,
+                                          keyboardType: TextInputType.number,
+                                          enabled: isEditingEnabled,
+                                          inputFormatters: <TextInputFormatter>[
+                                            FilteringTextInputFormatter
+                                                .digitsOnly,
+                                          ],
+                                          onChanged: (String value) {
+                                            final int val =
+                                                int.tryParse(value) ?? 0;
+                                            if (val >= 1) {
+                                              context
+                                                  .read<SalonSettingsCubit>()
+                                                  .updateUserCancellationHours(
+                                                    val,
+                                                  );
+                                            }
+                                          },
+                                          validator: (String? v) {
+                                            final int val =
+                                                int.tryParse(v ?? '') ?? 0;
+                                            if (val < 1) {
+                                              return 'value_must_be_at_least_1'
+                                                  .tr();
+                                            }
+                                            return null;
+                                          },
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kBlackColor900,
+                                          ),
+                                        ),
+                                      ),
                                     ),
-                                    ToggleOption(
-                                      title: LocaleKeys.manual.tr(),
-                                      minWidth: 100.0,
-                                      isSelected: state
-                                          .userPreferences
-                                          .servicesOrderOption
-                                          .isCustom,
+
+                                    getSettingItem(
+                                      title: LocaleKeys.cancellations_before_ban
+                                          .tr(),
+                                      trailing: SizedBox(
+                                        width: 70.0,
+                                        child: BorderlessTextField(
+                                          controller: autoBanTimesController,
+                                          keyboardType: TextInputType.number,
+                                          enabled: isEditingEnabled,
+                                          inputFormatters: <TextInputFormatter>[
+                                            FilteringTextInputFormatter
+                                                .digitsOnly,
+                                          ],
+                                          onChanged: (String value) {
+                                            final int val =
+                                                int.tryParse(value) ?? 0;
+                                            if (val >= 1) {
+                                              context
+                                                  .read<SalonSettingsCubit>()
+                                                  .updateAutoBanTimes(val);
+                                            }
+                                          },
+                                          validator: (String? v) {
+                                            final int val =
+                                                int.tryParse(v ?? '') ?? 0;
+                                            if (val < 1) {
+                                              return 'value_must_be_at_least_1'
+                                                  .tr();
+                                            }
+                                            return null;
+                                          },
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kBlackColor900,
+                                          ),
+                                        ),
+                                      ),
                                     ),
+
+                                    getSettingItem(
+                                      title: LocaleKeys.auto_ban_window_days
+                                          .tr(),
+                                      trailing: SizedBox(
+                                        width: 70.0,
+                                        child: BorderlessTextField(
+                                          controller: autoBanDaysController,
+                                          keyboardType: TextInputType.number,
+                                          enabled: isEditingEnabled,
+                                          inputFormatters: <TextInputFormatter>[
+                                            FilteringTextInputFormatter
+                                                .digitsOnly,
+                                          ],
+                                          onChanged: (String value) {
+                                            final int val =
+                                                int.tryParse(value) ?? 0;
+                                            if (val >= 1) {
+                                              context
+                                                  .read<SalonSettingsCubit>()
+                                                  .updateAutoBanDays(val);
+                                            }
+                                          },
+                                          validator: (String? v) {
+                                            final int val =
+                                                int.tryParse(v ?? '') ?? 0;
+                                            if (val < 1) {
+                                              return 'value_must_be_at_least_1'
+                                                  .tr();
+                                            }
+                                            return null;
+                                          },
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kBlackColor900,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                        top: 8.0,
+                                        left: 8.0,
+                                        right: 8.0,
+                                      ),
+                                      child: Text(
+                                        LocaleKeys
+                                            .cancellation_auto_ban_inline_hint
+                                            .tr(),
+                                        style: textTheme.bodySmall,
+                                      ),
+                                    ),
+
+                                    if (state.salonSettings.autoBanDays == 0)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          top: 8.0,
+                                          left: 8.0,
+                                          right: 8.0,
+                                        ),
+                                        child: Text(
+                                          LocaleKeys.auto_ban_disabled_hint
+                                              .tr(),
+                                          style: textTheme.bodySmall,
+                                        ),
+                                      ),
                                   ],
                                 ),
-                              ),
 
-                              // 1.8 Currency
-                              if (canViewSettings)
+                                // Availability slot duration setting
                                 getSettingItem(
-                                  title: LocaleKeys.currency.tr(),
-                                  trailing: SizedBox(
-                                    width: 200,
-                                    child: MultiSelectDropdown<Currency>(
-                                      controller: currencyController,
-                                      searchEnabled: true,
-                                      readOnly: !isEditingEnabled,
-                                      singleSelect: true,
-                                      preventUnselect: true,
-                                      suffixWidget: const Icon(
-                                        Icons.expand_more_outlined,
-                                        color: kBlackColor800,
+                                  titleWidget: Row(
+                                    children: <Widget>[
+                                      Flexible(
+                                        child: Text(
+                                          LocaleKeys.availability_slot_duration
+                                              .tr(),
+                                          style: textTheme.bodyLarge,
+                                          maxLines: 2,
+                                        ),
                                       ),
-                                      hint: LocaleKeys.select_currency.tr(),
-                                      options: FiatCurrency.list
-                                          .map(
-                                            (
-                                              Currency currency,
-                                            ) => DropdownItem<Currency>(
-                                              value: currency,
-                                              label:
-                                                  '${currency.code} ${context.maybeLocale?.currencyTranslations[currency] ?? currency.name}',
-                                            ),
-                                          )
-                                          .toList(),
-                                      optionsBuilder:
-                                          (
-                                            DropdownItem<Currency> item,
-                                            bool isSelected,
-                                          ) => Row(
-                                            spacing: 8,
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: <Widget>[
-                                              MoneyText(
-                                                currency: item.value.code,
-                                                value: null,
-                                                currencyStyle: textTheme
-                                                    .bodyLarge
-                                                    ?.copyWith(
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      color: isSelected
-                                                          ? kWhiteColor
-                                                          : kBlackColor,
-                                                    ),
-                                              ),
-                                              Text(
-                                                context
-                                                        .maybeLocale
-                                                        ?.currencyTranslations[item
-                                                        .value] ??
-                                                    item.value.name,
-                                                style: textTheme.bodyLarge
-                                                    ?.copyWith(
-                                                      color: isSelected
-                                                          ? kWhiteColor
-                                                          : kBlackColor,
-                                                    ),
-                                              ),
-                                            ],
+                                      Padding(
+                                        padding: tooltipPadding,
+                                        child: CustomTooltip(
+                                          showDuration: const Duration(
+                                            seconds: 20,
                                           ),
-                                      selectedItemBuilder:
-                                          (DropdownItem<Currency> item) => Row(
-                                            children: <Widget>[
-                                              MoneyText(
-                                                currency: item.value.code,
-                                                value: null,
-                                                currencyStyle: textTheme
-                                                    .bodyLarge
-                                                    ?.copyWith(
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                    ),
-                                              ),
-                                              Expanded(
-                                                child: Text(
-                                                  ' ${context.maybeLocale?.currencyTranslations[item.value] ?? item.value.name}',
-                                                  style: textTheme.bodyLarge,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                      onSelectionChange:
-                                          (List<Currency> value) =>
-                                              isEditingEnabled &&
-                                                  value.isNotEmpty
-                                              ? context
-                                                    .read<SalonSettingsCubit>()
-                                                    .updateCurrency(value.first)
-                                              : null,
-                                      validator:
-                                          (
-                                            List<DropdownItem<Currency>>?
-                                            selectedOptions,
-                                          ) => selectedOptions.isBlank
-                                          ? LocaleKeys.select_currency.tr()
-                                          : null,
+                                          message: LocaleKeys
+                                              .availability_slot_duration_hint
+                                              .tr(),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  trailing: SizedBox(
+                                    width: 70.0,
+                                    child: BorderlessTextField(
+                                      controller:
+                                          availabilitySlotDurationController,
+                                      keyboardType: TextInputType.number,
+                                      enabled: isEditingEnabled,
+                                      inputFormatters: <TextInputFormatter>[
+                                        FilteringTextInputFormatter.digitsOnly,
+                                      ],
+                                      onChanged: (String value) {
+                                        final int val =
+                                            int.tryParse(value) ?? 0;
+                                        if (val >= 1) {
+                                          context
+                                              .read<SalonSettingsCubit>()
+                                              .updateAvailabilitySlotDuration(
+                                                val,
+                                              );
+                                        }
+                                      },
+                                      validator: (String? v) {
+                                        final int val =
+                                            int.tryParse(v ?? '') ?? 0;
+                                        if (val < 1) {
+                                          return 'value_must_be_at_least_1'
+                                              .tr();
+                                        }
+                                        return null;
+                                      },
+                                      style: textTheme.bodyLarge?.copyWith(
+                                        color: kBlackColor900,
+                                      ),
                                     ),
                                   ),
                                 ),
-                            ],
-                          );
-                        },
+                              ],
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                    BlocBuilder<ListsCubit, ListsState>(
-                      bloc: _listsCubit,
-                      buildWhen: (ListsState prev, ListsState curr) =>
-                          prev != curr,
-                      builder: (BuildContext context, ListsState listsState) {
-                        final bool isSalonSetupDone =
-                            listsState.isSalonSetupDone;
-                        final bool showServicesIndicator =
-                            !listsState.isServicesCompleted &&
-                            !isSalonSetupDone;
-                        final bool showWorkingHoursIndicator =
-                            !listsState.isWorkingHoursCompleted &&
-                            !isSalonSetupDone;
+                      BlocBuilder<ListsCubit, ListsState>(
+                        bloc: _listsCubit,
+                        buildWhen: (ListsState prev, ListsState curr) =>
+                            prev != curr,
+                        builder: (BuildContext context, ListsState listsState) {
+                          final bool isSalonSetupDone =
+                              listsState.isSalonSetupDone;
+                          final bool showServicesIndicator =
+                              !listsState.isServicesCompleted &&
+                              !isSalonSetupDone;
+                          final bool showWorkingHoursIndicator =
+                              !listsState.isWorkingHoursCompleted &&
+                              !isSalonSetupDone;
 
-                        final List<Widget> quickAccessTiles = <Widget>[
-                          if (PermissionHelper.hasPermission(
-                            PermissionKey.viewPosDevices,
-                          ))
-                            PatternGridTile(
-                              iconWidget: Image.asset(
-                                context.isRtl
-                                    ? AppStrings.shareekPayArDarkImage
-                                    : AppStrings.shareekPayEnDarkImage,
-                                width: 30,
-                                height: 30,
+                          final List<Widget> quickAccessTiles = <Widget>[
+                            if (!isUserSpecialist)
+                              PatternGridTile(
+                                iconWidget: Image.asset(
+                                  context.isRtl
+                                      ? AppStrings.shareekPayArDarkImage
+                                      : AppStrings.shareekPayEnDarkImage,
+                                  width: 30,
+                                  height: 30,
+                                ),
+                                title: LocaleKeys.pos_management.tr(),
+                                onTap: () =>
+                                    context.router.push(PosManagementRoute()),
                               ),
-                              title: LocaleKeys.pos_management.tr(),
-                              onTap: () =>
-                                  context.router.push(PosManagementRoute()),
-                            ),
-                          if (PermissionHelper.canManageSubscription)
+                            if (!isUserSpecialist)
+                              PatternGridTile(
+                                icon: Icons.subscriptions,
+                                title: LocaleKeys.subscriptions_record.tr(),
+                                onTap: () => context.router.push(
+                                  const SubscriptionsRoute(),
+                                ),
+                              ),
                             PatternGridTile(
-                              icon: Icons.subscriptions,
-                              title: LocaleKeys.subscriptions_record.tr(),
+                              key: _listsCubit.servicesKey,
+                              icon: Icons.playlist_add,
+                              title: LocaleKeys.services_and_packages.tr(),
+                              showIndicator: showServicesIndicator,
+                              indicatorLabel: LocaleKeys.setup_required.tr(),
                               onTap: () => context.router.push(
-                                const SubscriptionsRoute(),
+                                ServicesManagementRoute(
+                                  onServicesChanged: () =>
+                                      _listsCubit.checkSalonSetupStatus(
+                                        isServicesCompleted: true,
+                                      ),
+                                ),
                               ),
                             ),
-                          PatternGridTile(
-                            key: _listsCubit.servicesKey,
-                            icon: Icons.playlist_add,
-                            title: LocaleKeys.services_and_packages.tr(),
-                            showIndicator: showServicesIndicator,
-                            indicatorLabel: LocaleKeys.setup_required.tr(),
-                            onTap: () => context.router.push(
-                              ServicesManagementRoute(
-                                onServicesChanged: () =>
-                                    _listsCubit.checkSalonSetupStatus(
-                                      isServicesCompleted: true,
-                                    ),
-                              ),
-                            ),
-                          ),
-                          if (PermissionHelper.hasPermission(
-                            PermissionKey.viewWorkingHours,
-                          ))
                             PatternGridTile(
                               key: _listsCubit.workingHoursKey,
                               icon: Icons.access_time_outlined,
@@ -673,59 +948,74 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                 ),
                               ),
                             ),
-                        ];
+                            if (!isUserSpecialist)
+                              PatternGridTile(
+                                icon: Icons.webhook_outlined,
+                                title: LocaleKeys.salon_path.tr(),
+                                onTap: () =>
+                                    context.router.push(const SalonPathRoute()),
+                              ),
+                          ];
 
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12.0,
-                            vertical: 24,
-                          ),
-                          child: PatternGrid(children: quickAccessTiles),
-                        );
-                      },
-                    ),
-                  ],
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12.0,
+                              vertical: 24,
+                            ),
+                            child: PatternGrid(children: quickAccessTiles),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
 
               // 3. Confirm button
-              if (canEditSettings)
-                SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 8,
-                      horizontal: 12,
-                    ),
-                    child: BlocBuilder<SalonSettingsCubit, SalonSettingsState>(
-                      builder:
-                          (BuildContext context, SalonSettingsState state) =>
-                              IndicatorButton(
-                                text: LocaleKeys.confirm.tr(),
-                                alignment: Alignment.bottomCenter,
-                                isLoading: state.requestStatus.isLoading,
-                                onLoadingText: LocaleKeys.saving_changes.tr(),
-                                onPressed: () async {
-                                  if (isFunctionActionAccessible()) {
-                                    // Check if there are any changes to save
-                                    if (!state.isThereAnyChanges) {
-                                      CustomSnackBar.warning(
-                                        context,
-                                        message: LocaleKeys
-                                            .there_are_no_changes_to_save
-                                            .tr(),
-                                      );
-                                      return;
-                                    }
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8,
+                    horizontal: 12,
+                  ),
+                  child: BlocBuilder<SalonSettingsCubit, SalonSettingsState>(
+                    builder: (BuildContext context, SalonSettingsState state) =>
+                        IndicatorButton(
+                          text: LocaleKeys.confirm.tr(),
+                          alignment: Alignment.bottomCenter,
+                          isLoading: state.requestStatus.isLoading,
+                          onLoadingText: LocaleKeys.saving_changes.tr(),
+                          onPressed: () async {
+                            if (state.requestStatus.isLoading) {
+                              return;
+                            }
 
-                                    // Proceed with submission
-                                    context.read<SalonSettingsCubit>().submit(
-                                      context: context,
-                                    );
-                                  }
-                                },
-                              ),
-                    ),
+                            if (isFunctionActionAccessible()) {
+                              // Validate form first
+                              if (!(_formKey.currentState?.validate() ??
+                                  false)) {
+                                return;
+                              }
+
+                              // Check if there are any changes to save
+                              if (!state.isThereAnyChanges) {
+                                CustomSnackBar.warning(
+                                  context,
+                                  message: LocaleKeys
+                                      .there_are_no_changes_to_save
+                                      .tr(),
+                                );
+                                return;
+                              }
+
+                              // Proceed with submission
+                              context.read<SalonSettingsCubit>().submit(
+                                context: context,
+                              );
+                            }
+                          },
+                        ),
                   ),
                 ),
             ],

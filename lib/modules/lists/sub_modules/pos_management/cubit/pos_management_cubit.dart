@@ -5,6 +5,7 @@ import 'package:dartz/dartz.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -341,6 +342,11 @@ class PosManagementCubit extends Cubit<PosManagementState> {
       }
 
       // Check Requirements
+      // Web doesn't support POS functionality
+      if (kIsWeb) {
+        return false;
+      }
+
       // Ensure the platform is Android
       if (!Platform.isAndroid) {
         return false;

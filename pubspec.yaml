@@ -4,7 +4,7 @@ description: A new Flutter project.
 # Prevent accidental publishing to pub.dev.
 publish_to: "none"
 
-version: 1.8.0+134
+version: 1.8.0+137
 
 environment:
   sdk: ">=3.10.0 <4.0.0"
@@ -99,6 +99,7 @@ dependencies:
       url: https://github.com/vithanichandresh/flutter-otp-autofill.git
       ref: 4d3398dc91bfc8f4204f5d4011baafa292818dc1
   lottie: ^3.3.1
+  quick_actions: ^1.1.0
   skeletonizer: ^2.0.1
   gap: ^3.0.1
   country_picker:
@@ -184,6 +185,10 @@ flutter_launcher_icons:
   remove_alpha_ios: true
   min_sdk_android: 28
   image_path: "assets/images/Shareek_Light.png"
+  web:
+    generate: true
+    image_path: "assets/images/Shareek_Light.png"
+
   adaptive_icon_background: "#ffffff"
   adaptive_icon_foreground: "assets/images/Shareek_Light.png"
   adaptive_icon_monochrome: "assets/images/Shareek_Light.png"

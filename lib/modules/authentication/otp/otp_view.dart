@@ -4,6 +4,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:event_tracker/event_tracking.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -86,7 +87,7 @@ class _OtpViewState extends State<OtpView> {
       : null;
 
   /// Check if the current platform is Android and not web
-  final bool _isAndroid = Platform.isAndroid;
+  final bool _isAndroid = !kIsWeb && Platform.isAndroid;
 
   @override
   void initState() {
@@ -142,6 +143,65 @@ class _OtpViewState extends State<OtpView> {
     super.dispose();
   }
 
+  Widget _buildWebPinput(BuildContext context) =>
+      BlocBuilder<OtpCubit, OtpState>(
+        buildWhen: (OtpState previous, OtpState current) =>
+            current.isButtonEnabled != previous.isButtonEnabled ||
+            current.requestStatus != previous.requestStatus,
+        builder: (BuildContext blocContext, OtpState state) => Pinput(
+          length: otpLength,
+          controller: otpController,
+          defaultPinTheme: kDefaultPinTheme,
+          focusedPinTheme: kFocusedPinTheme,
+          autofocus: true,
+          showCursor: true,
+          pinputAutovalidateMode: PinputAutovalidateMode.disabled,
+          cursor: Container(
+            width: 2,
+            height: 20,
+            decoration: BoxDecoration(
+              color: kSecondaryColor,
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          onChanged: (String value) {
+            blocContext.read<OtpCubit>().changeButtonStatus(
+              value.length == otpLength,
+            );
+          },
+        ),
+      );
+
+  Widget _buildMobilePinput(BuildContext context) =>
+      BlocBuilder<OtpCubit, OtpState>(
+        buildWhen: (OtpState previous, OtpState current) =>
+            current.isButtonEnabled != previous.isButtonEnabled ||
+            current.requestStatus != previous.requestStatus,
+        builder: (BuildContext context, OtpState state) => Pinput(
+          closeKeyboardWhenCompleted: true,
+          callOnCompletedOnlyOnUnfocus: true,
+          enableEditingInMiddle: true,
+          showCursor: true,
+          autofocus: true,
+          length: otpLength,
+          controller: otpController,
+          defaultPinTheme: kDefaultPinTheme,
+          focusedPinTheme: kFocusedPinTheme,
+          onCompleted: (String value) => _submitForm(context),
+          cursor: Container(
+            width: 2,
+            height: 20,
+            decoration: BoxDecoration(
+              color: kSecondaryColor,
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          onChanged: (String value) => context
+              .read<OtpCubit>()
+              .changeButtonStatus(otpController.text.length == otpLength),
+        ),
+      );
+
   Future<void> _submitForm(BuildContext context) async {
     final StackRouter appRouter = context.appRouter;
     // Track OTP submit event
@@ -185,8 +245,10 @@ class _OtpViewState extends State<OtpView> {
         case VerificationPurpose.login:
         case VerificationPurpose.register:
         case VerificationPurpose.switchAccount:
-          await context.appRouter.pushAndPopUntil(
+          await context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+            const BaseRoute(),
             NavigationBarRoute(
+              key: UniqueKey(),
               onInit: () {
                 final AppServices? appServices = GetIt.I.getSafe<AppServices>();
                 if (appServices == null) {
@@ -288,8 +350,7 @@ class _OtpViewState extends State<OtpView> {
                 }
               },
             ),
-            predicate: (Route<dynamic> route) => false,
-          );
+          ]);
           break;
         case VerificationPurpose.updateAccount:
         case VerificationPurpose.updatePassword:
@@ -444,35 +505,9 @@ class _OtpViewState extends State<OtpView> {
               Center(
                 child: Directionality(
                   textDirection: TextDirection.ltr,
-                  child: BlocBuilder<OtpCubit, OtpState>(
-                    buildWhen: (OtpState previous, OtpState current) =>
-                        current.isButtonEnabled != previous.isButtonEnabled ||
-                        current.requestStatus != previous.requestStatus,
-                    builder: (BuildContext context, OtpState state) => Pinput(
-                      closeKeyboardWhenCompleted: true,
-                      callOnCompletedOnlyOnUnfocus: true,
-                      enableEditingInMiddle: true,
-                      showCursor: true,
-                      autofocus: true,
-                      length: otpLength,
-                      controller: otpController,
-                      defaultPinTheme: kDefaultPinTheme,
-                      focusedPinTheme: kFocusedPinTheme,
-                      onCompleted: (String value) => _submitForm(context),
-                      cursor: Container(
-                        width: 2,
-                        height: 20,
-                        decoration: BoxDecoration(
-                          color: kSecondaryColor,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      onChanged: (String value) =>
-                          context.read<OtpCubit>().changeButtonStatus(
-                            otpController.text.length == otpLength,
-                          ),
-                    ),
-                  ),
+                  child: kIsWeb
+                      ? _buildWebPinput(context)
+                      : _buildMobilePinput(context),
                 ),
               ),
               kVerticalSpace,
@@ -484,11 +519,7 @@ class _OtpViewState extends State<OtpView> {
                     current.requestStatus != previous.requestStatus,
                 builder: (BuildContext context, OtpState state) =>
                     IndicatorButton(
-                      onPressed: () async =>
-                          state.isButtonEnabled &&
-                              !state.requestStatus.isLoading
-                          ? _submitForm(context)
-                          : null,
+                      onPressed: () => _submitForm(context),
                       isLoading: state.requestStatus.isLoading,
                       isEnabled: state.isButtonEnabled,
                       text: LocaleKeys.check_otp_code.tr(),
