@@ -75,7 +75,9 @@ class RoleSelectionSection extends StatelessWidget {
                 final List<UserRole> availableRoles =
                     rolesState.roles.isNotEmpty
                     ? rolesState.roles
-                    : <UserRole>[UserRole.specialist];
+                    : <UserRole>[
+                        const UserRole(value: 'specialist', name: 'specialist'),
+                      ];
 
                 return _RoleCardsList(
                   availableRoles: availableRoles,
@@ -203,13 +205,13 @@ class _RoleErrorMessage extends StatelessWidget {
 class _RoleCardsList extends StatelessWidget {
   const _RoleCardsList({
     required this.availableRoles,
-    required this.selectedRole,
+    this.selectedRole,
     required this.isLoading,
     required this.textTheme,
   });
 
   final List<UserRole> availableRoles;
-  final UserRole selectedRole;
+  final UserRole? selectedRole;
   final bool isLoading;
   final TextTheme textTheme;
 
@@ -336,14 +338,19 @@ class _RoleCard extends StatelessWidget {
   }
 
   IconData _getRoleIcon(UserRole role) {
-    switch (role) {
-      case UserRole.specialist:
+    // Use role's built-in icon if available, otherwise use defaults based on value
+    if (role.icon != null) {
+      return role.icon!;
+    }
+
+    switch (role.value) {
+      case 'specialist':
         return Icons.person;
-      case UserRole.supervisor:
+      case 'admin':
         return Icons.workspace_premium;
-      case UserRole.appointmentsManager:
+      case 'appointments-manager':
         return Icons.calendar_today;
-      case UserRole.purchasesManager:
+      case 'purchases-manager':
         return Icons.shopping_cart;
       default:
         return Icons.person;

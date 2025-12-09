@@ -805,9 +805,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                     ),
                                   ),
                                   subtitle: Text(
-                                    state.specialist!.role.isSupervisor
-                                        ? LocaleKeys.supervisor.tr()
-                                        : LocaleKeys.specialist.tr(),
+                                    state.specialist!.role.name,
                                     style: textTheme.titleMedium!.copyWith(
                                       color: kDarkWhiteColor400,
                                       fontWeight: FontWeight.w400,

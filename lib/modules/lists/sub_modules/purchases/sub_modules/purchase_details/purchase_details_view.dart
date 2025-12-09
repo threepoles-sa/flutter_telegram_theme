@@ -154,18 +154,10 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                       purchase.paymentMethod.isCashAndCredit;
 
                   // Beneficiary variables
-                  final String beneficiaryName = beneficiary.role.isAdmin
-                      ? salon.name
-                      : beneficiary.name;
+                  final String beneficiaryName = beneficiary.name;
                   final String beneficiaryPhoneNumber =
                       beneficiary.fullPhoneNumber.formatPhoneNumber;
-                  final dynamic beneficiaryImagePath = beneficiary.role.isAdmin
-                      ? salon.imagePath.isBlank
-                            ? kPersonPlaceholder.image
-                            : salon.imagePath ?? ''
-                      : beneficiary.imgUrl.isBlank
-                      ? kPersonPlaceholder.image
-                      : beneficiary.imgUrl ?? '';
+                  final dynamic beneficiaryImagePath = beneficiary.imgUrl ?? '';
 
                   // badge variables
                   Color badgeColor = kLightGreenColor;

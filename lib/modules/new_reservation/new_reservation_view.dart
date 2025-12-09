@@ -253,7 +253,10 @@ class _NewReservationViewState extends State<NewReservationView>
                         (String l) => CustomSnackBar.error(context, message: l),
                         (NewReservationState state) {
                           // If the setup is not complete, show the setup required info sheet
-                          if (user.role.isAdmin &&
+                          if (PermissionHelper.hasAnyPermission([
+                                PermissionKey.createService,
+                                PermissionKey.addTeamMember,
+                              ]) &&
                               (state.availableUsers.isEmpty ||
                                   state.availableServices.isEmpty)) {
                             SalonSetupHelper.showSetupRequiredInfoSheet(

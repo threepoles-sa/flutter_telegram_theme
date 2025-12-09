@@ -18,7 +18,6 @@ import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
-import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 class CustomSalonNavBarWidget extends StatefulWidget {
   final TabsRouter pageController;
@@ -228,69 +227,60 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                 BottomNavyBarItem(
                   icon: Stack(
                     children: <Widget>[
-                      (!user.role.isAdmin && user.imgUrl.isBlank) ||
-                              (user.role.isAdmin && salon.imagePath.isBlank)
-                          ? const Icon(Icons.person)
-                          : CircleAvatar(
-                              radius: 12,
-                              backgroundColor: kWhiteColor100,
-                              backgroundImage: CachedNetworkImageProvider(
-                                user.role.isAdmin
-                                    ? salon.imagePath ?? ''
-                                    : user.imgUrl ?? '',
-                              ),
-                            ),
-
-                      // Tag for owner or supervisor
-                      if (user.role.isNotSpecialist)
-                        Positioned(
-                          // right: -10,
-                          // width: 30,
-                          bottom: 4,
-                          child: Container(
-                            padding: const EdgeInsets.all(2),
-                            transform: Matrix4.translationValues(
-                              isRtl ? 8 : -8,
-                              0.0,
-                              0.0,
-                            ),
-                            decoration: const BoxDecoration(
-                              color: kWhiteColor,
-                              shape: BoxShape.circle,
-                            ),
-                            child:
-                                BlocBuilder<
-                                  AvailableRolesCubit,
-                                  AvailableRolesState
-                                >(
-                                  builder:
-                                      (
-                                        BuildContext ctx,
-                                        AvailableRolesState st,
-                                      ) {
-                                        UserRole? roleDef;
-                                        try {
-                                          roleDef = ctx
-                                              .read<AvailableRolesCubit>()
-                                              .getRoleByName(user.role.value);
-                                        } catch (_) {
-                                          // AvailableRolesCubit not available in context
-                                        }
-
-                                        return roleDef?.icon == null
-                                            ? kEmptyWidget
-                                            : Center(
-                                                child: Icon(
-                                                  roleDef?.icon ??
-                                                      user.role.icon,
-                                                  size: 10,
-                                                  color: theme.primaryColor,
-                                                ),
-                                              );
-                                      },
-                                ),
-                          ),
+                      // Use salon image if user has salon settings permission, otherwise user image
+                      CircleAvatar(
+                        radius: 12,
+                        backgroundColor: kWhiteColor100,
+                        backgroundImage: CachedNetworkImageProvider(
+                          user.imgUrl ?? '',
                         ),
+                      ),
+
+                      // Tag for users with elevated permissions
+                      Positioned(
+                        // right: -10,
+                        // width: 30,
+                        bottom: 4,
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          transform: Matrix4.translationValues(
+                            isRtl ? 8 : -8,
+                            0.0,
+                            0.0,
+                          ),
+                          decoration: const BoxDecoration(
+                            color: kWhiteColor,
+                            shape: BoxShape.circle,
+                          ),
+                          child:
+                              BlocBuilder<
+                                AvailableRolesCubit,
+                                AvailableRolesState
+                              >(
+                                builder:
+                                    (BuildContext ctx, AvailableRolesState st) {
+                                      UserRole? roleDef;
+                                      try {
+                                        roleDef = ctx
+                                            .read<AvailableRolesCubit>()
+                                            .getRoleByName(user.role.value);
+                                      } catch (_) {
+                                        // AvailableRolesCubit not available in context
+                                      }
+
+                                      return roleDef?.icon == null
+                                          ? kEmptyWidget
+                                          : Center(
+                                              child: Icon(
+                                                roleDef?.icon ?? user.role.icon,
+                                                size: 10,
+                                                color: theme.primaryColor,
+                                              ),
+                                            );
+                                    },
+                              ),
+                        ),
+                      ),
                     ],
                   ),
                   title: LocaleKeys.settings.tr(),

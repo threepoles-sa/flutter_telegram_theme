@@ -321,8 +321,9 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                                                       )
                                                                       ?.name ??
                                                                   (specialist
-                                                                          .role
-                                                                          .isSupervisor
+                                                                              .role
+                                                                              .value ==
+                                                                          'admin'
                                                                       ? LocaleKeys
                                                                             .supervisor
                                                                             .tr()
@@ -438,7 +439,7 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                                     ),
                                                   ),
                                                 ),
-                                                specialist.role.isSupervisor
+                                                specialist.role.value == 'admin'
                                                     ? PositionedDirectional(
                                                         start: 25,
                                                         top: -8,

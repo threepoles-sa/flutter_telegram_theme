@@ -14,6 +14,7 @@ import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
+import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/services/ui_remote_elements.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -44,7 +45,6 @@ enum VerifyVia {
 
   bool get isViaDevice => this == VerifyVia.device;
 }
-
 
 class UserRepository extends AbstractRepository {
   final String _usersEndpoint = Endpoints.users;
@@ -417,10 +417,13 @@ class UserRepository extends AbstractRepository {
   /// params:
   /// - [statuses] list of statuses to filter by: active, inactive, suspended
   /// - [roles] list of roles to filter by: super-admin, admin, specialist
+  /// - [permissions] list of permissions to filter by: create-service, add-team-member
   /// - [forSwitchAccount] is a flag to get the users for switch account, if true & the [AuthSettings.activeToken] is empty, it will put any token from the cache.
   Future<Either<ApiException, List<User>>> getFilteredUsers({
-    required List<String> statuses,
-    required List<String> roles,
+    List<String> statuses = const <String>[],
+    List<String> roles = const <String>[],
+    List<String> permissions = const <String>[],
+    bool excludeOwnerUser = false,
     bool forSwitchAccount = false,
   }) async {
     try {
@@ -474,6 +477,8 @@ class UserRepository extends AbstractRepository {
             body: <String, Object?>{
               if (statuses.isNotEmpty) 'status': statuses,
               if (roles.isNotEmpty) 'role': roles,
+              if (permissions.isNotEmpty) 'permission': permissions,
+              if (excludeOwnerUser) 'exclude_owner': excludeOwnerUser,
               AppStrings.perPage: 10000,
             },
           )
@@ -481,6 +486,27 @@ class UserRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
+          // TODO: Remove manual owner exclusion when backend is fixed.
+          if (FeatureControl.instance.isManualUserFilteringEnabled) {
+            if (excludeOwnerUser &&
+                item['attributes']['role'] == UserRole.admin.value) {
+              continue;
+            }
+
+            if (permissions.isNotEmpty) {
+              final List<String> userPermissions = List<String>.from(
+                item['attributes']['permissions'] ?? <String>[],
+              );
+              final bool hasAllPermissions = permissions.every(
+                (String permission) => userPermissions.contains(permission),
+              );
+              if (!hasAllPermissions) {
+                continue;
+              }
+            }
+          }
+
+          // Add user to the list.
           users.add(User.fromResponse(item));
         }
       }
@@ -537,18 +563,16 @@ class UserRepository extends AbstractRepository {
             );
 
             // Change upgrade user role if the created user is a supervisor.
-            if (user.role.isSupervisor) {
-              await setUserRole(
-                userId: newUser.id ?? '',
-                role: user.role.value,
-              ).then((Either<ApiException, void> value) {
-                value.fold(
-                  (ApiException l) =>
-                      logger.e('Error on setting user role ${l.message}'),
-                  (r) => newUser = newUser.copyWith(role: UserRole.supervisor),
-                );
-              });
-            }
+            await setUserRole(
+              userId: newUser.id ?? '',
+              role: user.role.value,
+            ).then((Either<ApiException, void> value) {
+              value.fold(
+                (ApiException l) =>
+                    logger.e('Error on setting user role ${l.message}'),
+                (r) => newUser = newUser.copyWith(role: user.role),
+              );
+            });
 
             return response.isSuccessful
                 ? Right<ApiException, User>(newUser)

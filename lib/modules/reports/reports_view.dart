@@ -20,6 +20,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/reports/cubit/reports_cubit.dart';
 import 'package:salon_template/widgets/filter_box.dart';
@@ -60,8 +61,13 @@ class _ReportsViewState extends State<ReportsView>
   final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
       ? GetIt.I<EventSender>()
       : null;
-  late final bool isForSpecialist =
-      appServices.user?.role.isSpecialist ?? false;
+  // User can only view own reports if they don't have viewAllAppointments permission
+  late final bool isForSpecialist = !PermissionHelper.hasAnyPermission(
+    [
+      PermissionKey.viewSalonRevenue,
+      PermissionKey.viewTeamReports,
+    ]
+  );
 
   late TabController tabController;
   int _lastVisibleTabCount = 3;

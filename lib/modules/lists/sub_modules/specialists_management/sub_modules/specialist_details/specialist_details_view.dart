@@ -421,7 +421,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                       rolesState.hasRoles
                                                       ? rolesState.roles
                                                       : <UserRole>[
-                                                          UserRole.specialist,
+                                                          const UserRole(value: 'specialist', name: 'specialist'),
                                                         ];
 
                                                   return RoleTabSelector(

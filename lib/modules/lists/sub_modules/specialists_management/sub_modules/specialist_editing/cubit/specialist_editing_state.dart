@@ -5,7 +5,7 @@ class SpecialistEditingState extends Equatable {
   final RequestStatus requestStatus;
   final String? national;
   final String? currentFocusNode;
-  final UserRole selectedRole;
+  final UserRole? selectedRole;
   final User? specialist;
   final Country selectedCountry;
 
@@ -21,15 +21,13 @@ class SpecialistEditingState extends Equatable {
     this.requestStatus = RequestStatus.initial,
     this.image,
     this.currentFocusNode,
-    this.selectedRole = UserRole.specialist,
+    this.selectedRole,
     this.national,
     this.phoneNumber,
     this.email,
     this.averageServiceTime,
     this.name,
   });
-
-  bool get isSupervisor => selectedRole.isSupervisor;
 
   SpecialistEditingState copyWith({
     Country? selectedCountry,
@@ -84,7 +82,7 @@ class SpecialistEditingState extends Equatable {
         specialist?.email != email ||
         specialist?.name != name ||
         specialist?.aveTime != averageServiceTime ||
-        specialist?.role.isSupervisor != isSupervisor ||
+        specialist?.role != selectedRole ||
         specialist?.nationality != national) {
       return true;
     }

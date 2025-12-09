@@ -789,8 +789,8 @@ class FilterSection extends StatelessWidget {
                   },
                 ),
 
-                // Specialist (only for supervisor & salon owner)
-                if (user.role.isNotSpecialist)
+                // Specialist (only for users with viewAllAppointments permission)
+                if (PermissionHelper.hasPermission(PermissionKey.viewAllAppointments))
                   FilterBox(
                     title: LocaleKeys.specialist.tr(),
                     appliedFiltersCount: filterData.specialistsIds.length,

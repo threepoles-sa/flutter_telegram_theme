@@ -382,7 +382,7 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                         style: context.textTheme.titleSmall,
                                       ),
 
-                                      // User position either is owner, supervisor or specialist
+                                      // User position - display role from backend
                                       Row(
                                         spacing: 6,
                                         mainAxisAlignment:
@@ -401,32 +401,15 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                                     size: 20,
                                                     color: resolvedColor,
                                                   )
-                                                : Image.asset(
-                                                    user.role.isAdmin
-                                                        ? AppStrings.ownerIcon
-                                                        : (user
-                                                                  .role
-                                                                  .isSupervisor
-                                                              ? AppStrings
-                                                                    .supervisorIcon
-                                                              : AppStrings
-                                                                    .specialistIcon),
-                                                    width: 20,
-                                                    height: 20,
+                                                : Icon(
+                                                    user.role.icon ??
+                                                        Icons.person,
+                                                    size: 20,
+                                                    color: resolvedColor,
                                                   ),
 
                                             Text(
-                                              roleDef?.name ??
-                                                  (user.role.isAdmin
-                                                      ? LocaleKeys.salon_manager
-                                                            .tr()
-                                                      : (user.role.isSupervisor
-                                                            ? LocaleKeys
-                                                                  .supervisor
-                                                                  .tr()
-                                                            : LocaleKeys
-                                                                  .specialist
-                                                                  .tr())),
+                                              roleDef?.name ?? user.role.name,
                                               style: textTheme.bodyMedium
                                                   ?.copyWith(
                                                     color: resolvedColor,

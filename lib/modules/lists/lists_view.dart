@@ -270,7 +270,7 @@ class ListsView extends StatelessWidget {
                                         Text(
                                           roleDef?.name != null
                                               ? roleDef!.name.tr()
-                                              : (userRole.isAdmin
+                                              : (userRole.value == 'super-admin'
                                                     ? LocaleKeys.owner.tr()
                                                     : userRole.name.tr()),
                                           style: textTheme.bodyMedium?.copyWith(

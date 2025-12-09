@@ -5,7 +5,6 @@ class ServicesPackagesTab extends StatelessWidget {
   final ServicesManagementState state;
   final UserPreferences userPreferences;
   final String currency;
-  final bool isUserSpecialist;
   final BoxConstraints titleConstraints;
   final EdgeInsets cardPadding;
   final ScrollController servicesGroupsController;
@@ -26,7 +25,6 @@ class ServicesPackagesTab extends StatelessWidget {
     required this.state,
     required this.userPreferences,
     required this.currency,
-    required this.isUserSpecialist,
     required this.titleConstraints,
     required this.cardPadding,
     required this.servicesGroupsController,

@@ -548,7 +548,9 @@ class FilterSection extends StatelessWidget {
                   ),
 
                   // Specialist
-                  if (user.role.isNotSpecialist)
+                  if (PermissionHelper.hasPermission(
+                    PermissionKey.viewAllPurchases,
+                  ))
                     FilterBox(
                       title: LocaleKeys.specialist.tr(),
                       appliedFiltersCount:

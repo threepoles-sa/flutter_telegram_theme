@@ -178,7 +178,11 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
 
       return await _purchasesRepository
           .getPurchases(
-            userId: currentUser.role.isSpecialist ? currentUser.id : null,
+            userId: PermissionHelper.hasPermission(
+                      PermissionKey.viewAllPurchases,
+                    )
+                ? null
+                : currentUser.id,
             filterData: state.filterData,
             oldQueryList: state.purchases,
           )

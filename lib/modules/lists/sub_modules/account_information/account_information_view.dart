@@ -606,10 +606,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
               if (!state.requestStatus.isLoading &&
                   state.user != kNullUser &&
                   !_controllersInitialized) {
-                final bool isSpecialist = !state.user.role.isAdmin;
-                nameController.text = isSpecialist
-                    ? state.user.name
-                    : (state.salon?.name ?? '');
+                nameController.text = state.user.name;
                 phoneController.text =
                     state.user.fullPhoneNumber.formatPhoneNumber;
                 emailController.text = state.user.email ?? '';

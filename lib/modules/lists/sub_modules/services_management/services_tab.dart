@@ -5,7 +5,6 @@ class ServicesTab extends StatelessWidget {
   final ServicesManagementState state;
   final UserPreferences userPreferences;
   final String currency;
-  final bool isUserSpecialist;
   final BoxConstraints titleConstraints;
   final EdgeInsets cardPadding;
   final ScrollController servicesController;
@@ -26,7 +25,6 @@ class ServicesTab extends StatelessWidget {
     required this.state,
     required this.userPreferences,
     required this.currency,
-    required this.isUserSpecialist,
     required this.titleConstraints,
     required this.cardPadding,
     required this.servicesController,
@@ -85,7 +83,8 @@ class ServicesTab extends StatelessWidget {
         .state
         .isNewSalon;
 
-    if (isNewSalon && !isUserSpecialist) {
+    if (isNewSalon &&
+        PermissionHelper.hasPermission(PermissionKey.createService)) {
       return _buildPlaceholderServices(context, textTheme);
     } else {
       return Padding(
@@ -114,7 +113,8 @@ class ServicesTab extends StatelessWidget {
         .isNewSalon;
 
     // If not a new salon or is a specialist, show normal services list
-    if (!isNewSalon || isUserSpecialist) {
+    if (!isNewSalon ||
+        !PermissionHelper.hasPermission(PermissionKey.createService)) {
       return _buildNormalServicesList();
     }
 

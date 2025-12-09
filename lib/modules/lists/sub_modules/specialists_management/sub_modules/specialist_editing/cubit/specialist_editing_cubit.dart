@@ -26,12 +26,11 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
   SpecialistEditingCubit(
     this._userRepository, {
     User? specialist,
-    bool isSupervisor = false,
     String? national,
   }) : super(
          SpecialistEditingState(
            specialist: specialist,
-           selectedRole: _getUserRole(specialist, isSupervisor),
+           selectedRole: _getUserRole(specialist),
            national: specialist?.nationality,
            email: specialist?.email,
            averageServiceTime: specialist?.aveTime,
@@ -43,17 +42,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
          ),
        );
 
-  static UserRole _getUserRole(User? specialist, bool isSupervisor) {
-    if (specialist == null) {
-      return isSupervisor ? UserRole.supervisor : UserRole.specialist;
-    }
-    // If backend marks the role as supervisor, return supervisor
-    if (specialist.role.isSupervisor) {
-      return UserRole.supervisor;
-    }
-    // Otherwise return the stored role (or default to specialist)
-    return specialist.role;
-  }
+  static UserRole? _getUserRole(User? specialist) => specialist?.role;
 
   void setName(String? name) {
     final String? input = name?.trim(); // Trim input
@@ -138,9 +127,6 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     state.copyWith(selectedRole: role, requestStatus: RequestStatus.ready),
   );
 
-  void changeSupervisorStatus(bool isSupervisor) =>
-      changeRole(isSupervisor ? UserRole.supervisor : UserRole.specialist);
-
   void onChangeNationality(String value) =>
       emit(state.copyWith(national: value, requestStatus: RequestStatus.ready));
 
@@ -200,10 +186,10 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
             ),
 
         // Update role if changed
-        if (state.selectedRole != specialist.role)
+        if (state.selectedRole != null && state.selectedRole != specialist.role)
           _userRepository.setUserRole(
             userId: specialist.id ?? '',
-            role: state.selectedRole.value,
+            role: state.selectedRole!.value,
           ),
       ]).then(
         (List<Object?> value) => result?.fold(

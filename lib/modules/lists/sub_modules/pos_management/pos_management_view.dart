@@ -51,6 +51,8 @@ class _PosManagementViewState extends State<PosManagementView> {
       GetIt.I.getSafe<ApiBaseHelper>() ??
       ApiBaseHelper.light(Dio(BaseOptions(baseUrl: Env.apiUrl)));
   final AppServices? _appServices = GetIt.I.getSafe<AppServices>();
+
+  // TODO: Use the NearPay profile owner phone
   final String userPhoneNumber =
       GetIt.I.getSafe<AppServices>()?.user?.fullPhoneNumber ?? '';
   late EasyRefreshController _refreshController;
