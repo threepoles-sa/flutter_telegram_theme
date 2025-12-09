@@ -8,9 +8,11 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/cubit/specialist_editing_cubit.dart';
+import 'package:salon_template/services/ui_remote_elements.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/widgets/custom_tooltip.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 /// A widget that displays role selection cards for team member editing.
 ///
@@ -242,7 +244,7 @@ class _RoleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String roleTitle = role.name;
-    // final String roleDescription = _getRoleDescription(role);
+    final String? roleDescription = _getRoleDescription(role, context);
     final IconData roleIcon = role.icon ?? _getRoleIcon(role);
 
     return AnimatedScale(
@@ -299,7 +301,7 @@ class _RoleCard extends StatelessWidget {
                 Expanded(
                   child: _RoleTextContent(
                     roleTitle: roleTitle,
-                    // roleDescription: roleDescription,
+                    roleDescription: roleDescription,
                     isSelected: isSelected,
                     textTheme: textTheme,
                   ),
@@ -315,35 +317,23 @@ class _RoleCard extends StatelessWidget {
     );
   }
 
-  // String _getRoleTitle(UserRole role) {
-  //   switch (role) {
-  //     case UserRole.specialist:
-  //       return LocaleKeys.specialist.tr();
-  //     case UserRole.supervisor:
-  //       return LocaleKeys.supervisor.tr();
-  //     case UserRole.appointmentsManager:
-  //       return LocaleKeys.appointments_manager.tr();
-  //     case UserRole.purchasesManager:
-  //       return LocaleKeys.purchases_manager.tr();
-  //     default:
-  //       return LocaleKeys.specialist.tr();
-  //   }
-  // }
+  String? _getRoleDescription(UserRole role, BuildContext context) {
+    if (role.description.isNotBlank) {
+      return role.description;
+    }
 
-  // String _getRoleDescription(UserRole role) {
-  //   switch (role) {
-  //     case UserRole.specialist:
-  //       return LocaleKeys.specialist_role_description.tr();
-  //     case UserRole.supervisor:
-  //       return LocaleKeys.supervisor_tooltip.tr();
-  //     case UserRole.appointmentsManager:
-  //       return LocaleKeys.appointments_manager_tooltip.tr();
-  //     case UserRole.purchasesManager:
-  //       return LocaleKeys.purchases_manager_tooltip.tr();
-  //     default:
-  //       return LocaleKeys.specialist_role_description.tr();
-  //   }
-  // }
+    // Try to get description from remote config first
+    final String? remoteDescription = UIElements.remote.getRoleDescription(
+      role.value,
+      context.locale.languageCode,
+    );
+
+    if (remoteDescription != null && remoteDescription.isNotEmpty) {
+      return remoteDescription;
+    }
+
+    return null;
+  }
 
   IconData _getRoleIcon(UserRole role) {
     switch (role) {
@@ -397,15 +387,15 @@ class _RoleIcon extends StatelessWidget {
 /// Text content (title and description) for role card.
 class _RoleTextContent extends StatelessWidget {
   final String roleTitle;
-  // final String roleDescription;
+  final String? roleDescription;
   final bool isSelected;
   final TextTheme textTheme;
 
   const _RoleTextContent({
     required this.roleTitle,
-    // required this.roleDescription,
     required this.isSelected,
     required this.textTheme,
+    this.roleDescription,
   });
 
   @override
@@ -423,10 +413,11 @@ class _RoleTextContent extends StatelessWidget {
             const TextStyle(),
         child: Text(roleTitle),
       ),
-      // Text(
-      //   roleDescription,
-      //   style: textTheme.bodyMedium?.copyWith(color: kDarkWhiteColor500),
-      // ),
+      if (roleDescription.isNotBlank)
+        Text(
+          roleDescription ?? '',
+          style: textTheme.bodyMedium?.copyWith(color: kDarkWhiteColor500),
+        ),
     ],
   );
 }

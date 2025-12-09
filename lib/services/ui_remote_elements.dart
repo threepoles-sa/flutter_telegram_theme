@@ -33,10 +33,12 @@ class UIRemoteElements {
 
   /// Get the parsed UI config
   Map<String, dynamic> get _config {
-    if (_cachedConfig != null) return _cachedConfig!;
+    if (_cachedConfig != null) {
+      return _cachedConfig!;
+    }
 
     try {
-      final jsonStr = _remoteConfig.getString('ui_elements');
+      final String jsonStr = _remoteConfig.getString('ui_elements');
       if (jsonStr.isNotEmpty) {
         _cachedConfig = json.decode(jsonStr) as Map<String, dynamic>;
         return _cachedConfig!;
@@ -44,17 +46,31 @@ class UIRemoteElements {
     } catch (e) {
       debugPrint('Error parsing UI remote config: $e');
     }
-    return {};
+    return <String, dynamic>{};
   }
 
   /// Get a color by key from a section or global
   Color? getColor(String key, {String? section}) {
+    if (section == 'roles') {
+      // New grouped structure for roles
+      final roleData = _config['sections']?['roles']?['data']?[key];
+      if (roleData != null) {
+        return _parseColor(roleData['color']);
+      }
+    }
     final value = _getValue(key, section: section, type: 'colors');
     return _parseColor(value);
   }
 
   /// Get an icon by key from a section or global
   IconData? getIcon(String key, {String? section}) {
+    if (section == 'roles') {
+      // New grouped structure for roles
+      final roleData = _config['sections']?['roles']?['data']?[key];
+      if (roleData != null) {
+        return _parseIcon(roleData['icon']);
+      }
+    }
     final value = _getValue(key, section: section, type: 'icons');
     return _parseIcon(value);
   }
@@ -65,9 +81,27 @@ class UIRemoteElements {
     return value as String?;
   }
 
+  /// Get a localized label for a role
+  String? getRoleLabel(String roleKey, String locale) {
+    final roleData = _config['sections']?['roles']?['data']?[roleKey];
+    if (roleData != null && roleData['labels'] != null) {
+      return roleData['labels'][locale] as String?;
+    }
+    return null;
+  }
+
+  /// Get a localized description for a role
+  String? getRoleDescription(String roleKey, String locale) {
+    final roleData = _config['sections']?['roles']?['data']?[roleKey];
+    if (roleData != null && roleData['descriptions'] != null) {
+      return roleData['descriptions'][locale] as String?;
+    }
+    return null;
+  }
+
   /// Get raw value from config
   dynamic _getValue(String key, {String? section, String? type}) {
-    final config = _config;
+    final Map<String, dynamic> config = _config;
 
     // Try section first
     if (section != null) {
@@ -89,10 +123,12 @@ class UIRemoteElements {
 
   /// Parse color from various formats
   Color? _parseColor(dynamic value) {
-    if (value == null) return null;
+    if (value == null) {
+      return null;
+    }
 
     if (value is String) {
-      final hex = value.replaceAll('#', '');
+      final String hex = value.replaceAll('#', '');
       if (hex.length == 6) {
         return Color(int.parse('FF$hex', radix: 16));
       } else if (hex.length == 8) {
@@ -106,7 +142,9 @@ class UIRemoteElements {
 
   /// Parse icon from Unicode codepoint
   IconData? _parseIcon(dynamic value) {
-    if (value == null) return null;
+    if (value == null) {
+      return null;
+    }
 
     int? codePoint;
 
@@ -114,7 +152,7 @@ class UIRemoteElements {
       codePoint = value;
     } else if (value is String) {
       // Support hex string like "e88a" or "0xe88a"
-      final hex = value.replaceAll('0x', '').replaceAll('U+', '');
+      final String hex = value.replaceAll('0x', '').replaceAll('U+', '');
       codePoint = int.tryParse(hex, radix: 16);
     }
 
@@ -126,13 +164,33 @@ class UIRemoteElements {
 
   /// Get all icons for a section
   Map<String, IconData> getSectionIcons(String section) {
-    final result = <String, IconData>{};
-    final sectionData = _config['sections']?[section];
+    final Map<String, IconData> result = <String, IconData>{};
 
+    if (section == 'roles') {
+      // New grouped structure for roles
+      final rolesData = _config['sections']?['roles']?['data'];
+      if (rolesData != null) {
+        (rolesData as Map<String, dynamic>).forEach((
+          String key,
+          dynamic value,
+        ) {
+          if (value is Map && value['icon'] != null) {
+            final IconData? icon = _parseIcon(value['icon']);
+            if (icon != null) {
+              result[key] = icon;
+            }
+          }
+        });
+        return result;
+      }
+    }
+
+    final sectionData = _config['sections']?[section];
     if (sectionData != null && sectionData['icons'] != null) {
-      final icons = sectionData['icons'] as Map<String, dynamic>;
-      icons.forEach((key, value) {
-        final icon = _parseIcon(value);
+      final Map<String, dynamic> icons =
+          sectionData['icons'] as Map<String, dynamic>;
+      icons.forEach((String key, value) {
+        final IconData? icon = _parseIcon(value);
         if (icon != null) {
           result[key] = icon;
         }
@@ -143,13 +201,33 @@ class UIRemoteElements {
 
   /// Get all colors for a section
   Map<String, Color> getSectionColors(String section) {
-    final result = <String, Color>{};
-    final sectionData = _config['sections']?[section];
+    final Map<String, Color> result = <String, Color>{};
 
+    if (section == 'roles') {
+      // New grouped structure for roles
+      final rolesData = _config['sections']?['roles']?['data'];
+      if (rolesData != null) {
+        (rolesData as Map<String, dynamic>).forEach((
+          String key,
+          dynamic value,
+        ) {
+          if (value is Map && value['color'] != null) {
+            final Color? color = _parseColor(value['color']);
+            if (color != null) {
+              result[key] = color;
+            }
+          }
+        });
+        return result;
+      }
+    }
+
+    final sectionData = _config['sections']?[section];
     if (sectionData != null && sectionData['colors'] != null) {
-      final colors = sectionData['colors'] as Map<String, dynamic>;
-      colors.forEach((key, value) {
-        final color = _parseColor(value);
+      final Map<String, dynamic> colors =
+          sectionData['colors'] as Map<String, dynamic>;
+      colors.forEach((String key, value) {
+        final Color? color = _parseColor(value);
         if (color != null) {
           result[key] = color;
         }
@@ -180,14 +258,12 @@ class UIRemoteElements {
 /// Extension for easy access to role icons
 extension RoleIconsExtension on UIRemoteElements {
   /// Get icon for a specific role by its value
-  IconData? getRoleIcon(String roleValue) {
-    return getIcon(roleValue, section: 'roles');
-  }
+  IconData? getRoleIcon(String roleValue) =>
+      getIcon(roleValue, section: 'roles');
 
   /// Get color for a specific role by its value
-  Color? getRoleColor(String roleValue) {
-    return getColor(roleValue, section: 'roles');
-  }
+  Color? getRoleColor(String roleValue) =>
+      getColor(roleValue, section: 'roles');
 
   /// Get all role icons
   Map<String, IconData> get roleIcons => getSectionIcons('roles');
@@ -203,27 +279,20 @@ class UIElements {
   static UIRemoteElements get remote => UIRemoteElements.instance;
 
   /// Get icon by key
-  static IconData? icon(String key, {String? section}) {
-    return remote.getIcon(key, section: section);
-  }
+  static IconData? icon(String key, {String? section}) =>
+      remote.getIcon(key, section: section);
 
   /// Get color by key
-  static Color? color(String key, {String? section}) {
-    return remote.getColor(key, section: section);
-  }
+  static Color? color(String key, {String? section}) =>
+      remote.getColor(key, section: section);
 
   /// Get text by key
-  static String? text(String key, {String? section}) {
-    return remote.getText(key, section: section);
-  }
+  static String? text(String key, {String? section}) =>
+      remote.getText(key, section: section);
 
   /// Get role icon
-  static IconData? roleIcon(String roleValue) {
-    return remote.getRoleIcon(roleValue);
-  }
+  static IconData? roleIcon(String roleValue) => remote.getRoleIcon(roleValue);
 
   /// Get role color
-  static Color? roleColor(String roleValue) {
-    return remote.getRoleColor(roleValue);
-  }
+  static Color? roleColor(String roleValue) => remote.getRoleColor(roleValue);
 }

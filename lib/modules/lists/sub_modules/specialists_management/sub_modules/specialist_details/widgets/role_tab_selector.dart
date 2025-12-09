@@ -18,25 +18,28 @@ class RoleTabSelector extends StatelessWidget {
     super.key,
   });
 
+  String? _getRoleDescription(UserRole role, BuildContext context) {
+    if (role.description.isNotBlank) {
+      return role.description;
+    }
 
-  // String _getRoleDescription(UserRole role) {
-  //   switch (role) {
-  //     case UserRole.specialist:
-  //       return LocaleKeys.specialist_role_description.tr();
-  //     case UserRole.supervisor:
-  //       return LocaleKeys.supervisor_tooltip.tr();
-  //     case UserRole.appointmentsManager:
-  //       return LocaleKeys.appointments_manager_tooltip.tr();
-  //     case UserRole.purchasesManager:
-  //       return LocaleKeys.purchases_manager_tooltip.tr();
-  //     default:
-  //       return LocaleKeys.specialist_role_description.tr();
-  //   }
-  // }
+    // Try to get description from remote config first
+    final String? remoteDescription = UIElements.remote.getRoleDescription(
+      role.value,
+      context.locale.languageCode,
+    );
+
+    if (remoteDescription != null && remoteDescription.isNotEmpty) {
+      return remoteDescription;
+    }
+
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
     final int selectedIndex = availableRoles.indexOf(currentRole);
+    final String? roleDescription = _getRoleDescription(currentRole, context);
 
     return Skeletonizer(
       enabled: isLoading,
@@ -108,9 +111,9 @@ class RoleTabSelector extends StatelessWidget {
                               if (!isFunctionActionAccessible()) {
                                 return;
                               }
-              
+
                               HapticFeedback.lightImpact();
-              
+
                               context
                                   .read<SpecialistDetailsCubit>()
                                   .changeRole(role: selectedRole)
@@ -165,32 +168,35 @@ class RoleTabSelector extends StatelessWidget {
                             .toList(),
                       ),
                     ),
-                    // AnimatedSwitcher(
-                    //   duration: kFastAnimationDuration,
-                    //   transitionBuilder:
-                    //       (Widget child, Animation<double> animation) =>
-                    //           ScaleTransition(
-                    //             scale: CurvedAnimation(
-                    //               parent: animation,
-                    //               curve: Curves.easeOutBack,
-                    //             ),
-                    //             child: FadeTransition(
-                    //               opacity: animation,
-                    //               child: child,
-                    //             ),
-                    //           ),
-                    //   child: Container(
-                    //     key: Key('role_description_${currentRole.name}'),
-                    //     padding: const EdgeInsets.all(16),
-                    //     child: Text(
-                    //       _getRoleDescription(currentRole),
-                    //       style: textTheme.bodyMedium?.copyWith(
-                    //         color: kDarkWhiteColor500,
-                    //       ),
-                    //       textAlign: TextAlign.center,
-                    //     ),
-                    //   ),
-                    // ),
+
+                    roleDescription.isBlank
+                        ? const Gap(16)
+                        : AnimatedSwitcher(
+                            duration: kFastAnimationDuration,
+                            transitionBuilder:
+                                (Widget child, Animation<double> animation) =>
+                                    ScaleTransition(
+                                      scale: CurvedAnimation(
+                                        parent: animation,
+                                        curve: Curves.easeOutBack,
+                                      ),
+                                      child: FadeTransition(
+                                        opacity: animation,
+                                        child: child,
+                                      ),
+                                    ),
+                            child: Container(
+                              key: Key('role_description_${currentRole.name}'),
+                              padding: const EdgeInsets.all(16),
+                              child: Text(
+                                roleDescription ?? '',
+                                style: textTheme.bodyMedium?.copyWith(
+                                  color: kDarkWhiteColor500,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ),
                   ],
                 ),
               ),
