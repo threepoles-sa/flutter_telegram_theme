@@ -5,7 +5,6 @@ class ServicesPackagesTab extends StatelessWidget {
   final ServicesManagementState state;
   final UserPreferences userPreferences;
   final String currency;
-  final bool isUserSpecialist;
   final BoxConstraints titleConstraints;
   final EdgeInsets cardPadding;
   final ScrollController servicesGroupsController;
@@ -26,7 +25,6 @@ class ServicesPackagesTab extends StatelessWidget {
     required this.state,
     required this.userPreferences,
     required this.currency,
-    required this.isUserSpecialist,
     required this.titleConstraints,
     required this.cardPadding,
     required this.servicesGroupsController,
@@ -47,8 +45,9 @@ class ServicesPackagesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final bool hasPackagesWithNegativeDiscount = servicesPackages
-        .any((ServicesPackage package) => package.hasNegativeDiscount);
+    final bool hasPackagesWithNegativeDiscount = servicesPackages.any(
+      (ServicesPackage package) => package.hasNegativeDiscount,
+    );
 
     return Column(
       children: <Widget>[
@@ -64,8 +63,9 @@ class ServicesPackagesTab extends StatelessWidget {
               ),
               Text(
                 '(${servicesPackages.length})',
-                style:
-                    textTheme.titleSmall?.copyWith(color: kDarkWhiteColor500),
+                style: textTheme.titleSmall?.copyWith(
+                  color: kDarkWhiteColor500,
+                ),
               ),
             ],
           ),
@@ -85,11 +85,7 @@ class ServicesPackagesTab extends StatelessWidget {
             ),
             child: Row(
               children: <Widget>[
-                const Icon(
-                  Icons.info_outline,
-                  color: Colors.orange,
-                  size: 20,
-                ),
+                const Icon(Icons.info_outline, color: Colors.orange, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -166,14 +162,15 @@ class ServicesPackagesTab extends StatelessWidget {
                                       MoneyText(
                                         currency: currency,
                                         value: servicePackage.price,
-                                        valueStyle:
-                                            textTheme.titleMedium?.copyWith(
-                                          color:
-                                              servicePackage.hasNegativeDiscount
+                                        valueStyle: textTheme.titleMedium
+                                            ?.copyWith(
+                                              color:
+                                                  servicePackage
+                                                      .hasNegativeDiscount
                                                   ? Colors.orange
                                                   : kBlackColor900,
-                                          fontWeight: FontWeight.w400,
-                                        ),
+                                              fontWeight: FontWeight.w400,
+                                            ),
                                       ),
                                       if (servicePackage
                                           .hasNegativeDiscount) ...<Widget>[
@@ -187,9 +184,11 @@ class ServicesPackagesTab extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                trailing: isUserSpecialist
-                                    ? null
-                                    : Switch(
+                                trailing:
+                                    PermissionHelper.hasPermission(
+                                      PermissionKey.editService,
+                                    )
+                                    ? Switch(
                                         value: servicePackage.isActive,
                                         onChanged: (bool value) {
                                           eventSender?.addEvent(
@@ -209,9 +208,12 @@ class ServicesPackagesTab extends StatelessWidget {
                                             servicePackage,
                                           );
                                         },
-                                      ),
+                                      )
+                                    : null,
                                 onPress: () {
-                                  if (!isUserSpecialist) {
+                                  if (PermissionHelper.hasPermission(
+                                    PermissionKey.editService,
+                                  )) {
                                     eventSender?.addEvent(
                                       AnalyticsEvent(
                                         eventTags.itemClicked,
@@ -229,10 +231,10 @@ class ServicesPackagesTab extends StatelessWidget {
                                         servicesPackage: servicePackage,
                                         onPackageUpdated:
                                             (ServicesPackage? value) {
-                                          if (value != null) {
-                                            onPackageUpdated(value);
-                                          }
-                                        },
+                                              if (value != null) {
+                                                onPackageUpdated(value);
+                                              }
+                                            },
                                       ),
                                     );
                                   }

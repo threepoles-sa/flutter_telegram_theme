@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -19,6 +20,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/invitation/presentation/ui/widgets/invitation_content.dart';
@@ -35,6 +37,7 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -48,15 +51,11 @@ class ListsView extends StatelessWidget {
   final AppServices appServices = GetIt.I.get<AppServices>();
   late final User user;
   late final Salon salon;
-  late final bool isUserSpecialist;
-  late final bool isUserAdmin;
   late final bool isSwitchUserEnable;
 
   ListsView({super.key}) {
     user = appServices.user ?? kNullUser;
     salon = appServices.salon ?? kNullSalon;
-    isUserSpecialist = user.role.isSpecialist;
-    isUserAdmin = user.role.isAdmin;
     isSwitchUserEnable = appServices.authSettings?.isSwitchUserEnable ?? false;
   }
 
@@ -151,7 +150,8 @@ class ListsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = context.textTheme;
+    final ThemeData theme = Theme.of(context);
+    final TextTheme textTheme = theme.textTheme;
     final TextStyle? versionTitleStyle = textTheme.bodyLarge?.copyWith(
       color: kDarkWhiteColor500,
     );
@@ -188,6 +188,9 @@ class ListsView extends StatelessWidget {
             BlocProvider<UserSettingsCubit>.value(
               value: GetIt.I<UserSettingsCubit>(),
             ),
+            BlocProvider<AvailableRolesCubit>.value(
+              value: GetIt.I<AvailableRolesCubit>(),
+            ),
           ],
           child: BlocSelector<UserSettingsCubit, UserSettingsState, String>(
             selector: (UserSettingsState state) =>
@@ -212,15 +215,7 @@ class ListsView extends StatelessWidget {
                         horizontal: 16,
                         vertical: 8,
                       ),
-                      image: isUserAdmin
-                          ? salon.imagePath.isBlank
-                                ? kPersonPlaceholder.image
-                                : CachedNetworkImageProvider(
-                                    salon.imagePath ?? '',
-                                  )
-                          : user.imgUrl.isBlank
-                          ? kPersonPlaceholder.image
-                          : CachedNetworkImageProvider(user.imgUrl ?? ''),
+                      image: CachedNetworkImageProvider(user.imgUrl ?? ''),
                       title: Expanded(
                         child: Row(
                           spacing: 8,
@@ -228,7 +223,7 @@ class ListsView extends StatelessWidget {
                           children: <Widget>[
                             Expanded(
                               child: Text(
-                                isUserAdmin ? salon.name : user.name,
+                                user.name,
                                 softWrap: true,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
@@ -239,26 +234,40 @@ class ListsView extends StatelessWidget {
                             ),
 
                             // User role
-                            Row(
-                              spacing: 4,
-                              children: <Widget>[
-                                Image.asset(
-                                  userRole.isAdmin
-                                      ? AppStrings.ownerIcon
-                                      : AppStrings.supervisorIcon,
-                                  height: 10,
-                                  width: 10,
-                                ),
-                                Text(
-                                  userRole.isAdmin
-                                      ? LocaleKeys.owner.tr()
-                                      : userRole.name.tr(),
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    fontWeight: FontWeight.w500,
-                                    color: kDarkWhiteColor400,
-                                  ),
-                                ),
-                              ],
+                            // Role display — reactive if AvailableRolesCubit is registered
+                            BlocBuilder<
+                              AvailableRolesCubit,
+                              AvailableRolesState
+                            >(
+                              builder:
+                                  (BuildContext ctx, AvailableRolesState st) {
+                                    final UserRole? roleDef = ctx
+                                        .read<AvailableRolesCubit>()
+                                        .getRoleByName(user.role.value);
+                                    return Row(
+                                      spacing: 4,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: <Widget>[
+                                        Icon(
+                                          roleDef?.icon ?? user.role.icon,
+                                          size: 16,
+                                          color: theme.primaryColor,
+                                        ),
+                                        Text(
+                                          roleDef?.name != null
+                                              ? roleDef!.name.tr()
+                                              : (userRole.value == 'super-admin'
+                                                    ? LocaleKeys.owner.tr()
+                                                    : userRole.name.tr()),
+                                          style: textTheme.bodyMedium?.copyWith(
+                                            fontWeight: FontWeight.w500,
+                                            color: kDarkWhiteColor400,
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  },
                             ),
                           ],
                         ),
@@ -270,7 +279,10 @@ class ListsView extends StatelessWidget {
                       subTitle2: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          subscriptionRecord != null && isUserAdmin
+                          subscriptionRecord != null &&
+                                  PermissionHelper.hasPermission(
+                                    PermissionKey.manageSubscription,
+                                  )
                               ? Text(
                                   '${LocaleKeys.subscription_end_date.tr()}: ${subscriptionRecord.endDate.formatDate(dateFormat: dateFormat)} (${LocaleKeys.subscription_remaining_days.plural(subscriptionRecord.remainingDays())})',
                                   style: textTheme.bodyMedium?.copyWith(
@@ -286,7 +298,7 @@ class ListsView extends StatelessWidget {
                     ),
 
                     // - Completed setup if the user is owner and the setup isn't completed
-                    !isUserSpecialist
+                    PermissionHelper.hasPermission(PermissionKey.createService)
                         ? BlocBuilder<ListsCubit, ListsState>(
                             buildWhen:
                                 (ListsState previous, ListsState current) =>
@@ -385,12 +397,15 @@ class ListsView extends StatelessWidget {
                             onTap: () =>
                                 appRouter.push(const AppSettingsRoute()),
                           ),
-                          PatternGridTile(
-                            icon: Icons.storefront_outlined,
-                            title: LocaleKeys.salon_settings.tr(),
-                            onTap: () =>
-                                appRouter.push(const SalonSettingsRoute()),
-                          ),
+                          if (PermissionHelper.hasPermission(
+                            PermissionKey.viewSalonSettings,
+                          ))
+                            PatternGridTile(
+                              icon: Icons.storefront_outlined,
+                              title: LocaleKeys.salon_settings.tr(),
+                              onTap: () =>
+                                  appRouter.push(const SalonSettingsRoute()),
+                            ),
                           // Feedback tile
                           PatternGridTile(
                             icon: Icons.feedback_outlined,
@@ -398,7 +413,9 @@ class ListsView extends StatelessWidget {
                             onTap: () => appRouter.push(const FeedbackRoute()),
                           ),
                           // Specialists management moved from Salon Settings
-                          if (!user.role.isSpecialist)
+                          if (PermissionHelper.hasPermission(
+                            PermissionKey.viewTeam,
+                          ))
                             PatternGridTile(
                               key: context.read<ListsCubit>().specialistsKey,
                               icon: Icons.person_add_alt_1_outlined,
@@ -417,7 +434,9 @@ class ListsView extends StatelessWidget {
                                 ),
                               ),
                             ),
-                          if (!user.role.isAdmin)
+                          if (PermissionHelper.hasPermission(
+                            PermissionKey.viewTeamContracts,
+                          ))
                             PatternGridTile(
                               icon: Icons.account_balance_wallet_outlined,
                               title: LocaleKeys.contracts_record.tr(),

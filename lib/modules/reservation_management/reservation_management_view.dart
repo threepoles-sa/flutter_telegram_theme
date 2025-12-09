@@ -26,6 +26,7 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -39,6 +40,7 @@ import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -126,7 +128,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
       child: Scaffold(
         backgroundColor: kTransparent,
         appBar: AppBar(
-          title: Text(LocaleKeys.the_reservations.tr()),
+          title: Text(LocaleKeys.bookings.tr()),
           backgroundColor: Colors.transparent,
         ),
         body: MultiBlocProvider(
@@ -761,6 +763,43 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                       },
                     ),
                   ),
+
+                  if (!PermissionHelper.hasPermission(
+                    PermissionKey.viewPurchases,
+                  ))
+                    BlocBuilder<
+                      ReservationManagementCubit,
+                      ReservationManagementState
+                    >(
+                      builder:
+                          (
+                            BuildContext context,
+                            ReservationManagementState state,
+                          ) => Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                            child: ElevatedButton(
+                              onPressed: () {
+                                if (!appServices.isFunctionAccessible(
+                                  action: FunctionAction.addReservation,
+                                  showSheet: true,
+                                  context: context,
+                                )) {
+                                  return;
+                                }
+
+                                appRouter.push(
+                                  NewReservationRoute(
+                                    onReservationCreated: (Reservation value) =>
+                                        context
+                                            .read<ReservationManagementCubit>()
+                                            .updateReservationGroup(),
+                                  ),
+                                );
+                              },
+                              child: Text(LocaleKeys.add_reservation.tr()),
+                            ),
+                          ),
+                    ),
                 ],
               );
             },

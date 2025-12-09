@@ -22,16 +22,17 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/cubit/purchases_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/purchase_card.dart';
 import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/purchase_data_filter.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -645,49 +646,52 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                     ),
                   ),
 
-                  // New purchase button
-                  SafeArea(
-                    top: false,
-                    child:
-                        BlocBuilder<
-                          PurchasesManagementCubit,
-                          PurchasesManagementState
-                        >(
-                          builder:
-                              (
-                                BuildContext context,
-                                PurchasesManagementState state,
-                              ) => Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: ElevatedButton(
-                                  onPressed: () async {
-                                    sendAddPurchaseButtonClickEvent();
-                                    if (isFunctionActionAccessible(
-                                      action: FunctionAction.addPurchase,
-                                    )) {
-                                      await appRouter.push(
-                                        NewPurchaseRoute(
-                                          onPurchaseAdded:
-                                              (Purchase purchase) => context
-                                                  .read<
-                                                    PurchasesManagementCubit
-                                                  >()
-                                                  .updatePurchases(),
-                                        ),
-                                      );
-                                    }
-                                  },
-                                  child: Text(
-                                    LocaleKeys.add_purchase.tr(),
-                                    style: textTheme.titleLarge?.copyWith(
-                                      color: kWhiteColor,
-                                      fontWeight: FontWeight.w500,
+                  // New purchase button - only if has permission
+                  if (PermissionHelper.hasPermission(
+                    PermissionKey.createPurchase,
+                  ))
+                    SafeArea(
+                      top: false,
+                      child:
+                          BlocBuilder<
+                            PurchasesManagementCubit,
+                            PurchasesManagementState
+                          >(
+                            builder:
+                                (
+                                  BuildContext context,
+                                  PurchasesManagementState state,
+                                ) => Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: ElevatedButton(
+                                    onPressed: () async {
+                                      sendAddPurchaseButtonClickEvent();
+                                      if (isFunctionActionAccessible(
+                                        action: FunctionAction.addPurchase,
+                                      )) {
+                                        await appRouter.push(
+                                          NewPurchaseRoute(
+                                            onPurchaseAdded:
+                                                (Purchase purchase) => context
+                                                    .read<
+                                                      PurchasesManagementCubit
+                                                    >()
+                                                    .updatePurchases(),
+                                          ),
+                                        );
+                                      }
+                                    },
+                                    child: Text(
+                                      LocaleKeys.add_purchase.tr(),
+                                      style: textTheme.titleLarge?.copyWith(
+                                        color: kWhiteColor,
+                                        fontWeight: FontWeight.w500,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                        ),
-                  ),
+                          ),
+                    ),
                 ],
               );
             },

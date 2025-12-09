@@ -9,56 +9,46 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 
 part 'reports_state.dart';
 
+/// Helper function to check if an ApiException is a 403 unauthorized error
+bool _isUnauthorized(ApiException e) => e.statusNumber == 403;
+
 class ReportsCubit extends Cubit<ReportsState> {
   final ReportRepository _reportRepository;
 
-  ReportsCubit(
-    this._reportRepository,
-  ) : super(
-          const ReportsState(
-            generalTabFilterData: FilterData(
-              periodFilter: PeriodFilter.currentMonth,
-              groupBy: GroupBy.day,
-              isDateFilterFixed: true,
-            ),
-            purchasesTabFilterData: FilterData(
-              periodFilter: PeriodFilter.currentMonth,
-              groupBy: GroupBy.day,
-              isDateFilterFixed: true,
-            ),
-            financialTabFilterData: FilterData(
-              periodFilter: PeriodFilter.currentMonth,
-              groupBy: GroupBy.day,
-              isDateFilterFixed: true,
-            ),
+  ReportsCubit(this._reportRepository)
+    : super(
+        const ReportsState(
+          generalTabFilterData: FilterData(
+            periodFilter: PeriodFilter.currentMonth,
+            groupBy: GroupBy.day,
+            isDateFilterFixed: true,
           ),
-        );
+          purchasesTabFilterData: FilterData(
+            periodFilter: PeriodFilter.currentMonth,
+            groupBy: GroupBy.day,
+            isDateFilterFixed: true,
+          ),
+          financialTabFilterData: FilterData(
+            periodFilter: PeriodFilter.currentMonth,
+            groupBy: GroupBy.day,
+            isDateFilterFixed: true,
+          ),
+        ),
+      );
 
   /// Set General report filter data
   void setGeneralReportFilterData(FilterData filterData) {
-    emit(
-      state.copyWith(
-        generalTabFilterData: filterData,
-      ),
-    );
+    emit(state.copyWith(generalTabFilterData: filterData));
   }
 
   /// Set Purchases report filter data
   void setPurchasesReportFilterData(FilterData filterData) {
-    emit(
-      state.copyWith(
-        purchasesTabFilterData: filterData,
-      ),
-    );
+    emit(state.copyWith(purchasesTabFilterData: filterData));
   }
 
   /// Set Financial report filter data
   void setFinancialReportFilterData(FilterData filterData) {
-    emit(
-      state.copyWith(
-        financialTabFilterData: filterData,
-      ),
-    );
+    emit(state.copyWith(financialTabFilterData: filterData));
   }
 
   void onTabChanged(int index) => emit(state.copyWith(tabIndex: index));
@@ -70,6 +60,15 @@ class ReportsCubit extends Cubit<ReportsState> {
   /// Updating current showing tooltip index in profit chart
   void updateShowingProfitTooltip(int index) =>
       emit(state.copyWith(showingProfitTooltip: index));
+
+  /// Fetches all reports upfront to determine tab visibility before rendering
+  Future<void> fetchAllReportsForVisibility() async {
+    await Future.wait(<Future<void>>[
+      fetchGeneralReport(),
+      fetchPurchasesReport(),
+      fetchFinancialReport(),
+    ]);
+  }
 
   /// Fetching General report
   Future<String?> fetchGeneralReport() async {
@@ -132,175 +131,274 @@ class ReportsCubit extends Cubit<ReportsState> {
   }
 
   Future<String?> fetchGeneralTabReport() async {
-    emit(state.copyWith(generalTabReportStatus: RequestStatus.loading));
+    emit(
+      state.copyWith(
+        generalTabReportStatus: RequestStatus.loading,
+        isGeneralTabUnauthorized: false,
+      ),
+    );
     final FilterData filter = state.generalTabFilterData;
-    final DateTime startDate = (filter.periodFilter != null
+    final DateTime startDate =
+        (filter.periodFilter != null
             ? filter.periodFilter!.startDate
             : filter.startDate) ??
         DateTime.now().copyWith(day: 1);
-    final DateTime endDate = (filter.periodFilter != null
+    final DateTime endDate =
+        (filter.periodFilter != null
             ? filter.periodFilter!.endDate
             : filter.endDate) ??
         DateTime.now();
-    final Either<ApiException, FinancialReport> result =
-        await _reportRepository.getGeneralReport(
-      startDate: startDate,
-      endDate: endDate,
-      periodFilter: filter.periodFilter,
-    );
+    final Either<ApiException, FinancialReport> result = await _reportRepository
+        .getGeneralReport(
+          startDate: startDate,
+          endDate: endDate,
+          periodFilter: filter.periodFilter,
+        );
     emit(
       state.copyWith(
-        generalTabReportStatus:
-            result.isLeft() ? RequestStatus.failure : RequestStatus.success,
+        generalTabReportStatus: result.isLeft()
+            ? RequestStatus.failure
+            : RequestStatus.success,
         generalTabReport: result.fold((_) => null, (FinancialReport r) => r),
+        isGeneralTabUnauthorized: result.fold(_isUnauthorized, (_) => false),
       ),
     );
-    return result.fold((ApiException e) => e.message, (_) => null);
+    // Return null for unauthorized errors (don't show error message)
+    return result.fold(
+      (ApiException e) => _isUnauthorized(e) ? null : e.message,
+      (_) => null,
+    );
   }
 
   Future<String?> fetchGeneralPurchaseTabReport() async {
-    emit(state.copyWith(generalPurchaseTabReportStatus: RequestStatus.loading));
+    emit(
+      state.copyWith(
+        generalPurchaseTabReportStatus: RequestStatus.loading,
+        isGeneralPurchaseTabUnauthorized: false,
+      ),
+    );
     final FilterData filter = state.generalTabFilterData;
-    final DateTime startDate = (filter.periodFilter != null
+    final DateTime startDate =
+        (filter.periodFilter != null
             ? filter.periodFilter!.startDate
             : filter.startDate) ??
         DateTime.now().copyWith(day: 1);
-    final DateTime endDate = (filter.periodFilter != null
+    final DateTime endDate =
+        (filter.periodFilter != null
             ? filter.periodFilter!.endDate
             : filter.endDate) ??
         DateTime.now();
-    final Either<ApiException, FinancialReport> result =
-        await _reportRepository.getGeneralPurchasesReport(
-      startDate: startDate,
-      endDate: endDate,
-      periodFilter: filter.periodFilter,
-    );
+    final Either<ApiException, FinancialReport> result = await _reportRepository
+        .getGeneralPurchasesReport(
+          startDate: startDate,
+          endDate: endDate,
+          periodFilter: filter.periodFilter,
+        );
     emit(
       state.copyWith(
-        generalPurchaseTabReportStatus:
-            result.isLeft() ? RequestStatus.failure : RequestStatus.success,
-        generalPurchaseTabReport:
-            result.fold((_) => null, (FinancialReport r) => r),
+        generalPurchaseTabReportStatus: result.isLeft()
+            ? RequestStatus.failure
+            : RequestStatus.success,
+        generalPurchaseTabReport: result.fold(
+          (_) => null,
+          (FinancialReport r) => r,
+        ),
+        isGeneralPurchaseTabUnauthorized: result.fold(
+          _isUnauthorized,
+          (_) => false,
+        ),
       ),
     );
-    return result.fold((ApiException e) => e.message, (_) => null);
+    // Return null for unauthorized errors (don't show error message)
+    return result.fold(
+      (ApiException e) => _isUnauthorized(e) ? null : e.message,
+      (_) => null,
+    );
   }
 
   Future<String?> fetchPurchasesBarChartTabReport() async {
     emit(
       state.copyWith(
         purchasesBarChartTabReportStatus: RequestStatus.loading,
+        isPurchasesBarChartTabUnauthorized: false,
       ),
     );
     final FilterData filter = state.purchasesTabFilterData;
-    final DateTime startDate = (filter.periodFilter != null
+    final DateTime startDate =
+        (filter.periodFilter != null
             ? filter.periodFilter!.startDate
             : filter.startDate) ??
         DateTime.now().copyWith(day: 1);
-    final DateTime endDate = (filter.periodFilter != null
+    final DateTime endDate =
+        (filter.periodFilter != null
             ? filter.periodFilter!.endDate
             : filter.endDate) ??
         DateTime.now();
-    final Either<ApiException, FinancialReport> result =
-        await _reportRepository.getPurchasesBarChartData(
-      startDate: startDate,
-      endDate: endDate,
-      groupBy: filter.groupBy ?? GroupBy.day,
-      periodFilter: filter.periodFilter,
-    );
+    final Either<ApiException, FinancialReport> result = await _reportRepository
+        .getPurchasesBarChartData(
+          startDate: startDate,
+          endDate: endDate,
+          groupBy: filter.groupBy ?? GroupBy.day,
+          periodFilter: filter.periodFilter,
+        );
     emit(
       state.copyWith(
-        purchasesBarChartTabReportStatus:
-            result.isLeft() ? RequestStatus.failure : RequestStatus.success,
-        purchasesBarChartTabReport:
-            result.fold((_) => null, (FinancialReport r) => r),
+        purchasesBarChartTabReportStatus: result.isLeft()
+            ? RequestStatus.failure
+            : RequestStatus.success,
+        purchasesBarChartTabReport: result.fold(
+          (_) => null,
+          (FinancialReport r) => r,
+        ),
+        isPurchasesBarChartTabUnauthorized: result.fold(
+          _isUnauthorized,
+          (_) => false,
+        ),
       ),
     );
-    return result.fold((ApiException e) => e.message, (_) => null);
+    // Return null for unauthorized errors (don't show error message)
+    return result.fold(
+      (ApiException e) => _isUnauthorized(e) ? null : e.message,
+      (_) => null,
+    );
   }
 
   Future<String?> fetchUsersPurchasesTabReport() async {
-    emit(state.copyWith(usersPurchasesStatus: RequestStatus.loading));
+    emit(
+      state.copyWith(
+        usersPurchasesStatus: RequestStatus.loading,
+        isUsersPurchasesUnauthorized: false,
+      ),
+    );
     final FilterData filter = state.purchasesTabFilterData;
-    final DateTime startDate = (filter.periodFilter != null
+    final DateTime startDate =
+        (filter.periodFilter != null
             ? filter.periodFilter!.startDate
             : filter.startDate) ??
         DateTime.now().copyWith(day: 1);
-    final DateTime endDate = (filter.periodFilter != null
+    final DateTime endDate =
+        (filter.periodFilter != null
             ? filter.periodFilter!.endDate
             : filter.endDate) ??
         DateTime.now();
     final Either<ApiException, List<FinancialReport>> result =
         await _reportRepository.getUsersPurchases(
-      startDate: startDate,
-      endDate: endDate,
-      periodFilter: filter.periodFilter,
-    );
+          startDate: startDate,
+          endDate: endDate,
+          periodFilter: filter.periodFilter,
+        );
     emit(
       state.copyWith(
-        usersPurchasesStatus:
-            result.isLeft() ? RequestStatus.failure : RequestStatus.success,
-        usersPurchases:
-            result.fold((_) => null, (List<FinancialReport> r) => r),
+        usersPurchasesStatus: result.isLeft()
+            ? RequestStatus.failure
+            : RequestStatus.success,
+        usersPurchases: result.fold(
+          (_) => null,
+          (List<FinancialReport> r) => r,
+        ),
+        isUsersPurchasesUnauthorized: result.fold(
+          _isUnauthorized,
+          (_) => false,
+        ),
       ),
     );
-    return result.fold((ApiException e) => e.message, (_) => null);
+    // Return null for unauthorized errors (don't show error message)
+    return result.fold(
+      (ApiException e) => _isUnauthorized(e) ? null : e.message,
+      (_) => null,
+    );
   }
 
   Future<String?> fetchRevenueBarChartTabReport() async {
-    emit(state.copyWith(revenueBarChartTabReportStatus: RequestStatus.loading));
+    emit(
+      state.copyWith(
+        revenueBarChartTabReportStatus: RequestStatus.loading,
+        isRevenueBarChartTabUnauthorized: false,
+      ),
+    );
     final FilterData filter = state.financialTabFilterData;
-    final DateTime startDate = (filter.periodFilter != null
+    final DateTime startDate =
+        (filter.periodFilter != null
             ? filter.periodFilter!.startDate
             : filter.startDate) ??
         DateTime.now().copyWith(day: 1);
-    final DateTime endDate = (filter.periodFilter != null
+    final DateTime endDate =
+        (filter.periodFilter != null
             ? filter.periodFilter!.endDate
             : filter.endDate) ??
         DateTime.now();
-    final Either<ApiException, FinancialReport> result =
-        await _reportRepository.getRevenueBarChartData(
-      groupBy: filter.groupBy ?? GroupBy.day,
-      startDate: startDate,
-      endDate: endDate,
-      periodFilter: filter.periodFilter,
-    );
+    final Either<ApiException, FinancialReport> result = await _reportRepository
+        .getRevenueBarChartData(
+          groupBy: filter.groupBy ?? GroupBy.day,
+          startDate: startDate,
+          endDate: endDate,
+          periodFilter: filter.periodFilter,
+        );
     emit(
       state.copyWith(
-        revenueBarChartTabReportStatus:
-            result.isLeft() ? RequestStatus.failure : RequestStatus.success,
-        revenueBarChartTabReport:
-            result.fold((_) => null, (FinancialReport r) => r),
+        revenueBarChartTabReportStatus: result.isLeft()
+            ? RequestStatus.failure
+            : RequestStatus.success,
+        revenueBarChartTabReport: result.fold(
+          (_) => null,
+          (FinancialReport r) => r,
+        ),
+        isRevenueBarChartTabUnauthorized: result.fold(
+          _isUnauthorized,
+          (_) => false,
+        ),
       ),
     );
-    return result.fold((ApiException e) => e.message, (_) => null);
+    // Return null for unauthorized errors (don't show error message)
+    return result.fold(
+      (ApiException e) => _isUnauthorized(e) ? null : e.message,
+      (_) => null,
+    );
   }
 
   Future<String?> fetchUsersFinancialReport() async {
-    emit(state.copyWith(usersFinancialReportStatus: RequestStatus.loading));
+    emit(
+      state.copyWith(
+        usersFinancialReportStatus: RequestStatus.loading,
+        isUsersFinancialReportUnauthorized: false,
+      ),
+    );
     final FilterData filter = state.financialTabFilterData;
-    final DateTime startDate = (filter.periodFilter != null
+    final DateTime startDate =
+        (filter.periodFilter != null
             ? filter.periodFilter!.startDate
             : filter.startDate) ??
         DateTime.now().copyWith(day: 1);
-    final DateTime endDate = (filter.periodFilter != null
+    final DateTime endDate =
+        (filter.periodFilter != null
             ? filter.periodFilter!.endDate
             : filter.endDate) ??
         DateTime.now();
     final Either<ApiException, List<FinancialReport>> result =
         await _reportRepository.getUsersGeneralReports(
-      startDate: startDate,
-      endDate: endDate,
-      periodFilter: filter.periodFilter,
-    );
+          startDate: startDate,
+          endDate: endDate,
+          periodFilter: filter.periodFilter,
+        );
     emit(
       state.copyWith(
-        usersFinancialReportStatus:
-            result.isLeft() ? RequestStatus.failure : RequestStatus.success,
-        usersFinancialReport:
-            result.fold((_) => null, (List<FinancialReport> r) => r),
+        usersFinancialReportStatus: result.isLeft()
+            ? RequestStatus.failure
+            : RequestStatus.success,
+        usersFinancialReport: result.fold(
+          (_) => null,
+          (List<FinancialReport> r) => r,
+        ),
+        isUsersFinancialReportUnauthorized: result.fold(
+          _isUnauthorized,
+          (_) => false,
+        ),
       ),
     );
-    return result.fold((ApiException e) => e.message, (_) => null);
+    // Return null for unauthorized errors (don't show error message)
+    return result.fold(
+      (ApiException e) => _isUnauthorized(e) ? null : e.message,
+      (_) => null,
+    );
   }
 }

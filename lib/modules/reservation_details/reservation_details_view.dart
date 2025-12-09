@@ -45,6 +45,7 @@ import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
@@ -53,6 +54,7 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 
 @RoutePage()
 class ReservationDetailsView extends StatefulWidget {
@@ -803,9 +805,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                     ),
                                   ),
                                   subtitle: Text(
-                                    state.specialist!.role.isSupervisor
-                                        ? LocaleKeys.supervisor.tr()
-                                        : LocaleKeys.specialist.tr(),
+                                    state.specialist!.role.name,
                                     style: textTheme.titleMedium!.copyWith(
                                       color: kDarkWhiteColor400,
                                       fontWeight: FontWeight.w400,
@@ -1226,8 +1226,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                             spacing: 14,
                             children: <Widget>[
                               // Cancel button outline
-                              // Shows only if the reservation is active or completed and the user is admin.
-                              if ((currentUser.role.isAdmin &&
+                              // Shows only if the reservation is active, or if
+                              // the reservation is completed and the user has
+                              // the delete appointment permission.
+                              if ((PermissionHelper.canDeleteAppointment &&
                                       reservation.status.isCompleted) ||
                                   reservation.status.isActive)
                                 Expanded(
@@ -1289,7 +1291,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                             );
                                           },
                                         )
-                                      : reservation.status.isActive
+                                      : (reservation.status.isActive &&
+                                            PermissionHelper.hasPermission(
+                                              PermissionKey.confirmAppointment,
+                                            ))
                                       ? IndicatorButton(
                                           text: LocaleKeys.confirm.tr(),
                                           onLoadingText: LocaleKeys.confirming

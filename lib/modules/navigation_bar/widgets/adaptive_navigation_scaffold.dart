@@ -18,6 +18,8 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
     required this.user,
     required this.salon,
     required this.onIndexChanged,
+    required this.canViewAppointments,
+    required this.canViewPurchases,
     super.key,
   });
 
@@ -27,6 +29,8 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
   final User user;
   final Salon salon;
   final ValueChanged<int> onIndexChanged;
+  final bool canViewAppointments;
+  final bool canViewPurchases;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +53,8 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
           user: user,
           salon: salon,
           onIndexChanged: onIndexChanged,
+          canViewAppointments: canViewAppointments,
+          canViewPurchases: canViewPurchases,
         ),
         Expanded(child: body),
       ],
@@ -65,6 +71,8 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
             currentIndex: currentIndex,
             pageController: pageController,
             onChanged: onIndexChanged,
+            canViewAppointments: canViewAppointments,
+            canViewPurchases: canViewPurchases,
           ),
     ),
   );

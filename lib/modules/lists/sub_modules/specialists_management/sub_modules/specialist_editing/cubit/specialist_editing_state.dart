@@ -5,7 +5,7 @@ class SpecialistEditingState extends Equatable {
   final RequestStatus requestStatus;
   final String? national;
   final String? currentFocusNode;
-  final bool isSupervisor;
+  final UserRole? selectedRole;
   final User? specialist;
   final Country selectedCountry;
 
@@ -21,7 +21,7 @@ class SpecialistEditingState extends Equatable {
     this.requestStatus = RequestStatus.initial,
     this.image,
     this.currentFocusNode,
-    this.isSupervisor = false,
+    this.selectedRole,
     this.national,
     this.phoneNumber,
     this.email,
@@ -38,28 +38,27 @@ class SpecialistEditingState extends Equatable {
     bool clearCommercialRegister = false,
     bool clearCurrentFocusNode = false,
     Uint8List? commercialRegisterByte,
-    bool? isSupervisor,
+    UserRole? selectedRole,
     String? national,
     String? phoneNumber,
     String? email,
     String? averageServiceTime,
     String? name,
-  }) =>
-      SpecialistEditingState(
-        selectedCountry: selectedCountry ?? this.selectedCountry,
-        specialist: specialist ?? this.specialist,
-        requestStatus: requestStatus ?? this.requestStatus,
-        image: image ?? this.image,
-        currentFocusNode: clearCurrentFocusNode
-            ? null
-            : currentFocusNode ?? this.currentFocusNode,
-        isSupervisor: isSupervisor ?? this.isSupervisor,
-        national: national ?? this.national,
-        phoneNumber: phoneNumber ?? this.phoneNumber,
-        email: email ?? this.email,
-        averageServiceTime: averageServiceTime ?? this.averageServiceTime,
-        name: name ?? this.name,
-      );
+  }) => SpecialistEditingState(
+    selectedCountry: selectedCountry ?? this.selectedCountry,
+    specialist: specialist ?? this.specialist,
+    requestStatus: requestStatus ?? this.requestStatus,
+    image: image ?? this.image,
+    currentFocusNode: clearCurrentFocusNode
+        ? null
+        : currentFocusNode ?? this.currentFocusNode,
+    selectedRole: selectedRole ?? this.selectedRole,
+    national: national ?? this.national,
+    phoneNumber: phoneNumber ?? this.phoneNumber,
+    email: email ?? this.email,
+    averageServiceTime: averageServiceTime ?? this.averageServiceTime,
+    name: name ?? this.name,
+  );
 
   bool get isThereAnyChanges {
     // logger.i('isThereAnyChanges called\n'
@@ -83,7 +82,7 @@ class SpecialistEditingState extends Equatable {
         specialist?.email != email ||
         specialist?.name != name ||
         specialist?.aveTime != averageServiceTime ||
-        specialist?.role.isSupervisor != isSupervisor ||
+        specialist?.role != selectedRole ||
         specialist?.nationality != national) {
       return true;
     }
@@ -93,16 +92,16 @@ class SpecialistEditingState extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-        selectedCountry,
-        specialist,
-        requestStatus,
-        image,
-        currentFocusNode,
-        isSupervisor,
-        national,
-        phoneNumber,
-        email,
-        averageServiceTime,
-        name,
-      ];
+    selectedCountry,
+    specialist,
+    requestStatus,
+    image,
+    currentFocusNode,
+    selectedRole,
+    national,
+    phoneNumber,
+    email,
+    averageServiceTime,
+    name,
+  ];
 }

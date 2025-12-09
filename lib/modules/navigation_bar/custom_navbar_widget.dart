@@ -2,12 +2,14 @@ import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/navigation_bar/custom_animated_bottom_bar.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -15,7 +17,7 @@ import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 
 class CustomSalonNavBarWidget extends StatefulWidget {
   final TabsRouter pageController;
@@ -23,12 +25,16 @@ class CustomSalonNavBarWidget extends StatefulWidget {
   final Function(int newIndex)? onChanged;
   final User user;
   final Salon salon;
+  final bool canViewAppointments;
+  final bool canViewPurchases;
 
   const CustomSalonNavBarWidget({
     required this.currentIndex,
     required this.pageController,
     required this.user,
     required this.salon,
+    required this.canViewAppointments,
+    required this.canViewPurchases,
     this.onChanged,
     super.key,
   });
@@ -59,9 +65,16 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
     _currentIndex = widget.currentIndex;
   }
 
+  bool get _shouldShowActionButton =>
+      widget.canViewAppointments && widget.canViewPurchases;
+
   void _updateIndex(int index) {
     widget.onChanged?.call(index);
-    widget.pageController.setActiveIndex(index > 1 ? index - 1 : index);
+    if (_shouldShowActionButton) {
+      widget.pageController.setActiveIndex(index > 1 ? index - 1 : index);
+    } else {
+      widget.pageController.setActiveIndex(index);
+    }
   }
 
   @override
@@ -82,52 +95,61 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
     final StackRouter appRouter = context.appRouter;
     final bool isRtl = context.isRtl;
 
     return Container(
-      color: Colors.white,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 12,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
       child: SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             CustomAnimatedBottomBar(
-              containerHeight: 64,
+              containerHeight: 70,
               backgroundColor: Colors.white,
               selectedIndex: _currentIndex,
               showElevation: false,
-              decoration: kContainerDecoration.copyWith(
+              decoration: const BoxDecoration(
+                color: Colors.white,
                 borderRadius: BorderRadius.zero,
-                border: Border(
-                  left: containerBorder,
-                  right: containerBorder,
-                  top: containerBorder,
-                ),
               ),
-              curve: Curves.easeIn,
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              animationDuration: const Duration(milliseconds: 200),
+              curve: Curves.easeInOut,
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              animationDuration: const Duration(milliseconds: 250),
 
-              onActionItemSelected: () {
-                if (!appServices.isFunctionAccessible(
-                  action: FunctionAction.addReservation,
-                  showSheet: true,
-                  context: context,
-                )) {
-                  return null;
-                }
-                _updateIndex(0);
-                return appRouter.push(
-                  NewReservationRoute(
-                    onReservationCreated: (Reservation value) {
-                      if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
-                        GetIt.I<ReservationManagementCubit>()
-                            .updateReservationGroup();
+              onActionItemSelected: _shouldShowActionButton
+                  ? () {
+                      if (!appServices.isFunctionAccessible(
+                        action: FunctionAction.addReservation,
+                        showSheet: true,
+                        context: context,
+                      )) {
+                        return null;
                       }
-                    },
-                  ),
-                );
-              },
+                      _updateIndex(0);
+                      return appRouter.push(
+                        NewReservationRoute(
+                          onReservationCreated: (Reservation value) {
+                            if (GetIt.I
+                                .isRegistered<ReservationManagementCubit>()) {
+                              GetIt.I<ReservationManagementCubit>()
+                                  .updateReservationGroup();
+                            }
+                          },
+                        ),
+                      );
+                    }
+                  : null,
 
               // If the current index is the same as the selected index, then go back to the root if there is a child.
               onItemSelected: (int index) {
@@ -140,44 +162,57 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                 }
               },
               items: <BottomNavyBarItem>[
-                // Bookings tab
-                BottomNavyBarItem(
-                  icon: const Icon(Icons.calendar_today_outlined),
-                  title: LocaleKeys.bookings.tr(),
-                  activeColor: activeColor,
-                  inactiveColor: inactiveColor,
-                  textAlign: TextAlign.center,
-                ),
-
-                // Store tab
-                BottomNavyBarItem(
-                  icon: const Icon(Icons.shopping_cart_outlined),
-                  title: LocaleKeys.purchases.tr(),
-                  activeColor: activeColor,
-                  inactiveColor: inactiveColor,
-                  textAlign: TextAlign.center,
-                ),
-
-                // Add new reservation button
-                BottomNavyBarItem(
-                  icon: Container(
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: kPrimaryColor,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.add_rounded,
-                      color: kBlackColor,
-                      size: 32,
-                    ),
+                // Bookings tab - shown if user has permission
+                if (PermissionHelper.hasPermission(
+                  PermissionKey.viewAppointments,
+                ))
+                  BottomNavyBarItem(
+                    icon: const Icon(Icons.calendar_today_outlined),
+                    title: LocaleKeys.bookings.tr(),
+                    activeColor: activeColor,
+                    inactiveColor: inactiveColor,
+                    textAlign: TextAlign.center,
                   ),
-                  actionButton: true,
-                  activeColor: activeColor,
-                  inactiveColor: inactiveColor,
-                  textAlign: TextAlign.center,
-                ),
+
+                // Store tab - shown if user has permission
+                if (PermissionHelper.hasPermission(PermissionKey.viewPurchases))
+                  BottomNavyBarItem(
+                    icon: const Icon(Icons.shopping_cart_outlined),
+                    title: LocaleKeys.purchases.tr(),
+                    activeColor: activeColor,
+                    inactiveColor: inactiveColor,
+                    textAlign: TextAlign.center,
+                  ),
+
+                // Add new reservation button - only shown for 4-tab layout
+                if (_shouldShowActionButton)
+                  BottomNavyBarItem(
+                    icon: Container(
+                      alignment: Alignment.center,
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: kPrimaryColor,
+                        shape: BoxShape.circle,
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: kPrimaryColor.withOpacity(0.3),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.add_rounded,
+                        color: kBlackColor,
+                        size: 28,
+                      ),
+                    ),
+                    actionButton: true,
+                    activeColor: activeColor,
+                    inactiveColor: inactiveColor,
+                    textAlign: TextAlign.center,
+                  ),
 
                 // Reports tab
                 BottomNavyBarItem(
@@ -192,47 +227,60 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                 BottomNavyBarItem(
                   icon: Stack(
                     children: <Widget>[
-                      (!user.role.isAdmin && user.imgUrl.isBlank) ||
-                              (user.role.isAdmin && salon.imagePath.isBlank)
-                          ? const Icon(Icons.person)
-                          : CircleAvatar(
-                              radius: 12,
-                              backgroundColor: kWhiteColor100,
-                              backgroundImage: CachedNetworkImageProvider(
-                                user.role.isAdmin
-                                    ? salon.imagePath ?? ''
-                                    : user.imgUrl ?? '',
-                              ),
-                            ),
-
-                      // Tag for owner or supervisor
-                      if (user.role.isNotSpecialist)
-                        Positioned(
-                          // right: -10,
-                          // width: 30,
-                          bottom: 4,
-                          child: Container(
-                            padding: const EdgeInsets.all(2),
-                            transform: Matrix4.translationValues(
-                              isRtl ? 8 : -8,
-                              0.0,
-                              0.0,
-                            ),
-                            decoration: const BoxDecoration(
-                              color: kWhiteColor,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Center(
-                              child: Image.asset(
-                                user.role.isAdmin
-                                    ? AppStrings.ownerIcon
-                                    : AppStrings.supervisorIcon,
-                                height: 10,
-                                width: 10,
-                              ),
-                            ),
-                          ),
+                      // Use salon image if user has salon settings permission, otherwise user image
+                      CircleAvatar(
+                        radius: 12,
+                        backgroundColor: kWhiteColor100,
+                        backgroundImage: CachedNetworkImageProvider(
+                          user.imgUrl ?? '',
                         ),
+                      ),
+
+                      // Tag for users with elevated permissions
+                      Positioned(
+                        // right: -10,
+                        // width: 30,
+                        bottom: 4,
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          transform: Matrix4.translationValues(
+                            isRtl ? 8 : -8,
+                            0.0,
+                            0.0,
+                          ),
+                          decoration: const BoxDecoration(
+                            color: kWhiteColor,
+                            shape: BoxShape.circle,
+                          ),
+                          child:
+                              BlocBuilder<
+                                AvailableRolesCubit,
+                                AvailableRolesState
+                              >(
+                                builder:
+                                    (BuildContext ctx, AvailableRolesState st) {
+                                      UserRole? roleDef;
+                                      try {
+                                        roleDef = ctx
+                                            .read<AvailableRolesCubit>()
+                                            .getRoleByName(user.role.value);
+                                      } catch (_) {
+                                        // AvailableRolesCubit not available in context
+                                      }
+
+                                      return roleDef?.icon == null
+                                          ? kEmptyWidget
+                                          : Center(
+                                              child: Icon(
+                                                roleDef?.icon ?? user.role.icon,
+                                                size: 10,
+                                                color: theme.primaryColor,
+                                              ),
+                                            );
+                                    },
+                              ),
+                        ),
+                      ),
                     ],
                   ),
                   title: LocaleKeys.settings.tr(),

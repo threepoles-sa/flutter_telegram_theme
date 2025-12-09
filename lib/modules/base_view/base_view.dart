@@ -78,11 +78,7 @@ class BaseView extends StatelessWidget {
       await Future.wait(<Future<Null>>[
         userRepository
             .getFilteredUsers(
-              roles: <String>[
-                UserRole.specialist.value,
-                UserRole.supervisor.value,
-              ],
-              statuses: <String>[],
+              excludeOwnerUser: true,
             )
             .then((Either<ApiException, List<User>> result) {
               availableUsers = result.getOrElse(() => <User>[]);
@@ -128,7 +124,7 @@ class BaseView extends StatelessWidget {
         },
         child: PopScope(
           canPop: false,
-          onPopInvokedWithResult: (bool didPop, Object? result) {
+          onPopInvokedWithResult: (bool didPop, Object? result) async {
             // Only show exit confirmation if the pop was NOT successful (user pressed back)
             // and the context is still valid. This prevents showing the dialog during
             // programmatic navigation like replaceAll.
@@ -143,55 +139,80 @@ class BaseView extends StatelessWidget {
             }
 
             try {
-              CustomBottomSheet.show(
-                context,
-                title: LocaleKeys.exit_app.tr(),
-                height: 220,
-                widget: (BuildContext sheetContext) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Text(
-                      LocaleKeys.do_want_really_exit.tr(),
-                      style: textTheme.titleLarge,
-                      softWrap: true,
-                      maxLines: 4,
-                    ),
-                    SafeArea(
-                      top: false,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: <Widget>[
-                          Expanded(
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: kRedColor,
-                                foregroundColor: kWhiteColor,
-                                side: BorderSide.none,
-                              ),
-                              onPressed: () {
-                                appRouter.maybePop();
-                                SystemChannels.platform.invokeMethod(
-                                  'SystemNavigator.pop',
-                                );
-                              },
-                              child: Text(LocaleKeys.yes_exit.tr()),
-                            ),
-                          ),
-                          kHorizontalSpace,
-                          Expanded(
-                            child: ElevatedButton(
-                              style: kElevatedOutlinedButtonTheme,
-                              onPressed: () => appRouter.maybePop(),
-                              child: Text(LocaleKeys.cancel.tr()),
-                            ),
-                          ),
-                        ],
+              logger.i('Exit confirmation dialog result: $result');
+              if (result is bool && result) {
+                // Prevent pop if result is false
+                return;
+              }
+              // Defer showing the bottom sheet to avoid navigator push while
+              // the navigator is locked during widget updates.
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!context.mounted) {
+                  return;
+                }
+                final BaseViewCubit? baseViewCubit =
+                    GetIt.I.isRegistered<BaseViewCubit>()
+                    ? GetIt.I<BaseViewCubit>()
+                    : null;
+
+                // If suppression is enabled (e.g. during account switching),
+                // skip showing the exit confirmation sheet.
+                if (baseViewCubit != null &&
+                    baseViewCubit.state.suppressExitConfirmation) {
+                  return;
+                }
+
+                CustomBottomSheet.show(
+                  context,
+                  title: LocaleKeys.exit_app.tr(),
+                  height: 220,
+                  widget: (BuildContext sheetContext) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Text(
+                        LocaleKeys.do_want_really_exit.tr(),
+                        style: textTheme.titleLarge,
+                        softWrap: true,
+                        maxLines: 4,
                       ),
-                    ),
-                  ],
-                ),
-              );
+                      SafeArea(
+                        top: false,
+                        child: Row(
+                          spacing: 20,
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: <Widget>[
+                            Expanded(
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: kRedColor,
+                                  foregroundColor: kWhiteColor,
+                                  side: BorderSide.none,
+                                ),
+                                onPressed: () {
+                                  appRouter.maybePop();
+                                  SystemChannels.platform.invokeMethod(
+                                    'SystemNavigator.pop',
+                                  );
+                                },
+                                child: Text(LocaleKeys.yes_exit.tr()),
+                              ),
+                            ),
+
+                            Expanded(
+                              child: ElevatedButton(
+                                style: kElevatedOutlinedButtonTheme,
+                                onPressed: () => appRouter.maybePop(),
+                                child: Text(LocaleKeys.cancel.tr()),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              });
             } catch (e, s) {
               logger.e(
                 'Error showing exit confirmation dialog: $e',
