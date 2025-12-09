@@ -35,22 +35,6 @@ class _PurchasesTabState extends State<PurchasesTab>
   final ScrollController scrollController = ScrollController();
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final String? error = await context
-          .read<ReportsCubit>()
-          .fetchPurchasesReport();
-
-      if ((error?.isNotBlank ?? false) && context.mounted) {
-        context.showErrorSnackBar(
-          message: error ?? LocaleKeys.error_happened.tr(),
-        );
-      }
-    });
-  }
-
-  @override
   void didUpdateWidget(covariant PurchasesTab oldWidget) {
     if (oldWidget.dateFormat != widget.dateFormat ||
         oldWidget.currency != widget.currency) {
@@ -156,7 +140,7 @@ class _PurchasesTabState extends State<PurchasesTab>
                     // Chart
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 100, 12, 0),
+                        padding: const EdgeInsets.only(bottom: 80),
                         child: SizedBox(
                           height: 250,
                           child: _PurchasesBarChart(
@@ -176,6 +160,8 @@ class _PurchasesTabState extends State<PurchasesTab>
                         currency: currency,
                       ),
                     ),
+
+                    const SliverGap(80),
                   ],
                 ).withPremiumOverlay(),
           ),
@@ -351,8 +337,16 @@ class _PurchasesBarChart extends StatelessWidget {
         previous.purchasesBarChartTabReportStatus !=
             current.purchasesBarChartTabReportStatus ||
         previous.purchasesBarChartTabReport !=
-            current.purchasesBarChartTabReport,
+            current.purchasesBarChartTabReport ||
+        previous.isPurchasesBarChartTabUnauthorized !=
+            current.isPurchasesBarChartTabUnauthorized,
     builder: (BuildContext context, ReportsState state) {
+      // Hide section if unauthorized or data is null after loading
+      if (state.isPurchasesBarChartTabUnauthorized ||
+          (state.purchasesBarChartTabReportStatus.isFailure &&
+              state.purchasesBarChartTabReport == null)) {
+        return const SizedBox.shrink();
+      }
       final bool isShimmering =
           state.purchasesBarChartTabReportStatus.isLoading &&
           state.purchasesBarChartTabReport == null;
@@ -510,13 +504,23 @@ class _MostPurchasingSpecialistsCard extends StatelessWidget {
     return BlocBuilder<ReportsCubit, ReportsState>(
       buildWhen: (ReportsState previous, ReportsState current) =>
           previous.usersPurchasesStatus != current.usersPurchasesStatus ||
-          previous.usersPurchases != current.usersPurchases,
+          previous.usersPurchases != current.usersPurchases ||
+          previous.isUsersPurchasesUnauthorized !=
+              current.isUsersPurchasesUnauthorized,
       builder: (BuildContext context, ReportsState state) {
+        // Hide section if unauthorized or data is null after loading
+        if (state.isUsersPurchasesUnauthorized ||
+            (state.usersPurchasesStatus.isFailure &&
+                state.usersPurchases == null)) {
+          return const SizedBox.shrink();
+        }
         final bool isShimmering =
             state.usersPurchasesStatus.isLoading &&
             state.usersPurchases == null;
-        final List<FinancialReport> usersPurchases =
-            state.usersPurchases ??
+        final List<FinancialReport>? actualUsersPurchases =
+            state.usersPurchases;
+        final List<FinancialReport> displayUsersPurchases =
+            actualUsersPurchases ??
             (isShimmering
                 ? List<FinancialReport>.filled(
                     isForSpecialist ? 1 : 5,
@@ -524,100 +528,112 @@ class _MostPurchasingSpecialistsCard extends StatelessWidget {
                   )
                 : <FinancialReport>[]);
 
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 80),
-          child: InfoCard(
-            title: Text(
-              isForSpecialist
-                  ? LocaleKeys.purchases.tr()
-                  : LocaleKeys.most_purchasing.tr(),
-            ),
-            body: usersPurchases.isEmpty && !isShimmering
-                ? const EmptyDataWidget()
-                : Column(
-                    spacing: 16,
-                    children: usersPurchases.map((
-                      FinancialReport specialistReport,
-                    ) {
-                      final User specialist =
-                          specialistReport.user ?? kNullUser;
-
-                      return InfoCard(
-                        isShimmering:
-                            state.usersPurchasesStatus.isLoading &&
-                            state.usersPurchases == null,
-                        bodyPadding: EdgeInsets.zero,
-                        titlePadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                        ),
-                        title: ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: CircleAvatar(
-                            backgroundColor: kWhiteColor200,
-                            backgroundImage: specialist.imgUrl.isBlank
-                                ? kPersonPlaceholder.image
-                                : CachedNetworkImageProvider(
-                                    specialist.imgUrl!,
-                                  ),
-                          ),
-                          title: Text(
-                            specialist.name,
-                            style: textTheme.bodyLarge?.copyWith(
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          subtitle: Text(
-                            specialist.role.name.tr(),
-                            style: textTheme.bodyLarge?.copyWith(
-                              color: kDarkWhiteColor400,
-                            ),
-                          ),
-                        ),
-                        body: Column(
-                          children: <Widget>[
-                            SimpleTableRow(
-                              expanded: true,
-                              titleWidget: (_ReportsViewState().getItem)(
-                                textTheme: textTheme,
-                                title: LocaleKeys.paid_with_cards.tr(),
-                                amount: specialistReport.paidWithCards,
-                                currency: currency,
-                              ),
-                              valueWidget: (_ReportsViewState().getItem)(
-                                textTheme: textTheme,
-                                title: LocaleKeys.paid_cash.tr(),
-                                amount: specialistReport.paidCash,
-                                currency: currency,
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 8.0,
-                              ),
-                              child: DashedLine(
-                                path: Path()..lineTo(500, -1),
-                                color: kWhiteColor200,
-                              ),
-                            ),
-                            SimpleTableRow(
-                              expanded: true,
-                              titleWidget: Text(
-                                LocaleKeys.total_purchases.tr(),
-                                style: textTheme.titleMedium,
-                              ),
-                              valueWidget: MoneyText(
-                                value: specialistReport.totalPurchases,
-                                currency: currency,
-                                valueStyle: textTheme.titleMedium,
-                                currencyStyle: textTheme.titleMedium,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }).toList(),
-                  ),
+        return InfoCard(
+          title: Text(
+            isForSpecialist
+                ? LocaleKeys.purchases.tr()
+                : LocaleKeys.most_purchasing.tr(),
           ),
+          body: displayUsersPurchases.isEmpty && !isShimmering
+              ? const EmptyDataWidget()
+              : Column(
+                  spacing: 16,
+                  children: displayUsersPurchases.asMap().entries.map((
+                    MapEntry<int, FinancialReport> entry,
+                  ) {
+                    final FinancialReport specialistReport = entry.value;
+                    final FinancialReport? actualSpecialistReport =
+                        actualUsersPurchases != null &&
+                            entry.key < actualUsersPurchases.length
+                        ? actualUsersPurchases[entry.key]
+                        : null;
+                    final User specialist = specialistReport.user ?? kNullUser;
+
+                    // Build conditional rows for this specialist
+                    final List<Widget> specialistRows = <Widget>[
+                      // Row 1: Paid with Cards & Paid Cash
+                      if (isShimmering ||
+                          actualSpecialistReport?.paidWithCards != null ||
+                          actualSpecialistReport?.paidCash != null)
+                        SimpleTableRow(
+                          expanded: true,
+                          titleWidget:
+                              (isShimmering ||
+                                  actualSpecialistReport?.paidWithCards != null)
+                              ? (_ReportsViewState().getItem)(
+                                  textTheme: textTheme,
+                                  title: LocaleKeys.paid_with_cards.tr(),
+                                  amount: specialistReport.paidWithCards,
+                                  currency: currency,
+                                )
+                              : const SizedBox.shrink(),
+                          valueWidget:
+                              (isShimmering ||
+                                  actualSpecialistReport?.paidCash != null)
+                              ? (_ReportsViewState().getItem)(
+                                  textTheme: textTheme,
+                                  title: LocaleKeys.paid_cash.tr(),
+                                  amount: specialistReport.paidCash,
+                                  currency: currency,
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      // Total Purchases row
+                      if (isShimmering ||
+                          actualSpecialistReport?.totalPurchases !=
+                              null) ...<Widget>[
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          child: DashedLine(
+                            path: Path()..lineTo(500, -1),
+                            color: kWhiteColor200,
+                          ),
+                        ),
+                        SimpleTableRow(
+                          expanded: true,
+                          titleWidget: Text(
+                            LocaleKeys.total_purchases.tr(),
+                            style: textTheme.titleMedium,
+                          ),
+                          valueWidget: MoneyText(
+                            value: specialistReport.totalPurchases,
+                            currency: currency,
+                            valueStyle: textTheme.titleMedium,
+                            currencyStyle: textTheme.titleMedium,
+                          ),
+                        ),
+                      ],
+                    ];
+
+                    return InfoCard(
+                      isShimmering: isShimmering,
+                      bodyPadding: EdgeInsets.zero,
+                      titlePadding: const EdgeInsets.symmetric(horizontal: 12),
+                      title: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: CircleAvatar(
+                          backgroundColor: kWhiteColor200,
+                          backgroundImage: specialist.imgUrl.isBlank
+                              ? kPersonPlaceholder.image
+                              : CachedNetworkImageProvider(specialist.imgUrl!),
+                        ),
+                        title: Text(
+                          specialist.name,
+                          style: textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        subtitle: Text(
+                          specialist.role.name.tr(),
+                          style: textTheme.bodyLarge?.copyWith(
+                            color: kDarkWhiteColor400,
+                          ),
+                        ),
+                      ),
+                      body: Column(children: specialistRows),
+                    );
+                  }).toList(),
+                ),
         );
       },
     );
