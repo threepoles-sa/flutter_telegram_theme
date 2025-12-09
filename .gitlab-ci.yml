@@ -158,9 +158,9 @@ build:
     # Generate code and build with parallel execution
     - flutter pub get
     - dart run build_runner build --delete-conflicting-outputs
-    - flutter build appbundle -t lib/main_staging.dart --release --flavor production --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true
+    - flutter build appbundle -t lib/main_staging.dart --release --flavor production --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
     - echo "Building staging APK..."
-    - flutter build apk -t lib/main_staging.dart --release --flavor staging --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true
+    - flutter build apk -t lib/main_staging.dart --release --flavor staging --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
 
   artifacts:
     paths:
@@ -205,9 +205,9 @@ build_production:
     # Generate code and build production app bundle
     - flutter pub get
     - dart run build_runner build --delete-conflicting-outputs
-    - flutter build appbundle -t lib/main_staging.dart --release --flavor production --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true
+    - flutter build appbundle -t lib/main_staging.dart --release --flavor production --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
     - echo "Building production staging APK..."
-    - flutter build apk -t lib/main_staging.dart --release --flavor production --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true
+    - flutter build apk -t lib/main_staging.dart --release --flavor production --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
 
   artifacts:
     paths:
