@@ -60,6 +60,7 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
     final TextTheme textTheme = context.textTheme;
 
     return Column(
+      spacing: 20,
       children: <Widget>[
         _FinancialFilterHeader(
           dateFormat: dateFormat,

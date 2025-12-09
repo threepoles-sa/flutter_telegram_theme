@@ -247,7 +247,8 @@ class _ReportsViewState extends State<ReportsView>
       for (int i = 0; i < sortedKeys.length; i += groupSize) {
         final List<double> yValues = sortedKeys
             .sublist(i, (i + groupSize).clamp(0, sortedKeys.length))
-            .map((DateTime d) => report[d] ?? 0)
+            .map((DateTime d) => report[d])
+            .whereType<double>()
             .toList();
         barGroups.add(
           (_ReportsViewState().generateGroupData)(
@@ -294,7 +295,8 @@ class _ReportsViewState extends State<ReportsView>
           (i + groupSize).clamp(0, sortedKeys.length),
         );
         final List<double> yValues = groupDates
-            .map((DateTime d) => report[d] ?? 0)
+            .map((DateTime d) => report[d])
+            .whereType<double>()
             .toList();
         final int x = (i ~/ groupSize) + 1;
         barGroups.add(

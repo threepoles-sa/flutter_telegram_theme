@@ -62,6 +62,7 @@ class _PurchasesTabState extends State<PurchasesTab>
     final TextTheme textTheme = context.textTheme;
 
     return Column(
+      spacing: 20,
       children: <Widget>[
         _PurchasesFilterHeader(
           isForSpecialist: isForSpecialist,

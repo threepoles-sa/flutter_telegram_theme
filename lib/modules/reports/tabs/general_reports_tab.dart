@@ -48,6 +48,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
     super.build(context);
     final TextTheme textTheme = context.textTheme;
     return Column(
+      spacing: 20,
       children: <Widget>[
         // History filter
         BlocBuilder<ReportsCubit, ReportsState>(
