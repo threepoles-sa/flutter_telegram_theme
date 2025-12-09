@@ -76,51 +76,50 @@ class _NavigationBarViewState extends State<NavigationBarView> {
         homeIndex: 0,
         physics: const NeverScrollableScrollPhysics(),
         routes: routes,
-        builder:
-            (
-              BuildContext context,
-              Widget child,
-              PageController pageController,
-            ) {
-              final TabsRouter tabsRouter = AutoTabsRouter.of(context);
-              final int index = tabsRouter.activeIndex;
+        builder: (BuildContext context, Widget child, PageController pageController) {
+          final TabsRouter tabsRouter = AutoTabsRouter.of(context);
+          final int index = tabsRouter.activeIndex;
 
-              if (!_isInit) {
-                _isInit = true;
-                if (!GetIt.I.isRegistered<TabsRouter>()) {
-                  GetIt.I.registerSingleton<TabsRouter>(tabsRouter);
-                }
-              }
+          if (!_isInit) {
+            _isInit = true;
 
-              return PopScope(
-                canPop: true,
-                onPopInvoked: (bool value) => context
-                    .read<NavigationCubit>()
-                    .onPop(context: context, page: tabsRouter.pageCount),
-                child: Scaffold(
-                  body: child,
-                  bottomNavigationBar:
-                      BlocBuilder<NavigationCubit, NavigationState>(
-                        builder:
-                            (BuildContext context, NavigationState state) =>
-                                CustomSalonNavBarWidget(
-                                  salon: state.salon,
-                                  user: state.user,
-                                  canViewAppointments: canViewAppointments,
-                                  canViewPurchases: canViewPurchases,
-                                  currentIndex:
-                                      (canViewAppointments || canViewPurchases)
-                                      ? index
-                                      : (index > 1 ? index + 1 : index),
-                                  pageController: tabsRouter,
-                                  onChanged: (int newIndex) => context
-                                      .read<NavigationCubit>()
-                                      .changePage(newIndex),
-                                ),
-                      ),
-                ),
-              );
-            },
+            if (GetIt.I.isRegistered<TabsRouter>()) {
+              GetIt.I.unregister<TabsRouter>();
+            }
+
+            GetIt.I.registerSingleton<TabsRouter>(tabsRouter);
+          }
+
+          return PopScope(
+            canPop: true,
+            onPopInvoked: (bool value) => context.read<NavigationCubit>().onPop(
+              context: context,
+              page: tabsRouter.pageCount,
+            ),
+            child: Scaffold(
+              body: child,
+              bottomNavigationBar: BlocBuilder<NavigationCubit, NavigationState>(
+                builder: (BuildContext context, NavigationState state) =>
+                    CustomSalonNavBarWidget(
+                      salon: state.salon,
+                      user: state.user,
+                      canViewAppointments: canViewAppointments,
+                      canViewPurchases: canViewPurchases,
+                      // Map TabsRouter index to bottom navigation index.
+                      // When both Appointments and Purchases are visible
+                      // the action button occupies the middle slot (index 2),
+                      // so tabs with index > 1 need to be shifted by +1.
+                      currentIndex: (canViewAppointments && canViewPurchases)
+                          ? (index > 1 ? index + 1 : index)
+                          : index,
+                      pageController: tabsRouter,
+                      onChanged: (int newIndex) =>
+                          context.read<NavigationCubit>().changePage(newIndex),
+                    ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
