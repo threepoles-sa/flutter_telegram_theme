@@ -78,11 +78,7 @@ class BaseView extends StatelessWidget {
       await Future.wait(<Future<Null>>[
         userRepository
             .getFilteredUsers(
-              roles: <String>[
-                UserRole.specialist.value,
-                UserRole.supervisor.value,
-              ],
-              statuses: <String>[],
+              excludeOwnerUser: true,
             )
             .then((Either<ApiException, List<User>> result) {
               availableUsers = result.getOrElse(() => <User>[]);
@@ -128,7 +124,7 @@ class BaseView extends StatelessWidget {
         },
         child: PopScope(
           canPop: false,
-          onPopInvokedWithResult: (bool value, Object? result) async {
+          onPopInvokedWithResult: (bool didPop, Object? result) async {
             // Only show exit confirmation if the pop was NOT successful (user pressed back)
             // and the context is still valid. This prevents showing the dialog during
             // programmatic navigation like replaceAll.
