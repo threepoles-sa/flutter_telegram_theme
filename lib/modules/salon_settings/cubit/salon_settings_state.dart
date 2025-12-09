@@ -47,7 +47,7 @@ class SalonSettingsState extends Equatable {
     return userSettingsState.userPreferences != userPreferences ||
         userSettingsState.appSettings != appSettings ||
         appServices.authSettings != authSettings ||
-        (!user.role.isSpecialist &&
+        (PermissionHelper.canEditSalonSettings &&
             userSettingsState.salonSettings != salonSettings);
   }
 

@@ -20,6 +20,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/reports/cubit/reports_cubit.dart';
 import 'package:salon_template/widgets/filter_box.dart';
@@ -60,13 +61,162 @@ class _ReportsViewState extends State<ReportsView>
   final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
       ? GetIt.I<EventSender>()
       : null;
-  late final bool isForSpecialist =
-      appServices.user?.role.isSpecialist ?? false;
-
-  late final TabController tabController = TabController(
-    length: isForSpecialist ? 2 : 3,
-    vsync: this,
+  // User can only view own reports if they don't have viewAllAppointments permission
+  late final bool isForSpecialist = !PermissionHelper.hasAnyPermission(
+    [
+      PermissionKey.viewSalonRevenue,
+      PermissionKey.viewTeamReports,
+    ]
   );
+
+  late TabController tabController;
+  int _lastVisibleTabCount = 3;
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize with 3 tabs, will be recreated when data loads
+    tabController = TabController(length: 3, vsync: this);
+  }
+
+  void _updateTabControllerIfNeeded(ReportsState state) {
+    final int visibleCount = _getVisibleTabCount(state);
+    if (visibleCount != _lastVisibleTabCount && visibleCount > 0) {
+      final int currentIndex = tabController.index.clamp(0, visibleCount - 1);
+      tabController.dispose();
+      tabController = TabController(
+        length: visibleCount,
+        vsync: this,
+        initialIndex: currentIndex,
+      );
+      _lastVisibleTabCount = visibleCount;
+    }
+  }
+
+  int _getVisibleTabCount(ReportsState state) {
+    int count = 0;
+    if (state.isGeneralTabVisible) count++;
+    if (state.isPurchasesTabVisible) count++;
+    if (state.isFinancialTabVisible) count++;
+    return count;
+  }
+
+  List<Tab> _buildVisibleTabs(ReportsState state) {
+    final List<Tab> tabs = <Tab>[];
+
+    if (state.isGeneralTabVisible) {
+      tabs.add(
+        Tab(
+          child: Center(
+            child: Text(
+              LocaleKeys.general_reports.tr(),
+              overflow: TextOverflow.ellipsis,
+              softWrap: true,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (state.isPurchasesTabVisible) {
+      tabs.add(
+        Tab(
+          child: Center(
+            child: Text(
+              LocaleKeys.purchases.tr(),
+              overflow: TextOverflow.ellipsis,
+              softWrap: true,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (state.isFinancialTabVisible) {
+      tabs.add(
+        Tab(
+          child: Center(
+            child: Text(
+              LocaleKeys.team_reports.tr(),
+              overflow: TextOverflow.ellipsis,
+              softWrap: true,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return tabs;
+  }
+
+  List<Widget> _buildVisibleTabViews(
+    ReportsState state,
+    EdgeInsetsGeometry horizontalPadding,
+    String dateFormat,
+    String currency,
+    TextStyle? chartsTextStyle,
+    TextDirection textDirection,
+  ) {
+    final List<Widget> views = <Widget>[];
+
+    if (state.isGeneralTabVisible) {
+      views.add(
+        Padding(
+          padding: horizontalPadding,
+          child: GeneralReportsTab(
+            isForSpecialist: isForSpecialist,
+            dateFormat: dateFormat,
+            currency: currency,
+            eventTags: _eventTags,
+            eventSender: _eventSender,
+          ),
+        ),
+      );
+    }
+
+    if (state.isPurchasesTabVisible) {
+      views.add(
+        Padding(
+          padding: horizontalPadding,
+          child: PurchasesTab(
+            isForSpecialist: isForSpecialist,
+            dateFormat: dateFormat,
+            currency: currency,
+            chartsTextStyle: chartsTextStyle,
+            textDirection: textDirection,
+            tabController: tabController,
+            eventTags: _eventTags,
+            eventSender: _eventSender,
+          ),
+        ),
+      );
+    }
+
+    if (state.isFinancialTabVisible) {
+      views.add(
+        Padding(
+          padding: horizontalPadding,
+          child: FinancialManagementTab(
+            dateFormat: dateFormat,
+            currency: currency,
+            chartsTextStyle: chartsTextStyle,
+            textDirection: textDirection,
+            tabController: tabController,
+            eventTags: _eventTags,
+            eventSender: _eventSender,
+          ),
+        ),
+      );
+    }
+
+    return views;
+  }
 
   BarChartGroupData generateGroupData({
     required int x,
@@ -103,7 +253,8 @@ class _ReportsViewState extends State<ReportsView>
       for (int i = 0; i < sortedKeys.length; i += groupSize) {
         final List<double> yValues = sortedKeys
             .sublist(i, (i + groupSize).clamp(0, sortedKeys.length))
-            .map((DateTime d) => report[d] ?? 0)
+            .map((DateTime d) => report[d])
+            .whereType<double>()
             .toList();
         barGroups.add(
           (_ReportsViewState().generateGroupData)(
@@ -150,7 +301,8 @@ class _ReportsViewState extends State<ReportsView>
           (i + groupSize).clamp(0, sortedKeys.length),
         );
         final List<double> yValues = groupDates
-            .map((DateTime d) => report[d] ?? 0)
+            .map((DateTime d) => report[d])
+            .whereType<double>()
             .toList();
         final int x = (i ~/ groupSize) + 1;
         barGroups.add(
@@ -235,8 +387,19 @@ class _ReportsViewState extends State<ReportsView>
           );
   }
 
-  TabBar tabBar(BuildContext context, int index) {
-    final int lastTabIndex = isForSpecialist ? 1 : 2;
+  TabBar tabBar(BuildContext context, int index, ReportsState state) {
+    final List<Tab> visibleTabs = _buildVisibleTabs(state);
+
+    // Show empty state if no tabs visible
+    if (visibleTabs.isEmpty) {
+      return TabBar(
+        isScrollable: false,
+        controller: tabController,
+        tabs: const <Tab>[Tab(child: SizedBox.shrink())],
+      );
+    }
+
+    final int lastTabIndex = visibleTabs.length - 1;
 
     return TabBar(
       isScrollable: false,
@@ -256,42 +419,7 @@ class _ReportsViewState extends State<ReportsView>
         borderRadius: _tabBarBorderRadius(context, index, lastTabIndex),
       ),
       dividerColor: kPrimaryColor100,
-      tabs: <Tab>[
-        Tab(
-          child: Center(
-            child: Text(
-              LocaleKeys.general_reports.tr(),
-              overflow: TextOverflow.ellipsis,
-              softWrap: true,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-        Tab(
-          child: Center(
-            child: Text(
-              LocaleKeys.purchases.tr(),
-              overflow: TextOverflow.ellipsis,
-              softWrap: true,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-        if (!isForSpecialist)
-          Tab(
-            child: Center(
-              child: Text(
-                LocaleKeys.team_reports.tr(),
-                overflow: TextOverflow.ellipsis,
-                softWrap: true,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-      ],
+      tabs: visibleTabs,
     );
   }
 
@@ -361,6 +489,9 @@ class _ReportsViewState extends State<ReportsView>
                 }
               });
 
+              // Fetch all reports upfront to determine tab visibility
+              cubit.fetchAllReportsForVisibility();
+
               return cubit;
             },
           ),
@@ -374,88 +505,90 @@ class _ReportsViewState extends State<ReportsView>
             title: Text(LocaleKeys.the_reports.tr()),
             backgroundColor: Colors.transparent,
           ),
-          body: Column(
-            children: <Widget>[
-              BlocBuilder<ReportsCubit, ReportsState>(
-                buildWhen: (ReportsState previous, ReportsState current) =>
-                    previous.tabIndex != current.tabIndex,
-                builder: (BuildContext context, ReportsState state) =>
-                    Container(
-                      margin: horizontalPadding,
-                      decoration: kContainerDecoration.copyWith(
-                        color: kWhiteColor,
-                      ),
-                      child: tabBar(context, state.tabIndex),
-                    ),
-              ),
-              Expanded(
-                child:
-                    BlocSelector<
-                      UserSettingsCubit,
-                      UserSettingsState,
-                      Tuple2<String, Currency?>
-                    >(
-                      selector: (UserSettingsState state) =>
-                          Tuple2<String, Currency?>(
-                            state.userPreferences.dateFormat,
-                            state.salonSettings?.currency,
-                          ),
-                      builder:
-                          (
-                            BuildContext context,
-                            Tuple2<String, Currency?> state,
-                          ) {
-                            final String dateFormat = state.value1;
-                            final String currency = state.value2?.code ?? '';
+          body: BlocConsumer<ReportsCubit, ReportsState>(
+            listenWhen: (ReportsState previous, ReportsState current) =>
+                previous.isGeneralTabVisible != current.isGeneralTabVisible ||
+                previous.isPurchasesTabVisible !=
+                    current.isPurchasesTabVisible ||
+                previous.isFinancialTabVisible != current.isFinancialTabVisible,
+            listener: (BuildContext context, ReportsState state) {
+              _updateTabControllerIfNeeded(state);
+            },
+            buildWhen: (ReportsState previous, ReportsState current) =>
+                previous.tabIndex != current.tabIndex ||
+                previous.isGeneralTabVisible != current.isGeneralTabVisible ||
+                previous.isPurchasesTabVisible !=
+                    current.isPurchasesTabVisible ||
+                previous.isFinancialTabVisible != current.isFinancialTabVisible,
+            builder: (BuildContext context, ReportsState reportsState) {
+              final int visibleTabCount = _getVisibleTabCount(reportsState);
 
-                            return Padding(
-                              padding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
-                              child: TabBarView(
-                                controller: tabController,
-                                children: <Widget>[
-                                  Padding(
-                                    padding: horizontalPadding,
-                                    child: GeneralReportsTab(
-                                      isForSpecialist: isForSpecialist,
-                                      dateFormat: dateFormat,
-                                      currency: currency,
-                                      eventTags: _eventTags,
-                                      eventSender: _eventSender,
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: horizontalPadding,
-                                    child: PurchasesTab(
-                                      isForSpecialist: isForSpecialist,
-                                      dateFormat: dateFormat,
-                                      currency: currency,
-                                      chartsTextStyle: chartsTextStyle,
-                                      textDirection: textDirection,
-                                      tabController: tabController,
-                                      eventTags: _eventTags,
-                                      eventSender: _eventSender,
-                                    ),
-                                  ),
-                                  if (isForSpecialist == false)
-                                    Padding(
-                                      padding: horizontalPadding,
-                                      child: FinancialManagementTab(
-                                        dateFormat: dateFormat,
-                                        currency: currency,
-                                        chartsTextStyle: chartsTextStyle,
-                                        textDirection: textDirection,
-                                        tabController: tabController,
-                                        eventTags: _eventTags,
-                                        eventSender: _eventSender,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            );
-                          },
+              // Show empty state if no tabs are visible
+              if (visibleTabCount == 0) {
+                return Center(
+                  child: EmptyDataWidget(
+                    title: LocaleKeys.no_results_found.tr(),
+                  ),
+                );
+              }
+
+              return Column(
+                children: <Widget>[
+                  Container(
+                    margin: horizontalPadding,
+                    decoration: kContainerDecoration.copyWith(
+                      color: kWhiteColor,
                     ),
-              ),
-            ],
+                    child: tabBar(context, reportsState.tabIndex, reportsState),
+                  ),
+                  Expanded(
+                    child:
+                        BlocSelector<
+                          UserSettingsCubit,
+                          UserSettingsState,
+                          Tuple2<String, Currency?>
+                        >(
+                          selector: (UserSettingsState state) =>
+                              Tuple2<String, Currency?>(
+                                state.userPreferences.dateFormat,
+                                state.salonSettings?.currency,
+                              ),
+                          builder:
+                              (
+                                BuildContext context,
+                                Tuple2<String, Currency?> state,
+                              ) {
+                                final String dateFormat = state.value1;
+                                final String currency =
+                                    state.value2?.code ?? '';
+                                final List<Widget> tabViews =
+                                    _buildVisibleTabViews(
+                                      reportsState,
+                                      horizontalPadding,
+                                      dateFormat,
+                                      currency,
+                                      chartsTextStyle,
+                                      textDirection,
+                                    );
+
+                                return Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    0,
+                                    16,
+                                    0,
+                                    0,
+                                  ),
+                                  child: TabBarView(
+                                    controller: tabController,
+                                    children: tabViews,
+                                  ),
+                                );
+                              },
+                        ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),

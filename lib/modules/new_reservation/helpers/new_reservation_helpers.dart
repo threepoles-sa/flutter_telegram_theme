@@ -829,8 +829,9 @@ final class NewReservationHelpers {
                   isEdit: isEdit,
                   isAndroid: !kIsWeb && Platform.isAndroid,
                   isTablet: context.mediaQuery.size.width > 768,
-                  isNotSpecialist:
-                      appServices.user?.role.isNotSpecialist ?? true,
+                  isNotSpecialist: PermissionHelper.hasPermission(
+                    PermissionKey.viewAllAppointments,
+                  ),
                 );
                 // Focus on the phone field after scrolling
                 if (clientPhoneFocusNode.canRequestFocus) {
@@ -872,8 +873,9 @@ final class NewReservationHelpers {
                   isEdit: isEdit,
                   isAndroid: !kIsWeb && Platform.isAndroid,
                   isTablet: context.mediaQuery.size.width > 768,
-                  isNotSpecialist:
-                      appServices.user?.role.isNotSpecialist ?? true,
+                  isNotSpecialist: PermissionHelper.hasPermission(
+                    PermissionKey.viewAllAppointments,
+                  ),
                 );
               },
             ),
@@ -910,8 +912,9 @@ final class NewReservationHelpers {
                   isEdit: isEdit,
                   isAndroid: !kIsWeb && Platform.isAndroid,
                   isTablet: context.mediaQuery.size.width > 768,
-                  isNotSpecialist:
-                      appServices.user?.role.isNotSpecialist ?? true,
+                  isNotSpecialist: PermissionHelper.hasPermission(
+                    PermissionKey.viewAllAppointments,
+                  ),
                 );
               },
             ),
@@ -949,8 +952,9 @@ final class NewReservationHelpers {
                   isEdit: isEdit,
                   isAndroid: !kIsWeb && Platform.isAndroid,
                   isTablet: context.mediaQuery.size.width > 768,
-                  isNotSpecialist:
-                      appServices.user?.role.isNotSpecialist ?? true,
+                  isNotSpecialist: PermissionHelper.hasPermission(
+                    PermissionKey.viewAllAppointments,
+                  ),
                 );
               },
             ),

@@ -79,10 +79,7 @@ class NewReservationMainLayout extends StatelessWidget {
                 context.read<NewReservationCubit>().nearpayHelper != null
             ? Padding(
                 padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
-                child: PosReadinessCard(
-                  state: state,
-                  isCurrentUserAdmin: user.role.isAdmin,
-                ),
+                child: PosReadinessCard(state: state),
               )
             : const SizedBox.shrink(),
       ),
@@ -256,7 +253,10 @@ class NewReservationMainLayout extends StatelessWidget {
     ),
 
     // Specialist selection
-    if (user.role.isNotSpecialist)
+    // Show specialist selector when creation isn't restricted to the creating user.
+    // Parts cannot import libraries, so this relies on the parent library
+    // (`new_reservation_view.dart`) to import `PermissionHelper`.
+    if (PermissionHelper.hasPermission(PermissionKey.createAppointmentForAllUsers))
       Padding(
         padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
         child: InfoCard(

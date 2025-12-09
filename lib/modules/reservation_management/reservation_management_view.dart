@@ -26,6 +26,7 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/modules/reservation_management/calendar_day_detail_view.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
@@ -44,6 +45,7 @@ import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -934,41 +936,44 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                             ),
 
                             // Button to move to [NewReservationView]
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 20.0,
-                              ),
-                              child: ElevatedButton(
-                                onPressed: () async =>
-                                    isFunctionActionAccessible(
-                                      action: FunctionAction.addReservation,
-                                    )
-                                    ? appRouter.push(
-                                        NewReservationRoute(
-                                          onReservationCreated: (Reservation value) =>
-                                              context
-                                                  .read<
-                                                    ReservationManagementCubit
-                                                  >()
-                                                  .isClosed
-                                              ? null
-                                              : context
+                            if (!PermissionHelper.hasPermission(
+                              PermissionKey.viewPurchases,
+                            ))
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 20.0,
+                                ),
+                                child: ElevatedButton(
+                                  onPressed: () async =>
+                                      isFunctionActionAccessible(
+                                        action: FunctionAction.addReservation,
+                                      )
+                                      ? appRouter.push(
+                                          NewReservationRoute(
+                                            onReservationCreated: (Reservation value) =>
+                                                context
                                                     .read<
                                                       ReservationManagementCubit
                                                     >()
-                                                    .updateReservationGroup(),
-                                        ),
-                                      )
-                                    : null,
-                                child: Text(
-                                  LocaleKeys.adding_reservation.tr(),
-                                  style: textTheme.titleLarge?.copyWith(
-                                    color: kWhiteColor,
-                                    fontWeight: FontWeight.w500,
+                                                    .isClosed
+                                                ? null
+                                                : context
+                                                      .read<
+                                                        ReservationManagementCubit
+                                                      >()
+                                                      .updateReservationGroup(),
+                                          ),
+                                        )
+                                      : null,
+                                  child: Text(
+                                    LocaleKeys.adding_reservation.tr(),
+                                    style: textTheme.titleLarge?.copyWith(
+                                      color: kWhiteColor,
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
                           ],
                         ),
                       ),

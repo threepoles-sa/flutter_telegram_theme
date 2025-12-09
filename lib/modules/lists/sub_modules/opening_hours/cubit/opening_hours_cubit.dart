@@ -10,6 +10,7 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/period.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
@@ -1119,8 +1120,8 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
     final Either<ApiException, List<User>> result = await _userRepository
         .getFilteredUsers(
-          statuses: <String>['active', 'inactive'],
-          roles: <String>[UserRole.specialist.value, UserRole.supervisor.value],
+          excludeOwnerUser: true,
+          permissions: [PermissionKey.createAppointment.key],
         );
 
     result.fold(

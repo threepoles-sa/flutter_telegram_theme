@@ -1,13 +1,16 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -22,10 +25,11 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/widgets/specialist_working_hours_card.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/cubit/specialist_details_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/custom_tooltip.dart';
+import 'package:salon_template/services/ui_remote_elements.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
@@ -35,6 +39,7 @@ import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
@@ -50,6 +55,7 @@ import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
 part 'widgets/current_contract_summary.dart';
+part 'widgets/role_tab_selector.dart';
 
 @RoutePage()
 class SpecialistDetailsView extends StatefulWidget {
@@ -343,6 +349,9 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
             BlocProvider<UserSettingsCubit>.value(
               value: GetIt.I<UserSettingsCubit>(),
             ),
+            BlocProvider<AvailableRolesCubit>.value(
+              value: GetIt.I<AvailableRolesCubit>(),
+            ),
             BlocProvider<OpeningHoursCubit>(
               create: (BuildContext context) {
                 final List<WeekDay> initWeekDays = salon.weekDays.toList()
@@ -399,119 +408,65 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                     padding: const EdgeInsets.fromLTRB(12, 16, 12, 180),
                     child: Column(
                       children: <Widget>[
-                        // Supervision switch
-                        if (isActive)
+                        // Role selection TabBar
+                        if (isActive &&
+                            PermissionHelper.hasPermission(
+                              PermissionKey.manageTeamRoles,
+                            ))
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 12.0),
-                            child: BlocBuilder<SpecialistDetailsCubit, SpecialistDetailsState>(
-                              buildWhen:
-                                  (
-                                    SpecialistDetailsState previous,
-                                    SpecialistDetailsState current,
-                                  ) =>
-                                      previous.specialist != current.specialist,
-                              builder:
-                                  (
-                                    BuildContext context,
-                                    SpecialistDetailsState state,
-                                  ) => ListTile(
-                                    tileColor: kTransparent,
-                                    shape: InputBorder.none,
-                                    leading: SvgPicture.asset(
-                                      AppStrings.crown,
-                                      height: 30,
-                                      width: 30,
-                                    ),
-                                    title: RichText(
-                                      text: TextSpan(
-                                        children: <InlineSpan>[
-                                          TextSpan(
-                                            text: LocaleKeys.supervisor.tr(),
-                                            style: textTheme.titleMedium,
-                                          ),
-                                          WidgetSpan(
-                                            alignment:
-                                                PlaceholderAlignment.middle,
-                                            child: Padding(
-                                              padding:
-                                                  const EdgeInsetsDirectional.only(
-                                                    start: 6.0,
-                                                  ),
-                                              child: CustomTooltip(
-                                                message: LocaleKeys
-                                                    .supervisor_permission_list_hint_team
-                                                    .tr(),
-                                                showDuration: const Duration(
-                                                  seconds: 30,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    subtitle: Text(
-                                      LocaleKeys.what_is_team_supervision.tr(),
-                                      style: textTheme.bodyLarge?.copyWith(
-                                        color: kDarkWhiteColor500,
-                                      ),
-                                    ),
-                                    trailing: Switch(
-                                      thumbIcon:
-                                          WidgetStateProperty.resolveWith<
-                                            Icon?
+                            padding: const EdgeInsets.only(bottom: 20),
+                            child:
+                                BlocBuilder<
+                                  SpecialistDetailsCubit,
+                                  SpecialistDetailsState
+                                >(
+                                  buildWhen:
+                                      (
+                                        SpecialistDetailsState previous,
+                                        SpecialistDetailsState current,
+                                      ) =>
+                                          previous.specialist !=
+                                          current.specialist,
+                                  builder:
+                                      (
+                                        BuildContext context,
+                                        SpecialistDetailsState state,
+                                      ) =>
+                                          BlocBuilder<
+                                            AvailableRolesCubit,
+                                            AvailableRolesState
                                           >(
-                                            (Set<WidgetState> states) => Icon(
-                                              Icons.workspace_premium,
-                                              color:
-                                                  states.contains(
-                                                    WidgetState.selected,
-                                                  )
-                                                  ? kPrimaryColor
-                                                  : Colors.white,
-                                              size: 16,
-                                            ),
+                                            builder:
+                                                (
+                                                  BuildContext context,
+                                                  AvailableRolesState
+                                                  rolesState,
+                                                ) {
+                                                  // Get available roles or default to specialist
+                                                  final List<UserRole>
+                                                  availableRoles =
+                                                      rolesState.hasRoles
+                                                      ? rolesState.roles
+                                                      : <UserRole>[
+                                                          const UserRole(value: 'specialist', name: 'specialist'),
+                                                        ];
+
+                                                  return RoleTabSelector(
+                                                    availableRoles:
+                                                        availableRoles,
+                                                    currentRole:
+                                                        state.specialist.role,
+                                                    onSpecialistUpdated: widget
+                                                        .onSpecialistUpdated,
+                                                    isFunctionActionAccessible:
+                                                        isFunctionActionAccessible,
+                                                    textTheme: textTheme,
+                                                    isLoading:
+                                                        rolesState.isLoading,
+                                                  );
+                                                },
                                           ),
-                                      thumbColor:
-                                          WidgetStateProperty.resolveWith<
-                                            Color
-                                          >(
-                                            (Set<WidgetState> states) =>
-                                                states.contains(
-                                                  WidgetState.selected,
-                                                )
-                                                ? kWhiteColor
-                                                : Colors.grey.shade400,
-                                          ),
-                                      value: state.specialist.role.isSupervisor,
-                                      onChanged: (bool value) =>
-                                          PremiumHelper.wrapMethodWithPremium(() {
-                                            if (!isFunctionActionAccessible()) {
-                                              return;
-                                            }
-                                            context
-                                                .read<SpecialistDetailsCubit>()
-                                                .changeSupervisorStatus(
-                                                  isSupervisor: value,
-                                                )
-                                                .then(
-                                                  (
-                                                    Either<ApiException, User>
-                                                    value,
-                                                  ) => value.fold(
-                                                    (ApiException l) => context
-                                                        .showErrorSnackBar(
-                                                          message: l.message,
-                                                        ),
-                                                    (User r) => widget
-                                                        .onSpecialistUpdated
-                                                        ?.call(r),
-                                                  ),
-                                                );
-                                          }, context: context),
-                                    ),
-                                  ),
-                            ),
+                                ),
                           ),
 
                         // Specialist info
@@ -536,57 +491,63 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                     style: infoTitleStyle,
                                   ),
 
-                                  // Edit specialists button
-                                  GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () async {
-                                      if (!isFunctionActionAccessible()) {
-                                        return;
-                                      }
+                                  // Edit specialists button (permission-gated)
+                                  PermissionHelper.hasPermission(
+                                        PermissionKey.editTeamMember,
+                                      )
+                                      ? InkWell(
+                                          onTap: () async {
+                                            if (!isFunctionActionAccessible()) {
+                                              return;
+                                            }
 
-                                      await appRouter.push(
-                                        SpecialistEditingRoute(
-                                          specialist: context
-                                              .read<SpecialistDetailsCubit>()
-                                              .state
-                                              .specialist,
-                                          onSpecialistUpdated:
-                                              (User updatedUser) {
-                                                context
+                                            await appRouter.push(
+                                              SpecialistEditingRoute(
+                                                specialist: context
                                                     .read<
                                                       SpecialistDetailsCubit
                                                     >()
-                                                    .updateSpecialist(
-                                                      specialist: updatedUser,
-                                                    );
-                                                widget.onSpecialistUpdated
-                                                    ?.call(updatedUser);
-                                              },
-                                        ),
-                                      );
-                                    },
-                                    child: Row(
-                                      children: <Widget>[
-                                        const Icon(
-                                          Icons.edit_outlined,
-                                          color: kDarkGreenColor,
-                                        ),
-                                        Padding(
-                                          padding:
-                                              const EdgeInsetsDirectional.only(
-                                                start: 6,
+                                                    .state
+                                                    .specialist,
+                                                onSpecialistUpdated:
+                                                    (User updatedUser) {
+                                                      context
+                                                          .read<
+                                                            SpecialistDetailsCubit
+                                                          >()
+                                                          .updateSpecialist(
+                                                            specialist:
+                                                                updatedUser,
+                                                          );
+                                                      widget.onSpecialistUpdated
+                                                          ?.call(updatedUser);
+                                                    },
                                               ),
-                                          child: Text(
-                                            LocaleKeys.edit.tr(),
-                                            style: textTheme.bodyLarge
-                                                ?.copyWith(
-                                                  color: kDarkGreenColor,
+                                            );
+                                          },
+                                          child: Row(
+                                            children: <Widget>[
+                                              const Icon(
+                                                Icons.edit_outlined,
+                                                color: kDarkGreenColor,
+                                              ),
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsetsDirectional.only(
+                                                      start: 6,
+                                                    ),
+                                                child: Text(
+                                                  LocaleKeys.edit.tr(),
+                                                  style: textTheme.bodyLarge
+                                                      ?.copyWith(
+                                                        color: kDarkGreenColor,
+                                                      ),
                                                 ),
+                                              ),
+                                            ],
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                                        )
+                                      : kEmptyWidget,
                                 ],
                               ),
                               bodyPadding: EdgeInsets.zero,
@@ -704,86 +665,96 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                         if (isActive) kVerticalSpace,
 
                         // Contract info
-                        BlocBuilder<
-                          SpecialistDetailsCubit,
-                          SpecialistDetailsState
-                        >(
-                          buildWhen:
-                              (
-                                SpecialistDetailsState previous,
-                                SpecialistDetailsState current,
-                              ) =>
-                                  previous.queryContracts !=
-                                      current.queryContracts ||
-                                  previous.moduleStatus != current.moduleStatus,
-                          builder: (BuildContext context, SpecialistDetailsState state) {
-                            final List<Contract> contracts =
-                                state.queryContracts?.data.toList() ??
-                                <Contract>[];
-                            final Contract? latestContract =
-                                state.queryContracts?.data.getActive;
+                        if (PermissionHelper.hasPermission(
+                          PermissionKey.viewTeamContracts,
+                        ))
+                          BlocBuilder<
+                            SpecialistDetailsCubit,
+                            SpecialistDetailsState
+                          >(
+                            buildWhen:
+                                (
+                                  SpecialistDetailsState previous,
+                                  SpecialistDetailsState current,
+                                ) =>
+                                    previous.queryContracts !=
+                                        current.queryContracts ||
+                                    previous.moduleStatus !=
+                                        current.moduleStatus,
+                            builder: (BuildContext context, SpecialistDetailsState state) {
+                              final List<Contract> contracts =
+                                  state.queryContracts?.data.toList() ??
+                                  <Contract>[];
+                              final Contract? latestContract =
+                                  state.queryContracts?.data.getActive;
 
-                            return InfoCard(
-                              title: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: <Widget>[
-                                  Text(
-                                    LocaleKeys.contract_details.tr(),
-                                    style: infoTitleStyle,
-                                  ),
+                              return InfoCard(
+                                title: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: <Widget>[
+                                    Text(
+                                      LocaleKeys.contract_details.tr(),
+                                      style: infoTitleStyle,
+                                    ),
 
-                                  // Edit contract button
-                                  if (latestContract != null &&
-                                      latestContract.isActive)
-                                    Row(
-                                      spacing: 8,
-                                      children: <Widget>[
-                                        // New delete button
-                                        if (isDeactivateContractsEnabled)
-                                          GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () =>
-                                                PremiumHelper.wrapMethodWithPremium(
-                                                  () {
-                                                    _showDeleteContractConfirmation(
-                                                      context: context,
-                                                      textTheme: textTheme,
-                                                      elevatedButtonStyle:
-                                                          elevatedButtonStyle,
-                                                    );
-                                                  },
-                                                  context: context,
-                                                ),
-                                            child: Row(
-                                              children: <Widget>[
-                                                const Icon(
-                                                  Icons.delete_outline,
-                                                  color: kRedColor,
-                                                ),
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsetsDirectional.only(
-                                                        start: 6,
-                                                      ),
-                                                  child: Text(
-                                                    LocaleKeys.cancel.tr(),
-                                                    style: textTheme.bodyLarge
-                                                        ?.copyWith(
-                                                          color: kRedColor,
-                                                        ),
+                                    // Edit contract button
+                                    if (latestContract != null &&
+                                        latestContract.isActive &&
+                                        PermissionHelper.hasPermission(
+                                          PermissionKey.manageTeamContracts,
+                                        ))
+                                      Row(
+                                        spacing: 8,
+                                        children: <Widget>[
+                                          // New delete button
+                                          if (isDeactivateContractsEnabled)
+                                            GestureDetector(
+                                              behavior: HitTestBehavior.opaque,
+                                              onTap: () =>
+                                                  PremiumHelper.wrapMethodWithPremium(
+                                                    () {
+                                                      _showDeleteContractConfirmation(
+                                                        context: context,
+                                                        textTheme: textTheme,
+                                                        elevatedButtonStyle:
+                                                            elevatedButtonStyle,
+                                                      );
+                                                    },
+                                                    context: context,
                                                   ),
-                                                ),
-                                              ],
+                                              child: Row(
+                                                children: <Widget>[
+                                                  const Icon(
+                                                    Icons.delete_outline,
+                                                    color: kRedColor,
+                                                  ),
+                                                  Padding(
+                                                    padding:
+                                                        const EdgeInsetsDirectional.only(
+                                                          start: 6,
+                                                        ),
+                                                    child: Text(
+                                                      LocaleKeys.cancel.tr(),
+                                                      style: textTheme.bodyLarge
+                                                          ?.copyWith(
+                                                            color: kRedColor,
+                                                          ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
                                             ),
-                                          ),
 
-                                        // Existing edit button
-                                        if (isActive)
-                                          GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () => PremiumHelper.wrapMethodWithPremium(
-                                              () async {
+                                          // Existing edit button
+                                          if (isActive &&
+                                              PermissionHelper.hasPermission(
+                                                PermissionKey
+                                                    .manageTeamContracts,
+                                              ))
+                                            GestureDetector(
+                                              behavior: HitTestBehavior.opaque,
+                                              onTap: () => PremiumHelper.wrapMethodWithPremium(() async {
                                                 if (!isFunctionActionAccessible()) {
                                                   return;
                                                 }
@@ -812,186 +783,196 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                     },
                                                   ),
                                                 );
-                                              },
-                                              context: context,
-                                            ),
-                                            child: Row(
-                                              children: <Widget>[
-                                                const Icon(
-                                                  Icons.edit_outlined,
-                                                  color: kDarkGreenColor,
-                                                ),
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsetsDirectional.only(
-                                                        start: 6,
-                                                      ),
-                                                  child: Text(
-                                                    LocaleKeys.edit.tr(),
-                                                    style: textTheme.bodyLarge
-                                                        ?.copyWith(
-                                                          color:
-                                                              kDarkGreenColor,
-                                                        ),
+                                              }, context: context),
+                                              child: Row(
+                                                children: <Widget>[
+                                                  const Icon(
+                                                    Icons.edit_outlined,
+                                                    color: kDarkGreenColor,
                                                   ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                ],
-                              ),
-                              bodyPadding: EdgeInsets.zero,
-                              body: Center(
-                                child:
-                                    state.queryContracts == null &&
-                                        state.moduleStatus.isLoading
-                                    ? CurrentContractSummary(
-                                        contract: DummyData.contracts.first,
-                                        currency: currency,
-                                        timeFormat: timeFormat,
-                                        dateFormat: dateFormat,
-                                        isShimmer: true,
-                                      )
-                                    : contracts.isEmpty ||
-                                          latestContract == null
-                                    ? Column(
-                                        children: <Widget>[
-                                          // Contract asset image
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                              top: 22.0,
-                                              bottom: 16.0,
-                                            ),
-                                            child: Image.asset(
-                                              AppStrings.contractImage,
-                                              height: 100,
-                                              width: 100,
-                                            ),
-                                          ),
-
-                                          // No contract changes history
-                                          Text(
-                                            LocaleKeys.no_details_until_now
-                                                .tr(),
-                                            style: emptyListTextStyle,
-                                            textAlign: TextAlign.center,
-                                          ),
-
-                                          // No contract changes history description
-                                          Text(
-                                            LocaleKeys
-                                                .no_contracts_details_until_now
-                                                .tr(),
-                                            style:
-                                                emptyListDescriptionTextStyle,
-                                            textAlign: TextAlign.center,
-                                          ),
-
-                                          // Add contract button
-                                          Padding(
-                                            padding: const EdgeInsets.all(26),
-                                            child: isActive
-                                                ? GestureDetector(
-                                                    behavior:
-                                                        HitTestBehavior.opaque,
-                                                    onTap: () async {
-                                                      if (!isFunctionActionAccessible()) {
-                                                        return;
-                                                      }
-                                                      await appRouter.push<
-                                                        Contract?
-                                                      >(
-                                                        NewContractRoute(
-                                                          specialistId:
-                                                              widget
-                                                                  .specialist
-                                                                  .id ??
-                                                              '',
-
-                                                          // Only active contracts
-                                                          latestContract:
-                                                              latestContract,
-
-                                                          onContractAdded: (Contract contract) {
-                                                            context
-                                                                .read<
-                                                                  SpecialistDetailsCubit
-                                                                >()
-                                                                .addContract(
-                                                                  contract,
-                                                                );
-                                                            context.showSuccessSnackBar(
-                                                              message: LocaleKeys
-                                                                  .updated_successfully
-                                                                  .tr(),
-                                                            );
-                                                          },
+                                                  Padding(
+                                                    padding:
+                                                        const EdgeInsetsDirectional.only(
+                                                          start: 6,
                                                         ),
-                                                      );
-                                                    },
-                                                    child: DottedBorder(
-                                                      options:
-                                                          const RectDottedBorderOptions(
-                                                            strokeWidth: 1,
+                                                    child: Text(
+                                                      LocaleKeys.edit.tr(),
+                                                      style: textTheme.bodyLarge
+                                                          ?.copyWith(
                                                             color:
                                                                 kDarkGreenColor,
-                                                            dashPattern:
-                                                                <double>[8, 10],
                                                           ),
-                                                      child: SizedBox(
-                                                        width: double.maxFinite,
-                                                        height: 60,
-                                                        child: Row(
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .center,
-                                                          children: <Widget>[
-                                                            const Icon(
-                                                              Icons.add,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                  ],
+                                ),
+                                bodyPadding: EdgeInsets.zero,
+                                body: Center(
+                                  child:
+                                      state.queryContracts == null &&
+                                          state.moduleStatus.isLoading
+                                      ? CurrentContractSummary(
+                                          contract: DummyData.contracts.first,
+                                          currency: currency,
+                                          timeFormat: timeFormat,
+                                          dateFormat: dateFormat,
+                                          isShimmer: true,
+                                        )
+                                      : contracts.isEmpty ||
+                                            latestContract == null
+                                      ? Column(
+                                          children: <Widget>[
+                                            // Contract asset image
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                top: 22.0,
+                                                bottom: 16.0,
+                                              ),
+                                              child: Image.asset(
+                                                AppStrings.contractImage,
+                                                height: 100,
+                                                width: 100,
+                                              ),
+                                            ),
+
+                                            // No contract changes history
+                                            Text(
+                                              LocaleKeys.no_details_until_now
+                                                  .tr(),
+                                              style: emptyListTextStyle,
+                                              textAlign: TextAlign.center,
+                                            ),
+
+                                            // No contract changes history description
+                                            Text(
+                                              LocaleKeys
+                                                  .no_contracts_details_until_now
+                                                  .tr(),
+                                              style:
+                                                  emptyListDescriptionTextStyle,
+                                              textAlign: TextAlign.center,
+                                            ),
+
+                                            // Add contract button
+                                            Padding(
+                                              padding: const EdgeInsets.all(26),
+                                              child:
+                                                  isActive &&
+                                                      PermissionHelper.hasPermission(
+                                                        PermissionKey
+                                                            .manageTeamContracts,
+                                                      )
+                                                  ? GestureDetector(
+                                                      behavior: HitTestBehavior
+                                                          .opaque,
+                                                      onTap: () async {
+                                                        if (!isFunctionActionAccessible()) {
+                                                          return;
+                                                        }
+                                                        await appRouter.push<
+                                                          Contract?
+                                                        >(
+                                                          NewContractRoute(
+                                                            specialistId:
+                                                                widget
+                                                                    .specialist
+                                                                    .id ??
+                                                                '',
+
+                                                            // Only active contracts
+                                                            latestContract:
+                                                                latestContract,
+
+                                                            onContractAdded: (Contract contract) {
+                                                              context
+                                                                  .read<
+                                                                    SpecialistDetailsCubit
+                                                                  >()
+                                                                  .addContract(
+                                                                    contract,
+                                                                  );
+                                                              context.showSuccessSnackBar(
+                                                                message: LocaleKeys
+                                                                    .updated_successfully
+                                                                    .tr(),
+                                                              );
+                                                            },
+                                                          ),
+                                                        );
+                                                      },
+                                                      child: DottedBorder(
+                                                        options:
+                                                            const RectDottedBorderOptions(
+                                                              strokeWidth: 1,
                                                               color:
                                                                   kDarkGreenColor,
+                                                              dashPattern:
+                                                                  <double>[
+                                                                    8,
+                                                                    10,
+                                                                  ],
                                                             ),
-                                                            Padding(
-                                                              padding:
-                                                                  const EdgeInsetsDirectional.only(
-                                                                    start: 12,
-                                                                  ),
-                                                              child: Text(
-                                                                LocaleKeys
-                                                                    .add_contract_details
-                                                                    .tr(),
-                                                                style: textTheme
-                                                                    .titleLarge
-                                                                    ?.copyWith(
-                                                                      color:
-                                                                          kDarkGreenColor,
-                                                                    ),
+                                                        child: SizedBox(
+                                                          width:
+                                                              double.maxFinite,
+                                                          height: 60,
+                                                          child: Row(
+                                                            mainAxisAlignment:
+                                                                MainAxisAlignment
+                                                                    .center,
+                                                            children: <Widget>[
+                                                              const Icon(
+                                                                Icons.add,
+                                                                color:
+                                                                    kDarkGreenColor,
                                                               ),
-                                                            ),
-                                                          ],
+                                                              Padding(
+                                                                padding:
+                                                                    const EdgeInsetsDirectional.only(
+                                                                      start: 12,
+                                                                    ),
+                                                                child: Text(
+                                                                  LocaleKeys
+                                                                      .add_contract_details
+                                                                      .tr(),
+                                                                  style: textTheme
+                                                                      .titleLarge
+                                                                      ?.copyWith(
+                                                                        color:
+                                                                            kDarkGreenColor,
+                                                                      ),
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
                                                         ),
                                                       ),
-                                                    ),
-                                                  )
-                                                : kEmptyWidget,
-                                          ),
-                                        ],
-                                      )
-                                    : CurrentContractSummary(
-                                        contract: latestContract,
-                                        currency: currency,
-                                        timeFormat: timeFormat,
-                                        dateFormat: dateFormat,
-                                      ),
-                              ).withPremiumOverlay(),
-                            );
-                          },
-                        ),
+                                                    )
+                                                  : kEmptyWidget,
+                                            ),
+                                          ],
+                                        )
+                                      : CurrentContractSummary(
+                                          contract: latestContract,
+                                          currency: currency,
+                                          timeFormat: timeFormat,
+                                          dateFormat: dateFormat,
+                                        ),
+                                ).withPremiumOverlay(),
+                              );
+                            },
+                          ),
                         kVerticalSpace,
 
                         // Incentives & Deductions history
+                        if( PermissionHelper.hasPermission(
+                          PermissionKey.viewTeamIncentivesDeductions,
+                        ))
                         InfoCard(
                           title: Text(
                             LocaleKeys.bonuses_or_deductions.tr(),
@@ -1069,7 +1050,10 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                         dateFormat: dateFormat,
                                         trailing:
                                             isActive &&
-                                                currentUser.role.isAdmin &&
+                                                PermissionHelper.hasPermission(
+                                                  PermissionKey
+                                                      .manageTeamIncentivesDeductions,
+                                                ) &&
                                                 !incentive.isCancelled
                                             ? GestureDetector(
                                                 behavior:
@@ -1095,7 +1079,12 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                   // Add incentive or deduction button
                                   Padding(
                                     padding: const EdgeInsets.only(top: 14),
-                                    child: isActive
+                                    child:
+                                        isActive &&
+                                            PermissionHelper.hasPermission(
+                                              PermissionKey
+                                                  .manageTeamIncentivesDeductions,
+                                            )
                                         ? GestureDetector(
                                             behavior: HitTestBehavior.opaque,
                                             onTap: () async {
@@ -1183,184 +1172,203 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                         kVerticalSpace,
 
                         // Contract changes history
-                        InfoCard(
-                          bodyPadding: EdgeInsets.zero,
-                          title: Text(
-                            LocaleKeys.contract_changes.tr(),
-                            style: infoTitleStyle,
-                          ),
-                          body: BlocBuilder<SpecialistDetailsCubit, SpecialistDetailsState>(
-                            buildWhen:
-                                (
-                                  SpecialistDetailsState previous,
-                                  SpecialistDetailsState current,
-                                ) =>
-                                    previous.queryContracts !=
-                                        current.queryContracts ||
-                                    previous.moduleStatus !=
-                                        current.moduleStatus,
-                            builder: (BuildContext context, SpecialistDetailsState state) {
-                              final QueryList<Contract> queryContracts =
-                                  state.queryContracts ??
-                                  const QueryList<Contract>();
-                              final bool hasMoreData =
-                                  queryContracts.isNotLastPage;
-                              final List<Contract> contracts =
-                                  queryContracts.data;
-                              return state.queryContracts == null &&
-                                      state.moduleStatus.isLoading
-                                  ? Column(
-                                      children: List<Widget>.generate(
-                                        5,
-                                        (int index) => ContractRecord(
-                                          key: ValueKey<String>(
-                                            index.toString(),
-                                          ),
-                                          contract: DummyData.contracts.first,
-                                          previousContract: null,
-                                          margin: const EdgeInsets.symmetric(
-                                            vertical: 12,
-                                            horizontal: 16,
-                                          ),
-                                          contractTextPadding:
-                                              contractTextPadding,
-                                          currency: currency,
-                                          dateFormat: dateFormat,
-                                          isShimmer: true,
-                                        ),
-                                      ),
-                                    )
-                                  : contracts.isEmpty
-                                  ? Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: <Widget>[
-                                        // Contract asset image
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            top: 22.0,
-                                            bottom: 16.0,
-                                          ),
-                                          child: Image.asset(
-                                            AppStrings.contractChangesImage,
-                                            height: 100,
-                                            width: 100,
-                                          ),
-                                        ),
-
-                                        // No contract changes history
-                                        Text(
-                                          LocaleKeys.no_changes_until_now.tr(),
-                                          style: emptyListTextStyle,
-                                          textAlign: TextAlign.center,
-                                        ),
-
-                                        // No contract changes history description
-                                        Text(
-                                          LocaleKeys
-                                              .no_changes_have_been_made_yet
-                                              .tr(),
-                                          style: emptyListDescriptionTextStyle,
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        kVerticalSpace,
-                                      ],
-                                    )
-                                  : Column(
-                                      children: <Widget>[
-                                        kGap14,
-                                        ...contracts.map((Contract contract) {
-                                          final Contract? previousContract =
-                                              contracts.getNext(contract);
-
-                                          return ContractRecord(
-                                            contract: contract,
-                                            dateFormat: dateFormat,
-                                            previousContract: previousContract,
+                        if (PermissionHelper.hasPermission(
+                          PermissionKey.viewTeamContracts,
+                        ))
+                          InfoCard(
+                            bodyPadding: EdgeInsets.zero,
+                            title: Text(
+                              LocaleKeys.contract_changes.tr(),
+                              style: infoTitleStyle,
+                            ),
+                            body: BlocBuilder<SpecialistDetailsCubit, SpecialistDetailsState>(
+                              buildWhen:
+                                  (
+                                    SpecialistDetailsState previous,
+                                    SpecialistDetailsState current,
+                                  ) =>
+                                      previous.queryContracts !=
+                                          current.queryContracts ||
+                                      previous.moduleStatus !=
+                                          current.moduleStatus,
+                              builder: (BuildContext context, SpecialistDetailsState state) {
+                                final QueryList<Contract> queryContracts =
+                                    state.queryContracts ??
+                                    const QueryList<Contract>();
+                                final bool hasMoreData =
+                                    queryContracts.isNotLastPage;
+                                final List<Contract> contracts =
+                                    queryContracts.data;
+                                return state.queryContracts == null &&
+                                        state.moduleStatus.isLoading
+                                    ? Column(
+                                        children: List<Widget>.generate(
+                                          5,
+                                          (int index) => ContractRecord(
+                                            key: ValueKey<String>(
+                                              index.toString(),
+                                            ),
+                                            contract: DummyData.contracts.first,
+                                            previousContract: null,
                                             margin: const EdgeInsets.symmetric(
                                               vertical: 12,
                                               horizontal: 16,
                                             ),
                                             contractTextPadding:
                                                 contractTextPadding,
-                                            showPreviousContractWidget:
-                                                !hasMoreData,
                                             currency: currency,
-                                          );
-                                        }),
-
-                                        // Show more button
-                                        GestureDetector(
-                                          behavior: HitTestBehavior.opaque,
-                                          onTap: () {
-                                            if (!isFunctionActionAccessible()) {
-                                              return;
-                                            }
-                                            appRouter.push(
-                                              FinancialHistoryRoute(
-                                                specialistId:
-                                                    widget.specialist.id ?? '',
-                                                initQueryContracts:
-                                                    state.queryContracts,
-                                                initQueryIncentives:
-                                                    state.queryIncentives,
-                                                onIncentiveUpdated:
-                                                    (Incentive incentive) {
-                                                      final SpecialistDetailsCubit
-                                                      cubit = context
-                                                          .read<
-                                                            SpecialistDetailsCubit
-                                                          >();
-
-                                                      if (incentive.deletedAt !=
-                                                          null) {
-                                                        cubit.removeIncentive(
-                                                          incentive,
-                                                        );
-                                                      } else {
-                                                        cubit.updateIncentive(
-                                                          incentive,
-                                                        );
-                                                      }
-                                                    },
-                                              ),
-                                            );
-                                          },
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: <Widget>[
-                                              const Padding(
-                                                padding:
-                                                    EdgeInsetsDirectional.only(
-                                                      end: 6,
-                                                    ),
-                                                child: Icon(
-                                                  Icons.add,
-                                                  color: kDarkGreenColor,
-                                                ),
-                                              ),
-                                              Text(
-                                                LocaleKeys.show_more.tr(),
-                                                style: textTheme.titleLarge
-                                                    ?.copyWith(
-                                                      color: kDarkGreenColor,
-                                                      fontWeight:
-                                                          FontWeight.w400,
-                                                    ),
-                                              ),
-                                            ],
+                                            dateFormat: dateFormat,
+                                            isShimmer: true,
                                           ),
                                         ),
-                                        kVerticalSpace,
-                                      ],
-                                    );
-                            },
-                          ).withPremiumOverlay(),
-                        ),
+                                      )
+                                    : contracts.isEmpty
+                                    ? Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: <Widget>[
+                                          // Contract asset image
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 22.0,
+                                              bottom: 16.0,
+                                            ),
+                                            child: Image.asset(
+                                              AppStrings.contractChangesImage,
+                                              height: 100,
+                                              width: 100,
+                                            ),
+                                          ),
+
+                                          // No contract changes history
+                                          Text(
+                                            LocaleKeys.no_changes_until_now
+                                                .tr(),
+                                            style: emptyListTextStyle,
+                                            textAlign: TextAlign.center,
+                                          ),
+
+                                          // No contract changes history description
+                                          Text(
+                                            LocaleKeys
+                                                .no_changes_have_been_made_yet
+                                                .tr(),
+                                            style:
+                                                emptyListDescriptionTextStyle,
+                                            textAlign: TextAlign.center,
+                                          ),
+                                          kVerticalSpace,
+                                        ],
+                                      )
+                                    : Column(
+                                        children: <Widget>[
+                                          kGap14,
+                                          ...contracts.map((Contract contract) {
+                                            final Contract? previousContract =
+                                                contracts.getNext(contract);
+
+                                            return ContractRecord(
+                                              contract: contract,
+                                              dateFormat: dateFormat,
+                                              previousContract:
+                                                  previousContract,
+                                              margin:
+                                                  const EdgeInsets.symmetric(
+                                                    vertical: 12,
+                                                    horizontal: 16,
+                                                  ),
+                                              contractTextPadding:
+                                                  contractTextPadding,
+                                              showPreviousContractWidget:
+                                                  !hasMoreData,
+                                              currency: currency,
+                                            );
+                                          }),
+
+                                          // Show more button
+                                          if (PermissionHelper.hasAnyPermission(
+                                            <Object?>[
+                                              PermissionKey.viewTeamContracts,
+                                              PermissionKey
+                                                  .viewTeamIncentivesDeductions,
+                                            ],
+                                          ))
+                                            GestureDetector(
+                                              behavior: HitTestBehavior.opaque,
+                                              onTap: () {
+                                                if (!isFunctionActionAccessible()) {
+                                                  return;
+                                                }
+                                                appRouter.push(
+                                                  FinancialHistoryRoute(
+                                                    specialistId:
+                                                        widget.specialist.id ??
+                                                        '',
+                                                    initQueryContracts:
+                                                        state.queryContracts,
+                                                    initQueryIncentives:
+                                                        state.queryIncentives,
+                                                    onIncentiveUpdated:
+                                                        (Incentive incentive) {
+                                                          final SpecialistDetailsCubit
+                                                          cubit = context
+                                                              .read<
+                                                                SpecialistDetailsCubit
+                                                              >();
+
+                                                          if (incentive
+                                                                  .deletedAt !=
+                                                              null) {
+                                                            cubit
+                                                                .removeIncentive(
+                                                                  incentive,
+                                                                );
+                                                          } else {
+                                                            cubit
+                                                                .updateIncentive(
+                                                                  incentive,
+                                                                );
+                                                          }
+                                                        },
+                                                  ),
+                                                );
+                                              },
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: <Widget>[
+                                                  const Padding(
+                                                    padding:
+                                                        EdgeInsetsDirectional.only(
+                                                          end: 6,
+                                                        ),
+                                                    child: Icon(
+                                                      Icons.add,
+                                                      color: kDarkGreenColor,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    LocaleKeys.show_more.tr(),
+                                                    style: textTheme.titleLarge
+                                                        ?.copyWith(
+                                                          color:
+                                                              kDarkGreenColor,
+                                                          fontWeight:
+                                                              FontWeight.w400,
+                                                        ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          kVerticalSpace,
+                                        ],
+                                      );
+                              },
+                            ).withPremiumOverlay(),
+                          ),
                       ],
                     ),
                   );

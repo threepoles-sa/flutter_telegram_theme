@@ -441,36 +441,30 @@ class PaymentService {
         salonId: '',
       );
 
-      return userRepository
-          .getFilteredUsers(
-            statuses: <String>[],
-            roles: <String>[UserRole.admin.value],
-          )
-          .then(
-            (Either<ApiException, List<User>> value) => value.fold(
-              (ApiException error) => null,
-              (List<User> users) {
-                if (users.isEmpty) {
-                  return null;
-                }
+      // TODO: Use the NearPay profile owner phone
+      return userRepository.getFilteredUsers().then(
+        (Either<ApiException, List<User>> value) =>
+            value.fold((ApiException error) => null, (List<User> users) {
+              if (users.isEmpty) {
+                return null;
+              }
 
-                final String rawPhone = users.first.fullPhoneNumber.trim();
-                if (rawPhone.isEmpty) {
-                  return null;
-                }
+              final String rawPhone = users.first.fullPhoneNumber.trim();
+              if (rawPhone.isEmpty) {
+                return null;
+              }
 
-                // Basic phone validation: allow optional + and 7-20 digits
-                final RegExp phoneRegex = RegExp(r'^\+?\d{7,20}$');
-                if (!phoneRegex.hasMatch(rawPhone)) {
-                  logger.w('Invalid owner phone number: $rawPhone');
-                  return null;
-                }
+              // Basic phone validation: allow optional + and 7-20 digits
+              final RegExp phoneRegex = RegExp(r'^\+?\d{7,20}$');
+              if (!phoneRegex.hasMatch(rawPhone)) {
+                logger.w('Invalid owner phone number: $rawPhone');
+                return null;
+              }
 
-                // Ensure phone number starts with '+' for international format
-                return rawPhone.startsWith('+') ? rawPhone : '+$rawPhone';
-              },
-            ),
-          );
+              // Ensure phone number starts with '+' for international format
+              return rawPhone.startsWith('+') ? rawPhone : '+$rawPhone';
+            }),
+      );
     } catch (e, s) {
       logger.e('Error getting owner phone number', error: e, stackTrace: s);
       return null;

@@ -25,6 +25,7 @@ import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/device_model.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/pos_profile.dart';
 import 'package:sharik_app_core/data/models/referenceable_order_item.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -460,10 +461,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         _userRepository
             .getFilteredUsers(
               statuses: <String>[ElementStatus.active.name],
-              roles: <String>[
-                UserRole.specialist.value,
-                UserRole.supervisor.value,
-              ],
+              excludeOwnerUser: true,
+              permissions: <String>[PermissionKey.createAppointment.key],
             )
             .then(
               (Either<ApiException, List<User>> value) => value.fold(

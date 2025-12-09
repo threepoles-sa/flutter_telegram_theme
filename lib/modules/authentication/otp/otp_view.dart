@@ -318,13 +318,7 @@ class _OtpViewState extends State<OtpView> {
 
                         await Future.wait(<Future<Null>>[
                           userRepository
-                              .getFilteredUsers(
-                                roles: <String>[
-                                  UserRole.specialist.value,
-                                  UserRole.supervisor.value,
-                                ],
-                                statuses: <String>[],
-                              )
+                              .getFilteredUsers(excludeOwnerUser: true)
                               .then((Either<ApiException, List<User>> result) {
                                 availableUsers = result.getOrElse(
                                   () => <User>[],

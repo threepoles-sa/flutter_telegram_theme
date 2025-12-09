@@ -381,11 +381,9 @@ class ReservationCard extends StatelessWidget {
                           children: <Widget>[
                             Text(specialist.name, style: textTheme.bodyLarge),
 
-                            // Specialist position
+                            // Specialist position - display role name from backend
                             Text(
-                              specialist.role.isSupervisor
-                                  ? LocaleKeys.supervisor.tr()
-                                  : LocaleKeys.specialist.tr(),
+                              specialist.role.name,
                               style: textTheme.bodyLarge?.copyWith(
                                 color: kGrayColor500,
                                 fontWeight: FontWeight.w300,

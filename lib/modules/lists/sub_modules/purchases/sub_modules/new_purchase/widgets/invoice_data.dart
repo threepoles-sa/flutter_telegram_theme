@@ -2,6 +2,7 @@ part of '../new_purchase_view.dart';
 
 class InvoiceData extends StatefulWidget {
   final bool isUserSpecialist;
+  final bool createPurchaseForSelfOnly;
   final VoidCallback onNext;
   final GlobalKey<FormState> invoiceFrom;
   final String? initialSupplierName;
@@ -16,6 +17,7 @@ class InvoiceData extends StatefulWidget {
 
   const InvoiceData({
     required this.isUserSpecialist,
+    required this.createPurchaseForSelfOnly,
     required this.onNext,
     required this.invoiceFrom,
     required this.supplierNameFocusNode,
@@ -946,7 +948,8 @@ class _InvoiceDataState extends State<InvoiceData>
                                                 (
                                                   User user,
                                                 ) => SmallSpecialistCard(
-                                                  isSalon: user.role.isAdmin,
+                                                  isSalon: widget
+                                                      .createPurchaseForSelfOnly,
                                                   key: ValueKey<String?>(
                                                     user.id,
                                                   ),
