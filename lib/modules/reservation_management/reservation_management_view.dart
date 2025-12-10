@@ -52,6 +52,7 @@ import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -234,6 +235,24 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     ).subtract(Duration(days: weekday - 1));
   }
 
+  void _dismissLegend(UserPreferences userPreferences) {
+    // Hide the legend in state
+    context.read<ReservationManagementCubit>().setLegendVisible(false);
+
+    // Persist preference so legend is not shown again
+    try {
+      final UserPreferences updatedPreferences = userPreferences.copyWith(
+        showReservationCalendarLegend: false,
+      );
+      final AppServices? appServices = GetIt.I.getSafe<AppServices>();
+      if (appServices != null) {
+        appServices.updateUserPreferences(updatedPreferences);
+      }
+    } catch (_) {
+      // Ignore errors
+    }
+  }
+
   @override
   void dispose() {
     easyRefreshController.dispose();
@@ -298,63 +317,63 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
             title: Text(LocaleKeys.the_reservations.tr()),
             backgroundColor: Colors.transparent,
           ),
-          floatingActionButton:
-              BlocBuilder<
-                ReservationManagementCubit,
-                ReservationManagementState
-              >(
-                buildWhen:
-                    (
-                      ReservationManagementState previous,
-                      ReservationManagementState current,
-                    ) => previous.viewMode != current.viewMode,
-                builder:
-                    (
-                      BuildContext context,
-                      ReservationManagementState state,
-                    ) => AnimatedSwitcher(
-                      duration: kAnimationDuration,
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
-                      transitionBuilder:
-                          (Widget child, Animation<double> anim) {
-                            final Animation<Offset> offset = Tween<Offset>(
-                              begin: const Offset(0, 0.2),
-                              end: Offset.zero,
-                            ).animate(anim);
+          // floatingActionButton:
+          //     BlocBuilder<
+          //       ReservationManagementCubit,
+          //       ReservationManagementState
+          //     >(
+          //       buildWhen:
+          //           (
+          //             ReservationManagementState previous,
+          //             ReservationManagementState current,
+          //           ) => previous.viewMode != current.viewMode,
+          //       builder:
+          //           (
+          //             BuildContext context,
+          //             ReservationManagementState state,
+          //           ) => AnimatedSwitcher(
+          //             duration: kAnimationDuration,
+          //             switchInCurve: Curves.easeOutCubic,
+          //             switchOutCurve: Curves.easeInCubic,
+          //             transitionBuilder:
+          //                 (Widget child, Animation<double> anim) {
+          //                   final Animation<Offset> offset = Tween<Offset>(
+          //                     begin: const Offset(0, 0.2),
+          //                     end: Offset.zero,
+          //                   ).animate(anim);
 
-                            return SlideTransition(
-                              position: offset,
-                              child: FadeTransition(
-                                opacity: anim,
-                                child: child,
-                              ),
-                            );
-                          },
-                      child: (state.viewMode == ReservationViewMode.threeDays)
-                          ? FloatingActionButton(
-                              key: const ValueKey('fab_visible'),
-                              mini: true,
-                              onPressed: () {
-                                setState(() {
-                                  _isTimelineExpanded = !_isTimelineExpanded;
-                                });
-                              },
-                              backgroundColor: kPrimaryColor,
-                              child: AnimatedRotation(
-                                turns: _isTimelineExpanded ? 0.5 : 0,
-                                duration: const Duration(milliseconds: 400),
-                                child: Icon(
-                                  _isTimelineExpanded
-                                      ? Icons.compress
-                                      : Icons.expand,
-                                  color: kWhiteColor,
-                                ),
-                              ),
-                            )
-                          : const SizedBox.shrink(key: ValueKey('fab_hidden')),
-                    ),
-              ),
+          //                   return SlideTransition(
+          //                     position: offset,
+          //                     child: FadeTransition(
+          //                       opacity: anim,
+          //                       child: child,
+          //                     ),
+          //                   );
+          //                 },
+          //             child: (state.viewMode == ReservationViewMode.threeDays)
+          //                 ? FloatingActionButton(
+          //                     key: const ValueKey('fab_visible'),
+          //                     mini: true,
+          //                     onPressed: () {
+          //                       setState(() {
+          //                         _isTimelineExpanded = !_isTimelineExpanded;
+          //                       });
+          //                     },
+          //                     backgroundColor: kPrimaryColor,
+          //                     child: AnimatedRotation(
+          //                       turns: _isTimelineExpanded ? 0.5 : 0,
+          //                       duration: const Duration(milliseconds: 400),
+          //                       child: Icon(
+          //                         _isTimelineExpanded
+          //                             ? Icons.compress
+          //                             : Icons.expand,
+          //                         color: kWhiteColor,
+          //                       ),
+          //                     ),
+          //                   )
+          //                 : const SizedBox.shrink(key: ValueKey('fab_hidden')),
+          //           ),
+          //     ),
           body: BlocSelector<UserSettingsCubit, UserSettingsState, Tuple2<UserPreferences, Currency?>>(
             selector: (UserSettingsState state) =>
                 Tuple2<UserPreferences, Currency?>(
@@ -721,6 +740,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     Size size,
     String languageCode,
   ) {
+    final bool showLegendPref =
+        (userPreferences.toJson()['showReservationCalendarLegend'] as bool?) ??
+        true;
     // Common onDayTap handler for all calendar views
     void onDayTap(DateTime date, List<Reservation> dayReservations) {
       // Generate context dates based on current view mode
@@ -800,13 +822,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
           child: Column(
             key: const ValueKey('month_view'),
             children: <Widget>[
-              if (state.isLegendVisible)
+              if (state.isLegendVisible && showLegendPref)
                 ReservationCalendarLegend(
-                  onDismiss: () {
-                    context.read<ReservationManagementCubit>().setLegendVisible(
-                      false,
-                    );
-                  },
+                  onDismiss: () => _dismissLegend(userPreferences),
                 ),
               Expanded(
                 child: NotificationListener<ScrollNotification>(
@@ -830,13 +848,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
         return Column(
           key: const ValueKey('three_days_view'),
           children: <Widget>[
-            if (state.isLegendVisible)
+            if (state.isLegendVisible && showLegendPref)
               ReservationCalendarLegend(
-                onDismiss: () {
-                  context.read<ReservationManagementCubit>().setLegendVisible(
-                    false,
-                  );
-                },
+                onDismiss: () => _dismissLegend(userPreferences),
               ),
             Expanded(
               child: ReservationThreeDaysView(

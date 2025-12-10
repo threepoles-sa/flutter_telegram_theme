@@ -40,6 +40,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   late ScrollController _headerScrollController;
   late AnimationController _resetButtonAnimationController;
   late Animation<double> _resetButtonAnimation;
+  late Animation<Offset> _resetButtonSlide;
 
   late DateTime _today;
   static const int _centerDayIndex = 365;
@@ -47,6 +48,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   Timer? _scrollEndTimer;
   int _currentCenterDayIndex = _centerDayIndex;
   late DateTime _currentTime;
+
+  // Track previous visibility to limit rebuilds
+  bool _wasTodayVisible = true;
 
   // Track if we're programmatically scrolling to avoid interference
   bool _isProgrammaticScroll = false;
@@ -75,6 +79,18 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       parent: _resetButtonAnimationController,
       curve: Curves.easeInOutCubic,
     );
+
+    // Slide animation for reset button (from left to center)
+    _resetButtonSlide =
+        Tween<Offset>(
+          begin: const Offset(-0.25, 0.0),
+          end: Offset.zero,
+        ).animate(
+          CurvedAnimation(
+            parent: _resetButtonAnimationController,
+            curve: Curves.easeOutCubic,
+          ),
+        );
 
     // Listen to day scroll changes to sync header
     _dayScrollController.addListener(_onDayScroll);
@@ -160,10 +176,11 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         (_centerDayIndex >= centeredDayIndex - 1 &&
         _centerDayIndex <= centeredDayIndex + 1);
 
-    if (todayVisible && _resetButtonAnimationController.value > 0) {
-      _resetButtonAnimationController.reverse();
-    } else if (!todayVisible && _resetButtonAnimationController.value < 1) {
-      _resetButtonAnimationController.forward();
+    // Only trigger a rebuild when visibility actually changes to avoid
+    // excessive setState calls while scrolling.
+    if (todayVisible != _wasTodayVisible) {
+      _wasTodayVisible = todayVisible;
+      setState(() {});
     }
   }
 
@@ -357,27 +374,44 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         // Reset to today button in header (left side)
         SizedBox(
           width: timeColumnWidth,
-          child: Center(
-            child: AnimatedBuilder(
-              animation: _resetButtonAnimation,
-              builder: (BuildContext context, Widget? child) => Transform.scale(
-                scale: _resetButtonAnimation.value,
-                child: Opacity(
-                  opacity: _resetButtonAnimation.value,
-                  child: FloatingActionButton(
-                    mini: true,
-                    onPressed: _resetToToday,
-                    heroTag: 'resetToTodayButton',
-                    backgroundColor: kPrimaryColor,
-                    child: const Icon(
-                      Icons.today,
-                      color: kWhiteColor,
-                      size: 20,
+          child: Stack(
+            children: <Widget>[
+              AnimatedPositioned(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeInOut,
+                left: _wasTodayVisible ? -timeColumnWidth : 0,
+                top: 0,
+                bottom: 0,
+                width: timeColumnWidth,
+                child: AnimatedOpacity(
+                  opacity: _wasTodayVisible ? 0.0 : 1.0,
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOut,
+                  child: IgnorePointer(
+                    ignoring: _wasTodayVisible,
+                    child: Container(
+                      alignment: Alignment.center,
+                      child: AnimatedScale(
+                        scale: _wasTodayVisible ? 0.8 : 1.0,
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                        child: FloatingActionButton(
+                          mini: true,
+                          onPressed: _resetToToday,
+                          heroTag: 'resetToTodayButton',
+                          backgroundColor: kPrimaryColor,
+                          child: const Icon(
+                            Icons.today,
+                            color: kWhiteColor,
+                            size: 20,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
 
