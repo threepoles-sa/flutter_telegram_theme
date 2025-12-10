@@ -88,6 +88,78 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   void setLegendVisible(bool visible) =>
       emit(state.copyWith(isLegendVisible: visible));
 
+  /// Toggle timeline expanded/collapsed state
+  void toggleTimelineExpanded() =>
+      emit(state.copyWith(isTimelineExpanded: !state.isTimelineExpanded));
+
+  /// Compute merged time slots for collapsed timeline view
+  /// Returns list of hour ranges to render in collapsed mode
+  /// Merges consecutive empty hours to save vertical space
+  List<TimeSlotRange> computeMergedTimeSlots(
+    List<Reservation> reservations,
+    int startHour,
+    int endHour,
+  ) {
+    // Create set of hours that have reservations
+    final Set<int> occupiedHours = <int>{};
+    for (final Reservation reservation in reservations) {
+      final int startHourOfDay = reservation.startTime.hour;
+      final int endHourOfDay = reservation.finishTime.hour;
+      for (int h = startHourOfDay; h <= endHourOfDay; h++) {
+        occupiedHours.add(h);
+      }
+    }
+
+    // Build list of time slot ranges
+    final List<TimeSlotRange> slots = <TimeSlotRange>[];
+    int currentStart = startHour;
+    bool inEmptyRange = !occupiedHours.contains(startHour);
+
+    for (int hour = startHour; hour <= endHour; hour++) {
+      final bool hasReservation = occupiedHours.contains(hour);
+
+      if (inEmptyRange && hasReservation) {
+        // Transitioning from empty to occupied
+        if (hour > currentStart) {
+          // Add merged empty range
+          slots.add(
+            TimeSlotRange(start: currentStart, end: hour - 1, isEmpty: true),
+          );
+        }
+        currentStart = hour;
+        inEmptyRange = false;
+      } else if (!inEmptyRange && !hasReservation) {
+        // Transitioning from occupied to empty
+        if (hour > currentStart) {
+          // Add occupied range (each hour separately for reservation rendering)
+          for (int h = currentStart; h < hour; h++) {
+            slots.add(TimeSlotRange(start: h, end: h, isEmpty: false));
+          }
+        }
+        currentStart = hour;
+        inEmptyRange = true;
+      } else if (!inEmptyRange && hasReservation && hour == currentStart) {
+        // Single occupied hour, add it individually
+        continue;
+      }
+    }
+
+    // Handle final range
+    if (inEmptyRange && endHour >= currentStart) {
+      slots.add(
+        TimeSlotRange(start: currentStart, end: endHour, isEmpty: true),
+      );
+    } else if (!inEmptyRange) {
+      for (int h = currentStart; h <= endHour; h++) {
+        if (occupiedHours.contains(h)) {
+          slots.add(TimeSlotRange(start: h, end: h, isEmpty: false));
+        }
+      }
+    }
+
+    return slots;
+  }
+
   /// Persist month page index (calendar)
   void setMonthPageIndex(int index) {
     emit(state.copyWith(monthPageIndex: index));

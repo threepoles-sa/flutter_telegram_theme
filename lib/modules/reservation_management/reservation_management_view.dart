@@ -53,7 +53,6 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
-import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -85,7 +84,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
 
   // TabController removed; view mode is driven by cubit state
   double _previousScale = 1.0;
-  bool _isTimelineExpanded = false;
   bool _hasAutoRefreshedList = false;
 
   bool isFunctionActionAccessible({
@@ -226,16 +224,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
         ),
       );
 
-  /// Get the start of the week (Monday) for a given date
-  DateTime _getWeekStart(DateTime date) {
-    final int weekday = date.weekday;
-    return DateTime(
-      date.year,
-      date.month,
-      date.day,
-    ).subtract(Duration(days: weekday - 1));
-  }
-
   void _dismissLegend(UserPreferences userPreferences) {
     // Hide the legend in state. Prefer the cubit registered in GetIt
     // because this callback may be invoked from contexts where the
@@ -339,7 +327,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                     (
                       ReservationManagementState previous,
                       ReservationManagementState current,
-                    ) => previous.viewMode != current.viewMode,
+                    ) =>
+                        previous.viewMode != current.viewMode ||
+                        previous.isTimelineExpanded !=
+                            current.isTimelineExpanded,
                 builder:
                     (
                       BuildContext context,
@@ -368,19 +359,17 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                               key: const ValueKey('fab_visible'),
                               mini: true,
                               onPressed: () {
-                                setState(() {
-                                  _isTimelineExpanded = !_isTimelineExpanded;
-                                });
+                                context
+                                    .read<ReservationManagementCubit>()
+                                    .toggleTimelineExpanded();
                               },
-                              backgroundColor: kPrimaryColor,
                               child: AnimatedRotation(
-                                turns: _isTimelineExpanded ? 0.5 : 0,
-                                duration: const Duration(milliseconds: 400),
+                                turns: state.isTimelineExpanded ? 0.5 : 0,
+                                duration: kFastAnimationDuration,
                                 child: Icon(
-                                  _isTimelineExpanded
+                                  state.isTimelineExpanded
                                       ? Icons.compress
                                       : Icons.expand,
-                                  color: kWhiteColor,
                                 ),
                               ),
                             )
@@ -868,12 +857,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                     .read<ReservationManagementCubit>()
                     .setThreeDaysPageIndex(index),
                 onDayTap: onDayTap,
-                isExpanded: _isTimelineExpanded,
-                onExpandChanged: (bool isExpanded) {
-                  setState(() {
-                    _isTimelineExpanded = isExpanded;
-                  });
-                },
+                isExpanded: state.isTimelineExpanded,
               ),
             ),
           ],

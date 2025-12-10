@@ -2,6 +2,21 @@ part of 'reservation_management_cubit.dart';
 
 enum ReservationViewMode { list, threeDays, month }
 
+/// Represents a time slot range for timeline rendering
+class TimeSlotRange {
+  final int start; // Start hour (0-23)
+  final int end; // End hour (0-23)
+  final bool isEmpty; // True if this is a merged empty range
+
+  const TimeSlotRange({
+    required this.start,
+    required this.end,
+    required this.isEmpty,
+  });
+
+  int get hourCount => end - start + 1;
+}
+
 class ReservationManagementState extends Equatable {
   final QueryList<Reservation> reservations;
   final List<User> specialists;
@@ -13,6 +28,7 @@ class ReservationManagementState extends Equatable {
   final List<Client> allClients;
   final ReservationViewMode viewMode;
   final bool isLegendVisible;
+  final bool isTimelineExpanded;
   final int monthPageIndex;
   final int threeDaysPageIndex;
   final DateTime? expandedDay;
@@ -35,6 +51,7 @@ class ReservationManagementState extends Equatable {
     ),
     this.viewMode = ReservationViewMode.list,
     this.isLegendVisible = true,
+    this.isTimelineExpanded = false,
     // Initialize monthPageIndex to point to the current month in the
     // generated months list (previous year months [0..11], current year [12..23], next year [24..35]).
     // Current month index = 12 + (currentMonth - 1)
@@ -58,6 +75,7 @@ class ReservationManagementState extends Equatable {
     FilterData? filterData,
     ReservationViewMode? viewMode,
     bool? isLegendVisible,
+    bool? isTimelineExpanded,
     int? monthPageIndex,
     int? threeDaysPageIndex,
     DateTime? expandedDay,
@@ -76,6 +94,7 @@ class ReservationManagementState extends Equatable {
     filterData: filterData ?? this.filterData,
     viewMode: viewMode ?? this.viewMode,
     isLegendVisible: isLegendVisible ?? this.isLegendVisible,
+    isTimelineExpanded: isTimelineExpanded ?? this.isTimelineExpanded,
     monthPageIndex: monthPageIndex ?? this.monthPageIndex,
     threeDaysPageIndex: threeDaysPageIndex ?? this.threeDaysPageIndex,
     expandedDay: clearExpandedDay ? null : (expandedDay ?? this.expandedDay),
@@ -102,6 +121,7 @@ class ReservationManagementState extends Equatable {
     filterData,
     viewMode,
     isLegendVisible,
+    isTimelineExpanded,
     monthPageIndex,
     threeDaysPageIndex,
     expandedDay,

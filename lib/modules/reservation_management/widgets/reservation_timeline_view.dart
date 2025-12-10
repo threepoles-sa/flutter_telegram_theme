@@ -2,8 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'reservation_block.dart';
+import 'package:salon_template/modules/reservation_management/widgets/reservation_block.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 
@@ -170,12 +169,14 @@ class ReservationTimelineView extends StatelessWidget {
                             ),
                           ),
                           // Specialist columns with grid
-                          ...List.generate(columnCount, (int columnIndex) => SizedBox(
+                          ...List.generate(
+                            columnCount,
+                            (int columnIndex) => SizedBox(
                               width: columnWidth,
                               child: Column(
-                                children: List.generate(totalHours, (
-                                  int index,
-                                ) => Container(
+                                children: List.generate(
+                                  totalHours,
+                                  (int index) => Container(
                                     height: hourHeight,
                                     decoration: BoxDecoration(
                                       border: Border(
@@ -189,9 +190,11 @@ class ReservationTimelineView extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                  )),
+                                  ),
+                                ),
                               ),
-                            )),
+                            ),
+                          ),
                         ],
                       ),
                       // Reservation blocks

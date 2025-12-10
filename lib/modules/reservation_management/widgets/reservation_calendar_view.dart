@@ -1,11 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:sharik_app_core/data/models/reservation.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/reservation_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 
 class ReservationCalendarView extends StatefulWidget {
   final List<Reservation> reservations;
@@ -37,7 +37,7 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
   late List<DateTime> _allMonths;
   int _currentPageIndex = 0;
   final GlobalKey _monthHeaderKey = GlobalKey();
-  final Map<int, GlobalKey> _monthKeys = {};
+  final Map<int, GlobalKey> _monthKeys = <int, GlobalKey<State<StatefulWidget>>>{};
 
   @override
   void initState() {

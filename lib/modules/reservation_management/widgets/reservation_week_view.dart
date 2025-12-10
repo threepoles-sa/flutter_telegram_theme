@@ -1,12 +1,12 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
-import 'package:salon_template/widgets/custom_rect_tween.dart';
-import 'package:sharik_app_core/data/models/reservation.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_timeline_widget.dart';
+import 'package:salon_template/widgets/custom_rect_tween.dart';
+import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 
 class ReservationWeekView extends StatefulWidget {
   final List<Reservation> reservations;
@@ -175,8 +175,7 @@ class _WeekHeaderWrapper extends StatelessWidget {
     this.weekStart, {
     required this.reservations,
     required this.onDayTap,
-    Key? key,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

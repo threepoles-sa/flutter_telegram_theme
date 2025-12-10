@@ -24,7 +24,7 @@ class ReservationBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final DateTime startTime = reservation.startTime;
     final DateTime endTime = reservation.finishTime;
-    final statusColor = reservation.badgeColor;
+    final Color statusColor = reservation.badgeColor;
 
     return GestureDetector(
       onTap: onTap,
