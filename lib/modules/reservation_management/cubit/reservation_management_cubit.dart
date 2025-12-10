@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
@@ -49,6 +50,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       : null;
   final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
 
+  // Debounce timer for date range changes to avoid excessive API calls
+  Timer? _dateRangeDebounceTimer;
+
   ReservationManagementCubit(
     this._reservationRepository,
     this._servicesRepository,
@@ -74,21 +78,27 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   void setFilterData(FilterData filterData) =>
       emit(state.copyWith(filterData: filterData));
 
-  void setViewMode(ReservationViewMode viewMode) =>
-      emit(state.copyWith(viewMode: viewMode));
+  void setViewMode(ReservationViewMode viewMode) {
+    emit(state.copyWith(viewMode: viewMode));
+    // Fetch data for the new view if needed
+    _fetchDataForCurrentView();
+  }
 
   /// Persist UI state: legend visibility
   void setLegendVisible(bool visible) =>
       emit(state.copyWith(isLegendVisible: visible));
 
   /// Persist month page index (calendar)
-  void setMonthPageIndex(int index) =>
-      emit(state.copyWith(monthPageIndex: index));
-
+  void setMonthPageIndex(int index) {
+    emit(state.copyWith(monthPageIndex: index));
+    _debounceFetchDataForCurrentView();
+  }
 
   /// Persist three-days page index
-  void setThreeDaysPageIndex(int index) =>
-      emit(state.copyWith(threeDaysPageIndex: index));
+  void setThreeDaysPageIndex(int index) {
+    emit(state.copyWith(threeDaysPageIndex: index));
+    _debounceFetchDataForCurrentView();
+  }
 
   /// Expand a specific day with context dates for navigation
   void expandDay(DateTime day, List<DateTime> contextDates) =>
@@ -546,8 +556,180 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     }
   }
 
+  /// Debounce fetch to avoid excessive API calls during rapid page changes
+  void _debounceFetchDataForCurrentView() {
+    _dateRangeDebounceTimer?.cancel();
+    _dateRangeDebounceTimer = Timer(
+      const Duration(milliseconds: 500),
+      _fetchDataForCurrentView,
+    );
+  }
+
+  /// Fetch data for the currently visible date range based on view mode
+  Future<void> _fetchDataForCurrentView() async {
+    final (DateTime startDate, DateTime endDate) = _getVisibleDateRange();
+
+    // Check if we already have data for this range (with 3-day buffer)
+    if (state.loadedStartDate != null && state.loadedEndDate != null) {
+      final DateTime bufferedStart = startDate.subtract(
+        const Duration(days: 3),
+      );
+      final DateTime bufferedEnd = endDate.add(const Duration(days: 3));
+
+      if (bufferedStart.isAfter(state.loadedStartDate!) ||
+          bufferedStart.isAtSameMomentAs(state.loadedStartDate!)) {
+        if (bufferedEnd.isBefore(state.loadedEndDate!) ||
+            bufferedEnd.isAtSameMomentAs(state.loadedEndDate!)) {
+          // Data already loaded, no need to fetch
+          return;
+        }
+      }
+    }
+
+    // Fetch data with buffer for smoother page changes
+    final DateTime fetchStart = startDate.subtract(const Duration(days: 7));
+    final DateTime fetchEnd = endDate.add(const Duration(days: 7));
+
+    await _fetchReservationsForDateRange(fetchStart, fetchEnd);
+  }
+
+  /// Get visible date range based on current view mode and page index
+  (DateTime, DateTime) _getVisibleDateRange() {
+    final DateTime today = DateTime.now();
+
+    switch (state.viewMode) {
+      case ReservationViewMode.list:
+        // For list view, load data for the current filter or default range
+        if (state.filterData.startDate != null &&
+            state.filterData.endDate != null) {
+          return (state.filterData.startDate!, state.filterData.endDate!);
+        }
+        // Default: current month ± 1 month
+        return (
+          DateTime(today.year, today.month - 1, 1),
+          DateTime(today.year, today.month + 2, 0),
+        );
+
+      case ReservationViewMode.threeDays:
+        // Calculate visible 3-day window centered on the current day
+        const int centerPageIndex = 365;
+        final int daysDiff = state.threeDaysPageIndex - centerPageIndex;
+        final DateTime centerDate = DateTime(
+          today.year,
+          today.month,
+          today.day,
+        ).add(Duration(days: daysDiff));
+        // Show the center day plus one day on each side (3 days total)
+        return (
+          centerDate.subtract(const Duration(days: 1)),
+          centerDate.add(const Duration(days: 1)),
+        );
+
+      case ReservationViewMode.month:
+        // Calculate visible month
+        final List<DateTime> allMonths = _generateMonthsList();
+        if (state.monthPageIndex >= 0 &&
+            state.monthPageIndex < allMonths.length) {
+          final DateTime month = allMonths[state.monthPageIndex];
+          return (
+            DateTime(month.year, month.month, 1),
+            DateTime(month.year, month.month + 1, 0),
+          );
+        }
+        // Fallback to current month
+        return (
+          DateTime(today.year, today.month, 1),
+          DateTime(today.year, today.month + 1, 0),
+        );
+    }
+  }
+
+  /// Generate months list matching calendar view logic
+  List<DateTime> _generateMonthsList() {
+    final DateTime today = DateTime.now();
+    final List<DateTime> months = <DateTime>[];
+    final int currentYear = today.year;
+
+    // Previous year
+    for (int month = 1; month <= 12; month++) {
+      months.add(DateTime(currentYear - 1, month));
+    }
+    // Current year
+    for (int month = 1; month <= 12; month++) {
+      months.add(DateTime(currentYear, month));
+    }
+    // Next year
+    for (int month = 1; month <= 12; month++) {
+      months.add(DateTime(currentYear + 1, month));
+    }
+    return months;
+  }
+
+  /// Fetch reservations for specific date range
+  Future<void> _fetchReservationsForDateRange(
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
+    try {
+      // Create filter data with date range
+      final FilterData dateFilter = state.filterData.copyWith(
+        startDate: startDate,
+        endDate: endDate,
+      );
+
+      // Fetch reservations with date filter
+      final Either<ApiException, QueryList<Reservation>> result =
+          await _reservationRepository.getReservations(
+            services: state.allServices,
+            servicesPackages: state.allServicesPackages,
+            filterData: dateFilter,
+          );
+
+      result.fold(
+        (ApiException error) {
+          logger.e('Error fetching reservations for date range: $error');
+        },
+        (QueryList<Reservation> reservations) {
+          if (!isClosed) {
+            // Update state with new reservations and loaded date range
+            emit(
+              state.copyWith(
+                reservations: reservations,
+                dailyReservations: _groupReservationsByDay(reservations.data),
+                loadedStartDate: startDate,
+                loadedEndDate: endDate,
+              ),
+            );
+          }
+        },
+      );
+    } catch (e, s) {
+      logger.e(
+        'Error in _fetchReservationsForDateRange: $e',
+        error: e,
+        stackTrace: s,
+      );
+    }
+  }
+
+  /// Group reservations by day for efficient lookup
+  Map<String, List<Reservation>> _groupReservationsByDay(
+    List<Reservation> reservations,
+  ) {
+    final Map<String, List<Reservation>> grouped =
+        <String, List<Reservation>>{};
+    for (final Reservation reservation in reservations) {
+      final DateTime date = reservation.startTime;
+      final String key =
+          '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+      grouped.putIfAbsent(key, () => <Reservation>[]).add(reservation);
+    }
+    return grouped;
+  }
+
   @override
   Future<void> close() async {
+    _dateRangeDebounceTimer?.cancel();
     // Unregister the cubit from GetIt.
     if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
       GetIt.I.unregister<ReservationManagementCubit>();

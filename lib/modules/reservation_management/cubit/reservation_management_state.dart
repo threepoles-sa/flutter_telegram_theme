@@ -17,6 +17,9 @@ class ReservationManagementState extends Equatable {
   final int threeDaysPageIndex;
   final DateTime? expandedDay;
   final List<DateTime>? expandedDayContext;
+  // Track loaded date ranges to avoid redundant API calls
+  final DateTime? loadedStartDate;
+  final DateTime? loadedEndDate;
 
   ReservationManagementState({
     this.reservations = const QueryList<Reservation>(data: <Reservation>[]),
@@ -39,6 +42,8 @@ class ReservationManagementState extends Equatable {
     this.threeDaysPageIndex = 365,
     this.expandedDay,
     this.expandedDayContext,
+    this.loadedStartDate,
+    this.loadedEndDate,
   }) : monthPageIndex = monthPageIndex ?? (12 + DateTime.now().month - 1);
 
   ReservationManagementState copyWith({
@@ -57,6 +62,8 @@ class ReservationManagementState extends Equatable {
     DateTime? expandedDay,
     List<DateTime>? expandedDayContext,
     bool clearExpandedDay = false,
+    DateTime? loadedStartDate,
+    DateTime? loadedEndDate,
   }) => ReservationManagementState(
     reservations: reservations ?? this.reservations,
     dailyReservations: dailyReservations ?? this.dailyReservations,
@@ -74,6 +81,8 @@ class ReservationManagementState extends Equatable {
     expandedDayContext: clearExpandedDay
         ? null
         : (expandedDayContext ?? this.expandedDayContext),
+    loadedStartDate: loadedStartDate ?? this.loadedStartDate,
+    loadedEndDate: loadedEndDate ?? this.loadedEndDate,
   );
 
   @override
@@ -96,5 +105,7 @@ class ReservationManagementState extends Equatable {
     threeDaysPageIndex,
     expandedDay,
     expandedDayContext,
+    loadedStartDate,
+    loadedEndDate,
   ];
 }

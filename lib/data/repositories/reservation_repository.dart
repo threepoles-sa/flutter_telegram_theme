@@ -103,9 +103,15 @@ class ReservationRepository extends AbstractRepository {
               AppStrings.perPage: kPerPage,
               if (oldQueryList?.isNotLastPage ?? false)
                 AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
-              if (filterData?.isDateFilterNotEmpty ?? false)
-                'createAt':
-                    '${(filterData?.startDate ?? DateTime.now()).toLocalServerDateOnlyFormat},${(filterData?.endDate?.add(const Duration(days: 1)) ?? DateTime.now()).toLocalServerDateOnlyFormat}',
+              if (filterData?.isDateFilterNotEmpty ??
+                  false) ...<String, dynamic>{
+                'start_time': filterData!.startDate!.toServerDateOnlyFormat,
+                'end_time':
+                    (filterData.endDate ??
+                            filterData.startDate?.add(const Duration(days: 1)))
+                        ?.toServerDateOnlyFormat,
+              },
+
               ...<String, dynamic>{
                 if (filterData?.paymentMethods != null)
                   for (
