@@ -5,8 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/widgets/custom_rect_tween.dart';
+import 'package:sharik_app_core/data/extensions/reservation_x.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'reservation_block.dart';
 import 'package:three_poles_core_app/global.dart';
 
 class ReservationThreeDaysView extends StatefulWidget {
@@ -110,47 +113,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       Future.delayed(const Duration(milliseconds: 50), () {
         if (mounted) {
           _scrollToDay(initialDayIndex, animate: false);
-          // Important: Set current center day index after initial scroll
-          // so reset button visibility check works correctly
-          _currentCenterDayIndex = initialDayIndex;
-          // Update reset button visibility after scrolling
-          Future.delayed(const Duration(milliseconds: 100), () {
-            if (mounted) {
-              _updateResetButtonVisibility();
-            }
-          });
         }
       });
     });
-  }
-
-  @override
-  void dispose() {
-    _scrollEndTimer?.cancel();
-    _dayScrollController.dispose();
-    _headerScrollController.dispose();
-    _resetButtonAnimationController.dispose();
-    super.dispose();
-  }
-
-  void _updateTime() {
-    if (mounted) {
-      setState(() {
-        _currentTime = DateTime.now().toLocal();
-      });
-      Future.delayed(const Duration(minutes: 1), _updateTime);
-    }
-  }
-
-  void _onDayScroll() {
-    if (_isProgrammaticScroll) return;
-
-    // Sync header scroll with day scroll
-    if (_headerScrollController.hasClients && _dayScrollController.hasClients) {
-      if (_headerScrollController.offset != _dayScrollController.offset) {
-        _headerScrollController.jumpTo(_dayScrollController.offset);
-      }
-    }
   }
 
   void _updateResetButtonVisibility() {
@@ -186,6 +151,22 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
   void _resetToToday() {
     _scrollToDay(_centerDayIndex, animate: true);
+  }
+
+  void _onDayScroll() {
+    if (_isProgrammaticScroll) return;
+    if (!_dayScrollController.hasClients || !_headerScrollController.hasClients)
+      return;
+
+    // Mirror the day scroll offset to the header so the day labels stay aligned
+    _headerScrollController.jumpTo(_dayScrollController.offset);
+  }
+
+  void _updateTime() {
+    _currentTime = DateTime.now().toLocal();
+    if (mounted) setState(() {});
+    // Schedule next update
+    Future.delayed(const Duration(minutes: 1), _updateTime);
   }
 
   void _detectScrollStop() {
@@ -310,10 +291,6 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     const int totalDays = 730; // 2 years worth of days
     final int startDayIndex = _centerDayIndex - (totalDays ~/ 2);
 
-    logger.i(
-      'Building ReservationThreeDaysView length: ${widget.reservations.length}',
-    );
-
     return Stack(
       children: <Widget>[
         Column(
@@ -399,12 +376,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                           mini: true,
                           onPressed: _resetToToday,
                           heroTag: 'resetToTodayButton',
-                          backgroundColor: kPrimaryColor,
-                          child: const Icon(
-                            Icons.today,
-                            color: kWhiteColor,
-                            size: 20,
-                          ),
+                          child: const Icon(Icons.today, size: 20),
                         ),
                       ),
                     ),
@@ -519,6 +491,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       ),
       child: SingleChildScrollView(
         physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: 20),
         child: Column(
           children: List.generate(totalHours, (int index) {
             final int hour = startHour + index;
@@ -568,6 +541,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     // Return a horizontal ListView that contains full-height day columns
     // The vertical scrolling is handled by the outer NestedScrollView
     return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: 20),
       child: SizedBox(
         height: totalHours * hourHeight,
         child: ListView.builder(
@@ -606,6 +580,10 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   ) {
     final bool isToday = _isSameDay(date, _today);
 
+    // Group overlapping reservations
+    final List<List<Reservation>> reservationGroups =
+        _groupOverlappingReservations(dayReservations, startHour);
+
     return Container(
       width: dayWidth,
       color: Colors.transparent,
@@ -634,15 +612,26 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
             ),
           ),
 
-          // Reservation blocks
-          ...dayReservations.map(
-            (Reservation reservation) => _buildReservationBlock(
-              reservation,
-              startHour,
-              totalHours,
-              hourHeight,
-            ),
-          ),
+          // Reservation blocks (grouped or single)
+          ...reservationGroups.map((List<Reservation> group) {
+            if (group.length > 1) {
+              // Multiple overlapping reservations - show as grouped container
+              return _buildGroupedReservationBlock(
+                group,
+                startHour,
+                totalHours,
+                hourHeight,
+              );
+            } else {
+              // Single reservation - show normally
+              return _buildReservationBlock(
+                group.first,
+                startHour,
+                totalHours,
+                hourHeight,
+              );
+            }
+          }),
 
           // Current time indicator (if today) - render last so it's on top
           if (isToday) _buildCurrentTimeIndicator(startHour, hourHeight),
@@ -685,6 +674,139 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     );
   }
 
+  /// Group overlapping reservations together
+  List<List<Reservation>> _groupOverlappingReservations(
+    List<Reservation> reservations,
+    int startHour,
+  ) {
+    if (reservations.isEmpty) return <List<Reservation>>[];
+
+    // Sort reservations by start time
+    final List<Reservation> sorted = List<Reservation>.from(reservations)
+      ..sort(
+        (Reservation a, Reservation b) => a.startTime.compareTo(b.startTime),
+      );
+
+    final List<List<Reservation>> groups = <List<Reservation>>[];
+    List<Reservation> currentGroup = <Reservation>[sorted.first];
+
+    for (int i = 1; i < sorted.length; i++) {
+      final Reservation current = sorted[i];
+
+      // Check if current reservation overlaps with any in the current group
+      final bool overlaps = currentGroup.any(
+        (Reservation r) =>
+            current.startTime.isBefore(r.finishTime) &&
+            current.finishTime.isAfter(r.startTime),
+      );
+
+      if (overlaps) {
+        currentGroup.add(current);
+      } else {
+        groups.add(currentGroup);
+        currentGroup = <Reservation>[current];
+      }
+    }
+
+    // Add the last group
+    if (currentGroup.isNotEmpty) {
+      groups.add(currentGroup);
+    }
+
+    return groups;
+  }
+
+  /// Build a grouped container for overlapping reservations
+  Widget _buildGroupedReservationBlock(
+    List<Reservation> reservations,
+    int startHour,
+    int totalHours,
+    double hourHeight,
+  ) {
+    // Find the earliest start and latest end time
+    final DateTime earliestStart = reservations
+        .map((Reservation r) => r.startTime)
+        .reduce((DateTime a, DateTime b) => a.isBefore(b) ? a : b);
+    final DateTime latestEnd = reservations
+        .map((Reservation r) => r.finishTime)
+        .reduce((DateTime a, DateTime b) => a.isAfter(b) ? a : b);
+
+    final int startMinutes =
+        (earliestStart.hour - startHour) * 60 + earliestStart.minute;
+    final int endMinutes = (latestEnd.hour - startHour) * 60 + latestEnd.minute;
+
+    // Allow reservations that start before or end after visible hours
+    if (startMinutes >= (totalHours * 60) || endMinutes <= 0) {
+      return const SizedBox.shrink();
+    }
+
+    // Clamp to visible range
+    final double top =
+        ((startMinutes.clamp(0, totalHours * 60)) / 60) * hourHeight;
+    final double bottom =
+        ((endMinutes.clamp(0, totalHours * 60)) / 60) * hourHeight;
+    final double height = bottom - top;
+
+    return Positioned(
+      top: top,
+      left: 4,
+      right: 4,
+      height: height,
+      child: GestureDetector(
+        onTap: () {
+          widget.onDayTap(earliestStart, reservations);
+        },
+        child: Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: kWhiteColor,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: kPrimaryColor.withValues(alpha: 0.8),
+              width: 2,
+            ),
+          ),
+          child: Column(
+            spacing: 8,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              // Small indicators for each reservation
+              Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: reservations
+                    .map(
+                      (Reservation r) => Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: r.badgeColor,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 1),
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+
+              if (height > 80)
+                Text(
+                  '${DateFormat('HH:mm').format(earliestStart)} - ${DateFormat('HH:mm').format(latestEnd)}',
+                  style: context.textTheme.labelSmall?.copyWith(
+                    color: Colors.white.withOpacity(0.9),
+                    fontSize: 9,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildReservationBlock(
     Reservation reservation,
     int startHour,
@@ -718,69 +840,14 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       left: 4,
       right: 4,
       height: height,
-      child: GestureDetector(
-        onTap: () {
-          widget.onDayTap(startTime, <Reservation>[reservation]);
-        },
-        child: Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: _getStatusColor(reservation.status),
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(
-              color: _getStatusColor(reservation.status).withOpacity(0.5),
-              width: 1,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (height > 30) ...<Widget>[
-                Text(
-                  reservation.client?.name ?? 'Unknown',
-                  style: context.textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                    fontSize: 10,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-              if (height > 50) ...<Widget>[
-                const SizedBox(height: 2),
-                Text(
-                  '${DateFormat('HH:mm').format(startTime)} - ${DateFormat('HH:mm').format(endTime)}',
-                  style: context.textTheme.labelSmall?.copyWith(
-                    color: Colors.white.withOpacity(0.9),
-                    fontSize: 9,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ],
-          ),
-        ),
+      child: ReservationBlock(
+        reservation: reservation,
+        specialists: widget.specialists,
+        textTheme: context.textTheme,
+        timeFormat: 'HH:mm',
+        onTap: () => widget.onDayTap(startTime, <Reservation>[reservation]),
       ),
     );
-  }
-
-  Color _getStatusColor(dynamic status) {
-    if (status == null) return kPrimaryColor;
-
-    final String statusName = status.toString().toLowerCase();
-    if (statusName.contains('completed') || statusName.contains('paid')) {
-      return Colors.green;
-    } else if (statusName.contains('cancelled')) {
-      return Colors.red;
-    } else if (statusName.contains('confirmed')) {
-      return Colors.blue;
-    } else if (statusName.contains('pending')) {
-      return Colors.orange;
-    }
-    return kPrimaryColor;
   }
 
   bool _isSameDay(DateTime a, DateTime b) =>

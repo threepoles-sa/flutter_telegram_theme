@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'reservation_block.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 
@@ -35,15 +36,20 @@ class ReservationTimelineView extends StatelessWidget {
     final double hourHeight = 80.0;
 
     // Group reservations by specialist
-    final Map<String, List<Reservation>> groupedReservations = <String, List<Reservation>>{};
+    final Map<String, List<Reservation>> groupedReservations =
+        <String, List<Reservation>>{};
     for (final Reservation reservation in reservations) {
       final String specialistId = reservation.specialistId ?? 'unknown';
-      groupedReservations.putIfAbsent(specialistId, () => <Reservation>[]).add(reservation);
+      groupedReservations
+          .putIfAbsent(specialistId, () => <Reservation>[])
+          .add(reservation);
     }
 
     // Get unique specialists who have reservations
     final List<User> activeSpecialists = specialists
-        .where((User specialist) => groupedReservations.containsKey(specialist.id))
+        .where(
+          (User specialist) => groupedReservations.containsKey(specialist.id),
+        )
         .toList();
 
     // If no specialists, show a single column for all reservations
@@ -164,12 +170,12 @@ class ReservationTimelineView extends StatelessWidget {
                             ),
                           ),
                           // Specialist columns with grid
-                          ...List.generate(columnCount, (int columnIndex) {
-                            return SizedBox(
+                          ...List.generate(columnCount, (int columnIndex) => SizedBox(
                               width: columnWidth,
                               child: Column(
-                                children: List.generate(totalHours, (int index) {
-                                  return Container(
+                                children: List.generate(totalHours, (
+                                  int index,
+                                ) => Container(
                                     height: hourHeight,
                                     decoration: BoxDecoration(
                                       border: Border(
@@ -183,31 +189,38 @@ class ReservationTimelineView extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                  );
-                                }),
+                                  )),
                               ),
-                            );
-                          }),
+                            )),
                         ],
                       ),
                       // Reservation blocks
                       Positioned.fill(
                         left: 80,
                         child: Row(
-                          children: List.generate(columnCount, (int columnIndex) {
-                            final String? specialistId = activeSpecialists.isEmpty
+                          children: List.generate(columnCount, (
+                            int columnIndex,
+                          ) {
+                            final String? specialistId =
+                                activeSpecialists.isEmpty
                                 ? null
                                 : activeSpecialists[columnIndex].id;
-                            final List<Reservation> columnReservations = specialistId != null
-                                ? (groupedReservations[specialistId] ?? <Reservation>[])
+                            final List<Reservation> columnReservations =
+                                specialistId != null
+                                ? (groupedReservations[specialistId] ??
+                                      <Reservation>[])
                                 : reservations;
 
                             return SizedBox(
                               width: columnWidth,
                               child: Stack(
-                                children: columnReservations.map((Reservation reservation) {
-                                  final DateTime startTime = reservation.startTime;
-                                  final DateTime endTime = reservation.finishTime;
+                                children: columnReservations.map((
+                                  Reservation reservation,
+                                ) {
+                                  final DateTime startTime =
+                                      reservation.startTime;
+                                  final DateTime endTime =
+                                      reservation.finishTime;
 
                                   // Calculate position and height
                                   final int startMinutes =
@@ -224,7 +237,8 @@ class ReservationTimelineView extends StatelessWidget {
                                     return const SizedBox.shrink();
                                   }
 
-                                  final double top = (startMinutes / 60) * hourHeight;
+                                  final double top =
+                                      (startMinutes / 60) * hourHeight;
                                   final double height =
                                       (durationMinutes / 60) * hourHeight;
 
@@ -233,7 +247,7 @@ class ReservationTimelineView extends StatelessWidget {
                                     left: 4,
                                     right: 4,
                                     height: height,
-                                    child: _ReservationBlock(
+                                    child: ReservationBlock(
                                       reservation: reservation,
                                       specialists: specialists,
                                       textTheme: textTheme,
@@ -257,100 +271,5 @@ class ReservationTimelineView extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _ReservationBlock extends StatelessWidget {
-  final Reservation reservation;
-  final List<User> specialists;
-  final TextTheme textTheme;
-  final String timeFormat;
-  final VoidCallback? onTap;
-
-  const _ReservationBlock({
-    required this.reservation,
-    required this.specialists,
-    required this.textTheme,
-    required this.timeFormat,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final String clientName = reservation.client?.name ?? 'Unknown';
-    final DateTime startTime = reservation.startTime;
-    final DateTime endTime = reservation.finishTime;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: _getStatusColor(reservation.status),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: _getStatusColor(reservation.status).withOpacity(0.5),
-            width: 2,
-          ),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(
-              clientName,
-              style: textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 2),
-            Text(
-              '${DateFormat(timeFormat).format(startTime)} - ${DateFormat(timeFormat).format(endTime)}',
-              style: textTheme.labelSmall?.copyWith(
-                color: Colors.white.withOpacity(0.9),
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            if (reservation.services.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 2),
-              Text(
-                reservation.services.first.name,
-                style: textTheme.labelSmall?.copyWith(
-                  color: Colors.white.withOpacity(0.8),
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Color _getStatusColor(ElementStatus status) {
-    switch (status.name) {
-      case 'completed':
-        return Colors.green;
-      case 'cancelled':
-        return Colors.red;
-      case 'confirmed':
-        return Colors.blue;
-      case 'pending':
-        return Colors.orange;
-      default:
-        return kPrimaryColor;
-    }
   }
 }

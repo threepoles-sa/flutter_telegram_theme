@@ -53,6 +53,7 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -236,8 +237,20 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
   }
 
   void _dismissLegend(UserPreferences userPreferences) {
-    // Hide the legend in state
-    context.read<ReservationManagementCubit>().setLegendVisible(false);
+    // Hide the legend in state. Prefer the cubit registered in GetIt
+    // because this callback may be invoked from contexts where the
+    // BlocProvider isn't available (e.g. after navigation/overlay changes).
+    final ReservationManagementCubit? cubit = GetIt.I
+        .getSafe<ReservationManagementCubit>();
+    if (cubit != null) {
+      cubit.setLegendVisible(false);
+    } else {
+      try {
+        context.read<ReservationManagementCubit>().setLegendVisible(false);
+      } catch (_) {
+        // If still not available, ignore — we only want to persist the preference below.
+      }
+    }
 
     // Persist preference so legend is not shown again
     try {
@@ -317,63 +330,63 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
             title: Text(LocaleKeys.the_reservations.tr()),
             backgroundColor: Colors.transparent,
           ),
-          // floatingActionButton:
-          //     BlocBuilder<
-          //       ReservationManagementCubit,
-          //       ReservationManagementState
-          //     >(
-          //       buildWhen:
-          //           (
-          //             ReservationManagementState previous,
-          //             ReservationManagementState current,
-          //           ) => previous.viewMode != current.viewMode,
-          //       builder:
-          //           (
-          //             BuildContext context,
-          //             ReservationManagementState state,
-          //           ) => AnimatedSwitcher(
-          //             duration: kAnimationDuration,
-          //             switchInCurve: Curves.easeOutCubic,
-          //             switchOutCurve: Curves.easeInCubic,
-          //             transitionBuilder:
-          //                 (Widget child, Animation<double> anim) {
-          //                   final Animation<Offset> offset = Tween<Offset>(
-          //                     begin: const Offset(0, 0.2),
-          //                     end: Offset.zero,
-          //                   ).animate(anim);
+          floatingActionButton:
+              BlocBuilder<
+                ReservationManagementCubit,
+                ReservationManagementState
+              >(
+                buildWhen:
+                    (
+                      ReservationManagementState previous,
+                      ReservationManagementState current,
+                    ) => previous.viewMode != current.viewMode,
+                builder:
+                    (
+                      BuildContext context,
+                      ReservationManagementState state,
+                    ) => AnimatedSwitcher(
+                      duration: kAnimationDuration,
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder:
+                          (Widget child, Animation<double> anim) {
+                            final Animation<Offset> offset = Tween<Offset>(
+                              begin: const Offset(0, 0.2),
+                              end: Offset.zero,
+                            ).animate(anim);
 
-          //                   return SlideTransition(
-          //                     position: offset,
-          //                     child: FadeTransition(
-          //                       opacity: anim,
-          //                       child: child,
-          //                     ),
-          //                   );
-          //                 },
-          //             child: (state.viewMode == ReservationViewMode.threeDays)
-          //                 ? FloatingActionButton(
-          //                     key: const ValueKey('fab_visible'),
-          //                     mini: true,
-          //                     onPressed: () {
-          //                       setState(() {
-          //                         _isTimelineExpanded = !_isTimelineExpanded;
-          //                       });
-          //                     },
-          //                     backgroundColor: kPrimaryColor,
-          //                     child: AnimatedRotation(
-          //                       turns: _isTimelineExpanded ? 0.5 : 0,
-          //                       duration: const Duration(milliseconds: 400),
-          //                       child: Icon(
-          //                         _isTimelineExpanded
-          //                             ? Icons.compress
-          //                             : Icons.expand,
-          //                         color: kWhiteColor,
-          //                       ),
-          //                     ),
-          //                   )
-          //                 : const SizedBox.shrink(key: ValueKey('fab_hidden')),
-          //           ),
-          //     ),
+                            return SlideTransition(
+                              position: offset,
+                              child: FadeTransition(
+                                opacity: anim,
+                                child: child,
+                              ),
+                            );
+                          },
+                      child: (state.viewMode == ReservationViewMode.threeDays)
+                          ? FloatingActionButton(
+                              key: const ValueKey('fab_visible'),
+                              mini: true,
+                              onPressed: () {
+                                setState(() {
+                                  _isTimelineExpanded = !_isTimelineExpanded;
+                                });
+                              },
+                              backgroundColor: kPrimaryColor,
+                              child: AnimatedRotation(
+                                turns: _isTimelineExpanded ? 0.5 : 0,
+                                duration: const Duration(milliseconds: 400),
+                                child: Icon(
+                                  _isTimelineExpanded
+                                      ? Icons.compress
+                                      : Icons.expand,
+                                  color: kWhiteColor,
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink(key: ValueKey('fab_hidden')),
+                    ),
+              ),
           body: BlocSelector<UserSettingsCubit, UserSettingsState, Tuple2<UserPreferences, Currency?>>(
             selector: (UserSettingsState state) =>
                 Tuple2<UserPreferences, Currency?>(
@@ -749,19 +762,13 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
       final List<DateTime> contextDates;
       switch (state.viewMode) {
         case ReservationViewMode.threeDays:
-          // 3-day view: provide the current 3-day block centered on the current page.
-          // Page index represents the center day (index 365 = today).
-          final int daysDiff = state.threeDaysPageIndex - 365;
-          final DateTime nowLocal = DateTime.now().toLocal();
-          final DateTime centerDate = DateTime(
-            nowLocal.year,
-            nowLocal.month,
-            nowLocal.day,
-          ).add(Duration(days: daysDiff));
-          // Generate 3 days: center day - 1, center day, center day + 1
+          // threeDays: provide a 30-day context window centered on the tapped day.
+          // Use an even window of 30 days with the tapped date near the center.
+          const int windowSize = 30;
+          final int half = windowSize ~/ 2; // 15
           contextDates = List.generate(
-            3,
-            (int index) => centerDate.add(Duration(days: index - 1)),
+            windowSize,
+            (int index) => date.add(Duration(days: index - half)),
           );
           break;
         case ReservationViewMode.month:
