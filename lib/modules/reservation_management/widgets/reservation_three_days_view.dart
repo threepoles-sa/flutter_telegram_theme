@@ -1,11 +1,13 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:gap/gap.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/modules/reservation_management/widgets/reservation_timeline_widget.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/widgets/custom_rect_tween.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:three_poles_core_app/global.dart';
 
 class ReservationThreeDaysView extends StatefulWidget {
   final List<Reservation> reservations;
@@ -32,34 +34,229 @@ class ReservationThreeDaysView extends StatefulWidget {
       _ReservationThreeDaysViewState();
 }
 
-class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView> {
-  late PageController _pageController;
-  final DateTime _today = DateTime.now();
-  int _currentPageIndex = 0;
-  // Center page index that represents "today" and number of days per page.
-  static const int _centerPageIndex = 365;
-  static const int _daysPerPage = 3;
+class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
+    with TickerProviderStateMixin {
+  late ScrollController _dayScrollController;
+  late ScrollController _headerScrollController;
+  late AnimationController _resetButtonAnimationController;
+  late Animation<double> _resetButtonAnimation;
+
+  late DateTime _today;
+  static const int _centerDayIndex = 365;
+
+  Timer? _scrollEndTimer;
+  int _currentCenterDayIndex = _centerDayIndex;
+  late DateTime _currentTime;
+
+  // Track if we're programmatically scrolling to avoid interference
+  bool _isProgrammaticScroll = false;
 
   @override
   void initState() {
     super.initState();
 
-    // Start at provided initial page or default current day (center index)
-    _currentPageIndex = widget.initialPage ?? _centerPageIndex;
-    _pageController = PageController(initialPage: _currentPageIndex);
+    // Initialize today as local time at the start of initState
+    _today = DateTime.now().toLocal();
+    _currentTime = DateTime.now().toLocal();
+
+    // Always start at today (center index), ignore persisted page index
+    // because it represents a date offset that may be from a previous session
+    final int initialDayIndex = _centerDayIndex;
+    _currentCenterDayIndex = initialDayIndex;
+
+    _dayScrollController = ScrollController();
+    _headerScrollController = ScrollController();
+
+    _resetButtonAnimationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+    _resetButtonAnimation = CurvedAnimation(
+      parent: _resetButtonAnimationController,
+      curve: Curves.easeInOutCubic,
+    );
+
+    // Listen to day scroll changes to sync header
+    _dayScrollController.addListener(_onDayScroll);
+
+    // Detect scroll stop for auto-snap
+    _dayScrollController.addListener(_detectScrollStop);
+
+    // Listen to day scroll to update reset button visibility
+    _dayScrollController.addListener(_updateResetButtonVisibility);
+
+    // Update current time every minute
+    Future.delayed(const Duration(minutes: 1), _updateTime);
+
+    // Scroll to initial position after first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Give time for layout to complete
+      Future.delayed(const Duration(milliseconds: 50), () {
+        if (mounted) {
+          _scrollToDay(initialDayIndex, animate: false);
+          // Important: Set current center day index after initial scroll
+          // so reset button visibility check works correctly
+          _currentCenterDayIndex = initialDayIndex;
+          // Update reset button visibility after scrolling
+          Future.delayed(const Duration(milliseconds: 100), () {
+            if (mounted) {
+              _updateResetButtonVisibility();
+            }
+          });
+        }
+      });
+    });
   }
 
   @override
   void dispose() {
-    _pageController.dispose();
+    _scrollEndTimer?.cancel();
+    _dayScrollController.dispose();
+    _headerScrollController.dispose();
+    _resetButtonAnimationController.dispose();
     super.dispose();
   }
 
-  /// Get start date based on page index
-  DateTime _getStartDateForIndex(int index) {
-    // Treat each page as a block of `_daysPerPage` days so a single
-    // page change advances the visible window by 3 days.
-    final int daysDiff = (index - _centerPageIndex) * _daysPerPage;
+  void _updateTime() {
+    if (mounted) {
+      setState(() {
+        _currentTime = DateTime.now().toLocal();
+      });
+      Future.delayed(const Duration(minutes: 1), _updateTime);
+    }
+  }
+
+  void _onDayScroll() {
+    if (_isProgrammaticScroll) return;
+
+    // Sync header scroll with day scroll
+    if (_headerScrollController.hasClients && _dayScrollController.hasClients) {
+      if (_headerScrollController.offset != _dayScrollController.offset) {
+        _headerScrollController.jumpTo(_dayScrollController.offset);
+      }
+    }
+  }
+
+  void _updateResetButtonVisibility() {
+    if (!_dayScrollController.hasClients || !mounted) return;
+
+    // Derive the currently centered day index from the scroll offset so
+    // visibility doesn't wait for the snap logic to run.
+    final double currentOffset = _dayScrollController.offset;
+    final double screenWidth = MediaQuery.of(context).size.width;
+    const double timeColumnWidth = 60.0;
+    final double dayWidth = (screenWidth - timeColumnWidth) / 3;
+
+    const int totalDays = 730;
+    final int startDayIndex = _centerDayIndex - (totalDays ~/ 2);
+    final int itemIndex = ((currentOffset + dayWidth) / dayWidth).round();
+    final int centeredDayIndex = startDayIndex + itemIndex;
+
+    // Update cached center index for other logic (keeps state in sync)
+    _currentCenterDayIndex = centeredDayIndex;
+
+    // Today is visible if it falls within the current 3-day window
+    final bool todayVisible =
+        (_centerDayIndex >= centeredDayIndex - 1 &&
+        _centerDayIndex <= centeredDayIndex + 1);
+
+    if (todayVisible && _resetButtonAnimationController.value > 0) {
+      _resetButtonAnimationController.reverse();
+    } else if (!todayVisible && _resetButtonAnimationController.value < 1) {
+      _resetButtonAnimationController.forward();
+    }
+  }
+
+  void _resetToToday() {
+    _scrollToDay(_centerDayIndex, animate: true);
+  }
+
+  void _detectScrollStop() {
+    if (_isProgrammaticScroll) return;
+
+    _scrollEndTimer?.cancel();
+    _scrollEndTimer = Timer(const Duration(milliseconds: 150), () {
+      if (!_dayScrollController.hasClients) return;
+      _snapToNearestDay();
+    });
+  }
+
+  void _snapToNearestDay() {
+    if (!_dayScrollController.hasClients || !mounted) return;
+
+    final double currentOffset = _dayScrollController.offset;
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final double timeColumnWidth = 60.0;
+    final double dayWidth = (screenWidth - timeColumnWidth) / 3;
+
+    // Calculate which day index is currently centered based on scroll offset
+    // The formula is the inverse of our scroll calculation:
+    // targetOffset = (itemIndex * dayWidth) - dayWidth
+    // So: itemIndex = (targetOffset + dayWidth) / dayWidth
+    const int totalDays = 730;
+    final int startDayIndex = _centerDayIndex - (totalDays ~/ 2);
+    final int itemIndex = ((currentOffset + dayWidth) / dayWidth).round();
+    final int nearestDayIndex = startDayIndex + itemIndex;
+
+    if (nearestDayIndex != _currentCenterDayIndex) {
+      _currentCenterDayIndex = nearestDayIndex;
+      widget.onPageChanged?.call(nearestDayIndex);
+    }
+
+    // Snap to the nearest day
+    _scrollToDay(nearestDayIndex, animate: true);
+  }
+
+  void _scrollToDay(int dayIndex, {bool animate = true}) {
+    if (!_dayScrollController.hasClients || !mounted) return;
+
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final double timeColumnWidth = 60.0;
+    final double dayWidth = (screenWidth - timeColumnWidth) / 3;
+
+    // Calculate which item index in the ListView corresponds to this dayIndex
+    const int totalDays = 730;
+    final int startDayIndex = _centerDayIndex - (totalDays ~/ 2);
+    final int itemIndex = dayIndex - startDayIndex;
+
+    // To center this day, we need to position it so it's the middle of 3 visible days
+    // The middle day should be at position: itemIndex * dayWidth - dayWidth
+    // This puts the target day in the center position of the 3-day view
+    final double targetOffset = (itemIndex * dayWidth) - dayWidth;
+
+    _isProgrammaticScroll = true;
+
+    if (animate) {
+      _dayScrollController
+          .animateTo(
+            targetOffset,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOutCubic,
+          )
+          .then((_) {
+            if (mounted) {
+              _isProgrammaticScroll = false;
+            }
+          });
+
+      if (_headerScrollController.hasClients) {
+        _headerScrollController.animateTo(
+          targetOffset,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOutCubic,
+        );
+      }
+    } else {
+      _dayScrollController.jumpTo(targetOffset);
+      if (_headerScrollController.hasClients) {
+        _headerScrollController.jumpTo(targetOffset);
+      }
+      _isProgrammaticScroll = false;
+    }
+  }
+
+  DateTime _getDayForIndex(int index) {
+    final int daysDiff = index - _centerDayIndex;
     return DateTime(
       _today.year,
       _today.month,
@@ -67,199 +264,149 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView> {
     ).add(Duration(days: daysDiff));
   }
 
-  /// Check if date is today
-  // Header rendering moved to _ThreeDaysHeaderWrapper used by the pinned delegate.
+  List<Reservation> _getReservationsForDay(DateTime day) {
+    final List<Reservation> filtered = widget.reservations.where((
+      Reservation reservation,
+    ) {
+      final DateTime date = reservation.startTime;
+      return date.year == day.year &&
+          date.month == day.month &&
+          date.day == day.day;
+    }).toList();
 
-  /// Build 3-day grid with timeline
-  Widget _buildDaysGrid(DateTime startDate) {
-    // Generate list of dates for the 3 days
-    final List<DateTime> dates = List.generate(
-      3,
-      (int index) => startDate.add(Duration(days: index)),
-    );
+    // Debug: Log if we have reservations but they're not showing
+    if (filtered.isNotEmpty && mounted) {
+      // Silently return - reservations found
+    }
 
-    return ReservationTimelineWidget(
-      key: ValueKey('three_days_timeline_${startDate.toIso8601String()}'),
-      dates: dates,
-      allReservations: widget.reservations,
-      onDayTap: widget.onDayTap,
-      onExpandChanged: widget.onExpandChanged,
-      timeColumnWidth: 60.0,
-      isExpanded: widget.isExpanded,
-    );
+    return filtered;
   }
 
   @override
-  Widget build(BuildContext context) => PageView.builder(
-    controller: _pageController,
-    scrollDirection: Axis.horizontal,
-    onPageChanged: (int index) {
-      setState(() {
-        _currentPageIndex = index;
-      });
-      widget.onPageChanged?.call(index);
-    },
-    itemBuilder: (BuildContext context, int index) {
-      final DateTime startDate = _getStartDateForIndex(index);
-      return CustomScrollView(
-        key: PageStorageKey('three_days_page_$index'),
-        slivers: <Widget>[
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _ThreeDaysHeaderDelegate(
-              startDate,
-              widget.reservations,
-              widget.onDayTap,
+  Widget build(BuildContext context) {
+    final Size screenSize = MediaQuery.of(context).size;
+    final double timeColumnWidth = 60.0;
+    // Calculate day width: (screen width - timeline sidebar) / 3 days
+    final double dayWidth = (screenSize.width - timeColumnWidth) / 3;
+
+    // Generate a large range of days for infinite-like scrolling
+    const int totalDays = 730; // 2 years worth of days
+    final int startDayIndex = _centerDayIndex - (totalDays ~/ 2);
+
+    logger.i(
+      'Building ReservationThreeDaysView length: ${widget.reservations.length}',
+    );
+
+    return Stack(
+      children: <Widget>[
+        Column(
+          children: <Widget>[
+            // Pinned header with weekday selector
+            _buildPinnedHeader(
+              dayWidth,
+              timeColumnWidth,
+              startDayIndex,
+              totalDays,
+            ),
+
+            // Timeline content
+            Expanded(
+              child: Row(
+                children: <Widget>[
+                  // Pinned time column
+                  SizedBox(width: timeColumnWidth, child: _buildTimeColumn()),
+
+                  // Scrollable days content
+                  Expanded(
+                    child: _buildScrollableDays(
+                      dayWidth,
+                      startDayIndex,
+                      totalDays,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+
+        // Reset button moved into the pinned header (see _buildPinnedHeader)
+      ],
+    );
+  }
+
+  Widget _buildPinnedHeader(
+    double dayWidth,
+    double timeColumnWidth,
+    int startDayIndex,
+    int totalDays,
+  ) => Container(
+    height: 80,
+    decoration: BoxDecoration(
+      color: kWhiteColor,
+      boxShadow: <BoxShadow>[
+        BoxShadow(
+          color: kBlackColor.withOpacity(0.05),
+          blurRadius: 4,
+          offset: const Offset(0, 2),
+        ),
+      ],
+    ),
+    child: Row(
+      children: <Widget>[
+        // Reset to today button in header (left side)
+        SizedBox(
+          width: timeColumnWidth,
+          child: Center(
+            child: AnimatedBuilder(
+              animation: _resetButtonAnimation,
+              builder: (BuildContext context, Widget? child) => Transform.scale(
+                scale: _resetButtonAnimation.value,
+                child: Opacity(
+                  opacity: _resetButtonAnimation.value,
+                  child: FloatingActionButton(
+                    mini: true,
+                    onPressed: _resetToToday,
+                    heroTag: 'resetToTodayButton',
+                    backgroundColor: kPrimaryColor,
+                    child: const Icon(
+                      Icons.today,
+                      color: kWhiteColor,
+                      size: 20,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
-          SliverToBoxAdapter(child: _buildDaysGrid(startDate)),
-        ],
-      );
-    },
-  );
-}
+        ),
 
-/// SliverPersistentHeaderDelegate for the 3-day header.
-class _ThreeDaysHeaderDelegate extends SliverPersistentHeaderDelegate {
-  final DateTime startDate;
-  final List<Reservation> reservations;
-  final Function(DateTime date, List<Reservation> dayReservations) onDayTap;
-  final double _height = 96.0;
+        // Scrollable header
+        Expanded(
+          child: ListView.builder(
+            controller: _headerScrollController,
+            scrollDirection: Axis.horizontal,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: totalDays,
+            itemBuilder: (BuildContext context, int index) {
+              final int dayIndex = startDayIndex + index;
+              final DateTime date = _getDayForIndex(dayIndex);
+              final bool isToday = _isSameDay(date, _today);
 
-  _ThreeDaysHeaderDelegate(this.startDate, this.reservations, this.onDayTap);
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) => SizedBox(
-    height: _height,
-    child: Material(
-      color: Colors.transparent,
-      child: _ThreeDaysHeaderWrapper(
-        startDate: startDate,
-        reservations: reservations,
-        onDayTap: onDayTap,
-      ),
+              return _buildHeaderDay(date, isToday, dayWidth);
+            },
+          ),
+        ),
+      ],
     ),
   );
 
-  @override
-  double get maxExtent => _height;
-
-  @override
-  double get minExtent => _height;
-
-  @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) =>
-      true;
-}
-
-class _ThreeDaysHeaderWrapper extends StatelessWidget {
-  final DateTime startDate;
-  final List<Reservation> reservations;
-  final Function(DateTime date, List<Reservation> dayReservations) onDayTap;
-
-  const _ThreeDaysHeaderWrapper({
-    required this.startDate,
-    required this.reservations,
-    required this.onDayTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    const double timeColumnWidth = 60.0;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      decoration: BoxDecoration(
-        color: kWhiteColor,
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: kBlackColor.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: <Widget>[
-          const Gap(timeColumnWidth),
-          Expanded(
-            child: CalendarHeader(
-              startDate: startDate,
-              reservations: reservations,
-              onDateTap: onDayTap,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class CalendarHeader extends StatelessWidget {
-  final DateTime startDate;
-  final List<Reservation> reservations;
-  final Function(DateTime date, List<Reservation> dayReservations) onDateTap;
-
-  const CalendarHeader({
-    required this.startDate,
-    required this.reservations,
-    required this.onDateTap,
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildHeaderDay(DateTime date, bool isToday, double dayWidth) {
     final ThemeData theme = Theme.of(context);
     final TextTheme textTheme = theme.textTheme;
-    final DateTime today = DateTime.now();
 
-    return Row(
-      children: List.generate(3, (int index) {
-        final DateTime date = startDate.add(Duration(days: index));
-        final bool isToday = _isSameDay(date, today);
-
-        return _DateCell(
-          date: date,
-          isToday: isToday,
-          theme: theme,
-          textTheme: textTheme,
-          reservations: reservations,
-          onDateTap: onDateTap,
-        );
-      }),
-    );
-  }
-
-  bool _isSameDay(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
-}
-
-class _DateCell extends StatelessWidget {
-  final DateTime date;
-  final bool isToday;
-  final ThemeData theme;
-  final TextTheme textTheme;
-  final List<Reservation> reservations;
-  final Function(DateTime date, List<Reservation> dayReservations) onDateTap;
-
-  const _DateCell({
-    required this.date,
-    required this.isToday,
-    required this.theme,
-    required this.textTheme,
-    required this.reservations,
-    required this.onDateTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
     final String weekday = DateFormat(
-      'EEEE',
+      'EEE',
       Localizations.localeOf(context).languageCode,
     ).format(date);
     final String monthDay = DateFormat(
@@ -267,7 +414,9 @@ class _DateCell extends StatelessWidget {
       Localizations.localeOf(context).languageCode,
     ).format(date);
 
-    return Expanded(
+    return Container(
+      width: dayWidth,
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       child: Hero(
         tag: 'day-${date.year}-${date.month}-${date.day}',
         flightShuttleBuilder: kFlightShuttleBuilder,
@@ -277,19 +426,12 @@ class _DateCell extends StatelessWidget {
           type: MaterialType.transparency,
           child: GestureDetector(
             onTap: () {
-              final List<Reservation> dayReservations = reservations.where((
-                Reservation r,
-              ) {
-                final DateTime d = r.startTime;
-                return d.year == date.year &&
-                    d.month == date.month &&
-                    d.day == date.day;
-              }).toList();
-              onDateTap.call(date, dayReservations);
+              final List<Reservation> dayReservations = _getReservationsForDay(
+                date,
+              );
+              widget.onDayTap(date, dayReservations);
             },
             child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              padding: const EdgeInsets.symmetric(vertical: 8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
                 color: isToday
@@ -301,9 +443,8 @@ class _DateCell extends StatelessWidget {
                 ),
               ),
               child: Column(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  // Weekday
                   Text(
                     weekday,
                     style: textTheme.labelSmall?.copyWith(
@@ -312,9 +453,7 @@ class _DateCell extends StatelessWidget {
                       letterSpacing: 0.5,
                     ),
                   ),
-                  const SizedBox(height: 6),
-
-                  // Month & Day
+                  const SizedBox(height: 4),
                   Text(
                     monthDay,
                     style: textTheme.bodySmall?.copyWith(
@@ -330,4 +469,286 @@ class _DateCell extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildTimeColumn() {
+    const int startHour = 0;
+    const int endHour = 23;
+    final int totalHours = endHour - startHour + 1;
+    const double hourHeight = 60.0;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: kWhiteColor,
+        border: Border(
+          right: BorderSide(color: kGrayColor.withOpacity(0.2), width: 1),
+        ),
+      ),
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        child: Column(
+          children: List.generate(totalHours, (int index) {
+            final int hour = startHour + index;
+            final DateTime time = DateTime(
+              _today.year,
+              _today.month,
+              _today.day,
+              hour,
+            );
+
+            return Container(
+              height: hourHeight,
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: kGrayColor.withOpacity(0.2),
+                    width: 1,
+                  ),
+                ),
+              ),
+              alignment: Alignment.topCenter,
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                DateFormat('HH:mm').format(time),
+                style: context.textTheme.labelSmall?.copyWith(
+                  color: kGrayColor500,
+                  fontSize: 11,
+                ),
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildScrollableDays(
+    double dayWidth,
+    int startDayIndex,
+    int totalDays,
+  ) {
+    const int startHour = 0;
+    const int endHour = 23;
+    final int totalHours = endHour - startHour + 1;
+    const double hourHeight = 60.0;
+
+    // Return a horizontal ListView that contains full-height day columns
+    // The vertical scrolling is handled by the outer NestedScrollView
+    return SingleChildScrollView(
+      child: SizedBox(
+        height: totalHours * hourHeight,
+        child: ListView.builder(
+          controller: _dayScrollController,
+          scrollDirection: Axis.horizontal,
+          physics: const ClampingScrollPhysics(),
+          itemCount: totalDays,
+          itemBuilder: (BuildContext context, int index) {
+            final int dayIndex = startDayIndex + index;
+            final DateTime date = _getDayForIndex(dayIndex);
+            final List<Reservation> dayReservations = _getReservationsForDay(
+              date,
+            );
+
+            return _buildDayColumn(
+              date,
+              dayReservations,
+              dayWidth,
+              totalHours,
+              hourHeight,
+              startHour,
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDayColumn(
+    DateTime date,
+    List<Reservation> dayReservations,
+    double dayWidth,
+    int totalHours,
+    double hourHeight,
+    int startHour,
+  ) {
+    final bool isToday = _isSameDay(date, _today);
+
+    return Container(
+      width: dayWidth,
+      color: Colors.transparent,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          // Grid background
+          Column(
+            children: List.generate(
+              totalHours,
+              (int index) => Container(
+                height: hourHeight,
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: kGrayColor.withOpacity(0.2),
+                      width: 1,
+                    ),
+                    right: BorderSide(
+                      color: kGrayColor.withOpacity(0.1),
+                      width: 0.5,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // Reservation blocks
+          ...dayReservations.map(
+            (Reservation reservation) => _buildReservationBlock(
+              reservation,
+              startHour,
+              totalHours,
+              hourHeight,
+            ),
+          ),
+
+          // Current time indicator (if today) - render last so it's on top
+          if (isToday) _buildCurrentTimeIndicator(startHour, hourHeight),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCurrentTimeIndicator(int startHour, double hourHeight) {
+    const int endHour = 23;
+
+    // Only show indicator if current time is within visible hours
+    if (_currentTime.hour < startHour || _currentTime.hour > endHour) {
+      return const SizedBox.shrink();
+    }
+
+    final int currentMinutes =
+        (_currentTime.hour - startHour) * 60 + _currentTime.minute;
+    final double topOffset = (currentMinutes / 60) * hourHeight;
+
+    return Positioned(
+      top: topOffset,
+      left: 0,
+      right: 0,
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 6,
+            height: 6,
+            decoration: const BoxDecoration(
+              color: Colors.red,
+              shape: BoxShape.circle,
+            ),
+          ),
+          Expanded(
+            child: Container(height: 2, color: Colors.red.withOpacity(0.7)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReservationBlock(
+    Reservation reservation,
+    int startHour,
+    int totalHours,
+    double hourHeight,
+  ) {
+    final DateTime startTime = reservation.startTime;
+    final DateTime endTime = reservation.finishTime;
+
+    final int startMinutes =
+        (startTime.hour - startHour) * 60 + startTime.minute;
+    final int endMinutes = (endTime.hour - startHour) * 60 + endTime.minute;
+    final int durationMinutes = endMinutes - startMinutes;
+
+    // Allow reservations that start before or end after visible hours (partial visibility)
+    if (startMinutes >= (totalHours * 60) ||
+        endMinutes <= 0 ||
+        durationMinutes <= 0) {
+      return const SizedBox.shrink();
+    }
+
+    // Clamp to visible range
+    final double top =
+        ((startMinutes.clamp(0, totalHours * 60)) / 60) * hourHeight;
+    final double bottom =
+        ((endMinutes.clamp(0, totalHours * 60)) / 60) * hourHeight;
+    final double height = bottom - top;
+
+    return Positioned(
+      top: top,
+      left: 4,
+      right: 4,
+      height: height,
+      child: GestureDetector(
+        onTap: () {
+          widget.onDayTap(startTime, <Reservation>[reservation]);
+        },
+        child: Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: _getStatusColor(reservation.status),
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(
+              color: _getStatusColor(reservation.status).withOpacity(0.5),
+              width: 1,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (height > 30) ...<Widget>[
+                Text(
+                  reservation.client?.name ?? 'Unknown',
+                  style: context.textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    fontSize: 10,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+              if (height > 50) ...<Widget>[
+                const SizedBox(height: 2),
+                Text(
+                  '${DateFormat('HH:mm').format(startTime)} - ${DateFormat('HH:mm').format(endTime)}',
+                  style: context.textTheme.labelSmall?.copyWith(
+                    color: Colors.white.withOpacity(0.9),
+                    fontSize: 9,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Color _getStatusColor(dynamic status) {
+    if (status == null) return kPrimaryColor;
+
+    final String statusName = status.toString().toLowerCase();
+    if (statusName.contains('completed') || statusName.contains('paid')) {
+      return Colors.green;
+    } else if (statusName.contains('cancelled')) {
+      return Colors.red;
+    } else if (statusName.contains('confirmed')) {
+      return Colors.blue;
+    } else if (statusName.contains('pending')) {
+      return Colors.orange;
+    }
+    return kPrimaryColor;
+  }
+
+  bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
 }

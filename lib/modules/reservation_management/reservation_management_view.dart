@@ -45,7 +45,6 @@ import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
-import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -728,18 +727,19 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
       final List<DateTime> contextDates;
       switch (state.viewMode) {
         case ReservationViewMode.threeDays:
-          // 3-day view: provide the current 3-day block.
-          // Pages represent 3-day blocks; adjust offset accordingly.
-          final int pageOffset = state.threeDaysPageIndex - 365;
-          final int daysDiff = pageOffset * 3;
-          final DateTime startDate = DateTime(
-            DateTime.now().year,
-            DateTime.now().month,
-            DateTime.now().day,
+          // 3-day view: provide the current 3-day block centered on the current page.
+          // Page index represents the center day (index 365 = today).
+          final int daysDiff = state.threeDaysPageIndex - 365;
+          final DateTime nowLocal = DateTime.now().toLocal();
+          final DateTime centerDate = DateTime(
+            nowLocal.year,
+            nowLocal.month,
+            nowLocal.day,
           ).add(Duration(days: daysDiff));
+          // Generate 3 days: center day - 1, center day, center day + 1
           contextDates = List.generate(
             3,
-            (int index) => startDate.add(Duration(days: index)),
+            (int index) => centerDate.add(Duration(days: index - 1)),
           );
           break;
         case ReservationViewMode.month:
@@ -748,7 +748,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
           // that contains previous year, current year, and next year months
           // (indices 0..35). Map that index back to year/month.
           final int monthIndex = state.monthPageIndex;
-          final int currentYear = DateTime.now().year;
+          final int currentYear = DateTime.now().toLocal().year;
           final int year = currentYear + (monthIndex ~/ 12) - 1;
           final int month = (monthIndex % 12) + 1;
           final DateTime monthDate = DateTime(year, month, 1);

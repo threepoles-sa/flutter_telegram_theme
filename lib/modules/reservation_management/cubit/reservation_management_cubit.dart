@@ -595,7 +595,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
   /// Get visible date range based on current view mode and page index
   (DateTime, DateTime) _getVisibleDateRange() {
-    final DateTime today = DateTime.now();
+    final DateTime today = DateTime.now().toLocal();
 
     switch (state.viewMode) {
       case ReservationViewMode.list:
@@ -646,7 +646,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
   /// Generate months list matching calendar view logic
   List<DateTime> _generateMonthsList() {
-    final DateTime today = DateTime.now();
+    final DateTime today = DateTime.now().toLocal();
     final List<DateTime> months = <DateTime>[];
     final int currentYear = today.year;
 
