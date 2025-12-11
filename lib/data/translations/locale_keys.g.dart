@@ -1110,6 +1110,9 @@ abstract class  LocaleKeys {
   static const nfc_enabled = 'nfc_enabled';
   static const nfc_available = 'nfc_available';
   static const nfc_not_available = 'nfc_not_available';
+  static const developer_mode_enabled_description = 'developer_mode_enabled_description';
+  static const disable_developer_mode_instruction = 'disable_developer_mode_instruction';
+  static const developer_mode_must_be_disabled = 'developer_mode_must_be_disabled';
   static const necessary_permissions = 'necessary_permissions';
   static const permissions_granted = 'permissions_granted';
   static const permissions_missing = 'permissions_missing';

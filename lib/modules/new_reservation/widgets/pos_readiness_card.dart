@@ -3,22 +3,21 @@ part of '../new_reservation_view.dart';
 class PosReadinessCard extends StatelessWidget {
   final NewReservationState state;
 
-  const PosReadinessCard({
-    required this.state,
-    super.key,
-  });
+  const PosReadinessCard({required this.state, super.key});
 
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final bool canViewPosDevices =
-        PermissionHelper.hasPermission(PermissionKey.viewPosDevices);
+    final bool canViewPosDevices = PermissionHelper.hasPermission(
+      PermissionKey.viewPosDevices,
+    );
     final bool isCountrySupported = state.posProfile?.nearPayCountry != null;
     final bool isReady =
         state.posProfile?.status.isActive == true &&
         state.hasNfc &&
         state.hasNecessaryPermissions &&
         state.isDeviceActivated &&
+        !state.isDeveloperModeEnabled &&
         isCountrySupported;
 
     final bool isLoading = state.posReadinessStatus.isLoading;
@@ -136,6 +135,28 @@ class PosReadinessCard extends StatelessWidget {
                       ),
                     ]
                   : <Widget>[
+                      if (state.isDeveloperModeEnabled)
+                        _buildIssueChip(
+                          context,
+                          icon: FontAwesomeIcons.bug,
+                          title: LocaleKeys.developer_mode_enabled_description
+                              .tr(),
+                          onTap: () => CustomSnackBar.warning(
+                            context,
+                            clearOldSnack: true,
+                            message: LocaleKeys
+                                .disable_developer_mode_instruction
+                                .tr(),
+                            duration: const Duration(seconds: 30),
+                            actionText: LocaleKeys.open_settings.tr(),
+                            callbacks: ToastificationCallbacks(
+                              onTap: (ToastificationItem item) async {
+                                toastification.dismiss(item);
+                                await AppSettings.openAppSettings(type: AppSettingsType.developer);
+                              },
+                            ),
+                          ),
+                        ),
                       if (!state.hasNfc)
                         _buildIssueChip(
                           context,

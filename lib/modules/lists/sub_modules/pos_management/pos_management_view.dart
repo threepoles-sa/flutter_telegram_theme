@@ -135,7 +135,9 @@ class _PosManagementViewState extends State<PosManagementView> {
                           previous.hasLocationPermission !=
                               current.hasLocationPermission ||
                           previous.hasPhoneStatePermission !=
-                              current.hasPhoneStatePermission,
+                              current.hasPhoneStatePermission ||
+                          previous.isDeveloperModeEnabled !=
+                              current.isDeveloperModeEnabled,
                   builder: (BuildContext context, PosManagementState state) =>
                       PosProfileHeaderCard(
                         phoneNumber: userPhoneNumber,
@@ -147,6 +149,7 @@ class _PosManagementViewState extends State<PosManagementView> {
                         hasNFC: state.hasNFC,
                         hasLocationPermission: state.hasLocationPermission,
                         hasPhoneStatePermission: state.hasPhoneStatePermission,
+                        isDeveloperModeEnabled: state.isDeveloperModeEnabled,
                         isAndroid: !kIsWeb && Platform.isAndroid,
                         onContactPressed: () {
                           _eventSender?.addEvent(
