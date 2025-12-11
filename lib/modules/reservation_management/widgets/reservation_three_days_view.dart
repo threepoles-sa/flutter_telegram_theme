@@ -158,7 +158,8 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
   void _onDayScroll() {
     if (_isProgrammaticScroll) return;
-    if (!_dayScrollController.hasClients || !_headerScrollController.hasClients) {
+    if (!_dayScrollController.hasClients ||
+        !_headerScrollController.hasClients) {
       return;
     }
 
@@ -562,6 +563,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
   /// Compute merged time slots for collapsed timeline view
   /// Only merges the starting empty hours (before first reservation)
+  /// For completely empty days, creates 12 2-hour slots
   List<_TimeSlotRange> _computeMergedTimeSlots(
     List<Reservation> allReservations,
     int startHour,
@@ -581,13 +583,18 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     final List<_TimeSlotRange> slots = <_TimeSlotRange>[];
 
     if (occupiedHours.isEmpty) {
-      // All empty - return single merged range
-      slots.add(_TimeSlotRange(start: startHour, end: endHour, isEmpty: true));
+      // All empty - return 12 slots of 2 hours each (0-1, 2-3, 4-5, ... 22-23)
+      for (int hour = startHour; hour <= endHour; hour += 2) {
+        final int endSlotHour = (hour + 1 <= endHour) ? hour + 1 : hour;
+        slots.add(_TimeSlotRange(start: hour, end: endSlotHour, isEmpty: true));
+      }
       return slots;
     }
 
     // Find the first occupied hour
-    final int firstOccupiedHour = occupiedHours.reduce((int a, int b) => a < b ? a : b);
+    final int firstOccupiedHour = occupiedHours.reduce(
+      (int a, int b) => a < b ? a : b,
+    );
 
     // Merge only the starting empty slots (before first reservation)
     if (firstOccupiedHour > startHour) {
@@ -687,7 +694,8 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 300),
                   transitionBuilder:
-                      (Widget child, Animation<double> animation) => FadeTransition(opacity: animation, child: child),
+                      (Widget child, Animation<double> animation) =>
+                          FadeTransition(opacity: animation, child: child),
                   child: slot.isEmpty && slot.hourCount > 1
                       ? Text(
                           key: ValueKey('range-${slot.start}-${slot.end}'),
