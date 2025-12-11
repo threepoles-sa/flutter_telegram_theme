@@ -22,8 +22,8 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/cubit/purchases_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/filter_box.dart';
@@ -32,7 +32,6 @@ import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
-import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/purchase_data_filter.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -519,60 +518,64 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                               kVerticalGridMargin,
                                           horizontalGridMargin:
                                               kHorizontalGridSpacingRGL,
-                                          children: dailyPurchases[dayIndex]!
-                                              .asMap()
-                                              .entries
-                                              .map((
-                                                MapEntry<int, Purchase> entry,
-                                              ) {
-                                                final Purchase purchase =
-                                                    entry.value;
-                                                final User beneficiary =
-                                                    state.specialists
-                                                        .firstWhereOrNull(
-                                                          (User element) =>
-                                                              element.id ==
-                                                              purchase
-                                                                  .beneficiaryId,
-                                                        ) ??
-                                                    kNullUser;
-                                                return PurchaseCard(
-                                                  currency: currency,
-                                                  purchase: purchase,
-                                                  dateFormat: dateFormat,
-                                                  timeFormat: timeFormat,
-                                                  user: beneficiary,
-                                                  showDate: false,
-                                                  onTap: () {
-                                                    sendPurchaseCardClickEvent(
-                                                      purchase.id ?? '',
-                                                    );
-                                                    if (isFunctionActionAccessible(
-                                                      action: FunctionAction
-                                                          .localAction,
-                                                    )) {
-                                                      context.router.push(
-                                                        PurchaseDetailsRoute(
-                                                          id: purchase.id ?? '',
-                                                          purchase: purchase,
-                                                          onPurchaseUpdated:
-                                                              (
-                                                                Purchase
-                                                                updatedPurchase,
-                                                              ) => context
-                                                                  .read<
-                                                                    PurchasesManagementCubit
-                                                                  >()
-                                                                  .updatePurchase(
-                                                                    updatedPurchase,
-                                                                  ),
-                                                        ),
-                                                      );
-                                                    }
-                                                  },
+                                          children: dailyPurchases[dayIndex]!.asMap().entries.map((
+                                            MapEntry<int, Purchase> entry,
+                                          ) {
+                                            final Purchase purchase =
+                                                entry.value;
+                                            final User beneficiary =
+                                                state.specialists
+                                                    .firstWhereOrNull(
+                                                      (User element) =>
+                                                          element.id ==
+                                                          purchase
+                                                              .beneficiaryId,
+                                                    ) ??
+                                                kNullUser;
+                                            return PurchaseCard(
+                                              currency: currency,
+                                              purchase: purchase,
+                                              dateFormat: dateFormat,
+                                              timeFormat: timeFormat,
+                                              user: beneficiary,
+                                              showDate: false,
+                                              onTap: () {
+                                                sendPurchaseCardClickEvent(
+                                                  purchase.id ?? '',
                                                 );
-                                              })
-                                              .toList(),
+                                                if (isFunctionActionAccessible(
+                                                  action: FunctionAction
+                                                      .localAction,
+                                                )) {
+                                                  context.router.push(
+                                                    PurchaseDetailsRoute(
+                                                      id: purchase.id ?? '',
+                                                      purchase: purchase,
+                                                      onPurchaseAdded:
+                                                          (
+                                                            Purchase purchase,
+                                                          ) => context
+                                                              .read<
+                                                                PurchasesManagementCubit
+                                                              >()
+                                                              .updatePurchases(),
+                                                      onPurchaseUpdated:
+                                                          (
+                                                            Purchase
+                                                            updatedPurchase,
+                                                          ) => context
+                                                              .read<
+                                                                PurchasesManagementCubit
+                                                              >()
+                                                              .updatePurchase(
+                                                                updatedPurchase,
+                                                              ),
+                                                    ),
+                                                  );
+                                                }
+                                              },
+                                            );
+                                          }).toList(),
                                         ),
                                       ),
                                     )
@@ -618,6 +621,14 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                     id: purchase.id ?? '',
                                                     purchase:
                                                         purchase, // Pass the purchase data for optimization
+                                                    onPurchaseAdded:
+                                                        (
+                                                          Purchase purchase,
+                                                        ) => context
+                                                            .read<
+                                                              PurchasesManagementCubit
+                                                            >()
+                                                            .updatePurchases(),
                                                     onPurchaseUpdated:
                                                         (
                                                           Purchase

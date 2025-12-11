@@ -1237,5 +1237,6 @@
   "legend": "Legend",
   "calendar": "Calendar",
   "list": "List",
-  "week": "Week"
+  "week": "Week",
+  "duplicate": "Duplicate"
 }

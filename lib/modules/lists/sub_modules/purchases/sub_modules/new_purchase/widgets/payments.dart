@@ -447,7 +447,8 @@ class _PaymentsState extends State<Payments> {
                     buildWhen:
                         (NewPurchaseState previous, NewPurchaseState current) =>
                             previous.requestStatus != current.requestStatus ||
-                            previous.paymentMethod != current.paymentMethod,
+                            previous.paymentMethod != current.paymentMethod ||
+                            previous.moduleStatus != current.moduleStatus,
                     builder: (BuildContext context, NewPurchaseState state) =>
                         ListView(
                           scrollDirection: Axis.horizontal,

@@ -1210,5 +1210,6 @@
   "legend": "Légende",
   "calendar": "Calendrier",
   "list": "Liste",
-  "week": "Semaine"
+  "week": "Semaine",
+  "duplicate": "Dupliquer"
 }

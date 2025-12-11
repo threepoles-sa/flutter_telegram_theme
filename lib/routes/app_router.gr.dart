@@ -717,10 +717,15 @@ class NewPurchaseRoute extends PageRouteInfo<NewPurchaseRouteArgs> {
   NewPurchaseRoute({
     Key? key,
     dynamic Function(Purchase)? onPurchaseAdded,
+    Purchase? purchase,
     List<PageRouteInfo>? children,
   }) : super(
          NewPurchaseRoute.name,
-         args: NewPurchaseRouteArgs(key: key, onPurchaseAdded: onPurchaseAdded),
+         args: NewPurchaseRouteArgs(
+           key: key,
+           onPurchaseAdded: onPurchaseAdded,
+           purchase: purchase,
+         ),
          initialChildren: children,
        );
 
@@ -735,32 +740,35 @@ class NewPurchaseRoute extends PageRouteInfo<NewPurchaseRouteArgs> {
       return NewPurchaseView(
         key: args.key,
         onPurchaseAdded: args.onPurchaseAdded,
+        purchase: args.purchase,
       );
     },
   );
 }
 
 class NewPurchaseRouteArgs {
-  const NewPurchaseRouteArgs({this.key, this.onPurchaseAdded});
+  const NewPurchaseRouteArgs({this.key, this.onPurchaseAdded, this.purchase});
 
   final Key? key;
 
   final dynamic Function(Purchase)? onPurchaseAdded;
 
+  final Purchase? purchase;
+
   @override
   String toString() {
-    return 'NewPurchaseRouteArgs{key: $key, onPurchaseAdded: $onPurchaseAdded}';
+    return 'NewPurchaseRouteArgs{key: $key, onPurchaseAdded: $onPurchaseAdded, purchase: $purchase}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! NewPurchaseRouteArgs) return false;
-    return key == other.key;
+    return key == other.key && purchase == other.purchase;
   }
 
   @override
-  int get hashCode => key.hashCode;
+  int get hashCode => key.hashCode ^ purchase.hashCode;
 }
 
 /// generated route for
@@ -1249,6 +1257,7 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
     required String id,
     Purchase? purchase,
     void Function(Purchase)? onPurchaseUpdated,
+    dynamic Function(Purchase)? onPurchaseAdded,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -1257,6 +1266,7 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
            id: id,
            purchase: purchase,
            onPurchaseUpdated: onPurchaseUpdated,
+           onPurchaseAdded: onPurchaseAdded,
            key: key,
          ),
          rawPathParams: {'id': id},
@@ -1276,6 +1286,7 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
         id: args.id,
         purchase: args.purchase,
         onPurchaseUpdated: args.onPurchaseUpdated,
+        onPurchaseAdded: args.onPurchaseAdded,
         key: args.key,
       );
     },
@@ -1287,6 +1298,7 @@ class PurchaseDetailsRouteArgs {
     required this.id,
     this.purchase,
     this.onPurchaseUpdated,
+    this.onPurchaseAdded,
     this.key,
   });
 
@@ -1296,11 +1308,13 @@ class PurchaseDetailsRouteArgs {
 
   final void Function(Purchase)? onPurchaseUpdated;
 
+  final dynamic Function(Purchase)? onPurchaseAdded;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'PurchaseDetailsRouteArgs{id: $id, purchase: $purchase, onPurchaseUpdated: $onPurchaseUpdated, key: $key}';
+    return 'PurchaseDetailsRouteArgs{id: $id, purchase: $purchase, onPurchaseUpdated: $onPurchaseUpdated, onPurchaseAdded: $onPurchaseAdded, key: $key}';
   }
 
   @override

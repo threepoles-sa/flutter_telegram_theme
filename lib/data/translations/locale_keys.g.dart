@@ -1233,5 +1233,6 @@ abstract class  LocaleKeys {
   static const calendar = 'calendar';
   static const list = 'list';
   static const week = 'week';
+  static const duplicate = 'duplicate';
 
 }

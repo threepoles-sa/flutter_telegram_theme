@@ -60,6 +60,38 @@ class _InvoiceDataState extends State<InvoiceData>
   }
 
   @override
+  void didUpdateWidget(covariant InvoiceData oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // Update controllers only when the provided initial values actually change
+    // and we do not want to override user input. We update if the controller
+    // is empty or still equals the previous initial value.
+    if (oldWidget.initialSupplierName != widget.initialSupplierName) {
+      if (supplierNameController.text.isEmpty ||
+          supplierNameController.text ==
+              (oldWidget.initialSupplierName ?? '')) {
+        supplierNameController.text = widget.initialSupplierName ?? '';
+      }
+    }
+
+    if (oldWidget.initialSupplierPhone != widget.initialSupplierPhone) {
+      if (supplierPhoneController.text.isEmpty ||
+          supplierPhoneController.text ==
+              (oldWidget.initialSupplierPhone ?? '')) {
+        supplierPhoneController.text = widget.initialSupplierPhone ?? '';
+      }
+    }
+
+    if (oldWidget.initialInvoiceNumber != widget.initialInvoiceNumber) {
+      if (invoiceNumberController.text.isEmpty ||
+          invoiceNumberController.text ==
+              (oldWidget.initialInvoiceNumber ?? '')) {
+        invoiceNumberController.text = widget.initialInvoiceNumber ?? '';
+      }
+    }
+  }
+
+  @override
   void dispose() {
     supplierNameController.dispose();
     supplierPhoneController.dispose();
@@ -546,9 +578,13 @@ class _InvoiceDataState extends State<InvoiceData>
                                         color: kBlackColor900,
                                       ),
                                     ),
-                              validator: (String? value) => value.isBlank
-                                  ? LocaleKeys.add_supplier_name.tr()
-                                  : null,
+                              validator: (String? value) {
+                                final String effective =
+                                    value ?? supplierNameController.text;
+                                return effective.isBlank
+                                    ? LocaleKeys.add_supplier_name.tr()
+                                    : null;
+                              },
                             ),
                       ),
                     ),
