@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
+import 'package:salon_template/helper/dev_mode_helper.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
@@ -187,8 +188,18 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       bool? hasNfc;
       bool? hasPermissions;
       bool? isDeviceActivated;
+      bool isDeveloperModeEnabled = false;
       PosProfile? posProfile;
       String? errorMessage;
+
+      // Check developer mode (Android only)
+      if (Platform.isAndroid) {
+        try {
+          isDeveloperModeEnabled = await DevModeHelper.isDeveloperModeEnabled();
+        } catch (e) {
+          logger.w('Failed to check developer mode: $e');
+        }
+      }
 
       // Check NFC availability
       hasNfc =
@@ -267,6 +278,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         state.copyWith(
           hasNfc: hasNfc,
           isDeviceActivated: isDeviceActivated,
+          isDeveloperModeEnabled: isDeveloperModeEnabled,
           posProfile: posProfile,
           isLocationPermissionGranted: hasPermissions == true
               ? true

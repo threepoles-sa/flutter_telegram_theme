@@ -19,6 +19,7 @@ class PosReadinessCard extends StatelessWidget {
         state.hasNfc &&
         state.hasNecessaryPermissions &&
         state.isDeviceActivated &&
+        !state.isDeveloperModeEnabled &&
         isCountrySupported;
 
     final bool isLoading = state.posReadinessStatus.isLoading;
@@ -136,6 +137,28 @@ class PosReadinessCard extends StatelessWidget {
                       ),
                     ]
                   : <Widget>[
+                      if (state.isDeveloperModeEnabled)
+                        _buildIssueChip(
+                          context,
+                          icon: FontAwesomeIcons.bug,
+                          title: LocaleKeys.developer_mode_enabled_description
+                              .tr(),
+                          onTap: () => CustomSnackBar.warning(
+                            context,
+                            clearOldSnack: true,
+                            message: LocaleKeys
+                                .disable_developer_mode_instruction
+                                .tr(),
+                            duration: const Duration(seconds: 30),
+                            actionText: LocaleKeys.open_settings.tr(),
+                            callbacks: ToastificationCallbacks(
+                              onTap: (ToastificationItem item) async {
+                                toastification.dismiss(item);
+                                await AppSettings.openAppSettings(type: AppSettingsType.developer);
+                              },
+                            ),
+                          ),
+                        ),
                       if (!state.hasNfc)
                         _buildIssueChip(
                           context,
