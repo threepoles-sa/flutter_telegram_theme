@@ -749,12 +749,18 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         endDate: endDate,
       );
 
+      // For calendar views (month and threeDays), load all pages at once
+      final bool shouldLoadAll =
+          state.viewMode == ReservationViewMode.month ||
+          state.viewMode == ReservationViewMode.threeDays;
+
       // Fetch reservations with date filter
       final Either<ApiException, QueryList<Reservation>> result =
           await _reservationRepository.getReservations(
             services: state.allServices,
             servicesPackages: state.allServicesPackages,
             filterData: dateFilter,
+            loadAll: shouldLoadAll,
           );
 
       result.fold(

@@ -10,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -271,11 +272,15 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     CustomBottomSheet.show(
       context,
       title: LocaleKeys.add_reservation.tr(),
-      height: 300,
+      height: 400,
+      useRootNavigator: true,
       widget: (BuildContext ctx) => Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const Gap(8),
+          const Spacer(),
+          const FaIcon(FontAwesomeIcons.solidCalendarPlus, size: 60, color: kPrimaryColor),
+
+          const Gap(20),
           Text(
             formattedDate,
             style: context.textTheme.titleMedium,
