@@ -15,12 +15,17 @@ class ReservationCalendarView extends StatefulWidget {
   final int? initialPage;
   final ValueChanged<int>? onPageChanged;
 
+  /// Callback when user long-presses on a date
+  /// The second parameter indicates whether the selected value includes a time portion.
+  final Function(DateTime dateTime, bool hasTime)? onTimeLongPress;
+
   const ReservationCalendarView({
     required this.reservations,
     required this.specialists,
     required this.onDayTap,
     this.initialPage,
     this.onPageChanged,
+    this.onTimeLongPress,
     super.key,
   });
 
@@ -37,7 +42,8 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
   late List<DateTime> _allMonths;
   int _currentPageIndex = 0;
   final GlobalKey _monthHeaderKey = GlobalKey();
-  final Map<int, GlobalKey> _monthKeys = <int, GlobalKey<State<StatefulWidget>>>{};
+  final Map<int, GlobalKey> _monthKeys =
+      <int, GlobalKey<State<StatefulWidget>>>{};
 
   @override
   void initState() {
@@ -486,6 +492,19 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
     onTap: reservations.isEmpty
         ? null
         : () => widget.onDayTap(date, reservations),
+    onLongPress: widget.onTimeLongPress != null
+        ? () {
+            // For month view long-press, pass date-only (midnight) and hasTime=false
+            final DateTime dateTime = DateTime(
+              date.year,
+              date.month,
+              date.day,
+              0,
+              0,
+            );
+            widget.onTimeLongPress!(dateTime, false);
+          }
+        : null,
     child: Hero(
       tag: 'day-${date.year}-${date.month}-${date.day}',
       child: Material(

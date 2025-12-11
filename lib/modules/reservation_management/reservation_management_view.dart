@@ -8,6 +8,7 @@ import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
+import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
@@ -252,6 +253,76 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     } catch (_) {
       // Ignore errors
     }
+  }
+
+  /// Show confirmation dialog for creating a reservation at selected time
+  void _showCreateReservationConfirmation(
+    DateTime selectedDateTime,
+    bool hasTime,
+  ) {
+    final Locale locale = Localizations.localeOf(context);
+    final String formattedDate = DateFormat.yMMMMd(
+      locale.toLanguageTag(),
+    ).format(selectedDateTime);
+    final String formattedTime = hasTime
+        ? DateFormat.jm(locale.toLanguageTag()).format(selectedDateTime)
+        : '';
+
+    CustomBottomSheet.show(
+      context,
+      title: LocaleKeys.add_reservation.tr(),
+      height: 300,
+      widget: (BuildContext ctx) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          const Gap(8),
+          Text(
+            formattedDate,
+            style: context.textTheme.titleMedium,
+            textAlign: TextAlign.center,
+          ),
+          if (hasTime) ...<Widget>[
+            const Gap(6),
+            Text(formattedTime, style: context.textTheme.bodyMedium),
+          ],
+          const Gap(12),
+          Text(
+            LocaleKeys.create_reservation_confirmation.tr(),
+            style: context.textTheme.bodyMedium,
+            textAlign: TextAlign.center,
+          ),
+          const Gap(18),
+          const Spacer(),
+
+          Row(
+            spacing: 12,
+            children: <Widget>[
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => ctx.router.pop(),
+                  child: Text(LocaleKeys.cancel.tr()),
+                ),
+              ),
+
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: () {
+                    ctx.router.pop();
+                    ctx.router.push(
+                      NewReservationRoute(
+                        initialDateTime: selectedDateTime,
+                        isQuickTimeMode: !hasTime,
+                      ),
+                    );
+                  },
+                  child: Text(LocaleKeys.create_reservation.tr()),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -833,6 +904,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                         .read<ReservationManagementCubit>()
                         .setMonthPageIndex(index),
                     onDayTap: onDayTap,
+                    onTimeLongPress: _showCreateReservationConfirmation,
                   ),
                 ),
               ),
@@ -858,6 +930,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                     .setThreeDaysPageIndex(index),
                 onDayTap: onDayTap,
                 isExpanded: state.isTimelineExpanded,
+                onTimeLongPress: _showCreateReservationConfirmation,
               ),
             ),
           ],

@@ -33,6 +33,10 @@ class ReservationThreeDaysView extends StatefulWidget {
   final ValueChanged<int>? onPageChanged;
   final bool isExpanded;
 
+  /// Callback when user long-presses on a time slot
+  /// The second parameter indicates whether the selected value includes a time portion.
+  final Function(DateTime dateTime, bool hasTime)? onTimeLongPress;
+
   const ReservationThreeDaysView({
     required this.reservations,
     required this.specialists,
@@ -40,6 +44,7 @@ class ReservationThreeDaysView extends StatefulWidget {
     this.initialPage,
     this.onPageChanged,
     this.isExpanded = false,
+    this.onTimeLongPress,
     super.key,
   });
 
@@ -839,30 +844,78 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         clipBehavior: Clip.none,
         children: <Widget>[
           // Grid background using time slots with animations
-          Column(
-            children: timeSlots.map((_TimeSlotRange slot) {
-              final double slotHeight = slot.isEmpty && !widget.isExpanded
-                  ? collapsedEmptySlotHeight
-                  : slot.hourCount * hourHeight;
+          GestureDetector(
+            onLongPressStart: (LongPressStartDetails details) {
+              if (widget.onTimeLongPress != null) {
+                // Calculate which hour was long-pressed based on Y position
+                final RenderBox? box = context.findRenderObject() as RenderBox?;
+                if (box != null) {
+                  final double localY = details.localPosition.dy;
+                  double accumulatedHeight = 0.0;
 
-              return AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeInOutQuart,
-                height: slotHeight,
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: kGrayColor.withOpacity(0.2),
-                      width: 1,
-                    ),
-                    right: BorderSide(
-                      color: kGrayColor.withOpacity(0.1),
-                      width: 0.5,
+                  for (final _TimeSlotRange slot in timeSlots) {
+                    final double slotHeight = slot.isEmpty && !widget.isExpanded
+                        ? collapsedEmptySlotHeight
+                        : slot.hourCount * hourHeight;
+
+                    if (localY >= accumulatedHeight &&
+                        localY < accumulatedHeight + slotHeight) {
+                      // Found the slot - calculate specific hour and minute
+                      final double offsetInSlot = localY - accumulatedHeight;
+                      final double fractionInSlot = offsetInSlot / slotHeight;
+
+                      // For multi-hour slots, calculate which hour within the range
+                      final int hourOffset = (fractionInSlot * slot.hourCount)
+                          .floor();
+                      final int targetHour = slot.start + hourOffset;
+
+                      // Calculate minute within the hour
+                      final double hourFraction =
+                          (fractionInSlot * slot.hourCount) - hourOffset;
+                      final int minute = (hourFraction * 60).floor();
+
+                      final DateTime selectedDateTime = DateTime(
+                        date.year,
+                        date.month,
+                        date.day,
+                        targetHour.clamp(0, 23),
+                        minute.clamp(0, 59),
+                      );
+
+                      widget.onTimeLongPress!(selectedDateTime, true);
+                      break;
+                    }
+
+                    accumulatedHeight += slotHeight;
+                  }
+                }
+              }
+            },
+            child: Column(
+              children: timeSlots.map((_TimeSlotRange slot) {
+                final double slotHeight = slot.isEmpty && !widget.isExpanded
+                    ? collapsedEmptySlotHeight
+                    : slot.hourCount * hourHeight;
+
+                return AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOutQuart,
+                  height: slotHeight,
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: kGrayColor.withOpacity(0.2),
+                        width: 1,
+                      ),
+                      right: BorderSide(
+                        color: kGrayColor.withOpacity(0.1),
+                        width: 0.5,
+                      ),
                     ),
                   ),
-                ),
-              );
-            }).toList(),
+                );
+              }).toList(),
+            ),
           ),
 
           // Reservation blocks (grouped or single)

@@ -771,6 +771,8 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
     String? reservationId,
     Reservation? initReservation,
     void Function(Reservation)? onReservationCreated,
+    DateTime? initialDateTime,
+    bool? isQuickTimeMode,
     List<PageRouteInfo>? children,
   }) : super(
          NewReservationRoute.name,
@@ -779,6 +781,8 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
            reservationId: reservationId,
            initReservation: initReservation,
            onReservationCreated: onReservationCreated,
+           initialDateTime: initialDateTime,
+           isQuickTimeMode: isQuickTimeMode,
          ),
          initialChildren: children,
        );
@@ -796,6 +800,8 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
         reservationId: args.reservationId,
         initReservation: args.initReservation,
         onReservationCreated: args.onReservationCreated,
+        initialDateTime: args.initialDateTime,
+        isQuickTimeMode: args.isQuickTimeMode,
       );
     },
   );
@@ -807,6 +813,8 @@ class NewReservationRouteArgs {
     this.reservationId,
     this.initReservation,
     this.onReservationCreated,
+    this.initialDateTime,
+    this.isQuickTimeMode,
   });
 
   final Key? key;
@@ -817,9 +825,13 @@ class NewReservationRouteArgs {
 
   final void Function(Reservation)? onReservationCreated;
 
+  final DateTime? initialDateTime;
+
+  final bool? isQuickTimeMode;
+
   @override
   String toString() {
-    return 'NewReservationRouteArgs{key: $key, reservationId: $reservationId, initReservation: $initReservation, onReservationCreated: $onReservationCreated}';
+    return 'NewReservationRouteArgs{key: $key, reservationId: $reservationId, initReservation: $initReservation, onReservationCreated: $onReservationCreated, initialDateTime: $initialDateTime, isQuickTimeMode: $isQuickTimeMode}';
   }
 
   @override
@@ -828,12 +840,18 @@ class NewReservationRouteArgs {
     if (other is! NewReservationRouteArgs) return false;
     return key == other.key &&
         reservationId == other.reservationId &&
-        initReservation == other.initReservation;
+        initReservation == other.initReservation &&
+        initialDateTime == other.initialDateTime &&
+        isQuickTimeMode == other.isQuickTimeMode;
   }
 
   @override
   int get hashCode =>
-      key.hashCode ^ reservationId.hashCode ^ initReservation.hashCode;
+      key.hashCode ^
+      reservationId.hashCode ^
+      initReservation.hashCode ^
+      initialDateTime.hashCode ^
+      isQuickTimeMode.hashCode;
 }
 
 /// generated route for
