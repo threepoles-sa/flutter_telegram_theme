@@ -12,6 +12,7 @@
   "days_name_saturday": "Samedi",
   "appointment": "Rendez-vous",
   "appointments": "Rendez-vous",
+  "reservation": "Réservation",
   "address": "Adresse",
   "about": "À propos",
   "available": "Disponible",
@@ -607,6 +608,9 @@
   "search_by_service_or_package_name": "Rechercher par nom de service ou de forfait",
   "save_options": "Enregistrer les options",
   "add_reservation": "Ajouter une réservation",
+  "create_reservation_at_time": "Créer une réservation à {time} ?",
+  "create_reservation_confirmation": "Voulez-vous créer une nouvelle réservation pour cette heure ?",
+  "create_reservation": "Créer une réservation",
   "confirm_reservation": "Confirmer la réservation",
   "reservation_details": "Détails de la réservation",
   "reservation_status": "Statut de la réservation",
@@ -1199,5 +1203,9 @@
   "whats_new": "Quoi de neuf ?",
   "add_another_member": "Ajouter un autre membre",
   "availability_slot_duration": "Jours disponibles pour le client",
-  "availability_slot_duration_hint": "Les jours disponibles pour que le client crée une nouvelle réservation."
+  "availability_slot_duration_hint": "Les jours disponibles pour que le client crée une nouvelle réservation.",
+  "legend": "Légende",
+  "calendar": "Calendrier",
+  "list": "Liste",
+  "week": "Semaine"
 }

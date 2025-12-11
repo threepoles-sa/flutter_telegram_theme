@@ -15,6 +15,7 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/utilities/smooth_hero_shuttle.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
@@ -439,17 +440,12 @@ Widget kFlightShuttleBuilder(
   HeroFlightDirection flightDirection,
   BuildContext fromHeroContext,
   BuildContext toHeroContext,
-) => DefaultTextStyle(
-  style: DefaultTextStyle.of(toHeroContext).style,
-  child: AnimatedBuilder(
+) => SmoothHeroShuttle(
     animation: animation,
-    child: flightDirection == HeroFlightDirection.pop
-        ? fromHeroContext.widget
-        : toHeroContext.widget,
-    builder: (BuildContext context, Widget? child) =>
-        ClipRRect(borderRadius: BorderRadius.circular(kRadius), child: child),
-  ),
-);
+    flightDirection: flightDirection,
+    fromHeroContext: fromHeroContext,
+    toHeroContext: toHeroContext,
+  );
 
 final ButtonStyle kElevatedOutlinedButtonTheme = ButtonStyle(
   shadowColor: WidgetStateProperty.all(kTransparent),

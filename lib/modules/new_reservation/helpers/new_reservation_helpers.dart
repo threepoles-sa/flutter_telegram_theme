@@ -600,7 +600,7 @@ final class NewReservationHelpers {
           final Reservation updatedReservation = existingReservation.copyWith(
             specialistId: state.selectedSpecialistId,
             startTime: state.selectedTime,
-            finishTime: state.selectedTime.add(const Duration(minutes: 10)),
+            finishTime: state.selectedTime.add(const Duration(minutes: 30)),
             paidPrice: totalPrice,
             totalPrice: totalPrice,
             services: state.selectedServices,
@@ -1113,7 +1113,7 @@ final class NewReservationHelpers {
             ? state.reservation!.copyWith(
                 specialistId: state.selectedSpecialistId,
                 startTime: state.selectedTime,
-                finishTime: state.selectedTime.add(const Duration(minutes: 10)),
+                finishTime: state.selectedTime.add(const Duration(minutes: 30)),
                 paidPrice: totalPrice,
                 status: state.isDone
                     ? ElementStatus.completed
@@ -1133,7 +1133,7 @@ final class NewReservationHelpers {
                 totalTax: totalPrice * 0.15,
                 tax: 0.15,
                 startTime: state.selectedTime,
-                finishTime: state.selectedTime.add(const Duration(minutes: 10)),
+                finishTime: state.selectedTime.add(const Duration(minutes: 30)),
                 status: state.isDone
                     ? ElementStatus.completed
                     : ElementStatus.active,
@@ -1187,7 +1187,7 @@ final class NewReservationHelpers {
                             specialistId: state.selectedSpecialistId,
                             startTime: state.selectedTime,
                             finishTime: state.selectedTime.add(
-                              const Duration(minutes: 10),
+                              const Duration(minutes: 30),
                             ),
                             paidPrice: totalPrice,
                             status: state.isDone
@@ -1209,7 +1209,7 @@ final class NewReservationHelpers {
                             tax: 0.15,
                             startTime: state.selectedTime,
                             finishTime: state.selectedTime.add(
-                              const Duration(minutes: 10),
+                              const Duration(minutes: 30),
                             ),
                             status: state.isDone
                                 ? ElementStatus.completed

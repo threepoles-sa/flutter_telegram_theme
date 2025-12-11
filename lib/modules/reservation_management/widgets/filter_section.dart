@@ -328,56 +328,58 @@ class FilterSection extends StatelessWidget {
                   },
                 ),
 
-                // Date
-                FilterBox(
-                  title: LocaleKeys.date.tr(),
-                  isEnabled:
-                      filterData.startDate != null ||
-                      filterData.endDate != null,
-                  margin: filterBoxMargin,
-                  onTap: () {
-                    eventSender?.addEvent(
-                      AnalyticsEvent(
-                        eventTag.itemClicked,
-                        properties: <String, dynamic>{
-                          'item_name': 'reservation_filter',
-                          'filter_type': 'date',
-                        },
-                      ),
-                    );
-                    if (!isFunctionActionAccessible(
-                      action: FunctionAction.localAction,
-                    )) {
-                      return;
-                    }
+                // Date (hidden when any calendar view is active)
+                if (state.viewMode == ReservationViewMode.list)
+                  FilterBox(
+                    title: LocaleKeys.date.tr(),
+                    isEnabled:
+                        filterData.startDate != null ||
+                        filterData.endDate != null,
+                    margin: filterBoxMargin,
+                    onTap: () {
+                      eventSender?.addEvent(
+                        AnalyticsEvent(
+                          eventTag.itemClicked,
+                          properties: <String, dynamic>{
+                            'item_name': 'reservation_filter',
+                            'filter_type': 'date',
+                          },
+                        ),
+                      );
+                      if (!isFunctionActionAccessible(
+                        action: FunctionAction.localAction,
+                      )) {
+                        return;
+                      }
 
-                    CustomBottomSheet.filterDatePicker(
-                      context: context,
-                      startDate: state.filterData.startDate,
-                      endDate: state.filterData.endDate,
-                      isAllMonthsSelected: state.filterData.isAllMonthsSelected,
-                      isDateFilterFixed: state.filterData.isDateFilterFixed,
-                      onConfirm:
-                          (
-                            DateTime? startDate,
-                            DateTime? endDate,
-                            PeriodFilter? periodFilter,
-                            bool isDateFilterFixed,
-                            bool isAllMonthsSelected,
-                          ) => updateFilter(
-                            context,
-                            state.filterData.copyWith(
-                              startDate: startDate,
-                              endDate: endDate,
-                              clearStartDate: startDate == null,
-                              clearEndDate: endDate == null,
-                              isDateFilterFixed: isDateFilterFixed,
-                              isAllMonthsSelected: isAllMonthsSelected,
+                      CustomBottomSheet.filterDatePicker(
+                        context: context,
+                        startDate: state.filterData.startDate,
+                        endDate: state.filterData.endDate,
+                        isAllMonthsSelected:
+                            state.filterData.isAllMonthsSelected,
+                        isDateFilterFixed: state.filterData.isDateFilterFixed,
+                        onConfirm:
+                            (
+                              DateTime? startDate,
+                              DateTime? endDate,
+                              PeriodFilter? periodFilter,
+                              bool isDateFilterFixed,
+                              bool isAllMonthsSelected,
+                            ) => updateFilter(
+                              context,
+                              state.filterData.copyWith(
+                                startDate: startDate,
+                                endDate: endDate,
+                                clearStartDate: startDate == null,
+                                clearEndDate: endDate == null,
+                                isDateFilterFixed: isDateFilterFixed,
+                                isAllMonthsSelected: isAllMonthsSelected,
+                              ),
                             ),
-                          ),
-                    );
-                  },
-                ),
+                      );
+                    },
+                  ),
 
                 // Reservation status
                 FilterBox(
@@ -790,7 +792,9 @@ class FilterSection extends StatelessWidget {
                 ),
 
                 // Specialist (only for users with viewAllAppointments permission)
-                if (PermissionHelper.hasPermission(PermissionKey.viewAllAppointments))
+                if (PermissionHelper.hasPermission(
+                  PermissionKey.viewAllAppointments,
+                ))
                   FilterBox(
                     title: LocaleKeys.specialist.tr(),
                     appliedFiltersCount: filterData.specialistsIds.length,

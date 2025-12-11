@@ -93,6 +93,10 @@ class NewReservationView extends StatefulWidget {
   final Reservation? initReservation;
   final bool isEdit;
 
+  /// Initial date/time for new reservation
+  final DateTime? initialDateTime;
+  final bool? isQuickTimeMode;
+
   /// On reservation created or updated.
   final void Function(Reservation)? onReservationCreated;
 
@@ -101,6 +105,8 @@ class NewReservationView extends StatefulWidget {
     this.reservationId,
     this.initReservation,
     this.onReservationCreated,
+    this.initialDateTime,
+    this.isQuickTimeMode,
   }) : isEdit = initReservation != null || reservationId != null;
 
   @override
@@ -111,9 +117,13 @@ class _NewReservationViewState extends State<NewReservationView>
     with WidgetsBindingObserver {
   final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
   late final TextEditingController dateFieldController = TextEditingController(
-    text: (widget.initReservation?.startTime ?? DateTime.now()).formatDate(
-      dateFormat: userSettingsCubit.state.userPreferences.dateFormat,
-    ),
+    text:
+        (widget.initialDateTime ??
+                widget.initReservation?.startTime ??
+                DateTime.now())
+            .formatDate(
+              dateFormat: userSettingsCubit.state.userPreferences.dateFormat,
+            ),
   );
 
   late final TextEditingController clientNameController = TextEditingController(
@@ -267,6 +277,12 @@ class _NewReservationViewState extends State<NewReservationView>
                             );
                           }
 
+                          if (widget.isQuickTimeMode != null) {
+                            cubit.updateTimeMode(
+                              widget.isQuickTimeMode ?? true,
+                            );
+                          }
+
                           // If the reservation is being edited, set the initial data
                           final Reservation? reservation = state.reservation;
                           if (reservation != null) {
@@ -284,6 +300,10 @@ class _NewReservationViewState extends State<NewReservationView>
                               clientPhoneController.text =
                                   reservation.client?.phoneNumber ?? '';
                             }
+                          } else if (widget.initialDateTime != null) {
+                            // Set initial date/time from long-press
+                            cubit.updateSelectedDate(widget.initialDateTime!);
+                            cubit.updateSelectedTime(widget.initialDateTime!);
                           }
                         },
                       ),

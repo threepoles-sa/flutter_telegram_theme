@@ -12,6 +12,7 @@
   "days_name_saturday": "ہفتہ",
   "appointment": "اپائنٹمنٹ",
   "appointments": "اپائنٹمنٹس",
+  "reservation": "ریزرویشن",
   "address": "پتہ",
   "about": "ہمارے بارے میں",
   "available": "دستیاب",
@@ -607,6 +608,9 @@
   "search_by_service_or_package_name": "سروس یا پیکیج کے نام سے تلاش کریں",
   "save_options": "اختیارات محفوظ کریں",
   "add_reservation": "ریزرویشن شامل کریں",
+  "create_reservation_at_time": "کیا {time} پر ریزرویشن بنانی ہے؟",
+  "create_reservation_confirmation": "کیا آپ اس وقت کے لیے ایک نیا ریزرویشن بنانا چاہتے ہیں؟",
+  "create_reservation": "ریزرویشن بنائیں",
   "confirm_reservation": "ریزرویشن کی تصدیق کریں",
   "reservation_details": "ریزرویشن کی تفصیلات",
   "reservation_status": "ریزرویشن کی حیثیت",
@@ -1199,5 +1203,9 @@
   "add_another_member": "ایک اور رکن شامل کریں",
   "availability_slot_duration": "گاہک کے لیے دستیاب دن",
   "availability_slot_duration_hint": "نئی ریزرویشن بنانے کے لیے گاہک کے لیے دستیاب دن۔",
-  "whats_new": "نیا کیا ہے"
+  "whats_new": "نیا کیا ہے",
+  "legend": "لیجنڈ",
+  "calendar": "کیلنڈر",
+  "list": "فہرست",
+  "week": "ہفتہ"
 }

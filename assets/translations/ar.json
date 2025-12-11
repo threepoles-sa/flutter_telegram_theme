@@ -12,6 +12,7 @@
   "days_name_saturday": "السبت",
   "appointment": "موعد",
   "appointments": "مواعيد",
+  "reservation": "الحجز",
   "address": "العنوان",
   "about": "عنا",
   "available": "متاح",
@@ -607,6 +608,9 @@
   "search_by_service_or_package_name": "البحث بإسم الخدمة أو الباقة",
   "save_options": "حفظ الخيارات",
   "add_reservation": "أضف حجز",
+  "create_reservation_at_time": "إنشاء حجز في {time}؟",
+  "create_reservation_confirmation": "هل تريد إنشاء حجز جديد لهذا الوقت؟",
+  "create_reservation": "إنشاء حجز",
   "confirm_reservation": "تأكيد الحجز",
   "reservation_details": "تفاصيل الحجز",
   "reservation_status": "حالة الحجز",
@@ -1225,5 +1229,9 @@
   "availability_slot_duration_hint": "الأيام المتاحة للعميل لإنشاء حجز جديد",
   "payment_was_not_completed": "لم تكتمل عملية الدفع",
   "whats_new": "ما الجديد؟",
-  "add_another_member": "إضافة عضو آخر"
+  "add_another_member": "إضافة عضو آخر",
+  "legend": "المفتاح",
+  "calendar": "التقويم",
+  "list": "القائمة",
+  "week": "الأسبوع"
 }

@@ -12,6 +12,7 @@
   "days_name_saturday": "Cumartesi",
   "appointment": "Randevu",
   "appointments": "Randevular",
+  "reservation": "Rezervasyon",
   "address": "Adres",
   "about": "Hakkında",
   "available": "Müsait",
@@ -607,6 +608,9 @@
   "search_by_service_or_package_name": "Hizmet veya paket adına göre ara",
   "save_options": "Seçenekleri kaydet",
   "add_reservation": "Rezervasyon ekle",
+  "create_reservation_at_time": "{time} için rezervasyon oluşturulsun mu?",
+  "create_reservation_confirmation": "Bu zaman için yeni bir rezervasyon oluşturmak ister misiniz?",
+  "create_reservation": "Rezervasyon oluştur",
   "confirm_reservation": "Rezervasyonu onayla",
   "reservation_details": "Rezervasyon detayları",
   "reservation_status": "Rezervasyon durumu",
@@ -1199,5 +1203,9 @@
   "add_another_member": "Başka bir üye ekle",
   "availability_slot_duration": "Müşteri için uygun günler",
   "availability_slot_duration_hint": "Müşterinin yeni bir rezervasyon oluşturabileceği uygun günler.",
-  "whats_new": "Yenilikler"
+  "whats_new": "Yenilikler",
+  "legend": "Açıklama",
+  "calendar": "Takvim",
+  "list": "Liste",
+  "week": "Hafta"
 }
