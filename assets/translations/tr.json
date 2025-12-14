@@ -1211,5 +1211,21 @@
   "calendar": "Takvim",
   "list": "Liste",
   "week": "Hafta",
-  "duplicate": "Kopyala"
+  "duplicate": "Kopyala",
+  "financial_summary": "Finansal Özet",
+  "overview_of_key_metrics": "Ana göstergelerin genel bakışı",
+  "revenue": "Gelir",
+  "clients": "Müşteriler",
+  "today_sale": "Bugünün Satışı",
+  "monthly_income": "Aylık Gelir",
+  "pending_payments": "Bekleyen Ödemeler",
+  "after_expenses": "Giderlerden sonra",
+  "this_month": "Bu ay",
+  "today_appointments": "Bugünün Randevuları",
+  "monthly_appointments": "Aylık Randevular",
+  "today_cancelled": "Bugün İptal Edilenler",
+  "monthly_cancelled": "Aylık İptaller",
+  "today_clients": "Bugünün Müşterileri",
+  "monthly_clients": "Aylık Müşteriler",
+  "failed_to_load_data": "Veriler yüklenemedi"
 }

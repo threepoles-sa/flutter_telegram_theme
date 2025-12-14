@@ -1211,5 +1211,21 @@
   "calendar": "کیلنڈر",
   "list": "فہرست",
   "week": "ہفتہ",
-  "duplicate": "نقل کریں"
+  "duplicate": "نقل کریں",
+  "financial_summary": "مالی خلاصہ",
+  "overview_of_key_metrics": "اہم میٹرکس کا جائزہ",
+  "revenue": "آمدنی",
+  "clients": "گاہک",
+  "today_sale": "آج کی فروخت",
+  "monthly_income": "ماہانہ آمدنی",
+  "pending_payments": "زیر التوا ادائیگیاں",
+  "after_expenses": "اخراجات کے بعد",
+  "this_month": "اس مہینے",
+  "today_appointments": "آج کی ملاقاتیں",
+  "monthly_appointments": "ماہانہ ملاقاتیں",
+  "today_cancelled": "آج منسوخ شدہ",
+  "monthly_cancelled": "ماہانہ منسوخ شدہ",
+  "today_clients": "آج کے گاہک",
+  "monthly_clients": "ماہانہ گاہک",
+  "failed_to_load_data": "ڈیٹا لوڈ کرنے میں ناکامی"
 }

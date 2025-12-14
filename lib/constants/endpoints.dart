@@ -88,6 +88,7 @@ final class Endpoints {
   static const String completeAccount = '$authentication/register/complete';
 
   static const String financialReport = '/financialReports';
+  static const String financialSummary = '$financialReport/summary';
   static const String generalReport =
       '$financialReport/generalReports/financialManagement';
   static const String generalPurchasesReport =

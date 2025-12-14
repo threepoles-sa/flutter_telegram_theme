@@ -1237,5 +1237,21 @@
   "calendar": "التقويم",
   "list": "القائمة",
   "week": "الأسبوع",
-  "duplicate": "تكرار"
+  "duplicate": "تكرار",
+  "financial_summary": "ملخص مالي",
+  "overview_of_key_metrics": "نظرة عامة على المقاييس الرئيسية",
+  "revenue": "الإيرادات",
+  "clients": "العملاء",
+  "today_sale": "مبيعات اليوم",
+  "monthly_income": "دخل الشهر",
+  "pending_payments": "المدفوعات المعلقة",
+  "after_expenses": "بعد المصاريف",
+  "this_month": "هذا الشهر",
+  "today_appointments": "مواعيد اليوم",
+  "monthly_appointments": "مواعيد الشهر",
+  "today_cancelled": "ملغيات اليوم",
+  "monthly_cancelled": "ملغيات هذا الشهر",
+  "today_clients": "عملاء اليوم",
+  "monthly_clients": "عملاء هذا الشهر",
+  "failed_to_load_data": "فشل في تحميل البيانات"
 }

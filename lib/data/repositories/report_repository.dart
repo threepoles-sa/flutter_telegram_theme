@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/data/data_sources/local_reports_data_source.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/data/models/financial_summary.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
@@ -19,6 +20,51 @@ class ReportRepository extends AbstractRepository {
     required super.salonId,
     required super.userId,
   });
+
+  /// Get financial summary dashboard statistics
+  Future<Either<ApiException, FinancialSummary>> getFinancialSummary() async {
+    try {
+      return const Right<ApiException, FinancialSummary>(
+        FinancialSummary(
+          todayAppointments: 25,
+          todaySale: 1250.50,
+          monthlyIncome: 30000.75,
+          netIncome: 15000.25,
+          todayTotalClients: 20,
+          monthlyTotalClients: 450,
+          todayCancelledAppointments: 2,
+          monthlyCancelledAppointments: 15,
+          todayTotalAppointments: 27,
+          monthlyTotalAppointments: 500,
+          todayPendingAmount: 300.00,
+          monthlyPendingAmount: 1200.00,
+        ),
+      );
+
+      final Response<dynamic> response = await apiBaseHelper.post(
+        endpoint: Endpoints.financialSummary,
+        body: <String, dynamic>{'salon_id': salonId, 'user_id': userId},
+      );
+
+      if (response.isSuccessful && response.data != null) {
+        final Map<String, dynamic> data =
+            response.data['data'] as Map<String, dynamic>? ??
+            response.data as Map<String, dynamic>;
+
+        final FinancialSummary summary = FinancialSummary.fromJson(data);
+        return Right<ApiException, FinancialSummary>(summary);
+      } else {
+        return Left<ApiException, FinancialSummary>(
+          UnknownException(
+            url: Endpoints.financialSummary,
+            message: 'Failed to fetch financial summary',
+          ),
+        );
+      }
+    } on ApiException catch (e) {
+      return Left<ApiException, FinancialSummary>(e);
+    }
+  }
 
   /// Get general purchases report
   ///
