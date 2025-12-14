@@ -1,8 +1,8 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/reservation_x.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 
 /// Generic timeline widget for displaying reservations in a day timeline view
@@ -218,9 +218,16 @@ class _ReservationTimelineWidgetState extends State<ReservationTimelineWidget>
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
-                                        DateFormat(
-                                          'HH:mm',
-                                        ).format(DateTime(2024, 1, 1, hour, 0)),
+                                        DateTime(
+                                          2024,
+                                          1,
+                                          1,
+                                          hour,
+                                          0,
+                                        ).formatDateToTimeWithLatinDigits(
+                                          timeFormat: 'HH:mm',
+                                          languageCode: context.languageCode,
+                                        ),
                                         style: textTheme.bodySmall?.copyWith(
                                           color: kPrimaryColor,
                                           fontSize: 10,
@@ -286,7 +293,10 @@ class _ReservationTimelineWidgetState extends State<ReservationTimelineWidget>
     final double minutesFromStart =
         ((currentHour - startHour) * 60 + currentMinute).toDouble();
     final double topPosition = (minutesFromStart / 60) * hourHeight;
-    final String timeLabel = DateFormat('HH:mm').format(_currentTime);
+    final String timeLabel = _currentTime.formatDateToTimeWithLatinDigits(
+      timeFormat: 'HH:mm',
+      languageCode: context.languageCode,
+    );
 
     return Positioned(
       top: topPosition,
@@ -596,7 +606,10 @@ class _ReservationTimelineWidgetState extends State<ReservationTimelineWidget>
                           ),
                           Flexible(
                             child: Text(
-                              DateFormat('HH:mm').format(startTime),
+                              startTime.formatDateToTimeWithLatinDigits(
+                                timeFormat: 'HH:mm',
+                                languageCode: context.languageCode,
+                              ),
                               style: textTheme.bodySmall?.copyWith(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
