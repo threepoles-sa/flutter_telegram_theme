@@ -1,9 +1,10 @@
 import 'dart:async';
 
-import 'package:easy_localization/easy_localization.dart';
+// easy_localization removed (not used in this file)
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_block.dart';
 import 'package:salon_template/widgets/custom_rect_tween.dart';
 import 'package:sharik_app_core/data/extensions/reservation_x.dart';
@@ -501,14 +502,14 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     final ThemeData theme = Theme.of(context);
     final TextTheme textTheme = theme.textTheme;
 
-    final String weekday = DateFormat(
+    final String weekday = date.formatWithLatinDigits(
       'EEE',
       Localizations.localeOf(context).languageCode,
-    ).format(date);
-    final String monthDay = DateFormat(
+    );
+    final String monthDay = date.formatWithLatinDigits(
       'MMM d',
       Localizations.localeOf(context).languageCode,
-    ).format(date);
+    );
 
     return Container(
       width: dayWidth,
@@ -704,7 +705,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                   child: slot.isEmpty && slot.hourCount > 1
                       ? Text(
                           key: ValueKey('range-${slot.start}-${slot.end}'),
-                          '${DateFormat('HH:mm').format(startTime)}\n -\n${DateFormat('HH:mm').format(DateTime(_today.year, _today.month, _today.day, slot.end + 1))}',
+                          '${startTime.formatDateToTimeWithLatinDigits(timeFormat: 'HH:mm', languageCode: context.languageCode)}\n -\n${DateTime(_today.year, _today.month, _today.day, slot.end + 1).formatDateToTimeWithLatinDigits(timeFormat: 'HH:mm', languageCode: context.languageCode)}',
                           textAlign: TextAlign.center,
                           softWrap: true,
                           style: context.textTheme.labelSmall?.copyWith(
@@ -714,7 +715,10 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                         )
                       : Text(
                           key: ValueKey('hour-${slot.start}'),
-                          DateFormat('HH:mm').format(startTime),
+                          startTime.formatDateToTimeWithLatinDigits(
+                            timeFormat: 'HH:mm',
+                            languageCode: context.languageCode,
+                          ),
                           style: context.textTheme.labelSmall?.copyWith(
                             color: kGrayColor500,
                             fontSize: 11,
@@ -1144,7 +1148,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
               if (height > 80)
                 Text(
-                  '${DateFormat('HH:mm').format(earliestStart)} - ${DateFormat('HH:mm').format(latestEnd)}',
+                  '${earliestStart.formatDateToTimeWithLatinDigits(timeFormat: 'HH:mm', languageCode: context.languageCode)} - ${latestEnd.formatDateToTimeWithLatinDigits(timeFormat: 'HH:mm', languageCode: context.languageCode)}',
                   style: context.textTheme.labelSmall?.copyWith(
                     color: Colors.white.withOpacity(0.9),
                     fontSize: 9,

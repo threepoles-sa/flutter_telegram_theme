@@ -476,54 +476,54 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                       // Duplicate & Cancel button outline
                       // Shows if the purchase is active, or if the purchase is completed
                       // and the user has the delete-purchase permission.
-                      if ((PermissionHelper.canCancelPurchase &&
-                              purchase.status.isCompleted) ||
-                          purchase.status.isActive)
-                        SafeArea(
-                          top: false,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                            child: Row(
-                              spacing: 16,
-                              children: <Widget>[
-                                // Duplicate button
-                                Expanded(
-                                  child: ElevatedButton(
-                                    onPressed: () async {
-                                      if (isFunctionActionAccessible()) {
-                                        // Analytics: duplicate button tap
-                                        _eventSender?.addEvent(
-                                          AnalyticsEvent(
-                                            _eventTags.itemClicked,
-                                            properties: <String, dynamic>{
-                                              'item_name': 'duplicate_invoice',
-                                              'purchase_id': purchase.id,
-                                            },
-                                          ),
-                                        );
+                      SafeArea(
+                        top: false,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                          child: Row(
+                            spacing: 16,
+                            children: <Widget>[
+                              // Duplicate button
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: () async {
+                                    if (isFunctionActionAccessible()) {
+                                      // Analytics: duplicate button tap
+                                      _eventSender?.addEvent(
+                                        AnalyticsEvent(
+                                          _eventTags.itemClicked,
+                                          properties: <String, dynamic>{
+                                            'item_name': 'duplicate_invoice',
+                                            'purchase_id': purchase.id,
+                                          },
+                                        ),
+                                      );
 
-                                        await context.appRouter.push(
-                                          NewPurchaseRoute(
-                                            purchase: purchase,
-                                            onPurchaseAdded:
-                                                (Purchase purchase) => widget
-                                                    .onPurchaseAdded
-                                                    ?.call(purchase),
-                                          ),
-                                        );
-                                      }
-                                    },
-                                    child: Text(
-                                      LocaleKeys.duplicate.tr(),
-                                      style: textTheme.titleMedium?.copyWith(
-                                        color: kWhiteColor,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                      await context.appRouter.push(
+                                        NewPurchaseRoute(
+                                          purchase: purchase,
+                                          onPurchaseAdded:
+                                              (Purchase purchase) => widget
+                                                  .onPurchaseAdded
+                                                  ?.call(purchase),
+                                        ),
+                                      );
+                                    }
+                                  },
+                                  child: Text(
+                                    LocaleKeys.duplicate.tr(),
+                                    style: textTheme.titleMedium?.copyWith(
+                                      color: kWhiteColor,
+                                      fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                 ),
+                              ),
 
-                                // Cancel button
+                              // Cancel button
+                              if (PermissionHelper.canCancelPurchase &&
+                                  (purchase.status.isCompleted ||
+                                      purchase.status.isActive))
                                 Expanded(
                                   child: ElevatedButton(
                                     style: kRedElevatedOutlinedButtonTheme,
@@ -763,10 +763,10 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                     ),
                                   ),
                                 ),
-                              ],
-                            ),
+                            ],
                           ),
                         ),
+                      ),
                     ],
                   );
                 },

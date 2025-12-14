@@ -262,11 +262,12 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     bool hasTime,
   ) {
     final Locale locale = Localizations.localeOf(context);
-    final String formattedDate = DateFormat.yMMMMd(
-      locale.toLanguageTag(),
-    ).format(selectedDateTime);
+    final String formattedDate = selectedDateTime.formatWithLatinDigits(
+      'yMMMMd',
+      locale.languageCode,
+    );
     final String formattedTime = hasTime
-        ? DateFormat.jm(locale.toLanguageTag()).format(selectedDateTime)
+        ? selectedDateTime.formatLocalizedTimeWithLatin(locale: locale)
         : '';
 
     CustomBottomSheet.show(
@@ -278,7 +279,11 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           const Spacer(),
-          const FaIcon(FontAwesomeIcons.solidCalendarPlus, size: 60, color: kPrimaryColor),
+          const FaIcon(
+            FontAwesomeIcons.solidCalendarPlus,
+            size: 60,
+            color: kPrimaryColor,
+          ),
 
           const Gap(20),
           Text(
@@ -581,7 +586,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                         bottom: 5.0,
                                       ),
                                       child: Text(
-                                        '${LocaleKeys.last_updated_at.tr()} ${lastUpdated.formatDateToTime(timeFormat: timeFormat)}',
+                                        '${LocaleKeys.last_updated_at.tr()} ${lastUpdated.formatDateToTimeWithLatinDigits(timeFormat: timeFormat, languageCode: languageCode)}',
                                         style: textTheme.bodyMedium?.copyWith(
                                           color: kGrayColor500,
                                         ),
@@ -1089,7 +1094,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                   // Date
                                   Text(
                                     firstReservation.startTime
-                                        .formatDateWithRelativeInfo(
+                                        .formatDateWithRelativeInfoLatin(
                                           dateFormat: dateFormat,
                                           languageCode: languageCode,
                                         ),

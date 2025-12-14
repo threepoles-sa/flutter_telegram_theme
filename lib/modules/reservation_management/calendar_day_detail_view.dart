@@ -160,7 +160,7 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            widget.selectedDay.formatDateWithRelativeInfo(
+                            widget.selectedDay.formatDateWithRelativeInfoLatin(
                               dateFormat: widget.dateFormat,
                               languageCode: languageCode,
                             ),
@@ -244,7 +244,7 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: <Widget>[
                               Text(
-                                DateFormat('EEE').format(date),
+                                date.formatWithLatinDigits('EEE', languageCode),
                                 style: textTheme.bodySmall?.copyWith(
                                   color: isSelected
                                       ? kWhiteColor

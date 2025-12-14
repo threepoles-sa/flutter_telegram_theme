@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/data/extensions/reservation_x.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 
@@ -33,10 +35,7 @@ class ReservationBlock extends StatelessWidget {
         decoration: BoxDecoration(
           color: statusColor,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: statusColor.withOpacity(0.5),
-            width: 2,
-          ),
+          border: Border.all(color: statusColor.withOpacity(0.5), width: 2),
           boxShadow: <BoxShadow>[
             BoxShadow(
               color: Colors.black.withOpacity(0.1),
@@ -60,7 +59,7 @@ class ReservationBlock extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              '${DateFormat(timeFormat).format(startTime)} - ${DateFormat(timeFormat).format(endTime)}',
+              '${startTime.formatDateToTimeWithLatinDigits(timeFormat: timeFormat, languageCode: context.languageCode)} - ${endTime.formatDateToTimeWithLatinDigits(timeFormat: timeFormat, languageCode: context.languageCode)}',
               style: textTheme.labelSmall?.copyWith(
                 color: Colors.white.withOpacity(0.9),
               ),

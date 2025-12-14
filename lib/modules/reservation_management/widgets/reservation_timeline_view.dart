@@ -1,7 +1,7 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_block.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -158,7 +158,10 @@ class ReservationTimelineView extends StatelessWidget {
                                   ),
                                   child: Center(
                                     child: Text(
-                                      DateFormat(timeFormat).format(time),
+                                      time.formatDateToTimeWithLatinDigits(
+                                        timeFormat: timeFormat,
+                                        languageCode: context.languageCode,
+                                      ),
                                       style: textTheme.bodySmall?.copyWith(
                                         color: kGrayColor500,
                                       ),
