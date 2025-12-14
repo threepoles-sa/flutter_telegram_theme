@@ -462,8 +462,6 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                                                     .read<NewPurchaseCubit>()
                                                     .state;
 
-                                            // Only set default payment method if not duplicating
-                                            if (widget.purchase == null) {
                                               // Set total cost to credit controller as a default value.
                                               final double totalCost =
                                                   state.cost;
@@ -475,7 +473,7 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
 
                                               creditController.text = totalCost
                                                   .toStringAsFixed(2);
-                                            }
+                                            
 
                                             animatedJumpToPage(2);
                                           },
