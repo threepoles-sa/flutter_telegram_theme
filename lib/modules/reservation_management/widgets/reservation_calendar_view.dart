@@ -223,6 +223,7 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
 
                             return Row(
                               key: _monthKeys[index],
+                              spacing: 12,
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: <Widget>[
@@ -231,7 +232,6 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
                                   AnimatedContainer(
                                     duration: const Duration(milliseconds: 300),
                                     curve: Curves.easeInOut,
-                                    margin: const EdgeInsets.only(right: 12),
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 12,
                                       vertical: 8,
@@ -371,7 +371,7 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
                           curve: Curves.easeInOut,
                           child: ElevatedButton.icon(
                             icon: const Icon(Icons.today, size: 16),
-                            label: Text(LocaleKeys.reset.tr()),
+                            label: Text(LocaleKeys.back.tr()),
                             style: ElevatedButton.styleFrom(
                               shadowColor: kPrimaryColor.withOpacity(0.4),
                               padding: const EdgeInsets.symmetric(
