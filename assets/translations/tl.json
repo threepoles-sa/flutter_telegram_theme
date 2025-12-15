@@ -1211,5 +1211,21 @@
   "calendar": "Kalendaryo",
   "list": "Listahan",
   "week": "Linggo",
-  "duplicate": "Kopyahin"
+  "duplicate": "Kopyahin",
+  "financial_summary": "Pangkalahatang Pananalapi",
+  "overview_of_key_metrics": "Pangkalahatang-ideya ng mga pangunahing sukatan",
+  "revenue": "Kita",
+  "clients": "Mga kliyente",
+  "today_sale": "Benta Ngayon",
+  "monthly_income": "Buwanang Kita",
+  "pending_payments": "Nakabinbing Bayad",
+  "after_expenses": "Pagkatapos ng gastos",
+  "this_month": "Buwan na ito",
+  "today_appointments": "Mga appointment ngayon",
+  "monthly_appointments": "Buwanang appointment",
+  "today_cancelled": "Kinansela Ngayon",
+  "monthly_cancelled": "Kinansela ngayong buwan",
+  "today_clients": "Mga kliyente ngayon",
+  "monthly_clients": "Buwanang kliyente",
+  "failed_to_load_data": "Nabigong i-load ang data"
 }

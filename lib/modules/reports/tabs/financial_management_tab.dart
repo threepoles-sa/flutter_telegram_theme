@@ -33,6 +33,15 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
   final ScrollController scrollController = ScrollController();
 
   @override
+  void initState() {
+    super.initState();
+    // Fetch financial summary when tab loads
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ReportsCubit>().fetchFinancialSummary();
+    });
+  }
+
+  @override
   void didUpdateWidget(covariant FinancialManagementTab oldWidget) {
     if (oldWidget.dateFormat != widget.dateFormat ||
         oldWidget.currency != widget.currency) {
@@ -135,6 +144,7 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
                   controller: scrollController,
                   slivers: <Widget>[
                     const HeaderLocator.sliver(clearExtent: false),
+                    // Financial Summary moved to its own tab
                     // Chart
                     SliverToBoxAdapter(
                       child: Padding(

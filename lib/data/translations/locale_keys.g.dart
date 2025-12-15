@@ -1234,5 +1234,21 @@ abstract class  LocaleKeys {
   static const list = 'list';
   static const week = 'week';
   static const duplicate = 'duplicate';
+  static const financial_summary = 'financial_summary';
+  static const overview_of_key_metrics = 'overview_of_key_metrics';
+  static const revenue = 'revenue';
+  static const clients = 'clients';
+  static const today_sale = 'today_sale';
+  static const monthly_income = 'monthly_income';
+  static const pending_payments = 'pending_payments';
+  static const after_expenses = 'after_expenses';
+  static const this_month = 'this_month';
+  static const today_appointments = 'today_appointments';
+  static const monthly_appointments = 'monthly_appointments';
+  static const today_cancelled = 'today_cancelled';
+  static const monthly_cancelled = 'monthly_cancelled';
+  static const today_clients = 'today_clients';
+  static const monthly_clients = 'monthly_clients';
+  static const failed_to_load_data = 'failed_to_load_data';
 
 }

@@ -1211,5 +1211,21 @@
   "calendar": "Kalendaryo",
   "list": "Listahan",
   "week": "Semana",
-  "duplicate": "Kopyaha"
+  "duplicate": "Kopyaha",
+  "financial_summary": "Pinansyal nga Buod",
+  "overview_of_key_metrics": "Tan-aw sa yawe nga mga sukod",
+  "revenue": "Kita",
+  "clients": "Mga kliyente",
+  "today_sale": "Baligya Karon",
+  "monthly_income": "Buwanang Kita",
+  "pending_payments": "Nagpaabut nga Bayad",
+  "after_expenses": "Human sa gasto",
+  "this_month": "Kining bulan",
+  "today_appointments": "Mga appointment karon",
+  "monthly_appointments": "Buwanang appointment",
+  "today_cancelled": "Gikansela Karon",
+  "monthly_cancelled": "Gikansela karong buwan",
+  "today_clients": "Mga kliyente karon",
+  "monthly_clients": "Buwanang kliyente",
+  "failed_to_load_data": "Napakyas sa pag-load sa data"
 }

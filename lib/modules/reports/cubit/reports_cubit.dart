@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/data/models/financial_summary.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
@@ -52,6 +53,37 @@ class ReportsCubit extends Cubit<ReportsState> {
   }
 
   void onTabChanged(int index) => emit(state.copyWith(tabIndex: index));
+
+  /// Fetch financial summary
+  Future<String?> fetchFinancialSummary() async {
+    emit(
+      state.copyWith(
+        financialSummaryStatus: RequestStatus.loading,
+        isFinancialSummaryUnauthorized: false,
+      ),
+    );
+
+    final Either<ApiException, FinancialSummary> result =
+        await _reportRepository.getFinancialSummary();
+
+    emit(
+      state.copyWith(
+        financialSummaryStatus: result.isLeft()
+            ? RequestStatus.failure
+            : RequestStatus.success,
+        financialSummary: result.fold((_) => null, (FinancialSummary s) => s),
+        isFinancialSummaryUnauthorized: result.fold(
+          _isUnauthorized,
+          (_) => false,
+        ),
+      ),
+    );
+
+    return result.fold(
+      (ApiException e) => _isUnauthorized(e) ? null : e.message,
+      (_) => null,
+    );
+  }
 
   /// Updating current showing tooltip index in purchases chart
   void updateShowingPurchaseTooltip(int index) =>

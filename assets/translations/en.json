@@ -1238,5 +1238,21 @@
   "calendar": "Calendar",
   "list": "List",
   "week": "Week",
-  "duplicate": "Duplicate"
+  "duplicate": "Duplicate",
+  "financial_summary": "Financial Summary",
+  "overview_of_key_metrics": "Overview of key metrics",
+  "revenue": "Revenue",
+  "clients": "Clients",
+  "today_sale": "Today Sale",
+  "monthly_income": "Monthly Income",
+  "pending_payments": "Pending Payments",
+  "after_expenses": "After expenses",
+  "this_month": "This month",
+  "today_appointments": "Today Appointments",
+  "monthly_appointments": "Monthly Appointments",
+  "today_cancelled": "Today Cancelled",
+  "monthly_cancelled": "Monthly Cancelled",
+  "today_clients": "Today Clients",
+  "monthly_clients": "Monthly Clients",
+  "failed_to_load_data": "Failed to load data"
 }

@@ -9,6 +9,11 @@ class ReportsState extends Equatable {
   final int showingPurchaseTooltip;
   final int showingProfitTooltip;
 
+  // Financial Summary
+  final FinancialSummary? financialSummary;
+  final RequestStatus financialSummaryStatus;
+  final bool isFinancialSummaryUnauthorized;
+
   // General Tab
   final FinancialReport? generalTabReport;
   final RequestStatus generalTabReportStatus;
@@ -42,6 +47,10 @@ class ReportsState extends Equatable {
     this.financialReport,
     this.showingPurchaseTooltip = -1,
     this.showingProfitTooltip = -1,
+    // Financial Summary
+    this.financialSummary,
+    this.financialSummaryStatus = RequestStatus.initial,
+    this.isFinancialSummaryUnauthorized = false,
     // General Tab
     required this.generalTabFilterData,
     this.generalTabReport,
@@ -74,6 +83,10 @@ class ReportsState extends Equatable {
     FinancialReport? financialReport,
     int? showingPurchaseTooltip,
     int? showingProfitTooltip,
+    // Financial Summary
+    FinancialSummary? financialSummary,
+    RequestStatus? financialSummaryStatus,
+    bool? isFinancialSummaryUnauthorized,
     // General Tab
     FinancialReport? generalTabReport,
     RequestStatus? generalTabReportStatus,
@@ -105,6 +118,12 @@ class ReportsState extends Equatable {
     showingPurchaseTooltip:
         showingPurchaseTooltip ?? this.showingPurchaseTooltip,
     showingProfitTooltip: showingProfitTooltip ?? this.showingProfitTooltip,
+    // Financial Summary
+    financialSummary: financialSummary ?? this.financialSummary,
+    financialSummaryStatus:
+        financialSummaryStatus ?? this.financialSummaryStatus,
+    isFinancialSummaryUnauthorized:
+        isFinancialSummaryUnauthorized ?? this.isFinancialSummaryUnauthorized,
     // General Tab
     generalTabReport: generalTabReport ?? this.generalTabReport,
     generalTabReportStatus:
@@ -231,6 +250,10 @@ class ReportsState extends Equatable {
     financialReport,
     showingPurchaseTooltip,
     showingProfitTooltip,
+    // Financial Summary
+    financialSummary,
+    financialSummaryStatus,
+    isFinancialSummaryUnauthorized,
     // General Tab
     generalTabReport,
     generalTabReportStatus,

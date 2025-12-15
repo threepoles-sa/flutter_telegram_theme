@@ -1211,5 +1211,21 @@
   "calendar": "Calendrier",
   "list": "Liste",
   "week": "Semaine",
-  "duplicate": "Dupliquer"
+  "duplicate": "Dupliquer",
+  "financial_summary": "Résumé financier",
+  "overview_of_key_metrics": "Aperçu des indicateurs clés",
+  "revenue": "Revenus",
+  "clients": "Clients",
+  "today_sale": "Ventes aujourd'hui",
+  "monthly_income": "Revenu mensuel",
+  "pending_payments": "Paiements en attente",
+  "after_expenses": "Après dépenses",
+  "this_month": "Ce mois-ci",
+  "today_appointments": "Rendez-vous aujourd'hui",
+  "monthly_appointments": "Rendez-vous ce mois-ci",
+  "today_cancelled": "Annulations aujourd'hui",
+  "monthly_cancelled": "Annulations ce mois-ci",
+  "today_clients": "Clients aujourd'hui",
+  "monthly_clients": "Clients ce mois-ci",
+  "failed_to_load_data": "Échec du chargement des données"
 }

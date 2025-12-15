@@ -9,6 +9,7 @@ import 'package:event_tracker/helper/event_sender.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -17,6 +18,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/financial_summary.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
@@ -31,6 +33,7 @@ import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/widgets/custom_tooltip.dart';
 import 'package:sharik_app_core/widgets/empty_data_widget.dart';
@@ -45,6 +48,9 @@ import 'package:world_countries/world_countries.dart';
 part 'tabs/financial_management_tab.dart';
 part 'tabs/general_reports_tab.dart';
 part 'tabs/purchases_tab.dart';
+part 'tabs/financial_summary_tab.dart';
+part 'widgets/financial_summary_view.dart';
+part 'widgets/financial_stat_card.dart';
 
 @RoutePage()
 class ReportsView extends StatefulWidget {
@@ -62,21 +68,19 @@ class _ReportsViewState extends State<ReportsView>
       ? GetIt.I<EventSender>()
       : null;
   // User can only view own reports if they don't have viewAllAppointments permission
-  late final bool isForSpecialist = !PermissionHelper.hasAnyPermission(
-    [
-      PermissionKey.viewSalonRevenue,
-      PermissionKey.viewTeamReports,
-    ]
-  );
+  late final bool isForSpecialist = !PermissionHelper.hasAnyPermission([
+    PermissionKey.viewSalonRevenue,
+    PermissionKey.viewTeamReports,
+  ]);
 
   late TabController tabController;
-  int _lastVisibleTabCount = 3;
+  int _lastVisibleTabCount = 4;
 
   @override
   void initState() {
     super.initState();
-    // Initialize with 3 tabs, will be recreated when data loads
-    tabController = TabController(length: 3, vsync: this);
+    // Initialize with 4 tabs, will be recreated when data loads
+    tabController = TabController(length: 4, vsync: this);
   }
 
   void _updateTabControllerIfNeeded(ReportsState state) {
@@ -95,15 +99,64 @@ class _ReportsViewState extends State<ReportsView>
 
   int _getVisibleTabCount(ReportsState state) {
     int count = 0;
-    if (state.isGeneralTabVisible) count++;
-    if (state.isPurchasesTabVisible) count++;
-    if (state.isFinancialTabVisible) count++;
+    if (state.isGeneralTabVisible) {
+      count++;
+    }
+    if (state.isPurchasesTabVisible) {
+      count++;
+    }
+    if (state.isFinancialTabVisible) {
+      count++;
+    }
+
+    // Financial Summary tab visibility
+    bool isFinancialSummaryVisible() {
+      if (state.financialSummaryStatus == RequestStatus.initial ||
+          state.financialSummaryStatus.isLoading)
+        return true;
+      if (state.isFinancialSummaryUnauthorized) {
+        return false;
+      }
+      if (state.financialSummaryStatus.isFailure &&
+          state.financialSummary == null)
+        return false;
+      return true;
+    }
+
+    if (isFinancialSummaryVisible()) {
+      count++;
+    }
     return count;
   }
 
   List<Tab> _buildVisibleTabs(ReportsState state) {
     final List<Tab> tabs = <Tab>[];
 
+    // Financial Summary tab first
+    final bool isFinancialSummaryVisible =
+        state.financialSummaryStatus == RequestStatus.initial ||
+        state.financialSummaryStatus.isLoading ||
+        (!state.isFinancialSummaryUnauthorized &&
+            !(state.financialSummaryStatus.isFailure &&
+                state.financialSummary == null));
+
+    if (isFinancialSummaryVisible) {
+      tabs.add(
+        Tab(
+          child: Center(
+            child: Text(
+              LocaleKeys.summary.tr(),
+              overflow: TextOverflow.ellipsis,
+              softWrap: true,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Other tabs
     if (state.isGeneralTabVisible) {
       tabs.add(
         Tab(
@@ -164,6 +217,30 @@ class _ReportsViewState extends State<ReportsView>
     TextDirection textDirection,
   ) {
     final List<Widget> views = <Widget>[];
+
+    // Financial Summary view first if visible
+    final bool isFinancialSummaryVisible =
+        state.financialSummaryStatus == RequestStatus.initial ||
+        state.financialSummaryStatus.isLoading ||
+        (!state.isFinancialSummaryUnauthorized &&
+            !(state.financialSummaryStatus.isFailure &&
+                state.financialSummary == null));
+
+    if (isFinancialSummaryVisible) {
+      views.add(
+        Padding(
+          padding: horizontalPadding,
+          child: FinancialSummaryTab(
+            dateFormat: dateFormat,
+            currency: currency,
+            chartsTextStyle: chartsTextStyle,
+            textDirection: textDirection,
+            eventTags: _eventTags,
+            eventSender: _eventSender,
+          ),
+        ),
+      );
+    }
 
     if (state.isGeneralTabVisible) {
       views.add(
