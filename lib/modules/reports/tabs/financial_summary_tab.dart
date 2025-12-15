@@ -47,9 +47,57 @@ class _FinancialSummaryTabState extends State<FinancialSummaryTab>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+
+    final TextTheme textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: FinancialSummaryView(currency: widget.currency),
+      child: EasyRefresh.builder(
+        key: const ValueKey('list_view_refresh'),
+        refreshOnStart: false,
+        resetAfterRefresh: true,
+        callRefreshOverOffset: 50,
+        scrollBehaviorBuilder: (ScrollPhysics? physics) =>
+            const BouncingScrollBehavior(),
+        header: ClassicHeader(
+          position: IndicatorPosition.locator,
+          showMessage: false,
+          safeArea: true,
+          clamping: false,
+          spacing: 0,
+          triggerOffset: 24,
+          textBuilder:
+              (BuildContext context, IndicatorState state, String text) =>
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(
+                      text,
+                      style: textTheme.titleMedium?.copyWith(
+                        color: kDarkWhiteColor500,
+                      ),
+                    ),
+                  ),
+          dragText: LocaleKeys.pull_to_refresh.tr(),
+          armedText: LocaleKeys.drop_to_refresh.tr(),
+          readyText: LocaleKeys.refreshing.tr(),
+          processingText: LocaleKeys.refreshing.tr(),
+          processedText: LocaleKeys.refreshed_successfully.tr(),
+          failedText: LocaleKeys.failed_refreshed.tr(),
+          noMoreText: LocaleKeys.no_more_data.tr(),
+          messageText: LocaleKeys.loading.tr(),
+        ),
+        onRefresh: () async {
+          try {
+            await context.read<ReportsCubit>().fetchFinancialSummary();
+          } catch (_) {
+            // ignore: avoid_print
+          }
+        },
+        childBuilder: (BuildContext context, ScrollPhysics physics) =>
+            FinancialSummaryView(
+              currency: widget.currency,
+              scrollPhysics: physics,
+            ),
+      ),
     );
   }
 }

@@ -99,23 +99,33 @@ class _ReportsViewState extends State<ReportsView>
 
   int _getVisibleTabCount(ReportsState state) {
     int count = 0;
-    if (state.isGeneralTabVisible) count++;
-    if (state.isPurchasesTabVisible) count++;
-    if (state.isFinancialTabVisible) count++;
+    if (state.isGeneralTabVisible) {
+      count++;
+    }
+    if (state.isPurchasesTabVisible) {
+      count++;
+    }
+    if (state.isFinancialTabVisible) {
+      count++;
+    }
 
     // Financial Summary tab visibility
     bool isFinancialSummaryVisible() {
       if (state.financialSummaryStatus == RequestStatus.initial ||
           state.financialSummaryStatus.isLoading)
         return true;
-      if (state.isFinancialSummaryUnauthorized) return false;
+      if (state.isFinancialSummaryUnauthorized) {
+        return false;
+      }
       if (state.financialSummaryStatus.isFailure &&
           state.financialSummary == null)
         return false;
       return true;
     }
 
-    if (isFinancialSummaryVisible()) count++;
+    if (isFinancialSummaryVisible()) {
+      count++;
+    }
     return count;
   }
 
@@ -135,7 +145,7 @@ class _ReportsViewState extends State<ReportsView>
         Tab(
           child: Center(
             child: Text(
-              LocaleKeys.financial_summary.tr(),
+              LocaleKeys.summary.tr(),
               overflow: TextOverflow.ellipsis,
               softWrap: true,
               maxLines: 2,

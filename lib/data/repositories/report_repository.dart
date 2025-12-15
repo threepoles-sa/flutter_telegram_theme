@@ -24,26 +24,8 @@ class ReportRepository extends AbstractRepository {
   /// Get financial summary dashboard statistics
   Future<Either<ApiException, FinancialSummary>> getFinancialSummary() async {
     try {
-      return const Right<ApiException, FinancialSummary>(
-        FinancialSummary(
-          todayAppointments: 25,
-          todaySale: 1250.50,
-          monthlyIncome: 30000.75,
-          netIncome: 15000.25,
-          todayTotalClients: 20,
-          monthlyTotalClients: 450,
-          todayCancelledAppointments: 2,
-          monthlyCancelledAppointments: 15,
-          todayTotalAppointments: 27,
-          monthlyTotalAppointments: 500,
-          todayPendingAmount: 300.00,
-          monthlyPendingAmount: 1200.00,
-        ),
-      );
-
-      final Response<dynamic> response = await apiBaseHelper.post(
+      final Response<dynamic> response = await apiBaseHelper.get(
         endpoint: Endpoints.financialSummary,
-        body: <String, dynamic>{'salon_id': salonId, 'user_id': userId},
       );
 
       if (response.isSuccessful && response.data != null) {

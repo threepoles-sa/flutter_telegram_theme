@@ -1,10 +1,22 @@
 part of '../reports_view.dart';
 
 /// Financial summary widget with animated stat cards
-class FinancialSummaryView extends StatelessWidget {
+class FinancialSummaryView extends StatefulWidget {
   final String currency;
+  final ScrollPhysics? scrollPhysics;
 
-  const FinancialSummaryView({required this.currency, super.key});
+  const FinancialSummaryView({
+    required this.currency,
+    this.scrollPhysics,
+    super.key,
+  });
+
+  @override
+  State<FinancialSummaryView> createState() => _FinancialSummaryViewState();
+}
+
+class _FinancialSummaryViewState extends State<FinancialSummaryView> {
+  bool _hasLoadedOnce = false;
 
   @override
   Widget build(BuildContext context) {
@@ -13,7 +25,6 @@ class FinancialSummaryView extends StatelessWidget {
       fontWeight: FontWeight.bold,
       color: kBlackColor,
     );
-
     return BlocBuilder<ReportsCubit, ReportsState>(
       builder: (BuildContext context, ReportsState state) {
         final bool isLoading =
@@ -21,93 +32,137 @@ class FinancialSummaryView extends StatelessWidget {
             state.financialSummaryStatus == RequestStatus.initial;
         final FinancialSummary? summary = state.financialSummary;
 
-        if (isLoading) {
-          return _buildLoadingSkeleton(context);
+        // animate only on the very first successful load
+        final bool animate = !_hasLoadedOnce && summary != null;
+        if (summary != null) {
+          _hasLoadedOnce = true;
         }
 
-        if (state.financialSummaryStatus.isFailure && summary == null) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                FaIcon(
-                  FontAwesomeIcons.chartLine,
-                  size: 64,
-                  color: kGrayColor.withOpacity(0.3),
-                ),
-                const Gap(16),
-                Text(
-                  LocaleKeys.failed_to_load_data.tr(),
-                  style: textTheme.bodyLarge?.copyWith(color: kGrayColor500),
-                ),
-              ],
-            ),
-          );
-        }
-
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(0, 16, 10, 30),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              // Header
-              Row(
-                spacing: 16,
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, 16, 10, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: <Color>[
-                          kPrimaryColor,
-                          kPrimaryColor.withOpacity(0.7),
-                        ],
+                  // Header (always visible)
+                  Row(
+                    spacing: 16,
+                    children: <Widget>[
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: <Color>[
+                              kPrimaryColor,
+                              kPrimaryColor.withOpacity(0.7),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: kPrimaryColor.withOpacity(0.3),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: const FaIcon(
+                          FontAwesomeIcons.chartLine,
+                          color: kWhiteColor,
+                          size: 24,
+                        ),
                       ),
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: <BoxShadow>[
-                        BoxShadow(
-                          color: kPrimaryColor.withOpacity(0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: const FaIcon(
-                      FontAwesomeIcons.chartLine,
-                      color: kWhiteColor,
-                      size: 24,
-                    ),
-                  ),
 
-                  Expanded(
-                    child: Column(
-                      spacing: 4,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          LocaleKeys.financial_summary.tr(),
-                          style: textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                      Expanded(
+                        child: Column(
+                          spacing: 4,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              LocaleKeys.financial_summary.tr(),
+                              style: textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
 
-                        Text(
-                          LocaleKeys.overview_of_key_metrics.tr(),
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: kGrayColor500,
-                          ),
+                            Text(
+                              LocaleKeys.overview_of_key_metrics.tr(),
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: kGrayColor500,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
+                  const Gap(24),
                 ],
               ),
-              const Gap(24),
+            ),
 
-              // Build sections dynamically based on available data
-              ..._buildSections(context, summary, currency, valueStyle),
-            ],
-          ),
+            // Financial summary content
+            Expanded(
+              child: CustomScrollView(
+                physics: widget.scrollPhysics,
+                slivers: <Widget>[
+                  const HeaderLocator.sliver(),
+
+                  if (isLoading)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+                        child: _buildLoadingSkeletonContent(context),
+                      ),
+                    )
+                  else if (state.financialSummaryStatus.isFailure &&
+                      summary == null)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              FaIcon(
+                                FontAwesomeIcons.chartLine,
+                                size: 64,
+                                color: kGrayColor.withOpacity(0.3),
+                              ),
+                              const Gap(16),
+                              Text(
+                                LocaleKeys.failed_to_load_data.tr(),
+                                style: textTheme.bodyLarge?.copyWith(
+                                  color: kGrayColor500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: _buildSections(
+                            context,
+                            summary,
+                            widget.currency,
+                            valueStyle,
+                            animate: animate,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         );
       },
     );
@@ -117,8 +172,9 @@ class FinancialSummaryView extends StatelessWidget {
     BuildContext context,
     FinancialSummary? summary,
     String currency,
-    TextStyle? valueStyle,
-  ) {
+    TextStyle? valueStyle, {
+    bool animate = false,
+  }) {
     final List<Widget> sections = <Widget>[];
     int cardDelay = 0;
 
@@ -136,7 +192,7 @@ class FinancialSummaryView extends StatelessWidget {
           ),
           icon: FontAwesomeIcons.cashRegister,
           color: kGreenColor,
-          delay: cardDelay++ * 100,
+          delay: animate ? cardDelay++ * 100 : 0,
         ),
       );
     }
@@ -152,7 +208,7 @@ class FinancialSummaryView extends StatelessWidget {
           ),
           icon: FontAwesomeIcons.sackDollar,
           color: kGreenColor,
-          delay: cardDelay++ * 100,
+          delay: animate ? cardDelay++ * 100 : 0,
         ),
       );
     }
@@ -168,8 +224,25 @@ class FinancialSummaryView extends StatelessWidget {
           ),
           icon: FontAwesomeIcons.scaleBalanced,
           color: const Color(0xFF059669),
-          delay: cardDelay++ * 100,
+          delay: animate ? cardDelay++ * 100 : 0,
           subtitle: LocaleKeys.after_expenses.tr(),
+        ),
+      );
+    }
+    if (summary?.todayPendingAmount != null) {
+      revenueCards.add(
+        FinancialStatCard(
+          title: LocaleKeys.pending_payments.tr(),
+          value: '',
+          valueWidget: MoneyText(
+            currency: currency,
+            value: summary!.todayPendingAmount!,
+            valueStyle: valueStyle,
+          ),
+          icon: FontAwesomeIcons.clockRotateLeft,
+          color: kOrangeColor,
+          delay: animate ? cardDelay++ * 100 : 0,
+          subtitle: LocaleKeys.today.tr(),
         ),
       );
     }
@@ -185,7 +258,7 @@ class FinancialSummaryView extends StatelessWidget {
           ),
           icon: FontAwesomeIcons.clockRotateLeft,
           color: kOrangeColor,
-          delay: cardDelay++ * 100,
+          delay: animate ? cardDelay++ * 100 : 0,
           subtitle: LocaleKeys.this_month.tr(),
         ),
       );
@@ -214,7 +287,7 @@ class FinancialSummaryView extends StatelessWidget {
           value: '${summary!.todayAppointments}',
           icon: FontAwesomeIcons.calendarDay,
           color: kPrimaryColor,
-          delay: cardDelay++ * 100,
+          delay: animate ? cardDelay++ * 100 : 0,
         ),
       );
     }
@@ -353,35 +426,32 @@ class FinancialSummaryView extends StatelessWidget {
         },
       );
 
-  Widget _buildLoadingSkeleton(BuildContext context) => Skeletonizer(
+  Widget _buildLoadingSkeletonContent(BuildContext context) => Skeletonizer(
     enabled: true,
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Container(
-            height: 80,
-            decoration: BoxDecoration(
-              color: kWhiteColor,
-              borderRadius: BorderRadius.circular(12),
-            ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Container(
+          height: 80,
+          decoration: BoxDecoration(
+            color: kWhiteColor,
+            borderRadius: BorderRadius.circular(12),
           ),
-          const Gap(24),
-          _buildGrid(
-            context,
-            List<Widget>.generate(
-              12,
-              (int index) => Container(
-                decoration: BoxDecoration(
-                  color: kWhiteColor,
-                  borderRadius: BorderRadius.circular(16),
-                ),
+        ),
+        const Gap(24),
+        _buildGrid(
+          context,
+          List<Widget>.generate(
+            12,
+            (int index) => Container(
+              decoration: BoxDecoration(
+                color: kWhiteColor,
+                borderRadius: BorderRadius.circular(16),
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }

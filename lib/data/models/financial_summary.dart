@@ -30,23 +30,93 @@ class FinancialSummary extends Equatable {
     this.monthlyPendingAmount,
   });
 
-  factory FinancialSummary.fromJson(
-    Map<String, dynamic> json,
-  ) => FinancialSummary(
-    todayAppointments: json['today_appointments'] as int?,
-    todaySale: (json['today_sale'] as num?)?.toDouble(),
-    monthlyIncome: (json['monthly_income'] as num?)?.toDouble(),
-    netIncome: (json['net_income'] as num?)?.toDouble(),
-    todayTotalClients: json['today_total_clients'] as int?,
-    monthlyTotalClients: json['monthly_total_clients'] as int?,
-    todayCancelledAppointments: json['today_cancelled_appointments'] as int?,
-    monthlyCancelledAppointments:
-        json['monthly_cancelled_appointments'] as int?,
-    todayTotalAppointments: json['today_total_appointments'] as int?,
-    monthlyTotalAppointments: json['monthly_total_appointments'] as int?,
-    todayPendingAmount: (json['today_pending_amount'] as num?)?.toDouble(),
-    monthlyPendingAmount: (json['monthly_pending_amount'] as num?)?.toDouble(),
-  );
+  factory FinancialSummary.fromJson(Map<String, dynamic> json) =>
+      FinancialSummary(
+        todayAppointments: _pickInt(json, <String>[
+          'today_appointments',
+          'today_appointments_count',
+        ]),
+        todaySale: _pickDouble(json, <String>['today_sale', 'today_income']),
+        monthlyIncome: _pickDouble(json, <String>[
+          'monthly_income',
+          'current_month_income',
+        ]),
+        netIncome: _pickDouble(json, <String>[
+          'net_income',
+          'current_month_net_income',
+        ]),
+        todayTotalClients: _pickInt(json, <String>[
+          'today_total_clients',
+          'today_distinct_customers',
+        ]),
+        monthlyTotalClients: _pickInt(json, <String>[
+          'monthly_total_clients',
+          'current_month_distinct_customers',
+        ]),
+        todayCancelledAppointments: _pickInt(json, <String>[
+          'today_cancelled_appointments',
+          'today_cancelled_appointments',
+        ]),
+        monthlyCancelledAppointments: _pickInt(json, <String>[
+          'monthly_cancelled_appointments',
+          'current_month_cancelled_appointments',
+        ]),
+        todayTotalAppointments: _pickInt(json, <String>[
+          'today_total_appointments',
+          'today_appointments_count',
+        ]),
+        monthlyTotalAppointments: _pickInt(json, <String>[
+          'monthly_total_appointments',
+          'current_month_appointments_count',
+        ]),
+        todayPendingAmount: _pickDouble(json, <String>[
+          'today_pending_amount',
+          'today_pending_income',
+        ]),
+        monthlyPendingAmount: _pickDouble(json, <String>[
+          'monthly_pending_amount',
+          'monthly_pending_income',
+        ]),
+      );
+
+  static int? _pickInt(Map<String, dynamic> json, List<String> keys) {
+    for (final String k in keys) {
+      if (json.containsKey(k)) {
+        final dynamic v = json[k];
+        if (v is int) {
+          return v;
+        }
+        if (v is String) {
+          return int.tryParse(v);
+        }
+        if (v is num) {
+          return v.toInt();
+        }
+      }
+    }
+    return null;
+  }
+
+  static double? _pickDouble(Map<String, dynamic> json, List<String> keys) {
+    for (final String k in keys) {
+      if (json.containsKey(k)) {
+        final dynamic v = json[k];
+        if (v is double) {
+          return v;
+        }
+        if (v is int) {
+          return v.toDouble();
+        }
+        if (v is String) {
+          return double.tryParse(v);
+        }
+        if (v is num) {
+          return v.toDouble();
+        }
+      }
+    }
+    return null;
+  }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
     'today_appointments': todayAppointments,
