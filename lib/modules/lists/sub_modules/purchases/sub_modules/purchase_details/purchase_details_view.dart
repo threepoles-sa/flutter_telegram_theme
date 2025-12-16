@@ -37,7 +37,6 @@ import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 import 'package:world_countries/world_countries.dart';
 import 'package:salon_template/helper/permission_helper.dart';
-import 'package:sharik_app_core/data/models/permission.dart';
 
 @RoutePage()
 class PurchaseDetailsView extends StatefulWidget {
@@ -156,7 +155,8 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                   final String beneficiaryName = beneficiary.name;
                   final String beneficiaryPhoneNumber =
                       beneficiary.fullPhoneNumber.formatPhoneNumber;
-                  final dynamic beneficiaryImagePath = beneficiary.imgUrl ?? '';
+
+                  final String? beneficiaryImagePath = beneficiary.imgUrl;
 
                   // badge variables
                   Color badgeColor = kLightGreenColor;
@@ -203,10 +203,10 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                       radius: 34,
                                       backgroundColor: kWhiteColor200,
                                       backgroundImage:
-                                          beneficiaryImagePath is ImageProvider
-                                          ? beneficiaryImagePath
+                                          beneficiaryImagePath.isBlank
+                                          ? kPersonPlaceholder.image
                                           : CachedNetworkImageProvider(
-                                              beneficiaryImagePath,
+                                              beneficiaryImagePath ?? '',
                                             ),
                                     ),
                                   ),
