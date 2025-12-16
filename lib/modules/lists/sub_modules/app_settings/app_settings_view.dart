@@ -11,6 +11,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
 import 'package:salon_template/widgets/language_selector_dropdown.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
@@ -168,7 +169,10 @@ class _AppSettingsViewState extends State<AppSettingsView> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.app_settings.tr())),
+        appBar: AppBar(
+          title: Text(LocaleKeys.app_settings.tr()),
+          leading: NavigationHelper.buildBackButton(context),
+        ),
         body: BlocProvider<AppSettingsCubit>(
           create: (BuildContext context) => AppSettingsCubit(
             salon: salon,

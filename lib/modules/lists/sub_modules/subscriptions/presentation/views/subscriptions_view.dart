@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/cubit/subscriptions_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/subscriptions_body.dart';
 
@@ -15,7 +16,10 @@ class SubscriptionsView extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     decoration: kLinearGradientDecoration,
     child: Scaffold(
-      appBar: AppBar(title: Text(LocaleKeys.subscriptions_record.tr())),
+      appBar: AppBar(
+        title: Text(LocaleKeys.subscriptions_record.tr()),
+        leading: NavigationHelper.buildBackButton(context),
+      ),
       body: BlocProvider<SubscriptionsCubit>(
         create: (BuildContext context) => SubscriptionsCubit(),
         child: const SubscriptionsBody(),

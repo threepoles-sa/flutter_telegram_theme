@@ -8,6 +8,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/setup_salon/cubit/setup_salon_cubit.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
@@ -109,7 +110,10 @@ class SetupSalonView extends StatelessWidget {
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.complete_your_data.tr())),
+        appBar: AppBar(
+          title: Text(LocaleKeys.complete_your_data.tr()),
+          leading: NavigationHelper.buildBackButton(context),
+        ),
         body: BlocProvider<SetupSalonCubit>(
           create: (BuildContext context) {
             final Salon? salon = appServices.salon;

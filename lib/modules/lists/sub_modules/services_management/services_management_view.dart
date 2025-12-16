@@ -19,6 +19,7 @@ import 'package:salon_template/data/extensions/services_package_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
@@ -274,6 +275,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
         child: Scaffold(
           appBar: AppBar(
             title: Text(LocaleKeys.services_and_packages.tr()),
+            leading: NavigationHelper.buildBackButton(context),
             bottom: PreferredSize(
               preferredSize: tabBar(0, isRtl).preferredSize,
               child:

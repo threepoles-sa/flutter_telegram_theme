@@ -17,6 +17,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/cubit/specialists_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -79,7 +80,10 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.team.tr())),
+        appBar: AppBar(
+          title: Text(LocaleKeys.team.tr()),
+          leading: NavigationHelper.buildBackButton(context),
+        ),
         body: MultiBlocProvider(
           providers: <SingleChildWidget>[
             BlocProvider<SpecialistsManagementCubit>(

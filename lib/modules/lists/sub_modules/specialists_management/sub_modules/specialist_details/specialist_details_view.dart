@@ -24,6 +24,7 @@ import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/ope
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/widgets/specialist_working_hours_card.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/cubit/specialist_details_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -331,7 +332,10 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.team_member_details.tr())),
+        appBar: AppBar(
+          title: Text(LocaleKeys.team_member_details.tr()),
+          leading: NavigationHelper.buildBackButton(context),
+        ),
         body: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
             BlocProvider<SpecialistDetailsCubit>(
