@@ -676,8 +676,6 @@ class _InvoiceDataState extends State<InvoiceData>
                                         .toLowerCase();
                                 input = input.toLowerCase();
 
-                                logger.i('Supplier suggestion: $suggestion');
-
                                 return namePattern.contains(input) ||
                                     phoneNumberPattern.contains(input);
                               },

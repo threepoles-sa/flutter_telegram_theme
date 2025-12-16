@@ -4,8 +4,8 @@
             "enabled": true,
             "data": {
                 "super-admin": {
-                    "icon": "0xf0533",
-                    "color": "#9C27B0",
+                    "icon": "0xf05ae",
+                    "color": "#7C78E6",
                     "labels": {
                         "en": "Salon Owner",
                         "ar": "مالك الصالون",
@@ -26,8 +26,8 @@
                     }
                 },
                 "specialist": {
-                    "icon": "0xe14e",
-                    "color": "#2196F3",
+                    "icon": "0xe191",
+                    "color": "#AFD3CE",
                     "labels": {
                         "en": "Specialist",
                         "ar": "أخصائي",
@@ -48,8 +48,8 @@
                     }
                 },
                 "admin": {
-                    "icon": "0xf06dd",
-                    "color": "#FF5722",
+                    "icon": "0xe61f",
+                    "color": "#3A7BD5",
                     "labels": {
                         "en": "Supervisor",
                         "ar": "مشرف",
@@ -70,8 +70,8 @@
                     }
                 },
                 "appointment-manager": {
-                    "icon": "0xe614",
-                    "color": "#4CAF50",
+                    "icon": "0xe23f",
+                    "color": "#FF9526",
                     "labels": {
                         "en": "Appointments Manager",
                         "ar": "مدير المواعيد",
@@ -93,7 +93,7 @@
                 },
                 "appointments-manager": {
                     "icon": "0xe614",
-                    "color": "#4CAF50",
+                    "color": "#FF9526",
                     "labels": {
                         "en": "Appointments Manager",
                         "ar": "مدير المواعيد",
@@ -114,8 +114,8 @@
                     }
                 },
                 "purchases-manager": {
-                    "icon": "0xf37d",
-                    "color": "#FF9800",
+                    "icon": "0xe59a",
+                    "color": "#2BC761",
                     "labels": {
                         "en": "Purchases Manager",
                         "ar": "مدير المشتريات",

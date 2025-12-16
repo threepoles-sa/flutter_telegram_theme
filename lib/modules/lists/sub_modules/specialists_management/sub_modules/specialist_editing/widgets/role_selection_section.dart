@@ -294,6 +294,7 @@ class _RoleCard extends StatelessWidget {
                   : null,
             ),
             child: Row(
+              spacing: 16,
               children: <Widget>[
                 // Icon
                 _RoleIcon(
@@ -301,7 +302,6 @@ class _RoleCard extends StatelessWidget {
                   isSelected: isSelected,
                   role: role,
                 ),
-                const Gap(16),
 
                 // Title and description
                 Expanded(
