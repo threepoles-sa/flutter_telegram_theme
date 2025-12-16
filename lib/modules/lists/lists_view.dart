@@ -29,6 +29,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
+import 'package:salon_template/widgets/role_chips.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
@@ -37,7 +38,6 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
-import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -199,10 +199,6 @@ class ListsView extends StatelessWidget {
               builder: (BuildContext context, ListsState state) {
                 final User user = state.user;
                 final Salon salon = state.salon;
-                final List<UserRole> userRoles = user.roles;
-                final UserRole? userRole = userRoles.isNotEmpty
-                    ? userRoles.first
-                    : null;
                 final SubscriptionRecord? subscriptionRecord =
                     salon.subscription;
 
@@ -238,42 +234,7 @@ class ListsView extends StatelessWidget {
 
                             // User role
                             // Role display — reactive if AvailableRolesCubit is registered
-                            BlocBuilder<
-                              AvailableRolesCubit,
-                              AvailableRolesState
-                            >(
-                              builder:
-                                  (BuildContext ctx, AvailableRolesState st) {
-                                    final UserRole? roleDef = ctx
-                                        .read<AvailableRolesCubit>()
-                                        .getRoleByName(userRole?.value ?? '');
-                                    return Row(
-                                      spacing: 4,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: <Widget>[
-                                        Icon(
-                                          roleDef?.icon ?? userRole?.icon,
-                                          size: 16,
-                                          color: theme.primaryColor,
-                                        ),
-                                        Text(
-                                          roleDef?.name != null
-                                              ? roleDef!.name.tr()
-                                              : (userRole?.value ==
-                                                        'super-admin'
-                                                    ? LocaleKeys.owner.tr()
-                                                    : (userRole?.name.tr() ??
-                                                          '')),
-                                          style: textTheme.bodyMedium?.copyWith(
-                                            fontWeight: FontWeight.w500,
-                                            color: kDarkWhiteColor400,
-                                          ),
-                                        ),
-                                      ],
-                                    );
-                                  },
-                            ),
+                            RoleChips(roles: user.roles),
                           ],
                         ),
                       ),

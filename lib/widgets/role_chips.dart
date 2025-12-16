@@ -1,6 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -34,16 +33,22 @@ class RoleChips extends StatelessWidget {
       );
     }
 
-    final AvailableRolesCubit? availableRolesCubit = GetIt.I.isRegistered<AvailableRolesCubit>()
+    final AvailableRolesCubit? availableRolesCubit =
+        GetIt.I.isRegistered<AvailableRolesCubit>()
         ? GetIt.I<AvailableRolesCubit>()
         : null;
 
     final List<Widget> roleChips = roles.map((UserRole role) {
+      final UserRole? matchedRole = availableRolesCubit?.getRoleByName(
+        role.value,
+      );
       final String roleName =
-          availableRolesCubit?.getRoleByName(role.value)?.name ??
-          (role.value == 'admin'
-              ? LocaleKeys.supervisor.tr()
-              : LocaleKeys.specialist.tr());
+          matchedRole?.name ??
+          (role.isAdmin
+              ? LocaleKeys.owner.tr()
+              : role.isSpecialist
+              ? LocaleKeys.specialist.tr()
+              : LocaleKeys.supervisor.tr());
 
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
