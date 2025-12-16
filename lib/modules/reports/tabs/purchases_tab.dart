@@ -624,11 +624,9 @@ class _MostPurchasingSpecialistsCard extends StatelessWidget {
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        subtitle: Text(
-                          specialist.role.name.tr(),
-                          style: textTheme.bodyLarge?.copyWith(
-                            color: kDarkWhiteColor400,
-                          ),
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 4.0),
+                          child: RoleChips(roles: specialist.roles),
                         ),
                       ),
                       body: Column(children: specialistRows),

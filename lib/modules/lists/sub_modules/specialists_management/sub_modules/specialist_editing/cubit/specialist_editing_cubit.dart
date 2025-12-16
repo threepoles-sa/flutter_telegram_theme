@@ -30,7 +30,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
   }) : super(
          SpecialistEditingState(
            specialist: specialist,
-           selectedRole: _getUserRole(specialist),
+           selectedRoles: _getUserRoles(specialist),
            national: specialist?.nationality,
            email: specialist?.email,
            averageServiceTime: specialist?.aveTime,
@@ -42,7 +42,42 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
          ),
        );
 
-  static UserRole? _getUserRole(User? specialist) => specialist?.role;
+  static List<UserRole> _getUserRoles(User? specialist) =>
+      specialist?.roles ?? <UserRole>[];
+
+  static bool _rolesEqual(List<UserRole> roles1, List<UserRole> roles2) {
+    if (roles1.length != roles2.length) {
+      return false;
+    }
+    final Set<String> values1 = roles1.map((r) => r.value).toSet();
+    final Set<String> values2 = roles2.map((r) => r.value).toSet();
+    return values1.difference(values2).isEmpty &&
+        values2.difference(values1).isEmpty;
+  }
+
+  void onChangeRole(UserRole? role) {
+    if (role == null) {
+      return;
+    }
+
+    final List<UserRole> currentRoles = List<UserRole>.from(
+      state.selectedRoles,
+    );
+
+    if (currentRoles.any((r) => r.value == role.value)) {
+      // Prevent removing the last role - user must have at least one role
+      if (currentRoles.length <= 1) {
+        return;
+      }
+      // Remove role if already selected
+      currentRoles.removeWhere((r) => r.value == role.value);
+    } else {
+      // Add role if not selected
+      currentRoles.add(role);
+    }
+
+    emit(state.copyWith(selectedRoles: currentRoles));
+  }
 
   void setName(String? name) {
     final String? input = name?.trim(); // Trim input
@@ -123,10 +158,6 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
   void imageChanged(PlatformFile? image) =>
       emit(state.copyWith(image: image, requestStatus: RequestStatus.ready));
 
-  void changeRole(UserRole role) => emit(
-    state.copyWith(selectedRole: role, requestStatus: RequestStatus.ready),
-  );
-
   void onChangeNationality(String value) =>
       emit(state.copyWith(national: value, requestStatus: RequestStatus.ready));
 
@@ -185,11 +216,12 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
               ),
             ),
 
-        // Update role if changed
-        if (state.selectedRole != null && state.selectedRole != specialist.role)
+        // Update roles if changed
+        if (state.selectedRoles.isNotEmpty &&
+            !_rolesEqual(state.selectedRoles, specialist.roles))
           _userRepository.setUserRole(
             userId: specialist.id ?? '',
-            role: state.selectedRole!.value,
+            roles: state.selectedRoles,
           ),
       ]).then(
         (List<Object?> value) => result?.fold(

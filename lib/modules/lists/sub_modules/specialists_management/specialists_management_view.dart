@@ -19,8 +19,8 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/cubit/specialists_management_cubit.dart';
-import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/role_chips.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -297,53 +297,9 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                                     style:
                                                         textTheme.titleMedium,
                                                   ),
-                                                  subTitle1:
-                                                      BlocBuilder<
-                                                        AvailableRolesCubit,
-                                                        AvailableRolesState
-                                                      >(
-                                                        builder:
-                                                            (
-                                                              BuildContext
-                                                              context,
-                                                              AvailableRolesState
-                                                              state,
-                                                            ) {
-                                                              final roleName =
-                                                                  context
-                                                                      .read<
-                                                                        AvailableRolesCubit
-                                                                      >()
-                                                                      .getRoleByName(
-                                                                        specialist
-                                                                            .role
-                                                                            .value,
-                                                                      )
-                                                                      ?.name ??
-                                                                  (specialist
-                                                                              .role
-                                                                              .value ==
-                                                                          'admin'
-                                                                      ? LocaleKeys
-                                                                            .supervisor
-                                                                            .tr()
-                                                                      : LocaleKeys
-                                                                            .specialist
-                                                                            .tr());
-                                                              return Text(
-                                                                roleName,
-                                                                style: textTheme
-                                                                    .titleMedium
-                                                                    ?.copyWith(
-                                                                      color:
-                                                                          kDarkWhiteColor500,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w400,
-                                                                    ),
-                                                              );
-                                                            },
-                                                      ),
+                                                  subTitle1: RoleChips(
+                                                    roles: specialist.roles,
+                                                  ),
                                                   trailing:
                                                       BlocBuilder<
                                                         SpecialistsManagementCubit,
@@ -439,7 +395,9 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                                     ),
                                                   ),
                                                 ),
-                                                specialist.role.value == 'admin'
+                                                specialist.roles.any(
+                                                      (r) => r.value == 'admin',
+                                                    )
                                                     ? PositionedDirectional(
                                                         start: 25,
                                                         top: -8,

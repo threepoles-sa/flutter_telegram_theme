@@ -256,7 +256,9 @@ class NewReservationMainLayout extends StatelessWidget {
     // Show specialist selector when creation isn't restricted to the creating user.
     // Parts cannot import libraries, so this relies on the parent library
     // (`new_reservation_view.dart`) to import `PermissionHelper`.
-    if (PermissionHelper.hasPermission(PermissionKey.createAppointmentForAllUsers))
+    if (PermissionHelper.hasPermission(
+      PermissionKey.createAppointmentForAllUsers,
+    ))
       Padding(
         padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
         child: InfoCard(
@@ -1017,8 +1019,9 @@ class NewReservationMainLayout extends StatelessWidget {
                                           isTablet:
                                               context.mediaQuery.size.width >
                                               768,
-                                          isNotSpecialist:
-                                              user.role.isNotSpecialist,
+                                          isNotSpecialist: !user.roles.any(
+                                            (r) => r.isSpecialist,
+                                          ),
                                         );
                                       },
                                     ),
@@ -1057,15 +1060,15 @@ class NewReservationMainLayout extends StatelessWidget {
                                           isTablet:
                                               context.mediaQuery.size.width >
                                               768,
-                                          isNotSpecialist:
-                                              user.role.isNotSpecialist,
+                                          isNotSpecialist: !user.roles.any(
+                                            (r) => r.isSpecialist,
+                                          ),
                                         );
                                       },
                                     ),
                                   );
                                   return;
                                 }
-                                
 
                                 // Update reservation status to completed
                                 context
@@ -1160,8 +1163,9 @@ class NewReservationMainLayout extends StatelessWidget {
                                           isTablet:
                                               context.mediaQuery.size.width >
                                               768,
-                                          isNotSpecialist:
-                                              user.role.isNotSpecialist,
+                                          isNotSpecialist: !user.roles.any(
+                                            (r) => r.isSpecialist,
+                                          ),
                                         );
                                       },
                                     ),

@@ -35,7 +35,6 @@ import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
@@ -1097,7 +1096,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
       return;
     }
 
-    if (state.selectedRole == null) {
+    if (state.selectedRoles.isEmpty) {
       CustomSnackBar.error(
         context,
         message: LocaleKeys.please_select_a_role_for_member.tr(),
@@ -1173,7 +1172,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                 phoneNumber: phoneController.text,
                 aveTime: serviceTimeController.text,
                 nationality: state.national,
-                role: state.selectedRole ?? UserRole.specialist,
+                roles: state.selectedRoles,
                 email: emailController.text,
               ),
             )

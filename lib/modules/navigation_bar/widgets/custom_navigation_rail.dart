@@ -233,7 +233,9 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
       ];
 
   Widget _buildProfileIcon({required bool isSelected}) {
-    final String? imageUrl = user.role.isAdmin ? salon.imagePath : user.imgUrl;
+    final String? imageUrl = user.roles.any((r) => r.isAdmin)
+        ? salon.imagePath
+        : user.imgUrl;
 
     final bool hasImage = imageUrl?.isNotEmpty ?? false;
 

@@ -25,6 +25,7 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/reservation_details/cubit/reservation_details_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -34,6 +35,7 @@ import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/invoice_download_button.dart';
 import 'package:salon_template/widgets/payment_retry_bottom_sheet.dart';
+import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -45,7 +47,6 @@ import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
@@ -54,7 +55,6 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
-import 'package:salon_template/helper/permission_helper.dart';
 
 @RoutePage()
 class ReservationDetailsView extends StatefulWidget {
@@ -804,11 +804,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                       color: kBlackColor,
                                     ),
                                   ),
-                                  subtitle: Text(
-                                    state.specialist!.role.name,
-                                    style: textTheme.titleMedium!.copyWith(
-                                      color: kDarkWhiteColor400,
-                                      fontWeight: FontWeight.w400,
+                                  subtitle: Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 8),
+                                    child: RoleChips(
+                                      roles: state.specialist!.roles,
                                     ),
                                   ),
                                 ),

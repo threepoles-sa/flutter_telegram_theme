@@ -58,7 +58,7 @@ class _AppSettingsViewState extends State<AppSettingsView> {
 
   late final User user = appServices.user!;
 
-  late final bool isUserSpecialist = !user.role.isAdmin;
+  late final bool isUserSpecialist = !user.roles.any((r) => r.isAdmin);
 
   late final TextEditingController taxPercentageController =
       TextEditingController(text: (salonSettings.tax * 100).toString());

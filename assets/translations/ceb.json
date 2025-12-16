@@ -77,6 +77,7 @@
   "select_role_for_team_member": "Pagpili og angay nga papel alang niining miyembro sa team",
   "please_select_a_role_for_member": "Palihug pili-a ang papel para sa miyembro",
   "role_updated_successfully": "Ang papel gi-update nga malampuson",
+  "at_least_one_role_required": "Kinahanglan ang user adunay labing menos usa ka papel",
   "search": "Pangita",
   "select": "Pilia",
   "signup": "Mag-sign up",

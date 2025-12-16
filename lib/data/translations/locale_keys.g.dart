@@ -82,6 +82,7 @@ abstract class  LocaleKeys {
   static const select_role_for_team_member = 'select_role_for_team_member';
   static const please_select_a_role_for_member = 'please_select_a_role_for_member';
   static const role_updated_successfully = 'role_updated_successfully';
+  static const at_least_one_role_required = 'at_least_one_role_required';
   static const search = 'search';
   static const select = 'select';
   static const signup = 'signup';

@@ -77,6 +77,7 @@
   "select_role_for_team_member": "Select the appropriate role for this team member",
   "please_select_a_role_for_member": "Please select a role for the member",
   "role_updated_successfully": "Role updated successfully",
+  "at_least_one_role_required": "User must have at least one role",
   "search": "Search",
   "select": "Select",
   "signup": "Sign up",

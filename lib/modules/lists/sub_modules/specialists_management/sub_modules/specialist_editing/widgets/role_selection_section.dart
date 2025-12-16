@@ -48,7 +48,7 @@ class RoleSelectionSection extends StatelessWidget {
         buildWhen:
             (SpecialistEditingState previous, SpecialistEditingState current) =>
                 previous.requestStatus != current.requestStatus ||
-                previous.selectedRole != current.selectedRole,
+                previous.selectedRoles != current.selectedRoles,
         builder: (BuildContext context, SpecialistEditingState state) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -81,7 +81,7 @@ class RoleSelectionSection extends StatelessWidget {
 
                 return _RoleCardsList(
                   availableRoles: availableRoles,
-                  selectedRole: state.selectedRole,
+                  selectedRoles: state.selectedRoles,
                   isLoading: state.requestStatus.isLoading,
                   textTheme: textTheme,
                 );
@@ -205,23 +205,25 @@ class _RoleErrorMessage extends StatelessWidget {
 class _RoleCardsList extends StatelessWidget {
   const _RoleCardsList({
     required this.availableRoles,
-    this.selectedRole,
+    required this.selectedRoles,
     required this.isLoading,
     required this.textTheme,
   });
 
   final List<UserRole> availableRoles;
-  final UserRole? selectedRole;
+  final List<UserRole> selectedRoles;
   final bool isLoading;
   final TextTheme textTheme;
 
   @override
   Widget build(BuildContext context) => Column(
     children: availableRoles.map((UserRole role) {
-      final bool isSelected = selectedRole == role;
+      final bool isSelected = selectedRoles.any((r) => r.value == role.value);
+      final bool isLastSelectedRole = isSelected && selectedRoles.length == 1;
       return _RoleCard(
         role: role,
         isSelected: isSelected,
+        isLastSelectedRole: isLastSelectedRole,
         isLoading: isLoading,
         textTheme: textTheme,
       );
@@ -234,12 +236,14 @@ class _RoleCard extends StatelessWidget {
   const _RoleCard({
     required this.role,
     required this.isSelected,
+    required this.isLastSelectedRole,
     required this.isLoading,
     required this.textTheme,
   });
 
   final UserRole role;
   final bool isSelected;
+  final bool isLastSelectedRole;
   final bool isLoading;
   final TextTheme textTheme;
 
@@ -257,16 +261,18 @@ class _RoleCard extends StatelessWidget {
         duration: kFastAnimationDuration,
         curve: Curves.easeInOut,
         margin: const EdgeInsets.only(bottom: 12.0),
-        child: InkWell(
-          onTap: isLoading
-              ? null
-              : () {
-                  PremiumHelper.wrapMethodWithPremium(() {
-                    context.read<SpecialistEditingCubit>().changeRole(role);
-                  }, context: context);
-                },
-          borderRadius: BorderRadius.circular(12),
-          child: AnimatedContainer(
+        child: Opacity(
+          opacity: isLastSelectedRole ? 0.6 : 1.0,
+          child: InkWell(
+            onTap: (isLoading || isLastSelectedRole)
+                ? null
+                : () {
+                    PremiumHelper.wrapMethodWithPremium(() {
+                      context.read<SpecialistEditingCubit>().onChangeRole(role);
+                    }, context: context);
+                  },
+            borderRadius: BorderRadius.circular(12),
+            child: AnimatedContainer(
             duration: kFastAnimationDuration,
             curve: Curves.easeInOut,
             padding: const EdgeInsets.all(16),
@@ -282,7 +288,7 @@ class _RoleCard extends StatelessWidget {
               boxShadow: isSelected
                   ? <BoxShadow>[
                       BoxShadow(
-                        color: kPrimaryColor.withOpacity(0.2),
+                        color: kPrimaryColor.withOpacity(0.15),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -316,6 +322,7 @@ class _RoleCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 

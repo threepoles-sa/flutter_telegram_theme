@@ -382,7 +382,13 @@ class ReportRepository extends AbstractRepository {
                 id: dataMap['id']?.toString(),
                 name: dataMap['name']?.toString() ?? '',
                 imgUrl: dataMap['img']?.toString(),
-                role: UserRole.from(dataMap['role']?.toString() ?? ''),
+                roles:
+                    (dataMap['roles'] as List<dynamic>?)
+                        ?.map((r) => UserRole.from(r.toString()))
+                        .toList() ??
+                    (dataMap['role'] != null
+                        ? [UserRole.from(dataMap['role'].toString())]
+                        : <UserRole>[]),
               ),
               totalPurchases: double.tryParse(
                 dataMap['total_amount'].toString(),
@@ -570,7 +576,13 @@ class ReportRepository extends AbstractRepository {
                 id: dataMap['id']?.toString(),
                 name: dataMap['name']?.toString() ?? '',
                 imgUrl: dataMap['img']?.toString(),
-                role: UserRole.from(dataMap['role']?.toString() ?? ''),
+                roles:
+                    (dataMap['roles'] as List<dynamic>?)
+                        ?.map((r) => UserRole.from(r.toString()))
+                        .toList() ??
+                    (dataMap['role'] != null
+                        ? [UserRole.from(dataMap['role'].toString())]
+                        : <UserRole>[]),
               ),
               totalIncome: double.tryParse(dataMap['salon_income'].toString()),
               totalIncentives: double.tryParse(

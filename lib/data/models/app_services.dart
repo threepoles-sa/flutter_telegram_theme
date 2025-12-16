@@ -203,7 +203,7 @@ class AppServicesImplementation extends AppServices {
   bool get isAbleToCompleteSetupProcess =>
       !isSalonComplete &&
       _salon?.status == SalonStatus.active &&
-      user?.role.isAdmin == true;
+      user?.roles.any((r) => r.isAdmin) == true;
 
   @override
   void updateSetupProgress({

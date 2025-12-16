@@ -624,7 +624,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                         previous.user != current.user ||
                         previous.requestStatus != current.requestStatus,
                 builder: (BuildContext context, AccountInformationState state) {
-                  final bool isUserSpecialist = !state.user.role.isAdmin;
+                  final bool isUserSpecialist = !state.user.roles.any(
+                    (r) => r.isAdmin,
+                  );
 
                   // Show loading indicator while data is being fetched
                   if (state.requestStatus.isLoading &&

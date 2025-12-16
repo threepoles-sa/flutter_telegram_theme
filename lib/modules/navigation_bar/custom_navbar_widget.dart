@@ -263,7 +263,11 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                                       try {
                                         roleDef = ctx
                                             .read<AvailableRolesCubit>()
-                                            .getRoleByName(user.role.value);
+                                            .getRoleByName(
+                                              user.roles.isNotEmpty
+                                                  ? user.roles.first.value
+                                                  : '',
+                                            );
                                       } catch (_) {
                                         // AvailableRolesCubit not available in context
                                       }
@@ -272,7 +276,10 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                                           ? kEmptyWidget
                                           : Center(
                                               child: Icon(
-                                                roleDef?.icon ?? user.role.icon,
+                                                roleDef?.icon ??
+                                                    (user.roles.isNotEmpty
+                                                        ? user.roles.first.icon
+                                                        : null),
                                                 size: 10,
                                                 color: theme.primaryColor,
                                               ),

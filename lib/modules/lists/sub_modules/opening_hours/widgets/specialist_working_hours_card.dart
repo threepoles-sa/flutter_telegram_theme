@@ -13,6 +13,7 @@ import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:salon_template/widgets/role_chips.dart';
 
 /// A card widget for displaying and editing specialist working hours.
 /// Uses a similar UI pattern to ReservationCard with gradient borders.
@@ -239,6 +240,7 @@ class _SpecialistWorkingHoursCardState
       // Specialist info
       Expanded(
         child: Column(
+          spacing: 2,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
@@ -248,11 +250,8 @@ class _SpecialistWorkingHoursCardState
               ),
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 2),
-            Text(
-              widget.specialist.role.name.tr(),
-              style: textTheme.bodySmall?.copyWith(color: kDarkWhiteColor500),
-            ),
+            
+            RoleChips(roles: widget.specialist.roles),
           ],
         ),
       ),

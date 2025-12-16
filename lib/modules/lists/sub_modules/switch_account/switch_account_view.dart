@@ -389,7 +389,11 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                             MainAxisAlignment.center,
                                         children: (() {
                                           final UserRole? roleDef = rolesCubit
-                                              .getRoleByName(user.role.value);
+                                              .getRoleByName(
+                                                user.roles.isNotEmpty
+                                                    ? user.roles.first.value
+                                                    : '',
+                                              );
 
                                           final Color resolvedColor =
                                               kBlackColor;
@@ -402,14 +406,22 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                                     color: resolvedColor,
                                                   )
                                                 : Icon(
-                                                    user.role.icon ??
+                                                    (user.roles.isNotEmpty
+                                                            ? user
+                                                                  .roles
+                                                                  .first
+                                                                  .icon
+                                                            : null) ??
                                                         Icons.person,
                                                     size: 20,
                                                     color: resolvedColor,
                                                   ),
 
                                             Text(
-                                              roleDef?.name ?? user.role.name,
+                                              roleDef?.name ??
+                                                  (user.roles.isNotEmpty
+                                                      ? user.roles.first.name
+                                                      : ''),
                                               style: textTheme.bodyMedium
                                                   ?.copyWith(
                                                     color: resolvedColor,

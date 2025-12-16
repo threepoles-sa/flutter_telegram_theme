@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dotted_border/dotted_border.dart';
@@ -8,7 +7,6 @@ import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -448,14 +446,17 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                       rolesState.hasRoles
                                                       ? rolesState.roles
                                                       : <UserRole>[
-                                                          const UserRole(value: 'specialist', name: 'specialist'),
+                                                          const UserRole(
+                                                            value: 'specialist',
+                                                            name: 'specialist',
+                                                          ),
                                                         ];
 
                                                   return RoleTabSelector(
                                                     availableRoles:
                                                         availableRoles,
-                                                    currentRole:
-                                                        state.specialist.role,
+                                                    currentRoles:
+                                                        state.specialist.roles,
                                                     onSpecialistUpdated: widget
                                                         .onSpecialistUpdated,
                                                     isFunctionActionAccessible:
@@ -970,205 +971,209 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                         kVerticalSpace,
 
                         // Incentives & Deductions history
-                        if( PermissionHelper.hasPermission(
+                        if (PermissionHelper.hasPermission(
                           PermissionKey.viewTeamIncentivesDeductions,
                         ))
-                        InfoCard(
-                          title: Text(
-                            LocaleKeys.bonuses_or_deductions.tr(),
-                            style: infoTitleStyle,
-                          ),
-                          // contentPadding: EdgeInsets.zero,
-                          body: BlocBuilder<SpecialistDetailsCubit, SpecialistDetailsState>(
-                            buildWhen:
-                                (
-                                  SpecialistDetailsState previous,
-                                  SpecialistDetailsState current,
-                                ) =>
-                                    previous.queryIncentives !=
-                                        current.queryIncentives ||
-                                    previous.moduleStatus !=
-                                        current.moduleStatus,
-                            builder: (BuildContext context, SpecialistDetailsState state) {
-                              final List<Incentive> incentives =
-                                  state.queryIncentives?.data.toList() ??
-                                  <Incentive>[];
-                              return Column(
-                                children: <Widget>[
-                                  if (state.queryIncentives == null &&
-                                      state.moduleStatus.isLoading)
-                                    ...List<Widget>.generate(
-                                      5,
-                                      (int index) => IncentiveCard(
-                                        key: ValueKey<String>(index.toString()),
-                                        incentive: DummyData.incentives.first,
-                                        currency: currency,
-                                        dateFormat: dateFormat,
-                                        trailing: null,
-                                        isShimmer: true,
-                                      ),
-                                    )
-                                  else if (incentives.isEmpty) ...<Widget>[
-                                    // Incentive asset image
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 16.0,
-                                      ),
-                                      child: Image.asset(
-                                        AppStrings.contractChangesImage,
-                                        height: 100,
-                                        width: 100,
-                                      ),
-                                    ),
-
-                                    // No incentives & deductions history
-                                    Text(
-                                      LocaleKeys
-                                          .no_incentives_or_deductions_until_now
-                                          .tr(),
-                                      style: emptyListTextStyle,
-                                      textAlign: TextAlign.center,
-                                    ),
-
-                                    // No incentives & deductions history description
-                                    Text(
-                                      LocaleKeys
-                                          .no_incentives_or_discounts_have_been_added_yet
-                                          .tr(),
-                                      style: emptyListDescriptionTextStyle,
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    kVerticalSpace,
-                                  ] else
-                                    ...incentives.map(
-                                      (Incentive incentive) => IncentiveCard(
-                                        key: ValueKey<String>(
-                                          incentive.id ?? '',
+                          InfoCard(
+                            title: Text(
+                              LocaleKeys.bonuses_or_deductions.tr(),
+                              style: infoTitleStyle,
+                            ),
+                            // contentPadding: EdgeInsets.zero,
+                            body: BlocBuilder<SpecialistDetailsCubit, SpecialistDetailsState>(
+                              buildWhen:
+                                  (
+                                    SpecialistDetailsState previous,
+                                    SpecialistDetailsState current,
+                                  ) =>
+                                      previous.queryIncentives !=
+                                          current.queryIncentives ||
+                                      previous.moduleStatus !=
+                                          current.moduleStatus,
+                              builder: (BuildContext context, SpecialistDetailsState state) {
+                                final List<Incentive> incentives =
+                                    state.queryIncentives?.data.toList() ??
+                                    <Incentive>[];
+                                return Column(
+                                  children: <Widget>[
+                                    if (state.queryIncentives == null &&
+                                        state.moduleStatus.isLoading)
+                                      ...List<Widget>.generate(
+                                        5,
+                                        (int index) => IncentiveCard(
+                                          key: ValueKey<String>(
+                                            index.toString(),
+                                          ),
+                                          incentive: DummyData.incentives.first,
+                                          currency: currency,
+                                          dateFormat: dateFormat,
+                                          trailing: null,
+                                          isShimmer: true,
                                         ),
-                                        incentive: incentive,
-                                        currency: currency,
-                                        dateFormat: dateFormat,
-                                        trailing:
-                                            isActive &&
-                                                PermissionHelper.hasPermission(
-                                                  PermissionKey
-                                                      .manageTeamIncentivesDeductions,
-                                                ) &&
-                                                !incentive.isCancelled
-                                            ? GestureDetector(
-                                                behavior:
-                                                    HitTestBehavior.opaque,
-                                                onTap: () {
-                                                  _showDeleteIncentiveConfirmation(
-                                                    context: context,
-                                                    incentive: incentive,
-                                                    textTheme: textTheme,
-                                                    elevatedButtonStyle:
-                                                        elevatedButtonStyle,
-                                                  );
-                                                },
-                                                child: const Icon(
-                                                  Icons.delete_outline,
-                                                  color: kRedColor,
-                                                ),
-                                              )
-                                            : null,
+                                      )
+                                    else if (incentives.isEmpty) ...<Widget>[
+                                      // Incentive asset image
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 16.0,
+                                        ),
+                                        child: Image.asset(
+                                          AppStrings.contractChangesImage,
+                                          height: 100,
+                                          width: 100,
+                                        ),
                                       ),
-                                    ),
 
-                                  // Add incentive or deduction button
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 14),
-                                    child:
-                                        isActive &&
-                                            PermissionHelper.hasPermission(
-                                              PermissionKey
-                                                  .manageTeamIncentivesDeductions,
-                                            )
-                                        ? GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () async {
-                                              if (!isFunctionActionAccessible()) {
-                                                return;
-                                              }
-                                              await appRouter.push(
-                                                NewIncentiveRoute(
-                                                  specialistId:
-                                                      state.specialist.id ?? '',
-                                                  onIncentiveAdded:
-                                                      (
-                                                        Incentive? incentive,
-                                                      ) => incentive != null
-                                                      ? context
-                                                            .read<
-                                                              SpecialistDetailsCubit
-                                                            >()
-                                                            .addIncentive(
-                                                              incentive,
-                                                            )
-                                                      : null,
-                                                ),
-                                              );
-                                            },
-                                            child: DottedBorder(
-                                              // borderType: BorderType.RRect,
-                                              // radius: const Radius.circular(
-                                              //   kRadius,
-                                              // ),
-                                              // dashPattern: const <double>[
-                                              //   8,
-                                              //   10,
-                                              // ],
-                                              // color: kPrimaryColor,
-                                              options:
-                                                  const RectDottedBorderOptions(
-                                                    strokeWidth: 1,
-                                                    color: kDarkGreenColor,
-                                                    dashPattern: <double>[
-                                                      8,
-                                                      10,
+                                      // No incentives & deductions history
+                                      Text(
+                                        LocaleKeys
+                                            .no_incentives_or_deductions_until_now
+                                            .tr(),
+                                        style: emptyListTextStyle,
+                                        textAlign: TextAlign.center,
+                                      ),
+
+                                      // No incentives & deductions history description
+                                      Text(
+                                        LocaleKeys
+                                            .no_incentives_or_discounts_have_been_added_yet
+                                            .tr(),
+                                        style: emptyListDescriptionTextStyle,
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      kVerticalSpace,
+                                    ] else
+                                      ...incentives.map(
+                                        (Incentive incentive) => IncentiveCard(
+                                          key: ValueKey<String>(
+                                            incentive.id ?? '',
+                                          ),
+                                          incentive: incentive,
+                                          currency: currency,
+                                          dateFormat: dateFormat,
+                                          trailing:
+                                              isActive &&
+                                                  PermissionHelper.hasPermission(
+                                                    PermissionKey
+                                                        .manageTeamIncentivesDeductions,
+                                                  ) &&
+                                                  !incentive.isCancelled
+                                              ? GestureDetector(
+                                                  behavior:
+                                                      HitTestBehavior.opaque,
+                                                  onTap: () {
+                                                    _showDeleteIncentiveConfirmation(
+                                                      context: context,
+                                                      incentive: incentive,
+                                                      textTheme: textTheme,
+                                                      elevatedButtonStyle:
+                                                          elevatedButtonStyle,
+                                                    );
+                                                  },
+                                                  child: const Icon(
+                                                    Icons.delete_outline,
+                                                    color: kRedColor,
+                                                  ),
+                                                )
+                                              : null,
+                                        ),
+                                      ),
+
+                                    // Add incentive or deduction button
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 14),
+                                      child:
+                                          isActive &&
+                                              PermissionHelper.hasPermission(
+                                                PermissionKey
+                                                    .manageTeamIncentivesDeductions,
+                                              )
+                                          ? GestureDetector(
+                                              behavior: HitTestBehavior.opaque,
+                                              onTap: () async {
+                                                if (!isFunctionActionAccessible()) {
+                                                  return;
+                                                }
+                                                await appRouter.push(
+                                                  NewIncentiveRoute(
+                                                    specialistId:
+                                                        state.specialist.id ??
+                                                        '',
+                                                    onIncentiveAdded:
+                                                        (
+                                                          Incentive? incentive,
+                                                        ) => incentive != null
+                                                        ? context
+                                                              .read<
+                                                                SpecialistDetailsCubit
+                                                              >()
+                                                              .addIncentive(
+                                                                incentive,
+                                                              )
+                                                        : null,
+                                                  ),
+                                                );
+                                              },
+                                              child: DottedBorder(
+                                                // borderType: BorderType.RRect,
+                                                // radius: const Radius.circular(
+                                                //   kRadius,
+                                                // ),
+                                                // dashPattern: const <double>[
+                                                //   8,
+                                                //   10,
+                                                // ],
+                                                // color: kPrimaryColor,
+                                                options:
+                                                    const RectDottedBorderOptions(
+                                                      strokeWidth: 1,
+                                                      color: kDarkGreenColor,
+                                                      dashPattern: <double>[
+                                                        8,
+                                                        10,
+                                                      ],
+                                                    ),
+                                                child: SizedBox(
+                                                  width: double.maxFinite,
+                                                  height: 60,
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .center,
+                                                    children: <Widget>[
+                                                      const Icon(
+                                                        Icons.add,
+                                                        color: kDarkGreenColor,
+                                                      ),
+                                                      Padding(
+                                                        padding:
+                                                            const EdgeInsetsDirectional.only(
+                                                              start: 12,
+                                                            ),
+                                                        child: Text(
+                                                          LocaleKeys
+                                                              .add_incentive_or_deduction
+                                                              .tr(),
+                                                          style: textTheme
+                                                              .titleLarge
+                                                              ?.copyWith(
+                                                                color:
+                                                                    kDarkGreenColor,
+                                                              ),
+                                                        ),
+                                                      ),
                                                     ],
                                                   ),
-                                              child: SizedBox(
-                                                width: double.maxFinite,
-                                                height: 60,
-                                                child: Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  children: <Widget>[
-                                                    const Icon(
-                                                      Icons.add,
-                                                      color: kDarkGreenColor,
-                                                    ),
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsetsDirectional.only(
-                                                            start: 12,
-                                                          ),
-                                                      child: Text(
-                                                        LocaleKeys
-                                                            .add_incentive_or_deduction
-                                                            .tr(),
-                                                        style: textTheme
-                                                            .titleLarge
-                                                            ?.copyWith(
-                                                              color:
-                                                                  kDarkGreenColor,
-                                                            ),
-                                                      ),
-                                                    ),
-                                                  ],
                                                 ),
                                               ),
-                                            ),
-                                          )
-                                        : kEmptyWidget,
-                                  ),
-                                ],
-                              );
-                            },
-                          ).withPremiumOverlay(),
-                        ),
+                                            )
+                                          : kEmptyWidget,
+                                    ),
+                                  ],
+                                );
+                              },
+                            ).withPremiumOverlay(),
+                          ),
                         kVerticalSpace,
 
                         // Contract changes history
