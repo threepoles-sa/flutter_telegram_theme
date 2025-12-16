@@ -30,11 +30,12 @@ class PermissionHelper {
 
     // Role-based gating (optional): if caller provided role constraints,
     // enforce them in addition to the permission check.
-    final UserRole? role = user.role;
-    if (hasRoles != null && (role == null || !hasRoles.contains(role))) {
+    final List<UserRole> userRoles = user.roles;
+    if (hasRoles != null && !userRoles.any((role) => hasRoles.contains(role))) {
       return false;
     }
-    if (notHasRoles != null && role != null && notHasRoles.contains(role)) {
+    if (notHasRoles != null &&
+        userRoles.any((role) => notHasRoles.contains(role))) {
       return false;
     }
 
@@ -189,13 +190,15 @@ class PermissionHelper {
   }
 
   /// Check if user is admin (has full access)
-  static bool get isAdmin => currentUser?.role.isAdmin ?? false;
+  static bool get isAdmin => currentUser?.roles.any((r) => r.isAdmin) ?? false;
 
   /// Check if user is specialist
-  static bool get isSpecialist => currentUser?.role.isSpecialist ?? false;
+  static bool get isSpecialist =>
+      currentUser?.roles.any((r) => r.isSpecialist) ?? false;
 
   /// Check if user is supervisor
-  static bool get isSupervisor => currentUser?.role.isSupervisor ?? false;
+  static bool get isSupervisor =>
+      currentUser?.roles.any((r) => r.isSupervisor) ?? false;
 
   /// Show permission denied dialog
   static void _showPermissionDeniedDialog(

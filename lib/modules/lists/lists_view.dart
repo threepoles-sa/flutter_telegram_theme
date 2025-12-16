@@ -199,7 +199,10 @@ class ListsView extends StatelessWidget {
               builder: (BuildContext context, ListsState state) {
                 final User user = state.user;
                 final Salon salon = state.salon;
-                final UserRole userRole = user.role;
+                final List<UserRole> userRoles = user.roles;
+                final UserRole? userRole = userRoles.isNotEmpty
+                    ? userRoles.first
+                    : null;
                 final SubscriptionRecord? subscriptionRecord =
                     salon.subscription;
 
@@ -243,23 +246,25 @@ class ListsView extends StatelessWidget {
                                   (BuildContext ctx, AvailableRolesState st) {
                                     final UserRole? roleDef = ctx
                                         .read<AvailableRolesCubit>()
-                                        .getRoleByName(user.role.value);
+                                        .getRoleByName(userRole?.value ?? '');
                                     return Row(
                                       spacing: 4,
                                       crossAxisAlignment:
                                           CrossAxisAlignment.center,
                                       children: <Widget>[
                                         Icon(
-                                          roleDef?.icon ?? user.role.icon,
+                                          roleDef?.icon ?? userRole?.icon,
                                           size: 16,
                                           color: theme.primaryColor,
                                         ),
                                         Text(
                                           roleDef?.name != null
                                               ? roleDef!.name.tr()
-                                              : (userRole.value == 'super-admin'
+                                              : (userRole?.value ==
+                                                        'super-admin'
                                                     ? LocaleKeys.owner.tr()
-                                                    : userRole.name.tr()),
+                                                    : (userRole?.name.tr() ??
+                                                          '')),
                                           style: textTheme.bodyMedium?.copyWith(
                                             fontWeight: FontWeight.w500,
                                             color: kDarkWhiteColor400,

@@ -815,7 +815,10 @@ class FilterSection extends StatelessWidget {
                         return;
                       }
                       final List<User> specialists = state.specialists
-                          .where((User specialist) => !specialist.role.isAdmin)
+                          .where(
+                            (User specialist) =>
+                                !specialist.roles.any((r) => r.isAdmin),
+                          )
                           .toList();
                       List<String> selectedSpecialistsIds = filterData
                           .specialistsIds

@@ -77,6 +77,7 @@
   "select_role_for_team_member": "Bu ekip üyesi için uygun rolü seçin",
   "please_select_a_role_for_member": "Lütfen üye için bir rol seçin",
   "role_updated_successfully": "Rol başarıyla güncellendi",
+  "at_least_one_role_required": "Kullanıcının en az bir rolü olmalıdır",
   "search": "Ara",
   "select": "Seç",
   "signup": "Kaydol",

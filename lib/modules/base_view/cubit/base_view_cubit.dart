@@ -41,7 +41,7 @@ class BaseViewCubit extends Cubit<BaseViewState> {
 
       if (GetIt.I.isRegistered<AppServices>()) {
         final AppServices appServices = GetIt.I<AppServices>();
-        if (appServices.user?.role.isAdmin ?? false) {
+        if (appServices.user?.roles.any((r) => r.isAdmin) ?? false) {
           // Check if the salon setup is incomplete
           if (appServices.isAbleToCompleteSetupProcess) {
             int setupProgress = 0;
@@ -217,7 +217,8 @@ class BaseViewCubit extends Cubit<BaseViewState> {
   }
 
   /// Temporarily suppress showing the exit confirmation dialog.
-  void setSuppressExitConfirmation(bool suppress) => safeEmit(state.copyWith(suppressExitConfirmation: suppress));
+  void setSuppressExitConfirmation(bool suppress) =>
+      safeEmit(state.copyWith(suppressExitConfirmation: suppress));
 
   @override
   Future<void> close() {

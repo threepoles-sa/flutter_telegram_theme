@@ -5,7 +5,7 @@ class SpecialistEditingState extends Equatable {
   final RequestStatus requestStatus;
   final String? national;
   final String? currentFocusNode;
-  final UserRole? selectedRole;
+  final List<UserRole> selectedRoles;
   final User? specialist;
   final Country selectedCountry;
 
@@ -21,7 +21,7 @@ class SpecialistEditingState extends Equatable {
     this.requestStatus = RequestStatus.initial,
     this.image,
     this.currentFocusNode,
-    this.selectedRole,
+    this.selectedRoles = const <UserRole>[],
     this.national,
     this.phoneNumber,
     this.email,
@@ -38,7 +38,7 @@ class SpecialistEditingState extends Equatable {
     bool clearCommercialRegister = false,
     bool clearCurrentFocusNode = false,
     Uint8List? commercialRegisterByte,
-    UserRole? selectedRole,
+    List<UserRole>? selectedRoles,
     String? national,
     String? phoneNumber,
     String? email,
@@ -52,7 +52,7 @@ class SpecialistEditingState extends Equatable {
     currentFocusNode: clearCurrentFocusNode
         ? null
         : currentFocusNode ?? this.currentFocusNode,
-    selectedRole: selectedRole ?? this.selectedRole,
+    selectedRoles: selectedRoles ?? this.selectedRoles,
     national: national ?? this.national,
     phoneNumber: phoneNumber ?? this.phoneNumber,
     email: email ?? this.email,
@@ -82,12 +82,20 @@ class SpecialistEditingState extends Equatable {
         specialist?.email != email ||
         specialist?.name != name ||
         specialist?.aveTime != averageServiceTime ||
-        specialist?.role != selectedRole ||
+        !_rolesListEqual(specialist?.roles ?? <UserRole>[], selectedRoles) ||
         specialist?.nationality != national) {
       return true;
     }
 
     return false;
+  }
+
+  bool _rolesListEqual(List<UserRole> roles1, List<UserRole> roles2) {
+    if (roles1.length != roles2.length) return false;
+    final Set<String> values1 = roles1.map((r) => r.value).toSet();
+    final Set<String> values2 = roles2.map((r) => r.value).toSet();
+    return values1.difference(values2).isEmpty &&
+        values2.difference(values1).isEmpty;
   }
 
   @override
@@ -97,7 +105,7 @@ class SpecialistEditingState extends Equatable {
     requestStatus,
     image,
     currentFocusNode,
-    selectedRole,
+    selectedRoles,
     national,
     phoneNumber,
     email,

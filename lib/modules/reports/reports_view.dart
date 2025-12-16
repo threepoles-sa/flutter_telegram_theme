@@ -44,6 +44,7 @@ import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
+import 'package:salon_template/widgets/role_chips.dart';
 
 part 'tabs/financial_management_tab.dart';
 part 'tabs/general_reports_tab.dart';

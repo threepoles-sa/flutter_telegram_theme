@@ -150,7 +150,7 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
                     user: User(
                       id: data['data']['id'] ?? '',
                       phoneNumber: state.phoneNumber,
-                      role: user.role,
+                      roles: user.roles,
                       name: '',
                       token: data['data']['attributes']['jwt'] ?? '',
                     ),

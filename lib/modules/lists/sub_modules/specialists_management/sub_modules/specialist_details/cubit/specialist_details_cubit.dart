@@ -38,7 +38,32 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     required UserRole role,
   }) async {
     final User oldSpecialist = state.specialist;
-    final User updatedSpecialist = state.specialist.copyWith(role: role);
+
+    // Toggle role: add if not present, remove if present
+    final List<UserRole> currentRoles = List<UserRole>.from(
+      oldSpecialist.roles,
+    );
+    final bool hasRole = currentRoles.any((r) => r.value == role.value);
+
+    if (hasRole) {
+      // Prevent removing the last role - user must have at least one role
+      if (currentRoles.length <= 1) {
+        return Left<ApiException, User>(
+          ApiException(
+          LocaleKeys.at_least_one_role_required.tr(),
+            null,
+            null,
+          ),
+        );
+      }
+      currentRoles.removeWhere((r) => r.value == role.value);
+    } else {
+      currentRoles.add(role);
+    }
+
+    final User updatedSpecialist = state.specialist.copyWith(
+      roles: currentRoles,
+    );
 
     if (updatedSpecialist.id.isBlank) {
       return Left<ApiException, User>(
@@ -49,7 +74,7 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     emit(state.copyWith(specialist: updatedSpecialist));
 
     return _userRepository
-        .setUserRole(userId: updatedSpecialist.id ?? '', role: role.value)
+        .setUserRole(userId: updatedSpecialist.id ?? '', roles: currentRoles)
         .then(
           (Either<ApiException, void> value) => value.fold((ApiException l) {
             // Revert on error

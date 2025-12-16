@@ -488,8 +488,27 @@ class UserRepository extends AbstractRepository {
         for (final Map<String, dynamic> item in response['data']) {
           // TODO: Remove manual owner exclusion when backend is fixed.
           if (FeatureControl.instance.isManualUserFilteringEnabled) {
-            if (excludeOwnerUser &&
-                item['attributes']['role'] == UserRole.admin.value) {
+            // Support both legacy `role` (string) and new `roles` (array/object) formats
+            final dynamic rolesAttr =
+                item['attributes']['roles'] ?? item['attributes']['role'];
+            final List<String> userRoles = <String>[];
+            if (rolesAttr != null) {
+              if (rolesAttr is List) {
+                for (final dynamic r in rolesAttr) {
+                  if (r is Map && r['value'] != null) {
+                    userRoles.add(r['value'].toString());
+                  } else if (r is Map && r['name'] != null) {
+                    userRoles.add(r['name'].toString());
+                  } else {
+                    userRoles.add(r.toString());
+                  }
+                }
+              } else {
+                userRoles.add(rolesAttr.toString());
+              }
+            }
+
+            if (excludeOwnerUser && userRoles.contains(UserRole.admin.value)) {
               continue;
             }
 
@@ -563,16 +582,15 @@ class UserRepository extends AbstractRepository {
             );
 
             // Change upgrade user role if the created user is a supervisor.
-            await setUserRole(
-              userId: newUser.id ?? '',
-              role: user.role.value,
-            ).then((Either<ApiException, void> value) {
-              value.fold(
-                (ApiException l) =>
-                    logger.e('Error on setting user role ${l.message}'),
-                (r) => newUser = newUser.copyWith(role: user.role),
-              );
-            });
+            await setUserRole(userId: newUser.id ?? '', roles: user.roles).then(
+              (Either<ApiException, void> value) {
+                value.fold(
+                  (ApiException l) =>
+                      logger.e('Error on setting user role ${l.message}'),
+                  (r) => newUser = newUser.copyWith(roles: user.roles),
+                );
+              },
+            );
 
             return response.isSuccessful
                 ? Right<ApiException, User>(newUser)
@@ -950,13 +968,16 @@ class UserRepository extends AbstractRepository {
   /// }
   Future<Either<ApiException, void>> setUserRole({
     required String userId,
-    required String role,
+    required List<UserRole> roles,
   }) async {
     const String endpoint = '/users/roles';
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: endpoint,
-        body: <String, dynamic>{'user_id': userId, 'role': role},
+        body: FormData.fromMap(<String, dynamic>{
+          'user_id': userId,
+          for (int i = 0; i < roles.length; i++) 'roles[$i]': roles[i].value,
+        }),
       );
 
       if (response.isSuccessful) {
