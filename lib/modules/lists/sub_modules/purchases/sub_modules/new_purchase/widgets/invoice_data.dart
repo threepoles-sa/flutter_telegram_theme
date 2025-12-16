@@ -63,31 +63,19 @@ class _InvoiceDataState extends State<InvoiceData>
   void didUpdateWidget(covariant InvoiceData oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    // Update controllers only when the provided initial values actually change
-    // and we do not want to override user input. We update if the controller
-    // is empty or still equals the previous initial value.
+    // Sync controllers when the incoming initial values change. This keeps
+    // the text fields in sync with cubit state (e.g., when duplicating and
+    // the user edits supplier data which updates the cubit).
     if (oldWidget.initialSupplierName != widget.initialSupplierName) {
-      if (supplierNameController.text.isEmpty ||
-          supplierNameController.text ==
-              (oldWidget.initialSupplierName ?? '')) {
-        supplierNameController.text = widget.initialSupplierName ?? '';
-      }
+      supplierNameController.text = widget.initialSupplierName ?? '';
     }
 
     if (oldWidget.initialSupplierPhone != widget.initialSupplierPhone) {
-      if (supplierPhoneController.text.isEmpty ||
-          supplierPhoneController.text ==
-              (oldWidget.initialSupplierPhone ?? '')) {
-        supplierPhoneController.text = widget.initialSupplierPhone ?? '';
-      }
+      supplierPhoneController.text = widget.initialSupplierPhone ?? '';
     }
 
     if (oldWidget.initialInvoiceNumber != widget.initialInvoiceNumber) {
-      if (invoiceNumberController.text.isEmpty ||
-          invoiceNumberController.text ==
-              (oldWidget.initialInvoiceNumber ?? '')) {
-        invoiceNumberController.text = widget.initialInvoiceNumber ?? '';
-      }
+      invoiceNumberController.text = widget.initialInvoiceNumber ?? '';
     }
   }
 
@@ -473,15 +461,7 @@ class _InvoiceDataState extends State<InvoiceData>
                               textInputAction: TextInputAction.done,
                               keyboardType: TextInputType.name,
                               suggestions: state.suppliers,
-                              textChanged: (String value) {
-                                if (_isSelectingSupplier) return;
-                                if (!state.requestStatus.isLoading &&
-                                    context.mounted) {
-                                  context
-                                      .read<NewPurchaseCubit>()
-                                      .setSupplierName(value);
-                                }
-                              },
+                              textChanged: (String value) {},
                               itemSubmitted: (Supplier? value) {
                                 _isSelectingSupplier = true;
                                 supplierNameController.text = value?.name ?? '';
@@ -624,13 +604,13 @@ class _InvoiceDataState extends State<InvoiceData>
                                   : null,
                               suggestions: state.suppliers,
                               textChanged: (String value) {
+                                // Do not update cubit on every keystroke. We'll
+                                // sync the controller value to the cubit when
+                                // the user taps the Next button.
                                 if (_isSelectingSupplier) return;
-                                if (!state.requestStatus.isLoading &&
-                                    context.mounted) {
-                                  context
-                                      .read<NewPurchaseCubit>()
-                                      .setSupplierPhoneNumber(value);
-                                }
+                                logger.i(
+                                  'Supplier phone edited (local): $value',
+                                );
                               },
                               focusNode: widget.supplierPhoneFocusNode,
                               textInputAction: TextInputAction.next,
@@ -1025,35 +1005,48 @@ class _InvoiceDataState extends State<InvoiceData>
           Padding(
             padding: rowPadding,
             child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
-              builder: (BuildContext context, NewPurchaseState state) =>
-                  SafeArea(
-                    top: false,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        if (state.purchaseCategory.isBlank) {
-                          CustomSnackBar.warning(
-                            context,
-                            message: LocaleKeys.select_purchase_category.tr(),
-                          );
-                          return;
-                        }
+              builder: (BuildContext context, NewPurchaseState state) => SafeArea(
+                top: false,
+                child: ElevatedButton(
+                  onPressed: () {
+                    if (state.purchaseCategory.isBlank) {
+                      CustomSnackBar.warning(
+                        context,
+                        message: LocaleKeys.select_purchase_category.tr(),
+                      );
+                      return;
+                    }
 
-                        if (state.selectedBeneficiary == null) {
-                          CustomSnackBar.warning(
-                            context,
-                            message: LocaleKeys.select_beneficiary.tr(),
-                          );
-                          return;
-                        }
+                    if (state.selectedBeneficiary == null) {
+                      CustomSnackBar.warning(
+                        context,
+                        message: LocaleKeys.select_beneficiary.tr(),
+                      );
+                      return;
+                    }
 
-                        if (widget.invoiceFrom.currentState?.validate() ??
-                            false) {
-                          widget.onNext();
-                        }
-                      },
-                      child: Text(LocaleKeys.add_products.tr()),
-                    ),
-                  ),
+                    if (widget.invoiceFrom.currentState?.validate() ?? false) {
+                      // Sync supplier fields into cubit state before advancing
+                      final String supplierName = supplierNameController.text
+                          .trim();
+                      final String supplierPhone = supplierPhoneController.text
+                          .trim();
+
+                      final NewPurchaseCubit cubit = context
+                          .read<NewPurchaseCubit>();
+                      cubit.setSupplierName(
+                        supplierName.isEmpty ? null : supplierName,
+                      );
+                      cubit.setSupplierPhoneNumber(
+                        supplierPhone.isEmpty ? null : supplierPhone,
+                      );
+
+                      widget.onNext();
+                    }
+                  },
+                  child: Text(LocaleKeys.add_products.tr()),
+                ),
+              ),
             ),
           ),
         ],
