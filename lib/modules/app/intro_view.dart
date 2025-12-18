@@ -964,19 +964,32 @@ class _IntroViewState extends State<IntroView>
               if (targetPath.isNotEmpty && targetPath != '/') {
                 // Use a small delay to ensure NavigationBar is fully initialized
                 Future.delayed(const Duration(milliseconds: 100), () {
-                  if (context.mounted) {
-                    final String cleanPath = targetPath;
+                if (context.mounted) {
+                  final String cleanPath = targetPath.startsWith('/')
+                      ? targetPath.substring(1)
+                      : targetPath;
 
-                    logger.i('Attempting to navigate to: $cleanPath');
+                  logger.i('Attempting to navigate to: $cleanPath');
 
-                    context.appRouter.navigateNamed(
+                  if (GetIt.I.isRegistered<TabsRouter>()) {
+                    GetIt.I<TabsRouter>().navigateNamed(
                       cleanPath,
                       includePrefixMatches: true,
                       onFailure: (NavigationFailure failure) {
                         logger.e('Navigation failed: ${failure.toString()}');
                       },
                     );
+                  } else {
+                    // Fallback to existing logic if TabsRouter not ready (unlikely)
+                    context.appRouter.navigateNamed(
+                      targetPath,
+                      includePrefixMatches: true,
+                      onFailure: (NavigationFailure failure) {
+                        logger.e('Navigation failed: ${failure.toString()}');
+                      },
+                    );
                   }
+                }
                 });
               }
             },
