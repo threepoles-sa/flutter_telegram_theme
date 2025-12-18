@@ -34,7 +34,8 @@ final class Endpoints {
   static const String availableRoles = '/roles';
   static const String subscriptionDiscount = '/subscription_discount';
   static const String storage = '/storage';
-  static const String workingHours = '/workingHours';
+  static const String shifts = '/shifts';
+  
   static const String updatePhoneNumber = '$users/mobileNumbers/update';
   static const String verifyNewPhoneNumber = '$users/mobileNumbers/verify';
   static const String subscriptionPlans = '/subscriptionPlans';

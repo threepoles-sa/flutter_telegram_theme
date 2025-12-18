@@ -56,28 +56,31 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         ? GetIt.I<AppServices>().user?.id
         : null;
 
-    // Get working hours grouped by user from the server
-    final Either<ApiException, Map<String, List<WeekDay>>> result =
+    // Get salon's default working hours from the server
+    final Either<ApiException, List<WeekDay>> salonResult =
+        await _salonRepository.getSalonWorkingHours();
+
+    // Get working hours grouped by user for specialists
+    final Either<ApiException, Map<String, List<WeekDay>>> userHoursResult =
         await _salonRepository.getWorkingHoursByUser();
 
-    return result.fold(
-      (ApiException l) => Left<String, List<WeekDay>>(l.message),
-      (Map<String, List<WeekDay>> workingHoursByUser) {
-        // Find the salon working hours
-        // Salon hours are identified by empty user_id (key is empty string '')
-        // If not found, try ownerId, then fallback to first available
-        List<WeekDay> salonWeekDays = <WeekDay>[];
-
-        if (workingHoursByUser.containsKey('')) {
-          // Periods without user_id are salon hours
-          salonWeekDays = workingHoursByUser['']!;
-        } else if (ownerId != null && workingHoursByUser.containsKey(ownerId)) {
-          // Fallback: try owner's ID
-          salonWeekDays = workingHoursByUser[ownerId]!;
-        } else if (workingHoursByUser.isNotEmpty) {
-          // If nothing found, use the first available set of hours
-          salonWeekDays = workingHoursByUser.values.first;
-        }
+    return salonResult.fold(
+      (ApiException l) {
+        emit(
+          state.copyWith(
+            requestStatus: RequestStatus.failure,
+            isLoadingSalon: false,
+          ),
+        );
+        return Left<String, List<WeekDay>>(l.message);
+      },
+      (List<WeekDay> salonWeekDays) {
+        // Get working hours by user if available
+        final Map<String, List<WeekDay>> workingHoursByUser = userHoursResult
+            .fold(
+              (ApiException l) => <String, List<WeekDay>>{},
+              (Map<String, List<WeekDay>> hours) => hours,
+            );
 
         safeEmit(
           state.copyWith(
@@ -212,6 +215,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
   void changeStatus(int index, bool status) {
     final List<WeekDay> weekDays = state.weekDays.toList();
     final WeekDay weekDay = state.weekDays[index].copyWith(isOpen: status);
+
     weekDays[index] = weekDay;
 
     emit(state.copyWith(weekDays: weekDays));
@@ -960,8 +964,12 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     } else {
       // Build a map of original periods by ID for quick lookup
       final Map<String, Period> originalPeriodsById = <String, Period>{};
+      // Also map original days by canonical name to detect isOpen changes
+      final Map<String, WeekDay> originalDaysByName = <String, WeekDay>{};
       if (originalWeekDays != null) {
         for (final WeekDay day in originalWeekDays) {
+          // store by lowercased day name for case-insensitive match
+          originalDaysByName[day.name.toLowerCase()] = day;
           for (final Period period in day.periods) {
             if (period.id != null) {
               originalPeriodsById[period.id!] = period;
@@ -1001,7 +1009,13 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                   original.to.hour != period.to.hour ||
                   original.to.minute != period.to.minute;
 
-              if (timeChanged) {
+              // Also detect day-level isOpen changes (e.g., toggling day off/on)
+              final WeekDay? originalDay =
+                  originalDaysByName[day.name.toLowerCase()];
+              final bool activeChanged =
+                  originalDay != null && (originalDay.isOpen != day.isOpen);
+
+              if (timeChanged || activeChanged) {
                 // Normalize to current day before sending
                 updatePeriods.add(
                   _normalizePeriodToCurrentDay(
@@ -1030,8 +1044,25 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         }
       }
 
-      // Remaining periods in originalPeriodsById were deleted
-      idsToDelete.addAll(originalPeriodsById.keys);
+      // Determine deleted IDs by comparing original IDs vs current IDs
+      final Set<String> currentIds = <String>{};
+      for (final WeekDay d in currentWeekDays) {
+        for (final Period p in d.periods) {
+          if (p.id != null && p.id!.isNotEmpty) currentIds.add(p.id!);
+        }
+      }
+
+      final Set<String> originalIds = <String>{};
+      if (originalWeekDays != null) {
+        for (final WeekDay d in originalWeekDays) {
+          for (final Period p in d.periods) {
+            if (p.id != null && p.id!.isNotEmpty) originalIds.add(p.id!);
+          }
+        }
+      }
+
+      final Set<String> deletedIds = originalIds.difference(currentIds);
+      idsToDelete.addAll(deletedIds);
     }
 
     return (
@@ -1118,6 +1149,17 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
   Future<void> loadSpecialists() async {
     emit(state.copyWith(isLoadingSpecialists: true));
 
+    // Fetch working hours by user if not already loaded
+    Map<String, List<WeekDay>> workingHoursByUser = state.workingHoursByUser;
+    if (workingHoursByUser.isEmpty) {
+      final Either<ApiException, Map<String, List<WeekDay>>> userHoursResult =
+          await _salonRepository.getWorkingHoursByUser();
+      workingHoursByUser = userHoursResult.fold(
+        (ApiException l) => <String, List<WeekDay>>{},
+        (Map<String, List<WeekDay>> hours) => hours,
+      );
+    }
+
     final Either<ApiException, List<User>> result = await _userRepository
         .getFilteredUsers(
           excludeOwnerUser: true,
@@ -1142,9 +1184,9 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
             final String specialistId = specialist.id!;
 
             // First check if specialist has custom shifts from API
-            if (state.workingHoursByUser.containsKey(specialistId)) {
+            if (workingHoursByUser.containsKey(specialistId)) {
               final List<WeekDay> specialistWorkingHours =
-                  state.workingHoursByUser[specialistId]!;
+                  workingHoursByUser[specialistId]!;
 
               // Assign API days to this specialist, preserving userId
               // And merge with salon defaults for missing days
@@ -1236,6 +1278,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
             specialists: specialists,
             specialistWeekDays: specialistWeekDays,
             originalSpecialistWeekDays: originalSpecialistWeekDays,
+            workingHoursByUser: workingHoursByUser,
             isLoadingSpecialists: false,
           ),
         );

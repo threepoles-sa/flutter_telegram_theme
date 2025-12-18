@@ -207,6 +207,7 @@ class _SpecialistWorkingHoursCardState
     ThemeData theme,
     TextTheme textTheme,
   ) => Row(
+    spacing: 12,
     children: <Widget>[
       // Specialist avatar with status indicator
       Stack(
@@ -235,12 +236,11 @@ class _SpecialistWorkingHoursCardState
           ),
         ],
       ),
-      const SizedBox(width: 12),
 
       // Specialist info
       Expanded(
         child: Column(
-          spacing: 2,
+          spacing: 6,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
@@ -250,8 +250,8 @@ class _SpecialistWorkingHoursCardState
               ),
               overflow: TextOverflow.ellipsis,
             ),
-            
-            RoleChips(roles: widget.specialist.roles),
+
+            RoleChips(roles: widget.specialist.roles, maxVisible: 1),
           ],
         ),
       ),
