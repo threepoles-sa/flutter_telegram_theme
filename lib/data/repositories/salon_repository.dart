@@ -475,6 +475,163 @@ class SalonRepository extends AbstractRepository {
     }
   }
 
+  /// Reset working hours for a specific user, to salon default.
+  ///
+  /// - [userId] is the ID of the user whose working hours are to be reset.
+  Future<Either<ApiException, void>> resetUserWorkingHours(
+    String userId,
+  ) async {
+    final String endpoint = '${Endpoints.shifts}/users/reset';
+    try {
+      await apiBaseHelper.post(
+        endpoint: endpoint,
+        queryParameters: <String, String>{'_method': 'DELETE'},
+        body: FormData.fromMap(<String, dynamic>{'user_id': userId}),
+      );
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while resetting user working hours',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Delete specialist's custom working hours by IDs.
+  /// - [ids] is the list of working hours IDs to be deleted.
+  Future<Either<ApiException, void>> deleteSpecialistWorkingHours(
+    String userId,
+    List<String> ids,
+  ) async {
+    final String endpoint = '${Endpoints.shifts}/users/override';
+    try {
+      if (ids.isEmpty) {
+        return const Right<ApiException, void>(null);
+      }
+
+      // Some backends accept bulk deletes, but if this endpoint only accepts a single id
+      // per request we send one request per id in parallel.
+      final List<Future<Response<dynamic>>> calls = ids
+          .map(
+            (String id) => apiBaseHelper.post(
+              endpoint: endpoint,
+              queryParameters: <String, String>{'_method': 'DELETE'},
+              body: FormData.fromMap(<String, dynamic>{
+                'user_id': userId,
+                'included_shift_id': id,
+              }),
+            ),
+          )
+          .toList();
+
+      await Future.wait(calls);
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while deleting specialist working hours',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Exclude specific salon working hours for a specialist.
+  /// - [userId] is the ID of the specialist.
+  /// - [ids] is the list of working hours IDs to be excluded.
+  /// These working hours will not apply to the specialist.
+  Future<Either<ApiException, void>> excludeSpecialistWorkingHours(
+    String userId,
+    List<String> ids,
+  ) async {
+    final String endpoint = '${Endpoints.shifts}/users/exclude';
+    try {
+      if (ids.isEmpty) {
+        return const Right<ApiException, void>(null);
+      }
+
+      // Some backends accept bulk excludes, but if this endpoint only accepts a single id
+      // per request we send one request per id in parallel.
+      final List<Future<Response<dynamic>>> calls = ids
+          .map(
+            (String id) => apiBaseHelper.post(
+              endpoint: endpoint,
+              body: FormData.fromMap(<String, dynamic>{
+                'user_id': userId,
+                'excluded_shift_id': id,
+              }),
+            ),
+          )
+          .toList();
+
+      await Future.wait(calls);
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while excluding specialist working hours',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Replace an excluded salon shift with a custom time for a specialist.
+  ///
+  /// Example body:
+  /// {
+  ///   "user_id": 1104,
+  ///   "excluded_shift_id": 3,
+  ///   "start_time": "2025-12-20 13:00:00",
+  ///   "end_time": "2025-12-20 19:00:00"
+  /// }
+  Future<Either<ApiException, void>> replaceSpecialistWorkingHours({
+    required String userId,
+    required String excludedShiftId,
+    required DateTime startTime,
+    required DateTime endTime,
+  }) async {
+    final String endpoint = '${Endpoints.shifts}/users/replace';
+    try {
+      await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: FormData.fromMap(<String, dynamic>{
+          'user_id': userId,
+          'excluded_shift_id': excludedShiftId,
+          'start_time': startTime.toServerDateTimeOnlyFormat,
+          'end_time': endTime.toServerDateTimeOnlyFormat,
+        }),
+      );
+
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while replacing specialist working hours',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
   /// Get salon's default working hours.
   ///
   /// Returns the salon's working hours as a list of WeekDay.
