@@ -2,10 +2,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/data/data_sources/local_reports_data_source.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/data/models/financial_summary.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/data/translations/locale_keys.g.dart';
 import 'package:three_poles_core_app/data.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -18,6 +20,33 @@ class ReportRepository extends AbstractRepository {
     required super.salonId,
     required super.userId,
   });
+
+  /// Get financial summary dashboard statistics
+  Future<Either<ApiException, FinancialSummary>> getFinancialSummary() async {
+    try {
+      final Response<dynamic> response = await apiBaseHelper.get(
+        endpoint: Endpoints.financialSummary,
+      );
+
+      if (response.isSuccessful && response.data != null) {
+        final Map<String, dynamic> data =
+            response.data['data'] as Map<String, dynamic>? ??
+            response.data as Map<String, dynamic>;
+
+        final FinancialSummary summary = FinancialSummary.fromJson(data);
+        return Right<ApiException, FinancialSummary>(summary);
+      } else {
+        return Left<ApiException, FinancialSummary>(
+          UnknownException(
+            url: Endpoints.financialSummary,
+            message: 'Failed to fetch financial summary',
+          ),
+        );
+      }
+    } on ApiException catch (e) {
+      return Left<ApiException, FinancialSummary>(e);
+    }
+  }
 
   /// Get general purchases report
   ///
@@ -64,29 +93,27 @@ class ReportRepository extends AbstractRepository {
             : <String, dynamic>{};
 
         FinancialReport financialReport = FinancialReport(
-          totalPurchasesCount:
-              int.tryParse(dataList['purchases_count']?.toString() ?? '') ?? 0,
-          totalPurchases:
-              double.tryParse(dataList['total_amount']?.toString() ?? '') ?? 0,
-          totalPurchasesProductsCount:
-              int.tryParse(dataList['products_count']?.toString() ?? '') ?? 0,
-          paidWithCards:
-              double.tryParse(
-                dataList['purchases_paid_with_cards']?.toString() ?? '',
-              ) ??
-              0,
-          paidCash:
-              double.tryParse(
-                dataList['purchases_paid_cash']?.toString() ?? '',
-              ) ??
-              0,
+          totalPurchasesCount: int.tryParse(
+            dataList['purchases_count']?.toString() ?? '',
+          ),
+          totalPurchases: double.tryParse(
+            dataList['total_amount']?.toString() ?? '',
+          ),
+          totalPurchasesProductsCount: int.tryParse(
+            dataList['products_count']?.toString() ?? '',
+          ),
+          paidWithCards: double.tryParse(
+            dataList['purchases_paid_with_cards']?.toString() ?? '',
+          ),
+          paidCash: double.tryParse(
+            dataList['purchases_paid_cash']?.toString() ?? '',
+          ),
           higherMonths: dataList['months_by_amount'] is List<dynamic>
               ? (dataList['months_by_amount'] as List<dynamic>)
-                    .map(
-                      (e) => DateTime.tryParse(e.toString()) ?? DateTime.now(),
-                    )
+                    .map((e) => DateTime.tryParse(e.toString()))
+                    .whereType<DateTime>()
                     .toList()
-              : <DateTime>[],
+              : null,
         );
         // Only cache data for predefined periods, not custom date ranges
         if (periodFilter != null) {
@@ -161,23 +188,24 @@ class ReportRepository extends AbstractRepository {
             : <String, dynamic>{};
 
         FinancialReport financialReport = FinancialReport(
-          totalIncome: double.tryParse(dataMap['salon_income'].toString()) ?? 0,
-          totalPurchases:
-              double.tryParse(dataMap['total_purchases'].toString()) ?? 0,
-          totalIncentives:
-              double.tryParse(dataMap['total_bonuses'].toString()) ?? 0,
-          totalDeductions:
-              double.tryParse(dataMap['total_discounts'].toString()) ?? 0,
-          totalSalaries:
-              double.tryParse(dataMap['total_salaries'].toString()) ?? 0,
-          totalPercentagesOfIncome:
-              double.tryParse(dataMap['total_percentages'].toString()) ?? 0,
-          netIncome: double.tryParse(dataMap['net_profit'].toString()) ?? 0,
-          paidWithCards:
-              double.tryParse(dataMap['paid_with_cards'].toString()) ?? 0,
-          paidCash: double.tryParse(dataMap['paid_cash'].toString()) ?? 0,
-          paidWithNearpay:
-              double.tryParse(dataMap['paid_with_nearpay'].toString()) ?? 0,
+          totalIncome: double.tryParse(dataMap['salon_income'].toString()),
+          totalPurchases: double.tryParse(
+            dataMap['total_purchases'].toString(),
+          ),
+          totalIncentives: double.tryParse(dataMap['total_bonuses'].toString()),
+          totalDeductions: double.tryParse(
+            dataMap['total_discounts'].toString(),
+          ),
+          totalSalaries: double.tryParse(dataMap['total_salaries'].toString()),
+          totalPercentagesOfIncome: double.tryParse(
+            dataMap['total_percentages'].toString(),
+          ),
+          netIncome: double.tryParse(dataMap['net_profit'].toString()),
+          paidWithCards: double.tryParse(dataMap['paid_with_cards'].toString()),
+          paidCash: double.tryParse(dataMap['paid_cash'].toString()),
+          paidWithNearpay: double.tryParse(
+            dataMap['paid_with_nearpay'].toString(),
+          ),
         );
         // Only cache data for predefined periods, not custom date ranges
         if (periodFilter != null) {
@@ -252,14 +280,25 @@ class ReportRepository extends AbstractRepository {
 
       if (response.isSuccessful && response.data != null) {
         final List<dynamic> dataList = response.data['data'] as List<dynamic>;
-        final Map<DateTime, double> barChartData = <DateTime, double>{};
+        Map<DateTime, double>? barChartData;
 
-        for (final dynamic data in dataList) {
-          final Map<String, dynamic> dataMap = data as Map<String, dynamic>;
-          final DateTime date =
-              DateTime.tryParse(dataMap['date'].toString()) ?? DateTime.now();
-
-          barChartData[date] = dataMap['total_amount']?.toDouble() ?? 0;
+        if (dataList.isNotEmpty) {
+          final Map<DateTime, double> tmp = <DateTime, double>{};
+          for (final dynamic data in dataList) {
+            final Map<String, dynamic> dataMap = data as Map<String, dynamic>;
+            final DateTime? date = DateTime.tryParse(
+              dataMap['date'].toString(),
+            );
+            final double? amount = double.tryParse(
+              dataMap['total_amount']?.toString() ?? '',
+            );
+            if (date != null && amount != null) {
+              tmp[date] = amount;
+            }
+          }
+          if (tmp.isNotEmpty) {
+            barChartData = tmp;
+          }
         }
         FinancialReport financialReport = FinancialReport(
           barChartData: barChartData,
@@ -343,18 +382,23 @@ class ReportRepository extends AbstractRepository {
                 id: dataMap['id']?.toString(),
                 name: dataMap['name']?.toString() ?? '',
                 imgUrl: dataMap['img']?.toString(),
-                role: UserRole.from(dataMap['role']?.toString() ?? ''),
+                roles:
+                    (dataMap['roles'] as List<dynamic>?)
+                        ?.map((r) => UserRole.from(r.toString()))
+                        .toList() ??
+                    (dataMap['role'] != null
+                        ? [UserRole.from(dataMap['role'].toString())]
+                        : <UserRole>[]),
               ),
-              totalPurchases:
-                  double.tryParse(dataMap['total_amount'].toString()) ?? 0,
-              paidWithCards:
-                  double.tryParse(
-                    dataMap['purchases_paid_with_cards'].toString(),
-                  ) ??
-                  0,
-              paidCash:
-                  double.tryParse(dataMap['purchases_paid_cash'].toString()) ??
-                  0,
+              totalPurchases: double.tryParse(
+                dataMap['total_amount'].toString(),
+              ),
+              paidWithCards: double.tryParse(
+                dataMap['purchases_paid_with_cards'].toString(),
+              ),
+              paidCash: double.tryParse(
+                dataMap['purchases_paid_cash'].toString(),
+              ),
             ),
           );
         }
@@ -430,15 +474,25 @@ class ReportRepository extends AbstractRepository {
 
       if (response.isSuccessful && response.data != null) {
         final List<dynamic> dataList = response.data['data'] as List<dynamic>;
-        final Map<DateTime, double> barChartData = <DateTime, double>{};
+        Map<DateTime, double>? barChartData;
 
-        for (final dynamic data in dataList) {
-          final Map<String, dynamic> dataMap = data as Map<String, dynamic>;
-          final DateTime date =
-              DateTime.tryParse(dataMap['date'].toString()) ?? DateTime.now();
-          final double total =
-              double.tryParse(dataMap['total_amount'].toString()) ?? 0;
-          barChartData[date] = total;
+        if (dataList.isNotEmpty) {
+          final Map<DateTime, double> tmp = <DateTime, double>{};
+          for (final dynamic data in dataList) {
+            final Map<String, dynamic> dataMap = data as Map<String, dynamic>;
+            final DateTime? date = DateTime.tryParse(
+              dataMap['date']?.toString() ?? '',
+            );
+            final double? amount = double.tryParse(
+              dataMap['total_amount']?.toString() ?? '',
+            );
+            if (date != null && amount != null) {
+              tmp[date] = amount;
+            }
+          }
+          if (tmp.isNotEmpty) {
+            barChartData = tmp;
+          }
         }
         FinancialReport financialReport = FinancialReport(
           barChartData: barChartData,
@@ -522,26 +576,38 @@ class ReportRepository extends AbstractRepository {
                 id: dataMap['id']?.toString(),
                 name: dataMap['name']?.toString() ?? '',
                 imgUrl: dataMap['img']?.toString(),
-                role: UserRole.from(dataMap['role']?.toString() ?? ''),
+                roles:
+                    (dataMap['roles'] as List<dynamic>?)
+                        ?.map((r) => UserRole.from(r.toString()))
+                        .toList() ??
+                    (dataMap['role'] != null
+                        ? [UserRole.from(dataMap['role'].toString())]
+                        : <UserRole>[]),
               ),
-              totalIncome:
-                  double.tryParse(dataMap['salon_income'].toString()) ?? 0,
-              totalIncentives:
-                  double.tryParse(dataMap['total_bonuses'].toString()) ?? 0,
-              totalDeductions:
-                  double.tryParse(dataMap['total_discounts'].toString()) ?? 0,
-              totalPurchases:
-                  double.tryParse(dataMap['total_purchases'].toString()) ?? 0,
-              totalSalaries:
-                  double.tryParse(dataMap['total_salaries'].toString()) ?? 0,
-              totalPercentagesOfIncome:
-                  double.tryParse(dataMap['total_percentages'].toString()) ?? 0,
-              netIncome: double.tryParse(dataMap['net_profit'].toString()) ?? 0,
-              paidWithCards:
-                  double.tryParse(dataMap['paid_with_cards'].toString()) ?? 0,
-              paidCash: double.tryParse(dataMap['paid_cash'].toString()) ?? 0,
-              paidWithNearpay:
-                  double.tryParse(dataMap['paid_with_nearpay'].toString()) ?? 0,
+              totalIncome: double.tryParse(dataMap['salon_income'].toString()),
+              totalIncentives: double.tryParse(
+                dataMap['total_bonuses'].toString(),
+              ),
+              totalDeductions: double.tryParse(
+                dataMap['total_discounts'].toString(),
+              ),
+              totalPurchases: double.tryParse(
+                dataMap['total_purchases'].toString(),
+              ),
+              totalSalaries: double.tryParse(
+                dataMap['total_salaries'].toString(),
+              ),
+              totalPercentagesOfIncome: double.tryParse(
+                dataMap['total_percentages'].toString(),
+              ),
+              netIncome: double.tryParse(dataMap['net_profit'].toString()),
+              paidWithCards: double.tryParse(
+                dataMap['paid_with_cards'].toString(),
+              ),
+              paidCash: double.tryParse(dataMap['paid_cash'].toString()),
+              paidWithNearpay: double.tryParse(
+                dataMap['paid_with_nearpay'].toString(),
+              ),
             ),
           );
         }

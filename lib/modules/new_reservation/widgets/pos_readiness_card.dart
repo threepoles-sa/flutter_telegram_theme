@@ -2,23 +2,22 @@ part of '../new_reservation_view.dart';
 
 class PosReadinessCard extends StatelessWidget {
   final NewReservationState state;
-  final bool isCurrentUserAdmin;
 
-  const PosReadinessCard({
-    required this.state,
-    required this.isCurrentUserAdmin,
-    super.key,
-  });
+  const PosReadinessCard({required this.state, super.key});
 
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
+    final bool canViewPosDevices = PermissionHelper.hasPermission(
+      PermissionKey.viewPosDevices,
+    );
     final bool isCountrySupported = state.posProfile?.nearPayCountry != null;
     final bool isReady =
         state.posProfile?.status.isActive == true &&
         state.hasNfc &&
         state.hasNecessaryPermissions &&
         state.isDeviceActivated &&
+        !state.isDeveloperModeEnabled &&
         isCountrySupported;
 
     final bool isLoading = state.posReadinessStatus.isLoading;
@@ -109,10 +108,10 @@ class PosReadinessCard extends StatelessWidget {
                       _buildIssueChip(
                         context,
                         icon: Icons.account_circle,
-                        title: isCurrentUserAdmin
+                        title: canViewPosDevices
                             ? '${LocaleKeys.smart_pay_inactive_for_your_salon.tr()} ${LocaleKeys.click_here_to_activate.tr()}'
                             : LocaleKeys.smart_pay_inactive_for_your_salon.tr(),
-                        onTap: isCurrentUserAdmin
+                        onTap: canViewPosDevices
                             ? () => context.router.push(
                                 PosManagementRoute(
                                   deviceSelectionCallback:
@@ -136,6 +135,28 @@ class PosReadinessCard extends StatelessWidget {
                       ),
                     ]
                   : <Widget>[
+                      if (state.isDeveloperModeEnabled)
+                        _buildIssueChip(
+                          context,
+                          icon: FontAwesomeIcons.bug,
+                          title: LocaleKeys.developer_mode_enabled_description
+                              .tr(),
+                          onTap: () => CustomSnackBar.warning(
+                            context,
+                            clearOldSnack: true,
+                            message: LocaleKeys
+                                .disable_developer_mode_instruction
+                                .tr(),
+                            duration: const Duration(seconds: 30),
+                            actionText: LocaleKeys.open_settings.tr(),
+                            callbacks: ToastificationCallbacks(
+                              onTap: (ToastificationItem item) async {
+                                toastification.dismiss(item);
+                                await AppSettings.openAppSettings(type: AppSettingsType.developer);
+                              },
+                            ),
+                          ),
+                        ),
                       if (!state.hasNfc)
                         _buildIssueChip(
                           context,
@@ -179,7 +200,7 @@ class PosReadinessCard extends StatelessWidget {
                           context,
                           icon: Icons.devices,
                           title: LocaleKeys.this_device_not_activated.tr(),
-                          onTap: isCurrentUserAdmin
+                          onTap: canViewPosDevices
                               ? () => context.router.push(
                                   PosManagementRoute(
                                     deviceSelectionCallback:

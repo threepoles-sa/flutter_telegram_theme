@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -7,7 +8,6 @@ import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/pos_profile.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class PosProfileHeaderCard extends StatelessWidget {
   final PosProfile? profile;
@@ -17,6 +17,7 @@ class PosProfileHeaderCard extends StatelessWidget {
   final bool hasNFC;
   final bool hasLocationPermission;
   final bool hasPhoneStatePermission;
+  final bool isDeveloperModeEnabled;
   final bool isAndroid;
   final String phoneNumber;
   final Widget? bottomWidget;
@@ -28,6 +29,7 @@ class PosProfileHeaderCard extends StatelessWidget {
     required this.hasNFC,
     required this.hasLocationPermission,
     required this.hasPhoneStatePermission,
+    required this.isDeveloperModeEnabled,
     required this.isAndroid,
     required this.phoneNumber,
     this.profile,
@@ -41,7 +43,11 @@ class PosProfileHeaderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final bool supportsNearPay =
-        hasNFC && hasLocationPermission && hasPhoneStatePermission && isAndroid;
+        hasNFC &&
+        hasLocationPermission &&
+        hasPhoneStatePermission &&
+        !isDeveloperModeEnabled &&
+        isAndroid;
 
     return Skeletonizer(
       enabled: isShimmering,
@@ -351,6 +357,30 @@ class PosProfileHeaderCard extends StatelessWidget {
                                                     ?.copyWith(
                                                       color: kGrayColor500,
                                                     ),
+                                              ),
+                                            ],
+                                          ),
+
+                                        // Developer Mode
+                                        if (isDeveloperModeEnabled)
+                                          Row(
+                                            spacing: 8,
+                                            children: <Widget>[
+                                              const Icon(
+                                                FontAwesomeIcons.bug,
+                                                color: kRedColor,
+                                                size: 16,
+                                              ),
+                                              Expanded(
+                                                child: Text(
+                                                  LocaleKeys
+                                                      .developer_mode_must_be_disabled
+                                                      .tr(),
+                                                  style: textTheme.bodySmall
+                                                      ?.copyWith(
+                                                        color: kGrayColor500,
+                                                      ),
+                                                ),
                                               ),
                                             ],
                                           ),

@@ -1,10 +1,8 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -56,6 +54,7 @@ class ReservationRepository extends AbstractRepository {
   Future<Either<ApiException, QueryList<Reservation>>> getReservations({
     required List<Service> services,
     required List<ServicesPackage> servicesPackages,
+    bool loadAll = false,
     QueryList<Reservation>? oldQueryList,
     FilterData? filterData,
   }) async {
@@ -98,94 +97,190 @@ class ReservationRepository extends AbstractRepository {
       }
       QueryList<Reservation> newQueryList =
           oldQueryList ?? const QueryList<Reservation>(data: <Reservation>[]);
-      final Map<String, dynamic> response = await apiBaseHelper
-          .post(
-            endpoint: ordersFilterEndpoint,
-            queryParameters: <String, dynamic>{
-              AppStrings.perPage: kPerPage,
-              if (oldQueryList?.isNotLastPage ?? false)
-                AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
-              if (filterData?.isDateFilterNotEmpty ?? false)
-                'createAt':
-                    '${(filterData?.startDate ?? DateTime.now()).toLocalServerDateOnlyFormat},${(filterData?.endDate?.add(const Duration(days: 1)) ?? DateTime.now()).toLocalServerDateOnlyFormat}',
-              ...<String, dynamic>{
-                if (filterData?.paymentMethods != null)
-                  for (
-                    int index = 0;
-                    index < filterData!.paymentMethods.length;
-                    index++
-                  )
-                    'payment[$index]': filterData.paymentMethods[index].name,
-              },
-              ...<String, dynamic>{
-                if (filterData?.specialistsIds != null)
-                  for (
-                    int index = 0;
-                    index < filterData!.specialistsIds.length;
-                    index++
-                  )
-                    'specialist[$index]': filterData.specialistsIds[index],
-              },
-              ...<String, dynamic>{
-                if (filterData?.servicesIds != null)
-                  for (
-                    int index = 0;
-                    index < filterData!.servicesIds.length;
-                    index++
-                  )
-                    'service[$index]': filterData.servicesIds[index],
-              },
-              ...<String, dynamic>{
-                if (filterData?.servicesPackageIds != null)
-                  for (
-                    int index = 0;
-                    index < filterData!.servicesPackageIds.length;
-                    index++
-                  )
-                    'package[$index]': filterData.servicesPackageIds[index],
-              },
-              ...<String, dynamic>{
-                if (filterData?.statuses != null)
-                  for (
-                    int index = 0;
-                    index < filterData!.statuses.length;
-                    index++
-                  )
-                    'status[$index]': filterData.statuses[index].isCanceled
-                        ? 'cancelled'
-                        : filterData.statuses[index].isCompleted
-                        ? 'paid'
-                        : 'pending',
-              },
-            },
-            body: <String, dynamic>{
-              if (filterData?.sortBy != null) ...<String, dynamic>{
-                'sort_by': filterData?.sortBy?.isCost ?? false
-                    ? 'amount'
-                    : 'start_time',
-                'sort_order': (filterData?.sortBy?.isDescending ?? false)
-                    ? 'desc'
-                    : 'asc',
-              },
-            },
-          )
-          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
-      if (response['data'] != null) {
-        newQueryList = oldQueryList == null
-            ? QueryList<Reservation>.fromResponse(
-                response,
-                (Map<String, dynamic> p0) => Reservation.fromResponse(p0),
-              )
-            : oldQueryList.nextPage(
-                json: response,
-                fromJson: (Map<String, dynamic> p0) =>
-                    Reservation.fromResponse(p0),
-              );
+      final Map<String, dynamic> queryParameters = <String, dynamic>{
+        if (filterData?.isDateFilterNotEmpty ?? false) ...<String, dynamic>{
+          'start_time': filterData!.startDate!.toServerDateOnlyFormat,
+          'end_time':
+              (filterData.endDate ??
+                      filterData.startDate?.add(const Duration(days: 1)))
+                  ?.toServerDateOnlyFormat,
+        },
+        ...<String, dynamic>{
+          if (filterData?.paymentMethods != null)
+            for (
+              int index = 0;
+              index < filterData!.paymentMethods.length;
+              index++
+            )
+              'payment[$index]': filterData.paymentMethods[index].name,
+        },
+        ...<String, dynamic>{
+          if (filterData?.specialistsIds != null)
+            for (
+              int index = 0;
+              index < filterData!.specialistsIds.length;
+              index++
+            )
+              'specialist[$index]': filterData.specialistsIds[index],
+        },
+        ...<String, dynamic>{
+          if (filterData?.servicesIds != null)
+            for (int index = 0; index < filterData!.servicesIds.length; index++)
+              'service[$index]': filterData.servicesIds[index],
+        },
+        ...<String, dynamic>{
+          if (filterData?.servicesPackageIds != null)
+            for (
+              int index = 0;
+              index < filterData!.servicesPackageIds.length;
+              index++
+            )
+              'package[$index]': filterData.servicesPackageIds[index],
+        },
+        ...<String, dynamic>{
+          if (filterData?.statuses != null)
+            for (int index = 0; index < filterData!.statuses.length; index++)
+              'status[$index]': filterData.statuses[index].isCanceled
+                  ? 'cancelled'
+                  : filterData.statuses[index].isCompleted
+                  ? 'paid'
+                  : 'pending',
+        },
+      };
+
+      final Map<String, dynamic> body = <String, dynamic>{
+        if (filterData?.sortBy != null) ...<String, dynamic>{
+          'sort_by': filterData?.sortBy?.isCost ?? false
+              ? 'amount'
+              : 'start_time',
+          'sort_order': (filterData?.sortBy?.isDescending ?? false)
+              ? 'desc'
+              : 'asc',
+        },
+      };
+
+      // If loadAll is true and this is the first page, fetch all pages
+      if (loadAll && oldQueryList == null) {
+        // Step 1: Load first page to get total pages
+        final Map<String, dynamic> firstPageResponse = await apiBaseHelper
+            .post(
+              endpoint: ordersFilterEndpoint,
+              queryParameters: <String, dynamic>{
+                AppStrings.perPage: kPerPage,
+                AppStrings.page: 1,
+                ...queryParameters,
+              },
+              body: body,
+            )
+            .then(
+              (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+            );
+
+        if (firstPageResponse['data'] == null) {
+          return Right<ApiException, QueryList<Reservation>>(newQueryList);
+        }
+
+        // Parse first page
+        newQueryList = QueryList<Reservation>.fromResponse(
+          firstPageResponse,
+          (Map<String, dynamic> p0) => Reservation.fromResponse(p0),
+        );
+
+        // Check if there are more pages by reading meta from response
+        final int totalPages =
+            (firstPageResponse['meta']?['pagination']?['totalPages'] as int?) ??
+            1;
+        if (totalPages > 1) {
+          // Step 2: Load remaining pages by calculating per page sequentially
+          final int perPage = kPerPage * totalPages;
+          final Map<String, dynamic> allReservationResponse =
+              await apiBaseHelper
+                  .post(
+                    endpoint: ordersFilterEndpoint,
+                    queryParameters: <String, dynamic>{
+                      AppStrings.perPage: perPage,
+                      AppStrings.page: 1,
+                      ...queryParameters,
+                    },
+                    body: body,
+                  )
+                  .then(
+                    (Response<dynamic> value) =>
+                        value.data ?? <String, dynamic>{},
+                  );
+
+          List allPagesData = [];
+          if (allReservationResponse['data'] == null) {
+            return Right<ApiException, QueryList<Reservation>>(newQueryList);
+          } else {
+            allPagesData = allReservationResponse['data'];
+          }
+
+          // Combine all reservations from all pages
+          final List<Reservation> allReservations = List<Reservation>.from(
+            newQueryList.data,
+          );
+
+          for (final Map<String, dynamic> pageResponse in allPagesData) {
+            if (pageResponse['data'] != null) {
+              final List<dynamic> pageData =
+                  pageResponse['data'] as List<dynamic>;
+              for (final dynamic item in pageData) {
+                allReservations.add(
+                  Reservation.fromResponse(item as Map<String, dynamic>),
+                );
+              }
+            }
+          }
+
+          // Update newQueryList with all reservations
+          newQueryList = newQueryList.copyWith(
+            data: allReservations,
+            currentPage: totalPages,
+          );
+        }
+
+        // Cache all reservations
         await _localReservationDataSource.cacheReservations(
           newQueryList,
           isHaveFilter: filterData != null && filterData.isNotEmpty,
         );
+      } else {
+        // Normal pagination mode (not loadAll)
+        final Map<String, dynamic> response = await apiBaseHelper
+            .post(
+              endpoint: ordersFilterEndpoint,
+              queryParameters: <String, dynamic>{
+                AppStrings.perPage: kPerPage,
+                if (oldQueryList?.isNotLastPage ?? false)
+                  AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
+                ...queryParameters,
+              },
+              body: body,
+            )
+            .then(
+              (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+            );
+
+        if (response['data'] != null) {
+          newQueryList = oldQueryList == null
+              ? QueryList<Reservation>.fromResponse(
+                  response,
+                  (Map<String, dynamic> p0) => Reservation.fromResponse(p0),
+                )
+              : oldQueryList.nextPage(
+                  json: response,
+                  fromJson: (Map<String, dynamic> p0) =>
+                      Reservation.fromResponse(p0),
+                );
+
+          // Cache reservations locally only when loading the first page
+          await _localReservationDataSource.cacheReservations(
+            newQueryList,
+            isHaveFilter: filterData != null && filterData.isNotEmpty,
+          );
+        }
       }
 
       // IMPORTANT: When paginating we must NOT remap previously processed
@@ -930,7 +1025,7 @@ class ReservationRepository extends AbstractRepository {
   }
 
   /// Download invoice PDF
-  Future<Either<ApiException, File>> downloadInvoice(
+  Future<Either<ApiException, List<int>>> downloadInvoice(
     String reservationId,
   ) async {
     final String endpoint = Endpoints.invoice(reservationId);
@@ -940,9 +1035,8 @@ class ReservationRepository extends AbstractRepository {
             endpoint,
             options: Options(responseType: ResponseType.bytes),
           );
-
       if (response.data == null || response.data!.isEmpty) {
-        return Left<ApiException, File>(
+        return Left<ApiException, List<int>>(
           UnknownException(
             message: 'No data received from server',
             url: endpoint,
@@ -950,16 +1044,11 @@ class ReservationRepository extends AbstractRepository {
         );
       }
 
-      final Directory tempDir = await getTemporaryDirectory();
-      final String filePath = '${tempDir.path}/invoice_$reservationId.pdf';
-      final File file = File(filePath);
-      await file.writeAsBytes(response.data!);
-
-      return Right<ApiException, File>(file);
+      return Right<ApiException, List<int>>(response.data!);
     } on ApiException catch (error) {
-      return Left<ApiException, File>(error);
+      return Left<ApiException, List<int>>(error);
     } catch (error) {
-      return Left<ApiException, File>(
+      return Left<ApiException, List<int>>(
         UnknownException(message: error.toString(), url: endpoint),
       );
     }

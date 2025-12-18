@@ -2,6 +2,7 @@ part of '../new_purchase_view.dart';
 
 class InvoiceData extends StatefulWidget {
   final bool isUserSpecialist;
+  final bool createPurchaseForSelfOnly;
   final VoidCallback onNext;
   final GlobalKey<FormState> invoiceFrom;
   final String? initialSupplierName;
@@ -16,6 +17,7 @@ class InvoiceData extends StatefulWidget {
 
   const InvoiceData({
     required this.isUserSpecialist,
+    required this.createPurchaseForSelfOnly,
     required this.onNext,
     required this.invoiceFrom,
     required this.supplierNameFocusNode,
@@ -40,6 +42,9 @@ class _InvoiceDataState extends State<InvoiceData>
   late final TextEditingController supplierPhoneController;
   late final TextEditingController invoiceNumberController;
 
+  /// Flag to prevent textChanged from overriding supplier when selecting from suggestions
+  bool _isSelectingSupplier = false;
+
   @override
   void initState() {
     super.initState();
@@ -52,6 +57,38 @@ class _InvoiceDataState extends State<InvoiceData>
     invoiceNumberController = TextEditingController(
       text: widget.initialInvoiceNumber ?? '',
     );
+  }
+
+  @override
+  void didUpdateWidget(covariant InvoiceData oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // Update controllers only when the provided initial values actually change
+    // and we do not want to override user input. We update if the controller
+    // is empty or still equals the previous initial value.
+    if (oldWidget.initialSupplierName != widget.initialSupplierName) {
+      if (supplierNameController.text.isEmpty ||
+          supplierNameController.text ==
+              (oldWidget.initialSupplierName ?? '')) {
+        supplierNameController.text = widget.initialSupplierName ?? '';
+      }
+    }
+
+    if (oldWidget.initialSupplierPhone != widget.initialSupplierPhone) {
+      if (supplierPhoneController.text.isEmpty ||
+          supplierPhoneController.text ==
+              (oldWidget.initialSupplierPhone ?? '')) {
+        supplierPhoneController.text = widget.initialSupplierPhone ?? '';
+      }
+    }
+
+    if (oldWidget.initialInvoiceNumber != widget.initialInvoiceNumber) {
+      if (invoiceNumberController.text.isEmpty ||
+          invoiceNumberController.text ==
+              (oldWidget.initialInvoiceNumber ?? '')) {
+        invoiceNumberController.text = widget.initialInvoiceNumber ?? '';
+      }
+    }
   }
 
   @override
@@ -360,52 +397,53 @@ class _InvoiceDataState extends State<InvoiceData>
                             ),
                           ),
 
-                          // Import from contacts button
-                          BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
-                            buildWhen:
-                                (
-                                  NewPurchaseState previous,
-                                  NewPurchaseState current,
-                                ) =>
-                                    previous.requestStatus !=
-                                        current.requestStatus ||
-                                    previous.selectedCountry !=
-                                        current.selectedCountry,
-                            builder:
-                                (
-                                  BuildContext context,
-                                  NewPurchaseState state,
-                                ) => InkWell(
-                                  onTap: state.requestStatus.isLoading
-                                      ? null
-                                      : () => importFromContacts(
-                                          context,
-                                          state
-                                                  .selectedCountry
-                                                  .intlCountry
-                                                  ?.maxLength ??
-                                              0,
-                                        ),
-                                  child: Row(
-                                    spacing: 8,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: <Widget>[
-                                      const Icon(
-                                        Icons.contact_phone,
-                                        size: 18,
-                                        color: kDarkGreenColor,
-                                      ),
-                                      Text(
-                                        LocaleKeys.select_from_contacts.tr(),
-                                        style: textTheme.bodyLarge?.copyWith(
+                          // Import from contacts button (hidden on web)
+                          if (!kIsWeb)
+                            BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
+                              buildWhen:
+                                  (
+                                    NewPurchaseState previous,
+                                    NewPurchaseState current,
+                                  ) =>
+                                      previous.requestStatus !=
+                                          current.requestStatus ||
+                                      previous.selectedCountry !=
+                                          current.selectedCountry,
+                              builder:
+                                  (
+                                    BuildContext context,
+                                    NewPurchaseState state,
+                                  ) => InkWell(
+                                    onTap: state.requestStatus.isLoading
+                                        ? null
+                                        : () => importFromContacts(
+                                            context,
+                                            state
+                                                    .selectedCountry
+                                                    .intlCountry
+                                                    ?.maxLength ??
+                                                0,
+                                          ),
+                                    child: Row(
+                                      spacing: 8,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: <Widget>[
+                                        const Icon(
+                                          Icons.contact_phone,
+                                          size: 18,
                                           color: kDarkGreenColor,
                                         ),
-                                      ),
-                                    ],
+                                        Text(
+                                          LocaleKeys.select_from_contacts.tr(),
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kDarkGreenColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                          ),
+                            ),
                         ],
                       ),
                     ),
@@ -436,6 +474,7 @@ class _InvoiceDataState extends State<InvoiceData>
                               keyboardType: TextInputType.name,
                               suggestions: state.suppliers,
                               textChanged: (String value) {
+                                if (_isSelectingSupplier) return;
                                 if (!state.requestStatus.isLoading &&
                                     context.mounted) {
                                   context
@@ -444,11 +483,17 @@ class _InvoiceDataState extends State<InvoiceData>
                                 }
                               },
                               itemSubmitted: (Supplier? value) {
+                                _isSelectingSupplier = true;
                                 supplierNameController.text = value?.name ?? '';
                                 supplierPhoneController.text =
                                     value?.phoneNumber ?? '';
                                 context.read<NewPurchaseCubit>().setSupplier(
                                   value,
+                                );
+                                // Reset flag after a short delay to allow for any pending callbacks
+                                Future<void>.delayed(
+                                  const Duration(milliseconds: 100),
+                                  () => _isSelectingSupplier = false,
                                 );
                                 // widget.supplierPhoneFocusNode.requestFocus();
                                 return value;
@@ -533,9 +578,13 @@ class _InvoiceDataState extends State<InvoiceData>
                                         color: kBlackColor900,
                                       ),
                                     ),
-                              validator: (String? value) => value.isBlank
-                                  ? LocaleKeys.add_supplier_name.tr()
-                                  : null,
+                              validator: (String? value) {
+                                final String effective =
+                                    value ?? supplierNameController.text;
+                                return effective.isBlank
+                                    ? LocaleKeys.add_supplier_name.tr()
+                                    : null;
+                              },
                             ),
                       ),
                     ),
@@ -574,13 +623,15 @@ class _InvoiceDataState extends State<InvoiceData>
                                   ? TextDirection.rtl
                                   : null,
                               suggestions: state.suppliers,
-                              textChanged: (String value) =>
-                                  !state.requestStatus.isLoading &&
-                                      context.mounted
-                                  ? context
-                                        .read<NewPurchaseCubit>()
-                                        .setSupplierPhoneNumber(value)
-                                  : null,
+                              textChanged: (String value) {
+                                if (_isSelectingSupplier) return;
+                                if (!state.requestStatus.isLoading &&
+                                    context.mounted) {
+                                  context
+                                      .read<NewPurchaseCubit>()
+                                      .setSupplierPhoneNumber(value);
+                                }
+                              },
                               focusNode: widget.supplierPhoneFocusNode,
                               textInputAction: TextInputAction.next,
                               keyboardType: TextInputType.phone,
@@ -607,6 +658,7 @@ class _InvoiceDataState extends State<InvoiceData>
                                   ? -1
                                   : 1,
                               itemSubmitted: (Supplier? value) {
+                                _isSelectingSupplier = true;
                                 supplierPhoneController.text =
                                     value?.phoneNumber ?? '';
                                 supplierNameController.text = value?.name ?? '';
@@ -624,6 +676,12 @@ class _InvoiceDataState extends State<InvoiceData>
 
                                 context.read<NewPurchaseCubit>().setSupplier(
                                   value,
+                                );
+
+                                // Reset flag after a short delay to allow for any pending callbacks
+                                Future<void>.delayed(
+                                  const Duration(milliseconds: 100),
+                                  () => _isSelectingSupplier = false,
                                 );
 
                                 widget.invoiceNumberFocusNode.requestFocus();
@@ -926,7 +984,8 @@ class _InvoiceDataState extends State<InvoiceData>
                                                 (
                                                   User user,
                                                 ) => SmallSpecialistCard(
-                                                  isSalon: user.role.isAdmin,
+                                                  isSalon: widget
+                                                      .createPurchaseForSelfOnly,
                                                   key: ValueKey<String?>(
                                                     user.id,
                                                   ),

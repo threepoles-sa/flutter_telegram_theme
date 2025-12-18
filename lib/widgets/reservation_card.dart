@@ -11,6 +11,7 @@ import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
+import 'package:salon_template/widgets/role_chips.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -358,7 +359,7 @@ class ReservationCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4.0),
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: <Widget>[
                         // Specialist image
@@ -377,20 +378,13 @@ class ReservationCard extends StatelessWidget {
 
                         // Specialist data
                         Column(
+                          spacing: 8,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(specialist.name, style: textTheme.bodyLarge),
 
                             // Specialist position
-                            Text(
-                              specialist.role.isSupervisor
-                                  ? LocaleKeys.supervisor.tr()
-                                  : LocaleKeys.specialist.tr(),
-                              style: textTheme.bodyLarge?.copyWith(
-                                color: kGrayColor500,
-                                fontWeight: FontWeight.w300,
-                              ),
-                            ),
+                            RoleChips(roles: specialist.roles),
                           ],
                         ),
                         const Spacer(),

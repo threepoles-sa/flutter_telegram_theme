@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'dart:ui' show Locale;
 import 'package:hijri/hijri_calendar.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -359,5 +360,86 @@ extension DateTimeX on DateTime {
     }
 
     return formattedDate;
+  }
+
+  /// Same as [formatDateWithRelativeInfo] but forces Western (0-9) digits
+  /// when the provided [languageCode] is Arabic (starts with 'ar').
+  String formatDateWithRelativeInfoLatin({
+    required String dateFormat,
+    String languageCode = 'en',
+  }) {
+    final String formatted = formatDateWithRelativeInfo(
+      dateFormat: dateFormat,
+      languageCode: languageCode,
+    );
+    return languageCode.startsWith('ar')
+        ? _replaceEasternArabicDigits(formatted)
+        : formatted;
+  }
+
+  /// Format with [pattern] using [languageCode] and force Western digits
+  /// when [languageCode] starts with 'ar'. This is a lightweight helper
+  /// for places that need locale-specific formatting but Western numerals.
+  String formatWithLatinDigits(String pattern, [String languageCode = 'en']) {
+    final String formatted = formatDate(
+      dateFormat: pattern,
+      languageCode: languageCode,
+    );
+    return languageCode.startsWith('ar')
+        ? _replaceEasternArabicDigits(formatted)
+        : formatted;
+  }
+
+  /// Format time using the locale-aware `DateFormat.jm` (e.g. 1:30 PM),
+  /// then force Western digits when [locale.languageCode] starts with 'ar'.
+  String formatLocalizedTimeWithLatin({
+    required Locale locale,
+    bool onlyAr = false,
+  }) {
+    String formatted;
+    try {
+      formatted = DateFormat.jm(locale.toLanguageTag()).format(this);
+    } catch (_) {
+      formatted = formatDateToTime(
+        timeFormat: 'HH:mm',
+        onlyAr: onlyAr,
+        languageCode: locale.languageCode,
+      );
+    }
+    return locale.languageCode.startsWith('ar')
+        ? _replaceEasternArabicDigits(formatted)
+        : formatted;
+  }
+
+  /// Same as [formatDateWithRelativeInfoForDetails] but forces Western digits
+  /// when the provided [languageCode] is Arabic (starts with 'ar').
+  String formatDateWithRelativeInfoForDetailsLatin({
+    required String dateFormat,
+    String languageCode = 'en',
+  }) {
+    final String formatted = formatDateWithRelativeInfoForDetails(
+      dateFormat: dateFormat,
+      languageCode: languageCode,
+    );
+    return languageCode.startsWith('ar')
+        ? _replaceEasternArabicDigits(formatted)
+        : formatted;
+  }
+
+  /// Formats time similar to [formatDateToTime] but forces Western digits
+  /// when the provided [languageCode] is Arabic (starts with 'ar').
+  String formatDateToTimeWithLatinDigits({
+    required String timeFormat,
+    bool onlyAr = false,
+    String languageCode = 'en',
+  }) {
+    final String formatted = formatDateToTime(
+      timeFormat: timeFormat,
+      onlyAr: onlyAr,
+      languageCode: languageCode,
+    );
+    return languageCode.startsWith('ar')
+        ? _replaceEasternArabicDigits(formatted)
+        : formatted;
   }
 }

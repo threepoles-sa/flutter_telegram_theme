@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
@@ -5,6 +6,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:equatable/equatable.dart';
 import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -15,6 +17,7 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
@@ -47,6 +50,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       : null;
   final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
 
+  // Debounce timer for date range changes to avoid excessive API calls
+  Timer? _dateRangeDebounceTimer;
+
   ReservationManagementCubit(
     this._reservationRepository,
     this._servicesRepository,
@@ -59,15 +65,126 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
            requestStatus: RequestStatus.loading,
            filterData: FilterData(
              sortBy: SortBy.newest,
-             specialistsIds: currentUser.role.isSpecialist
-                 ? <String>[currentUser.id ?? '']
-                 : <String>[],
+             specialistsIds:
+                 PermissionHelper.hasPermission(
+                   PermissionKey.viewAllAppointments,
+                 )
+                 ? <String>[]
+                 : <String>[currentUser.id ?? ''],
            ),
          ),
        );
 
   void setFilterData(FilterData filterData) =>
       emit(state.copyWith(filterData: filterData));
+
+  void setViewMode(ReservationViewMode viewMode) {
+    emit(state.copyWith(viewMode: viewMode));
+    // Fetch data for the new view if needed
+    _fetchDataForCurrentView();
+  }
+
+  /// Persist UI state: legend visibility
+  void setLegendVisible(bool visible) =>
+      emit(state.copyWith(isLegendVisible: visible));
+
+  /// Toggle timeline expanded/collapsed state
+  void toggleTimelineExpanded() =>
+      emit(state.copyWith(isTimelineExpanded: !state.isTimelineExpanded));
+
+  /// Compute merged time slots for collapsed timeline view
+  /// Returns list of hour ranges to render in collapsed mode
+  /// Merges consecutive empty hours to save vertical space
+  List<TimeSlotRange> computeMergedTimeSlots(
+    List<Reservation> reservations,
+    int startHour,
+    int endHour,
+  ) {
+    // Create set of hours that have reservations
+    final Set<int> occupiedHours = <int>{};
+    for (final Reservation reservation in reservations) {
+      final int startHourOfDay = reservation.startTime.hour;
+      final int endHourOfDay = reservation.finishTime.hour;
+      for (int h = startHourOfDay; h <= endHourOfDay; h++) {
+        occupiedHours.add(h);
+      }
+    }
+
+    // Build list of time slot ranges
+    final List<TimeSlotRange> slots = <TimeSlotRange>[];
+    int currentStart = startHour;
+    bool inEmptyRange = !occupiedHours.contains(startHour);
+
+    for (int hour = startHour; hour <= endHour; hour++) {
+      final bool hasReservation = occupiedHours.contains(hour);
+
+      if (inEmptyRange && hasReservation) {
+        // Transitioning from empty to occupied
+        if (hour > currentStart) {
+          // Add merged empty range
+          slots.add(
+            TimeSlotRange(start: currentStart, end: hour - 1, isEmpty: true),
+          );
+        }
+        currentStart = hour;
+        inEmptyRange = false;
+      } else if (!inEmptyRange && !hasReservation) {
+        // Transitioning from occupied to empty
+        if (hour > currentStart) {
+          // Add occupied range (each hour separately for reservation rendering)
+          for (int h = currentStart; h < hour; h++) {
+            slots.add(TimeSlotRange(start: h, end: h, isEmpty: false));
+          }
+        }
+        currentStart = hour;
+        inEmptyRange = true;
+      } else if (!inEmptyRange && hasReservation && hour == currentStart) {
+        // Single occupied hour, add it individually
+        continue;
+      }
+    }
+
+    // Handle final range
+    if (inEmptyRange && endHour >= currentStart) {
+      slots.add(
+        TimeSlotRange(start: currentStart, end: endHour, isEmpty: true),
+      );
+    } else if (!inEmptyRange) {
+      for (int h = currentStart; h <= endHour; h++) {
+        if (occupiedHours.contains(h)) {
+          slots.add(TimeSlotRange(start: h, end: h, isEmpty: false));
+        }
+      }
+    }
+
+    return slots;
+  }
+
+  /// Persist month page index (calendar)
+  void setMonthPageIndex(int index) {
+    emit(state.copyWith(monthPageIndex: index));
+    _debounceFetchDataForCurrentView();
+  }
+
+  /// Persist three-days page index
+  void setThreeDaysPageIndex(int index) {
+    emit(state.copyWith(threeDaysPageIndex: index));
+    _debounceFetchDataForCurrentView();
+  }
+
+  /// Expand a specific day with context dates for navigation
+  void expandDay(DateTime day, List<DateTime> contextDates) =>
+      emit(state.copyWith(expandedDay: day, expandedDayContext: contextDates));
+
+  /// Collapse the expanded day detail view
+  void collapseDayDetail() => emit(state.copyWith(clearExpandedDay: true));
+
+  /// Navigate to a different day in the expanded view
+  void navigateToExpandedDay(DateTime day) {
+    if (state.expandedDayContext != null) {
+      emit(state.copyWith(expandedDay: day));
+    }
+  }
 
   /// Initialize the cubit by loading initial data
   Future<void> init() async {
@@ -416,6 +533,11 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       }
 
       // Check Requirements
+      // Web doesn't support POS functionality
+      if (kIsWeb) {
+        return false;
+      }
+
       // Ensure the platform is Android
       if (!Platform.isAndroid) {
         return false;
@@ -506,8 +628,186 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     }
   }
 
+  /// Debounce fetch to avoid excessive API calls during rapid page changes
+  void _debounceFetchDataForCurrentView() {
+    _dateRangeDebounceTimer?.cancel();
+    _dateRangeDebounceTimer = Timer(
+      const Duration(milliseconds: 500),
+      _fetchDataForCurrentView,
+    );
+  }
+
+  /// Fetch data for the currently visible date range based on view mode
+  Future<void> _fetchDataForCurrentView() async {
+    final (DateTime startDate, DateTime endDate) = _getVisibleDateRange();
+
+    // Check if we already have data for this range (with 3-day buffer)
+    if (state.loadedStartDate != null && state.loadedEndDate != null) {
+      final DateTime bufferedStart = startDate.subtract(
+        const Duration(days: 3),
+      );
+      final DateTime bufferedEnd = endDate.add(const Duration(days: 3));
+
+      if (bufferedStart.isAfter(state.loadedStartDate!) ||
+          bufferedStart.isAtSameMomentAs(state.loadedStartDate!)) {
+        if (bufferedEnd.isBefore(state.loadedEndDate!) ||
+            bufferedEnd.isAtSameMomentAs(state.loadedEndDate!)) {
+          // Data already loaded, no need to fetch
+          return;
+        }
+      }
+    }
+
+    // Fetch data with buffer for smoother page changes
+    final DateTime fetchStart = startDate.subtract(const Duration(days: 7));
+    final DateTime fetchEnd = endDate.add(const Duration(days: 7));
+
+    await _fetchReservationsForDateRange(fetchStart, fetchEnd);
+  }
+
+  /// Get visible date range based on current view mode and page index
+  (DateTime, DateTime) _getVisibleDateRange() {
+    final DateTime today = DateTime.now().toLocal();
+
+    switch (state.viewMode) {
+      case ReservationViewMode.list:
+        // For list view, load data for the current filter or default range
+        if (state.filterData.startDate != null &&
+            state.filterData.endDate != null) {
+          return (state.filterData.startDate!, state.filterData.endDate!);
+        }
+        // Default: current month ± 1 month
+        return (
+          DateTime(today.year, today.month - 1, 1),
+          DateTime(today.year, today.month + 2, 0),
+        );
+
+      case ReservationViewMode.threeDays:
+        // Calculate visible 3-day window centered on the current day
+        const int centerPageIndex = 365;
+        final int daysDiff = state.threeDaysPageIndex - centerPageIndex;
+        final DateTime centerDate = DateTime(
+          today.year,
+          today.month,
+          today.day,
+        ).add(Duration(days: daysDiff));
+        // Show the center day plus one day on each side (3 days total)
+        return (
+          centerDate.subtract(const Duration(days: 1)),
+          centerDate.add(const Duration(days: 1)),
+        );
+
+      case ReservationViewMode.month:
+        // Calculate visible month
+        final List<DateTime> allMonths = _generateMonthsList();
+        if (state.monthPageIndex >= 0 &&
+            state.monthPageIndex < allMonths.length) {
+          final DateTime month = allMonths[state.monthPageIndex];
+          return (
+            DateTime(month.year, month.month, 1),
+            DateTime(month.year, month.month + 1, 0),
+          );
+        }
+        // Fallback to current month
+        return (
+          DateTime(today.year, today.month, 1),
+          DateTime(today.year, today.month + 1, 0),
+        );
+    }
+  }
+
+  /// Generate months list matching calendar view logic
+  List<DateTime> _generateMonthsList() {
+    final DateTime today = DateTime.now().toLocal();
+    final List<DateTime> months = <DateTime>[];
+    final int currentYear = today.year;
+
+    // Previous year
+    for (int month = 1; month <= 12; month++) {
+      months.add(DateTime(currentYear - 1, month));
+    }
+    // Current year
+    for (int month = 1; month <= 12; month++) {
+      months.add(DateTime(currentYear, month));
+    }
+    // Next year
+    for (int month = 1; month <= 12; month++) {
+      months.add(DateTime(currentYear + 1, month));
+    }
+    return months;
+  }
+
+  /// Fetch reservations for specific date range
+  Future<void> _fetchReservationsForDateRange(
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
+    try {
+      // Create filter data with date range
+      final FilterData dateFilter = state.filterData.copyWith(
+        startDate: startDate,
+        endDate: endDate,
+      );
+
+      // For calendar views (month and threeDays), load all pages at once
+      final bool shouldLoadAll =
+          state.viewMode == ReservationViewMode.month ||
+          state.viewMode == ReservationViewMode.threeDays;
+
+      // Fetch reservations with date filter
+      final Either<ApiException, QueryList<Reservation>> result =
+          await _reservationRepository.getReservations(
+            services: state.allServices,
+            servicesPackages: state.allServicesPackages,
+            filterData: dateFilter,
+            loadAll: shouldLoadAll,
+          );
+
+      result.fold(
+        (ApiException error) {
+          logger.e('Error fetching reservations for date range: $error');
+        },
+        (QueryList<Reservation> reservations) {
+          if (!isClosed) {
+            // Update state with new reservations and loaded date range
+            emit(
+              state.copyWith(
+                reservations: reservations,
+                dailyReservations: _groupReservationsByDay(reservations.data),
+                loadedStartDate: startDate,
+                loadedEndDate: endDate,
+              ),
+            );
+          }
+        },
+      );
+    } catch (e, s) {
+      logger.e(
+        'Error in _fetchReservationsForDateRange: $e',
+        error: e,
+        stackTrace: s,
+      );
+    }
+  }
+
+  /// Group reservations by day for efficient lookup
+  Map<String, List<Reservation>> _groupReservationsByDay(
+    List<Reservation> reservations,
+  ) {
+    final Map<String, List<Reservation>> grouped =
+        <String, List<Reservation>>{};
+    for (final Reservation reservation in reservations) {
+      final DateTime date = reservation.startTime;
+      final String key =
+          '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+      grouped.putIfAbsent(key, () => <Reservation>[]).add(reservation);
+    }
+    return grouped;
+  }
+
   @override
   Future<void> close() async {
+    _dateRangeDebounceTimer?.cancel();
     // Unregister the cubit from GetIt.
     if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
       GetIt.I.unregister<ReservationManagementCubit>();

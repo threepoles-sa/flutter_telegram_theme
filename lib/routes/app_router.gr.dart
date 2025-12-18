@@ -717,10 +717,15 @@ class NewPurchaseRoute extends PageRouteInfo<NewPurchaseRouteArgs> {
   NewPurchaseRoute({
     Key? key,
     dynamic Function(Purchase)? onPurchaseAdded,
+    Purchase? purchase,
     List<PageRouteInfo>? children,
   }) : super(
          NewPurchaseRoute.name,
-         args: NewPurchaseRouteArgs(key: key, onPurchaseAdded: onPurchaseAdded),
+         args: NewPurchaseRouteArgs(
+           key: key,
+           onPurchaseAdded: onPurchaseAdded,
+           purchase: purchase,
+         ),
          initialChildren: children,
        );
 
@@ -735,32 +740,35 @@ class NewPurchaseRoute extends PageRouteInfo<NewPurchaseRouteArgs> {
       return NewPurchaseView(
         key: args.key,
         onPurchaseAdded: args.onPurchaseAdded,
+        purchase: args.purchase,
       );
     },
   );
 }
 
 class NewPurchaseRouteArgs {
-  const NewPurchaseRouteArgs({this.key, this.onPurchaseAdded});
+  const NewPurchaseRouteArgs({this.key, this.onPurchaseAdded, this.purchase});
 
   final Key? key;
 
   final dynamic Function(Purchase)? onPurchaseAdded;
 
+  final Purchase? purchase;
+
   @override
   String toString() {
-    return 'NewPurchaseRouteArgs{key: $key, onPurchaseAdded: $onPurchaseAdded}';
+    return 'NewPurchaseRouteArgs{key: $key, onPurchaseAdded: $onPurchaseAdded, purchase: $purchase}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! NewPurchaseRouteArgs) return false;
-    return key == other.key;
+    return key == other.key && purchase == other.purchase;
   }
 
   @override
-  int get hashCode => key.hashCode;
+  int get hashCode => key.hashCode ^ purchase.hashCode;
 }
 
 /// generated route for
@@ -771,6 +779,8 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
     String? reservationId,
     Reservation? initReservation,
     void Function(Reservation)? onReservationCreated,
+    DateTime? initialDateTime,
+    bool? isQuickTimeMode,
     List<PageRouteInfo>? children,
   }) : super(
          NewReservationRoute.name,
@@ -779,6 +789,8 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
            reservationId: reservationId,
            initReservation: initReservation,
            onReservationCreated: onReservationCreated,
+           initialDateTime: initialDateTime,
+           isQuickTimeMode: isQuickTimeMode,
          ),
          initialChildren: children,
        );
@@ -796,6 +808,8 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
         reservationId: args.reservationId,
         initReservation: args.initReservation,
         onReservationCreated: args.onReservationCreated,
+        initialDateTime: args.initialDateTime,
+        isQuickTimeMode: args.isQuickTimeMode,
       );
     },
   );
@@ -807,6 +821,8 @@ class NewReservationRouteArgs {
     this.reservationId,
     this.initReservation,
     this.onReservationCreated,
+    this.initialDateTime,
+    this.isQuickTimeMode,
   });
 
   final Key? key;
@@ -817,9 +833,13 @@ class NewReservationRouteArgs {
 
   final void Function(Reservation)? onReservationCreated;
 
+  final DateTime? initialDateTime;
+
+  final bool? isQuickTimeMode;
+
   @override
   String toString() {
-    return 'NewReservationRouteArgs{key: $key, reservationId: $reservationId, initReservation: $initReservation, onReservationCreated: $onReservationCreated}';
+    return 'NewReservationRouteArgs{key: $key, reservationId: $reservationId, initReservation: $initReservation, onReservationCreated: $onReservationCreated, initialDateTime: $initialDateTime, isQuickTimeMode: $isQuickTimeMode}';
   }
 
   @override
@@ -828,12 +848,18 @@ class NewReservationRouteArgs {
     if (other is! NewReservationRouteArgs) return false;
     return key == other.key &&
         reservationId == other.reservationId &&
-        initReservation == other.initReservation;
+        initReservation == other.initReservation &&
+        initialDateTime == other.initialDateTime &&
+        isQuickTimeMode == other.isQuickTimeMode;
   }
 
   @override
   int get hashCode =>
-      key.hashCode ^ reservationId.hashCode ^ initReservation.hashCode;
+      key.hashCode ^
+      reservationId.hashCode ^
+      initReservation.hashCode ^
+      initialDateTime.hashCode ^
+      isQuickTimeMode.hashCode;
 }
 
 /// generated route for
@@ -1231,6 +1257,7 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
     required String id,
     Purchase? purchase,
     void Function(Purchase)? onPurchaseUpdated,
+    dynamic Function(Purchase)? onPurchaseAdded,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -1239,6 +1266,7 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
            id: id,
            purchase: purchase,
            onPurchaseUpdated: onPurchaseUpdated,
+           onPurchaseAdded: onPurchaseAdded,
            key: key,
          ),
          rawPathParams: {'id': id},
@@ -1258,6 +1286,7 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
         id: args.id,
         purchase: args.purchase,
         onPurchaseUpdated: args.onPurchaseUpdated,
+        onPurchaseAdded: args.onPurchaseAdded,
         key: args.key,
       );
     },
@@ -1269,6 +1298,7 @@ class PurchaseDetailsRouteArgs {
     required this.id,
     this.purchase,
     this.onPurchaseUpdated,
+    this.onPurchaseAdded,
     this.key,
   });
 
@@ -1278,11 +1308,13 @@ class PurchaseDetailsRouteArgs {
 
   final void Function(Purchase)? onPurchaseUpdated;
 
+  final dynamic Function(Purchase)? onPurchaseAdded;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'PurchaseDetailsRouteArgs{id: $id, purchase: $purchase, onPurchaseUpdated: $onPurchaseUpdated, key: $key}';
+    return 'PurchaseDetailsRouteArgs{id: $id, purchase: $purchase, onPurchaseUpdated: $onPurchaseUpdated, onPurchaseAdded: $onPurchaseAdded, key: $key}';
   }
 
   @override
@@ -1627,6 +1659,22 @@ class ReservationManagementRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const ReservationManagementView();
+    },
+  );
+}
+
+/// generated route for
+/// [SalonPathView]
+class SalonPathRoute extends PageRouteInfo<void> {
+  const SalonPathRoute({List<PageRouteInfo>? children})
+    : super(SalonPathRoute.name, initialChildren: children);
+
+  static const String name = 'SalonPathRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SalonPathView();
     },
   );
 }

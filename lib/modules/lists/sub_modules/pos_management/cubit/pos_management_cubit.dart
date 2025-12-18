@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
+import 'package:salon_template/helper/dev_mode_helper.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -89,6 +91,16 @@ class PosManagementCubit extends Cubit<PosManagementState> {
           appPermission: AppPermission.phone,
         );
 
+    // Check developer mode (Android only)
+    bool isDeveloperModeEnabled = false;
+    if (Platform.isAndroid) {
+      try {
+        isDeveloperModeEnabled = await DevModeHelper.isDeveloperModeEnabled();
+      } catch (e) {
+        // Ignore error, default to false
+      }
+    }
+
     if (isClosed) {
       return;
     }
@@ -99,6 +111,7 @@ class PosManagementCubit extends Cubit<PosManagementState> {
         hasNFC: hasNFC,
         hasLocationPermission: hasLocationPermission,
         hasPhoneStatePermission: hasPhoneStatePermission,
+        isDeveloperModeEnabled: isDeveloperModeEnabled,
         profile: state.profile,
         errorMessage: null,
       ),
@@ -341,6 +354,11 @@ class PosManagementCubit extends Cubit<PosManagementState> {
       }
 
       // Check Requirements
+      // Web doesn't support POS functionality
+      if (kIsWeb) {
+        return false;
+      }
+
       // Ensure the platform is Android
       if (!Platform.isAndroid) {
         return false;

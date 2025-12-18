@@ -11,6 +11,7 @@ import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/benefit_category.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/components/benefits_card.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -32,7 +33,9 @@ class PremiumHelper {
     } else {
       showPremiumSheet(
         context,
-        canSubscribe: GetIt.I<AppServices>().user?.role.isAdmin ?? false,
+        canSubscribe: PermissionHelper.hasPermission(
+          PermissionKey.manageSubscription,
+        ),
       );
     }
   }

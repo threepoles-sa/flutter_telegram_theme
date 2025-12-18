@@ -52,6 +52,7 @@ class NewReservationState extends Equatable {
   final bool hasNfc;
   final bool isLocationPermissionGranted;
   final bool isPhonePermissionGranted;
+  final bool isDeveloperModeEnabled;
   bool get hasNecessaryPermissions =>
       isLocationPermissionGranted && isPhonePermissionGranted;
 
@@ -80,6 +81,7 @@ class NewReservationState extends Equatable {
     this.hasNfc = false,
     this.isLocationPermissionGranted = false,
     this.isPhonePermissionGranted = false,
+    this.isDeveloperModeEnabled = false,
     this.originalReservation,
     this.originalSelectedTime,
     this.originalSpecialistId,
@@ -135,6 +137,7 @@ class NewReservationState extends Equatable {
     bool? hasNfc,
     bool? isLocationPermissionGranted,
     bool? isPhonePermissionGranted,
+    bool? isDeveloperModeEnabled,
   }) => NewReservationState(
     moduleStatus: moduleStatus ?? this.moduleStatus,
     requestStatus: requestStatus ?? this.requestStatus,
@@ -182,6 +185,8 @@ class NewReservationState extends Equatable {
         isLocationPermissionGranted ?? this.isLocationPermissionGranted,
     isPhonePermissionGranted:
         isPhonePermissionGranted ?? this.isPhonePermissionGranted,
+    isDeveloperModeEnabled:
+        isDeveloperModeEnabled ?? this.isDeveloperModeEnabled,
   );
 
   // If no data is selected, set time to now, otherwise keep as is

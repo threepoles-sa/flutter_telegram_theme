@@ -1,5 +1,8 @@
 import 'dart:io';
+
+import 'package:dartz/dartz.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
@@ -10,46 +13,59 @@ class LogoPicker extends StatelessWidget {
   const LogoPicker({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<CompleteAccountCubit, CompleteAccountState>(
-      buildWhen: (p, c) => p.logo != c.logo || p.status != c.status,
-      builder: (context, state) {
-        final PlatformFile? salonLogo = state.logo;
-        return GestureDetector(
-          onTap: () async => state.status.isLoading
-              ? null
-              : DeviceHelper.pickImage().then((value) {
-                  value.fold(
-                    (error) => CustomSnackBar.error(context, message: error),
-                    (result) async {
-                      PlatformFile? pickedFile = result?.files.first;
-                      if (pickedFile != null) {
-                        final PlatformFile? compressed = await DeviceHelper.compressImage(
-                          imageFile: pickedFile.xFile,
-                          quality: 60,
-                        );
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<CompleteAccountCubit, CompleteAccountState>(
+    buildWhen: (CompleteAccountState p, CompleteAccountState c) =>
+        p.logo != c.logo || p.status != c.status,
+    builder: (BuildContext context, CompleteAccountState state) {
+      final PlatformFile? salonLogo = state.logo;
+      return GestureDetector(
+        onTap: () async => state.status.isLoading
+            ? null
+            : DeviceHelper.pickImage().then((
+                Either<String, FilePickerResult?> value,
+              ) {
+                value.fold(
+                  (String error) =>
+                      CustomSnackBar.error(context, message: error),
+                  (FilePickerResult? result) async {
+                    PlatformFile? pickedFile = result?.files.first;
+                    if (pickedFile != null) {
+                      // Skip compression on web - it uses path_provider which doesn't work
+                      if (!kIsWeb) {
+                        final PlatformFile? compressed =
+                            await DeviceHelper.compressImage(
+                              imageFile: pickedFile.xFile,
+                              quality: 60,
+                            );
                         pickedFile = compressed ?? pickedFile;
-                        if (context.mounted) {
-                          context.read<CompleteAccountCubit>().setLogo(pickedFile);
-                        }
                       }
-                    },
-                  );
-                }),
-          child: CircleAvatar(
-            radius: 40,
-            backgroundColor: Colors.grey.shade200,
-            backgroundImage: salonLogo != null
-                ? (salonLogo.path == null
+                      if (context.mounted) {
+                        context.read<CompleteAccountCubit>().setLogo(
+                          pickedFile,
+                        );
+                      }
+                    }
+                  },
+                );
+              }),
+        child: CircleAvatar(
+          radius: 40,
+          backgroundColor: Colors.grey.shade200,
+          backgroundImage: salonLogo != null
+              ? (salonLogo.path == null
                     ? MemoryImage(salonLogo.bytes!)
                     : Image.file(File(salonLogo.path!)).image)
-                : null,
-            child: salonLogo == null
-                ? const Icon(Icons.add_photo_alternate_outlined, color: Color(0xffb0b0b0))
-                : null,
-          ),
-        );
-      },
-    );
-  }
+              : null,
+          child: salonLogo == null
+              ? const Icon(
+                  Icons.add_photo_alternate_outlined,
+                  color: Color(0xffb0b0b0),
+                )
+              : null,
+        ),
+      );
+    },
+  );
 }

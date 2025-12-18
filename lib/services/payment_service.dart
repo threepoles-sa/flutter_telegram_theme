@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_terminal_sdk/models/data/purchase_response.dart';
 import 'package:flutter_terminal_sdk/models/nearpay_user_response.dart';
@@ -190,6 +191,11 @@ class PaymentService {
   /// - `false` if not registered or error occurred
   Future<bool> isCurrentDevicePos({required BuildContext context}) async {
     try {
+      // Web doesn't support POS functionality
+      if (kIsWeb) {
+        return false;
+      }
+
       if (!Platform.isAndroid) {
         return false;
       }
@@ -435,36 +441,30 @@ class PaymentService {
         salonId: '',
       );
 
-      return userRepository
-          .getFilteredUsers(
-            statuses: <String>[],
-            roles: <String>[UserRole.admin.value],
-          )
-          .then(
-            (Either<ApiException, List<User>> value) => value.fold(
-              (ApiException error) => null,
-              (List<User> users) {
-                if (users.isEmpty) {
-                  return null;
-                }
+      // TODO: Use the NearPay profile owner phone
+      return userRepository.getFilteredUsers().then(
+        (Either<ApiException, List<User>> value) =>
+            value.fold((ApiException error) => null, (List<User> users) {
+              if (users.isEmpty) {
+                return null;
+              }
 
-                final String rawPhone = users.first.fullPhoneNumber.trim();
-                if (rawPhone.isEmpty) {
-                  return null;
-                }
+              final String rawPhone = users.first.fullPhoneNumber.trim();
+              if (rawPhone.isEmpty) {
+                return null;
+              }
 
-                // Basic phone validation: allow optional + and 7-20 digits
-                final RegExp phoneRegex = RegExp(r'^\+?\d{7,20}$');
-                if (!phoneRegex.hasMatch(rawPhone)) {
-                  logger.w('Invalid owner phone number: $rawPhone');
-                  return null;
-                }
+              // Basic phone validation: allow optional + and 7-20 digits
+              final RegExp phoneRegex = RegExp(r'^\+?\d{7,20}$');
+              if (!phoneRegex.hasMatch(rawPhone)) {
+                logger.w('Invalid owner phone number: $rawPhone');
+                return null;
+              }
 
-                // Ensure phone number starts with '+' for international format
-                return rawPhone.startsWith('+') ? rawPhone : '+$rawPhone';
-              },
-            ),
-          );
+              // Ensure phone number starts with '+' for international format
+              return rawPhone.startsWith('+') ? rawPhone : '+$rawPhone';
+            }),
+      );
     } catch (e, s) {
       logger.e('Error getting owner phone number', error: e, stackTrace: s);
       return null;

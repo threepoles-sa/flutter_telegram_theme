@@ -31,7 +31,9 @@
             "program": "lib/main_staging.dart",
             "args": [
                 "--flavor",
-                "staging"
+                "staging",
+                "--web-port",
+                "5000"
             ]
         },
         {
@@ -42,7 +44,9 @@
             "program": "lib/main_production.dart",
             "args": [
                 "--flavor",
-                "production"
+                "production",
+                "--web-port",
+                "5000"
             ]
         },
         {
@@ -53,7 +57,9 @@
             "program": "lib/main_production.dart",
             "args": [
                 "--flavor",
-                "production"
+                "production",
+                "--web-port",
+                "5000"
             ]
         },
         {
@@ -64,7 +70,9 @@
             "program": "lib/main_production.dart",
             "args": [
                 "--flavor",
-                "production"
+                "production",
+                "--web-port",
+                "5000"
             ]
         }
     ]

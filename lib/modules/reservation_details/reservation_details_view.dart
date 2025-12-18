@@ -25,6 +25,7 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/reservation_details/cubit/reservation_details_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -34,6 +35,7 @@ import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/invoice_download_button.dart';
 import 'package:salon_template/widgets/payment_retry_bottom_sheet.dart';
+import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -802,13 +804,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                       color: kBlackColor,
                                     ),
                                   ),
-                                  subtitle: Text(
-                                    state.specialist!.role.isSupervisor
-                                        ? LocaleKeys.supervisor.tr()
-                                        : LocaleKeys.specialist.tr(),
-                                    style: textTheme.titleMedium!.copyWith(
-                                      color: kDarkWhiteColor400,
-                                      fontWeight: FontWeight.w400,
+                                  subtitle: Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 8),
+                                    child: RoleChips(
+                                      roles: state.specialist!.roles,
                                     ),
                                   ),
                                 ),
@@ -1226,8 +1225,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                             spacing: 14,
                             children: <Widget>[
                               // Cancel button outline
-                              // Shows only if the reservation is active or completed and the user is admin.
-                              if ((currentUser.role.isAdmin &&
+                              // Shows only if the reservation is active, or if
+                              // the reservation is completed and the user has
+                              // the delete appointment permission.
+                              if ((PermissionHelper.canDeleteAppointment &&
                                       reservation.status.isCompleted) ||
                                   reservation.status.isActive)
                                 Expanded(
@@ -1289,7 +1290,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                             );
                                           },
                                         )
-                                      : reservation.status.isActive
+                                      : (reservation.status.isActive &&
+                                            PermissionHelper.hasPermission(
+                                              PermissionKey.confirmAppointment,
+                                            ))
                                       ? IndicatorButton(
                                           text: LocaleKeys.confirm.tr(),
                                           onLoadingText: LocaleKeys.confirming

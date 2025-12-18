@@ -31,7 +31,7 @@ class AccountInformationState extends Equatable {
       return true;
     }
 
-    if (user.role.isAdmin) {
+    if (user.roles.any((r) => r.isAdmin)) {
       logger.i(
         'Is there any changes? ${user.name} != $name = ${user.name != name}',
       );

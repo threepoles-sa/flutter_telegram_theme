@@ -26,6 +26,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/password_requirements_widget.dart';
+import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -469,15 +470,13 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                     .tr(),
                                 bgColor: kRedColor,
                                 onPressed: () async {
-                                  if(state.loginStatus.isLoading){
+                                  if (state.loginStatus.isLoading) {
                                     return;
                                   }
 
                                   // Send event
                                   eventSender?.addEvent(
-                                    AnalyticsEvent(
-                                      'send_delete_account_otp',
-                                    ),
+                                    AnalyticsEvent('send_delete_account_otp'),
                                   );
 
                                   // Send verification code
@@ -494,7 +493,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                     (Map<String, dynamic> data) async {
                                       await Navigator.of(context).maybePop();
 
-                                      if(!context.mounted){
+                                      if (!context.mounted) {
                                         return;
                                       }
 
@@ -606,10 +605,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
               if (!state.requestStatus.isLoading &&
                   state.user != kNullUser &&
                   !_controllersInitialized) {
-                final bool isSpecialist = !state.user.role.isAdmin;
-                nameController.text = isSpecialist
-                    ? state.user.name
-                    : (state.salon?.name ?? '');
+                nameController.text = state.user.name;
                 phoneController.text =
                     state.user.fullPhoneNumber.formatPhoneNumber;
                 emailController.text = state.user.email ?? '';
@@ -628,7 +624,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                         previous.user != current.user ||
                         previous.requestStatus != current.requestStatus,
                 builder: (BuildContext context, AccountInformationState state) {
-                  final bool isUserSpecialist = !state.user.role.isAdmin;
+                  final bool isUserSpecialist = !state.user.roles.any(
+                    (r) => r.isAdmin,
+                  );
 
                   // Show loading indicator while data is being fetched
                   if (state.requestStatus.isLoading &&
@@ -693,33 +691,36 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                       (
                                                         FilePickerResult?
                                                         result,
-                                                      ) {
-                                                        final PlatformFile?
+                                                      ) async {
+                                                        PlatformFile?
                                                         pickedFile =
                                                             result?.files.first;
 
                                                         if (pickedFile !=
                                                             null) {
-                                                          DeviceHelper.compressImage(
-                                                            imageFile:
-                                                                pickedFile
-                                                                    .xFile,
-                                                            quality: 60,
-                                                          ).then((
-                                                            PlatformFile?
-                                                            compressedImage,
-                                                          ) {
-                                                            if (compressedImage !=
-                                                                null) {
-                                                              context
-                                                                  .read<
-                                                                    AccountInformationCubit
-                                                                  >()
-                                                                  .imageChanged(
-                                                                    compressedImage,
-                                                                  );
-                                                            }
-                                                          });
+                                                          // Skip compression on web - it uses path_provider which doesn't work
+                                                          if (!kIsWeb) {
+                                                            final PlatformFile?
+                                                            compressedImage =
+                                                                await DeviceHelper.compressImage(
+                                                                  imageFile:
+                                                                      pickedFile
+                                                                          .xFile,
+                                                                  quality: 60,
+                                                                );
+                                                            pickedFile =
+                                                                compressedImage ??
+                                                                pickedFile;
+                                                          }
+                                                          if (context.mounted) {
+                                                            context
+                                                                .read<
+                                                                  AccountInformationCubit
+                                                                >()
+                                                                .imageChanged(
+                                                                  pickedFile,
+                                                                );
+                                                          }
                                                         }
                                                       },
                                                     ),
@@ -1425,25 +1426,25 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                             } else {
                                                               isPickedRegisterPhoto =
                                                                   true;
-                                                              // Compress the image
+                                                              // Compress the image (skip on web)
 
                                                               if (pickedFile !=
-                                                                  null) {
-                                                                await DeviceHelper.compressImage(
-                                                                  imageFile:
-                                                                      pickedFile
-                                                                          .xFile,
-                                                                  quality: 60,
-                                                                ).then((
-                                                                  PlatformFile?
-                                                                  compressedImage,
-                                                                ) {
-                                                                  if (compressedImage !=
-                                                                      null) {
-                                                                    pickedFile =
-                                                                        compressedImage;
-                                                                  }
-                                                                });
+                                                                      null &&
+                                                                  !kIsWeb) {
+                                                                final PlatformFile?
+                                                                compressedImage =
+                                                                    await DeviceHelper.compressImage(
+                                                                      imageFile:
+                                                                          pickedFile
+                                                                              .xFile,
+                                                                      quality:
+                                                                          60,
+                                                                    );
+                                                                if (compressedImage !=
+                                                                    null) {
+                                                                  pickedFile =
+                                                                      compressedImage;
+                                                                }
                                                               }
                                                             }
 
@@ -1772,8 +1773,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                   child: Padding(
                                     padding: itemPadding,
                                     child: TextButton(
-                                      onPressed: () =>
-                                          deleteAccountButton(context, context.read<AccountInformationCubit>()),
+                                      onPressed: () => deleteAccountButton(
+                                        context,
+                                        context.read<AccountInformationCubit>(),
+                                      ),
                                       child: Text(
                                         LocaleKeys.delete_account.tr(),
                                         style: textTheme.titleMedium?.copyWith(
@@ -1931,7 +1934,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
               ),
             ),
           ),
-        ),
+        ).webMax(),
       ),
     );
   }

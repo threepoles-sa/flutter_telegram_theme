@@ -110,7 +110,10 @@ class FilterSection extends StatelessWidget {
                             context,
                             PurchaseDataFilter(
                               sortBy: SortBy.newest,
-                              specialistsIds: user.role.isSpecialist
+                              specialistsIds:
+                                  PermissionHelper.hasPermission(
+                                    PermissionKey.viewAllPurchases,
+                                  )
                                   ? <String>[user.id ?? '']
                                   : <String>[],
                             ),
@@ -545,7 +548,9 @@ class FilterSection extends StatelessWidget {
                   ),
 
                   // Specialist
-                  if (user.role.isNotSpecialist)
+                  if (PermissionHelper.hasPermission(
+                    PermissionKey.viewAllPurchases,
+                  ))
                     FilterBox(
                       title: LocaleKeys.specialist.tr(),
                       appliedFiltersCount:

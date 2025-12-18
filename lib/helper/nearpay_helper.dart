@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_terminal_sdk/flutter_terminal_sdk.dart';
 import 'package:flutter_terminal_sdk/models/card_reader_callbacks.dart';
@@ -648,6 +649,11 @@ class NearpayHelperImpl implements NearpayHelper {
   @override
   Future<bool> isNfcEnabled() async {
     try {
+      // NFC is not supported on web
+      if (kIsWeb) {
+        return false;
+      }
+
       // Use nfc_manager to check NFC availability which reports whether
       // NFC is supported and enabled on the device.
       if (!Platform.isAndroid) {
@@ -671,6 +677,11 @@ class NearpayHelperImpl implements NearpayHelper {
     VoidCallback? onPhonePermissionDenied,
     VoidCallback? onLocationPermissionDenied,
   }) async {
+    // Web doesn't support these permissions
+    if (kIsWeb) {
+      return false;
+    }
+
     // 1- First, check if the platform is Android
     if (!Platform.isAndroid) {
       return false;

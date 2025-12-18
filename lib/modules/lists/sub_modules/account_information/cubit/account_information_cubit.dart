@@ -81,9 +81,11 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
               state.copyWith(
                 user: freshUser,
                 salon: freshSalon,
-                name: freshUser.role.isAdmin ? freshSalon.name : freshUser.name,
+                name: freshUser.roles.any((r) => r.isAdmin)
+                    ? freshSalon.name
+                    : freshUser.name,
                 email: freshUser.email,
-                placeGeometry: freshUser.role.isAdmin
+                placeGeometry: freshUser.roles.any((r) => r.isAdmin)
                     ? freshSalon.placeGeometry
                     : null,
                 requestStatus: RequestStatus.initial,

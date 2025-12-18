@@ -6,6 +6,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -31,6 +32,8 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:salon_template/helper/permission_helper.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 
 @RoutePage()
 class PosManagementView extends StatefulWidget {
@@ -49,6 +52,8 @@ class _PosManagementViewState extends State<PosManagementView> {
       GetIt.I.getSafe<ApiBaseHelper>() ??
       ApiBaseHelper.light(Dio(BaseOptions(baseUrl: Env.apiUrl)));
   final AppServices? _appServices = GetIt.I.getSafe<AppServices>();
+
+  // TODO: Use the NearPay profile owner phone
   final String userPhoneNumber =
       GetIt.I.getSafe<AppServices>()?.user?.fullPhoneNumber ?? '';
   late EasyRefreshController _refreshController;
@@ -130,7 +135,9 @@ class _PosManagementViewState extends State<PosManagementView> {
                           previous.hasLocationPermission !=
                               current.hasLocationPermission ||
                           previous.hasPhoneStatePermission !=
-                              current.hasPhoneStatePermission,
+                              current.hasPhoneStatePermission ||
+                          previous.isDeveloperModeEnabled !=
+                              current.isDeveloperModeEnabled,
                   builder: (BuildContext context, PosManagementState state) =>
                       PosProfileHeaderCard(
                         phoneNumber: userPhoneNumber,
@@ -142,7 +149,8 @@ class _PosManagementViewState extends State<PosManagementView> {
                         hasNFC: state.hasNFC,
                         hasLocationPermission: state.hasLocationPermission,
                         hasPhoneStatePermission: state.hasPhoneStatePermission,
-                        isAndroid: Platform.isAndroid,
+                        isDeveloperModeEnabled: state.isDeveloperModeEnabled,
+                        isAndroid: !kIsWeb && Platform.isAndroid,
                         onContactPressed: () {
                           _eventSender?.addEvent(
                             AnalyticsEvent(
@@ -369,7 +377,11 @@ class _PosManagementViewState extends State<PosManagementView> {
                           isShimmering: showShimmer,
                           connectionStatus: connectionStatus,
                           isConnected: device.isSelected,
-                          isSelectable: state.profile?.status.isActive ?? false,
+                          isSelectable:
+                              (state.profile?.status.isActive ?? false) &&
+                              PermissionHelper.hasPermission(
+                                PermissionKey.changeActivePosDevice,
+                              ),
                           onConnect: () async {
                             if (state.connectionStatus.value1.isLoading ||
                                 state.moduleStatus.isLoading) {
