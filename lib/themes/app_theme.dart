@@ -168,7 +168,7 @@ final class AppTheme {
     switchTheme: SwitchThemeData(
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       thumbIcon: const WidgetStatePropertyAll<Icon>(
-        Icon(Icons.circle, size: 20),
+        Icon(Icons.circle, size: 20, color: kWhiteColor),
       ),
       thumbColor: WidgetStateProperty.all<Color>(kWhiteColor),
       overlayColor: WidgetStateProperty.all<Color>(kPrimaryColor),
@@ -179,25 +179,36 @@ final class AppTheme {
             : kWhiteColor300,
       ),
     ),
+    // tabBarTheme: TabBarThemeData(
+    //   indicatorSize: TabBarIndicatorSize.tab,
+    //   labelStyle: bodyLargeStyle,
+    //   unselectedLabelStyle: bodyLargeStyle,
+    //   unselectedLabelColor: kBlackColor800,
+    //   labelColor: kBlackColor,
+    //   indicatorColor: kBlackColor,
+    //   // Use container decoration similar to the widget-level indicator
+    //   indicator: BoxDecoration(
+    //     borderRadius: BorderRadius.circular(8),
+    //     color: kPrimaryColor,
+    //     boxShadow: <BoxShadow>[
+    //       BoxShadow(
+    //         color: kPrimaryColor.withValues(alpha: 50),
+    //         blurRadius: 8,
+    //         offset: const Offset(0, 2),
+    //       ),
+    //     ],
+    //   ),
+    //   dividerColor: kTransparent,
+    // ),
     tabBarTheme: TabBarThemeData(
       indicatorSize: TabBarIndicatorSize.tab,
       labelStyle: bodyLargeStyle,
       unselectedLabelStyle: bodyLargeStyle,
-      unselectedLabelColor: kBlackColor800,
+      unselectedLabelColor: kBlackColor900,
       labelColor: kBlackColor,
       indicatorColor: kBlackColor,
       // Use container decoration similar to the widget-level indicator
-      indicator: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        color: kPrimaryColor,
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: kPrimaryColor.withValues(alpha: 50),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      indicator: kContainerDecoration.copyWith(color: kPrimaryColor),
       dividerColor: kTransparent,
     ),
     radioTheme: RadioThemeData(
@@ -290,17 +301,7 @@ final class AppTheme {
       selectedIcon: const Icon(Icons.check, size: 16, color: kBlackColor),
     ),
     inputDecorationTheme: kInputDecorationTheme,
-    tabBarTheme: TabBarThemeData(
-      indicatorSize: TabBarIndicatorSize.tab,
-      labelStyle: bodyLargeStyle,
-      unselectedLabelStyle: bodyLargeStyle,
-      unselectedLabelColor: kBlackColor900,
-      labelColor: kBlackColor,
-      indicatorColor: kBlackColor,
-      // Use container decoration similar to the widget-level indicator
-      indicator: kContainerDecoration.copyWith(color: kPrimaryColor),
-      dividerColor: kTransparent,
-    ),
+
     // Application transition
     pageTransitionsTheme: PageTransitionsTheme(
       builders: <TargetPlatform, PageTransitionsBuilder>{
