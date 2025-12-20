@@ -80,6 +80,40 @@ class _PathInputFieldState extends State<PathInputField> {
     super.dispose();
   }
 
+  String _extractPathFromUrl(String input) {
+    final String trimmed = input.trim();
+
+    // Check if input looks like a URL
+    if (trimmed.startsWith('http://') ||
+        trimmed.startsWith('https://') ||
+        trimmed.startsWith('www.')) {
+      try {
+        // Parse the URL
+        Uri uri;
+        if (trimmed.startsWith('www.')) {
+          uri = Uri.parse('https://$trimmed');
+        } else {
+          uri = Uri.parse(trimmed);
+        }
+
+        // Extract path and remove leading/trailing slashes
+        String path = uri.path.replaceAll(RegExp(r'^/+|/+$'), '');
+
+        // If path is empty, return empty string
+        if (path.isEmpty) return '';
+
+        // Extract only the last segment
+        final List<String> segments = path.split('/');
+        return segments.last;
+      } catch (e) {
+        // If parsing fails, return the original input
+        return trimmed;
+      }
+    }
+
+    return trimmed;
+  }
+
   @override
   Widget build(BuildContext context) {
     final TextEditingController effectiveController = widget.controller;
@@ -150,6 +184,8 @@ class _PathInputFieldState extends State<PathInputField> {
       focusNode: _focusNode,
       decoration: InputDecoration(
         label: Text(LocaleKeys.new_path.tr()),
+        hintText: 'your-salon-key',
+        hintStyle: const TextStyle(color: kBlackColor800),
         counterText: '',
         filled: true,
         fillColor: kInputBackgroundColor,
@@ -169,7 +205,24 @@ class _PathInputFieldState extends State<PathInputField> {
           _suppressAutoValidate = false;
           setState(() {});
         }
-        widget.onChanged(v.trim());
+
+        final String extractedPath = _extractPathFromUrl(v);
+
+        // If the extracted path is different from input, update the controller
+        if (extractedPath != v.trim()) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              effectiveController.value = TextEditingValue(
+                text: extractedPath,
+                selection: TextSelection.collapsed(
+                  offset: extractedPath.length,
+                ),
+              );
+            }
+          });
+        }
+
+        widget.onChanged(extractedPath);
       },
       validator: (String? value) => widget.validator?.call(value?.trim()),
       autovalidateMode: (widget.justSaved || _suppressAutoValidate)
