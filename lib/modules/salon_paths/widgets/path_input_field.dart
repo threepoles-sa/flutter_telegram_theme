@@ -1,7 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:sharik_app_core/widgets/info_card.dart';
 
 typedef OnChanged = void Function(String);
 
@@ -13,6 +16,9 @@ class PathInputField extends StatefulWidget {
   final bool? available;
   final bool justSaved;
   final TextEditingController controller;
+  final String? currentFullUrl;
+  final String? currentPath;
+  final String? urlPrefix;
 
   const PathInputField({
     required this.onChanged,
@@ -23,6 +29,9 @@ class PathInputField extends StatefulWidget {
     this.checking = false,
     this.available,
     this.justSaved = false,
+    this.currentFullUrl,
+    this.currentPath,
+    this.urlPrefix,
   });
 
   @override
@@ -36,6 +45,16 @@ class _PathInputFieldState extends State<PathInputField> {
   @override
   void initState() {
     _focusNode = FocusNode();
+    // Initialize controller with initial value on first build.
+    if (widget.initial != null &&
+        widget.controller.text.trim() != widget.initial!.trim()) {
+      widget.controller.value = TextEditingValue(
+        text: widget.initial ?? '',
+        selection: TextSelection.collapsed(
+          offset: (widget.initial ?? '').length,
+        ),
+      );
+    }
     super.initState();
   }
 
@@ -78,6 +97,40 @@ class _PathInputFieldState extends State<PathInputField> {
   void dispose() {
     _focusNode.dispose();
     super.dispose();
+  }
+
+  String _extractPathFromUrl(String input) {
+    final String trimmed = input.trim();
+
+    // Check if input looks like a URL
+    if (trimmed.startsWith('http://') ||
+        trimmed.startsWith('https://') ||
+        trimmed.startsWith('www.')) {
+      try {
+        // Parse the URL
+        Uri uri;
+        if (trimmed.startsWith('www.')) {
+          uri = Uri.parse('https://$trimmed');
+        } else {
+          uri = Uri.parse(trimmed);
+        }
+
+        // Extract path and remove leading/trailing slashes
+        String path = uri.path.replaceAll(RegExp(r'^/+|/+$'), '');
+
+        // If path is empty, return empty string
+        if (path.isEmpty) return '';
+
+        // Extract only the last segment
+        final List<String> segments = path.split('/');
+        return segments.last;
+      } catch (e) {
+        // If parsing fails, return the original input
+        return trimmed;
+      }
+    }
+
+    return trimmed;
   }
 
   @override
@@ -145,36 +198,137 @@ class _PathInputFieldState extends State<PathInputField> {
       borderRadius: kDefaultRadius,
       borderSide: BorderSide(color: kRedColor),
     );
-    return TextFormField(
-      controller: effectiveController,
-      focusNode: _focusNode,
-      decoration: InputDecoration(
-        label: Text(LocaleKeys.new_path.tr()),
-        counterText: '',
-        filled: true,
-        fillColor: kInputBackgroundColor,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 14,
+
+    // Compute prefix to display inside the card. Prefer deriving from
+    // `currentFullUrl` so we keep protocol and path separators intact.
+    final String prefixDisplay =
+        (widget.currentFullUrl != null &&
+            widget.currentPath != null &&
+            widget.currentFullUrl!.endsWith(widget.currentPath!))
+        ? widget.currentFullUrl!.replaceFirst(
+            RegExp('${RegExp.escape(widget.currentPath!)}\$'),
+            '',
+          )
+        : (widget.urlPrefix ?? '');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        InfoCard(
+          title: Row(
+            children: <Widget>[
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.blue.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.link, color: Colors.blueAccent),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                LocaleKeys.current_path.tr(),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const Spacer(),
+              TextButton.icon(
+                onPressed: () async {
+                  await Clipboard.setData(
+                    ClipboardData(text: widget.currentFullUrl ?? ''),
+                  );
+                  if (context.mounted) {
+                    CustomSnackBar.successful(
+                      context,
+                      message: LocaleKeys.url_copied.tr(),
+                    );
+                  }
+                  HapticFeedback.lightImpact();
+                },
+                icon: const Icon(Icons.copy, size: 16),
+                label: Text(LocaleKeys.copy_url.tr()),
+                style: TextButton.styleFrom(foregroundColor: kDarkGreenColor),
+              ),
+            ],
+          ),
+          body: Padding(
+            padding: const EdgeInsets.only(top: 6.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Flexible(
+                  child: Text(
+                    prefixDisplay,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyLarge?.copyWith(color: Colors.blueAccent),
+                    softWrap: true,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+
+                Expanded(
+                  child: TextFormField(
+                    controller: effectiveController,
+                    focusNode: _focusNode,
+                    decoration: InputDecoration(
+                      // label: Text(LocaleKeys.new_path.tr()),
+                      hintText: 'your-salon-key',
+                      hintStyle: const TextStyle(color: kBlackColor800),
+                      counterText: '',
+                      filled: true,
+                      fillColor: kInputBackgroundColor,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 14,
+                      ),
+                      enabledBorder: enabledBorder,
+                      focusedBorder: focusedBorder,
+                      errorBorder: errorBorder,
+                      focusedErrorBorder: errorBorder,
+                      suffix: suffixWidget,
+                      errorStyle: const TextStyle(
+                        color: kRedColor,
+                        fontSize: 12,
+                      ),
+                    ),
+                    onChanged: (String v) {
+                      if (_suppressAutoValidate) {
+                        _suppressAutoValidate = false;
+                        setState(() {});
+                      }
+
+                      final String extractedPath = _extractPathFromUrl(v);
+
+                      // If the extracted path is different from input, update the controller
+                      if (extractedPath != v.trim()) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (mounted) {
+                            effectiveController.value = TextEditingValue(
+                              text: extractedPath,
+                              selection: TextSelection.collapsed(
+                                offset: extractedPath.length,
+                              ),
+                            );
+                          }
+                        });
+                      }
+
+                      widget.onChanged(extractedPath);
+                    },
+                    validator: (String? value) =>
+                        widget.validator?.call(value?.trim()),
+                    autovalidateMode:
+                        (widget.justSaved || _suppressAutoValidate)
+                        ? AutovalidateMode.disabled
+                        : AutovalidateMode.onUserInteraction,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-        enabledBorder: enabledBorder,
-        focusedBorder: focusedBorder,
-        errorBorder: errorBorder,
-        focusedErrorBorder: errorBorder,
-        suffix: suffixWidget,
-        errorStyle: const TextStyle(color: kRedColor, fontSize: 12),
-      ),
-      onChanged: (String v) {
-        if (_suppressAutoValidate) {
-          _suppressAutoValidate = false;
-          setState(() {});
-        }
-        widget.onChanged(v.trim());
-      },
-      validator: (String? value) => widget.validator?.call(value?.trim()),
-      autovalidateMode: (widget.justSaved || _suppressAutoValidate)
-          ? AutovalidateMode.disabled
-          : AutovalidateMode.onUserInteraction,
+      ],
     );
   }
 }

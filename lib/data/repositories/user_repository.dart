@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/src/widgets/icon_data.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -1380,9 +1381,18 @@ class UserRepository extends AbstractRepository {
         final IconData? icon = uiRemoteElements.getRoleIcon(
           roleData['name'] ?? '',
         );
+        final Color? color = uiRemoteElements.getRoleColor(
+          roleData['name'] ?? '',
+        );
+
+        logger.i(
+          'Role: ${roleData['name']}, Icon: $icon, Color: $color',
+        );
+
 
         final Map<String, dynamic> roleMap = roleData as Map<String, dynamic>;
         roleMap['icon'] = icon;
+        roleMap['color'] = color;
 
         return UserRole.fromResponse(roleMap);
       }).toList();

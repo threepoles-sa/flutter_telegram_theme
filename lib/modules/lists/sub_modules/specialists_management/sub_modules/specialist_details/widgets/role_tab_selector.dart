@@ -125,132 +125,125 @@ class RoleTabSelector extends StatelessWidget {
                         horizontal: 16,
                         vertical: 8,
                       ),
-                      child: Opacity(
-                        opacity: isLastSelectedRole ? 0.6 : 1.0,
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: isLastSelectedRole
-                                ? null
-                                : () {
-                                    PremiumHelper.wrapMethodWithPremium(() {
-                                      if (!isFunctionActionAccessible()) {
-                                        return;
-                                      }
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: isLastSelectedRole
+                              ? null
+                              : () {
+                                  PremiumHelper.wrapMethodWithPremium(() {
+                                    if (!isFunctionActionAccessible()) {
+                                      return;
+                                    }
 
-                                      HapticFeedback.lightImpact();
+                                    HapticFeedback.lightImpact();
 
-                                      context
-                                          .read<SpecialistDetailsCubit>()
-                                          .changeRole(role: role)
-                                          .then(
-                                            (
-                                              Either<ApiException, User> value,
-                                            ) => value.fold(
-                                              (ApiException l) =>
-                                                  context.showErrorSnackBar(
-                                                    message: l.message,
-                                                  ),
-                                              (User r) {
-                                                onSpecialistUpdated?.call(r);
-                                                context.showSuccessSnackBar(
-                                                  message: LocaleKeys
-                                                      .role_updated_successfully
-                                                      .tr(),
-                                                );
-                                              },
-                                            ),
-                                          );
-                                    }, context: context);
-                                  },
-                            borderRadius: BorderRadius.circular(12),
-                            child: Ink(
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? kPrimaryColor.withOpacity(0.1)
-                                    : kWhiteColor100,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: isSelected
-                                      ? kPrimaryColor
-                                      : kWhiteColor300,
-                                  width: isSelected ? 2 : 1,
-                                ),
-                                boxShadow: isSelected
-                                    ? <BoxShadow>[
-                                        BoxShadow(
-                                          color: kPrimaryColor.withOpacity(
-                                            0.15,
-                                          ),
-                                          blurRadius: 8,
-                                          offset: const Offset(0, 2),
-                                        ),
-                                      ]
-                                    : null,
-                              ),
-                              child: Row(
-                                children: <Widget>[
-                                  AnimatedContainer(
-                                    duration: const Duration(milliseconds: 200),
-                                    curve: Curves.easeInOut,
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: isSelected
-                                          ? kPrimaryColor.withOpacity(0.15)
-                                          : kWhiteColor300,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Icon(
-                                      role.icon,
-                                      color: isSelected
-                                          ? kPrimaryColor
-                                          : kGrayColor,
-                                      size: 24,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      spacing: 4,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: <Widget>[
-                                        Text(
-                                          role.name,
-                                          style: textTheme.titleSmall?.copyWith(
-                                            color: isSelected
-                                                ? kBlackColor
-                                                : kBlackColor900,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                        if (roleDescription.isNotBlank)
-                                          Text(
-                                            roleDescription ?? '',
-                                            style: textTheme.bodySmall
-                                                ?.copyWith(
-                                                  color: kDarkWhiteColor500,
+                                    context
+                                        .read<SpecialistDetailsCubit>()
+                                        .changeRole(role: role)
+                                        .then(
+                                          (
+                                            Either<ApiException, User> value,
+                                          ) => value.fold(
+                                            (ApiException l) =>
+                                                context.showErrorSnackBar(
+                                                  message: l.message,
                                                 ),
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
+                                            (User r) {
+                                              onSpecialistUpdated?.call(r);
+                                              context.showSuccessSnackBar(
+                                                message: LocaleKeys
+                                                    .role_updated_successfully
+                                                    .tr(),
+                                              );
+                                            },
                                           ),
-                                      ],
-                                    ),
-                                  ),
-                                  AnimatedScale(
-                                    scale: isSelected ? 1.1 : 1.0,
-                                    duration: const Duration(milliseconds: 200),
-                                    curve: Curves.easeInOut,
-                                    child: Checkbox(
-                                      value: isSelected,
-                                      onChanged:
-                                          null, // Handled by InkWell onTap
-                                      activeColor: kPrimaryColor,
-                                    ),
-                                  ),
-                                ],
+                                        );
+                                  }, context: context);
+                                },
+                          borderRadius: BorderRadius.circular(12),
+                          child: Ink(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? kPrimaryColor.withOpacity(0.1)
+                                  : kWhiteColor100,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: isSelected
+                                    ? kPrimaryColor
+                                    : kWhiteColor300,
+                                width: isSelected ? 2 : 1,
                               ),
+                              boxShadow: isSelected
+                                  ? <BoxShadow>[
+                                      BoxShadow(
+                                        color: kPrimaryColor.withOpacity(0.15),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                            child: Row(
+                              children: <Widget>[
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  curve: Curves.easeInOut,
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: isSelected
+                                        ? kPrimaryColor.withOpacity(0.15)
+                                        : kWhiteColor300,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Icon(
+                                    role.icon,
+                                    color: isSelected
+                                        ? kPrimaryColor
+                                        : kGrayColor,
+                                    size: 24,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    spacing: 4,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Text(
+                                        role.name,
+                                        style: textTheme.titleSmall?.copyWith(
+                                          color: isSelected
+                                              ? kBlackColor
+                                              : kBlackColor900,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      if (roleDescription.isNotBlank)
+                                        Text(
+                                          roleDescription ?? '',
+                                          style: textTheme.bodySmall?.copyWith(
+                                            color: kDarkWhiteColor500,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                AnimatedScale(
+                                  scale: isSelected ? 1.1 : 1.0,
+                                  duration: const Duration(milliseconds: 200),
+                                  curve: Curves.easeInOut,
+                                  child: Checkbox(
+                                    value: isSelected,
+                                    onChanged: null, // Handled by InkWell onTap
+                                    activeColor: kPrimaryColor,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),

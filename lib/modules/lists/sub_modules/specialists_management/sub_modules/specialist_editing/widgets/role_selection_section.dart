@@ -261,18 +261,16 @@ class _RoleCard extends StatelessWidget {
         duration: kFastAnimationDuration,
         curve: Curves.easeInOut,
         margin: const EdgeInsets.only(bottom: 12.0),
-        child: Opacity(
-          opacity: isLastSelectedRole ? 0.6 : 1.0,
-          child: InkWell(
-            onTap: (isLoading || isLastSelectedRole)
-                ? null
-                : () {
-                    PremiumHelper.wrapMethodWithPremium(() {
-                      context.read<SpecialistEditingCubit>().onChangeRole(role);
-                    }, context: context);
-                  },
-            borderRadius: BorderRadius.circular(12),
-            child: AnimatedContainer(
+        child: InkWell(
+          onTap: (isLoading || isLastSelectedRole)
+              ? null
+              : () {
+                  PremiumHelper.wrapMethodWithPremium(() {
+                    context.read<SpecialistEditingCubit>().onChangeRole(role);
+                  }, context: context);
+                },
+          borderRadius: BorderRadius.circular(12),
+          child: AnimatedContainer(
             duration: kFastAnimationDuration,
             curve: Curves.easeInOut,
             padding: const EdgeInsets.all(16),
@@ -296,6 +294,7 @@ class _RoleCard extends StatelessWidget {
                   : null,
             ),
             child: Row(
+              spacing: 16,
               children: <Widget>[
                 // Icon
                 _RoleIcon(
@@ -303,7 +302,6 @@ class _RoleCard extends StatelessWidget {
                   isSelected: isSelected,
                   role: role,
                 ),
-                const Gap(16),
 
                 // Title and description
                 Expanded(
@@ -322,7 +320,6 @@ class _RoleCard extends StatelessWidget {
           ),
         ),
       ),
-    ),
     );
   }
 
