@@ -546,6 +546,53 @@ class SalonRepository extends AbstractRepository {
     }
   }
 
+  /// Return a salon shift to the specialist's working hours.
+  ///
+  /// Parameters:
+  /// - [userId] is the ID of the specialist.
+  /// - [ids] is the list of working hours IDs to be excluded.
+  ///
+  Future<Either<ApiException, void>> returnSalonShift(
+    String userId,
+    List<String> ids,
+  ) async {
+    final String endpoint = '${Endpoints.shifts}/users/override';
+    try {
+      if (ids.isEmpty) {
+        return const Right<ApiException, void>(null);
+      }
+
+      // Some backends accept bulk deletes, but if this endpoint only accepts a single id
+      // per request we send one request per id in parallel.
+      final List<Future<Response<dynamic>>> calls = ids
+          .map(
+            (String id) => apiBaseHelper.post(
+              endpoint: endpoint,
+              queryParameters: <String, String>{'_method': 'DELETE'},
+              body: FormData.fromMap(<String, dynamic>{
+                'user_id': userId,
+                'excluded_shift_id': id,
+              }),
+            ),
+          )
+          .toList();
+
+      await Future.wait(calls);
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while deleting specialist working hours',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
   /// Exclude specific salon working hours for a specialist.
   /// - [userId] is the ID of the specialist.
   /// - [ids] is the list of working hours IDs to be excluded.
@@ -680,6 +727,7 @@ class SalonRepository extends AbstractRepository {
                   end: end,
                   periodId: periodId,
                   userId: null,
+                  type: attributes['type']?.toString(),
                 );
                 if (period != null) {
                   periodsByDay
@@ -882,6 +930,7 @@ class SalonRepository extends AbstractRepository {
                     end: end,
                     periodId: periodId,
                     userId: userId.isNotEmpty ? userId : null,
+                    type: attributes['type']?.toString(),
                   );
                   if (period != null) {
                     periodsByUserAndDay[userId]!
@@ -927,6 +976,7 @@ class SalonRepository extends AbstractRepository {
                         end: end,
                         periodId: periodId,
                         userId: userId.isNotEmpty ? userId : null,
+                        type: shift['type']?.toString(),
                       );
                       if (period != null) {
                         periodsByUserAndDay[userId]!
@@ -1263,6 +1313,7 @@ class SalonRepository extends AbstractRepository {
     required String end,
     String? periodId,
     String? userId,
+    String? type,
   }) {
     try {
       final DateTime fromTime =
@@ -1270,7 +1321,13 @@ class SalonRepository extends AbstractRepository {
       final DateTime toTime =
           DateTime.tryParse(end)?.toLocal() ?? DateTime.now();
 
-      return Period(from: fromTime, to: toTime, id: periodId, userId: userId);
+      return Period(
+        from: fromTime,
+        to: toTime,
+        id: periodId,
+        userId: userId,
+        type: PeriodTypeHelper.fromString(type),
+      );
     } catch (_) {
       return null;
     }

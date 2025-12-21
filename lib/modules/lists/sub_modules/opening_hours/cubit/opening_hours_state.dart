@@ -69,6 +69,14 @@ class OpeningHoursState extends Equatable {
   /// Used for retry logic - only these will be resubmitted on next attempt.
   final Set<String?> failedSubmissions;
 
+  /// Map of specialist ID to their excluded salon shifts (shifts that can be returned).
+  /// Key: specialist userId, Value: List of WeekDay with excluded salon periods
+  final Map<String, List<WeekDay>> excludedSalonShifts;
+
+  /// Map of specialist ID to list of shift IDs to be returned (pending operation for submitForm).
+  /// Key: specialist userId, Value: List of shift IDs to return
+  final Map<String, List<String>> shiftsToReturn;
+
   const OpeningHoursState({
     this.requestStatus = RequestStatus.initial,
     this.weekDays = const <WeekDay>[],
@@ -96,6 +104,8 @@ class OpeningHoursState extends Equatable {
     this.ownerId,
     this.resetSpecialistIds = const <String>{},
     this.failedSubmissions = const <String?>{},
+    this.excludedSalonShifts = const <String, List<WeekDay>>{},
+    this.shiftsToReturn = const <String, List<String>>{},
   });
 
   OpeningHoursState copyWith({
@@ -127,6 +137,8 @@ class OpeningHoursState extends Equatable {
     String? ownerId,
     Set<String>? resetSpecialistIds,
     Set<String?>? failedSubmissions,
+    Map<String, List<WeekDay>>? excludedSalonShifts,
+    Map<String, List<String>>? shiftsToReturn,
   }) => OpeningHoursState(
     requestStatus: requestStatus ?? this.requestStatus,
     weekDays: weekDays ?? this.weekDays,
@@ -163,6 +175,8 @@ class OpeningHoursState extends Equatable {
     ownerId: ownerId ?? this.ownerId,
     resetSpecialistIds: resetSpecialistIds ?? this.resetSpecialistIds,
     failedSubmissions: failedSubmissions ?? this.failedSubmissions,
+    excludedSalonShifts: excludedSalonShifts ?? this.excludedSalonShifts,
+    shiftsToReturn: shiftsToReturn ?? this.shiftsToReturn,
   );
   bool get isThereAnyChanges {
     // Check salon hours changes
@@ -328,5 +342,7 @@ class OpeningHoursState extends Equatable {
     ownerId,
     resetSpecialistIds,
     failedSubmissions,
+    excludedSalonShifts,
+    shiftsToReturn,
   ];
 }

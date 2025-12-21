@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -965,7 +966,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               ),
                             if (canViewSettings)
                               PatternGridTile(
-                                icon: Icons.webhook_outlined,
+                                icon: FontAwesomeIcons.link,
                                 title: LocaleKeys.salon_path.tr(),
                                 onTap: () =>
                                     context.router.push(const SalonPathRoute()),

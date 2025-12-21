@@ -7,6 +7,7 @@ import 'package:expansion_tile_group/expansion_tile_group.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
 import 'package:lottie/lottie.dart';
@@ -648,8 +649,11 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                       if (state.requestStatus.isLoading) {
                                         return;
                                       }
-                                      if (!isFunctionActionAccessible(context))
+                                      if (!isFunctionActionAccessible(
+                                        context,
+                                      )) {
                                         return;
+                                      }
                                       _eventSender?.addEvent(
                                         AnalyticsEvent(
                                           _eventTags.settingsChanged,
@@ -705,6 +709,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                   false;
 
                               return Row(
+                                spacing: 8,
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 textBaseline: TextBaseline.ideographic,
@@ -714,8 +719,9 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                     child: GestureDetector(
                                       behavior: HitTestBehavior.opaque,
                                       onTap: () async {
-                                        if (state.requestStatus.isLoading)
+                                        if (state.requestStatus.isLoading) {
                                           return;
+                                        }
                                         if (!isFunctionActionAccessible(
                                           context,
                                         )) {
@@ -775,8 +781,9 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                     child: GestureDetector(
                                       behavior: HitTestBehavior.opaque,
                                       onTap: () async {
-                                        if (state.requestStatus.isLoading)
+                                        if (state.requestStatus.isLoading) {
                                           return;
+                                        }
                                         if (!isFunctionActionAccessible(
                                           context,
                                         )) {
@@ -836,8 +843,9 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                     GestureDetector(
                                       behavior: HitTestBehavior.opaque,
                                       onTap: () {
-                                        if (state.requestStatus.isLoading)
+                                        if (state.requestStatus.isLoading) {
                                           return;
+                                        }
                                         if (!isFunctionActionAccessible(
                                           context,
                                         )) {
@@ -861,9 +869,10 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                               periodIndex: periodIndex,
                                             );
                                       },
-                                      child: const Icon(
-                                        Icons.delete_outlined,
+                                      child: const FaIcon(
+                                        FontAwesomeIcons.trashCan,
                                         color: kRedColor,
+                                        size: 20,
                                       ),
                                     ),
                                 ],
@@ -998,6 +1007,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
             specialist: specialist,
             weekDays: specialistDays,
             salonWeekDays: state.weekDays,
+            excludedSalonShifts: state.excludedSalonShifts[specialistId],
             timeFormat: timeFormat,
             isExpanded: isExpanded,
             isLoading: state.requestStatus.isLoading,
@@ -1010,9 +1020,17 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
             onExpansionChanged: () => context
                 .read<OpeningHoursCubit>()
                 .toggleSpecialistExpansion(specialistId),
-            onResetToSalonDefaults: () => context
-                .read<OpeningHoursCubit>()
-                .resetSpecialistToSalonDefaults(specialistId),
+            onResetToSalonDefaults: () {
+              context.read<OpeningHoursCubit>().resetSpecialistToSalonDefaults(
+                specialistId,
+              );
+            },
+            onReturnExcludedShifts: (List<String> shiftIds) {
+              context.read<OpeningHoursCubit>().returnExcludedSalonShifts(
+                specialistId,
+                shiftIds,
+              );
+            },
             onDayStatusChanged: (int dayIndex, bool status) => context
                 .read<OpeningHoursCubit>()
                 .changeSpecialistDayStatus(specialistId, dayIndex, status),
@@ -1028,9 +1046,12 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                 );
               }
             },
-            onRemovePeriod: (int dayIndex, int periodIndex) => context
-                .read<OpeningHoursCubit>()
-                .removeSpecialistPeriod(specialistId, dayIndex, periodIndex),
+            onRemovePeriod: (int dayIndex, int periodIndex) =>
+                context.read<OpeningHoursCubit>().removeOrResetSpecialistPeriod(
+                  specialistId,
+                  dayIndex,
+                  periodIndex,
+                ),
             onTimeChanged:
                 (int dayIndex, int periodIndex, DateTime time, bool isFrom) =>
                     context.read<OpeningHoursCubit>().setSpecialistTime(
