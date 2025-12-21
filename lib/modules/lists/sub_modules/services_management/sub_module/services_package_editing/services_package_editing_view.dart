@@ -23,6 +23,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_package_editing/cubit/services_package_editing_cubit.dart';
@@ -191,6 +192,7 @@ class _ServicesPackageEditingViewState
                 ? LocaleKeys.add_new_services_package.tr()
                 : LocaleKeys.edit_services_package.tr(),
           ),
+          leading: NavigationHelper.buildBackButton(context),
         ),
         body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),

@@ -12,6 +12,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_contract/cubit/new_contract_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -93,6 +94,7 @@ class _NewContractViewState extends State<NewContractView> {
       decoration: kLinearGradientDecoration,
       child: Scaffold(
         appBar: AppBar(
+          leading: NavigationHelper.buildBackButton(context),
           title: Text(
             widget.isEditing
                 ? LocaleKeys.edit_contract.tr()

@@ -9,6 +9,7 @@ import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/widgets/animated_hours_indicator.dart';
+import 'package:salon_template/widgets/role_chips.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
@@ -206,6 +207,7 @@ class _SpecialistWorkingHoursCardState
     ThemeData theme,
     TextTheme textTheme,
   ) => Row(
+    spacing: 12,
     children: <Widget>[
       // Specialist avatar with status indicator
       Stack(
@@ -234,11 +236,11 @@ class _SpecialistWorkingHoursCardState
           ),
         ],
       ),
-      const SizedBox(width: 12),
 
       // Specialist info
       Expanded(
         child: Column(
+          spacing: 6,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
@@ -248,11 +250,8 @@ class _SpecialistWorkingHoursCardState
               ),
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 2),
-            Text(
-              widget.specialist.role.name.tr(),
-              style: textTheme.bodySmall?.copyWith(color: kDarkWhiteColor500),
-            ),
+
+            RoleChips(roles: widget.specialist.roles, maxVisible: 1),
           ],
         ),
       ),

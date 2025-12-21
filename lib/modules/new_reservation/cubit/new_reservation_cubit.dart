@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
+import 'package:salon_template/helper/dev_mode_helper.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
@@ -25,6 +26,7 @@ import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/device_model.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/pos_profile.dart';
 import 'package:sharik_app_core/data/models/referenceable_order_item.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -192,8 +194,18 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       bool? hasNfc;
       bool? hasPermissions;
       bool? isDeviceActivated;
+      bool isDeveloperModeEnabled = false;
       PosProfile? posProfile;
       String? errorMessage;
+
+      // Check developer mode (Android only)
+      if (Platform.isAndroid) {
+        try {
+          isDeveloperModeEnabled = await DevModeHelper.isDeveloperModeEnabled();
+        } catch (e) {
+          logger.w('Failed to check developer mode: $e');
+        }
+      }
 
       // Check NFC availability
       hasNfc =
@@ -272,6 +284,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         state.copyWith(
           hasNfc: hasNfc,
           isDeviceActivated: isDeviceActivated,
+          isDeveloperModeEnabled: isDeveloperModeEnabled,
           posProfile: posProfile,
           isLocationPermissionGranted: hasPermissions == true
               ? true
@@ -460,10 +473,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         _userRepository
             .getFilteredUsers(
               statuses: <String>[ElementStatus.active.name],
-              roles: <String>[
-                UserRole.specialist.value,
-                UserRole.supervisor.value,
-              ],
+              excludeOwnerUser: true,
+              permissions: <String>[PermissionKey.createAppointment.key],
             )
             .then(
               (Either<ApiException, List<User>> value) => value.fold(

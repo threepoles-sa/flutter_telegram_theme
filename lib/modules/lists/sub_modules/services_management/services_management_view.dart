@@ -19,6 +19,9 @@ import 'package:salon_template/data/extensions/services_package_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/helper/permission_helper.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
@@ -74,7 +77,6 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
 
   late Salon salon;
   late User user;
-  late bool isUserSpecialist;
   final EdgeInsets cardPadding = const EdgeInsets.symmetric(
     vertical: 8,
     horizontal: 12,
@@ -88,7 +90,6 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     super.initState();
     salon = appServices.salon ?? kNullSalon;
     user = appServices.user ?? kNullUser;
-    isUserSpecialist = user.role.isSpecialist;
 
     // Analytics: view event
     _eventSender?.addEvent(
@@ -274,6 +275,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
         child: Scaffold(
           appBar: AppBar(
             title: Text(LocaleKeys.services_and_packages.tr()),
+            leading: NavigationHelper.buildBackButton(context),
             bottom: PreferredSize(
               preferredSize: tabBar(0, isRtl).preferredSize,
               child:
@@ -347,7 +349,6 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                   state: state,
                                   userPreferences: userPreferences,
                                   currency: currency,
-                                  isUserSpecialist: isUserSpecialist,
                                   titleConstraints: titleConstraints,
                                   cardPadding: cardPadding,
                                   servicesController: servicesController,
@@ -429,7 +430,6 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                   state: state,
                                   userPreferences: userPreferences,
                                   currency: currency,
-                                  isUserSpecialist: isUserSpecialist,
                                   titleConstraints: titleConstraints,
                                   cardPadding: cardPadding,
                                   servicesGroupsController:
@@ -494,7 +494,9 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                     ),
 
                     // Add service button
-                    if (isUserSpecialist == false)
+                    if (PermissionHelper.hasPermission(
+                      PermissionKey.createService,
+                    ))
                       SafeArea(
                         top: false,
                         child: Container(

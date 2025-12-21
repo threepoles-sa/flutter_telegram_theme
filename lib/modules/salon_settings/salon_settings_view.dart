@@ -12,6 +12,8 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/salon_settings/cubit/salon_settings_cubit.dart';
@@ -24,6 +26,7 @@ import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -62,7 +65,11 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
 
   late final User user = appServices.user!;
 
-  late final bool isUserSpecialist = !user.role.isAdmin;
+  // Permission flags
+  late final bool canViewSettings = PermissionHelper.hasPermission(
+    PermissionKey.viewSalonSettings,
+  );
+  late final bool canEditSettings = PermissionHelper.canEditSalonSettings;
 
   late final TextEditingController taxPercentageController =
       TextEditingController(text: (salonSettings.tax * 100).toString());
@@ -238,7 +245,10 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.salon_settings.tr())),
+        appBar: AppBar(
+          title: Text(LocaleKeys.salon_settings.tr()),
+          leading: NavigationHelper.buildBackButton(context),
+        ),
         body: BlocProvider<SalonSettingsCubit>(
           create: (BuildContext context) => SalonSettingsCubit(
             salonSettings: salonSettings,
@@ -275,10 +285,11 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                         child: BlocBuilder<SalonSettingsCubit, SalonSettingsState>(
                           builder: (BuildContext context, SalonSettingsState state) {
                             final bool isEditingEnabled =
-                                !state.requestStatus.isLoading;
+                                !state.requestStatus.isLoading &&
+                                canEditSettings;
                             return Column(
                               children: <Widget>[
-                                if (!isUserSpecialist) ...<Widget>[
+                                if (canViewSettings) ...<Widget>[
                                   // 1.2 Salon availability status
                                   getSettingItem(
                                     title: LocaleKeys.salon_availability.tr(),
@@ -512,7 +523,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                 ),
 
                                 // 1.8 Currency
-                                if (!isUserSpecialist)
+                                if (canViewSettings)
                                   getSettingItem(
                                     title: LocaleKeys.currency.tr(),
                                     trailing: SizedBox(
@@ -520,7 +531,9 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                       child: MultiSelectDropdown<Currency>(
                                         controller: currencyController,
                                         searchEnabled: true,
-                                        readOnly: !isEditingEnabled,
+                                        readOnly:
+                                            !isEditingEnabled ||
+                                            !canEditSettings,
                                         singleSelect: true,
                                         preventUnselect: true,
                                         suffixWidget: const Icon(
@@ -891,7 +904,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               !isSalonSetupDone;
 
                           final List<Widget> quickAccessTiles = <Widget>[
-                            if (!isUserSpecialist)
+                            if (canViewSettings)
                               PatternGridTile(
                                 iconWidget: Image.asset(
                                   context.isRtl
@@ -904,7 +917,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                 onTap: () =>
                                     context.router.push(PosManagementRoute()),
                               ),
-                            if (!isUserSpecialist)
+                            if (canViewSettings)
                               PatternGridTile(
                                 icon: Icons.subscriptions,
                                 title: LocaleKeys.subscriptions_record.tr(),
@@ -912,37 +925,45 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                   const SubscriptionsRoute(),
                                 ),
                               ),
-                            PatternGridTile(
-                              key: _listsCubit.servicesKey,
-                              icon: Icons.playlist_add,
-                              title: LocaleKeys.services_and_packages.tr(),
-                              showIndicator: showServicesIndicator,
-                              indicatorLabel: LocaleKeys.setup_required.tr(),
-                              onTap: () => context.router.push(
-                                ServicesManagementRoute(
-                                  onServicesChanged: () =>
-                                      _listsCubit.checkSalonSetupStatus(
-                                        isServicesCompleted: true,
-                                      ),
+
+                            if (PermissionHelper.hasPermission(
+                              PermissionKey.viewServices,
+                            ))
+                              PatternGridTile(
+                                key: _listsCubit.servicesKey,
+                                icon: Icons.playlist_add,
+                                title: LocaleKeys.services_and_packages.tr(),
+                                showIndicator: showServicesIndicator,
+                                indicatorLabel: LocaleKeys.setup_required.tr(),
+                                onTap: () => context.router.push(
+                                  ServicesManagementRoute(
+                                    onServicesChanged: () =>
+                                        _listsCubit.checkSalonSetupStatus(
+                                          isServicesCompleted: true,
+                                        ),
+                                  ),
                                 ),
                               ),
-                            ),
-                            PatternGridTile(
-                              key: _listsCubit.workingHoursKey,
-                              icon: Icons.access_time_outlined,
-                              title: LocaleKeys.opening_hours.tr(),
-                              showIndicator: showWorkingHoursIndicator,
-                              indicatorLabel: LocaleKeys.setup_required.tr(),
-                              onTap: () => context.router.push(
-                                OpeningHoursRoute(
-                                  onWeekDaysChanged: (_) =>
-                                      _listsCubit.checkSalonSetupStatus(
-                                        isWorkingHoursCompleted: true,
-                                      ),
+
+                            if (PermissionHelper.hasPermission(
+                              PermissionKey.viewWorkingHours,
+                            ))
+                              PatternGridTile(
+                                key: _listsCubit.workingHoursKey,
+                                icon: Icons.access_time_outlined,
+                                title: LocaleKeys.opening_hours.tr(),
+                                showIndicator: showWorkingHoursIndicator,
+                                indicatorLabel: LocaleKeys.setup_required.tr(),
+                                onTap: () => context.router.push(
+                                  OpeningHoursRoute(
+                                    onWeekDaysChanged: (_) =>
+                                        _listsCubit.checkSalonSetupStatus(
+                                          isWorkingHoursCompleted: true,
+                                        ),
+                                  ),
                                 ),
                               ),
-                            ),
-                            if (!isUserSpecialist)
+                            if (canViewSettings)
                               PatternGridTile(
                                 icon: Icons.webhook_outlined,
                                 title: LocaleKeys.salon_path.tr(),
@@ -980,8 +1001,10 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                           alignment: Alignment.bottomCenter,
                           isLoading: state.requestStatus.isLoading,
                           onLoadingText: LocaleKeys.saving_changes.tr(),
+                          isEnabled: canEditSettings,
                           onPressed: () async {
-                            if (state.requestStatus.isLoading) {
+                            if (state.requestStatus.isLoading ||
+                                !canEditSettings) {
                               return;
                             }
 

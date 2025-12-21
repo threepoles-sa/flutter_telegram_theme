@@ -1,6 +1,8 @@
 import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/src/widgets/icon_data.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/endpoints.dart';
@@ -13,6 +15,8 @@ import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
+import 'package:salon_template/services/feature_control.dart';
+import 'package:salon_template/services/ui_remote_elements.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart'
@@ -23,6 +27,7 @@ import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/raw_contract.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/data/models/user_token.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -140,8 +145,9 @@ class UserRepository extends AbstractRepository {
 
           // Validation
           (verifyVia.isViaPhone
-              ? 'code'
-              : (verifyVia.isViaPassword ? 'password' : 'device')): verifyValue,
+                  ? 'code'
+                  : (verifyVia.isViaPassword ? 'password' : 'device')):
+              verifyValue,
         },
       );
 
@@ -189,11 +195,12 @@ class UserRepository extends AbstractRepository {
         body: <String, dynamic>{
           'mobile_number': phoneNumber,
           'mobile_country_code': dialCode,
-          if(objectId.isNotBlank) 'object_id': objectId,
+          if (objectId.isNotBlank) 'object_id': objectId,
           'via': verifyVia.name,
           (verifyVia.isViaPhone
-              ? 'code'
-              : (verifyVia.isViaPassword ? 'password' : 'device')): verifyValue,
+                  ? 'code'
+                  : (verifyVia.isViaPassword ? 'password' : 'device')):
+              verifyValue,
         },
       );
 
@@ -237,9 +244,7 @@ class UserRepository extends AbstractRepository {
       );
 
       if (response.isSuccessful && response.data != null) {
-        return Right<ApiException, Map<String, dynamic>>(
-          response.data!,
-        );
+        return Right<ApiException, Map<String, dynamic>>(response.data!);
       } else {
         return Left<ApiException, Map<String, dynamic>>(
           UnknownException(
@@ -313,9 +318,7 @@ class UserRepository extends AbstractRepository {
   /// - [deviceId] is the device id to be updated.
   ///
   /// Returns [bool] if the request is successful.
-  Future<Either<ApiException, bool>> updateDeviceId({
-    String? deviceId,
-  }) async {
+  Future<Either<ApiException, bool>> updateDeviceId({String? deviceId}) async {
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: _registerDeviceEndpoint,
@@ -371,25 +374,22 @@ class UserRepository extends AbstractRepository {
           /// The user data is under the key 'included'.
           /// The salon data is under the key 'data'.
           ///
-          final String userId =
-              response['data']['attributes']['auth']['id'].toString();
+          final String userId = response['data']['attributes']['auth']['id']
+              .toString();
 
           final Map<String, dynamic> userData =
               (response['included'] as List<dynamic>).firstWhereOrNull(
-                    (element) =>
-                        element is Map<String, dynamic> &&
-                        element['type'] == 'users' &&
-                        element['id'] == userId,
-                  ) ??
-                  <String, dynamic>{};
+                (element) =>
+                    element is Map<String, dynamic> &&
+                    element['type'] == 'users' &&
+                    element['id'] == userId,
+              ) ??
+              <String, dynamic>{};
 
           final User user = User.fromResponse(userData);
           final Salon salon = Salon.fromResponse(response);
 
-          await _localUserDataSource.cacheUserData(
-            user: user,
-            salon: salon,
-          );
+          await _localUserDataSource.cacheUserData(user: user, salon: salon);
 
           return Right<ApiException, Tuple2<Salon, User>>(
             Tuple2<Salon, User>(salon, user),
@@ -418,10 +418,13 @@ class UserRepository extends AbstractRepository {
   /// params:
   /// - [statuses] list of statuses to filter by: active, inactive, suspended
   /// - [roles] list of roles to filter by: super-admin, admin, specialist
+  /// - [permissions] list of permissions to filter by: create-service, add-team-member
   /// - [forSwitchAccount] is a flag to get the users for switch account, if true & the [AuthSettings.activeToken] is empty, it will put any token from the cache.
   Future<Either<ApiException, List<User>>> getFilteredUsers({
-    required List<String> statuses,
-    required List<String> roles,
+    List<String> statuses = const <String>[],
+    List<String> roles = const <String>[],
+    List<String> permissions = const <String>[],
+    bool excludeOwnerUser = false,
     bool forSwitchAccount = false,
   }) async {
     try {
@@ -455,7 +458,12 @@ class UserRepository extends AbstractRepository {
           GetIt.I<ApiBaseHelper>().updateToken(
             AppStrings.tokenKey(
               appServices
-                      .authSettings?.loggedUserData.entries.last.value.token ??
+                      .authSettings
+                      ?.loggedUserData
+                      .entries
+                      .last
+                      .value
+                      .token ??
                   '',
             ),
           );
@@ -464,17 +472,61 @@ class UserRepository extends AbstractRepository {
 
       final List<User> users = <User>[];
 
-      final Map<String, dynamic> response = await apiBaseHelper.post(
-        endpoint: Endpoints.filteredUsers,
-        body: <String, Object?>{
-          if (statuses.isNotEmpty) 'status': statuses,
-          if (roles.isNotEmpty) 'role': roles,
-          AppStrings.perPage: 10000,
-        },
-      ).then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(
+            endpoint: Endpoints.filteredUsers,
+            body: <String, Object?>{
+              if (statuses.isNotEmpty) 'status': statuses,
+              if (roles.isNotEmpty) 'role': roles,
+              if (permissions.isNotEmpty) 'permission': permissions,
+              if (excludeOwnerUser) 'exclude_owner': excludeOwnerUser,
+              AppStrings.perPage: 10000,
+            },
+          )
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
+          // TODO: Remove manual owner exclusion when backend is fixed.
+          if (FeatureControl.instance.isManualUserFilteringEnabled) {
+            // Support both legacy `role` (string) and new `roles` (array/object) formats
+            final dynamic rolesAttr =
+                item['attributes']['roles'] ?? item['attributes']['role'];
+            final List<String> userRoles = <String>[];
+            if (rolesAttr != null) {
+              if (rolesAttr is List) {
+                for (final dynamic r in rolesAttr) {
+                  if (r is Map && r['value'] != null) {
+                    userRoles.add(r['value'].toString());
+                  } else if (r is Map && r['name'] != null) {
+                    userRoles.add(r['name'].toString());
+                  } else {
+                    userRoles.add(r.toString());
+                  }
+                }
+              } else {
+                userRoles.add(rolesAttr.toString());
+              }
+            }
+
+            if (excludeOwnerUser && userRoles.contains(UserRole.admin.value)) {
+              continue;
+            }
+
+            if (permissions.isNotEmpty) {
+              final List<String> userPermissions = List<String>.from(
+                item['attributes']['permissions'] ?? <String>[],
+              );
+              final bool hasAllPermissions = permissions.every(
+                (String permission) => userPermissions.contains(permission),
+              );
+              if (!hasAllPermissions) {
+                continue;
+              }
+            }
+          }
+
+          // Add user to the list.
           users.add(User.fromResponse(item));
         }
       }
@@ -494,7 +546,9 @@ class UserRepository extends AbstractRepository {
       logger.e('Error', error: error, stackTrace: stackTrace);
       return Left<ApiException, List<User>>(
         UnknownException(
-            message: error.toString(), url: Endpoints.filteredUsers),
+          message: error.toString(),
+          url: Endpoints.filteredUsers,
+        ),
       );
     }
   }
@@ -510,46 +564,44 @@ class UserRepository extends AbstractRepository {
     try {
       return await apiBaseHelper
           .post(
-        endpoint: _usersEndpoint,
-        body: FormData.fromMap(<String, dynamic>{
-          'name': user.name,
-          'mobile_country_code': user.dialCode,
-          'mobile_number': user.phoneNumber,
-          if (user.email.isNotBlank) 'email': user.email,
-          'nationality': user.nationality,
-          'avgTime': user.aveTime,
-          'status': ElementStatus.active.name,
-          if (image != null) 'img': image,
-        }),
-      )
-          .then(
-        (Response<dynamic> response) async {
-          logger.i('Response: ${response.data}');
-          User newUser =
-              User.fromResponse(response.data?['data'] ?? <String, dynamic>{});
+            endpoint: _usersEndpoint,
+            body: FormData.fromMap(<String, dynamic>{
+              'name': user.name,
+              'mobile_country_code': user.dialCode,
+              'mobile_number': user.phoneNumber,
+              if (user.email.isNotBlank) 'email': user.email,
+              'nationality': user.nationality,
+              'avgTime': user.aveTime,
+              'status': ElementStatus.active.name,
+              if (image != null) 'img': image,
+            }),
+          )
+          .then((Response<dynamic> response) async {
+            logger.i('Response: ${response.data}');
+            User newUser = User.fromResponse(
+              response.data?['data'] ?? <String, dynamic>{},
+            );
 
-          // Change upgrade user role if the created user is a supervisor.
-          if (user.role.isSupervisor) {
-            await changeRole(userId: newUser.id ?? '', isUpgrade: true)
-                .then((Either<ApiException, void> value) {
-              value.fold(
-                (ApiException l) =>
-                    logger.e('Error on changing user role ${l.message}'),
-                (r) => newUser = newUser.copyWith(role: UserRole.supervisor),
-              );
-            });
-          }
-
-          return response.isSuccessful
-              ? Right<ApiException, User>(newUser)
-              : Left<ApiException, User>(
-                  UnknownException(
-                    message: response.data?['message'],
-                    url: _usersEndpoint,
-                  ),
+            // Change upgrade user role if the created user is a supervisor.
+            await setUserRole(userId: newUser.id ?? '', roles: user.roles).then(
+              (Either<ApiException, void> value) {
+                value.fold(
+                  (ApiException l) =>
+                      logger.e('Error on setting user role ${l.message}'),
+                  (r) => newUser = newUser.copyWith(roles: user.roles),
                 );
-        },
-      );
+              },
+            );
+
+            return response.isSuccessful
+                ? Right<ApiException, User>(newUser)
+                : Left<ApiException, User>(
+                    UnknownException(
+                      message: response.data?['message'],
+                      url: _usersEndpoint,
+                    ),
+                  );
+          });
     } on ApiException catch (error) {
       logger.e('Error ApiException: $error');
       return Left<ApiException, User>(error);
@@ -602,9 +654,7 @@ class UserRepository extends AbstractRepository {
               if (userImage != null) 'img': userImage,
             }),
           )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, User>(User.fromResponse(response['data']));
@@ -632,15 +682,11 @@ class UserRepository extends AbstractRepository {
 
   /// Delete user.
   /// - [userId] is the id of the user to be deleted.
-  Future<Either<ApiException, void>> deleteUser(
-    String userId,
-  ) async {
+  Future<Either<ApiException, void>> deleteUser(String userId) async {
     try {
       await apiBaseHelper.delete(
         endpoint: _usersEndpoint,
-        body: <String, dynamic>{
-          'user_id': userId,
-        },
+        body: <String, dynamic>{'user_id': userId},
       );
       await _localUserDataSource.clearCachedUserData();
       return const Right<ApiException, void>(null);
@@ -655,35 +701,29 @@ class UserRepository extends AbstractRepository {
 
   /// Get user by id.
   /// - [userId] is the id of the user to be fetched.
-  Future<Either<ApiException, User>> getUserById(
-    String userId,
-  ) async {
+  Future<Either<ApiException, User>> getUserById(String userId) async {
     try {
-      final Map<String, dynamic> response = await apiBaseHelper.get(
-        endpoint: _usersEndpoint,
-        queryParameters: <String, dynamic>{
-          'user_id': userId,
-        },
-      ).then(
-        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            endpoint: _usersEndpoint,
+            queryParameters: <String, dynamic>{'user_id': userId},
+          )
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         // The API returns a list of users, so we need to find the specific user by ID
         final List<dynamic> userList = response['data'] as List<dynamic>;
         if (userList.isNotEmpty) {
           // Find the user with the matching ID
-          final Map<String, dynamic> userMap =
-              userList.cast<Map<String, dynamic>>().firstWhere(
-                    (Map<String, dynamic> user) =>
-                        user['id'].toString() == userId,
-                    orElse: () => <String, dynamic>{},
-                  );
+          final Map<String, dynamic> userMap = userList
+              .cast<Map<String, dynamic>>()
+              .firstWhere(
+                (Map<String, dynamic> user) => user['id'].toString() == userId,
+                orElse: () => <String, dynamic>{},
+              );
 
           if (userMap.isNotEmpty) {
-            return Right<ApiException, User>(
-              User.fromResponse(userMap),
-            );
+            return Right<ApiException, User>(User.fromResponse(userMap));
           } else {
             return Left<ApiException, User>(
               UnknownException(
@@ -727,15 +767,15 @@ class UserRepository extends AbstractRepository {
     required String phoneNumber,
   }) async {
     try {
-      final Map<String, dynamic> response = await apiBaseHelper.post(
-        endpoint: _checkPasswordEndpoint,
-        body: <String, dynamic>{
-          'mobile_number': phoneNumber,
-          'mobile_country_code': dialCode,
-        },
-      ).then(
-        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(
+            endpoint: _checkPasswordEndpoint,
+            body: <String, dynamic>{
+              'mobile_number': phoneNumber,
+              'mobile_country_code': dialCode,
+            },
+          )
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response.isNotEmpty) {
         return Right<ApiException, bool>(response['has_password'] ?? false);
@@ -814,18 +854,14 @@ class UserRepository extends AbstractRepository {
 
   /// Check if user is exist.
   /// - [phoneNumber] is the phone number of the user.
-  Future<Either<ApiException, bool>> isUserExist(
-    String phoneNumber,
-  ) async {
+  Future<Either<ApiException, bool>> isUserExist(String phoneNumber) async {
     try {
-      final Map<String, dynamic> response = await apiBaseHelper.get(
-        endpoint: _usersEndpoint,
-        queryParameters: <String, dynamic>{
-          'phone_number': phoneNumber,
-        },
-      ).then(
-        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            endpoint: _usersEndpoint,
+            queryParameters: <String, dynamic>{'phone_number': phoneNumber},
+          )
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         return const Right<ApiException, bool>(true);
@@ -843,7 +879,10 @@ class UserRepository extends AbstractRepository {
 
   /// Send updating password request
   /// It will returns OTP if is it success
-  Future<Either<ApiException, Map<String, dynamic>>> sendUpdatePasswordRequest(String password, String confirmPassword) async {
+  Future<Either<ApiException, Map<String, dynamic>>> sendUpdatePasswordRequest(
+    String password,
+    String confirmPassword,
+  ) async {
     final String endpoint = Endpoints.sendUpdatePasswordRequest;
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
@@ -920,26 +959,43 @@ class UserRepository extends AbstractRepository {
     }
   }
 
-  /// Change user role.
-  /// - [userId] is the id of the user to be updated.
-  /// - [isUpgrade] is user upgrade to supervisor or downgrade to specialist.
-  Future<Either<ApiException, void>> changeRole({
+  /// Set a user's role.
+  ///
+  /// POST /users/roles
+  /// Body:
+  /// {
+  ///   "user_id": "1105",
+  ///   "role": "appointments-manager"
+  /// }
+  Future<Either<ApiException, void>> setUserRole({
     required String userId,
-    required bool isUpgrade,
+    required List<UserRole> roles,
   }) async {
+    const String endpoint = '/users/roles';
     try {
-      await apiBaseHelper.post(
-        endpoint: '${Endpoints.upgradeUser}/$userId',
-        body: FormData.fromMap(<String, String>{
-          'action': isUpgrade ? 'upgrade' : 'downgrade',
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: FormData.fromMap(<String, dynamic>{
+          'user_id': userId,
+          for (int i = 0; i < roles.length; i++) 'roles[$i]': roles[i].value,
         }),
       );
-      return const Right<ApiException, void>(null);
+
+      if (response.isSuccessful) {
+        return const Right<ApiException, void>(null);
+      } else {
+        return Left<ApiException, void>(
+          UnknownException(
+            message: response.data?['message'] ?? 'Failed to set user role',
+            url: endpoint,
+          ),
+        );
+      }
     } on ApiException catch (error) {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: _usersEndpoint),
+        UnknownException(message: error.toString(), url: endpoint),
       );
     }
   }
@@ -968,13 +1024,14 @@ class UserRepository extends AbstractRepository {
           (QueryList<Contract> contracts) {
             if (pickedDateRange?.startDate != null &&
                 pickedDateRange?.endDate != null) {
-              final List<Contract> filteredContracts =
-                  contracts.data.filterByDate(
-                pickedDateRange?.startDate,
-                pickedDateRange?.endDate,
+              final List<Contract> filteredContracts = contracts.data
+                  .filterByDate(
+                    pickedDateRange?.startDate,
+                    pickedDateRange?.endDate,
+                  );
+              final QueryList<Contract> filteredQueryList = contracts.copyWith(
+                data: filteredContracts,
               );
-              final QueryList<Contract> filteredQueryList =
-                  contracts.copyWith(data: filteredContracts);
               return Right<ApiException, QueryList<Contract>>(
                 filteredQueryList,
               );
@@ -987,29 +1044,31 @@ class UserRepository extends AbstractRepository {
       QueryList<Contract> newQueryList =
           oldQueryList ?? const QueryList<Contract>();
 
-      final Map<String, dynamic> response = await apiBaseHelper.post(
-        endpoint: endpoint,
-        queryParameters: <String, dynamic>{
-          if (oldQueryList?.isNotLastPage ?? false)
-            AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
-        },
-        body: <String, dynamic>{
-          'user_id': userId,
-          if (pickedDateRange?.startDate != null &&
-              pickedDateRange?.endDate != null) ...<String, dynamic>{
-            'start':
-                pickedDateRange?.startDate?.toLocalServerDateOnlyFormat ?? '',
-            'end': pickedDateRange?.endDate?.toLocalServerDateOnlyFormat ?? '',
-          },
-          // 'specialist[0]': userId,
-          // if (pickedDateRange?.startDate != null &&
-          //     pickedDateRange?.endDate != null)
-          //   'createAt':
-          //       '${pickedDateRange?.startDate?.toLocalServerDateOnlyFormat},${pickedDateRange?.endDate?.toLocalServerDateOnlyFormat}',
-        },
-      ).then(
-        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(
+            endpoint: endpoint,
+            queryParameters: <String, dynamic>{
+              if (oldQueryList?.isNotLastPage ?? false)
+                AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
+            },
+            body: <String, dynamic>{
+              'user_id': userId,
+              if (pickedDateRange?.startDate != null &&
+                  pickedDateRange?.endDate != null) ...<String, dynamic>{
+                'start':
+                    pickedDateRange?.startDate?.toLocalServerDateOnlyFormat ??
+                    '',
+                'end':
+                    pickedDateRange?.endDate?.toLocalServerDateOnlyFormat ?? '',
+              },
+              // 'specialist[0]': userId,
+              // if (pickedDateRange?.startDate != null &&
+              //     pickedDateRange?.endDate != null)
+              //   'createAt':
+              //       '${pickedDateRange?.startDate?.toLocalServerDateOnlyFormat},${pickedDateRange?.endDate?.toLocalServerDateOnlyFormat}',
+            },
+          )
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -1031,7 +1090,8 @@ class UserRepository extends AbstractRepository {
         await _localUserDataSource.cacheContracts(
           contracts: newQueryList,
           userId: userId,
-          isHaveFilter: pickedDateRange?.startDate != null &&
+          isHaveFilter:
+              pickedDateRange?.startDate != null &&
               pickedDateRange?.endDate != null,
         );
       }
@@ -1071,13 +1131,13 @@ class UserRepository extends AbstractRepository {
           (QueryList<Incentive> incentives) {
             if (pickedDateRange?.startDate != null &&
                 pickedDateRange?.endDate != null) {
-              final List<Incentive> filteredIncentives =
-                  incentives.data.filterByDate(
-                pickedDateRange?.startDate,
-                pickedDateRange?.endDate,
-              );
-              final QueryList<Incentive> filteredQueryList =
-                  incentives.copyWith(data: filteredIncentives);
+              final List<Incentive> filteredIncentives = incentives.data
+                  .filterByDate(
+                    pickedDateRange?.startDate,
+                    pickedDateRange?.endDate,
+                  );
+              final QueryList<Incentive> filteredQueryList = incentives
+                  .copyWith(data: filteredIncentives);
               return Right<ApiException, QueryList<Incentive>>(
                 filteredQueryList,
               );
@@ -1089,24 +1149,26 @@ class UserRepository extends AbstractRepository {
       QueryList<Incentive> newQueryList =
           oldQueryList ?? const QueryList<Incentive>();
 
-      final Map<String, dynamic> response = await apiBaseHelper.post(
-        endpoint: endpoint,
-        queryParameters: <String, dynamic>{
-          if (oldQueryList?.isNotLastPage ?? false)
-            AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
-        },
-        body: <String, dynamic>{
-          'user_id': userId,
-          if (pickedDateRange?.startDate != null &&
-              pickedDateRange?.endDate != null) ...<String, dynamic>{
-            'start':
-                pickedDateRange?.startDate?.toLocalServerDateOnlyFormat ?? '',
-            'end': pickedDateRange?.endDate?.toLocalServerDateOnlyFormat ?? '',
-          },
-        },
-      ).then(
-        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(
+            endpoint: endpoint,
+            queryParameters: <String, dynamic>{
+              if (oldQueryList?.isNotLastPage ?? false)
+                AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
+            },
+            body: <String, dynamic>{
+              'user_id': userId,
+              if (pickedDateRange?.startDate != null &&
+                  pickedDateRange?.endDate != null) ...<String, dynamic>{
+                'start':
+                    pickedDateRange?.startDate?.toLocalServerDateOnlyFormat ??
+                    '',
+                'end':
+                    pickedDateRange?.endDate?.toLocalServerDateOnlyFormat ?? '',
+              },
+            },
+          )
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         newQueryList = oldQueryList == null
@@ -1122,7 +1184,8 @@ class UserRepository extends AbstractRepository {
         await _localUserDataSource.cacheIncentives(
           incentives: newQueryList,
           userId: userId,
-          isHaveFilter: pickedDateRange?.startDate != null &&
+          isHaveFilter:
+              pickedDateRange?.startDate != null &&
               pickedDateRange?.endDate != null,
         );
       }
@@ -1169,9 +1232,7 @@ class UserRepository extends AbstractRepository {
                     },
             ),
           )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, Incentive>(
@@ -1179,10 +1240,7 @@ class UserRepository extends AbstractRepository {
         );
       }
       return Left<ApiException, Incentive>(
-        UnknownException(
-          message: response['message'],
-          url: _incentiveEndpoint,
-        ),
+        UnknownException(message: response['message'], url: _incentiveEndpoint),
       );
     } on ApiException catch (error, stackTrace) {
       logger.e('Error ApiException', error: error, stackTrace: stackTrace);
@@ -1216,8 +1274,9 @@ class UserRepository extends AbstractRepository {
       if (response.data?['data'] != null) {
         // Send get contract request to get the new contracts.
         Contract? newContract;
-        await getUserContracts(userId: contract.specialistId)
-            .then((Either<ApiException, QueryList<Contract>> value) {
+        await getUserContracts(userId: contract.specialistId).then((
+          Either<ApiException, QueryList<Contract>> value,
+        ) {
           value.fold(
             (ApiException l) =>
                 logger.e('Error on getting contracts ${l.message}'),
@@ -1261,9 +1320,7 @@ class UserRepository extends AbstractRepository {
     try {
       await apiBaseHelper.post(
         endpoint: _deactivateContractEndpoint,
-        body: <String, List<String>>{
-          'ids': contractIds,
-        },
+        body: <String, List<String>>{'ids': contractIds},
       );
 
       return const Right<ApiException, void>(null);
@@ -1278,13 +1335,9 @@ class UserRepository extends AbstractRepository {
 
   /// Cancel incentive.
   /// - [incentiveId] is the id of the incentive to be cancelled.
-  Future<Either<ApiException, void>> cancelIncentive(
-    String incentiveId,
-  ) async {
+  Future<Either<ApiException, void>> cancelIncentive(String incentiveId) async {
     try {
-      await apiBaseHelper.delete(
-        endpoint: '$_incentiveEndpoint/$incentiveId',
-      );
+      await apiBaseHelper.delete(endpoint: '$_incentiveEndpoint/$incentiveId');
 
       return const Right<ApiException, void>(null);
     } on ApiException catch (error) {
@@ -1300,9 +1353,7 @@ class UserRepository extends AbstractRepository {
   /// - Clears the user session and cached data.
   Future<Either<ApiException, void>> logout() async {
     try {
-      await apiBaseHelper.post(
-        endpoint: Endpoints.logout,
-      );
+      await apiBaseHelper.post(endpoint: Endpoints.logout);
       await _localUserDataSource.clearCachedUserData();
       return const Right<ApiException, void>(null);
     } on ApiException catch (error) {
@@ -1310,6 +1361,61 @@ class UserRepository extends AbstractRepository {
     } catch (error) {
       return Left<ApiException, void>(
         UnknownException(message: error.toString(), url: Endpoints.logout),
+      );
+    }
+  }
+
+  /// Get available roles for team member creation/editing.
+  /// Fetches roles from the remote API endpoint.
+  /// Returns list of UserRole values that can be assigned based on server response.
+  Future<Either<ApiException, List<UserRole>>> getAvailableRoles() async {
+    try {
+      final UIRemoteElements uiRemoteElements = UIRemoteElements.instance;
+      final Response<dynamic> response = await apiBaseHelper.get(
+        endpoint: Endpoints.availableRoles,
+      );
+
+      final List<dynamic> rolesData = response.data['data'] as List<dynamic>;
+      final List<UserRole> roles = rolesData.map((roleData) {
+        // Retrieve role's icon
+        final IconData? icon = uiRemoteElements.getRoleIcon(
+          roleData['name'] ?? '',
+        );
+        final Color? color = uiRemoteElements.getRoleColor(
+          roleData['name'] ?? '',
+        );
+
+        logger.i(
+          'Role: ${roleData['name']}, Icon: $icon, Color: $color',
+        );
+
+
+        final Map<String, dynamic> roleMap = roleData as Map<String, dynamic>;
+        roleMap['icon'] = icon;
+        roleMap['color'] = color;
+
+        return UserRole.fromResponse(roleMap);
+      }).toList();
+
+      return Right<ApiException, List<UserRole>>(roles);
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error ApiException while fetching available roles',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, List<UserRole>>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while fetching available roles',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, List<UserRole>>(
+        UnknownException(
+          message: error.toString(),
+          url: Endpoints.availableRoles,
+        ),
       );
     }
   }

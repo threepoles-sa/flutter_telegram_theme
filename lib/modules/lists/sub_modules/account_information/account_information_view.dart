@@ -20,9 +20,10 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/helper/dialog_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/cubit/account_information_cubit.dart';
-import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/password_requirements_widget.dart';
@@ -578,7 +579,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.account_data.tr())),
+        appBar: AppBar(
+          title: Text(LocaleKeys.account_data.tr()),
+          leading: NavigationHelper.buildBackButton(context),
+        ),
         body: BlocProvider<AccountInformationCubit>(
           create: (BuildContext context) {
             final AccountInformationCubit cubit = AccountInformationCubit(
@@ -605,10 +609,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
               if (!state.requestStatus.isLoading &&
                   state.user != kNullUser &&
                   !_controllersInitialized) {
-                final bool isSpecialist = !state.user.role.isAdmin;
-                nameController.text = isSpecialist
-                    ? state.user.name
-                    : (state.salon?.name ?? '');
+                nameController.text = state.user.name;
                 phoneController.text =
                     state.user.fullPhoneNumber.formatPhoneNumber;
                 emailController.text = state.user.email ?? '';
@@ -627,7 +628,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                         previous.user != current.user ||
                         previous.requestStatus != current.requestStatus,
                 builder: (BuildContext context, AccountInformationState state) {
-                  final bool isUserSpecialist = !state.user.role.isAdmin;
+                  final bool isUserSpecialist = !state.user.roles.any(
+                    (r) => r.isAdmin,
+                  );
 
                   // Show loading indicator while data is being fetched
                   if (state.requestStatus.isLoading &&

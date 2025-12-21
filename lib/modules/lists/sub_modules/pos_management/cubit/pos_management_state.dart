@@ -23,6 +23,7 @@ class PosManagementState extends Equatable {
   final bool hasNFC;
   final bool hasLocationPermission;
   final bool hasPhoneStatePermission;
+  final bool isDeveloperModeEnabled;
   final Tuple2<RequestStatus, String?> connectionStatus;
 
   const PosManagementState({
@@ -37,8 +38,11 @@ class PosManagementState extends Equatable {
     this.hasNFC = true,
     this.hasLocationPermission = true,
     this.hasPhoneStatePermission = true,
-    this.connectionStatus =
-        const Tuple2<RequestStatus, String?>(RequestStatus.initial, null),
+    this.isDeveloperModeEnabled = false,
+    this.connectionStatus = const Tuple2<RequestStatus, String?>(
+      RequestStatus.initial,
+      null,
+    ),
   });
 
   PosManagementState copyWith({
@@ -53,41 +57,42 @@ class PosManagementState extends Equatable {
     bool? hasNFC,
     bool? hasLocationPermission,
     bool? hasPhoneStatePermission,
+    bool? isDeveloperModeEnabled,
     QueryList<DeviceModel>? devices,
     String? errorMessage,
     Tuple2<RequestStatus, String?>? connectionStatus,
-  }) =>
-      PosManagementState(
-        profile: profile ?? this.profile,
-        profileStatus: profileStatus ?? this.profileStatus,
-        moduleStatus: moduleStatus ?? this.moduleStatus,
-        currentDevice: currentDevice ?? this.currentDevice,
-        deviceInUse:
-            clearDeviceInUse ? null : (deviceInUse ?? this.deviceInUse),
-        lastUsedAt: clearLastUsedAt ? null : (lastUsedAt ?? this.lastUsedAt),
-        devices: devices ?? this.devices,
-        errorMessage: errorMessage ?? this.errorMessage,
-        connectionStatus: connectionStatus ?? this.connectionStatus,
-        hasNFC: hasNFC ?? this.hasNFC,
-        hasLocationPermission:
-            hasLocationPermission ?? this.hasLocationPermission,
-        hasPhoneStatePermission:
-            hasPhoneStatePermission ?? this.hasPhoneStatePermission,
-      );
+  }) => PosManagementState(
+    profile: profile ?? this.profile,
+    profileStatus: profileStatus ?? this.profileStatus,
+    moduleStatus: moduleStatus ?? this.moduleStatus,
+    currentDevice: currentDevice ?? this.currentDevice,
+    deviceInUse: clearDeviceInUse ? null : (deviceInUse ?? this.deviceInUse),
+    lastUsedAt: clearLastUsedAt ? null : (lastUsedAt ?? this.lastUsedAt),
+    devices: devices ?? this.devices,
+    errorMessage: errorMessage ?? this.errorMessage,
+    connectionStatus: connectionStatus ?? this.connectionStatus,
+    hasNFC: hasNFC ?? this.hasNFC,
+    hasLocationPermission: hasLocationPermission ?? this.hasLocationPermission,
+    hasPhoneStatePermission:
+        hasPhoneStatePermission ?? this.hasPhoneStatePermission,
+    isDeveloperModeEnabled:
+        isDeveloperModeEnabled ?? this.isDeveloperModeEnabled,
+  );
 
   @override
   List<Object?> get props => <Object?>[
-        profile,
-        profileStatus,
-        moduleStatus,
-        currentDevice,
-        deviceInUse,
-        lastUsedAt,
-        devices,
-        errorMessage,
-        hasNFC,
-        hasLocationPermission,
-        hasPhoneStatePermission,
-        connectionStatus,
-      ];
+    profile,
+    profileStatus,
+    moduleStatus,
+    currentDevice,
+    deviceInUse,
+    lastUsedAt,
+    devices,
+    errorMessage,
+    hasNFC,
+    hasLocationPermission,
+    hasPhoneStatePermission,
+    isDeveloperModeEnabled,
+    connectionStatus,
+  ];
 }

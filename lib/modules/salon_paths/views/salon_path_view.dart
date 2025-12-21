@@ -6,12 +6,12 @@ import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/modules/salon_paths/cubit/salon_path_cubit.dart';
 import 'package:salon_template/modules/salon_paths/cubit/salon_path_state.dart';
 import 'package:salon_template/modules/salon_paths/data/salon_path_repository.dart';
 import 'package:salon_template/modules/salon_paths/helper/path_validator.dart';
 import 'package:salon_template/modules/salon_paths/models/salon_path_model.dart';
-import 'package:salon_template/modules/salon_paths/widgets/current_path_card.dart';
 import 'package:salon_template/modules/salon_paths/widgets/path_input_field.dart';
 import 'package:salon_template/modules/salon_paths/widgets/previous_path_item.dart';
 import 'package:salon_template/services/remote_config_service.dart';
@@ -28,7 +28,10 @@ class SalonPathView extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     decoration: kLinearGradientDecoration,
     child: Scaffold(
-      appBar: AppBar(title: Text(LocaleKeys.salon_path.tr())),
+      appBar: AppBar(
+        title: Text(LocaleKeys.salon_path.tr()),
+        leading: NavigationHelper.buildBackButton(context),
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(12.0),
@@ -116,6 +119,10 @@ class _SalonPathBodyState extends State<SalonPathBody> {
         }
 
         final String fullUrl = '$base${data.current}';
+        final String rawPrefix = base.replaceFirst(RegExp(r'^https?://'), '');
+        final String urlPrefix = rawPrefix.endsWith('/')
+            ? rawPrefix
+            : '$rawPrefix/';
         logger.i('Previous path: ${data.previousExpiresAt}');
         return Form(
           key: _formKey,
@@ -149,9 +156,8 @@ class _SalonPathBodyState extends State<SalonPathBody> {
                         ],
                       ),
 
-                      // Shows the currently active path (read-only card).
-                      // `fullUrl` is assembled from the remote-config base + current path.
-                      CurrentPathCard(fullUrl: fullUrl, path: data.current),
+                      // The input field now includes the current path card
+                      // and displays the URL prefix.
 
                       // Conditionally show the previous path section.
                       // We require: previous value exists, an expiry date exists, and
@@ -174,13 +180,20 @@ class _SalonPathBodyState extends State<SalonPathBody> {
                       // checking/available/justSaved states accordingly.
                       PathInputField(
                         controller: _controller,
-                        initial: state.candidate ?? '',
+                        // Show the current path on initial display unless the
+                        // user already has a candidate in progress.
+                        initial: state.candidate ?? data.current,
                         checking: state.checkingAvailability,
                         available: state.available,
                         justSaved: state.justSaved,
                         validator: validateSalonPath,
                         onChanged: (String v) =>
                             context.read<SalonPathCubit>().inputChanged(v),
+                        // Provide the current full URL and path so the
+                        // merged widget can render the card inline.
+                        currentFullUrl: fullUrl,
+                        currentPath: data.current,
+                        urlPrefix: urlPrefix,
                       ),
 
                       const Gap(16),

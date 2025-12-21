@@ -9,7 +9,7 @@
             "program": "lib/main_dev.dart",
             "args": [
                 "--flavor",
-                "production",
+                "dev",
                 "--web-port",
                 "5000"
             ]

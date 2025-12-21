@@ -31,9 +31,11 @@ final class Endpoints {
   static const String users = '/users';
   static const String filteredUsers = '$users/filtered';
   static const String upgradeUser = '$users/upgrade';
+  static const String availableRoles = '/roles';
   static const String subscriptionDiscount = '/subscription_discount';
   static const String storage = '/storage';
-  static const String workingHours = '/workingHours';
+  static const String shifts = '/shifts';
+  
   static const String updatePhoneNumber = '$users/mobileNumbers/update';
   static const String verifyNewPhoneNumber = '$users/mobileNumbers/verify';
   static const String subscriptionPlans = '/subscriptionPlans';
@@ -87,6 +89,7 @@ final class Endpoints {
   static const String completeAccount = '$authentication/register/complete';
 
   static const String financialReport = '/financialReports';
+  static const String financialSummary = '$financialReport/salonSummary';
   static const String generalReport =
       '$financialReport/generalReports/financialManagement';
   static const String generalPurchasesReport =

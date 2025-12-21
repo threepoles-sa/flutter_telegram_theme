@@ -2,6 +2,7 @@ part of '../new_purchase_view.dart';
 
 class InvoiceData extends StatefulWidget {
   final bool isUserSpecialist;
+  final bool createPurchaseForSelfOnly;
   final VoidCallback onNext;
   final GlobalKey<FormState> invoiceFrom;
   final String? initialSupplierName;
@@ -16,6 +17,7 @@ class InvoiceData extends StatefulWidget {
 
   const InvoiceData({
     required this.isUserSpecialist,
+    required this.createPurchaseForSelfOnly,
     required this.onNext,
     required this.invoiceFrom,
     required this.supplierNameFocusNode,
@@ -55,6 +57,26 @@ class _InvoiceDataState extends State<InvoiceData>
     invoiceNumberController = TextEditingController(
       text: widget.initialInvoiceNumber ?? '',
     );
+  }
+
+  @override
+  void didUpdateWidget(covariant InvoiceData oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // Sync controllers when the incoming initial values change. This keeps
+    // the text fields in sync with cubit state (e.g., when duplicating and
+    // the user edits supplier data which updates the cubit).
+    if (oldWidget.initialSupplierName != widget.initialSupplierName) {
+      supplierNameController.text = widget.initialSupplierName ?? '';
+    }
+
+    if (oldWidget.initialSupplierPhone != widget.initialSupplierPhone) {
+      supplierPhoneController.text = widget.initialSupplierPhone ?? '';
+    }
+
+    if (oldWidget.initialInvoiceNumber != widget.initialInvoiceNumber) {
+      invoiceNumberController.text = widget.initialInvoiceNumber ?? '';
+    }
   }
 
   @override
@@ -439,15 +461,7 @@ class _InvoiceDataState extends State<InvoiceData>
                               textInputAction: TextInputAction.done,
                               keyboardType: TextInputType.name,
                               suggestions: state.suppliers,
-                              textChanged: (String value) {
-                                if (_isSelectingSupplier) return;
-                                if (!state.requestStatus.isLoading &&
-                                    context.mounted) {
-                                  context
-                                      .read<NewPurchaseCubit>()
-                                      .setSupplierName(value);
-                                }
-                              },
+                              textChanged: (String value) {},
                               itemSubmitted: (Supplier? value) {
                                 _isSelectingSupplier = true;
                                 supplierNameController.text = value?.name ?? '';
@@ -544,9 +558,13 @@ class _InvoiceDataState extends State<InvoiceData>
                                         color: kBlackColor900,
                                       ),
                                     ),
-                              validator: (String? value) => value.isBlank
-                                  ? LocaleKeys.add_supplier_name.tr()
-                                  : null,
+                              validator: (String? value) {
+                                final String effective =
+                                    value ?? supplierNameController.text;
+                                return effective.isBlank
+                                    ? LocaleKeys.add_supplier_name.tr()
+                                    : null;
+                              },
                             ),
                       ),
                     ),
@@ -586,13 +604,13 @@ class _InvoiceDataState extends State<InvoiceData>
                                   : null,
                               suggestions: state.suppliers,
                               textChanged: (String value) {
+                                // Do not update cubit on every keystroke. We'll
+                                // sync the controller value to the cubit when
+                                // the user taps the Next button.
                                 if (_isSelectingSupplier) return;
-                                if (!state.requestStatus.isLoading &&
-                                    context.mounted) {
-                                  context
-                                      .read<NewPurchaseCubit>()
-                                      .setSupplierPhoneNumber(value);
-                                }
+                                logger.i(
+                                  'Supplier phone edited (local): $value',
+                                );
                               },
                               focusNode: widget.supplierPhoneFocusNode,
                               textInputAction: TextInputAction.next,
@@ -657,8 +675,6 @@ class _InvoiceDataState extends State<InvoiceData>
                                     (suggestion?.phoneNumber ?? '')
                                         .toLowerCase();
                                 input = input.toLowerCase();
-
-                                logger.i('Supplier suggestion: $suggestion');
 
                                 return namePattern.contains(input) ||
                                     phoneNumberPattern.contains(input);
@@ -946,7 +962,8 @@ class _InvoiceDataState extends State<InvoiceData>
                                                 (
                                                   User user,
                                                 ) => SmallSpecialistCard(
-                                                  isSalon: user.role.isAdmin,
+                                                  isSalon: widget
+                                                      .createPurchaseForSelfOnly,
                                                   key: ValueKey<String?>(
                                                     user.id,
                                                   ),
@@ -986,35 +1003,48 @@ class _InvoiceDataState extends State<InvoiceData>
           Padding(
             padding: rowPadding,
             child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
-              builder: (BuildContext context, NewPurchaseState state) =>
-                  SafeArea(
-                    top: false,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        if (state.purchaseCategory.isBlank) {
-                          CustomSnackBar.warning(
-                            context,
-                            message: LocaleKeys.select_purchase_category.tr(),
-                          );
-                          return;
-                        }
+              builder: (BuildContext context, NewPurchaseState state) => SafeArea(
+                top: false,
+                child: ElevatedButton(
+                  onPressed: () {
+                    if (state.purchaseCategory.isBlank) {
+                      CustomSnackBar.warning(
+                        context,
+                        message: LocaleKeys.select_purchase_category.tr(),
+                      );
+                      return;
+                    }
 
-                        if (state.selectedBeneficiary == null) {
-                          CustomSnackBar.warning(
-                            context,
-                            message: LocaleKeys.select_beneficiary.tr(),
-                          );
-                          return;
-                        }
+                    if (state.selectedBeneficiary == null) {
+                      CustomSnackBar.warning(
+                        context,
+                        message: LocaleKeys.select_beneficiary.tr(),
+                      );
+                      return;
+                    }
 
-                        if (widget.invoiceFrom.currentState?.validate() ??
-                            false) {
-                          widget.onNext();
-                        }
-                      },
-                      child: Text(LocaleKeys.add_products.tr()),
-                    ),
-                  ),
+                    if (widget.invoiceFrom.currentState?.validate() ?? false) {
+                      // Sync supplier fields into cubit state before advancing
+                      final String supplierName = supplierNameController.text
+                          .trim();
+                      final String supplierPhone = supplierPhoneController.text
+                          .trim();
+
+                      final NewPurchaseCubit cubit = context
+                          .read<NewPurchaseCubit>();
+                      cubit.setSupplierName(
+                        supplierName.isEmpty ? null : supplierName,
+                      );
+                      cubit.setSupplierPhoneNumber(
+                        supplierPhone.isEmpty ? null : supplierPhone,
+                      );
+
+                      widget.onNext();
+                    }
+                  },
+                  child: Text(LocaleKeys.add_products.tr()),
+                ),
+              ),
             ),
           ),
         ],

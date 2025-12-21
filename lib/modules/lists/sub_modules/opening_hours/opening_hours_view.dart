@@ -21,6 +21,8 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/widgets/specialist_working_hours_card.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -77,7 +79,9 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
     super.initState();
     salon = appServices.salon!;
     user = appServices.user!;
-    isUserAdmin = user.role.isAdmin;
+    isUserAdmin = PermissionHelper.hasPermission(
+      PermissionKey.editWorkingHours,
+    );
     // Only show specialists tab for admin
     _tabController = TabController(length: isUserAdmin ? 2 : 1, vsync: this);
   }
@@ -161,6 +165,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
         child: Scaffold(
           appBar: AppBar(
             title: Text(LocaleKeys.opening_hours.tr()),
+            leading: NavigationHelper.buildBackButton(context),
             bottom: isUserAdmin
                 ? PreferredSize(
                     preferredSize: const Size.fromHeight(48),
@@ -189,6 +194,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                   unselectedLabelColor: kBlackColor900,
                                   indicatorColor: kBlackColor900,
                                   labelColor: kBlackColor,
+                                  dividerColor: kTransparent,
                                   indicator: BoxDecoration(
                                     color: kPrimaryColor,
                                     borderRadius: context.isRtl
@@ -213,7 +219,6 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                                   ),
                                           ),
                                   ),
-                                  dividerColor: kTransparent,
                                   tabs: <Widget>[
                                     Tab(text: LocaleKeys.salon.tr()),
                                     Tab(text: LocaleKeys.specialists.tr()),

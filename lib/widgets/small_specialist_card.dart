@@ -6,6 +6,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:transparent_pointer/transparent_pointer.dart';
 
 class SmallSpecialistCard extends StatelessWidget {
   final User specialist;
@@ -36,7 +37,9 @@ class SmallSpecialistCard extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
-          child: Container(
+          child: AnimatedContainer(
+            duration: kFastAnimationDuration,
+            curve: Curves.easeInOut,
             constraints: const BoxConstraints(
               maxWidth: 200,
               minWidth: 100,
@@ -52,6 +55,15 @@ class SmallSpecialistCard extends StatelessWidget {
                 ),
                 borderRadius: kDefaultRadius,
               ),
+              shadows: isSelected
+                  ? <BoxShadow>[
+                      BoxShadow(
+                        color: kPrimaryColor.withOpacity(0.15),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ]
+                  : null,
             ),
             child: Center(
               child: Column(
@@ -131,7 +143,28 @@ class SmallSpecialistCard extends StatelessWidget {
           ),
         ),
       ),
-      if (isSelected) Checkbox(value: true, onChanged: (bool? value) {}),
+      AnimatedSwitcher(
+        duration: kFastAnimationDuration,
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (Widget child, Animation<double> animation) =>
+            ScaleTransition(
+              scale: animation,
+              child: FadeTransition(opacity: animation, child: child),
+            ),
+        child: isSelected
+            ? TransparentPointer(
+                key: const ValueKey('selected_checkbox'),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 8, right: 8),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: Checkbox(value: true, onChanged: (bool? value) {}),
+                  ),
+                ),
+              )
+            : const SizedBox.shrink(),
+      ),
     ],
   );
 }

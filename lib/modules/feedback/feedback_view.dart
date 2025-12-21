@@ -25,9 +25,10 @@ import 'package:salon_template/data/repositories/feedback_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
 import 'package:salon_template/modules/feedback/widgets/feedback_card.dart';
-import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -243,7 +244,10 @@ class _FeedbackViewState extends State<FeedbackView> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.suggestions_and_complaints.tr())),
+        appBar: AppBar(
+          title: Text(LocaleKeys.suggestions_and_complaints.tr()),
+          leading: NavigationHelper.buildBackButton(context),
+        ),
         body: BlocProvider<FeedbackCubit>(
           create: (BuildContext context) =>
               FeedbackCubit(feedbackRepository)..init(),

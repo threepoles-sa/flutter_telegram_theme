@@ -27,10 +27,7 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
     emit(state.copyWith(moduleStatus: RequestStatus.loading));
 
     return _userRepository
-        .getFilteredUsers(
-          statuses: <String>[],
-          roles: <String>[UserRole.specialist.value, UserRole.supervisor.value],
-        )
+        .getFilteredUsers(excludeOwnerUser: true)
         .then(
           (Either<ApiException, List<User>> value) => value.fold(
             (ApiException failure) => isClosed

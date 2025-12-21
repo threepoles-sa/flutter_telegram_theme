@@ -8,7 +8,9 @@ import 'package:sharik_app_core/data/extensions/contract_list_x.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 
@@ -32,25 +34,51 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     emit(state.copyWith(moduleStatus: RequestStatus.success));
   }
 
-  Future<Either<ApiException, User>> changeSupervisorStatus({
-    required bool isSupervisor,
+  Future<Either<ApiException, User>> changeRole({
+    required UserRole role,
   }) async {
-    final User specialist = state.specialist.copyWith(
-      role: isSupervisor ? UserRole.supervisor : UserRole.specialist,
+    final User oldSpecialist = state.specialist;
+
+    // Toggle role: add if not present, remove if present
+    final List<UserRole> currentRoles = List<UserRole>.from(
+      oldSpecialist.roles,
     );
-    emit(state.copyWith(specialist: specialist));
+    final bool hasRole = currentRoles.any((r) => r.value == role.value);
+
+    if (hasRole) {
+      // Prevent removing the last role - user must have at least one role
+      if (currentRoles.length <= 1) {
+        return Left<ApiException, User>(
+          ApiException(
+          LocaleKeys.at_least_one_role_required.tr(),
+            null,
+            null,
+          ),
+        );
+      }
+      currentRoles.removeWhere((r) => r.value == role.value);
+    } else {
+      currentRoles.add(role);
+    }
+
+    final User updatedSpecialist = state.specialist.copyWith(
+      roles: currentRoles,
+    );
+
+    if (updatedSpecialist.id.isBlank) {
+      return Left<ApiException, User>(
+        ApiException(LocaleKeys.error_happened.tr(), null, null),
+      );
+    }
+
+    emit(state.copyWith(specialist: updatedSpecialist));
 
     return _userRepository
-        .changeRole(userId: specialist.id ?? '', isUpgrade: isSupervisor)
+        .setUserRole(userId: updatedSpecialist.id ?? '', roles: currentRoles)
         .then(
           (Either<ApiException, void> value) => value.fold((ApiException l) {
-            emit(
-              state.copyWith(
-                specialist: state.specialist.copyWith(
-                  role: UserRole.specialist,
-                ),
-              ),
-            );
+            // Revert on error
+            emit(state.copyWith(specialist: oldSpecialist));
             return Left<ApiException, User>(l);
           }, (r) => Right<ApiException, User>(state.specialist)),
         );

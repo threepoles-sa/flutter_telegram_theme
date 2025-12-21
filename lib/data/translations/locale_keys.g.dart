@@ -16,6 +16,7 @@ abstract class  LocaleKeys {
   static const days_name_saturday = 'days_name_saturday';
   static const appointment = 'appointment';
   static const appointments = 'appointments';
+  static const reservation = 'reservation';
   static const address = 'address';
   static const about = 'about';
   static const available = 'available';
@@ -76,7 +77,12 @@ abstract class  LocaleKeys {
   static const as_salon = 'as_salon';
   static const salons = 'salons';
   static const specialist = 'specialist';
+  static const specialist_role_description = 'specialist_role_description';
   static const specialists = 'specialists';
+  static const select_role_for_team_member = 'select_role_for_team_member';
+  static const please_select_a_role_for_member = 'please_select_a_role_for_member';
+  static const role_updated_successfully = 'role_updated_successfully';
+  static const at_least_one_role_required = 'at_least_one_role_required';
   static const search = 'search';
   static const select = 'select';
   static const signup = 'signup';
@@ -402,6 +408,13 @@ abstract class  LocaleKeys {
   static const supervisor = 'supervisor';
   static const supervisor_tooltip = 'supervisor_tooltip';
   static const you_are_supervisor = 'you_are_supervisor';
+  static const appointments_manager = 'appointments_manager';
+  static const appointments_manager_tooltip = 'appointments_manager_tooltip';
+  static const purchases_manager = 'purchases_manager';
+  static const purchases_manager_tooltip = 'purchases_manager_tooltip';
+  static const specialist_role = 'specialist_role';
+  static const select_role = 'select_role';
+  static const team_member_role = 'team_member_role';
   static const created_by = 'created_by';
   static const you_signed_in_with_a_phone_account = 'you_signed_in_with_a_phone_account';
   static const logged_account = 'logged_account';
@@ -600,6 +613,9 @@ abstract class  LocaleKeys {
   static const search_by_service_or_package_name = 'search_by_service_or_package_name';
   static const save_options = 'save_options';
   static const add_reservation = 'add_reservation';
+  static const create_reservation_at_time = 'create_reservation_at_time';
+  static const create_reservation_confirmation = 'create_reservation_confirmation';
+  static const create_reservation = 'create_reservation';
   static const confirm_reservation = 'confirm_reservation';
   static const reservation_details = 'reservation_details';
   static const reservation_status = 'reservation_status';
@@ -1095,6 +1111,9 @@ abstract class  LocaleKeys {
   static const nfc_enabled = 'nfc_enabled';
   static const nfc_available = 'nfc_available';
   static const nfc_not_available = 'nfc_not_available';
+  static const developer_mode_enabled_description = 'developer_mode_enabled_description';
+  static const disable_developer_mode_instruction = 'disable_developer_mode_instruction';
+  static const developer_mode_must_be_disabled = 'developer_mode_must_be_disabled';
   static const necessary_permissions = 'necessary_permissions';
   static const permissions_granted = 'permissions_granted';
   static const permissions_missing = 'permissions_missing';
@@ -1211,5 +1230,26 @@ abstract class  LocaleKeys {
   static const payment_was_not_completed = 'payment_was_not_completed';
   static const whats_new = 'whats_new';
   static const add_another_member = 'add_another_member';
+  static const legend = 'legend';
+  static const calendar = 'calendar';
+  static const list = 'list';
+  static const week = 'week';
+  static const duplicate = 'duplicate';
+  static const financial_summary = 'financial_summary';
+  static const overview_of_key_metrics = 'overview_of_key_metrics';
+  static const revenue = 'revenue';
+  static const clients = 'clients';
+  static const today_sale = 'today_sale';
+  static const monthly_income = 'monthly_income';
+  static const pending_payments = 'pending_payments';
+  static const after_expenses = 'after_expenses';
+  static const this_month = 'this_month';
+  static const today_appointments = 'today_appointments';
+  static const monthly_appointments = 'monthly_appointments';
+  static const today_cancelled = 'today_cancelled';
+  static const monthly_cancelled = 'monthly_cancelled';
+  static const today_clients = 'today_clients';
+  static const monthly_clients = 'monthly_clients';
+  static const failed_to_load_data = 'failed_to_load_data';
 
 }

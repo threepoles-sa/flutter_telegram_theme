@@ -17,6 +17,8 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
+
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/financial_history/cubit/financial_history_cubit.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
@@ -31,6 +33,8 @@ import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:world_countries/world_countries.dart';
+import 'package:salon_template/helper/permission_helper.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 
 part 'financial_history_contracts_page.dart';
 part 'financial_history_incentives_page.dart';
@@ -57,7 +61,10 @@ class FinancialHistoryView extends StatefulWidget {
 class _FinancialHistoryViewState extends State<FinancialHistoryView> {
   final AppServices appServices = GetIt.I<AppServices>();
   late final User currentUser;
-  late final bool isAdmin = appServices.user?.role.isAdmin ?? false;
+  late final bool isAdmin = PermissionHelper.hasAnyPermission(<Object?>[
+    PermissionKey.viewTeamContracts,
+    PermissionKey.viewTeamIncentivesDeductions,
+  ]);
   final PageController pageController = PageController();
   final EasyRefreshController easyRefreshController = EasyRefreshController();
   final EasyRefreshController incentivesRefreshController =
@@ -137,7 +144,10 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.contracts_record.tr())),
+        appBar: AppBar(
+          title: Text(LocaleKeys.contracts_record.tr()),
+          leading: NavigationHelper.buildBackButton(context),
+        ),
         body: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
             BlocProvider<FinancialHistoryCubit>(

@@ -102,7 +102,7 @@ class _WelcomeSheetState extends State<WelcomeSheet>
         curve: Curves.easeInOut,
       );
     } else {
-      Navigator.pop(context);
+      Navigator.maybePop(context);
       widget.onGetStarted?.call();
     }
   }
@@ -113,6 +113,9 @@ class _WelcomeSheetState extends State<WelcomeSheet>
         duration: kAnimationDuration,
         curve: Curves.easeInOut,
       );
+    } else {
+      Navigator.maybePop(context);
+      widget.onDismiss?.call();
     }
   }
 

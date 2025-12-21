@@ -19,6 +19,8 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/pos_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/pos_management/cubit/pos_management_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/pos_management/widgets/device_card.dart';
 import 'package:salon_template/modules/lists/sub_modules/pos_management/widgets/pos_profile_header_card.dart';
@@ -50,6 +52,8 @@ class _PosManagementViewState extends State<PosManagementView> {
       GetIt.I.getSafe<ApiBaseHelper>() ??
       ApiBaseHelper.light(Dio(BaseOptions(baseUrl: Env.apiUrl)));
   final AppServices? _appServices = GetIt.I.getSafe<AppServices>();
+
+  // TODO: Use the NearPay profile owner phone
   final String userPhoneNumber =
       GetIt.I.getSafe<AppServices>()?.user?.fullPhoneNumber ?? '';
   late EasyRefreshController _refreshController;
@@ -82,6 +86,7 @@ class _PosManagementViewState extends State<PosManagementView> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: NavigationHelper.buildBackButton(context),
         title: Text(
           LocaleKeys.pos_management.tr(),
           style: theme.textTheme.titleLarge?.copyWith(
@@ -131,7 +136,9 @@ class _PosManagementViewState extends State<PosManagementView> {
                           previous.hasLocationPermission !=
                               current.hasLocationPermission ||
                           previous.hasPhoneStatePermission !=
-                              current.hasPhoneStatePermission,
+                              current.hasPhoneStatePermission ||
+                          previous.isDeveloperModeEnabled !=
+                              current.isDeveloperModeEnabled,
                   builder: (BuildContext context, PosManagementState state) =>
                       PosProfileHeaderCard(
                         phoneNumber: userPhoneNumber,
@@ -143,6 +150,7 @@ class _PosManagementViewState extends State<PosManagementView> {
                         hasNFC: state.hasNFC,
                         hasLocationPermission: state.hasLocationPermission,
                         hasPhoneStatePermission: state.hasPhoneStatePermission,
+                        isDeveloperModeEnabled: state.isDeveloperModeEnabled,
                         isAndroid: !kIsWeb && Platform.isAndroid,
                         onContactPressed: () {
                           _eventSender?.addEvent(
@@ -370,7 +378,11 @@ class _PosManagementViewState extends State<PosManagementView> {
                           isShimmering: showShimmer,
                           connectionStatus: connectionStatus,
                           isConnected: device.isSelected,
-                          isSelectable: state.profile?.status.isActive ?? false,
+                          isSelectable:
+                              (state.profile?.status.isActive ?? false) &&
+                              PermissionHelper.hasPermission(
+                                PermissionKey.changeActivePosDevice,
+                              ),
                           onConnect: () async {
                             if (state.connectionStatus.value1.isLoading ||
                                 state.moduleStatus.isLoading) {

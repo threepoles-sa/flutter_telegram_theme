@@ -10,6 +10,7 @@ import 'package:salon_template/data/models/fider/fider_post.dart';
 import 'package:salon_template/data/models/fider/fider_tag.dart';
 import 'package:salon_template/data/repositories/feedback_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/modules/create_post/cubit/create_post_cubit.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -150,7 +151,10 @@ class _CreatePostViewContentState extends State<_CreatePostViewContent> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.create_post_title.tr())),
+        appBar: AppBar(
+          title: Text(LocaleKeys.create_post_title.tr()),
+          leading: NavigationHelper.buildBackButton(context),
+        ),
         body: Form(
           key: _formKey,
           child: Column(

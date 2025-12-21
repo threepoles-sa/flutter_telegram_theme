@@ -27,6 +27,7 @@ import 'package:salon_template/services/quick_actions_service.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/temp_cache.dart';
@@ -134,6 +135,15 @@ abstract class AppServices {
     bool showSheet = false,
   });
 
+  /// Check if user has a specific permission
+  bool hasPermission(Object? permissionOrKey);
+
+  /// Check if user has any of the provided permissions
+  bool hasAnyPermission(Iterable<Object?> permissionOrKeys);
+
+  /// Check if user has all of the provided permissions
+  bool hasAllPermissions(Iterable<Object?> permissionOrKeys);
+
   /// Update the current salon with the provided salon object.
   /// If [updateSettings] is true, it will also fetch and update salon settings.
   Future<void> updateSalon(Salon salon, {bool updateSettings = true});
@@ -193,7 +203,7 @@ class AppServicesImplementation extends AppServices {
   bool get isAbleToCompleteSetupProcess =>
       !isSalonComplete &&
       _salon?.status == SalonStatus.active &&
-      user?.role.isAdmin == true;
+      user?.roles.any((r) => r.isAdmin) == true;
 
   @override
   void updateSetupProgress({
@@ -583,6 +593,38 @@ class AppServicesImplementation extends AppServices {
     }
 
     return isActionAccessible;
+  }
+
+  @override
+  bool hasPermission(Object? permissionOrKey) {
+    if (user == null) return false;
+
+    if (permissionOrKey is PermissionKey) {
+      return user!.permissions.contains(permissionOrKey);
+    } else if (permissionOrKey is String) {
+      return user!.hasPermission(permissionOrKey);
+    }
+    return false;
+  }
+
+  @override
+  bool hasAnyPermission(Iterable<Object?> permissionOrKeys) {
+    if (user == null) return false;
+
+    for (final Object? permission in permissionOrKeys) {
+      if (hasPermission(permission)) return true;
+    }
+    return false;
+  }
+
+  @override
+  bool hasAllPermissions(Iterable<Object?> permissionOrKeys) {
+    if (user == null) return false;
+
+    for (final Object? permission in permissionOrKeys) {
+      if (!hasPermission(permission)) return false;
+    }
+    return true;
   }
 
   @override

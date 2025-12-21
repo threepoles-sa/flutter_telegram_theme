@@ -163,7 +163,27 @@ final class AppTheme {
             : kWhiteColor300,
       ),
     ),
-
+    tabBarTheme: TabBarThemeData(
+      indicatorSize: TabBarIndicatorSize.tab,
+      labelStyle: bodyLargeStyle,
+      unselectedLabelStyle: bodyLargeStyle,
+      unselectedLabelColor: kBlackColor800,
+      labelColor: kBlackColor,
+      indicatorColor: kBlackColor,
+      // Use container decoration similar to the widget-level indicator
+      indicator: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        color: kPrimaryColor,
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: kPrimaryColor.withValues(alpha: 50),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      dividerColor: kTransparent,
+    ),
     radioTheme: RadioThemeData(
       fillColor: WidgetStateProperty.resolveWith(
         (Set<WidgetState> states) => states.contains(WidgetState.selected)

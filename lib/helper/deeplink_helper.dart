@@ -50,8 +50,23 @@ class DeeplinkHandler {
 
       if (GetIt.I.isRegistered<TabsRouter>()) {
         // TabsRouter already exists, navigate directly
-        globalAppRouter.navigateNamed(
-          fullTargetPath,
+        // TabsRouter needs the path without the leading slash to match children correctly
+        final String path = fullTargetPath.startsWith('/')
+            ? fullTargetPath.substring(1)
+            : fullTargetPath;
+
+        // Get the router that manages BaseRoute's children (NavigationBar, AccountInfo, etc.)
+        // This is the correct router to use for popping overlays
+        final StackRouter? baseRouter =
+            globalAppRouter.innerRouterOf<StackRouter>(BaseRoute.name);
+
+        if (baseRouter != null && baseRouter.canPop()) {
+          // Pop any routes above NavigationBarRoute (like AccountInformation)
+          baseRouter.popUntilRouteWithName(NavigationBarRoute.name);
+        }
+
+        GetIt.I<TabsRouter>().navigateNamed(
+          path,
           includePrefixMatches: true,
         );
         return DeepLink.none;

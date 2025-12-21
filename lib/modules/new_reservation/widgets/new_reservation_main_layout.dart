@@ -79,10 +79,7 @@ class NewReservationMainLayout extends StatelessWidget {
                 context.read<NewReservationCubit>().nearpayHelper != null
             ? Padding(
                 padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
-                child: PosReadinessCard(
-                  state: state,
-                  isCurrentUserAdmin: user.role.isAdmin,
-                ),
+                child: PosReadinessCard(state: state),
               )
             : const SizedBox.shrink(),
       ),
@@ -256,7 +253,12 @@ class NewReservationMainLayout extends StatelessWidget {
     ),
 
     // Specialist selection
-    if (user.role.isNotSpecialist)
+    // Show specialist selector when creation isn't restricted to the creating user.
+    // Parts cannot import libraries, so this relies on the parent library
+    // (`new_reservation_view.dart`) to import `PermissionHelper`.
+    if (PermissionHelper.hasPermission(
+      PermissionKey.createAppointmentForAllUsers,
+    ))
       Padding(
         padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
         child: InfoCard(
@@ -1017,8 +1019,9 @@ class NewReservationMainLayout extends StatelessWidget {
                                           isTablet:
                                               context.mediaQuery.size.width >
                                               768,
-                                          isNotSpecialist:
-                                              user.role.isNotSpecialist,
+                                          isNotSpecialist: !user.roles.any(
+                                            (r) => r.isSpecialist,
+                                          ),
                                         );
                                       },
                                     ),
@@ -1057,118 +1060,14 @@ class NewReservationMainLayout extends StatelessWidget {
                                           isTablet:
                                               context.mediaQuery.size.width >
                                               768,
-                                          isNotSpecialist:
-                                              user.role.isNotSpecialist,
+                                          isNotSpecialist: !user.roles.any(
+                                            (r) => r.isSpecialist,
+                                          ),
                                         );
                                       },
                                     ),
                                   );
                                   return;
-                                }
-
-                                // Check if the selected time is in the future
-                                // but don't show a warning if it's the same minute.
-                                final DateTime now = DateTime.now();
-                                final DateTime selectedTime =
-                                    currentState.selectedTime;
-
-                                // Truncate both times to the minute so that
-                                // any time within the same minute is treated as "not future"
-                                final DateTime nowTruncated = DateTime(
-                                  now.year,
-                                  now.month,
-                                  now.day,
-                                  now.hour,
-                                  now.minute,
-                                );
-                                final DateTime selectedTruncated = DateTime(
-                                  selectedTime.year,
-                                  selectedTime.month,
-                                  selectedTime.day,
-                                  selectedTime.hour,
-                                  selectedTime.minute,
-                                );
-
-                                if (selectedTruncated.isAfter(nowTruncated)) {
-                                  // Show confirmation sheet for future appointments
-                                  final bool?
-                                  confirmed = await CustomBottomSheet.show(
-                                    context,
-                                    title: LocaleKeys.warning.tr(),
-                                    height: 350,
-                                    widget: (BuildContext sheetContext) => Center(
-                                      child: Column(
-                                        spacing: 12,
-                                        mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        children: <Widget>[
-                                          kGap10,
-                                          const Icon(
-                                            Icons.warning_amber_rounded,
-                                            size: 60,
-                                            color: kYellow,
-                                          ),
-
-                                          Text(
-                                            LocaleKeys
-                                                .future_appointment_warning
-                                                .tr(),
-                                            textAlign: TextAlign.center,
-                                            style: Theme.of(
-                                              sheetContext,
-                                            ).textTheme.titleMedium,
-                                          ),
-                                          const Spacer(),
-
-                                          // Action buttons
-                                          Row(
-                                            spacing: 14,
-                                            children: <Widget>[
-                                              Expanded(
-                                                child: ElevatedButton(
-                                                  style:
-                                                      kElevatedOutlinedButtonTheme,
-                                                  onPressed: () {
-                                                    Navigator.of(
-                                                      sheetContext,
-                                                    ).pop(false);
-                                                  },
-                                                  child: Text(
-                                                    LocaleKeys.back.tr(),
-                                                  ),
-                                                ),
-                                              ),
-                                              Expanded(
-                                                child: ElevatedButton(
-                                                  onPressed: () {
-                                                    Navigator.of(
-                                                      sheetContext,
-                                                    ).pop(true);
-                                                  },
-                                                  child: Text(
-                                                    LocaleKeys.confirm.tr(),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    // onConfirm: (BuildContext ctx) {
-                                    //   Navigator.of(ctx).pop(true);
-                                    // },
-                                    // onCancel: (BuildContext ctx) {
-                                    // },
-                                    // confirmText: LocaleKeys.confirm.tr(),
-                                    // cancelText: LocaleKeys.cancel.tr(),
-                                  );
-
-                                  // If user cancelled, don't proceed
-                                  if (confirmed != true) {
-                                    return;
-                                  }
                                 }
 
                                 // Update reservation status to completed
@@ -1264,8 +1163,9 @@ class NewReservationMainLayout extends StatelessWidget {
                                           isTablet:
                                               context.mediaQuery.size.width >
                                               768,
-                                          isNotSpecialist:
-                                              user.role.isNotSpecialist,
+                                          isNotSpecialist: !user.roles.any(
+                                            (r) => r.isSpecialist,
+                                          ),
                                         );
                                       },
                                     ),
@@ -1273,143 +1173,13 @@ class NewReservationMainLayout extends StatelessWidget {
                                   return;
                                 }
 
-                                // Check if services are required but not selected
-                                final bool isServiceRequiredButNotSelected =
-                                    !(salonSettings.enableBookWithoutService) &&
-                                    currentState.selectedServices.isEmpty &&
-                                    currentState
-                                        .selectedServicesPackages
-                                        .isEmpty;
+                                // Time verification moved to
+                                // `NewReservationHelpers.onConfirmReservation`.
+                                // (Handled as the final verification step.)
 
-                                if (isServiceRequiredButNotSelected) {
-                                  CustomSnackBar.warning(
-                                    context,
-                                    message: LocaleKeys
-                                        .you_should_select_service_or_package
-                                        .tr(),
-                                    actionText: LocaleKeys.select.tr(),
-                                    callbacks: ToastificationCallbacks(
-                                      onTap: (ToastificationItem snackBar) async {
-                                        toastification.dismiss(snackBar);
-                                        await NewReservationHelpers._scrollToWidget(
-                                          itemScrollController:
-                                              itemScrollController,
-                                          widgetKey: servicesKey,
-                                          servicesKey: servicesKey,
-                                          specialistKey: specialistKey,
-                                          clientKey: clientKey,
-                                          isEdit: isEdit,
-                                          isAndroid:
-                                              !kIsWeb && Platform.isAndroid,
-                                          isTablet:
-                                              context.mediaQuery.size.width >
-                                              768,
-                                          isNotSpecialist:
-                                              user.role.isNotSpecialist,
-                                        );
-                                      },
-                                    ),
-                                  );
-                                  return;
-                                }
-
-                                // If the selected time is in the past and the
-                                // appointment hasn't been completed yet, warn
-                                // the user before scheduling.
-                                final DateTime nowForSchedule = DateTime.now();
-                                final DateTime selectedForSchedule =
-                                    currentState.selectedTime;
-
-                                final DateTime nowTruncatedForSchedule =
-                                    DateTime(
-                                      nowForSchedule.year,
-                                      nowForSchedule.month,
-                                      nowForSchedule.day,
-                                      nowForSchedule.hour,
-                                      nowForSchedule.minute,
-                                    );
-                                final DateTime selectedTruncatedForSchedule =
-                                    DateTime(
-                                      selectedForSchedule.year,
-                                      selectedForSchedule.month,
-                                      selectedForSchedule.day,
-                                      selectedForSchedule.hour,
-                                      selectedForSchedule.minute,
-                                    );
-
-                                if (selectedTruncatedForSchedule.isBefore(
-                                  nowTruncatedForSchedule,
-                                )) {
-                                  final bool?
-                                  proceed = await CustomBottomSheet.show(
-                                    context,
-                                    title: LocaleKeys.warning.tr(),
-                                    height: 350,
-                                    widget: (BuildContext sheetContext) => Center(
-                                      child: Column(
-                                        spacing: 12,
-                                        mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        children: <Widget>[
-                                          kGap10,
-                                          const Icon(
-                                            Icons.warning_amber_rounded,
-                                            size: 60,
-                                            color: kYellow,
-                                          ),
-
-                                          Text(
-                                            LocaleKeys.past_appointment_warning
-                                                .tr(),
-                                            textAlign: TextAlign.center,
-                                            style: Theme.of(
-                                              sheetContext,
-                                            ).textTheme.titleMedium,
-                                          ),
-                                          const Spacer(),
-
-                                          // Action buttons
-                                          Row(
-                                            spacing: 14,
-                                            children: <Widget>[
-                                              Expanded(
-                                                child: ElevatedButton(
-                                                  style:
-                                                      kElevatedOutlinedButtonTheme,
-                                                  onPressed: () {
-                                                    Navigator.of(
-                                                      sheetContext,
-                                                    ).pop(false);
-                                                  },
-                                                  child: Text(
-                                                    LocaleKeys.back.tr(),
-                                                  ),
-                                                ),
-                                              ),
-                                              Expanded(
-                                                child: ElevatedButton(
-                                                  onPressed: () {
-                                                    Navigator.of(
-                                                      sheetContext,
-                                                    ).pop(true);
-                                                  },
-                                                  child: Text(
-                                                    LocaleKeys.confirm.tr(),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-
-                                  if (proceed != true) {
-                                    return;
-                                  }
-                                }
+                                // Time verification moved to
+                                // `NewReservationHelpers.onConfirmReservation`.
+                                // (Handled as the final verification step.)
 
                                 // Update reservation status to scheduled (not completed)
                                 context

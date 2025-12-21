@@ -60,7 +60,6 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
         _userRepository
             .getFilteredUsers(
               statuses: <String>[ElementStatus.active.name],
-              roles: <String>[],
             )
             .then(
               (Either<ApiException, List<User>> value) => value.fold(
@@ -89,6 +88,51 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       emit(state.copyWith(moduleStatus: RequestStatus.failure));
       return false;
     }
+  }
+
+  /// Initialize the cubit with data from an existing purchase (for duplication)
+  Future<bool> initWithPurchase(Purchase purchase) async {
+    // First, load suppliers and users
+    final bool initialized = await initModule();
+    if (!initialized) {
+      return false;
+    }
+
+    // Determine the country from supplier's dial code if available
+    Country selectedCountry = state.selectedCountry;
+    if (purchase.supplier?.dialCode != null) {
+      try {
+        final Country? parsedCountry = CountryParser.tryParsePhoneCode(
+          purchase.supplier!.dialCode,
+        );
+        if (parsedCountry != null) {
+          selectedCountry = parsedCountry;
+        }
+      } catch (e) {
+        // Keep default country if unable to parse
+        logger.w(
+          'Unable to parse country from dial code: ${purchase.supplier!.dialCode}',
+        );
+      }
+    }
+
+    // Initialize state with purchase data
+    emit(
+      state.copyWith(
+        selectedBeneficiary: purchase.beneficiary,
+        selectedSupplier: purchase.supplier,
+        invoiceNumber: purchase.sourceInvoiceId,
+        purchaseCategory: purchase.category,
+        products: purchase.products.toList(),
+        cost: purchase.products.getTotalCost,
+        paymentMethod: purchase.paymentMethod,
+        cash: purchase.totalPriceCash,
+        credit: purchase.totalPriceCredit,
+        selectedCountry: selectedCountry,
+      ),
+    );
+
+    return true;
   }
 
   void setActiveIndex(int index) => emit(state.copyWith(activeIndex: index));

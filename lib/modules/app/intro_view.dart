@@ -26,6 +26,7 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/injections/injection.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/whats_new/repos/whats_new_repository.dart';
@@ -382,6 +383,15 @@ class _IntroViewState extends State<IntroView>
     GetIt.I.registerSingleton<CacheBase>(cacheBase);
     GetIt.I.registerSingleton<AppServices>(appServices);
 
+    // Register UserRepository for injectable dependencies
+    GetIt.I.registerSingleton<UserRepository>(
+      UserRepository(
+        apiBaseHelper: apiBaseHelper,
+        userId: appServices.user?.id,
+        salonId: appServices.salon?.id,
+      ),
+    );
+
     // Register repositories
     GetIt.I.registerSingleton<PosRepository>(
       PosRepository(apiBaseHelper: apiBaseHelper),
@@ -393,6 +403,7 @@ class _IntroViewState extends State<IntroView>
         apiBaseHelper: apiBaseHelper,
       ),
     );
+
 
     // Register AppUpdateService if not already registered
     if (!GetIt.I.isRegistered<AppUpdateService>()) {
@@ -856,6 +867,9 @@ class _IntroViewState extends State<IntroView>
         appServices: appServices,
       );
 
+      // Step 5b: Configure injectable dependencies (after manual registrations)
+      configureDependencies();
+
       // Step 6: Check for app updates after all services are ready
       if (GetIt.I.isRegistered<AppUpdateService>() && context.mounted) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -950,19 +964,32 @@ class _IntroViewState extends State<IntroView>
               if (targetPath.isNotEmpty && targetPath != '/') {
                 // Use a small delay to ensure NavigationBar is fully initialized
                 Future.delayed(const Duration(milliseconds: 100), () {
-                  if (context.mounted) {
-                    final String cleanPath = targetPath;
+                if (context.mounted) {
+                  final String cleanPath = targetPath.startsWith('/')
+                      ? targetPath.substring(1)
+                      : targetPath;
 
-                    logger.i('Attempting to navigate to: $cleanPath');
+                  logger.i('Attempting to navigate to: $cleanPath');
 
-                    context.appRouter.navigateNamed(
+                  if (GetIt.I.isRegistered<TabsRouter>()) {
+                    GetIt.I<TabsRouter>().navigateNamed(
                       cleanPath,
                       includePrefixMatches: true,
                       onFailure: (NavigationFailure failure) {
                         logger.e('Navigation failed: ${failure.toString()}');
                       },
                     );
+                  } else {
+                    // Fallback to existing logic if TabsRouter not ready (unlikely)
+                    context.appRouter.navigateNamed(
+                      targetPath,
+                      includePrefixMatches: true,
+                      onFailure: (NavigationFailure failure) {
+                        logger.e('Navigation failed: ${failure.toString()}');
+                      },
+                    );
                   }
+                }
                 });
               }
             },

@@ -1332,6 +1332,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.5.4"
+  injectable:
+    dependency: "direct main"
+    description:
+      name: injectable
+      sha256: "8fc24421cfeff76d1d38484d8b9617beeb54a58b6edfd002b10cc896b8b8f3fe"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.7.1+2"
+  injectable_generator:
+    dependency: "direct dev"
+    description:
+      name: injectable_generator
+      sha256: "309c3f3546160dd00b575f16b341a6a3025479950441bcc7fcb2f8404a40d326"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.9.1"
   intl:
     dependency: "direct main"
     description:
@@ -2524,6 +2540,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.3"
+  transparent_pointer:
+    dependency: "direct main"
+    description:
+      name: transparent_pointer
+      sha256: "02b498db33f8a6a2f84bb6d27b64e9c27344aadf589c26084058a7845aa690cb"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.1"
   tuple:
     dependency: transitive
     description:

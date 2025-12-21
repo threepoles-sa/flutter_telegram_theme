@@ -25,6 +25,8 @@ class CustomNavigationRail extends StatefulWidget {
     required this.user,
     required this.salon,
     required this.onIndexChanged,
+    required this.canViewAppointments,
+    required this.canViewPurchases,
     super.key,
   });
 
@@ -33,6 +35,8 @@ class CustomNavigationRail extends StatefulWidget {
   final User user;
   final Salon salon;
   final ValueChanged<int> onIndexChanged;
+  final bool canViewAppointments;
+  final bool canViewPurchases;
 
   @override
   State<CustomNavigationRail> createState() => _CustomNavigationRailState();
@@ -229,7 +233,9 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
       ];
 
   Widget _buildProfileIcon({required bool isSelected}) {
-    final String? imageUrl = user.role.isAdmin ? salon.imagePath : user.imgUrl;
+    final String? imageUrl = user.roles.any((r) => r.isAdmin)
+        ? salon.imagePath
+        : user.imgUrl;
 
     final bool hasImage = imageUrl?.isNotEmpty ?? false;
 

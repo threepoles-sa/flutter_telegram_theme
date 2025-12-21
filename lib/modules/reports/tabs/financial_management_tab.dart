@@ -35,16 +35,9 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final String? error = await context
-          .read<ReportsCubit>()
-          .fetchFinancialReport();
-
-      if ((error?.isNotBlank ?? false) && context.mounted) {
-        context.showErrorSnackBar(
-          message: error ?? LocaleKeys.error_happened.tr(),
-        );
-      }
+    // Fetch financial summary when tab loads
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ReportsCubit>().fetchFinancialSummary();
     });
   }
 
@@ -76,6 +69,7 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
     final TextTheme textTheme = context.textTheme;
 
     return Column(
+      spacing: 20,
       children: <Widget>[
         _FinancialFilterHeader(
           dateFormat: dateFormat,
@@ -150,10 +144,11 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
                   controller: scrollController,
                   slivers: <Widget>[
                     const HeaderLocator.sliver(clearExtent: false),
+                    // Financial Summary moved to its own tab
                     // Chart
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 100, 12, 0),
+                        padding: const EdgeInsets.only(bottom: 100),
                         child: SizedBox(
                           height: 250,
                           child: _FinancialBarChart(
@@ -170,6 +165,8 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
                     SliverToBoxAdapter(
                       child: _MostRevenueSpecialistsCard(currency: currency),
                     ),
+
+                    const SliverGap(80),
                   ],
                 ).withPremiumOverlay(),
           ),
@@ -326,8 +323,16 @@ class _FinancialBarChart extends StatelessWidget {
         previous.financialTabFilterData != current.financialTabFilterData ||
         previous.revenueBarChartTabReportStatus !=
             current.revenueBarChartTabReportStatus ||
-        previous.revenueBarChartTabReport != current.revenueBarChartTabReport,
+        previous.revenueBarChartTabReport != current.revenueBarChartTabReport ||
+        previous.isRevenueBarChartTabUnauthorized !=
+            current.isRevenueBarChartTabUnauthorized,
     builder: (BuildContext context, ReportsState state) {
+      // Hide section if unauthorized or data is null after loading
+      if (state.isRevenueBarChartTabUnauthorized ||
+          (state.revenueBarChartTabReportStatus.isFailure &&
+              state.revenueBarChartTabReport == null)) {
+        return const SizedBox.shrink();
+      }
       final int showingTooltip = state.showingProfitTooltip;
       final bool isShimmering =
           state.revenueBarChartTabReportStatus.isLoading &&
@@ -471,174 +476,241 @@ class _MostRevenueSpecialistsCard extends StatelessWidget {
       buildWhen: (ReportsState previous, ReportsState current) =>
           previous.usersFinancialReportStatus !=
               current.usersFinancialReportStatus ||
-          previous.usersFinancialReport != current.usersFinancialReport,
+          previous.usersFinancialReport != current.usersFinancialReport ||
+          previous.isUsersFinancialReportUnauthorized !=
+              current.isUsersFinancialReportUnauthorized,
       builder: (BuildContext context, ReportsState state) {
-        final List<FinancialReport> usersFinancialReport =
-            state.usersFinancialReport ??
-            (state.usersFinancialReport == null &&
-                    state.usersFinancialReportStatus.isLoading
+        // Hide section if unauthorized or data is null after loading
+        if (state.isUsersFinancialReportUnauthorized ||
+            (state.usersFinancialReportStatus.isFailure &&
+                state.usersFinancialReport == null)) {
+          return const SizedBox.shrink();
+        }
+        final bool isShimmering =
+            state.usersFinancialReportStatus.isLoading &&
+            state.usersFinancialReport == null;
+        final List<FinancialReport>? actualUsersFinancialReport =
+            state.usersFinancialReport;
+        final List<FinancialReport> displayUsersFinancialReport =
+            actualUsersFinancialReport ??
+            (isShimmering
                 ? List<FinancialReport>.filled(5, DummyData.financialReport)
                 : <FinancialReport>[]);
 
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 80),
-          child: InfoCard(
-            title: Text(LocaleKeys.most_revenue_specialists.tr()),
-            body: usersFinancialReport.isEmpty
-                ? const EmptyDataWidget()
-                : Column(
-                    spacing: 16,
-                    children: usersFinancialReport.map((
-                      FinancialReport specialistReport,
-                    ) {
-                      final User specialist =
-                          specialistReport.user ?? kNullUser;
+        return InfoCard(
+          title: Text(LocaleKeys.most_revenue_specialists.tr()),
+          body: displayUsersFinancialReport.isEmpty && !isShimmering
+              ? const EmptyDataWidget()
+              : Column(
+                  spacing: 16,
+                  children: displayUsersFinancialReport.asMap().entries.map((
+                    MapEntry<int, FinancialReport> entry,
+                  ) {
+                    final FinancialReport specialistReport = entry.value;
+                    final FinancialReport? actualSpecialistReport =
+                        actualUsersFinancialReport != null &&
+                            entry.key < actualUsersFinancialReport.length
+                        ? actualUsersFinancialReport[entry.key]
+                        : null;
+                    final User specialist = specialistReport.user ?? kNullUser;
 
-                      return InfoCard(
-                        isShimmering:
-                            state.usersFinancialReportStatus.isLoading &&
-                            state.usersFinancialReport == null,
-                        bodyPadding: EdgeInsets.zero,
-                        titlePadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
+                    // Build conditional rows for this specialist
+                    final List<Widget> specialistRows = <Widget>[
+                      // Row 1: Total Income & Commission
+                      if (isShimmering ||
+                          actualSpecialistReport?.totalIncome != null ||
+                          actualSpecialistReport?.totalPercentagesOfIncome !=
+                              null)
+                        SimpleTableRow(
+                          expanded: true,
+                          titleWidget:
+                              (isShimmering ||
+                                  actualSpecialistReport?.totalIncome != null)
+                              ? (_ReportsViewState().getItem)(
+                                  textTheme: textTheme,
+                                  title: LocaleKeys.total_income.tr(),
+                                  amount: specialistReport.totalIncome,
+                                  currency: currency,
+                                )
+                              : const SizedBox.shrink(),
+                          valueWidget:
+                              (isShimmering ||
+                                  actualSpecialistReport
+                                          ?.totalPercentagesOfIncome !=
+                                      null)
+                              ? (_ReportsViewState().getItem)(
+                                  textTheme: textTheme,
+                                  title: LocaleKeys.commission.tr(),
+                                  amount:
+                                      specialistReport.totalPercentagesOfIncome,
+                                  currency: currency,
+                                )
+                              : const SizedBox.shrink(),
                         ),
-                        title: ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: CircleAvatar(
-                            backgroundColor: kWhiteColor200,
-                            backgroundImage: specialist.imgUrl.isBlank
-                                ? kPersonPlaceholder.image
-                                : CachedNetworkImageProvider(
-                                    specialist.imgUrl!,
-                                  ),
+                      // Row 2: Incentives & Deductions
+                      if (isShimmering ||
+                          actualSpecialistReport?.totalIncentives != null ||
+                          actualSpecialistReport?.totalDeductions != null)
+                        SimpleTableRow(
+                          expanded: true,
+                          isDark: true,
+                          titleWidget:
+                              (isShimmering ||
+                                  actualSpecialistReport?.totalIncentives !=
+                                      null)
+                              ? (_ReportsViewState().getItem)(
+                                  textTheme: textTheme,
+                                  title: LocaleKeys.incentives.tr(),
+                                  amount: specialistReport.totalIncentives,
+                                  currency: currency,
+                                )
+                              : const SizedBox.shrink(),
+                          valueWidget:
+                              (isShimmering ||
+                                  actualSpecialistReport?.totalDeductions !=
+                                      null)
+                              ? (_ReportsViewState().getItem)(
+                                  textTheme: textTheme,
+                                  title: LocaleKeys.deductions.tr(),
+                                  amount: specialistReport.totalDeductions,
+                                  currency: currency,
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      // Row 3: Purchases & Salary
+                      if (isShimmering ||
+                          actualSpecialistReport?.totalPurchases != null ||
+                          actualSpecialistReport?.totalSalaries != null)
+                        SimpleTableRow(
+                          expanded: true,
+                          titleWidget:
+                              (isShimmering ||
+                                  actualSpecialistReport?.totalPurchases !=
+                                      null)
+                              ? (_ReportsViewState().getItem)(
+                                  textTheme: textTheme,
+                                  title: LocaleKeys.purchases.tr(),
+                                  amount: specialistReport.totalPurchases,
+                                  currency: currency,
+                                )
+                              : const SizedBox.shrink(),
+                          valueWidget:
+                              (isShimmering ||
+                                  actualSpecialistReport?.totalSalaries != null)
+                              ? (_ReportsViewState().getItem)(
+                                  textTheme: textTheme,
+                                  title: LocaleKeys.salary.tr(),
+                                  amount: specialistReport.totalSalaries,
+                                  currency: currency,
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      // Row 4: Paid with Cards & Paid Cash
+                      if (isShimmering ||
+                          actualSpecialistReport?.paidWithCards != null ||
+                          actualSpecialistReport?.paidCash != null)
+                        SimpleTableRow(
+                          expanded: true,
+                          isDark: true,
+                          titleWidget:
+                              (isShimmering ||
+                                  actualSpecialistReport?.paidWithCards != null)
+                              ? (_ReportsViewState().getItem)(
+                                  textTheme: textTheme,
+                                  title: LocaleKeys.paid_with_cards.tr(),
+                                  amount: specialistReport.paidWithCards,
+                                  currency: currency,
+                                )
+                              : const SizedBox.shrink(),
+                          valueWidget:
+                              (isShimmering ||
+                                  actualSpecialistReport?.paidCash != null)
+                              ? (_ReportsViewState().getItem)(
+                                  textTheme: textTheme,
+                                  title: LocaleKeys.paid_cash.tr(),
+                                  amount: specialistReport.paidCash,
+                                  currency: currency,
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      // Row 5: Paid with Nearpay
+                      if (isShimmering ||
+                          actualSpecialistReport?.paidWithNearpay != null)
+                        SimpleTableRow(
+                          expanded: true,
+                          titleWidget: (_ReportsViewState().getItem)(
+                            textTheme: textTheme,
+                            title: LocaleKeys.paid_with_nearpay.tr(),
+                            amount: specialistReport.paidWithNearpay,
+                            currency: currency,
                           ),
-                          title: Text(
-                            specialist.name,
-                            style: textTheme.bodyLarge?.copyWith(
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          subtitle: Text(
-                            specialist.role.name.tr(),
-                            style: textTheme.bodyLarge?.copyWith(
-                              color: kDarkWhiteColor400,
-                            ),
+                          valueWidget: const SizedBox.shrink(),
+                        ),
+                      // Net Income row
+                      if (isShimmering ||
+                          actualSpecialistReport?.netIncome !=
+                              null) ...<Widget>[
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          child: DashedLine(
+                            path: Path()..lineTo(500, -1),
+                            color: kWhiteColor200,
                           ),
                         ),
-                        body: Column(
-                          children: <Widget>[
-                            SimpleTableRow(
-                              expanded: true,
-                              titleWidget: (_ReportsViewState().getItem)(
-                                textTheme: textTheme,
-                                title: LocaleKeys.total_income.tr(),
-                                amount: specialistReport.totalIncome,
-                                currency: currency,
+                        SimpleTableRow(
+                          expanded: true,
+                          titleWidget: Row(
+                            spacing: 6,
+                            children: <Widget>[
+                              Text(
+                                LocaleKeys.net_income.tr(),
+                                style: textTheme.titleMedium,
                               ),
-                              valueWidget: (_ReportsViewState().getItem)(
-                                textTheme: textTheme,
-                                title: LocaleKeys.commission.tr(),
-                                amount:
-                                    specialistReport.totalPercentagesOfIncome,
-                                currency: currency,
+                              CustomTooltip(
+                                message: LocaleKeys
+                                    .specialist_net_income_tooltip
+                                    .tr(),
+                                showDuration: const Duration(seconds: 10),
                               ),
-                            ),
-                            SimpleTableRow(
-                              expanded: true,
-                              isDark: true,
-                              titleWidget: (_ReportsViewState().getItem)(
-                                textTheme: textTheme,
-                                title: LocaleKeys.incentives.tr(),
-                                amount: specialistReport.totalIncentives,
-                                currency: currency,
-                              ),
-                              valueWidget: (_ReportsViewState().getItem)(
-                                textTheme: textTheme,
-                                title: LocaleKeys.deductions.tr(),
-                                amount: specialistReport.totalDeductions,
-                                currency: currency,
-                              ),
-                            ),
-                            SimpleTableRow(
-                              expanded: true,
-                              titleWidget: (_ReportsViewState().getItem)(
-                                textTheme: textTheme,
-                                title: LocaleKeys.purchases.tr(),
-                                amount: specialistReport.totalPurchases,
-                                currency: currency,
-                              ),
-                              valueWidget: (_ReportsViewState().getItem)(
-                                textTheme: textTheme,
-                                title: LocaleKeys.salary.tr(),
-                                amount: specialistReport.totalSalaries,
-                                currency: currency,
-                              ),
-                            ),
-                            SimpleTableRow(
-                              expanded: true,
-                              isDark: true,
-                              titleWidget: (_ReportsViewState().getItem)(
-                                textTheme: textTheme,
-                                title: LocaleKeys.paid_with_cards.tr(),
-                                amount: specialistReport.paidWithCards,
-                                currency: currency,
-                              ),
-                              valueWidget: (_ReportsViewState().getItem)(
-                                textTheme: textTheme,
-                                title: LocaleKeys.paid_cash.tr(),
-                                amount: specialistReport.paidCash,
-                                currency: currency,
-                              ),
-                            ),
-                            SimpleTableRow(
-                              expanded: true,
-                              titleWidget: (_ReportsViewState().getItem)(
-                                textTheme: textTheme,
-                                title: LocaleKeys.paid_with_nearpay.tr(),
-                                amount: specialistReport.paidWithNearpay,
-                                currency: currency,
-                              ),
-                              valueWidget: const SizedBox.shrink(),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 8.0,
-                              ),
-                              child: DashedLine(
-                                path: Path()..lineTo(500, -1),
-                                color: kWhiteColor200,
-                              ),
-                            ),
-                            SimpleTableRow(
-                              expanded: true,
-                              titleWidget: Row(
-                                spacing: 6,
-                                children: <Widget>[
-                                  Text(
-                                    LocaleKeys.net_income.tr(),
-                                    style: textTheme.titleMedium,
-                                  ),
-                                  CustomTooltip(
-                                    message: LocaleKeys
-                                        .specialist_net_income_tooltip
-                                        .tr(),
-                                    showDuration: const Duration(seconds: 10),
-                                  ),
-                                ],
-                              ),
-                              valueWidget: MoneyText(
-                                value: specialistReport.netIncome,
-                                currency: currency,
-                                valueStyle: textTheme.titleMedium,
-                                currencyStyle: textTheme.titleMedium,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
+                          valueWidget: MoneyText(
+                            value: specialistReport.netIncome,
+                            currency: currency,
+                            valueStyle: textTheme.titleMedium,
+                            currencyStyle: textTheme.titleMedium,
+                          ),
                         ),
-                      );
-                    }).toList(),
-                  ),
-          ),
+                      ],
+                    ];
+
+                    return InfoCard(
+                      isShimmering: isShimmering,
+                      bodyPadding: EdgeInsets.zero,
+                      titlePadding: const EdgeInsets.symmetric(horizontal: 12),
+                      title: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: CircleAvatar(
+                          backgroundColor: kWhiteColor200,
+                          backgroundImage: specialist.imgUrl.isBlank
+                              ? kPersonPlaceholder.image
+                              : CachedNetworkImageProvider(specialist.imgUrl!),
+                        ),
+                        title: Text(
+                          specialist.name,
+                          style: textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 4.0),
+                          child: RoleChips(roles: specialist.roles),
+                        ),
+                      ),
+                      body: Column(children: specialistRows),
+                    );
+                  }).toList(),
+                ),
         );
       },
     );
