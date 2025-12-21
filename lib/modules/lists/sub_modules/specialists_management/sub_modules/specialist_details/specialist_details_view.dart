@@ -533,7 +533,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                 ),
                                 subTitle2: Column(
                                   spacing: 8,
-                                  crossAxisAlignment: .start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
                                     RichText(
                                       text: TextSpan(
