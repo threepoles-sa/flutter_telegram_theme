@@ -202,14 +202,20 @@ class _PathInputFieldState extends State<PathInputField> {
     // Compute prefix to display inside the card. Prefer deriving from
     // `currentFullUrl` so we keep protocol and path separators intact.
     final String prefixDisplay =
-        (widget.currentFullUrl != null &&
-            widget.currentPath != null &&
-            widget.currentFullUrl!.endsWith(widget.currentPath!))
+      (widget.currentFullUrl != null &&
+          widget.currentPath != null &&
+          widget.currentFullUrl!.endsWith(widget.currentPath!))
         ? widget.currentFullUrl!.replaceFirst(
-            RegExp('${RegExp.escape(widget.currentPath!)}\$'),
-            '',
+          RegExp('${RegExp.escape(widget.currentPath!)}\$'),
+          '',
           )
         : (widget.urlPrefix ?? '');
+
+    // Use a shared base text style so prefix and input have the same font size.
+    final TextStyle baseTextStyle =
+      Theme.of(context).textTheme.bodyLarge ?? const TextStyle(fontSize: 16);
+    final TextStyle prefixStyle = baseTextStyle.copyWith(color: Colors.blueAccent);
+    final TextStyle inputTextStyle = baseTextStyle.copyWith(color: kBlackColor);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -259,10 +265,9 @@ class _PathInputFieldState extends State<PathInputField> {
                 Flexible(
                   child: Text(
                     prefixDisplay,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyLarge?.copyWith(color: Colors.blueAccent),
+                    style: prefixStyle,
                     softWrap: true,
+                    maxLines: 4,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -271,6 +276,7 @@ class _PathInputFieldState extends State<PathInputField> {
                   child: TextFormField(
                     controller: effectiveController,
                     focusNode: _focusNode,
+                    style: inputTextStyle,
                     decoration: InputDecoration(
                       // label: Text(LocaleKeys.new_path.tr()),
                       hintText: 'your-salon-key',
