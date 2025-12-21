@@ -30,6 +30,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/ui_remote_elements.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/premium_overlay.dart';
+import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
@@ -530,61 +531,74 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                     ),
                                   ],
                                 ),
-                                subTitle2: RichText(
-                                  text: TextSpan(
-                                    style: textTheme.bodyLarge?.copyWith(
-                                      color: Colors.black,
+                                subTitle2: Column(
+                                  spacing: 8,
+                                  crossAxisAlignment: .start,
+                                  children: <Widget>[
+                                    RichText(
+                                      text: TextSpan(
+                                        style: textTheme.bodyLarge?.copyWith(
+                                          color: Colors.black,
+                                        ),
+                                        children: <TextSpan>[
+                                          TextSpan(
+                                            text:
+                                                '${LocaleKeys.nationality.tr()}: ',
+                                            style: textTheme.bodyLarge
+                                                ?.copyWith(
+                                                  color: kBlackColor900,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                          ),
+                                          TextSpan(
+                                            text:
+                                                state.specialist.getNationality(
+                                                  context,
+                                                ) ??
+                                                state.specialist.nationality ??
+                                                '',
+                                            style: textTheme.bodyLarge
+                                                ?.copyWith(
+                                                  color: kDarkWhiteColor500,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                          ),
+
+                                          // Vertical line
+                                          const TextSpan(
+                                            text: ' | ',
+                                            style: TextStyle(
+                                              color: kWhiteColor300,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+
+                                          // Service time
+                                          TextSpan(
+                                            text:
+                                                '${LocaleKeys.service_time_per_client.tr()}: ',
+                                            style: textTheme.bodyLarge
+                                                ?.copyWith(
+                                                  color: kBlackColor900,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                          ),
+                                          TextSpan(
+                                            text:
+                                                '${state.specialist.aveTime} ${LocaleKeys.minute_symbol.tr()}',
+                                            style: textTheme.bodyLarge
+                                                ?.copyWith(
+                                                  color: kDarkWhiteColor500,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                    children: <TextSpan>[
-                                      TextSpan(
-                                        text:
-                                            '${LocaleKeys.nationality.tr()}: ',
-                                        style: textTheme.bodyLarge?.copyWith(
-                                          color: kBlackColor900,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                      ),
-                                      TextSpan(
-                                        text:
-                                            state.specialist.getNationality(
-                                              context,
-                                            ) ??
-                                            state.specialist.nationality ??
-                                            '',
-                                        style: textTheme.bodyLarge?.copyWith(
-                                          color: kDarkWhiteColor500,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                      ),
 
-                                      // Vertical line
-                                      const TextSpan(
-                                        text: ' | ',
-                                        style: TextStyle(
-                                          color: kWhiteColor300,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-
-                                      // Service time
-                                      TextSpan(
-                                        text:
-                                            '${LocaleKeys.service_time_per_client.tr()}: ',
-                                        style: textTheme.bodyLarge?.copyWith(
-                                          color: kBlackColor900,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                      ),
-                                      TextSpan(
-                                        text:
-                                            '${state.specialist.aveTime} ${LocaleKeys.minute_symbol.tr()}',
-                                        style: textTheme.bodyLarge?.copyWith(
-                                          color: kDarkWhiteColor500,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                    // Roles
+                                    RoleChips(roles: state.specialist.roles),
+                                  ],
                                 ),
                               ),
                             );
