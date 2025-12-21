@@ -19,6 +19,8 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/pos_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/pos_management/cubit/pos_management_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/pos_management/widgets/device_card.dart';
 import 'package:salon_template/modules/lists/sub_modules/pos_management/widgets/pos_profile_header_card.dart';
@@ -32,8 +34,6 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:salon_template/helper/permission_helper.dart';
-import 'package:sharik_app_core/data/models/permission.dart';
 
 @RoutePage()
 class PosManagementView extends StatefulWidget {
@@ -86,6 +86,7 @@ class _PosManagementViewState extends State<PosManagementView> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: NavigationHelper.buildBackButton(context),
         title: Text(
           LocaleKeys.pos_management.tr(),
           style: theme.textTheme.titleLarge?.copyWith(

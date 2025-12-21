@@ -6,6 +6,7 @@ import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/modules/salon_paths/cubit/salon_path_cubit.dart';
 import 'package:salon_template/modules/salon_paths/cubit/salon_path_state.dart';
 import 'package:salon_template/modules/salon_paths/data/salon_path_repository.dart';
@@ -27,7 +28,10 @@ class SalonPathView extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     decoration: kLinearGradientDecoration,
     child: Scaffold(
-      appBar: AppBar(title: Text(LocaleKeys.salon_path.tr())),
+      appBar: AppBar(
+        title: Text(LocaleKeys.salon_path.tr()),
+        leading: NavigationHelper.buildBackButton(context),
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(12.0),

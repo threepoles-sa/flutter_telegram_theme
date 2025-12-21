@@ -26,7 +26,6 @@ import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_
 import 'package:salon_template/modules/lists/sub_modules/invitation/presentation/ui/widgets/invitation_content.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/role_chips.dart';
@@ -750,22 +749,28 @@ class ListsView extends StatelessWidget {
                                                         OnInitialized
                                                       >();
                                                 }
-                                                await appServices
-                                                    .signOut(
-                                                      isLogoutPermanently:
-                                                          !isSwitchUserEnable,
-                                                    )
-                                                    .then(
-                                                      (value) async =>
-                                                          isSwitchUserEnable
-                                                          ? await appRouter
-                                                                .replaceNamed(
-                                                                  '/${DeepLinks.switchAccount}',
-                                                                )
-                                                          : await appRouter.replace(
-                                                              const LoginRoute(),
-                                                            ),
+                                                final bool shouldSwitchUser =
+                                                    isSwitchUserEnable;
+                                                try {
+                                                  await appServices.signOut(
+                                                    isLogoutPermanently:
+                                                        !shouldSwitchUser,
+                                                  );
+                                                } finally {
+                                                  if (shouldSwitchUser) {
+                                                    await appRouter.replaceAll(<
+                                                      PageRouteInfo<dynamic>
+                                                    >[
+                                                      const SwitchAccountRoute(),
+                                                    ]);
+                                                  } else {
+                                                    await appRouter.replaceAll(
+                                                      <PageRouteInfo<dynamic>>[
+                                                        const LoginRoute(),
+                                                      ],
                                                     );
+                                                  }
+                                                }
                                               },
                                               child: Text(
                                                 LocaleKeys.sign_out.tr(),

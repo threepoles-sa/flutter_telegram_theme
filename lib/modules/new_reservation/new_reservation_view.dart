@@ -38,6 +38,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/salon_setup_helper.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
@@ -217,7 +218,7 @@ class _NewReservationViewState extends State<NewReservationView>
                 ? LocaleKeys.editing_reservation.tr()
                 : LocaleKeys.adding_reservation.tr(),
           ),
-          automaticallyImplyLeading: true,
+          leading: NavigationHelper.buildBackButton(context),
         ),
         body: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[

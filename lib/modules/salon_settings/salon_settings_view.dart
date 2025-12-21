@@ -12,6 +12,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
@@ -244,7 +245,10 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.salon_settings.tr())),
+        appBar: AppBar(
+          title: Text(LocaleKeys.salon_settings.tr()),
+          leading: NavigationHelper.buildBackButton(context),
+        ),
         body: BlocProvider<SalonSettingsCubit>(
           create: (BuildContext context) => SalonSettingsCubit(
             salonSettings: salonSettings,

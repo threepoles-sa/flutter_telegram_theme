@@ -27,6 +27,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/new_purchase/cubit/new_purchase_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -206,7 +207,10 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.add_purchase.tr())),
+        appBar: AppBar(
+          title: Text(LocaleKeys.add_purchase.tr()),
+          leading: NavigationHelper.buildBackButton(context),
+        ),
         body: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
             BlocProvider<NewPurchaseCubit>(
