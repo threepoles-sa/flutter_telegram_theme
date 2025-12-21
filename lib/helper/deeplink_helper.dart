@@ -6,7 +6,9 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:three_poles_core_app/data.dart';
 
 class DeeplinkHandler {
-  static const String _appPrefix = '';
+  /// Prefix used for shareek.app domain (e.g., shareek.app/my/...)
+  /// my.shareek.app uses no prefix
+  static const String _appPrefix = '/my';
   static const String _navigationBarSegment = 'navigation_bar';
 
   /// Maps short external deep link paths to full internal route paths.
@@ -31,14 +33,15 @@ class DeeplinkHandler {
     return path;
   }
 
+  /// Processes the path by stripping the /my prefix if present.
+  /// This handles links from shareek.app/my/... domain.
+  /// Links from my.shareek.app/... don't have this prefix.
   static String processAppPath(String path) {
     if (path.startsWith(_appPrefix)) {
       final String processedPath = path.substring(_appPrefix.length);
-      final String finalPath = processedPath.isEmpty ? '/' : processedPath;
-      return finalPath;
-    } else {
-      return path;
+      return processedPath.isEmpty ? '/' : processedPath;
     }
+    return path;
   }
 
   /// Extracts the target path by removing the navigation_bar segment
