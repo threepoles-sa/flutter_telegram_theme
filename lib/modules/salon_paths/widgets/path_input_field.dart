@@ -260,6 +260,7 @@ class _PathInputFieldState extends State<PathInputField> {
           body: Padding(
             padding: const EdgeInsets.only(top: 6.0),
             child: Row(
+              spacing: 16,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
                 Flexible(
@@ -278,7 +279,6 @@ class _PathInputFieldState extends State<PathInputField> {
                     focusNode: _focusNode,
                     style: inputTextStyle,
                     decoration: InputDecoration(
-                      // label: Text(LocaleKeys.new_path.tr()),
                       hintText: 'your-salon-key',
                       hintStyle: const TextStyle(color: kBlackColor800),
                       counterText: '',
