@@ -39,7 +39,7 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
         }
 
         return Column(
-          children: [
+          children: <Widget>[
             Padding(
               padding: const EdgeInsets.fromLTRB(0, 16, 10, 0),
               child: Column(
