@@ -1,4 +1,4 @@
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -257,80 +257,83 @@ class _PathInputFieldState extends State<PathInputField> {
               ),
             ],
           ),
-          body: Padding(
-            padding: const EdgeInsets.only(top: 6.0),
-            child: Row(
-              spacing: 16,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Flexible(
-                  child: Text(
-                    prefixDisplay,
-                    style: prefixStyle,
-                    softWrap: true,
-                    maxLines: 4,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-
-                Expanded(
-                  child: TextFormField(
-                    controller: effectiveController,
-                    focusNode: _focusNode,
-                    style: inputTextStyle,
-                    decoration: InputDecoration(
-                      hintText: 'your-salon-key',
-                      hintStyle: const TextStyle(color: kBlackColor800),
-                      counterText: '',
-                      filled: true,
-                      fillColor: kInputBackgroundColor,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 14,
-                      ),
-                      enabledBorder: enabledBorder,
-                      focusedBorder: focusedBorder,
-                      errorBorder: errorBorder,
-                      focusedErrorBorder: errorBorder,
-                      suffix: suffixWidget,
-                      errorStyle: const TextStyle(
-                        color: kRedColor,
-                        fontSize: 12,
-                      ),
+          body: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 6.0),
+              child: Row(
+                spacing: 16,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  Flexible(
+                    child: Text(
+                      prefixDisplay,
+                      style: prefixStyle,
+                      softWrap: true,
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    onChanged: (String v) {
-                      if (_suppressAutoValidate) {
-                        _suppressAutoValidate = false;
-                        setState(() {});
-                      }
-
-                      final String extractedPath = _extractPathFromUrl(v);
-
-                      // If the extracted path is different from input, update the controller
-                      if (extractedPath != v.trim()) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted) {
-                            effectiveController.value = TextEditingValue(
-                              text: extractedPath,
-                              selection: TextSelection.collapsed(
-                                offset: extractedPath.length,
-                              ),
-                            );
-                          }
-                        });
-                      }
-
-                      widget.onChanged(extractedPath);
-                    },
-                    validator: (String? value) =>
-                        widget.validator?.call(value?.trim()),
-                    autovalidateMode:
-                        (widget.justSaved || _suppressAutoValidate)
-                        ? AutovalidateMode.disabled
-                        : AutovalidateMode.onUserInteraction,
                   ),
-                ),
-              ],
+            
+                  Expanded(
+                    child: TextFormField(
+                      controller: effectiveController,
+                      focusNode: _focusNode,
+                      style: inputTextStyle,
+                      decoration: InputDecoration(
+                        hintText: 'your-salon-key',
+                        hintStyle: const TextStyle(color: kBlackColor800),
+                        counterText: '',
+                        filled: true,
+                        fillColor: kInputBackgroundColor,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 14,
+                        ),
+                        enabledBorder: enabledBorder,
+                        focusedBorder: focusedBorder,
+                        errorBorder: errorBorder,
+                        focusedErrorBorder: errorBorder,
+                        suffix: suffixWidget,
+                        errorStyle: const TextStyle(
+                          color: kRedColor,
+                          fontSize: 12,
+                        ),
+                      ),
+                      onChanged: (String v) {
+                        if (_suppressAutoValidate) {
+                          _suppressAutoValidate = false;
+                          setState(() {});
+                        }
+            
+                        final String extractedPath = _extractPathFromUrl(v);
+            
+                        // If the extracted path is different from input, update the controller
+                        if (extractedPath != v.trim()) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted) {
+                              effectiveController.value = TextEditingValue(
+                                text: extractedPath,
+                                selection: TextSelection.collapsed(
+                                  offset: extractedPath.length,
+                                ),
+                              );
+                            }
+                          });
+                        }
+            
+                        widget.onChanged(extractedPath);
+                      },
+                      validator: (String? value) =>
+                          widget.validator?.call(value?.trim()),
+                      autovalidateMode:
+                          (widget.justSaved || _suppressAutoValidate)
+                          ? AutovalidateMode.disabled
+                          : AutovalidateMode.onUserInteraction,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
