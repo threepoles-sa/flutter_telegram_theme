@@ -2,6 +2,7 @@ import 'dart:async';
 
 // easy_localization removed (not used in this file)
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
@@ -10,6 +11,7 @@ import 'package:salon_template/widgets/custom_rect_tween.dart';
 import 'package:sharik_app_core/data/extensions/reservation_x.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:transparent_pointer/transparent_pointer.dart';
 
 /// Helper class for time slot ranges
 class _TimeSlotRange {
@@ -849,6 +851,8 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         children: <Widget>[
           // Grid background using time slots with animations
           GestureDetector(
+            // Open day detail when timeline is tapped
+            onTap: () => widget.onDayTap(date, dayReservations),
             onLongPressStart: (LongPressStartDetails details) {
               if (widget.onTimeLongPress != null) {
                 // Calculate which hour was long-pressed based on Y position
@@ -992,20 +996,21 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       top: topOffset,
       left: 0,
       right: 0,
-      child: Row(
-        children: <Widget>[
-          Container(
-            width: 6,
-            height: 6,
-            decoration: const BoxDecoration(
+      child: TransparentPointer(
+        transparent: true,
+        child: Row(
+          children: <Widget>[
+            const FaIcon(
+              FontAwesomeIcons.clock,
+              size: 12,
               color: Colors.red,
-              shape: BoxShape.circle,
+              fontWeight: FontWeight.bold,
             ),
-          ),
-          Expanded(
-            child: Container(height: 2, color: Colors.red.withOpacity(0.7)),
-          ),
-        ],
+            Expanded(
+              child: Container(height: 2, color: Colors.red.withOpacity(0.7)),
+            ),
+          ],
+        ),
       ),
     );
   }
