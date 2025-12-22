@@ -2432,7 +2432,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       if (salonDay.periods.length > periodIndex) {
         final Period salonPeriod = salonDay.periods[periodIndex];
         updatedPeriods[periodIndex] = salonPeriod.copyWith(
-          type: PeriodType.customUserShift,
+          type: PeriodType.salonShift,
         );
       } else {
         // No salon period at this index, fallback to removal
