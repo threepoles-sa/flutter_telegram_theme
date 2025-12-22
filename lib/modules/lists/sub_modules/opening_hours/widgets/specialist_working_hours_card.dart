@@ -344,6 +344,13 @@ class _SpecialistWorkingHoursCardState
             // Compose excludedPeriods: those reported by state + any local excludes
             final List<Period> excludedByState = excludedPeriodsRaw;
             final List<Period> localExcludedPeriods = <Period>[];
+            // If this specialist day has any custom user shifts, do not show
+            // salon source shifts for this day (they are overridden by custom shifts).
+            final bool dayHasCustomShift = specialistPeriods.any(
+              (Period p) =>
+                  p.type == PeriodType.customUserShift ||
+                  p.type?.isCustomUserShift == true,
+            );
             if ((_locallyExcluded[dayIndex] ?? <String>{}).isNotEmpty) {
               final Set<String> localExcludedIds = _locallyExcluded[dayIndex]!;
               final List<Period> salonPeriods =
@@ -362,28 +369,47 @@ class _SpecialistWorkingHoursCardState
               }
             }
 
-            final List<Period> excludedPeriods = <Period>[
-              ...excludedByState,
-              ...localExcludedPeriods,
-            ];
+            final List<Period> excludedPeriods = dayHasCustomShift
+                ? <Period>[]
+                : <Period>[...excludedByState, ...localExcludedPeriods];
 
-            final List<Map<String, dynamic>> rows = <Map<String, dynamic>>[];
+            // Build combined list, but deduplicate by period id or time window.
+            final Map<String, Map<String, dynamic>> deduped =
+                <String, Map<String, dynamic>>{};
+
+            void addRow(Period p, bool excluded, int origIdx) {
+              final String key = p.id != null && p.id!.isNotEmpty
+                  ? p.id!
+                  : '${p.from.hour}:${p.from.minute}-${p.to.hour}:${p.to.minute}';
+
+              final Map<String, dynamic>? existing = deduped[key];
+              if (existing == null) {
+                deduped[key] = <String, dynamic>{
+                  'period': p,
+                  'isExcluded': excluded,
+                  'origIndex': origIdx,
+                };
+              } else {
+                // If existing is excluded but new one is not, prefer non-excluded (specialist)
+                if (existing['isExcluded'] == true && excluded == false) {
+                  deduped[key] = <String, dynamic>{
+                    'period': p,
+                    'isExcluded': excluded,
+                    'origIndex': origIdx,
+                  };
+                }
+              }
+            }
 
             for (int i = 0; i < specialistPeriods.length; i++) {
-              rows.add(<String, dynamic>{
-                'period': specialistPeriods[i],
-                'isExcluded': false,
-                'origIndex': i,
-              });
+              addRow(specialistPeriods[i], false, i);
             }
 
             for (int i = 0; i < excludedPeriods.length; i++) {
-              rows.add(<String, dynamic>{
-                'period': excludedPeriods[i],
-                'isExcluded': true,
-                'origIndex': -1,
-              });
+              addRow(excludedPeriods[i], true, -1);
             }
+
+            final List<Map<String, dynamic>> rows = deduped.values.toList();
 
             rows.sort(
               (Map<String, dynamic> a, Map<String, dynamic> b) =>

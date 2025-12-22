@@ -20,6 +20,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
@@ -163,186 +164,317 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
             value: GetIt.I<UserSettingsCubit>(),
           ),
         ],
-        child: Scaffold(
-          appBar: AppBar(
-            title: Text(LocaleKeys.opening_hours.tr()),
-            leading: NavigationHelper.buildBackButton(context),
-            bottom: isUserAdmin
-                ? PreferredSize(
-                    preferredSize: const Size.fromHeight(48),
-                    child:
-                        BlocSelector<OpeningHoursCubit, OpeningHoursState, int>(
-                          selector: (OpeningHoursState state) =>
-                              state.selectedTabIndex,
-                          builder: (BuildContext context, int index) =>
-                              Container(
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                ),
-                                decoration: kContainerDecoration.copyWith(
-                                  color: kWhiteColor,
-                                ),
-                                child: TabBar(
-                                  isScrollable: false,
-                                  controller: _tabController,
-                                  indicatorSize: TabBarIndicatorSize.tab,
-                                  splashFactory: NoSplash.splashFactory,
-                                  overlayColor: WidgetStateProperty.all<Color>(
-                                    kTransparent,
+        child: BlocListener<OpeningHoursCubit, OpeningHoursState>(
+          listenWhen: (OpeningHoursState previous, OpeningHoursState current) =>
+              previous.pendingForceUpdateData == null &&
+              current.pendingForceUpdateData != null,
+          listener: (BuildContext context, OpeningHoursState state) {
+            if (state.pendingForceUpdateData != null) {
+              _showForceUpdateConfirmationDialog(
+                context,
+                state.pendingForceUpdateData!.specialistId,
+              );
+            }
+          },
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text(LocaleKeys.opening_hours.tr()),
+              leading: NavigationHelper.buildBackButton(context),
+              bottom: isUserAdmin
+                  ? PreferredSize(
+                      preferredSize: const Size.fromHeight(48),
+                      child:
+                          BlocSelector<
+                            OpeningHoursCubit,
+                            OpeningHoursState,
+                            int
+                          >(
+                            selector: (OpeningHoursState state) =>
+                                state.selectedTabIndex,
+                            builder: (BuildContext context, int index) =>
+                                Container(
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 12,
                                   ),
-                                  labelStyle: context.textTheme.titleMedium
-                                      ?.copyWith(fontWeight: FontWeight.w400),
-                                  unselectedLabelColor: kBlackColor900,
-                                  indicatorColor: kBlackColor900,
-                                  labelColor: kBlackColor,
-                                  dividerColor: kTransparent,
-                                  indicator: BoxDecoration(
-                                    color: kPrimaryColor,
-                                    borderRadius: context.isRtl
-                                        ? BorderRadius.horizontal(
-                                            left: index == 1
-                                                ? const Radius.circular(kRadius)
-                                                : Radius.zero,
-                                            right: index == 0
-                                                ? const Radius.circular(kRadius)
-                                                : Radius.zero,
-                                          )
-                                        : BorderRadius.horizontal(
-                                            left: index == 1
-                                                ? Radius.zero
-                                                : const Radius.circular(
-                                                    kRadius,
-                                                  ),
-                                            right: index == 0
-                                                ? Radius.zero
-                                                : const Radius.circular(
-                                                    kRadius,
-                                                  ),
-                                          ),
+                                  decoration: kContainerDecoration.copyWith(
+                                    color: kWhiteColor,
                                   ),
-                                  tabs: <Widget>[
-                                    Tab(text: LocaleKeys.salon.tr()),
-                                    Tab(text: LocaleKeys.specialists.tr()),
-                                  ],
+                                  child: TabBar(
+                                    isScrollable: false,
+                                    controller: _tabController,
+                                    indicatorSize: TabBarIndicatorSize.tab,
+                                    splashFactory: NoSplash.splashFactory,
+                                    overlayColor:
+                                        WidgetStateProperty.all<Color>(
+                                          kTransparent,
+                                        ),
+                                    labelStyle: context.textTheme.titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.w400),
+                                    unselectedLabelColor: kBlackColor900,
+                                    indicatorColor: kBlackColor900,
+                                    labelColor: kBlackColor,
+                                    dividerColor: kTransparent,
+                                    indicator: BoxDecoration(
+                                      color: kPrimaryColor,
+                                      borderRadius: context.isRtl
+                                          ? BorderRadius.horizontal(
+                                              left: index == 1
+                                                  ? const Radius.circular(
+                                                      kRadius,
+                                                    )
+                                                  : Radius.zero,
+                                              right: index == 0
+                                                  ? const Radius.circular(
+                                                      kRadius,
+                                                    )
+                                                  : Radius.zero,
+                                            )
+                                          : BorderRadius.horizontal(
+                                              left: index == 1
+                                                  ? Radius.zero
+                                                  : const Radius.circular(
+                                                      kRadius,
+                                                    ),
+                                              right: index == 0
+                                                  ? Radius.zero
+                                                  : const Radius.circular(
+                                                      kRadius,
+                                                    ),
+                                            ),
+                                    ),
+                                    tabs: <Widget>[
+                                      Tab(text: LocaleKeys.salon.tr()),
+                                      Tab(text: LocaleKeys.specialists.tr()),
+                                    ],
+                                  ),
                                 ),
+                          ),
+                    )
+                  : null,
+            ),
+            body: BlocSelector<UserSettingsCubit, UserSettingsState, String>(
+              selector: (UserSettingsState state) =>
+                  state.userPreferences.timeFormat,
+              builder: (BuildContext context, String timeFormat) => Column(
+                children: <Widget>[
+                  // Main content
+                  Expanded(
+                    child: isUserAdmin
+                        ? TabBarView(
+                            controller: _tabController,
+
+                            children: <Widget>[
+                              // Salon Tab
+                              _buildSalonTab(
+                                context,
+                                textTheme,
+                                size,
+                                appRouter,
+                                timeFormat,
                               ),
-                        ),
-                  )
-                : null,
-          ),
-          body: BlocSelector<UserSettingsCubit, UserSettingsState, String>(
-            selector: (UserSettingsState state) =>
-                state.userPreferences.timeFormat,
-            builder: (BuildContext context, String timeFormat) => Column(
-              children: <Widget>[
-                // Main content
-                Expanded(
-                  child: isUserAdmin
-                      ? TabBarView(
-                          controller: _tabController,
+                              // Specialists Tab
+                              _buildSpecialistsTab(context, timeFormat),
+                            ],
+                          )
+                        : _buildSalonTab(
+                            context,
+                            textTheme,
+                            size,
+                            appRouter,
+                            timeFormat,
+                          ),
+                  ),
 
-                          children: <Widget>[
-                            // Salon Tab
-                            _buildSalonTab(
-                              context,
-                              textTheme,
-                              size,
-                              appRouter,
-                              timeFormat,
-                            ),
-                            // Specialists Tab
-                            _buildSpecialistsTab(context, timeFormat),
-                          ],
-                        )
-                      : _buildSalonTab(
-                          context,
-                          textTheme,
-                          size,
-                          appRouter,
-                          timeFormat,
+                  // Submit button
+                  if (isUserAdmin)
+                    SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 8,
+                          horizontal: 12,
                         ),
-                ),
+                        child: BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
+                          builder:
+                              (
+                                BuildContext context,
+                                OpeningHoursState state,
+                              ) => IndicatorButton(
+                                isLoading: state.requestStatus.isLoading,
+                                text: LocaleKeys.save_changes.tr(),
+                                onLoadingText: LocaleKeys.saving_changes.tr(),
+                                onPressed: () async {
+                                  if (!isFunctionActionAccessible(context) ||
+                                      state.requestStatus.isLoading) {
+                                    return;
+                                  }
+                                  _eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      _eventTags.settingsChanged,
+                                      properties: <String, dynamic>{
+                                        'item_type': 'opening_hours',
+                                        'action': 'submit',
+                                        'weekdays': state.weekDays
+                                            .map((WeekDay w) => w.toJson())
+                                            .toList(),
+                                      },
+                                    ),
+                                  );
+                                  await context.read<OpeningHoursCubit>().submitForm().then(
+                                    (Either<String, void> value) => value.fold(
+                                      (String message) {
+                                        final OpeningHoursCubit _cubit = context
+                                            .read<OpeningHoursCubit>();
 
-                // Submit button
-                if (isUserAdmin)
-                  SafeArea(
-                    top: false,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 8,
-                        horizontal: 12,
-                      ),
-                      child: BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
-                        builder:
-                            (
-                              BuildContext context,
-                              OpeningHoursState state,
-                            ) => IndicatorButton(
-                              isLoading: state.requestStatus.isLoading,
-                              text: LocaleKeys.save_changes.tr(),
-                              onLoadingText: LocaleKeys.saving_changes.tr(),
-                              onPressed: () async {
-                                if (!isFunctionActionAccessible(context) ||
-                                    state.requestStatus.isLoading) {
-                                  return;
-                                }
-                                _eventSender?.addEvent(
-                                  AnalyticsEvent(
-                                    _eventTags.settingsChanged,
-                                    properties: <String, dynamic>{
-                                      'item_type': 'opening_hours',
-                                      'action': 'submit',
-                                      'weekdays': state.weekDays
-                                          .map((WeekDay w) => w.toJson())
-                                          .toList(),
-                                    },
-                                  ),
-                                );
-                                await context
-                                    .read<OpeningHoursCubit>()
-                                    .submitForm()
-                                    .then(
-                                      (
-                                        Either<String, void> value,
-                                      ) => value.fold(
-                                        (String message) {
-                                          if (message == AppStrings.noChanges) {
-                                            CustomSnackBar.warning(
-                                              context,
-                                              message: LocaleKeys
-                                                  .there_are_no_changes_to_save
-                                                  .tr(),
-                                            );
-                                          } else {
+                                        if (message == AppStrings.noChanges) {
+                                          CustomSnackBar.warning(
+                                            context,
+                                            message: LocaleKeys
+                                                .there_are_no_changes_to_save
+                                                .tr(),
+                                          );
+                                        } else {
+                                          // If a pending force-update dialog is shown,
+                                          // suppress the error snackbar to avoid
+                                          // duplicate/conflicting UI (dialog already
+                                          // explains the issue and prompts the user).
+                                          if (_cubit
+                                                  .state
+                                                  .pendingForceUpdateData ==
+                                              null) {
                                             context.showErrorSnackBar(
                                               message: message,
                                             );
                                           }
-                                        },
-                                        (r) {
-                                          context.showSuccessSnackBar(
-                                            message: LocaleKeys.changes_saved
-                                                .tr(),
-                                          );
+                                        }
+                                      },
+                                      (r) {
+                                        context.showSuccessSnackBar(
+                                          message: LocaleKeys.changes_saved
+                                              .tr(),
+                                        );
 
-                                          widget.onWeekDaysChanged?.call(
-                                            state.weekDays,
-                                          );
-                                        },
-                                      ),
-                                    );
-                              },
-                            ),
+                                        widget.onWeekDaysChanged?.call(
+                                          state.weekDays,
+                                        );
+                                      },
+                                    ),
+                                  );
+                                },
+                              ),
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+
+  /// Shows a confirmation bottom sheet when specialist shift exceeds salon boundaries
+  void _showForceUpdateConfirmationDialog(
+    BuildContext context,
+    String specialistId,
+  ) => CustomBottomSheet.show(
+    context,
+    isDismissible: false,
+    enableDrag: false,
+    title: LocaleKeys.specialist_shift_exceeds_salon_boundary.tr(),
+    height: 400,
+    widget: (BuildContext sheetContext) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Column(
+        spacing: 24,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          // Icon
+          Center(
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: kYellow.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.access_time_rounded,
+                size: 48,
+                color: kYellow,
+              ),
+            ),
+          ),
+
+          // Content
+          Text(
+            LocaleKeys.update_salon_shift_question.tr(),
+            style: context.textTheme.bodyLarge,
+            textAlign: TextAlign.center,
+          ),
+          const Spacer(),
+
+          // Action Buttons
+          SafeArea(
+            top: false,
+            child: Row(
+              spacing: 16,
+              children: <Widget>[
+                // Cancel Button
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      context.read<OpeningHoursCubit>().cancelForceUpdate();
+                      Navigator.of(sheetContext).pop();
+                    },
+                    style: kElevatedOutlinedButtonTheme,
+                    child: Text(LocaleKeys.cancel.tr()),
+                  ),
+                ),
+
+                // Update Button
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      Navigator.of(sheetContext).pop();
+
+                      final Either<String, void> result = await context
+                          .read<OpeningHoursCubit>()
+                          .retryForceUpdateWorkingHours(specialistId);
+
+                      // Only show snackbar after dialog interaction
+                      result.fold(
+                        (String error) {
+                          if (context.mounted) {
+                            context.showErrorSnackBar(message: error);
+                          }
+                        },
+                        (_) {
+                          if (context.mounted) {
+                            context.showSuccessSnackBar(
+                              message: LocaleKeys
+                                  .specialist_hours_updated_successfully
+                                  .tr(),
+                            );
+                          }
+                        },
+                      );
+                    },
+                    child: Text(
+                      LocaleKeys.update_salon_shift.tr(),
+                      softWrap: true,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   /// Builds the Salon tab content with location picker and working hours
   Widget _buildSalonTab(
@@ -842,7 +974,9 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                   // Remove period
                                   if (isUserAdmin)
                                     Padding(
-                                      padding: const EdgeInsets.only(bottom: 14),
+                                      padding: const EdgeInsets.only(
+                                        bottom: 14,
+                                      ),
                                       child: InkWell(
                                         onTap: () {
                                           if (state.requestStatus.isLoading) {
