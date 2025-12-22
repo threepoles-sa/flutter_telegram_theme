@@ -10,7 +10,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
-import 'package:lottie/lottie.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -27,6 +26,7 @@ import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/widgets/specialist_working_hours_card.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/field_container.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -693,6 +693,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                             BuildContext context,
                             OpeningHoursState state,
                           ) => Column(
+                            spacing: 14,
                             children: state.weekDays[weekDayIndex].periods.map((
                               Period period,
                             ) {
@@ -710,7 +711,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
 
                               return Row(
                                 spacing: 8,
-                                crossAxisAlignment: CrossAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.end,
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 textBaseline: TextBaseline.ideographic,
                                 children: <Widget>[
@@ -840,39 +841,41 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
 
                                   // Remove period
                                   if (isUserAdmin)
-                                    GestureDetector(
-                                      behavior: HitTestBehavior.opaque,
-                                      onTap: () {
-                                        if (state.requestStatus.isLoading) {
-                                          return;
-                                        }
-                                        if (!isFunctionActionAccessible(
-                                          context,
-                                        )) {
-                                          return;
-                                        }
-                                        _eventSender?.addEvent(
-                                          AnalyticsEvent(
-                                            _eventTags.settingsChanged,
-                                            properties: <String, dynamic>{
-                                              'item_type': 'opening_hours',
-                                              'action': 'remove_period',
-                                              'day_index': weekDayIndex,
-                                              'period_index': periodIndex,
-                                            },
-                                          ),
-                                        );
-                                        context
-                                            .read<OpeningHoursCubit>()
-                                            .removePeriod(
-                                              weekDayIndex: weekDayIndex,
-                                              periodIndex: periodIndex,
-                                            );
-                                      },
-                                      child: const FaIcon(
-                                        FontAwesomeIcons.trashCan,
-                                        color: kRedColor,
-                                        size: 20,
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 14),
+                                      child: InkWell(
+                                        onTap: () {
+                                          if (state.requestStatus.isLoading) {
+                                            return;
+                                          }
+                                          if (!isFunctionActionAccessible(
+                                            context,
+                                          )) {
+                                            return;
+                                          }
+                                          _eventSender?.addEvent(
+                                            AnalyticsEvent(
+                                              _eventTags.settingsChanged,
+                                              properties: <String, dynamic>{
+                                                'item_type': 'opening_hours',
+                                                'action': 'remove_period',
+                                                'day_index': weekDayIndex,
+                                                'period_index': periodIndex,
+                                              },
+                                            ),
+                                          );
+                                          context
+                                              .read<OpeningHoursCubit>()
+                                              .removePeriod(
+                                                weekDayIndex: weekDayIndex,
+                                                periodIndex: periodIndex,
+                                              );
+                                        },
+                                        child: const FaIcon(
+                                          FontAwesomeIcons.trashCan,
+                                          color: kRedColor,
+                                          size: 20,
+                                        ),
                                       ),
                                     ),
                                 ],
@@ -880,6 +883,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                             }).toList(),
                           ),
                     ),
+                    kGap15,
 
                     // Add new period (only for admin)
                     if (isUserAdmin)
@@ -1124,85 +1128,5 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
         Bone(width: 50, height: 30, borderRadius: kDefaultRadius),
       ],
     ),
-  );
-}
-
-class FieldContainer extends StatelessWidget {
-  final bool isFrom;
-  final String text;
-  final bool hasError;
-  final DateTime? time;
-
-  const FieldContainer({
-    required this.isFrom,
-    required this.text,
-    this.hasError = false,
-    this.time,
-    super.key,
-  });
-
-  /// Returns an icon based on the time of day
-  /// Sun for daytime (6 AM - 6 PM), Moon for nighttime
-  Widget _getTimeIcon(DateTime time) {
-    final int hour = time.hour;
-    // Daytime: 6 AM (6) to 6 PM (18)
-    return hour >= 6 && hour < 18
-        ? Lottie.asset(AppStrings.sunLottie, height: 40, fit: BoxFit.fill)
-        : Lottie.asset(AppStrings.moonLottie, height: 40, fit: BoxFit.fill);
-  }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    spacing: 8,
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      // Title
-      Text(
-        isFrom ? LocaleKeys.from.tr() : LocaleKeys.to.tr(),
-        style: context.textTheme.titleSmall?.copyWith(
-          color: kDarkWhiteColor500,
-          fontWeight: FontWeight.w400,
-        ),
-      ),
-
-      // From or To
-      Container(
-        decoration: ShapeDecoration(
-          color: hasError ? kRedColor.withAlpha(20) : kInputBackgroundColor,
-          shape: RoundedRectangleBorder(
-            side: BorderSide(
-              width: 1,
-              color: hasError ? kRedColor : kWhiteColor200,
-            ),
-            borderRadius: kDefaultRadius,
-          ),
-        ),
-        height: 50,
-        margin: const EdgeInsetsDirectional.only(
-          end: 8.0,
-          top: 0.0,
-          bottom: 16.0,
-        ),
-        padding: const EdgeInsetsDirectional.only(end: 16.0),
-        alignment: AlignmentDirectional.centerStart,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            // Time-based icon with animation
-            if (time != null) _getTimeIcon(time!),
-
-            // Time text
-            Text(
-              text,
-              style: context.textTheme.titleSmall?.copyWith(
-                color: kBlackColor900,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ],
   );
 }
