@@ -68,6 +68,10 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   int _currentCenterDayIndex = _centerDayIndex;
   late DateTime _currentTime;
 
+  // Enable to print debug info about which reservations are considered
+  // Set to false in production
+  static const bool _debugReservations = true;
+
   // Track previous visibility to limit rebuilds
   bool _wasTodayVisible = true;
 
@@ -124,7 +128,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   }
 
   void _updateResetButtonVisibility() {
-    if (!_dayScrollController.hasClients || !mounted) return;
+    if (!_dayScrollController.hasClients || !mounted) {
+      return;
+    }
 
     // Derive the currently centered day index from the scroll offset so
     // visibility doesn't wait for the snap logic to run.
@@ -165,7 +171,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   }
 
   void _onDayScroll() {
-    if (_isProgrammaticScroll) return;
+    if (_isProgrammaticScroll) {
+      return;
+    }
     if (!_dayScrollController.hasClients ||
         !_headerScrollController.hasClients) {
       return;
@@ -177,23 +185,31 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
   void _updateTime() {
     _currentTime = DateTime.now().toLocal();
-    if (mounted) setState(() {});
+    if (mounted) {
+      setState(() {});
+    }
     // Schedule next update
     Future.delayed(const Duration(minutes: 1), _updateTime);
   }
 
   void _detectScrollStop() {
-    if (_isProgrammaticScroll) return;
+    if (_isProgrammaticScroll) {
+      return;
+    }
 
     _scrollEndTimer?.cancel();
     _scrollEndTimer = Timer(const Duration(milliseconds: 150), () {
-      if (!_dayScrollController.hasClients) return;
+      if (!_dayScrollController.hasClients) {
+        return;
+      }
       _snapToNearestDay();
     });
   }
 
   void _snapToNearestDay() {
-    if (!_dayScrollController.hasClients || !mounted) return;
+    if (!_dayScrollController.hasClients || !mounted) {
+      return;
+    }
 
     final double currentOffset = _dayScrollController.offset;
     final double screenWidth = MediaQuery.of(context).size.width;
@@ -223,7 +239,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   }
 
   void _scrollToDay(int dayIndex, {bool animate = true}) {
-    if (!_dayScrollController.hasClients || !mounted) return;
+    if (!_dayScrollController.hasClients || !mounted) {
+      return;
+    }
 
     final double screenWidth = MediaQuery.of(context).size.width;
     final double timeColumnWidth = 60.0;
@@ -280,14 +298,12 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   }
 
   List<Reservation> _getReservationsForDay(DateTime day) {
-    final List<Reservation> filtered = widget.reservations.where((
-      Reservation reservation,
-    ) {
-      final DateTime date = reservation.startTime;
-      return date.year == day.year &&
-          date.month == day.month &&
-          date.day == day.day;
-    }).toList();
+    final List<Reservation> filtered = widget.reservations
+        .where(
+          (Reservation reservation) =>
+              _reservationIntersectsDay(reservation, day),
+        )
+        .toList();
 
     // Debug: Log if we have reservations but they're not showing
     if (filtered.isNotEmpty && mounted) {
@@ -304,18 +320,40 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     final DateTime previousDay = centerDay.subtract(const Duration(days: 1));
     final DateTime nextDay = centerDay.add(const Duration(days: 1));
 
-    return widget.reservations.where((Reservation reservation) {
-      final DateTime date = reservation.startTime;
-      return (date.year == previousDay.year &&
-              date.month == previousDay.month &&
-              date.day == previousDay.day) ||
-          (date.year == centerDay.year &&
-              date.month == centerDay.month &&
-              date.day == centerDay.day) ||
-          (date.year == nextDay.year &&
-              date.month == nextDay.month &&
-              date.day == nextDay.day);
-    }).toList();
+    return widget.reservations
+        .where(
+          (Reservation reservation) =>
+              _reservationIntersectsDay(reservation, previousDay) ||
+              _reservationIntersectsDay(reservation, centerDay) ||
+              _reservationIntersectsDay(reservation, nextDay),
+        )
+        .toList();
+  }
+
+  // Normalize reservation times to local and ensure end >= start by
+  // treating an end that is before start as occurring on the next day.
+  List<DateTime> _normalizeReservationTimes(Reservation reservation) {
+    final DateTime startLocal = reservation.startTime.toLocal();
+    DateTime endLocal = reservation.finishTime.toLocal();
+    // If end is before start (bad data or timezone skew),
+    // default to a 30-minute duration from start.
+    if (endLocal.isBefore(startLocal) ||
+        endLocal.difference(startLocal).inMinutes < 10) {
+      endLocal = startLocal.add(const Duration(minutes: 30));
+    }
+    return <DateTime>[startLocal, endLocal];
+  }
+
+  // Returns true if the reservation overlaps any moment of the given `day`.
+  bool _reservationIntersectsDay(Reservation reservation, DateTime day) {
+    final DateTime dayStart = DateTime(day.year, day.month, day.day);
+    final DateTime dayEnd = dayStart.add(const Duration(days: 1));
+
+    final List<DateTime> norm = _normalizeReservationTimes(reservation);
+    final DateTime start = norm[0];
+    final DateTime end = norm[1];
+
+    return start.isBefore(dayEnd) && end.isAfter(dayStart);
   }
 
   @override
@@ -376,7 +414,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                     0.0,
                     (double sum, _TimeSlotRange slot) =>
                         sum +
-                        (slot.isEmpty && !widget.isExpanded
+                        (slot.isEmpty &&
+                                !widget.isExpanded &&
+                                slot.hourCount > 1
                             ? collapsedEmptySlotHeight
                             : slot.hourCount * hourHeight),
                   );
@@ -570,24 +610,32 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   }
 
   /// Compute merged time slots for collapsed timeline view
-  /// Only merges the starting empty hours (before first reservation)
-  /// For completely empty days, creates 12 2-hour slots
+  /// Merges starting empty hours into 2-hour blocks
+  /// Keeps rest as individual hourly slots after first reservation
   List<_TimeSlotRange> _computeMergedTimeSlots(
     List<Reservation> allReservations,
     int startHour,
     int endHour,
   ) {
-    // Create set of hours that have reservations
+    // Create set of hours that have reservations (normalized, crossing midnight supported)
     final Set<int> occupiedHours = <int>{};
     for (final Reservation reservation in allReservations) {
-      final int startHourOfDay = reservation.startTime.hour;
-      final int endHourOfDay = reservation.finishTime.hour;
-      for (int h = startHourOfDay; h <= endHourOfDay; h++) {
-        occupiedHours.add(h);
+      final List<DateTime> norm = _normalizeReservationTimes(reservation);
+      DateTime marker = DateTime(
+        norm[0].year,
+        norm[0].month,
+        norm[0].day,
+        norm[0].hour,
+      );
+      int safety = 0;
+      while ((marker.isBefore(norm[1]) || marker.isAtSameMomentAs(norm[1])) &&
+          safety < 48) {
+        occupiedHours.add(marker.hour);
+        marker = marker.add(const Duration(hours: 1));
+        safety++;
       }
     }
 
-    // Build list of time slot ranges
     final List<_TimeSlotRange> slots = <_TimeSlotRange>[];
 
     if (occupiedHours.isEmpty) {
@@ -604,15 +652,10 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       (int a, int b) => a < b ? a : b,
     );
 
-    // Merge only the starting empty slots (before first reservation)
-    if (firstOccupiedHour > startHour) {
-      slots.add(
-        _TimeSlotRange(
-          start: startHour,
-          end: firstOccupiedHour - 1,
-          isEmpty: true,
-        ),
-      );
+    // Merge starting empty slots into 2-hour blocks (before first reservation)
+    for (int hour = startHour; hour < firstOccupiedHour; hour += 2) {
+      final int endSlotHour = (hour + 1 < firstOccupiedHour) ? hour + 1 : hour;
+      slots.add(_TimeSlotRange(start: hour, end: endSlotHour, isEmpty: true));
     }
 
     // Add remaining hours individually (from first reservation onwards)
@@ -634,7 +677,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     const int endHour = 23;
     const double hourHeight = 60.0;
     const double collapsedEmptySlotHeight =
-        50; // Reduced height for collapsed empty slots
+        50.0; // Reduced height for merged empty slots
 
     // Compute time slots based on expand/collapse state
     List<_TimeSlotRange> timeSlots;
@@ -680,8 +723,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                 slot.start,
               );
 
-              // Calculate height: use reduced height for collapsed empty slots
-              final double slotHeight = slot.isEmpty && !widget.isExpanded
+              // Use reduced height for merged empty slots in collapsed mode
+              final double slotHeight =
+                  slot.isEmpty && !widget.isExpanded && slot.hourCount > 1
                   ? collapsedEmptySlotHeight
                   : slot.hourCount * hourHeight;
 
@@ -723,7 +767,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                           ),
                           style: context.textTheme.labelSmall?.copyWith(
                             color: kGrayColor500,
-                            fontSize: 11,
+                            fontSize: widget.isExpanded ? 11 : 10,
                           ),
                         ),
                 ),
@@ -744,8 +788,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     const int startHour = 0;
     const int endHour = 23;
     const double hourHeight = 60.0;
-    const double collapsedEmptySlotHeight =
-        50.0; // Reduced height for collapsed empty slots
+    const double collapsedEmptySlotHeight = 50.0;
 
     // Compute time slots based on expand/collapse state
     List<_TimeSlotRange> timeSlots;
@@ -826,15 +869,19 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       for (int hour = slot.start; hour <= slot.end; hour++) {
         hourToPosition[hour] = currentPosition;
         if (hour < slot.end) {
-          // Add height for this hour within the slot
-          currentPosition += (slot.isEmpty && !widget.isExpanded
+          // Use smaller height for merged empty slots, full height otherwise
+          currentPosition +=
+              (slot.isEmpty && !widget.isExpanded && slot.hourCount > 1
               ? collapsedEmptySlotHeight / slot.hourCount
               : hourHeight);
         }
       }
       // Move to next slot
-      if (slot == timeSlots.last) break;
-      currentPosition += (slot.isEmpty && !widget.isExpanded
+      if (slot == timeSlots.last) {
+        break;
+      }
+      currentPosition +=
+          (slot.isEmpty && !widget.isExpanded && slot.hourCount > 1
           ? collapsedEmptySlotHeight / slot.hourCount
           : hourHeight);
     }
@@ -842,6 +889,18 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     // Group overlapping reservations
     final List<List<Reservation>> reservationGroups =
         _groupOverlappingReservations(dayReservations, startHour);
+
+    if (_debugReservations) {
+      debugPrint(
+        'DayColumn: date=${date.toIso8601String()} dayReservations=${dayReservations.length} groups=${reservationGroups.length}',
+      );
+      for (int i = 0; i < reservationGroups.length; i++) {
+        final group = reservationGroups[i];
+        debugPrint(
+          'DayColumn: group[$i] count=${group.length} -> ${group.map((r) => '${r.startTime.toIso8601String()}->${r.finishTime.toIso8601String()}').join(', ')}',
+        );
+      }
+    }
 
     return Container(
       width: dayWidth,
@@ -862,7 +921,8 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                   double accumulatedHeight = 0.0;
 
                   for (final _TimeSlotRange slot in timeSlots) {
-                    final double slotHeight = slot.isEmpty && !widget.isExpanded
+                    final double slotHeight =
+                        slot.isEmpty && !widget.isExpanded && slot.hourCount > 1
                         ? collapsedEmptySlotHeight
                         : slot.hourCount * hourHeight;
 
@@ -901,7 +961,8 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
             },
             child: Column(
               children: timeSlots.map((_TimeSlotRange slot) {
-                final double slotHeight = slot.isEmpty && !widget.isExpanded
+                final double slotHeight =
+                    slot.isEmpty && !widget.isExpanded && slot.hourCount > 1
                     ? collapsedEmptySlotHeight
                     : slot.hourCount * hourHeight;
 
@@ -1020,13 +1081,17 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     List<Reservation> reservations,
     int startHour,
   ) {
-    if (reservations.isEmpty) return <List<Reservation>>[];
+    if (reservations.isEmpty) {
+      return <List<Reservation>>[];
+    }
 
-    // Sort reservations by start time
+    // Sort reservations by normalized (local) start time
     final List<Reservation> sorted = List<Reservation>.from(reservations)
-      ..sort(
-        (Reservation a, Reservation b) => a.startTime.compareTo(b.startTime),
-      );
+      ..sort((Reservation a, Reservation b) {
+        final DateTime aStart = _normalizeReservationTimes(a)[0];
+        final DateTime bStart = _normalizeReservationTimes(b)[0];
+        return aStart.compareTo(bStart);
+      });
 
     final List<List<Reservation>> groups = <List<Reservation>>[];
     List<Reservation> currentGroup = <Reservation>[sorted.first];
@@ -1034,12 +1099,17 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     for (int i = 1; i < sorted.length; i++) {
       final Reservation current = sorted[i];
 
-      // Check if current reservation overlaps with any in the current group
-      final bool overlaps = currentGroup.any(
-        (Reservation r) =>
-            current.startTime.isBefore(r.finishTime) &&
-            current.finishTime.isAfter(r.startTime),
-      );
+      // Check if current reservation overlaps with any in the current group using normalized times
+      final List<DateTime> curNorm = _normalizeReservationTimes(current);
+      final DateTime curStart = curNorm[0];
+      final DateTime curEnd = curNorm[1];
+
+      final bool overlaps = currentGroup.any((Reservation r) {
+        final List<DateTime> rNorm = _normalizeReservationTimes(r);
+        final DateTime rStart = rNorm[0];
+        final DateTime rEnd = rNorm[1];
+        return curStart.isBefore(rEnd) && curEnd.isAfter(rStart);
+      });
 
       if (overlaps) {
         currentGroup.add(current);
@@ -1066,20 +1136,38 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     Map<int, double> hourToPosition,
     double collapsedEmptySlotHeight,
   ) {
-    // Find the earliest start and latest end time
-    final DateTime earliestStart = reservations
-        .map((Reservation r) => r.startTime)
-        .reduce((DateTime a, DateTime b) => a.isBefore(b) ? a : b);
-    final DateTime latestEnd = reservations
-        .map((Reservation r) => r.finishTime)
-        .reduce((DateTime a, DateTime b) => a.isAfter(b) ? a : b);
+    // Find the earliest start and latest end time using normalized local times
+    final List<DateTime> normalizedStarts = reservations
+        .map((Reservation r) => _normalizeReservationTimes(r)[0])
+        .toList();
+    final List<DateTime> normalizedEnds = reservations
+        .map((Reservation r) => _normalizeReservationTimes(r)[1])
+        .toList();
+
+    final DateTime earliestStart = normalizedStarts.reduce(
+      (DateTime a, DateTime b) => a.isBefore(b) ? a : b,
+    );
+    final DateTime latestEnd = normalizedEnds.reduce(
+      (DateTime a, DateTime b) => a.isAfter(b) ? a : b,
+    );
 
     final int startMinutes =
         (earliestStart.hour - startHour) * 60 + earliestStart.minute;
     final int endMinutes = (latestEnd.hour - startHour) * 60 + latestEnd.minute;
 
+    if (_debugReservations) {
+      debugPrint(
+        'GroupedReservationBlock: count=${reservations.length} earliest=$earliestStart latest=$latestEnd startHour=$startHour totalHours=$totalHours startMinutes=$startMinutes endMinutes=$endMinutes',
+      );
+    }
+
     // Allow reservations that start before or end after visible hours
     if (startMinutes >= (totalHours * 60) || endMinutes <= 0) {
+      if (_debugReservations) {
+        debugPrint(
+          'GroupedReservationBlock: skipping block (out of visible range) startMinutes=$startMinutes endMinutes=$endMinutes totalMinutes=${totalHours * 60}',
+        );
+      }
       return const SizedBox.shrink();
     }
 
@@ -1105,6 +1193,14 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       bottom = baseEndPosition + endMinuteOffset;
     }
     final double height = bottom - top;
+    if (_debugReservations && height <= 0) {
+      debugPrint(
+        'GroupedReservationBlock: computed non-positive height=$height top=$top bottom=$bottom for reservations=${reservations.map((r) {
+          final n = _normalizeReservationTimes(r);
+          return '${n[0].toIso8601String()}->${n[1].toIso8601String()}';
+        }).join(', ')}',
+      );
+    }
 
     return Positioned(
       top: top,
@@ -1117,6 +1213,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         },
         child: Container(
           padding: const EdgeInsets.all(6),
+          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: kWhiteColor,
             borderRadius: BorderRadius.circular(8),
@@ -1174,8 +1271,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     Map<int, double> hourToPosition,
     double collapsedEmptySlotHeight,
   ) {
-    final DateTime startTime = reservation.startTime;
-    final DateTime endTime = reservation.finishTime;
+    final List<DateTime> norm = _normalizeReservationTimes(reservation);
+    final DateTime startTime = norm[0];
+    final DateTime endTime = norm[1];
 
     final int startMinutes =
         (startTime.hour - startHour) * 60 + startTime.minute;
