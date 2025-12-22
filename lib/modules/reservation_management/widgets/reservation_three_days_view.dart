@@ -12,6 +12,9 @@ import 'package:sharik_app_core/data/extensions/reservation_x.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:transparent_pointer/transparent_pointer.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Helper class for time slot ranges
 class _TimeSlotRange {
@@ -77,6 +80,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
   // Track if we're programmatically scrolling to avoid interference
   bool _isProgrammaticScroll = false;
+
+  String get _userTimeFormat =>
+      GetIt.I<UserSettingsCubit>().state.userPreferences.timeFormat;
 
   @override
   void initState() {
@@ -367,99 +373,103 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     const int totalDays = 730; // 2 years worth of days
     final int startDayIndex = _centerDayIndex - (totalDays ~/ 2);
 
-    return Stack(
-      children: <Widget>[
-        Column(
+    return BlocSelector<UserSettingsCubit, UserSettingsState, String>(
+      selector: (UserSettingsState s) => s.userPreferences.timeFormat,
+      builder: (BuildContext context, String timeFormat) {
+        return Stack(
           children: <Widget>[
-            // Pinned header with weekday selector
-            _buildPinnedHeader(
-              dayWidth,
-              timeColumnWidth,
-              startDayIndex,
-              totalDays,
-            ),
+            Column(
+              children: <Widget>[
+                // Pinned header with weekday selector
+                _buildPinnedHeader(
+                  dayWidth,
+                  timeColumnWidth,
+                  startDayIndex,
+                  totalDays,
+                ),
 
-            // Timeline content
-            Expanded(
-              child: LayoutBuilder(
-                builder: (BuildContext context, BoxConstraints constraints) {
-                  // Calculate time slots for height computation
-                  const int startHour = 0;
-                  const int endHour = 23;
-                  const double hourHeight = 60.0;
-                  const double collapsedEmptySlotHeight = 50.0;
+                // Timeline content
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (BuildContext context, BoxConstraints constraints) {
+                      // Calculate time slots for height computation
+                      const int startHour = 0;
+                      const int endHour = 23;
+                      const double hourHeight = 60.0;
+                      const double collapsedEmptySlotHeight = 50.0;
 
-                  List<_TimeSlotRange> timeSlots;
-                  if (widget.isExpanded) {
-                    final int totalHours = endHour - startHour + 1;
-                    timeSlots = List.generate(
-                      totalHours,
-                      (int index) => _TimeSlotRange(
-                        start: startHour + index,
-                        end: startHour + index,
-                        isEmpty: false,
-                      ),
-                    );
-                  } else {
-                    final List<Reservation> visibleReservations =
-                        _getVisibleThreeDayReservations();
-                    timeSlots = _computeMergedTimeSlots(
-                      visibleReservations,
-                      startHour,
-                      endHour,
-                    );
-                  }
-
-                  final double totalHeight = timeSlots.fold<double>(
-                    0.0,
-                    (double sum, _TimeSlotRange slot) =>
-                        sum +
-                        (slot.isEmpty &&
-                                !widget.isExpanded &&
-                                slot.hourCount > 1
-                            ? collapsedEmptySlotHeight
-                            : slot.hourCount * hourHeight),
-                  );
-
-                  // Use the larger of calculated height or available height to fill space
-                  final double effectiveHeight = widget.isExpanded
-                      ? totalHeight
-                      : (totalHeight > constraints.maxHeight
-                            ? totalHeight
-                            : constraints.maxHeight);
-
-                  return AnimatedSize(
-                    duration: const Duration(milliseconds: 350),
-                    curve: Curves.easeInOutCubic,
-                    child: Row(
-                      children: <Widget>[
-                        // Pinned time column
-                        SizedBox(
-                          width: timeColumnWidth,
-                          child: _buildTimeColumn(effectiveHeight),
-                        ),
-
-                        // Scrollable days content
-                        Expanded(
-                          child: _buildScrollableDays(
-                            dayWidth,
-                            startDayIndex,
-                            totalDays,
-                            effectiveHeight,
+                      List<_TimeSlotRange> timeSlots;
+                      if (widget.isExpanded) {
+                        final int totalHours = endHour - startHour + 1;
+                        timeSlots = List.generate(
+                          totalHours,
+                          (int index) => _TimeSlotRange(
+                            start: startHour + index,
+                            end: startHour + index,
+                            isEmpty: false,
                           ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
+                        );
+                      } else {
+                        final List<Reservation> visibleReservations =
+                            _getVisibleThreeDayReservations();
+                        timeSlots = _computeMergedTimeSlots(
+                          visibleReservations,
+                          startHour,
+                          endHour,
+                        );
+                      }
 
-        // Reset button moved into the pinned header (see _buildPinnedHeader)
-      ],
-    );
+                      final double totalHeight = timeSlots.fold<double>(
+                        0.0,
+                        (double sum, _TimeSlotRange slot) =>
+                            sum +
+                            (slot.isEmpty &&
+                                    !widget.isExpanded &&
+                                    slot.hourCount > 1
+                                ? collapsedEmptySlotHeight
+                                : slot.hourCount * hourHeight),
+                      );
+
+                      // Use the larger of calculated height or available height to fill space
+                      final double effectiveHeight = widget.isExpanded
+                          ? totalHeight
+                          : (totalHeight > constraints.maxHeight
+                                ? totalHeight
+                                : constraints.maxHeight);
+
+                      return AnimatedSize(
+                        duration: const Duration(milliseconds: 350),
+                        curve: Curves.easeInOutCubic,
+                        child: Row(
+                          children: <Widget>[
+                            // Pinned time column
+                            SizedBox(
+                              width: timeColumnWidth,
+                              child: _buildTimeColumn(effectiveHeight),
+                            ),
+
+                            // Scrollable days content
+                            Expanded(
+                              child: _buildScrollableDays(
+                                dayWidth,
+                                startDayIndex,
+                                totalDays,
+                                effectiveHeight,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }, // close LayoutBuilder.builder
+                  ), // close LayoutBuilder
+                ), // close Expanded
+              ], // close Column children
+            ), // close Column
+            // Reset button moved into the pinned header (see _buildPinnedHeader)
+          ], // close Stack children
+        ); // close Stack
+      }, // close BlocSelector builder
+    ); // close BlocSelector
   }
 
   Widget _buildPinnedHeader(
@@ -751,7 +761,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                   child: slot.isEmpty && slot.hourCount > 1
                       ? Text(
                           key: ValueKey('range-${slot.start}-${slot.end}'),
-                          '${startTime.formatDateToTimeWithLatinDigits(timeFormat: 'HH:mm', languageCode: context.languageCode)}\n -\n${DateTime(_today.year, _today.month, _today.day, slot.end + 1).formatDateToTimeWithLatinDigits(timeFormat: 'HH:mm', languageCode: context.languageCode)}',
+                          '${startTime.formatDateToTimeWithLatinDigits(timeFormat: _userTimeFormat, languageCode: context.languageCode)}\n -\n${DateTime(_today.year, _today.month, _today.day, slot.end + 1).formatDateToTimeWithLatinDigits(timeFormat: _userTimeFormat, languageCode: context.languageCode)}',
                           textAlign: TextAlign.center,
                           softWrap: true,
                           style: context.textTheme.labelSmall?.copyWith(
@@ -762,7 +772,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                       : Text(
                           key: ValueKey('hour-${slot.start}'),
                           startTime.formatDateToTimeWithLatinDigits(
-                            timeFormat: 'HH:mm',
+                            timeFormat: _userTimeFormat,
                             languageCode: context.languageCode,
                           ),
                           style: context.textTheme.labelSmall?.copyWith(
@@ -1250,7 +1260,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
               if (height > 80)
                 Text(
-                  '${earliestStart.formatDateToTimeWithLatinDigits(timeFormat: 'HH:mm', languageCode: context.languageCode)} - ${latestEnd.formatDateToTimeWithLatinDigits(timeFormat: 'HH:mm', languageCode: context.languageCode)}',
+                  '${earliestStart.formatDateToTimeWithLatinDigits(timeFormat: _userTimeFormat, languageCode: context.languageCode)} - ${latestEnd.formatDateToTimeWithLatinDigits(timeFormat: _userTimeFormat, languageCode: context.languageCode)}',
                   style: context.textTheme.labelSmall?.copyWith(
                     color: Colors.white.withOpacity(0.9),
                     fontSize: 9,
@@ -1319,7 +1329,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         reservation: reservation,
         specialists: widget.specialists,
         textTheme: context.textTheme,
-        timeFormat: 'HH:mm',
+        timeFormat: _userTimeFormat,
         onTap: () => widget.onDayTap(startTime, <Reservation>[reservation]),
       ),
     );
