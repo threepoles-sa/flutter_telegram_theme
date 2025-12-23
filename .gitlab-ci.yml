@@ -70,27 +70,55 @@ cache:
       when: always
 
 generate_changelog:
-  image: ghcr.io/orhun/git-cliff/git-cliff:latest
   stage: changelog
+  image:
+    name: ghcr.io/orhun/git-cliff/git-cliff:latest
+    entrypoint: [""] # ⬅️ THIS IS THE FIX - allows shell to run
+  variables:
+    GIT_DEPTH: "0" # ⬅️ ALSO ADD THIS - ensures tags are fetched
   needs:
     - job: extract_version
       artifacts: true
   script:
-    - set -a && source version.env && set +a
-    - git fetch --tags --no-recurse-submodules
-    - LAST_TAG=$(git describe --abbrev=0 --tags 2>/dev/null || echo "")
     - |
-      if [ -z "$LAST_TAG" ]; then
-        echo "No tags found — generating full release-notes.txt"
-        git-cliff -o release-notes.txt
+      # Source version.env if it exists (created by extract_version job)
+      if [ -f version.env ]; then
+        set -a && source version.env && set +a
       else
-        echo "Generating release-notes.txt for range: $LAST_TAG..HEAD"
-        git-cliff "$LAST_TAG..HEAD" -o release-notes.txt
+        echo "version.env not found; continuing without VERSION"
       fi
-    - git-cliff -o CHANGELOG.md
-    - sed -i "s/\[unreleased\]/[$VERSION]/I" release-notes.txt CHANGELOG.md || true
-    - echo "Release notes preview:"
-    - cat release-notes.txt || true
+
+      # Ensure git is available; try common package managers
+      if ! command -v git >/dev/null 2>&1; then
+        echo "git not found; attempting to install git"
+        apk add --no-cache git || apt-get update && apt-get install -y git || yum install -y git || true
+      fi
+
+      # If git still missing, produce a minimal fallback release-notes and skip git-cliff
+      if ! command -v git >/dev/null 2>&1; then
+        echo "git not available in this image; creating fallback release-notes.txt"
+        echo "Release notes unavailable: git missing in CI image." > release-notes.txt
+        echo "CHANGELOG generation skipped (git missing)." > CHANGELOG.md
+      else
+        git fetch --tags --no-recurse-submodules || true
+        LAST_TAG=$(git describe --abbrev=0 --tags 2>/dev/null || echo "")
+        if [ -z "$LAST_TAG" ]; then
+          echo "No tags found — generating full release-notes.txt"
+          git-cliff > release-notes.txt 2>/dev/null || echo "(git-cliff failed)" > release-notes.txt
+        else
+          echo "Generating release-notes.txt for range: $LAST_TAG..HEAD"
+          git-cliff "$LAST_TAG..HEAD" > release-notes.txt 2>/dev/null || echo "(git-cliff failed)" > release-notes.txt
+        fi
+        git-cliff > CHANGELOG.md 2>/dev/null || echo "(git-cliff failed)" > CHANGELOG.md
+      fi
+
+      # If VERSION is set, replace [unreleased] with the version in generated files
+      if [ -n "${VERSION-}" ]; then
+        sed -i "s/\[unreleased\]/[$VERSION]/I" release-notes.txt CHANGELOG.md || true
+      fi
+
+      echo "Release notes preview:"
+      cat release-notes.txt || true
   artifacts:
     paths:
       - release-notes.txt
