@@ -77,6 +77,13 @@ class OpeningHoursState extends Equatable {
   /// Key: specialist userId, Value: List of shift IDs to return
   final Map<String, List<String>> shiftsToReturn;
 
+  /// Map of specialist ID to list of shift IDs to be excluded (pending operation for submitForm).
+  /// Key: specialist userId, Value: List of shift IDs to exclude
+  final Map<String, List<String>> shiftsToExclude;
+
+  /// Pending force update data for specialist working hours when 422 error occurs
+  final _PendingForceUpdateData? pendingForceUpdateData;
+
   const OpeningHoursState({
     this.requestStatus = RequestStatus.initial,
     this.weekDays = const <WeekDay>[],
@@ -106,6 +113,8 @@ class OpeningHoursState extends Equatable {
     this.failedSubmissions = const <String?>{},
     this.excludedSalonShifts = const <String, List<WeekDay>>{},
     this.shiftsToReturn = const <String, List<String>>{},
+    this.shiftsToExclude = const <String, List<String>>{},
+    this.pendingForceUpdateData,
   });
 
   OpeningHoursState copyWith({
@@ -139,6 +148,9 @@ class OpeningHoursState extends Equatable {
     Set<String?>? failedSubmissions,
     Map<String, List<WeekDay>>? excludedSalonShifts,
     Map<String, List<String>>? shiftsToReturn,
+    Map<String, List<String>>? shiftsToExclude,
+    _PendingForceUpdateData? pendingForceUpdateData,
+    bool clearPendingForceUpdateData = false,
   }) => OpeningHoursState(
     requestStatus: requestStatus ?? this.requestStatus,
     weekDays: weekDays ?? this.weekDays,
@@ -177,6 +189,10 @@ class OpeningHoursState extends Equatable {
     failedSubmissions: failedSubmissions ?? this.failedSubmissions,
     excludedSalonShifts: excludedSalonShifts ?? this.excludedSalonShifts,
     shiftsToReturn: shiftsToReturn ?? this.shiftsToReturn,
+    shiftsToExclude: shiftsToExclude ?? this.shiftsToExclude,
+    pendingForceUpdateData: clearPendingForceUpdateData
+        ? null
+        : pendingForceUpdateData ?? this.pendingForceUpdateData,
   );
   bool get isThereAnyChanges {
     // Check salon hours changes
@@ -344,5 +360,6 @@ class OpeningHoursState extends Equatable {
     failedSubmissions,
     excludedSalonShifts,
     shiftsToReturn,
+    pendingForceUpdateData,
   ];
 }

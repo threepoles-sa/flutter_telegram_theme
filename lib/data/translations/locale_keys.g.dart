@@ -161,6 +161,10 @@ abstract class  LocaleKeys {
   static const success = 'success';
   static const opening_hours_updated = 'opening_hours_updated';
   static const edit_opening_hours = 'edit_opening_hours';
+  static const specialist_shift_exceeds_salon_boundary = 'specialist_shift_exceeds_salon_boundary';
+  static const update_salon_shift_question = 'update_salon_shift_question';
+  static const update_salon_shift = 'update_salon_shift';
+  static const specialist_hours_updated_successfully = 'specialist_hours_updated_successfully';
   static const waiting_time = 'waiting_time';
   static const you_should_fill_this_field = 'you_should_fill_this_field';
   static const value_must_be_at_least_1 = 'value_must_be_at_least_1';

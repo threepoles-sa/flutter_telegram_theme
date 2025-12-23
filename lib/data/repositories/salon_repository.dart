@@ -651,12 +651,14 @@ class SalonRepository extends AbstractRepository {
     required String excludedShiftId,
     required DateTime startTime,
     required DateTime endTime,
+    bool forceUpdate = false,
   }) async {
     final String endpoint = '${Endpoints.shifts}/users/replace';
     try {
       await apiBaseHelper.post(
         endpoint: endpoint,
         body: FormData.fromMap(<String, dynamic>{
+          'force_update': forceUpdate ? 1 : 0,
           'user_id': userId,
           'excluded_shift_id': excludedShiftId,
           'start_time': startTime.toServerDateTimeOnlyFormat,

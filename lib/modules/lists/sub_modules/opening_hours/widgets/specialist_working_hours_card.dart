@@ -34,6 +34,8 @@ class SpecialistWorkingHoursCard extends StatefulWidget {
   final Function(int dayIndex, int periodIndex, DateTime time, bool isFrom)?
   onTimeChanged;
   final Function(List<String> shiftIds)? onReturnExcludedShifts;
+  final Function(int dayIndex)? onResetDayToSalonDefaults;
+  final Function(int dayIndex, List<String> shiftIds)? onExcludeSalonShifts;
   final bool isLoading;
   final bool isFunctionAccessible;
 
@@ -51,8 +53,8 @@ class SpecialistWorkingHoursCard extends StatefulWidget {
     required this.specialist,
     required this.weekDays,
     required this.salonWeekDays,
-    this.excludedSalonShifts,
     required this.timeFormat,
+    this.excludedSalonShifts,
     this.isExpanded = false,
     this.onExpansionChanged,
     this.onResetToSalonDefaults,
@@ -61,6 +63,8 @@ class SpecialistWorkingHoursCard extends StatefulWidget {
     this.onRemovePeriod,
     this.onTimeChanged,
     this.onReturnExcludedShifts,
+    this.onResetDayToSalonDefaults,
+    this.onExcludeSalonShifts,
     this.isLoading = false,
     this.isFunctionAccessible = true,
     this.hasChangesFromSalon,
@@ -279,6 +283,29 @@ class _SpecialistWorkingHoursCardState
           (widget.startTimeErrors?.contains(weekDay.name) ?? false) ||
           (widget.equalTimesErrors?.contains(weekDay.name) ?? false);
 
+      // Determine if this specific day has changes compared to salon defaults
+      bool dayHasChanges = false;
+      if (widget.salonWeekDays.length > dayIndex) {
+        final WeekDay salonDay = widget.salonWeekDays[dayIndex];
+        if (weekDay.isOpen != salonDay.isOpen) {
+          dayHasChanges = true;
+        } else if (weekDay.periods.length != salonDay.periods.length) {
+          dayHasChanges = true;
+        } else {
+          for (int pi = 0; pi < weekDay.periods.length; pi++) {
+            final Period p = weekDay.periods[pi];
+            final Period s = salonDay.periods[pi];
+            if (p.from.hour != s.from.hour ||
+                p.from.minute != s.from.minute ||
+                p.to.hour != s.to.hour ||
+                p.to.minute != s.to.minute) {
+              dayHasChanges = true;
+              break;
+            }
+          }
+        }
+      }
+
       return ExpansionTileOutlined(
         initiallyExpanded: _dayExpanded[dayIndex] ?? false,
         onExpansionChanged: (bool expanded) {
@@ -303,14 +330,35 @@ class _SpecialistWorkingHoursCardState
             ),
 
             // Day status switch
-            Switch(
-              value: weekDay.isOpen,
-              onChanged: widget.isLoading || !widget.isFunctionAccessible
-                  ? null
-                  : (bool? value) => widget.onDayStatusChanged?.call(
-                      dayIndex,
-                      value ?? false,
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                // Day reset button (visible only when this day has custom changes)
+                if (dayHasChanges)
+                  IconButton(
+                    tooltip: LocaleKeys.reset.tr(),
+                    onPressed: widget.isLoading || !widget.isFunctionAccessible
+                        ? null
+                        : () =>
+                              widget.onResetDayToSalonDefaults?.call(dayIndex),
+                    icon: const FaIcon(
+                      FontAwesomeIcons.clockRotateLeft,
+                      size: 18,
+                      color: kPrimaryColor,
                     ),
+                  ),
+
+                // Day status switch
+                Switch(
+                  value: weekDay.isOpen,
+                  onChanged: widget.isLoading || !widget.isFunctionAccessible
+                      ? null
+                      : (bool? value) => widget.onDayStatusChanged?.call(
+                          dayIndex,
+                          value ?? false,
+                        ),
+                ),
+              ],
             ),
           ],
         ),
@@ -344,6 +392,13 @@ class _SpecialistWorkingHoursCardState
             // Compose excludedPeriods: those reported by state + any local excludes
             final List<Period> excludedByState = excludedPeriodsRaw;
             final List<Period> localExcludedPeriods = <Period>[];
+            // If this specialist day has any custom user shifts, do not show
+            // salon source shifts for this day (they are overridden by custom shifts).
+            final bool dayHasCustomShift = specialistPeriods.any(
+              (Period p) =>
+                  p.type == PeriodType.customUserShift ||
+                  p.type?.isCustomUserShift == true,
+            );
             if ((_locallyExcluded[dayIndex] ?? <String>{}).isNotEmpty) {
               final Set<String> localExcludedIds = _locallyExcluded[dayIndex]!;
               final List<Period> salonPeriods =
@@ -362,28 +417,47 @@ class _SpecialistWorkingHoursCardState
               }
             }
 
-            final List<Period> excludedPeriods = <Period>[
-              ...excludedByState,
-              ...localExcludedPeriods,
-            ];
+            final List<Period> excludedPeriods = dayHasCustomShift
+                ? <Period>[]
+                : <Period>[...excludedByState, ...localExcludedPeriods];
 
-            final List<Map<String, dynamic>> rows = <Map<String, dynamic>>[];
+            // Build combined list, but deduplicate by period id or time window.
+            final Map<String, Map<String, dynamic>> deduped =
+                <String, Map<String, dynamic>>{};
+
+            void addRow(Period p, bool excluded, int origIdx) {
+              final String key = p.id != null && p.id!.isNotEmpty
+                  ? p.id!
+                  : '${p.from.hour}:${p.from.minute}-${p.to.hour}:${p.to.minute}';
+
+              final Map<String, dynamic>? existing = deduped[key];
+              if (existing == null) {
+                deduped[key] = <String, dynamic>{
+                  'period': p,
+                  'isExcluded': excluded,
+                  'origIndex': origIdx,
+                };
+              } else {
+                // If existing is excluded but new one is not, prefer non-excluded (specialist)
+                if (existing['isExcluded'] == true && excluded == false) {
+                  deduped[key] = <String, dynamic>{
+                    'period': p,
+                    'isExcluded': excluded,
+                    'origIndex': origIdx,
+                  };
+                }
+              }
+            }
 
             for (int i = 0; i < specialistPeriods.length; i++) {
-              rows.add(<String, dynamic>{
-                'period': specialistPeriods[i],
-                'isExcluded': false,
-                'origIndex': i,
-              });
+              addRow(specialistPeriods[i], false, i);
             }
 
             for (int i = 0; i < excludedPeriods.length; i++) {
-              rows.add(<String, dynamic>{
-                'period': excludedPeriods[i],
-                'isExcluded': true,
-                'origIndex': -1,
-              });
+              addRow(excludedPeriods[i], true, -1);
             }
+
+            final List<Map<String, dynamic>> rows = deduped.values.toList();
 
             rows.sort(
               (Map<String, dynamic> a, Map<String, dynamic> b) =>
@@ -586,10 +660,12 @@ class _SpecialistWorkingHoursCardState
                             );
                             _locallyExcluded[dayIndex]!.add(period.id!);
                           });
-                        }
 
-                        // notify parent so it can track the exclusion
-                        widget.onRemovePeriod?.call(dayIndex, periodIndex);
+                          // notify parent to exclude this salon shift (by id)
+                          widget.onExcludeSalonShifts?.call(dayIndex, <String>[
+                            period.id!,
+                          ]);
+                        }
                       }
                     },
               child: FaIcon(
