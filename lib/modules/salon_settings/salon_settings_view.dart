@@ -36,6 +36,7 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/multi_select_dropdown.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
+import 'package:three_poles_core_app/helper/text_input/max_num_value.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
@@ -858,6 +859,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                       enabled: isEditingEnabled,
                                       inputFormatters: <TextInputFormatter>[
                                         FilteringTextInputFormatter.digitsOnly,
+                                        MaxNumValue(60, autoReplace: true),
                                       ],
                                       onChanged: (String value) {
                                         final int val =
