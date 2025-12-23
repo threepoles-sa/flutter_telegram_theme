@@ -70,7 +70,7 @@ cache:
       when: always
 
 generate_changelog:
-  image: ghcr.io/orhun/git-cliff:latest
+  image: git-cliff/git-cliff:latest
   stage: changelog
   needs:
     - job: extract_version
