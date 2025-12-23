@@ -146,8 +146,8 @@ class SetupWorkingHoursSheet extends StatelessWidget {
                 // Setup now button
                 IndicatorButton(
                   text: LocaleKeys.start_setup.tr(),
-                  onPressed: () {
-                    Navigator.of(context).pop();
+                  onPressed: () async {
+                    await Navigator.of(context).maybePop();
                     onSetupNow?.call();
                   },
                   isLoading: false,
@@ -156,8 +156,8 @@ class SetupWorkingHoursSheet extends StatelessWidget {
 
                 // Setup later button
                 TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
+                  onPressed: () async {
+                    await Navigator.of(context).maybePop();
                     onSetupLater?.call();
                   },
                   child: Text(
