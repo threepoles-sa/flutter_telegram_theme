@@ -859,7 +859,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                       enabled: isEditingEnabled,
                                       inputFormatters: <TextInputFormatter>[
                                         FilteringTextInputFormatter.digitsOnly,
-                                        MaxNumValue(60, autoReplace: true),
+                                        MaxNumValue(90, autoReplace: true),
                                       ],
                                       onChanged: (String value) {
                                         final int val =
@@ -876,7 +876,8 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                         final int val =
                                             int.tryParse(v ?? '') ?? 0;
                                         if (val < 1) {
-                                          return 'value_must_be_at_least_1'
+                                          return LocaleKeys
+                                              .value_must_be_at_least_1
                                               .tr();
                                         }
                                         return null;
