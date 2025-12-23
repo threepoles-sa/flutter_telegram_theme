@@ -1699,6 +1699,95 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     );
   }
 
+  /// Mark salon shifts as excluded for a specialist (user action).
+  /// The actual API call will happen in submitForm where `shiftsToExclude` is read.
+  void excludeSalonShifts(String specialistId, List<String> shiftIds) {
+    if (shiftIds.isEmpty) return;
+
+    // Update shiftsToExclude
+    final Map<String, List<String>> updatedShiftsToExclude =
+        Map<String, List<String>>.from(state.shiftsToExclude);
+    final List<String> existing =
+        updatedShiftsToExclude[specialistId] ?? <String>[];
+    updatedShiftsToExclude[specialistId] = <String>{
+      ...existing,
+      ...shiftIds,
+    }.toList();
+
+    // Update excludedSalonShifts map to include these ids for UI
+    final Map<String, List<WeekDay>> updatedExcluded =
+        Map<String, List<WeekDay>>.from(state.excludedSalonShifts);
+
+    final List<WeekDay> salonDays = state.weekDays;
+    final List<WeekDay>? currentDays = state.specialistWeekDays[specialistId];
+
+    if (currentDays != null) {
+      // Build excluded days entries from salonDays for these ids
+      final Map<String, List<Period>> periodsByDay = {};
+      for (final WeekDay sDay in salonDays) {
+        final List<Period> matched = sDay.periods
+            .where((p) => p.id != null && shiftIds.contains(p.id))
+            .toList();
+        if (matched.isNotEmpty) periodsByDay[sDay.name.toLowerCase()] = matched;
+      }
+
+      final List<WeekDay> toAdd = <WeekDay>[];
+      periodsByDay.forEach((String dayName, List<Period> periods) {
+        toAdd.add(
+          WeekDay.fromString(
+            dayName: dayName,
+            periods: const <String>[],
+          ).copyWith(periods: periods, userId: specialistId),
+        );
+      });
+
+      if (toAdd.isNotEmpty) {
+        final List<WeekDay> existingExcluded =
+            updatedExcluded[specialistId] ?? <WeekDay>[];
+        // Merge by day name
+        for (final WeekDay d in toAdd) {
+          final int idx = existingExcluded.indexWhere(
+            (e) => e.name.toLowerCase() == d.name.toLowerCase(),
+          );
+          if (idx >= 0) {
+            final List<Period> merged = <Period>[
+              ...existingExcluded[idx].periods,
+              ...d.periods,
+            ];
+            existingExcluded[idx] = existingExcluded[idx].copyWith(
+              periods: merged,
+            );
+          } else {
+            existingExcluded.add(d);
+          }
+        }
+        updatedExcluded[specialistId] = existingExcluded;
+      }
+    }
+
+    // Remove these periods from specialistWeekDays locally so they appear excluded
+    final Map<String, List<WeekDay>> updatedSpecialistWeekDays =
+        Map<String, List<WeekDay>>.from(state.specialistWeekDays);
+    final List<WeekDay>? specDays = updatedSpecialistWeekDays[specialistId];
+    if (specDays != null) {
+      final List<WeekDay> newDays = specDays.map((WeekDay d) {
+        final List<Period> kept = d.periods
+            .where((p) => p.id == null || !shiftIds.contains(p.id))
+            .toList();
+        return d.copyWith(periods: kept);
+      }).toList();
+      updatedSpecialistWeekDays[specialistId] = newDays;
+    }
+
+    emit(
+      state.copyWith(
+        excludedSalonShifts: updatedExcluded,
+        shiftsToExclude: updatedShiftsToExclude,
+        specialistWeekDays: updatedSpecialistWeekDays,
+      ),
+    );
+  }
+
   /// Reset a specialist's working hours to salon defaults
   /// Mark specialist to be reset to salon defaults
   /// The actual reset API call will happen in submitForm
@@ -1933,10 +2022,11 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       // and to keep replace/update precedence.
     }
 
-    // Collect explicit excludes only (user-marked). Remove any IDs that
-    // are currently handled by replace operations to avoid conflicts.
+    // Collect explicit excludes only (user-marked). We track excludes in
+    // `shiftsToExclude` map (user-selected salon shifts to exclude).
+    // Remove any IDs that are currently handled by replace operations to avoid conflicts.
     final List<String> explicitExcludes =
-        state.shiftsToReturn[specialistId] ?? <String>[];
+        state.shiftsToExclude[specialistId] ?? <String>[];
     for (final String id in explicitExcludes) {
       if (!replacedSalonPeriodIds.contains(id)) {
         idsToExcludeSalon.add(id);
@@ -2425,6 +2515,8 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     final List<Period> updatedPeriods = List<Period>.from(weekDay.periods);
     final Period target = updatedPeriods[periodIndex];
 
+    logger.i('Attempting to remove/reset period\n$target');
+
     // If custom user shift -> replace with salon shift for same day/index
     if (target.type?.isCustomUserShift ?? false) {
       // Find salon period for the day at same index
@@ -2434,13 +2526,24 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         updatedPeriods[periodIndex] = salonPeriod.copyWith(
           type: PeriodType.salonShift,
         );
+        logger.i(
+          'Resetting custom period at index $periodIndex for specialist $specialistId on day ${weekDay.name} to salon period',
+        );
       } else {
         // No salon period at this index, fallback to removal
         updatedPeriods.removeAt(periodIndex);
+
+        logger.i(
+          'No salon period found at index $periodIndex for day ${salonDay.name}, removing period instead',
+        );
       }
     } else {
       // Non-custom shift -> remove
       updatedPeriods.removeAt(periodIndex);
+
+      logger.i(
+        'Removing non-custom period at index $periodIndex for specialist $specialistId on day ${weekDay.name}',
+      );
     }
 
     final List<WeekDay> updatedDays = List<WeekDay>.from(days);
@@ -2451,6 +2554,101 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     emit(state.copyWith(specialistWeekDays: updatedSpecialistWeekDays));
 
     // Validate the updated week day
+    _validateSpecialistWeekDay(specialistId, updatedDays[dayIndex], dayIndex);
+  }
+
+  /// Reset a single specialist day back to salon defaults.
+  /// - Restores all salon shifts for that day.
+  /// - Removes custom user shifts for that day.
+  /// - Marks previously-excluded salon shifts for return (server-side) if present.
+  void resetSpecialistDayToSalonDefaults(String specialistId, int dayIndex) {
+    final Map<String, List<WeekDay>> updatedSpecialistWeekDays =
+        Map<String, List<WeekDay>>.from(state.specialistWeekDays);
+    final List<WeekDay>? days = updatedSpecialistWeekDays[specialistId];
+    if (days == null ||
+        dayIndex >= days.length ||
+        dayIndex >= state.weekDays.length) {
+      return;
+    }
+
+    final WeekDay salonDay = state.weekDays[dayIndex];
+
+    // Mark excluded salon shifts for this day to be returned on submit
+    final List<WeekDay>? excludedDays = state.excludedSalonShifts[specialistId];
+    final List<String> idsToReturnForDay = <String>[];
+    if (excludedDays != null) {
+      try {
+        final WeekDay excludedDay = excludedDays.firstWhere(
+          (WeekDay d) => d.name.toLowerCase() == salonDay.name.toLowerCase(),
+        );
+        for (final Period p in excludedDay.periods) {
+          if (p.id != null && p.id!.isNotEmpty) {
+            idsToReturnForDay.add(p.id!);
+          }
+        }
+      } catch (_) {
+        // ignore not found
+      }
+    }
+
+    // Update shiftsToReturn map
+    final Map<String, List<String>> updatedShiftsToReturn =
+        Map<String, List<String>>.from(state.shiftsToReturn);
+    if (idsToReturnForDay.isNotEmpty) {
+      final List<String> existing =
+          updatedShiftsToReturn[specialistId] ?? <String>[];
+      updatedShiftsToReturn[specialistId] = <String>{
+        ...existing,
+        ...idsToReturnForDay,
+      }.toList();
+    }
+
+    // Update excludedSalonShifts map (remove returned ids for this day)
+    final Map<String, List<WeekDay>> updatedExcludedShifts =
+        Map<String, List<WeekDay>>.from(state.excludedSalonShifts);
+    if (excludedDays != null && idsToReturnForDay.isNotEmpty) {
+      final List<WeekDay> newExcludedDays = excludedDays
+          .map((WeekDay d) {
+            if (d.name.toLowerCase() != salonDay.name.toLowerCase()) {
+              return d;
+            }
+            final List<Period> kept = d.periods
+                .where(
+                  (Period p) =>
+                      p.id == null || !idsToReturnForDay.contains(p.id),
+                )
+                .toList();
+            return d.copyWith(periods: kept);
+          })
+          .where((WeekDay d) => d.periods.isNotEmpty)
+          .toList();
+      if (newExcludedDays.isEmpty) {
+        updatedExcludedShifts.remove(specialistId);
+      } else {
+        updatedExcludedShifts[specialistId] = newExcludedDays;
+      }
+    }
+
+    // Restore salon periods for the day (as salonShift)
+    final List<Period> restoredPeriods = salonDay.periods
+        .map((Period p) => p.copyWith(type: PeriodType.salonShift))
+        .toList();
+
+    final List<WeekDay> updatedDays = List<WeekDay>.from(days);
+    updatedDays[dayIndex] = updatedDays[dayIndex].copyWith(
+      isOpen: salonDay.isOpen,
+      periods: restoredPeriods,
+    );
+    updatedSpecialistWeekDays[specialistId] = updatedDays;
+
+    emit(
+      state.copyWith(
+        specialistWeekDays: updatedSpecialistWeekDays,
+        excludedSalonShifts: updatedExcludedShifts,
+        shiftsToReturn: updatedShiftsToReturn,
+      ),
+    );
+
     _validateSpecialistWeekDay(specialistId, updatedDays[dayIndex], dayIndex);
   }
 

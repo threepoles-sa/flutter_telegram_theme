@@ -1190,6 +1190,14 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                   dayIndex,
                   periodIndex,
                 ),
+            onExcludeSalonShifts: (int dayIndex, List<String> shiftIds) =>
+                context.read<OpeningHoursCubit>().excludeSalonShifts(
+                  specialistId,
+                  shiftIds,
+                ),
+            onResetDayToSalonDefaults: (int dayIndex) => context
+                .read<OpeningHoursCubit>()
+                .resetSpecialistDayToSalonDefaults(specialistId, dayIndex),
             onTimeChanged:
                 (int dayIndex, int periodIndex, DateTime time, bool isFrom) =>
                     context.read<OpeningHoursCubit>().setSpecialistTime(
