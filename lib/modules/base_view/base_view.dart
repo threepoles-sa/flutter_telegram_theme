@@ -12,6 +12,7 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/navigation_fallback_helper.dart';
 import 'package:salon_template/helper/salon_setup_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_state.dart';
@@ -76,13 +77,11 @@ class BaseView extends StatelessWidget {
       );
 
       await Future.wait(<Future<Null>>[
-        userRepository
-            .getFilteredUsers(
-              excludeOwnerUser: true,
-            )
-            .then((Either<ApiException, List<User>> result) {
-              availableUsers = result.getOrElse(() => <User>[]);
-            }),
+        userRepository.getFilteredUsers(excludeOwnerUser: true).then((
+          Either<ApiException, List<User>> result,
+        ) {
+          availableUsers = result.getOrElse(() => <User>[]);
+        }),
         servicesRepository
             .getAllServices(userPreferences: const UserPreferences())
             .then((Either<ApiException, List<Service>> result) {
@@ -150,6 +149,31 @@ class BaseView extends StatelessWidget {
                 if (!context.mounted) {
                   return;
                 }
+
+                // Check if current route has a fallback - if so, use smartPop
+                // instead of showing exit dialog. This handles hardware back
+                // for deep-linked child routes.
+                // Use the inner router to get the actual current child route
+                final StackRouter? innerRouter = appRouter
+                    .innerRouterOf<StackRouter>(BaseRoute.name);
+                final String currentRouteName =
+                    innerRouter?.current.name ?? appRouter.current.name;
+
+                logger.d(
+                  'Hardware back pressed. Current route: $currentRouteName',
+                );
+
+                if (currentRouteName != NavigationBarRoute.name) {
+                  // Use centralized handler for fallback navigation
+                  if (NavigationFallbackHelper.handleHardwareBack(
+                    appRouter,
+                    innerRouter,
+                  )) {
+                    logger.d('Fallback handled for $currentRouteName');
+                    return;
+                  }
+                }
+
                 final BaseViewCubit? baseViewCubit =
                     GetIt.I.isRegistered<BaseViewCubit>()
                     ? GetIt.I<BaseViewCubit>()
