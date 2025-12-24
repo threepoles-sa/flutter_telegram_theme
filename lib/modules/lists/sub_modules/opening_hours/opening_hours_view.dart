@@ -354,8 +354,10 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                               .tr(),
                                         );
 
+                                        final OpeningHoursCubit cubit = context
+                                            .read<OpeningHoursCubit>();
                                         widget.onWeekDaysChanged?.call(
-                                          state.weekDays,
+                                          cubit.state.weekDays,
                                         );
                                       },
                                     ),
@@ -1169,9 +1171,10 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                 shiftIds,
               );
             },
-            onDayStatusChanged: (int dayIndex, bool status) => context
-                .read<OpeningHoursCubit>()
-                .changeSpecialistDayStatus(specialistId, dayIndex, status),
+            onDayStatusChanged: (int dayIndex, bool status) async =>
+                await context
+                    .read<OpeningHoursCubit>()
+                    .changeSpecialistDayStatus(specialistId, dayIndex, status),
             onAddPeriod: (int dayIndex) {
               final String? errorMessage = context
                   .read<OpeningHoursCubit>()

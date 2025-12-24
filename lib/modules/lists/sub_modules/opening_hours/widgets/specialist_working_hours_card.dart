@@ -509,10 +509,11 @@ class _SpecialistWorkingHoursCardState
     }
 
     return Column(
+      spacing: 8,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(weekDay.name.tr().capitalizeFirst, style: textTheme.titleMedium),
-        const SizedBox(height: 8),
+        
         weekDay.isOpen
             ? Text(
                 weekDay.periods

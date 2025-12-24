@@ -81,6 +81,25 @@ class OpeningHoursState extends Equatable {
   /// Key: specialist userId, Value: List of shift IDs to exclude
   final Map<String, List<String>> shiftsToExclude;
 
+  /// Map of specialist ID to list of WeekDay payloads representing custom user shifts
+  /// that should be updated via `SalonRepository.updateWorkingHours` during submit.
+  final Map<String, List<WeekDay>> customShiftsToUpdate;
+
+  /// Map of specialist ID to list of replace operations to perform on submit.
+  /// Each entry is a record: (excludedShiftId, startTime, endTime, isOpen)
+  final Map<
+    String,
+    List<
+      ({
+        String excludedShiftId,
+        DateTime startTime,
+        DateTime endTime,
+        bool isOpen,
+      })
+    >
+  >
+  shiftsToReplace;
+
   /// Pending force update data for specialist working hours when 422 error occurs
   final _PendingForceUpdateData? pendingForceUpdateData;
 
@@ -114,6 +133,19 @@ class OpeningHoursState extends Equatable {
     this.excludedSalonShifts = const <String, List<WeekDay>>{},
     this.shiftsToReturn = const <String, List<String>>{},
     this.shiftsToExclude = const <String, List<String>>{},
+    this.customShiftsToUpdate = const <String, List<WeekDay>>{},
+    this.shiftsToReplace =
+        const <
+          String,
+          List<
+            ({
+              String excludedShiftId,
+              DateTime startTime,
+              DateTime endTime,
+              bool isOpen,
+            })
+          >
+        >{},
     this.pendingForceUpdateData,
   });
 
@@ -149,6 +181,19 @@ class OpeningHoursState extends Equatable {
     Map<String, List<WeekDay>>? excludedSalonShifts,
     Map<String, List<String>>? shiftsToReturn,
     Map<String, List<String>>? shiftsToExclude,
+    Map<String, List<WeekDay>>? customShiftsToUpdate,
+    Map<
+      String,
+      List<
+        ({
+          String excludedShiftId,
+          DateTime startTime,
+          DateTime endTime,
+          bool isOpen,
+        })
+      >
+    >?
+    shiftsToReplace,
     _PendingForceUpdateData? pendingForceUpdateData,
     bool clearPendingForceUpdateData = false,
   }) => OpeningHoursState(
@@ -190,6 +235,8 @@ class OpeningHoursState extends Equatable {
     excludedSalonShifts: excludedSalonShifts ?? this.excludedSalonShifts,
     shiftsToReturn: shiftsToReturn ?? this.shiftsToReturn,
     shiftsToExclude: shiftsToExclude ?? this.shiftsToExclude,
+    customShiftsToUpdate: customShiftsToUpdate ?? this.customShiftsToUpdate,
+    shiftsToReplace: shiftsToReplace ?? this.shiftsToReplace,
     pendingForceUpdateData: clearPendingForceUpdateData
         ? null
         : pendingForceUpdateData ?? this.pendingForceUpdateData,
@@ -209,8 +256,9 @@ class OpeningHoursState extends Equatable {
   }
 
   bool get _areSalonHoursChanged {
+    // If no original data, treat as changed (initial state)
     if (originalWeekDays == null || originalWeekDays!.isEmpty) {
-      return true;
+      return weekDays.isNotEmpty;
     }
 
     if (weekDays.length != originalWeekDays!.length) {
@@ -225,12 +273,16 @@ class OpeningHoursState extends Equatable {
         return true;
       }
 
-      if (!currentDay.isOpen && !originalDay.isOpen) {
-        continue;
-      }
-
       if (currentDay.periods.length != originalDay.periods.length) {
         return true;
+      }
+
+      // Skip period time comparison only if both days are closed AND have no periods
+      if (!currentDay.isOpen &&
+          !originalDay.isOpen &&
+          currentDay.periods.isEmpty &&
+          originalDay.periods.isEmpty) {
+        continue;
       }
 
       for (int j = 0; j < currentDay.periods.length; j++) {
@@ -268,11 +320,17 @@ class OpeningHoursState extends Equatable {
         if (currentDay.isOpen != originalDay.isOpen) {
           return true;
         }
-        if (!currentDay.isOpen && !originalDay.isOpen) {
-          continue;
-        }
+
         if (currentDay.periods.length != originalDay.periods.length) {
           return true;
+        }
+
+        // Skip period time comparison only if both days are closed AND have no periods
+        if (!currentDay.isOpen &&
+            !originalDay.isOpen &&
+            currentDay.periods.isEmpty &&
+            originalDay.periods.isEmpty) {
+          continue;
         }
 
         for (int j = 0; j < currentDay.periods.length; j++) {
@@ -359,6 +417,7 @@ class OpeningHoursState extends Equatable {
     resetSpecialistIds,
     failedSubmissions,
     excludedSalonShifts,
+    customShiftsToUpdate,
     shiftsToReturn,
     pendingForceUpdateData,
   ];

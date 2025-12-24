@@ -468,8 +468,8 @@ class _SpecialistWorkingHoursCardState extends State<SpecialistWorkingHoursCard>
                 !widget.isReadOnly
                     ? Switch(
                         value: day.isOpen,
-                        onChanged: (bool value) {
-                          context
+                        onChanged: (bool value) async {
+                          await context
                               .read<OpeningHoursCubit>()
                               .changeSpecialistDayStatus(
                                 widget.specialistId,
