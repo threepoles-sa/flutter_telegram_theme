@@ -367,8 +367,9 @@ class SalonRepository extends AbstractRepository {
   /// - [weekDays] is the list of [WeekDay] to be updated.
   ///
   Future<Either<ApiException, void>> updateWorkingHours(
-    List<WeekDay> weekDays,
-  ) async {
+    List<WeekDay> weekDays, {
+    bool forceUpdate = false,
+  }) async {
     try {
       // Build form-style fields expected by the backend like:
       // shifts[0][id]: 1
@@ -377,7 +378,9 @@ class SalonRepository extends AbstractRepository {
       // shifts[0][start_time]: 2025-12-20 10:00:00
       // shifts[0][end_time]: 2025-12-20 18:00:00
       // shifts[0][is_active]: 1
-      final Map<String, dynamic> formBody = <String, dynamic>{};
+      final Map<String, dynamic> formBody = <String, dynamic>{
+        'force_update': forceUpdate ? 1 : 0,
+      };
       int shiftIndex = 0;
       for (final WeekDay day in weekDays) {
         for (final Period period in day.periods) {
@@ -410,7 +413,6 @@ class SalonRepository extends AbstractRepository {
       );
     }
   }
-  
 
   /// Create new working hours entries.
   Future<Either<ApiException, void>> createWorkingHours(
@@ -672,23 +674,50 @@ class SalonRepository extends AbstractRepository {
   Future<Either<ApiException, void>> replaceSpecialistWorkingHours({
     required String userId,
     required String excludedShiftId,
-    required DateTime startTime,
-    required DateTime endTime,
-    required bool isOpen,
+    required List<Period> customShifts,
+    bool? isOpen,
     bool forceUpdate = false,
   }) async {
     final String endpoint = '${Endpoints.shifts}/users/replace';
+    logger.i(
+      'Replacing specialist working hours for user $userId, excluded shift $excludedShiftId, '
+      'customShifts: ${customShifts.length}, forceUpdate: $forceUpdate',
+    );
+
     try {
+      final Map<String, dynamic> body = <String, dynamic>{
+        'force_update': forceUpdate ? 1 : 0,
+        'user_id': userId,
+        'excluded_shift_id': excludedShiftId,
+      };
+
+      // customShifts is required and must be non-empty
+      if (customShifts.isEmpty) {
+        return Left<ApiException, void>(
+          UnknownException(
+            message: 'customShifts must be provided and non-empty',
+            url: endpoint,
+          ),
+        );
+      }
+
+      for (int i = 0; i < customShifts.length; i++) {
+        final Period p = customShifts[i];
+        body['custom_shifts[$i][start_time]'] =
+            p.from.toServerDateTimeOnlyFormat;
+        body['custom_shifts[$i][end_time]'] = p.to.toServerDateTimeOnlyFormat;
+        // if(forceUpdate) {
+        //   body['custom_shifts[$i][force_update]'] = 1;
+        // }
+        // Only include is_active when caller explicitly provided it.
+        if (isOpen != null) {
+          body['custom_shifts[$i][is_active]'] = isOpen ? 1 : 0;
+        }
+      }
+
       await apiBaseHelper.post(
         endpoint: endpoint,
-        body: FormData.fromMap(<String, dynamic>{
-          'force_update': forceUpdate ? 1 : 0,
-          'user_id': userId,
-          'is_active': isOpen ? 1 : 0,
-          'excluded_shift_id': excludedShiftId,
-          'start_time': startTime.toServerDateTimeOnlyFormat,
-          'end_time': endTime.toServerDateTimeOnlyFormat,
-        }),
+        body: FormData.fromMap(body),
       );
 
       return const Right<ApiException, void>(null);

@@ -81,27 +81,26 @@ class OpeningHoursState extends Equatable {
   /// Key: specialist userId, Value: List of shift IDs to exclude
   final Map<String, List<String>> shiftsToExclude;
 
-  /// Map of specialist ID to list of WeekDay payloads representing custom user shifts
-  /// that should be updated via `SalonRepository.updateWorkingHours` during submit.
-  final Map<String, List<WeekDay>> customShiftsToUpdate;
-
   /// Map of specialist ID to list of replace operations to perform on submit.
-  /// Each entry is a record: (excludedShiftId, startTime, endTime, isOpen)
+  /// Each entry is a record: (dayIndex, excludedShiftId, customShifts, isOpen)
   final Map<
     String,
     List<
       ({
+        int dayIndex,
         String excludedShiftId,
-        DateTime startTime,
-        DateTime endTime,
+        List<Period> customShifts,
         bool isOpen,
       })
     >
   >
   shiftsToReplace;
 
-  /// Pending force update data for specialist working hours when 422 error occurs
+  /// Pending force update data for specialist working hours when 409 error occurs
   final _PendingForceUpdateData? pendingForceUpdateData;
+
+  /// Pending force update data for salon working hours when 409 error occurs
+  final _PendingSalonForceUpdateData? pendingSalonForceUpdateData;
 
   const OpeningHoursState({
     this.requestStatus = RequestStatus.initial,
@@ -133,20 +132,20 @@ class OpeningHoursState extends Equatable {
     this.excludedSalonShifts = const <String, List<WeekDay>>{},
     this.shiftsToReturn = const <String, List<String>>{},
     this.shiftsToExclude = const <String, List<String>>{},
-    this.customShiftsToUpdate = const <String, List<WeekDay>>{},
     this.shiftsToReplace =
         const <
           String,
           List<
             ({
+              int dayIndex,
               String excludedShiftId,
-              DateTime startTime,
-              DateTime endTime,
+              List<Period> customShifts,
               bool isOpen,
             })
           >
         >{},
     this.pendingForceUpdateData,
+    this.pendingSalonForceUpdateData,
   });
 
   OpeningHoursState copyWith({
@@ -181,14 +180,13 @@ class OpeningHoursState extends Equatable {
     Map<String, List<WeekDay>>? excludedSalonShifts,
     Map<String, List<String>>? shiftsToReturn,
     Map<String, List<String>>? shiftsToExclude,
-    Map<String, List<WeekDay>>? customShiftsToUpdate,
     Map<
       String,
       List<
         ({
+          int dayIndex,
           String excludedShiftId,
-          DateTime startTime,
-          DateTime endTime,
+          List<Period> customShifts,
           bool isOpen,
         })
       >
@@ -196,6 +194,8 @@ class OpeningHoursState extends Equatable {
     shiftsToReplace,
     _PendingForceUpdateData? pendingForceUpdateData,
     bool clearPendingForceUpdateData = false,
+    _PendingSalonForceUpdateData? pendingSalonForceUpdateData,
+    bool clearPendingSalonForceUpdateData = false,
   }) => OpeningHoursState(
     requestStatus: requestStatus ?? this.requestStatus,
     weekDays: weekDays ?? this.weekDays,
@@ -235,11 +235,13 @@ class OpeningHoursState extends Equatable {
     excludedSalonShifts: excludedSalonShifts ?? this.excludedSalonShifts,
     shiftsToReturn: shiftsToReturn ?? this.shiftsToReturn,
     shiftsToExclude: shiftsToExclude ?? this.shiftsToExclude,
-    customShiftsToUpdate: customShiftsToUpdate ?? this.customShiftsToUpdate,
     shiftsToReplace: shiftsToReplace ?? this.shiftsToReplace,
     pendingForceUpdateData: clearPendingForceUpdateData
         ? null
         : pendingForceUpdateData ?? this.pendingForceUpdateData,
+    pendingSalonForceUpdateData: clearPendingSalonForceUpdateData
+        ? null
+        : pendingSalonForceUpdateData ?? this.pendingSalonForceUpdateData,
   );
   bool get isThereAnyChanges {
     // Check salon hours changes
@@ -417,8 +419,8 @@ class OpeningHoursState extends Equatable {
     resetSpecialistIds,
     failedSubmissions,
     excludedSalonShifts,
-    customShiftsToUpdate,
     shiftsToReturn,
     pendingForceUpdateData,
+    pendingSalonForceUpdateData,
   ];
 }

@@ -283,6 +283,28 @@ class _SpecialistWorkingHoursCardState
           (widget.startTimeErrors?.contains(weekDay.name) ?? false) ||
           (widget.equalTimesErrors?.contains(weekDay.name) ?? false);
 
+      int? findPeriodIndexInDay(Period period) {
+        // Prefer matching by ID when possible.
+        if (period.id != null && period.id!.isNotEmpty) {
+          final int byId = weekDay.periods.indexWhere(
+            (Period p) => p.id == period.id,
+          );
+          if (byId != -1) {
+            return byId;
+          }
+        }
+
+        // Fallback: match by time window (best-effort for new periods without IDs).
+        final int byTime = weekDay.periods.indexWhere(
+          (Period p) =>
+              p.from.hour == period.from.hour &&
+              p.from.minute == period.from.minute &&
+              p.to.hour == period.to.hour &&
+              p.to.minute == period.to.minute,
+        );
+        return byTime == -1 ? null : byTime;
+      }
+
       // Determine if this specific day has changes compared to salon defaults
       bool dayHasChanges = false;
       if (widget.salonWeekDays.length > dayIndex) {
@@ -305,6 +327,9 @@ class _SpecialistWorkingHoursCardState
           }
         }
       }
+
+      final bool disableActions =
+          widget.isLoading || !widget.isFunctionAccessible;
 
       return ExpansionTileOutlined(
         initiallyExpanded: _dayExpanded[dayIndex] ?? false,
@@ -339,8 +364,12 @@ class _SpecialistWorkingHoursCardState
                     tooltip: LocaleKeys.reset.tr(),
                     onPressed: widget.isLoading || !widget.isFunctionAccessible
                         ? null
-                        : () =>
-                              widget.onResetDayToSalonDefaults?.call(dayIndex),
+                        : () {
+                            setState(() {
+                              _locallyExcluded.remove(dayIndex);
+                            });
+                            widget.onResetDayToSalonDefaults?.call(dayIndex);
+                          },
                     icon: const FaIcon(
                       FontAwesomeIcons.clockRotateLeft,
                       size: 18,
@@ -459,12 +488,17 @@ class _SpecialistWorkingHoursCardState
 
             final List<Map<String, dynamic>> rows = deduped.values.toList();
 
-            rows.sort(
-              (Map<String, dynamic> a, Map<String, dynamic> b) =>
-                  (a['period'] as Period).from.compareTo(
-                    (b['period'] as Period).from,
-                  ),
-            );
+            int minutesOfDay(DateTime t) => t.hour * 60 + t.minute;
+
+            rows.sort((Map<String, dynamic> a, Map<String, dynamic> b) {
+              final Period pa = a['period'] as Period;
+              final Period pb = b['period'] as Period;
+              final int c = minutesOfDay(
+                pa.from,
+              ).compareTo(minutesOfDay(pb.from));
+              if (c != 0) return c;
+              return minutesOfDay(pa.to).compareTo(minutesOfDay(pb.to));
+            });
 
             return rows.asMap().entries.map((
               MapEntry<int, Map<String, dynamic>> entry,
@@ -472,10 +506,14 @@ class _SpecialistWorkingHoursCardState
               final int combinedIndex = entry.key;
               final Period period = entry.value['period'] as Period;
               final bool isExcluded = entry.value['isExcluded'] as bool;
-              final int origIndex = entry.value['origIndex'] as int;
 
-              final String periodKey =
-                  '${dayIndex}_${origIndex >= 0 ? origIndex : combinedIndex}';
+              final int? indexInDay = isExcluded
+                  ? null
+                  : findPeriodIndexInDay(period);
+              final int effectiveIndex =
+                  indexInDay ?? (isExcluded ? 0 : combinedIndex);
+
+              final String periodKey = '${dayIndex}_$effectiveIndex';
               final bool hasPeriodError =
                   widget.periodErrors?.contains(periodKey) ?? false;
 
@@ -483,52 +521,83 @@ class _SpecialistWorkingHoursCardState
                 context,
                 textTheme,
                 dayIndex,
-                origIndex >= 0 ? origIndex : combinedIndex,
+                effectiveIndex,
                 period,
                 hasPeriodError,
                 isExcluded: isExcluded,
               );
             }).toList();
           }(),
+
+          if (weekDay.isOpen && widget.onAddPeriod != null)
+            Align(
+              alignment: context.isRtl
+                  ? Alignment.centerLeft
+                  : Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: disableActions
+                    ? null
+                    : () => widget.onAddPeriod?.call(dayIndex),
+                icon: FaIcon(
+                  FontAwesomeIcons.plus,
+                  size: 14,
+                  color: disableActions ? kGrayColor500 : kPrimaryColor,
+                ),
+                label: Text(
+                  LocaleKeys.add_work_hours.tr(),
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: disableActions ? kGrayColor500 : kPrimaryColor,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
         ],
       );
     }).toList(),
   );
 
   Widget _buildDayTitle(WeekDay weekDay, TextTheme textTheme) {
-    if (weekDay.isOpen && weekDay.periods.isEmpty) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          const SizedBox(height: 16),
-          Text(weekDay.name.tr().capitalizeFirst, style: textTheme.titleMedium),
-          const SizedBox(height: 16),
-        ],
-      );
-    }
+    final Widget statusLine = weekDay.isOpen
+        ? (weekDay.periods.isEmpty
+              ? const SizedBox.shrink()
+              : () {
+                  final List<Period> sorted = List<Period>.from(
+                    weekDay.periods,
+                  );
+                  int minutesOfDay(DateTime t) => t.hour * 60 + t.minute;
+                  sorted.sort((Period a, Period b) {
+                    final int c = minutesOfDay(
+                      a.from,
+                    ).compareTo(minutesOfDay(b.from));
+                    if (c != 0) return c;
+                    return minutesOfDay(a.to).compareTo(minutesOfDay(b.to));
+                  });
+
+                  return Text(
+                    sorted
+                        .map(
+                          (Period e) =>
+                              '${e.from.formatDateToTime(timeFormat: widget.timeFormat)} - ${e.to.formatDateToTime(timeFormat: widget.timeFormat)}',
+                        )
+                        .join(' . '),
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: kDarkWhiteColor400,
+                    ),
+                  );
+                }())
+        : Text(
+            LocaleKeys.closed.tr(),
+            style: textTheme.bodyLarge?.copyWith(color: kRedColor),
+          );
 
     return Column(
       spacing: 8,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(weekDay.name.tr().capitalizeFirst, style: textTheme.titleMedium),
-        
-        weekDay.isOpen
-            ? Text(
-                weekDay.periods
-                    .map(
-                      (Period e) =>
-                          '${e.from.formatDateToTime(timeFormat: widget.timeFormat)} - ${e.to.formatDateToTime(timeFormat: widget.timeFormat)}',
-                    )
-                    .join(' . '),
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodyLarge?.copyWith(color: kDarkWhiteColor400),
-              )
-            : Text(
-                LocaleKeys.closed.tr(),
-                style: textTheme.bodyLarge?.copyWith(color: kRedColor),
-              ),
+        statusLine,
       ],
     );
   }
@@ -672,12 +741,8 @@ class _SpecialistWorkingHoursCardState
               child: FaIcon(
                 isExcluded
                     ? FontAwesomeIcons.arrowRotateLeft
-                    : (isShiftCustom
-                          ? FontAwesomeIcons.clockRotateLeft
-                          : FontAwesomeIcons.trashCan),
-                color: isExcluded
-                    ? kPrimaryColor
-                    : (isShiftCustom ? kBlueColor : kRedColor),
+                    : FontAwesomeIcons.trashCan,
+                color: isExcluded ? kPrimaryColor : kRedColor,
                 size: 20,
               ),
             ),
