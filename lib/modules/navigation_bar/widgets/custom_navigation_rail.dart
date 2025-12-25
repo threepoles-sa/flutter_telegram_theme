@@ -14,6 +14,7 @@ import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 /// A custom navigation rail widget for desktop/tablet views.
 /// Provides the same navigation items as the bottom navigation bar
@@ -174,9 +175,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
 
     if (displayIndex == _currentIndex) {
       if (widget.pageController.canPop()) {
-        // Pop within the active tab stack, not the root router.
-        // Using the root router here can trigger BaseView's exit PopScope.
-        widget.pageController.popTop();
+        appRouter.maybePopTop();
       }
     } else {
       _updateIndex(displayIndex);
@@ -253,11 +252,17 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
           width: 2,
         ),
       ),
-      child: CircleAvatar(
-        radius: 12,
-        backgroundColor: kWhiteColor100,
-        backgroundImage: CachedNetworkImageProvider(imageUrl ?? ''),
-      ),
+      child: imageUrl.isBlank
+          ? const CircleAvatar(
+              radius: 12,
+              backgroundColor: kWhiteColor100,
+              child: Icon(Icons.person, color: kDarkWhiteColor),
+            )
+          : CircleAvatar(
+              radius: 12,
+              backgroundColor: kWhiteColor100,
+              backgroundImage: CachedNetworkImageProvider(imageUrl ?? ''),
+            ),
     );
   }
 }
