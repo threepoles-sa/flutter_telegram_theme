@@ -174,7 +174,9 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
 
     if (displayIndex == _currentIndex) {
       if (widget.pageController.canPop()) {
-        appRouter.maybePopTop();
+        // Pop within the active tab stack, not the root router.
+        // Using the root router here can trigger BaseView's exit PopScope.
+        widget.pageController.popTop();
       }
     } else {
       _updateIndex(displayIndex);
