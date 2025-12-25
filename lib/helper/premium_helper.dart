@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
@@ -8,14 +7,17 @@ import 'package:get_it/get_it.dart';
 import 'package:lottie/lottie.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/benefit_category.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/cubit/subscriptions_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/components/benefits_card.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
+import 'package:three_poles_core_app/global.dart';
 
 class PremiumHelper {
   static bool get isPremiumUser {
@@ -27,6 +29,7 @@ class PremiumHelper {
   static void wrapMethodWithPremium(
     VoidCallback original, {
     required BuildContext context,
+    bool openManageDirect = false,
   }) {
     if (isPremiumUser) {
       original.call();
@@ -36,6 +39,7 @@ class PremiumHelper {
         canSubscribe: PermissionHelper.hasPermission(
           PermissionKey.manageSubscription,
         ),
+        openManageDirect: openManageDirect,
       );
     }
   }
@@ -44,15 +48,44 @@ class PremiumHelper {
   static Future<dynamic> showPremiumSheet(
     BuildContext context, {
     required bool canSubscribe,
+    bool openManageDirect = false,
   }) => CustomBottomSheet.show(
     context,
     isScrollControlled: true,
     title: LocaleKeys.get_the_feature.tr(),
-    confirmText: LocaleKeys.show_more.tr(),
+    confirmText: openManageDirect
+        ? LocaleKeys.manage_subscription.tr()
+        : LocaleKeys.show_more.tr(),
     onConfirm: canSubscribe
-        ? (BuildContext sheetContext) {
-            context.pop();
-            context.pushRoute(SubscriptionsRoute());
+        ? (BuildContext sheetContext) async {
+            if (openManageDirect) {
+              try {
+                // Instantiate a temporary SubscriptionsCubit to run the
+                // authentication + navigation flow without requiring a
+                // provider to be present above the current context.
+                final SubscriptionsCubit subsCubit = SubscriptionsCubit();
+                try {
+                  await subsCubit.authenticateAndOpenSubscriptionPage(context);
+                  return null;
+                } finally {
+                  await subsCubit.close();
+                }
+              } catch (error) {
+                logger.e(
+                  'Error opening subscription page from premium sheet',
+                  error: error,
+                );
+              }
+
+              // Fallback to router push if cubit not available or failed
+              if (context.mounted) {
+                return context.appRouter.push(const SubscriptionsRoute());
+              }
+            } else {
+              if (context.mounted) {
+                return context.appRouter.push(const SubscriptionsRoute());
+              }
+            }
           }
         : null,
     widget: (BuildContext context) => Column(
