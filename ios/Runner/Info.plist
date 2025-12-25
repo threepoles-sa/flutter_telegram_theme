@@ -40,8 +40,8 @@
 				<key>CFBundleURLSchemes</key>
 				<array>
 					<string>com.googleusercontent.apps.152993722877-8hne260jaun9cfvf5cel9j5no1f9062s</string>
-					<string>shareek.app</string>
-					<string>shareek.app.app</string>
+					<string>my.shareek.app</string>
+					<string>my.shareek.app.app</string>
 				</array>
 			</dict>
 		</array>
@@ -116,6 +116,17 @@
 		<true/>
 		<key>FlutterDeepLinkingEnabled</key>
 		<true/>
+		<key>NSAppTransportSecurity</key>
+		<dict>
+			<key>NSExceptionDomains</key>
+			<dict>
+				<key>my.shareek.app</key>
+				<dict>
+					<key>NSIncludesSubdomains</key>
+					<true/>
+				</dict>
+			</dict>
+		</dict>
 		<key>com.posthog.posthog.AUTO_INIT</key>
 		<false/>
 		<key>NSMicrophoneUsageDescription</key>

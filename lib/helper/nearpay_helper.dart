@@ -450,7 +450,7 @@ class NearpayHelperImpl implements NearpayHelper {
             amount: (amount * 100).toInt(),
             scheme: null,
             customerReferenceNumber: transactionUuid,
-            transactionUuid: transactionUuid,
+            intentUUID: transactionUuid,
             callbacks: PurchaseCallbacks(
               cardReaderCallbacks: CardReaderCallbacks(
                 onReadingStarted: () => logger.i('Reading started...'),

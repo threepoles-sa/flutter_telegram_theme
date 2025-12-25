@@ -45,7 +45,6 @@ import 'package:salon_template/modules/post_details/post_details_view.dart';
 import 'package:salon_template/modules/reports/reports_view.dart';
 import 'package:salon_template/modules/reservation_confirm/reservation_confirm_view.dart';
 import 'package:salon_template/modules/reservation_details/reservation_details_view.dart';
-import 'package:salon_template/modules/reservation_management/calendar_day_detail_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_base_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_view.dart';
 import 'package:salon_template/modules/salon_paths/views/salon_path_view.dart';
@@ -83,6 +82,9 @@ part 'app_router.gr.dart';
 
 @AutoRouterConfig(replaceInRouteName: 'View,Route')
 class AppRouter extends RootStackRouter {
+  // Note: Route fallbacks are now centralized in NavigationFallbackHelper.
+  // See lib/helper/navigation_fallback_helper.dart for fallback definitions.
+
   @override
   List<AutoRoute> get routes => <AutoRoute>[
     AutoRoute(page: ForceUpdateRoute.page, path: DeepLinks.forceUpdateScreen),

@@ -903,17 +903,6 @@ class _IntroViewState extends State<IntroView>
     }
   }
 
-  /// Extracts the target path by removing the navigation_bar segment
-  String _extractTargetPath(String path) {
-    final List<String> segments = path
-        .split('/')
-        .where((String s) => s.isNotEmpty)
-        .toList();
-    segments.removeWhere(
-      (String segment) => segment == DeepLinks.navigationBar,
-    );
-    return segments.isEmpty ? '/' : '/${segments.join('/')}';
-  }
 
   Future<void> routeToNextScreen({
     bool routeToOnboarding = false,
@@ -945,55 +934,19 @@ class _IntroViewState extends State<IntroView>
 
       // Check if the route contains navigation_bar
       if (routeTo!.contains(DeepLinks.navigationBar)) {
-        // Extract the actual target path without navigation_bar
-        final String targetPath = _extractTargetPath(routeTo);
+        logger.i('Deep link contains navigation_bar. Navigating to full path: $routeTo');
 
-        logger.i('Deep link contains navigation_bar. Target path: $targetPath');
-
-        // Initialize NavigationBar first
-        context.appRouter.replace(
-          NavigationBarRoute(
-            onInit: () {
-              logger.i('NavigationBar initialized, navigating to: $targetPath');
-
-              if (!context.mounted) {
-                return;
-              }
-
-              // Navigate to the target route after navigation bar is ready
-              if (targetPath.isNotEmpty && targetPath != '/') {
-                // Use a small delay to ensure NavigationBar is fully initialized
-                Future.delayed(const Duration(milliseconds: 100), () {
-                if (context.mounted) {
-                  final String cleanPath = targetPath.startsWith('/')
-                      ? targetPath.substring(1)
-                      : targetPath;
-
-                  logger.i('Attempting to navigate to: $cleanPath');
-
-                  if (GetIt.I.isRegistered<TabsRouter>()) {
-                    GetIt.I<TabsRouter>().navigateNamed(
-                      cleanPath,
-                      includePrefixMatches: true,
-                      onFailure: (NavigationFailure failure) {
-                        logger.e('Navigation failed: ${failure.toString()}');
-                      },
-                    );
-                  } else {
-                    // Fallback to existing logic if TabsRouter not ready (unlikely)
-                    context.appRouter.navigateNamed(
-                      targetPath,
-                      includePrefixMatches: true,
-                      onFailure: (NavigationFailure failure) {
-                        logger.e('Navigation failed: ${failure.toString()}');
-                      },
-                    );
-                  }
-                }
-                });
-              }
-            },
-          ),
+        // Use single replaceNamed with full path to avoid URL sync issues on web
+        context.appRouter.replaceNamed(
+          routeTo,
+          includePrefixMatches: true,
+          onFailure: (NavigationFailure failure) {
+            logger.e('Failed to navigate to path: ${failure.toString()}');
+            if (context.mounted) {
+              // Fallback to NavigationBar on failure
+              context.appRouter.replace(NavigationBarRoute());
+            }
+          },
         );
       } else {
         // Direct navigation for non-navigation_bar routes

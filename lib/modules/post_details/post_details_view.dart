@@ -13,6 +13,7 @@ import 'package:salon_template/data/models/fider/fider_tag.dart';
 import 'package:salon_template/data/models/fider/fider_user.dart';
 import 'package:salon_template/data/repositories/feedback_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
 import 'package:salon_template/modules/feedback/widgets/comment_card.dart';
 import 'package:salon_template/modules/feedback/widgets/like_button.dart';
@@ -142,7 +143,10 @@ class _PostDetailsViewContentState extends State<_PostDetailsViewContent> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.post_details_title.tr())),
+        appBar: AppBar(
+          title: Text(LocaleKeys.post_details_title.tr()),
+          leading: NavigationHelper.buildBackButton(context),
+        ),
         body: BlocBuilder<PostDetailsCubit, PostDetailsState>(
           builder: (BuildContext context, PostDetailsState state) => Column(
             children: <Widget>[

@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -12,6 +13,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
@@ -34,6 +36,7 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/multi_select_dropdown.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
+import 'package:three_poles_core_app/helper/text_input/max_num_value.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
@@ -244,7 +247,10 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.salon_settings.tr())),
+        appBar: AppBar(
+          title: Text(LocaleKeys.salon_settings.tr()),
+          leading: NavigationHelper.buildBackButton(context),
+        ),
         body: BlocProvider<SalonSettingsCubit>(
           create: (BuildContext context) => SalonSettingsCubit(
             salonSettings: salonSettings,
@@ -853,6 +859,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                       enabled: isEditingEnabled,
                                       inputFormatters: <TextInputFormatter>[
                                         FilteringTextInputFormatter.digitsOnly,
+                                        MaxNumValue(90, autoReplace: true),
                                       ],
                                       onChanged: (String value) {
                                         final int val =
@@ -869,7 +876,8 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                         final int val =
                                             int.tryParse(v ?? '') ?? 0;
                                         if (val < 1) {
-                                          return 'value_must_be_at_least_1'
+                                          return LocaleKeys
+                                              .value_must_be_at_least_1
                                               .tr();
                                         }
                                         return null;
@@ -961,7 +969,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               ),
                             if (canViewSettings)
                               PatternGridTile(
-                                icon: Icons.webhook_outlined,
+                                icon: FontAwesomeIcons.link,
                                 title: LocaleKeys.salon_path.tr(),
                                 onTap: () =>
                                     context.router.push(const SalonPathRoute()),

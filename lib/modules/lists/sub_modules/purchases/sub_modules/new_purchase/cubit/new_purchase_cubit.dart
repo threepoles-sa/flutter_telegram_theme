@@ -60,7 +60,6 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
         _userRepository
             .getFilteredUsers(
               statuses: <String>[ElementStatus.active.name],
-              roles: <String>[],
             )
             .then(
               (Either<ApiException, List<User>> value) => value.fold(

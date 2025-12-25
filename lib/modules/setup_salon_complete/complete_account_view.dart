@@ -99,12 +99,14 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
                                     try {
                                       await OneSignalService.logoutUser();
                                     } catch (_) {}
+                                    if (context.mounted) {
+                                      await appRouter.replaceAll(
+                                        <PageRouteInfo<dynamic>>[
+                                          const LoginRoute(),
+                                        ],
+                                      );
+                                    } else {}
                                   }
-                                  if (!context.mounted) return;
-                                  await appRouter.pushAndPopUntil(
-                                    const LoginRoute(),
-                                    predicate: (Route<dynamic> r) => false,
-                                  );
                                 },
                                 child: Text(LocaleKeys.sign_out.tr()),
                               ),

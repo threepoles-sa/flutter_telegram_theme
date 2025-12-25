@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:expansion_tile_group/expansion_tile_group.dart';
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gradient_borders/gradient_borders.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -9,11 +10,11 @@ import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/widgets/animated_hours_indicator.dart';
+import 'package:salon_template/widgets/field_container.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-import 'package:salon_template/widgets/role_chips.dart';
 
 /// A card widget for displaying and editing specialist working hours.
 /// Uses a similar UI pattern to ReservationCard with gradient borders.
@@ -22,6 +23,7 @@ class SpecialistWorkingHoursCard extends StatefulWidget {
   final User specialist;
   final List<WeekDay> weekDays;
   final List<WeekDay> salonWeekDays;
+  final List<WeekDay>? excludedSalonShifts;
   final String timeFormat;
   final bool isExpanded;
   final Function()? onExpansionChanged;
@@ -31,6 +33,9 @@ class SpecialistWorkingHoursCard extends StatefulWidget {
   final Function(int dayIndex, int periodIndex)? onRemovePeriod;
   final Function(int dayIndex, int periodIndex, DateTime time, bool isFrom)?
   onTimeChanged;
+  final Function(List<String> shiftIds)? onReturnExcludedShifts;
+  final Function(int dayIndex)? onResetDayToSalonDefaults;
+  final Function(int dayIndex, List<String> shiftIds)? onExcludeSalonShifts;
   final bool isLoading;
   final bool isFunctionAccessible;
 
@@ -49,6 +54,7 @@ class SpecialistWorkingHoursCard extends StatefulWidget {
     required this.weekDays,
     required this.salonWeekDays,
     required this.timeFormat,
+    this.excludedSalonShifts,
     this.isExpanded = false,
     this.onExpansionChanged,
     this.onResetToSalonDefaults,
@@ -56,6 +62,9 @@ class SpecialistWorkingHoursCard extends StatefulWidget {
     this.onAddPeriod,
     this.onRemovePeriod,
     this.onTimeChanged,
+    this.onReturnExcludedShifts,
+    this.onResetDayToSalonDefaults,
+    this.onExcludeSalonShifts,
     this.isLoading = false,
     this.isFunctionAccessible = true,
     this.hasChangesFromSalon,
@@ -83,6 +92,11 @@ class _SpecialistWorkingHoursCardState
     _controller = ExpansibleController();
     _isExpanded = widget.isExpanded;
   }
+
+  // Track expansion state for each day so rebuilds don't collapse tiles
+  final Map<int, bool> _dayExpanded = <int, bool>{};
+  // Locally track excluded salon shift ids per day to show them immediately
+  final Map<int, Set<String>> _locallyExcluded = <int, Set<String>>{};
 
   @override
   void didUpdateWidget(covariant SpecialistWorkingHoursCard oldWidget) {
@@ -176,7 +190,7 @@ class _SpecialistWorkingHoursCardState
           controller: _controller,
           tilePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          initiallyExpanded: widget.isExpanded,
+          initiallyExpanded: _isExpanded,
           onExpansionChanged: (bool expanded) {
             _isExpanded = expanded;
             // Only notify parent if this was a user-initiated change
@@ -194,7 +208,7 @@ class _SpecialistWorkingHoursCardState
             const Divider(color: kWhiteColor200, height: 1),
             const SizedBox(height: 12),
 
-            // Week days list
+            // Week days list (includes excluded salon shifts rendered inline)
             _buildWeekDaysList(context, textTheme),
           ],
         ),
@@ -207,6 +221,7 @@ class _SpecialistWorkingHoursCardState
     ThemeData theme,
     TextTheme textTheme,
   ) => Row(
+    spacing: 12,
     children: <Widget>[
       // Specialist avatar with status indicator
       Stack(
@@ -218,6 +233,7 @@ class _SpecialistWorkingHoursCardState
                 ? kPersonPlaceholder.image
                 : CachedNetworkImageProvider(widget.specialist.imgUrl!),
           ),
+
           // Status indicator
           Positioned(
             bottom: 0,
@@ -235,24 +251,13 @@ class _SpecialistWorkingHoursCardState
           ),
         ],
       ),
-      const SizedBox(width: 12),
 
       // Specialist info
       Expanded(
-        child: Column(
-          spacing: 2,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              widget.specialist.name,
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-            
-            RoleChips(roles: widget.specialist.roles),
-          ],
+        child: Text(
+          widget.specialist.name,
+          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+          overflow: TextOverflow.ellipsis,
         ),
       ),
 
@@ -265,35 +270,112 @@ class _SpecialistWorkingHoursCardState
     ],
   );
 
-  Widget _buildWeekDaysList(BuildContext context, TextTheme textTheme) =>
-      ExpansionTileGroup(
-        toggleType: ToggleType.expandOnlyCurrent,
-        spaceBetweenItem: 8,
-        children: widget.weekDays.map((WeekDay weekDay) {
-          final int dayIndex = widget.weekDays.indexOf(weekDay);
-          final bool hasError =
-              (widget.crossedErrors?.contains(weekDay.name) ?? false) ||
-              (widget.startTimeErrors?.contains(weekDay.name) ?? false) ||
-              (widget.equalTimesErrors?.contains(weekDay.name) ?? false);
+  Widget _buildWeekDaysList(
+    BuildContext context,
+    TextTheme textTheme,
+  ) => ExpansionTileGroup(
+    toggleType: ToggleType.expandOnlyCurrent,
+    spaceBetweenItem: 8,
+    children: widget.weekDays.map((WeekDay weekDay) {
+      final int dayIndex = widget.weekDays.indexOf(weekDay);
+      final bool hasError =
+          (widget.crossedErrors?.contains(weekDay.name) ?? false) ||
+          (widget.startTimeErrors?.contains(weekDay.name) ?? false) ||
+          (widget.equalTimesErrors?.contains(weekDay.name) ?? false);
 
-          return ExpansionTileOutlined(
-            initiallyExpanded: false,
-            expendedBorderColor: hasError ? kRedColor : kPrimaryColor,
-            collapsedBorderColor: hasError ? kRedColor : kWhiteColor200,
-            expandedCrossAxisAlignment: CrossAxisAlignment.start,
-            expandedAlignment: context.isRtl
-                ? Alignment.centerRight
-                : Alignment.centerLeft,
-            title: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      int? findPeriodIndexInDay(Period period) {
+        // Prefer matching by ID when possible.
+        if (period.id != null && period.id!.isNotEmpty) {
+          final int byId = weekDay.periods.indexWhere(
+            (Period p) => p.id == period.id,
+          );
+          if (byId != -1) {
+            return byId;
+          }
+        }
+
+        // Fallback: match by time window (best-effort for new periods without IDs).
+        final int byTime = weekDay.periods.indexWhere(
+          (Period p) =>
+              p.from.hour == period.from.hour &&
+              p.from.minute == period.from.minute &&
+              p.to.hour == period.to.hour &&
+              p.to.minute == period.to.minute,
+        );
+        return byTime == -1 ? null : byTime;
+      }
+
+      // Determine if this specific day has changes compared to salon defaults
+      bool dayHasChanges = false;
+      if (widget.salonWeekDays.length > dayIndex) {
+        final WeekDay salonDay = widget.salonWeekDays[dayIndex];
+        if (weekDay.isOpen != salonDay.isOpen) {
+          dayHasChanges = true;
+        } else if (weekDay.periods.length != salonDay.periods.length) {
+          dayHasChanges = true;
+        } else {
+          for (int pi = 0; pi < weekDay.periods.length; pi++) {
+            final Period p = weekDay.periods[pi];
+            final Period s = salonDay.periods[pi];
+            if (p.from.hour != s.from.hour ||
+                p.from.minute != s.from.minute ||
+                p.to.hour != s.to.hour ||
+                p.to.minute != s.to.minute) {
+              dayHasChanges = true;
+              break;
+            }
+          }
+        }
+      }
+
+      final bool disableActions =
+          widget.isLoading || !widget.isFunctionAccessible;
+
+      return ExpansionTileOutlined(
+        initiallyExpanded: _dayExpanded[dayIndex] ?? false,
+        onExpansionChanged: (bool expanded) {
+          // store expansion state without forcing a parent rebuild
+          _dayExpanded[dayIndex] = expanded;
+        },
+        expendedBorderColor: hasError ? kRedColor : kPrimaryColor,
+        collapsedBorderColor: hasError ? kRedColor : kWhiteColor200,
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        expandedAlignment: context.isRtl
+            ? Alignment.centerRight
+            : Alignment.centerLeft,
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            // Day name and hours preview
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: _buildDayTitle(weekDay, textTheme),
+              ),
+            ),
+
+            // Day status switch
+            Row(
+              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                // Day name and hours preview
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: _buildDayTitle(weekDay, textTheme),
+                // Day reset button (visible only when this day has custom changes)
+                if (dayHasChanges)
+                  IconButton(
+                    tooltip: LocaleKeys.reset.tr(),
+                    onPressed: widget.isLoading || !widget.isFunctionAccessible
+                        ? null
+                        : () {
+                            setState(() {
+                              _locallyExcluded.remove(dayIndex);
+                            });
+                            widget.onResetDayToSalonDefaults?.call(dayIndex);
+                          },
+                    icon: const FaIcon(
+                      FontAwesomeIcons.clockRotateLeft,
+                      size: 18,
+                      color: kPrimaryColor,
+                    ),
                   ),
-                ),
 
                 // Day status switch
                 Switch(
@@ -307,33 +389,114 @@ class _SpecialistWorkingHoursCardState
                 ),
               ],
             ),
-            children: <Widget>[
-              // Periods list
-              ...weekDay.periods.asMap().entries.map((
-                MapEntry<int, Period> entry,
-              ) {
-                final int periodIndex = entry.key;
-                final Period period = entry.value;
-                final String periodKey = '${dayIndex}_$periodIndex';
-                final bool hasPeriodError =
-                    widget.periodErrors?.contains(periodKey) ?? false;
+          ],
+        ),
+        children: <Widget>[
+          // Periods list
+          // Combine specialist periods with any excluded salon shifts for the same day
+          ...() {
+            final List<Period> specialistPeriodsRaw = weekDay.periods;
+            final Set<String> localExcludedIds =
+                _locallyExcluded[dayIndex] ?? <String>{};
+            final List<Period> specialistPeriods = specialistPeriodsRaw
+                .where(
+                  (Period p) =>
+                      !(p.id != null && localExcludedIds.contains(p.id)),
+                )
+                .toList();
+            // excluded salon shifts for this day are intentionally ignored
+            // in the specialist view to reduce UI clutter.
+            // If the specialist has replaced a salon period with a custom period
+            // customUserShift, do not show the original salon period
+            // alongside the overridden custom period. We intentionally hide
+            // excluded salon periods in the specialist view to reduce clutter.
 
-                return _buildPeriodRow(
-                  context,
-                  textTheme,
-                  dayIndex,
-                  periodIndex,
-                  period,
-                  hasPeriodError,
-                );
-              }),
+            // Build combined list, but deduplicate by period id or time window.
+            final Map<String, Map<String, dynamic>> deduped =
+                <String, Map<String, dynamic>>{};
 
-              // Add period button
-              GestureDetector(
+            void addRow(Period p, bool excluded, int origIdx) {
+              final String key = p.id != null && p.id!.isNotEmpty
+                  ? p.id!
+                  : '${p.from.hour}:${p.from.minute}-${p.to.hour}:${p.to.minute}';
+
+              final Map<String, dynamic>? existing = deduped[key];
+              if (existing == null) {
+                deduped[key] = <String, dynamic>{
+                  'period': p,
+                  'isExcluded': excluded,
+                  'origIndex': origIdx,
+                };
+              } else {
+                // If existing is excluded but new one is not, prefer non-excluded (specialist)
+                if (existing['isExcluded'] == true && excluded == false) {
+                  deduped[key] = <String, dynamic>{
+                    'period': p,
+                    'isExcluded': excluded,
+                    'origIndex': origIdx,
+                  };
+                }
+              }
+            }
+
+            for (int i = 0; i < specialistPeriods.length; i++) {
+              addRow(specialistPeriods[i], false, i);
+            }
+
+            // Do not render excluded salon periods in the specialist view.
+            // Excluded periods are salon defaults that were explicitly excluded
+            // for this specialist; hiding them reduces UI clutter.
+
+            final List<Map<String, dynamic>> rows = deduped.values.toList();
+
+            int minutesOfDay(DateTime t) => t.hour * 60 + t.minute;
+
+            rows.sort((Map<String, dynamic> a, Map<String, dynamic> b) {
+              final Period pa = a['period'] as Period;
+              final Period pb = b['period'] as Period;
+              final int c = minutesOfDay(
+                pa.from,
+              ).compareTo(minutesOfDay(pb.from));
+              if (c != 0) return c;
+              return minutesOfDay(pa.to).compareTo(minutesOfDay(pb.to));
+            });
+
+            return rows.asMap().entries.map((
+              MapEntry<int, Map<String, dynamic>> entry,
+            ) {
+              final int combinedIndex = entry.key;
+              final Period period = entry.value['period'] as Period;
+              final bool isExcluded = entry.value['isExcluded'] as bool;
+
+              final int? indexInDay = isExcluded
+                  ? null
+                  : findPeriodIndexInDay(period);
+              final int effectiveIndex =
+                  indexInDay ?? (isExcluded ? 0 : combinedIndex);
+
+              final String periodKey = '${dayIndex}_$effectiveIndex';
+              final bool hasPeriodError =
+                  widget.periodErrors?.contains(periodKey) ?? false;
+
+              return _buildPeriodRow(
+                context,
+                textTheme,
+                dayIndex,
+                effectiveIndex,
+                period,
+                hasPeriodError,
+                isExcluded: isExcluded,
+              );
+            }).toList();
+          }(),
+
+          if (weekDay.isOpen && widget.onAddPeriod != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: widget.isLoading || !widget.isFunctionAccessible
-                    ? null
-                    : () => widget.onAddPeriod?.call(dayIndex),
+                onTap: () =>
+                    disableActions ? null : widget.onAddPeriod?.call(dayIndex),
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: RichText(
@@ -350,44 +513,53 @@ class _SpecialistWorkingHoursCardState
                   ),
                 ),
               ),
-            ],
-          );
-        }).toList(),
-      );
-
-  Widget _buildDayTitle(WeekDay weekDay, TextTheme textTheme) {
-    if (weekDay.isOpen && weekDay.periods.isEmpty) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          const SizedBox(height: 16),
-          Text(weekDay.name.tr().capitalizeFirst, style: textTheme.titleMedium),
-          const SizedBox(height: 16),
+            ),
         ],
       );
-    }
+    }).toList(),
+  );
+
+  Widget _buildDayTitle(WeekDay weekDay, TextTheme textTheme) {
+    final Widget statusLine = weekDay.isOpen
+        ? (weekDay.periods.isEmpty
+              ? const SizedBox.shrink()
+              : () {
+                  final List<Period> sorted = List<Period>.from(
+                    weekDay.periods,
+                  );
+                  int minutesOfDay(DateTime t) => t.hour * 60 + t.minute;
+                  sorted.sort((Period a, Period b) {
+                    final int c = minutesOfDay(
+                      a.from,
+                    ).compareTo(minutesOfDay(b.from));
+                    if (c != 0) return c;
+                    return minutesOfDay(a.to).compareTo(minutesOfDay(b.to));
+                  });
+
+                  return Text(
+                    sorted
+                        .map(
+                          (Period e) =>
+                              '${e.from.formatDateToTime(timeFormat: widget.timeFormat)} - ${e.to.formatDateToTime(timeFormat: widget.timeFormat)}',
+                        )
+                        .join(' . '),
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: kDarkWhiteColor400,
+                    ),
+                  );
+                }())
+        : Text(
+            LocaleKeys.closed.tr(),
+            style: textTheme.bodyLarge?.copyWith(color: kRedColor),
+          );
 
     return Column(
+      spacing: 8,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(weekDay.name.tr().capitalizeFirst, style: textTheme.titleMedium),
-        const SizedBox(height: 8),
-        weekDay.isOpen
-            ? Text(
-                weekDay.periods
-                    .map(
-                      (Period e) =>
-                          '${e.from.formatDateToTime(timeFormat: widget.timeFormat)} - ${e.to.formatDateToTime(timeFormat: widget.timeFormat)}',
-                    )
-                    .join(' . '),
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodyLarge?.copyWith(color: kDarkWhiteColor400),
-              )
-            : Text(
-                LocaleKeys.closed.tr(),
-                style: textTheme.bodyLarge?.copyWith(color: kRedColor),
-              ),
+        statusLine,
       ],
     );
   }
@@ -398,129 +570,147 @@ class _SpecialistWorkingHoursCardState
     int dayIndex,
     int periodIndex,
     Period period,
-    bool hasError,
-  ) => Container(
-    margin: const EdgeInsets.only(bottom: 12),
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      border: Border.all(color: hasError ? kRedColor : kTransparent, width: 1),
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: <Widget>[
-        // From time
-        Expanded(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.isLoading || !widget.isFunctionAccessible
-                ? null
-                : () async {
-                    final DateTime? pickedTime =
-                        await DateTimeHelper.timeDialogPicker(
-                          context: context,
-                          title: LocaleKeys.purchase_time.tr(),
-                          initialTime: period.from,
+    bool hasError, {
+    bool isExcluded = false,
+  }) {
+    final bool isShiftCustom = period.type?.isCustomUserShift ?? false;
+
+    final bool disabled = isExcluded;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: hasError ? kRedColor : kTransparent,
+          width: 1,
+        ),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        spacing: 8,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          // From time
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap:
+                  disabled || widget.isLoading || !widget.isFunctionAccessible
+                  ? null
+                  : () async {
+                      final DateTime? pickedTime =
+                          await DateTimeHelper.timeDialogPicker(
+                            context: context,
+                            title: LocaleKeys.purchase_time.tr(),
+                            initialTime: period.from,
+                          );
+                      if (pickedTime != null) {
+                        widget.onTimeChanged?.call(
+                          dayIndex,
+                          periodIndex,
+                          pickedTime,
+                          true,
                         );
-                    if (pickedTime != null) {
-                      widget.onTimeChanged?.call(
-                        dayIndex,
-                        periodIndex,
-                        pickedTime,
-                        true,
-                      );
-                    }
-                  },
-            child: _FieldContainer(
-              isFrom: true,
-              text: period.from.formatDateToTime(timeFormat: widget.timeFormat),
+                      }
+                    },
+              child: FieldContainer(
+                isFrom: true,
+                isDisabled: disabled,
+                text: period.from.formatDateToTime(
+                  timeFormat: widget.timeFormat,
+                ),
+                time: period.from,
+              ),
             ),
           ),
-        ),
 
-        // To time
-        Expanded(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.isLoading || !widget.isFunctionAccessible
-                ? null
-                : () async {
-                    final DateTime? pickedTime =
-                        await DateTimeHelper.timeDialogPicker(
-                          context: context,
-                          title: LocaleKeys.purchase_time.tr(),
-                          initialTime: period.to,
+          // To time
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.isLoading || !widget.isFunctionAccessible
+                  ? null
+                  : () async {
+                      final DateTime? pickedTime =
+                          await DateTimeHelper.timeDialogPicker(
+                            context: context,
+                            title: LocaleKeys.purchase_time.tr(),
+                            initialTime: period.to,
+                          );
+                      if (pickedTime != null) {
+                        widget.onTimeChanged?.call(
+                          dayIndex,
+                          periodIndex,
+                          pickedTime,
+                          false,
                         );
-                    if (pickedTime != null) {
-                      widget.onTimeChanged?.call(
-                        dayIndex,
-                        periodIndex,
-                        pickedTime,
-                        false,
-                      );
-                    }
-                  },
-            child: _FieldContainer(
-              isFrom: false,
-              text: period.to.formatDateToTime(timeFormat: widget.timeFormat),
+                      }
+                    },
+              child: FieldContainer(
+                isFrom: false,
+                isDisabled: disabled,
+                text: period.to.formatDateToTime(timeFormat: widget.timeFormat),
+                time: period.to,
+              ),
             ),
           ),
-        ),
 
-        // Remove period button
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.isLoading || !widget.isFunctionAccessible
-              ? null
-              : () => widget.onRemovePeriod?.call(dayIndex, periodIndex),
-          child: const Icon(Icons.delete_outlined, color: kRedColor),
-        ),
-      ],
-    ),
-  );
-}
+          // Remove period button / return for excluded
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: InkWell(
+              onTap: widget.isLoading || !widget.isFunctionAccessible
+                  ? null
+                  : () {
+                      if (isExcluded) {
+                        if (period.id != null) {
+                          setState(() {
+                            _locallyExcluded[dayIndex]?.remove(period.id);
+                            if (_locallyExcluded[dayIndex]?.isEmpty ?? true) {
+                              _locallyExcluded.remove(dayIndex);
+                            }
+                          });
+                          widget.onReturnExcludedShifts?.call(<String>[
+                            period.id!,
+                          ]);
+                        }
+                      } else {
+                        // custom user shifts: remove normally
+                        if (isShiftCustom) {
+                          widget.onRemovePeriod?.call(dayIndex, periodIndex);
+                          return;
+                        }
 
-class _FieldContainer extends StatelessWidget {
-  final bool isFrom;
-  final String text;
+                        // salon shift: mark excluded locally so it appears immediately
+                        if (period.id != null) {
+                          setState(() {
+                            _locallyExcluded.putIfAbsent(
+                              dayIndex,
+                              () => <String>{},
+                            );
+                            _locallyExcluded[dayIndex]!.add(period.id!);
+                          });
 
-  const _FieldContainer({required this.isFrom, required this.text});
-
-  @override
-  Widget build(BuildContext context) => Column(
-    spacing: 8,
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      // Title
-      Text(
-        isFrom ? LocaleKeys.from.tr() : LocaleKeys.to.tr(),
-        style: context.textTheme.titleSmall?.copyWith(
-          color: kDarkWhiteColor500,
-          fontWeight: FontWeight.w400,
-        ),
-      ),
-
-      // Time value
-      Container(
-        decoration: kInputDecoration,
-        height: 50,
-        margin: const EdgeInsetsDirectional.only(
-          end: 8.0,
-          top: 0.0,
-          bottom: 16.0,
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        alignment: AlignmentDirectional.centerStart,
-        child: Text(
-          text,
-          style: context.textTheme.titleSmall?.copyWith(
-            color: kBlackColor900,
-            fontWeight: FontWeight.w400,
+                          // notify parent to exclude this salon shift (by id)
+                          widget.onExcludeSalonShifts?.call(dayIndex, <String>[
+                            period.id!,
+                          ]);
+                        }
+                      }
+                    },
+              child: FaIcon(
+                isExcluded
+                    ? FontAwesomeIcons.arrowRotateLeft
+                    : FontAwesomeIcons.trashCan,
+                color: isExcluded ? kPrimaryColor : kRedColor,
+                size: 20,
+              ),
+            ),
           ),
-        ),
+        ],
       ),
-    ],
-  );
+    );
+  }
 }

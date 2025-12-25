@@ -4,18 +4,21 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
+import 'package:gradient_borders/gradient_borders.dart';
 import 'package:lottie/lottie.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/extensions/build_context_x.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
-import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 
 class SpecialistWorkingHoursCard extends StatefulWidget {
   final String specialistId;
@@ -200,243 +203,514 @@ class _SpecialistWorkingHoursCardState extends State<SpecialistWorkingHoursCard>
     });
   }
 
+  void _removeOrExcludePeriod({
+    required BuildContext context,
+    required Period period,
+    required int dayIndex,
+    required int periodIndex,
+    required String keyId,
+  }) {
+    final OpeningHoursCubit cubit = context.read<OpeningHoursCubit>();
+    final bool isShiftCustom =
+        period.type == PeriodType.customUserShift ||
+        period.type?.isCustomUserShift == true;
+
+    // Salon shift => exclude by id (matches opening-hours module behavior).
+    if (!isShiftCustom && period.id != null && period.id!.isNotEmpty) {
+      cubit.excludeSalonShifts(widget.specialistId, <String>[period.id!]);
+    } else {
+      cubit.removeSpecialistPeriod(widget.specialistId, dayIndex, periodIndex);
+    }
+
+    // Clean up the animation key after removal.
+    _periodKeys.remove(keyId);
+  }
+
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    const BorderRadius radius = BorderRadius.all(Radius.circular(kRadius));
 
-    return BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
-      buildWhen: (OpeningHoursState previous, OpeningHoursState current) =>
-          previous.specialistWeekDays[widget.specialistId] !=
-              current.specialistWeekDays[widget.specialistId] ||
-          previous.weekDays != current.weekDays ||
-          previous.specialistCrossedErrors[widget.specialistId] !=
-              current.specialistCrossedErrors[widget.specialistId] ||
-          previous.specialistStartTimeErrors[widget.specialistId] !=
-              current.specialistStartTimeErrors[widget.specialistId] ||
-          previous.specialistEqualTimesErrors[widget.specialistId] !=
-              current.specialistEqualTimesErrors[widget.specialistId] ||
-          previous.specialistPeriodErrors[widget.specialistId] !=
-              current.specialistPeriodErrors[widget.specialistId],
-      builder: (BuildContext context, OpeningHoursState state) {
-        final List<WeekDay> specialistWeekDays =
-            state.specialistWeekDays[widget.specialistId] ?? state.weekDays;
-        final bool isWorkingNow = _isWorkingNow(specialistWeekDays);
-        final bool hasCustomPeriods = _hasWorkingHoursChanges(
-          specialistWeekDays,
-          state.weekDays,
-        );
+    return BlocListener<OpeningHoursCubit, OpeningHoursState>(
+      listenWhen: (OpeningHoursState previous, OpeningHoursState current) =>
+          previous.pendingForceUpdateData == null &&
+          current.pendingForceUpdateData != null,
+      listener: (BuildContext context, OpeningHoursState state) {
+        final dynamic pending = state.pendingForceUpdateData;
+        if (pending == null) {
+          return;
+        }
 
-        // Validation errors
-        final List<String> crossedErrors =
-            state.specialistCrossedErrors[widget.specialistId] ?? <String>[];
-        final List<String> startTimeErrors =
-            state.specialistStartTimeErrors[widget.specialistId] ?? <String>[];
-        final List<String> equalTimesErrors =
-            state.specialistEqualTimesErrors[widget.specialistId] ?? <String>[];
-        final Set<String> periodErrors =
-            state.specialistPeriodErrors[widget.specialistId] ?? <String>{};
+        final String? specialistId = pending.specialistId as String?;
+        if (specialistId != null && specialistId == widget.specialistId) {
+          _showForceUpdateConfirmationDialog(context, specialistId);
+        }
+      },
+      child: BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
+        buildWhen: (OpeningHoursState previous, OpeningHoursState current) =>
+            previous.specialistWeekDays[widget.specialistId] !=
+                current.specialistWeekDays[widget.specialistId] ||
+            previous.weekDays != current.weekDays ||
+            previous.isLoadingSpecialists != current.isLoadingSpecialists ||
+            previous.isLoadingSalon != current.isLoadingSalon ||
+            previous.requestStatus != current.requestStatus ||
+            previous.specialistCrossedErrors[widget.specialistId] !=
+                current.specialistCrossedErrors[widget.specialistId] ||
+            previous.specialistStartTimeErrors[widget.specialistId] !=
+                current.specialistStartTimeErrors[widget.specialistId] ||
+            previous.specialistEqualTimesErrors[widget.specialistId] !=
+                current.specialistEqualTimesErrors[widget.specialistId] ||
+            previous.specialistPeriodErrors[widget.specialistId] !=
+                current.specialistPeriodErrors[widget.specialistId],
+        builder: (BuildContext context, OpeningHoursState state) {
+          final bool isLoadingData =
+              state.isLoadingSpecialists || state.isLoadingSalon;
+          final List<WeekDay> specialistWeekDays =
+              state.specialistWeekDays[widget.specialistId] ?? state.weekDays;
+          final bool isWorkingNow = _isWorkingNow(specialistWeekDays);
+          final bool hasCustomPeriods = _hasWorkingHoursChanges(
+            specialistWeekDays,
+            state.weekDays,
+          );
 
-        return InfoCard(
-          bodyPadding: EdgeInsets.zero,
-          titlePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          title: InkWell(
-            onTap: _toggleExpansion,
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    LocaleKeys.working_hours.tr(),
-                    style: textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
+          final bool disableActions =
+              widget.isReadOnly ||
+              state.requestStatus.isLoading ||
+              isLoadingData;
+
+          // Match opening-hours module visual cue: different border when customized.
+          final List<Color> borderColors = hasCustomPeriods
+              ? (_isExpanded
+                    ? <Color>[kPrimaryColor, kPrimaryColor200]
+                    : <Color>[kPrimaryColor200, kPrimaryColor200])
+              : <Color>[kWhiteColor200, kWhiteColor200];
+
+          final Color? backgroundColor = hasCustomPeriods
+              ? kWhiteColor
+              : kWhiteColor100;
+
+          // Validation errors
+          final List<String> crossedErrors =
+              state.specialistCrossedErrors[widget.specialistId] ?? <String>[];
+          final List<String> startTimeErrors =
+              state.specialistStartTimeErrors[widget.specialistId] ??
+              <String>[];
+          final List<String> equalTimesErrors =
+              state.specialistEqualTimesErrors[widget.specialistId] ??
+              <String>[];
+          final Set<String> periodErrors =
+              state.specialistPeriodErrors[widget.specialistId] ?? <String>{};
+
+          return Skeletonizer(
+            enabled: isLoadingData,
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(
+                color: backgroundColor,
+                border: GradientBoxBorder(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: borderColors,
                   ),
+                  width: hasCustomPeriods ? 1.5 : 1,
                 ),
-
-                // Working indicator (animated)
-                AnimatedContainer(
-                  duration: kAnimationDuration,
-                  curve: Curves.easeInOut,
-                  padding: const EdgeInsets.symmetric(
+                borderRadius: radius,
+              ),
+              child: ClipRRect(
+                borderRadius: radius,
+                child: InfoCard(
+                  bodyPadding: EdgeInsets.zero,
+                  titlePadding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 6,
                   ),
-                  decoration: BoxDecoration(
-                    color: isWorkingNow
-                        ? kGreenColor.withValues(alpha: 0.1)
-                        : kWhiteColor300,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: isWorkingNow ? kGreenColor : kGrayColor500,
-                      width: 1,
+                  title: InkWell(
+                    onTap: _toggleExpansion,
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Skeleton.keep(
+                            child: Text(
+                              LocaleKeys.working_hours.tr(),
+                              style: textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const Gap(8),
+
+                        // Working indicator (animated)
+                        Skeleton.shade(
+                          child: AnimatedContainer(
+                            duration: kAnimationDuration,
+                            curve: Curves.easeInOut,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isWorkingNow
+                                  ? kGreenColor.withValues(alpha: 0.1)
+                                  : kWhiteColor300,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: isWorkingNow
+                                    ? kGreenColor
+                                    : kGrayColor500,
+                                width: 1,
+                              ),
+                            ),
+                            child: Row(
+                              spacing: 8,
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                // Animated dot
+                                AnimatedContainer(
+                                  duration: kAnimationDuration,
+                                  curve: Curves.easeInOut,
+                                  width: 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(
+                                    color: isWorkingNow
+                                        ? kGreenColor
+                                        : kGrayColor500,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+
+                                // Animated text color / style change
+                                AnimatedDefaultTextStyle(
+                                  duration: kAnimationDuration,
+                                  curve: Curves.easeInOut,
+                                  style:
+                                      textTheme.bodySmall?.copyWith(
+                                        color: isWorkingNow
+                                            ? kGreenColor
+                                            : kGrayColor500,
+                                        fontWeight: FontWeight.w600,
+                                      ) ??
+                                      const TextStyle(),
+                                  child: Text(
+                                    isWorkingNow
+                                        ? LocaleKeys.working_now.tr()
+                                        : LocaleKeys.not_working.tr(),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        // Expand/Collapse button
+                        Skeleton.keep(
+                          child: IconButton(
+                            icon: AnimatedRotation(
+                              turns: _isExpanded ? 0 : 0.5,
+                              duration: kAnimationDuration,
+                              child: const Icon(Icons.expand_more),
+                            ),
+                            color: colorScheme.primary,
+                            onPressed: _toggleExpansion,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  child: Row(
-                    spacing: 8,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      // Animated dot
-                      AnimatedContainer(
-                        duration: kAnimationDuration,
-                        curve: Curves.easeInOut,
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: isWorkingNow ? kGreenColor : kGrayColor500,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-
-                      // Animated text color / style change
-                      AnimatedDefaultTextStyle(
-                        duration: kAnimationDuration,
-                        curve: Curves.easeInOut,
-                        style:
-                            textTheme.bodySmall?.copyWith(
-                              color: isWorkingNow ? kGreenColor : kGrayColor500,
-                              fontWeight: FontWeight.w600,
-                            ) ??
-                            const TextStyle(),
-                        child: Text(
-                          isWorkingNow
-                              ? LocaleKeys.working_now.tr()
-                              : LocaleKeys.not_working.tr(),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // Expand/Collapse button
-                IconButton(
-                  icon: AnimatedRotation(
-                    turns: _isExpanded ? 0 : 0.5,
-                    duration: kAnimationDuration,
-                    child: const Icon(Icons.expand_more),
-                  ),
-                  color: colorScheme.primary,
-                  onPressed: _toggleExpansion,
-                ),
-              ],
-            ),
-          ),
-          body: SizeTransition(
-            sizeFactor: _expandAnimation,
-            axisAlignment: -1.0,
-
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  // Working hours list
-                  ...specialistWeekDays.asMap().entries.map(
-                    (MapEntry<int, WeekDay> entry) => _buildDayCard(
-                      context,
-                      entry.key,
-                      entry.value,
-                      textTheme,
-                      colorScheme,
-                      crossedErrors: crossedErrors,
-                      startTimeErrors: startTimeErrors,
-                      equalTimesErrors: equalTimesErrors,
-                      periodErrors: periodErrors,
-                    ),
-                  ),
-                  // Action buttons row (at the end)
-                  if (!widget.isReadOnly && hasCustomPeriods)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Row(
+                  body: SizeTransition(
+                    sizeFactor: _expandAnimation,
+                    axisAlignment: -1.0,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          // Reset button
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () {
-                                context
-                                    .read<OpeningHoursCubit>()
-                                    .resetSpecialistToSalonDefaults(
-                                      widget.specialistId,
-                                    );
-                              },
+                          // Working hours list (show shimmer placeholders while loading data)
+                          if (isLoadingData)
+                            ..._buildWorkingHoursShimmer(
+                              context: context,
+                              textTheme: textTheme,
+                              colorScheme: colorScheme,
+                            )
+                          else
+                            ...specialistWeekDays.asMap().entries.map(
+                              (MapEntry<int, WeekDay> entry) => _buildDayCard(
+                                context,
+                                entry.key,
+                                entry.value,
+                                state.weekDays,
+                                textTheme,
+                                colorScheme,
+                                disableActions: disableActions,
+                                crossedErrors: crossedErrors,
+                                startTimeErrors: startTimeErrors,
+                                equalTimesErrors: equalTimesErrors,
+                                periodErrors: periodErrors,
+                              ),
+                            ),
+                          // Action buttons row (at the end)
+                          if (!widget.isReadOnly && hasCustomPeriods)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
                               child: Row(
-                                spacing: 8,
-                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: <Widget>[
-                                  const Icon(Icons.refresh, size: 18),
-                                  Flexible(
-                                    child: AutoSizeText(
-                                      LocaleKeys.reset_to_salon_defaults.tr(),
-                                      minFontSize: 12,
-                                      softWrap: true,
-                                      wrapWords: false,
+                                  // Reset button
+                                  Expanded(
+                                    child: OutlinedButton(
+                                      onPressed: disableActions
+                                          ? null
+                                          : () {
+                                              context
+                                                  .read<OpeningHoursCubit>()
+                                                  .resetSpecialistToSalonDefaults(
+                                                    widget.specialistId,
+                                                  );
+                                            },
+                                      child: Row(
+                                        spacing: 8,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: <Widget>[
+                                          const Icon(Icons.refresh, size: 18),
+                                          Flexible(
+                                            child: AutoSizeText(
+                                              LocaleKeys.reset_to_salon_defaults
+                                                  .tr(),
+                                              minFontSize: 12,
+                                              softWrap: true,
+                                              wrapWords: false,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  const Gap(12),
+                                  // Save button
+                                  Expanded(
+                                    child: IndicatorButton(
+                                      isLoading: state.requestStatus.isLoading,
+                                      isEnabled: !disableActions,
+                                      text: LocaleKeys.save.tr(),
+                                      onLoadingText: LocaleKeys.saving_changes
+                                          .tr(),
+                                      onPressed: () async {
+                                        final Either<String, void> result =
+                                            await context
+                                                .read<OpeningHoursCubit>()
+                                                .saveSpecialistWorkingHours(
+                                                  widget.specialistId,
+                                                );
+                                        if (!context.mounted) {
+                                          return;
+                                        }
+                                        result.fold(
+                                          (String error) {
+                                            final OpeningHoursCubit cubit =
+                                                context
+                                                    .read<OpeningHoursCubit>();
+                                            final dynamic pending = cubit
+                                                .state
+                                                .pendingForceUpdateData;
+                                            final String? pendingSpecialistId =
+                                                pending?.specialistId
+                                                    as String?;
+
+                                            // If a force-update dialog was triggered for this
+                                            // specialist, don't show the generic error snackbar
+                                            if (pending == null ||
+                                                pendingSpecialistId == null ||
+                                                pendingSpecialistId !=
+                                                    widget.specialistId) {
+                                              context.showErrorSnackBar(
+                                                message: error,
+                                              );
+                                            }
+                                          },
+                                          (_) {
+                                            context.showSuccessSnackBar(
+                                              message: LocaleKeys.changes_saved
+                                                  .tr(),
+                                            );
+                                          },
+                                        );
+                                      },
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                          ),
-                          const Gap(12),
-                          // Save button
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: state.requestStatus.isLoading
-                                  ? null
-                                  : () async {
-                                      final Either<String, void> result =
-                                          await context
-                                              .read<OpeningHoursCubit>()
-                                              .saveSpecialistWorkingHours(
-                                                widget.specialistId,
-                                              );
-                                      if (!context.mounted) {
-                                        return;
-                                      }
-                                      result.fold(
-                                        (String error) {
-                                          context.showErrorSnackBar(
-                                            message: error,
-                                          );
-                                        },
-                                        (_) {
-                                          context.showSuccessSnackBar(
-                                            message: LocaleKeys.changes_saved
-                                                .tr(),
-                                          );
-                                        },
-                                      );
-                                    },
-                              icon: state.requestStatus == RequestStatus.loading
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : const Icon(Icons.save, size: 18),
-                              label: Text(LocaleKeys.save.tr()),
-                            ),
-                          ),
                         ],
                       ),
                     ),
-                ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// Shows a confirmation bottom sheet when specialist shift exceeds salon boundaries.
+  void _showForceUpdateConfirmationDialog(
+    BuildContext context,
+    String specialistId,
+  ) => CustomBottomSheet.show(
+    context,
+    isDismissible: false,
+    enableDrag: false,
+    title: LocaleKeys.specialist_shift_exceeds_salon_boundary.tr(),
+    height: 400,
+    widget: (BuildContext sheetContext) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Column(
+        spacing: 24,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Center(
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: kYellow.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.access_time_rounded,
+                size: 48,
+                color: kYellow,
               ),
             ),
           ),
-        );
-      },
-    );
-  }
+          Text(
+            LocaleKeys.update_salon_shift_question.tr(),
+            style: context.textTheme.bodyLarge,
+            textAlign: TextAlign.center,
+          ),
+          const Spacer(),
+          SafeArea(
+            top: false,
+            child: Row(
+              spacing: 16,
+              children: <Widget>[
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      context.read<OpeningHoursCubit>().cancelForceUpdate();
+                      Navigator.of(sheetContext).pop();
+                    },
+                    style: kElevatedOutlinedButtonTheme,
+                    child: Text(LocaleKeys.cancel.tr()),
+                  ),
+                ),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      Navigator.of(sheetContext).pop();
+                      final Either<String, void> result = await context
+                          .read<OpeningHoursCubit>()
+                          .retryForceUpdateWorkingHours(specialistId);
+
+                      result.fold(
+                        (String error) {
+                          if (context.mounted) {
+                            context.showErrorSnackBar(message: error);
+                          }
+                        },
+                        (_) {
+                          if (context.mounted) {
+                            context.showSuccessSnackBar(
+                              message: LocaleKeys
+                                  .specialist_hours_updated_successfully
+                                  .tr(),
+                            );
+                          }
+                        },
+                      );
+                    },
+                    child: Text(
+                      LocaleKeys.update_salon_shift.tr(),
+                      softWrap: true,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  // Keep the placeholder lightweight and consistent with the real layout.
+  List<Widget> _buildWorkingHoursShimmer({
+    required BuildContext context,
+    required TextTheme textTheme,
+    required ColorScheme colorScheme,
+  }) => List<Widget>.generate(
+    7,
+    (int index) => Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          spacing: 12,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Text(
+                  LocaleKeys.day.tr(),
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+                const Switch(value: true, onChanged: null),
+              ],
+            ),
+            Text(
+              '08:00 - 12:00 . 13:00 - 17:00',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.bodyMedium?.copyWith(color: kDarkWhiteColor500),
+            ),
+            _buildPeriodRow(
+              context,
+              index,
+              0,
+              Period(
+                id: '0',
+                from: DateTime(2020, 1, 1, 8, 0),
+                to: DateTime(2020, 1, 1, 12, 0),
+              ),
+              GlobalKey<_AnimatedPeriodItemState>(),
+              '${index}_0',
+              textTheme,
+              colorScheme,
+              disableActions: true,
+              hasError: false,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 
   Widget _buildDayCard(
     BuildContext context,
     int dayIndex,
     WeekDay day,
+    List<WeekDay> salonWeekDays,
     TextTheme textTheme,
     ColorScheme colorScheme, {
+    bool disableActions = false,
     List<String> crossedErrors = const <String>[],
     List<String> startTimeErrors = const <String>[],
     List<String> equalTimesErrors = const <String>[],
@@ -444,8 +718,39 @@ class _SpecialistWorkingHoursCardState extends State<SpecialistWorkingHoursCard>
   }) {
     final bool hasPeriods = day.periods.isNotEmpty;
 
+    final bool hasDayError =
+        crossedErrors.contains(day.name) ||
+        startTimeErrors.contains(day.name) ||
+        equalTimesErrors.contains(day.name);
+
+    bool dayHasChanges = false;
+    if (salonWeekDays.length > dayIndex) {
+      final WeekDay salonDay = salonWeekDays[dayIndex];
+      if (day.isOpen != salonDay.isOpen) {
+        dayHasChanges = true;
+      } else if (day.periods.length != salonDay.periods.length) {
+        dayHasChanges = true;
+      } else {
+        for (int pi = 0; pi < day.periods.length; pi++) {
+          final Period p = day.periods[pi];
+          final Period s = salonDay.periods[pi];
+          if (p.from.hour != s.from.hour ||
+              p.from.minute != s.from.minute ||
+              p.to.hour != s.to.hour ||
+              p.to.minute != s.to.minute) {
+            dayHasChanges = true;
+            break;
+          }
+        }
+      }
+    }
+
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: hasDayError ? kRedColor : kTransparent),
+        borderRadius: BorderRadius.circular(kRadius),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -458,27 +763,54 @@ class _SpecialistWorkingHoursCardState extends State<SpecialistWorkingHoursCard>
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                Text(
-                  day.name.tr(),
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: day.isOpen ? colorScheme.onSurface : kGrayColor500,
+                Skeleton.keep(
+                  child: Text(
+                    day.name.tr(),
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: day.isOpen ? colorScheme.onSurface : kGrayColor500,
+                    ),
                   ),
                 ),
-                !widget.isReadOnly
-                    ? Switch(
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    if (!widget.isReadOnly && dayHasChanges)
+                      IconButton(
+                        tooltip: LocaleKeys.reset.tr(),
+                        onPressed: disableActions
+                            ? null
+                            : () {
+                                context
+                                    .read<OpeningHoursCubit>()
+                                    .resetSpecialistDayToSalonDefaults(
+                                      widget.specialistId,
+                                      dayIndex,
+                                    );
+                              },
+                        icon: const Icon(
+                          Icons.history,
+                          size: 30,
+                          color: kPrimaryColor,
+                        ),
+                      ),
+                    if (!widget.isReadOnly)
+                      Switch(
                         value: day.isOpen,
-                        onChanged: (bool value) {
-                          context
-                              .read<OpeningHoursCubit>()
-                              .changeSpecialistDayStatus(
-                                widget.specialistId,
-                                dayIndex,
-                                value,
-                              );
-                        },
+                        onChanged: disableActions
+                            ? null
+                            : (bool value) {
+                                context
+                                    .read<OpeningHoursCubit>()
+                                    .changeSpecialistDayStatus(
+                                      widget.specialistId,
+                                      dayIndex,
+                                      value,
+                                    );
+                              },
                       )
-                    : Icon(
+                    else
+                      Icon(
                         day.isOpen && hasPeriods
                             ? Icons.check_circle
                             : Icons.cancel,
@@ -487,6 +819,8 @@ class _SpecialistWorkingHoursCardState extends State<SpecialistWorkingHoursCard>
                             : kGrayColor500,
                         size: 20,
                       ),
+                  ],
+                ),
               ],
             ),
 
@@ -514,13 +848,13 @@ class _SpecialistWorkingHoursCardState extends State<SpecialistWorkingHoursCard>
                     key: ValueKey<String>(keyId),
                     animationKey: periodKey,
                     onRemove: () {
-                      context.read<OpeningHoursCubit>().removeSpecialistPeriod(
-                        widget.specialistId,
-                        dayIndex,
-                        entry.key,
+                      _removeOrExcludePeriod(
+                        context: context,
+                        period: entry.value,
+                        dayIndex: dayIndex,
+                        periodIndex: entry.key,
+                        keyId: keyId,
                       );
-                      // Clean up the key after removal
-                      _periodKeys.remove(keyId);
                     },
                     child: _buildPeriodRow(
                       context,
@@ -528,8 +862,10 @@ class _SpecialistWorkingHoursCardState extends State<SpecialistWorkingHoursCard>
                       entry.key,
                       entry.value,
                       periodKey,
+                      keyId,
                       textTheme,
                       colorScheme,
+                      disableActions: disableActions,
                       hasError: hasPeriodError,
                     ),
                   );
@@ -542,12 +878,14 @@ class _SpecialistWorkingHoursCardState extends State<SpecialistWorkingHoursCard>
                 style: ElevatedButton.styleFrom(
                   minimumSize: const Size(40, 36),
                 ),
-                onPressed: () {
-                  context.read<OpeningHoursCubit>().addSpecialistPeriod(
-                    widget.specialistId,
-                    dayIndex,
-                  );
-                },
+                onPressed: disableActions
+                    ? null
+                    : () {
+                        context.read<OpeningHoursCubit>().addSpecialistPeriod(
+                          widget.specialistId,
+                          dayIndex,
+                        );
+                      },
                 child: const Icon(Icons.add, size: 18),
                 // label: Text(LocaleKeys.add_work_hours.tr()),
               ),
@@ -573,8 +911,10 @@ class _SpecialistWorkingHoursCardState extends State<SpecialistWorkingHoursCard>
     int periodIndex,
     Period period,
     GlobalKey<_AnimatedPeriodItemState> animationKey,
+    String keyId,
     TextTheme textTheme,
     ColorScheme colorScheme, {
+    bool disableActions = false,
     bool hasError = false,
   }) => Container(
     margin: const EdgeInsets.only(bottom: 8),
@@ -605,6 +945,9 @@ class _SpecialistWorkingHoursCardState extends State<SpecialistWorkingHoursCard>
                   LocaleKeys.from.tr(),
                   period.from,
                   () async {
+                    if (disableActions) {
+                      return;
+                    }
                     final DateTime? pickedTime =
                         await DateTimeHelper.timeDialogPicker(
                           context: context,
@@ -640,6 +983,9 @@ class _SpecialistWorkingHoursCardState extends State<SpecialistWorkingHoursCard>
                   LocaleKeys.to.tr(),
                   period.to,
                   () async {
+                    if (disableActions) {
+                      return;
+                    }
                     final DateTime? pickedTime =
                         await DateTimeHelper.timeDialogPicker(
                           context: context,
@@ -673,10 +1019,12 @@ class _SpecialistWorkingHoursCardState extends State<SpecialistWorkingHoursCard>
                 state.animateRemove();
               } else {
                 // Fallback: directly remove if animation state not available
-                context.read<OpeningHoursCubit>().removeSpecialistPeriod(
-                  widget.specialistId,
-                  dayIndex,
-                  periodIndex,
+                _removeOrExcludePeriod(
+                  context: context,
+                  period: period,
+                  dayIndex: dayIndex,
+                  periodIndex: periodIndex,
+                  keyId: keyId,
                 );
               }
             },

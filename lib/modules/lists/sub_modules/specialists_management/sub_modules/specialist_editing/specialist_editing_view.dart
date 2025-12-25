@@ -26,6 +26,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/cubit/specialist_editing_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/widgets/role_selection_section.dart';
@@ -274,6 +275,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
         appBar: isSetupFlow
             ? null
             : AppBar(
+                leading: NavigationHelper.buildBackButton(context),
                 title: Text(
                   widget.isEditing
                       ? LocaleKeys.edit_team_member_info.tr()
@@ -1001,7 +1003,10 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                           ),
 
                           // 8- Role selection (only shown if user has manageTeamRoles permission)
-                          RoleSelectionSection(itemPadding: itemPadding),
+                          RoleSelectionSection(
+                            itemPadding: itemPadding,
+                            openManageDirect: isSetupFlow,
+                          ),
                         ],
                       ),
                     ),

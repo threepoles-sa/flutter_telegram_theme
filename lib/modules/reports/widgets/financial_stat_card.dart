@@ -98,6 +98,7 @@ class _FinancialStatCardState extends State<FinancialStatCard>
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Row(
+                  spacing: 16,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
                     Flexible(

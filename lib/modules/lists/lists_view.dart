@@ -26,9 +26,9 @@ import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_
 import 'package:salon_template/modules/lists/sub_modules/invitation/presentation/ui/widgets/invitation_content.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
+import 'package:salon_template/widgets/role_chips.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
@@ -37,7 +37,6 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
-import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -199,10 +198,6 @@ class ListsView extends StatelessWidget {
               builder: (BuildContext context, ListsState state) {
                 final User user = state.user;
                 final Salon salon = state.salon;
-                final List<UserRole> userRoles = user.roles;
-                final UserRole? userRole = userRoles.isNotEmpty
-                    ? userRoles.first
-                    : null;
                 final SubscriptionRecord? subscriptionRecord =
                     salon.subscription;
 
@@ -218,70 +213,29 @@ class ListsView extends StatelessWidget {
                         horizontal: 16,
                         vertical: 8,
                       ),
-                      image: CachedNetworkImageProvider(user.imgUrl ?? ''),
+                      image: user.imgUrl.isBlank
+                          ? kPersonPlaceholder.image
+                          : CachedNetworkImageProvider(user.imgUrl ?? ''),
                       title: Expanded(
-                        child: Row(
-                          spacing: 8,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Expanded(
-                              child: Text(
-                                user.name,
-                                softWrap: true,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-
-                            // User role
-                            // Role display — reactive if AvailableRolesCubit is registered
-                            BlocBuilder<
-                              AvailableRolesCubit,
-                              AvailableRolesState
-                            >(
-                              builder:
-                                  (BuildContext ctx, AvailableRolesState st) {
-                                    final UserRole? roleDef = ctx
-                                        .read<AvailableRolesCubit>()
-                                        .getRoleByName(userRole?.value ?? '');
-                                    return Row(
-                                      spacing: 4,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: <Widget>[
-                                        Icon(
-                                          roleDef?.icon ?? userRole?.icon,
-                                          size: 16,
-                                          color: theme.primaryColor,
-                                        ),
-                                        Text(
-                                          roleDef?.name != null
-                                              ? roleDef!.name.tr()
-                                              : (userRole?.value ==
-                                                        'super-admin'
-                                                    ? LocaleKeys.owner.tr()
-                                                    : (userRole?.name.tr() ??
-                                                          '')),
-                                          style: textTheme.bodyMedium?.copyWith(
-                                            fontWeight: FontWeight.w500,
-                                            color: kDarkWhiteColor400,
-                                          ),
-                                        ),
-                                      ],
-                                    );
-                                  },
-                            ),
-                          ],
+                        child: Text(
+                          user.name,
+                          softWrap: true,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
-                      subTitle1: Text(
-                        (user.fullPhoneNumber).formatPhoneNumber,
-                        textDirection: TextDirection.ltr,
+                      subTitle1: Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          (user.fullPhoneNumber).formatPhoneNumber,
+                          textDirection: TextDirection.ltr,
+                        ),
                       ),
                       subTitle2: Column(
+                        spacing: 6,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           subscriptionRecord != null &&
@@ -298,6 +252,9 @@ class ListsView extends StatelessWidget {
                               : kEmptyWidget,
 
                           Text('${LocaleKeys.salon.tr()}: ${salon.name}'),
+                          // User role
+                          // Role display — reactive if AvailableRolesCubit is registered
+                          RoleChips(roles: user.roles),
                         ],
                       ),
                     ),
@@ -796,22 +753,28 @@ class ListsView extends StatelessWidget {
                                                         OnInitialized
                                                       >();
                                                 }
-                                                await appServices
-                                                    .signOut(
-                                                      isLogoutPermanently:
-                                                          !isSwitchUserEnable,
-                                                    )
-                                                    .then(
-                                                      (value) async =>
-                                                          isSwitchUserEnable
-                                                          ? await appRouter
-                                                                .replaceNamed(
-                                                                  '/${DeepLinks.switchAccount}',
-                                                                )
-                                                          : await appRouter.replace(
-                                                              const LoginRoute(),
-                                                            ),
+                                                final bool shouldSwitchUser =
+                                                    isSwitchUserEnable;
+                                                try {
+                                                  await appServices.signOut(
+                                                    isLogoutPermanently:
+                                                        !shouldSwitchUser,
+                                                  );
+                                                } finally {
+                                                  if (shouldSwitchUser) {
+                                                    await appRouter.replaceAll(<
+                                                      PageRouteInfo<dynamic>
+                                                    >[
+                                                      const SwitchAccountRoute(),
+                                                    ]);
+                                                  } else {
+                                                    await appRouter.replaceAll(
+                                                      <PageRouteInfo<dynamic>>[
+                                                        const LoginRoute(),
+                                                      ],
                                                     );
+                                                  }
+                                                }
                                               },
                                               child: Text(
                                                 LocaleKeys.sign_out.tr(),

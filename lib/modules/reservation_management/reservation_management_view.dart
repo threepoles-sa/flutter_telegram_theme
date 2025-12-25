@@ -879,71 +879,93 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
         );
 
       case ReservationViewMode.month:
-        return GestureDetector(
-          key: const ValueKey('month_view_gesture_detector'),
-          onScaleStart: (ScaleStartDetails details) {
-            _previousScale = 1.0;
-          },
-          onScaleUpdate: (ScaleUpdateDetails details) {
-            // Zoom in to three-days view (pinch out)
-            if (details.scale > _previousScale && details.scale > 1.3) {
-              _previousScale = 1.0;
-              context.read<ReservationManagementCubit>().setViewMode(
-                ReservationViewMode.threeDays,
-              );
+        return PopScope(
+          canPop: false,
+          onPopInvoked: (bool didPop) {
+            if (didPop) {
+              return;
             }
+            context.read<ReservationManagementCubit>().setViewMode(
+              ReservationViewMode.list,
+            );
           },
-          onScaleEnd: (ScaleEndDetails details) {
-            _previousScale = 1.0;
+          child: GestureDetector(
+            key: const ValueKey('month_view_gesture_detector'),
+            onScaleStart: (ScaleStartDetails details) {
+              _previousScale = 1.0;
+            },
+            onScaleUpdate: (ScaleUpdateDetails details) {
+              // Zoom in to three-days view (pinch out)
+              if (details.scale > _previousScale && details.scale > 1.3) {
+                _previousScale = 1.0;
+                context.read<ReservationManagementCubit>().setViewMode(
+                  ReservationViewMode.threeDays,
+                );
+              }
+            },
+            onScaleEnd: (ScaleEndDetails details) {
+              _previousScale = 1.0;
+            },
+            child: Column(
+              key: const ValueKey('month_view'),
+              children: <Widget>[
+                if (state.isLegendVisible && showLegendPref)
+                  ReservationCalendarLegend(
+                    onDismiss: () => _dismissLegend(userPreferences),
+                  ),
+                Expanded(
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: (ScrollNotification notification) => true,
+                    child: ReservationCalendarView(
+                      reservations: state.reservations.data,
+                      specialists: state.specialists,
+                      initialPage: state.monthPageIndex,
+                      onPageChanged: (int index) => context
+                          .read<ReservationManagementCubit>()
+                          .setMonthPageIndex(index),
+                      onDayTap: onDayTap,
+                      onTimeLongPress: _showCreateReservationConfirmation,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+
+      case ReservationViewMode.threeDays:
+        return PopScope(
+          canPop: false,
+          onPopInvoked: (bool didPop) {
+            if (didPop) {
+              return;
+            }
+            context.read<ReservationManagementCubit>().setViewMode(
+              ReservationViewMode.list,
+            );
           },
           child: Column(
-            key: const ValueKey('month_view'),
+            key: const ValueKey('three_days_view'),
             children: <Widget>[
               if (state.isLegendVisible && showLegendPref)
                 ReservationCalendarLegend(
                   onDismiss: () => _dismissLegend(userPreferences),
                 ),
               Expanded(
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: (ScrollNotification notification) => true,
-                  child: ReservationCalendarView(
-                    reservations: state.reservations.data,
-                    specialists: state.specialists,
-                    initialPage: state.monthPageIndex,
-                    onPageChanged: (int index) => context
-                        .read<ReservationManagementCubit>()
-                        .setMonthPageIndex(index),
-                    onDayTap: onDayTap,
-                    onTimeLongPress: _showCreateReservationConfirmation,
-                  ),
+                child: ReservationThreeDaysView(
+                  reservations: state.reservations.data,
+                  specialists: state.specialists,
+                  initialPage: state.threeDaysPageIndex,
+                  onPageChanged: (int index) => context
+                      .read<ReservationManagementCubit>()
+                      .setThreeDaysPageIndex(index),
+                  onDayTap: onDayTap,
+                  isExpanded: state.isTimelineExpanded,
+                  onTimeLongPress: _showCreateReservationConfirmation,
                 ),
               ),
             ],
           ),
-        );
-
-      case ReservationViewMode.threeDays:
-        return Column(
-          key: const ValueKey('three_days_view'),
-          children: <Widget>[
-            if (state.isLegendVisible && showLegendPref)
-              ReservationCalendarLegend(
-                onDismiss: () => _dismissLegend(userPreferences),
-              ),
-            Expanded(
-              child: ReservationThreeDaysView(
-                reservations: state.reservations.data,
-                specialists: state.specialists,
-                initialPage: state.threeDaysPageIndex,
-                onPageChanged: (int index) => context
-                    .read<ReservationManagementCubit>()
-                    .setThreeDaysPageIndex(index),
-                onDayTap: onDayTap,
-                isExpanded: state.isTimelineExpanded,
-                onTimeLongPress: _showCreateReservationConfirmation,
-              ),
-            ),
-          ],
         );
     }
   }

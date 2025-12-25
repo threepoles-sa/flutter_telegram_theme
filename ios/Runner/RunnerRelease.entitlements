@@ -6,6 +6,7 @@
 	<string>development</string>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
+		<string>applinks:my.shareek.app</string>
 		<string>applinks:shareek.app</string>
 	</array>
 	<key>com.apple.security.application-groups</key>
