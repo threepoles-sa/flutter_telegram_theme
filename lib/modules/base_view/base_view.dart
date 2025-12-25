@@ -186,6 +186,11 @@ class BaseView extends StatelessWidget {
                   return;
                 }
 
+                if(result is Map<String, dynamic> &&
+                    result['suppressExitConfirmation'] == true) {
+                  return;
+                }
+
                 CustomBottomSheet.show(
                   context,
                   title: LocaleKeys.exit_app.tr(),

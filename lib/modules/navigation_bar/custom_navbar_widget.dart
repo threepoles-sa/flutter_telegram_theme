@@ -19,6 +19,7 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
 
 class CustomSalonNavBarWidget extends StatefulWidget {
   final TabsRouter pageController;
@@ -154,9 +155,14 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
 
               // If the current index is the same as the selected index, then go back to the root if there is a child.
               onItemSelected: (int index) {
+                logger.i(
+                  'NavBar: onItemSelected called with index: $index, currentIndex: $_currentIndex',
+                );
                 if (index == _currentIndex) {
-                  if (widget.pageController.canPop()) {
-                    appRouter.maybePopTop();
+                  if (widget.pageController.canPop(ignoreParentRoutes: true)) {
+                    appRouter.maybePopTop(<String, bool>{
+                      'suppressExitConfirmation': true,
+                    });
                   }
                 } else {
                   _updateIndex(index);
