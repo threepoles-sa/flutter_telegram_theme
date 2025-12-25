@@ -96,6 +96,15 @@ class OpeningHoursState extends Equatable {
   >
   shiftsToReplace;
 
+  /// Map of specialist ID to shift IDs to toggle active status for.
+  /// Used when we need to close/open existing custom shifts (PeriodType.customUserShift)
+  /// without creating REPLACE operations against salon shifts.
+  final Map<
+    String,
+    List<({int dayIndex, List<String> shiftIds, bool isActive})>
+  >
+  shiftsToToggle;
+
   /// Pending force update data for specialist working hours when 409 error occurs
   final _PendingForceUpdateData? pendingForceUpdateData;
 
@@ -143,6 +152,11 @@ class OpeningHoursState extends Equatable {
               bool isOpen,
             })
           >
+        >{},
+    this.shiftsToToggle =
+        const <
+          String,
+          List<({int dayIndex, List<String> shiftIds, bool isActive})>
         >{},
     this.pendingForceUpdateData,
     this.pendingSalonForceUpdateData,
@@ -192,6 +206,8 @@ class OpeningHoursState extends Equatable {
       >
     >?
     shiftsToReplace,
+    Map<String, List<({int dayIndex, List<String> shiftIds, bool isActive})>>?
+    shiftsToToggle,
     _PendingForceUpdateData? pendingForceUpdateData,
     bool clearPendingForceUpdateData = false,
     _PendingSalonForceUpdateData? pendingSalonForceUpdateData,
@@ -236,6 +252,7 @@ class OpeningHoursState extends Equatable {
     shiftsToReturn: shiftsToReturn ?? this.shiftsToReturn,
     shiftsToExclude: shiftsToExclude ?? this.shiftsToExclude,
     shiftsToReplace: shiftsToReplace ?? this.shiftsToReplace,
+    shiftsToToggle: shiftsToToggle ?? this.shiftsToToggle,
     pendingForceUpdateData: clearPendingForceUpdateData
         ? null
         : pendingForceUpdateData ?? this.pendingForceUpdateData,
@@ -420,6 +437,9 @@ class OpeningHoursState extends Equatable {
     failedSubmissions,
     excludedSalonShifts,
     shiftsToReturn,
+    shiftsToExclude,
+    shiftsToReplace,
+    shiftsToToggle,
     pendingForceUpdateData,
     pendingSalonForceUpdateData,
   ];

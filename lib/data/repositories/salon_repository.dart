@@ -671,7 +671,8 @@ class SalonRepository extends AbstractRepository {
   ///   "start_time": "2025-12-20 13:00:00",
   ///   "end_time": "2025-12-20 19:00:00"
   /// }
-  Future<Either<ApiException, void>> replaceSpecialistWorkingHours({
+  Future<Either<ApiException, Map<String, dynamic>>>
+  replaceSpecialistWorkingHours({
     required String userId,
     required String excludedShiftId,
     required List<Period> customShifts,
@@ -693,7 +694,7 @@ class SalonRepository extends AbstractRepository {
 
       // customShifts is required and must be non-empty
       if (customShifts.isEmpty) {
-        return Left<ApiException, void>(
+        return Left<ApiException, Map<String, dynamic>>(
           UnknownException(
             message: 'customShifts must be provided and non-empty',
             url: endpoint,
@@ -715,17 +716,65 @@ class SalonRepository extends AbstractRepository {
         }
       }
 
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(endpoint: endpoint, body: FormData.fromMap(body))
+          .then((value) => value.data ?? <String, dynamic>{});
+
+      final Map<String, dynamic> data = response['data'] is Map
+          ? Map<String, dynamic>.from(response['data'])
+          : <String, dynamic>{};
+
+      return Right<ApiException, Map<String, dynamic>>(data);
+    } on ApiException catch (error) {
+      return Left<ApiException, Map<String, dynamic>>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while replacing specialist working hours',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, Map<String, dynamic>>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Toggle shift active status.
+  ///
+  /// - [shiftIds] is the list of shift IDs to be toggled.
+  /// - [isActive] is the new active status.
+  Future<Either<ApiException, void>> toggleShiftsActiveStatus(
+    List<String> shiftIds,
+    bool isActive, {
+    bool forceUpdate = false,
+  }) async {
+    final String endpoint = Endpoints.shifts;
+    try {
+      // Build form-style fields expected by the backend like:
+      // shifts[0][id]: 1
+      // shifts[0][is_active]: 1
+      final Map<String, dynamic> formBody = <String, dynamic>{
+        'force_update': forceUpdate ? 1 : 0,
+      };
+      int shiftIndex = 0;
+      for (final String shiftId in shiftIds) {
+        final String prefix = 'shifts[$shiftIndex]';
+        formBody['$prefix[id]'] = shiftId;
+        formBody['$prefix[is_active]'] = isActive ? 1 : 0;
+        shiftIndex++;
+      }
+
       await apiBaseHelper.post(
         endpoint: endpoint,
-        body: FormData.fromMap(body),
+        queryParameters: <String, dynamic>{'_method': 'PATCH'},
+        body: FormData.fromMap(formBody),
       );
-
       return const Right<ApiException, void>(null);
     } on ApiException catch (error) {
       return Left<ApiException, void>(error);
     } catch (error, stackTrace) {
       logger.e(
-        'Error while replacing specialist working hours',
+        'Error while toggling shifts active status',
         error: error,
         stackTrace: stackTrace,
       );

@@ -1162,52 +1162,55 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
 
                     // Add new period (only for admin)
                     if (isUserAdmin)
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          if (state.requestStatus.isLoading) {
-                            return;
-                          }
-                          if (!isFunctionActionAccessible(context)) {
-                            return;
-                          }
-                          _eventSender?.addEvent(
-                            AnalyticsEvent(
-                              _eventTags.settingsChanged,
-                              properties: <String, dynamic>{
-                                'item_type': 'opening_hours',
-                                'action': 'add_period',
-                                'day_index': weekDayIndex,
-                                'periods_count': weekDay.periods.length,
-                              },
-                            ),
-                          );
-                          final String? errorMessage = context
-                              .read<OpeningHoursCubit>()
-                              .addPeriod(weekDayIndex);
-
-                          if (errorMessage != null) {
-                            CustomSnackBar.warning(
-                              context,
-                              message: errorMessage,
-                              clearOldSnack: true,
-                            );
-                          }
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: RichText(
-                            text: TextSpan(
-                              style: textTheme.titleMedium?.copyWith(
-                                color: kPrimaryColor,
-                                fontWeight: FontWeight.w400,
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            if (state.requestStatus.isLoading) {
+                              return;
+                            }
+                            if (!isFunctionActionAccessible(context)) {
+                              return;
+                            }
+                            _eventSender?.addEvent(
+                              AnalyticsEvent(
+                                _eventTags.settingsChanged,
+                                properties: <String, dynamic>{
+                                  'item_type': 'opening_hours',
+                                  'action': 'add_period',
+                                  'day_index': weekDayIndex,
+                                  'periods_count': weekDay.periods.length,
+                                },
                               ),
-                              children: <InlineSpan>[
-                                const WidgetSpan(child: Icon(Icons.add)),
-                                TextSpan(
-                                  text: ' ${LocaleKeys.add_work_hours.tr()}',
+                            );
+                            final String? errorMessage = context
+                                .read<OpeningHoursCubit>()
+                                .addPeriod(weekDayIndex);
+
+                            if (errorMessage != null) {
+                              CustomSnackBar.warning(
+                                context,
+                                message: errorMessage,
+                                clearOldSnack: true,
+                              );
+                            }
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: RichText(
+                              text: TextSpan(
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: kPrimaryColor,
+                                  fontWeight: FontWeight.w400,
                                 ),
-                              ],
+                                children: <InlineSpan>[
+                                  const WidgetSpan(child: Icon(Icons.add)),
+                                  TextSpan(
+                                    text: ' ${LocaleKeys.add_work_hours.tr()}',
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),

@@ -630,7 +630,8 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           state.resetSpecialistIds.contains(specialistId) ||
           (state.shiftsToReplace[specialistId]?.isNotEmpty ?? false) ||
           (state.shiftsToExclude[specialistId]?.isNotEmpty ?? false) ||
-          (state.shiftsToReturn[specialistId]?.isNotEmpty ?? false)) {
+          (state.shiftsToReturn[specialistId]?.isNotEmpty ?? false) ||
+          (state.shiftsToToggle[specialistId]?.isNotEmpty ?? false)) {
         specialistsHaveChanges = true;
         break;
       }
@@ -789,13 +790,21 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           continue;
         }
 
-        // Include if: (1) it's a retry and this specialist failed, OR (2) it's not a retry and there are changes
+        final bool hasPendingOps =
+            (state.shiftsToReplace[specialistId]?.isNotEmpty ?? false) ||
+            (state.shiftsToExclude[specialistId]?.isNotEmpty ?? false) ||
+            (state.shiftsToReturn[specialistId]?.isNotEmpty ?? false) ||
+            (state.shiftsToToggle[specialistId]?.isNotEmpty ?? false);
+
+        // Include if: (1) it's a retry and this specialist failed, OR
+        // (2) it's not a retry and there are changes, pending ops, or a reset.
         final bool shouldInclude = isRetry
             ? state.failedSubmissions.contains(specialistId)
             : (_hasWorkingHoursChanges(
                     currentDays,
                     originalDays ?? <WeekDay>[],
                   ) ||
+                  hasPendingOps ||
                   state.resetSpecialistIds.contains(specialistId));
 
         if (shouldInclude) {
@@ -2325,68 +2334,6 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         );
       }
 
-      // If the user toggled the whole day's open/closed status compared
-      // to the original, we must also treat that as an update for any
-      // existing custom user shifts (so their `is_active` will be patched)
-      // and as a replace for salon shifts (to flip salon shift active flag
-      // for this specialist). This ensures toggling day status queues the
-      // correct update/replace operations for submitForm rather than
-      // sending immediate requests.
-      if (originalWeekDays != null) {
-        final WeekDay? originalDay = originalWeekDays
-            .cast<WeekDay?>()
-            .firstWhere(
-              (WeekDay? d) => d?.index == currentDay.index,
-              orElse: () => null,
-            );
-        if (originalDay != null && originalDay.isOpen != currentDay.isOpen) {
-          // For any existing custom user shifts, schedule an update (PATCH)
-          final List<Period> customUpdates = <Period>[];
-          for (final Period p in currentDay.periods) {
-            if (p.type == PeriodType.customUserShift &&
-                p.id != null &&
-                p.id!.isNotEmpty) {
-              customUpdates.add(
-                _normalizePeriodToWeekDay(p, weekDay: currentDay).copyWith(
-                  userId: specialistId,
-                  type: PeriodType.customUserShift,
-                ),
-              );
-              updatedCustomShiftIds.add(p.id!);
-            }
-          }
-          if (customUpdates.isNotEmpty) {
-            periodsToUpdate.add(
-              currentDay.copyWith(userId: specialistId, periods: customUpdates),
-            );
-          }
-
-          // For salon shifts present in the specialist view, schedule replaces
-          // so the salon shift active flag is toggled for this specialist.
-          for (final Period p in currentDay.periods) {
-            if ((p.type == PeriodType.salonShift || p.type == null) &&
-                p.id != null &&
-                p.id!.isNotEmpty) {
-              periodsToReplace.add((
-                dayIndex: dayIndex,
-                excludedShiftId: p.id!,
-                customShifts: <Period>[
-                  _normalizePeriodToWeekDay(
-                    p.copyWith(
-                      userId: specialistId,
-                      type: PeriodType.customUserShift,
-                    ),
-                    weekDay: currentDay,
-                  ),
-                ],
-                isOpen: currentDay.isOpen,
-              ));
-              replacedSalonPeriodIds.add(p.id!);
-            }
-          }
-        }
-      }
-
       // NOTE: Do not auto-detect excluded salon periods here.
       // Exclusion must be explicit: only include IDs that the user marked
       // for return/exclusion (tracked in `state.shiftsToReturn`). We'll
@@ -2436,7 +2383,8 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     final bool hasPendingOps =
         (state.shiftsToReplace[specialistId]?.isNotEmpty ?? false) ||
         (state.shiftsToExclude[specialistId]?.isNotEmpty ?? false) ||
-        (state.shiftsToReturn[specialistId]?.isNotEmpty ?? false);
+        (state.shiftsToReturn[specialistId]?.isNotEmpty ?? false) ||
+        (state.shiftsToToggle[specialistId]?.isNotEmpty ?? false);
 
     if (!hasChanges &&
         !hasPendingOps &&
@@ -2568,11 +2516,19 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           <Future<Either<ApiException, void>>>[];
 
       // Delete custom shifts (type: customUserShift)
-      if (changes.idsToDeleteCustom.isNotEmpty) {
+      // Avoid deleting any IDs that are also scheduled to be returned
+      // (in `state.shiftsToReturn`) to prevent duplicate requests.
+      final List<String> shiftsMarkedForReturn =
+          state.shiftsToReturn[specialistId] ?? <String>[];
+      final List<String> idsToDeleteFiltered = changes.idsToDeleteCustom
+          .where((String id) => !shiftsMarkedForReturn.contains(id))
+          .toList();
+
+      if (idsToDeleteFiltered.isNotEmpty) {
         operations.add(
           _salonRepository.deleteSpecialistWorkingHours(
             specialistId,
-            changes.idsToDeleteCustom,
+            idsToDeleteFiltered,
           ),
         );
       }
@@ -2814,6 +2770,41 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         }
       }
 
+      // // Toggle existing custom shifts (with IDs) when closing/opening a day.
+      // // These are queued by `changeSpecialistDayStatus` and must not be handled
+      // // via replace against salon shift IDs.
+      // final List<({int dayIndex, List<String> shiftIds, bool isActive})>?
+      // pendingToggles = state.shiftsToToggle[specialistId];
+      // if (pendingToggles != null && pendingToggles.isNotEmpty) {
+      //   final Map<bool, Set<String>> idsByStatus = <bool, Set<String>>{};
+      //   for (final ({int dayIndex, List<String> shiftIds, bool isActive}) e
+      //       in pendingToggles) {
+      //     final Set<String> bucket = idsByStatus.putIfAbsent(
+      //       e.isActive,
+      //       () => <String>{},
+      //     );
+      //     bucket.addAll(e.shiftIds);
+      //   }
+
+      //   for (final MapEntry<bool, Set<String>> entry in idsByStatus.entries) {
+      //     if (entry.value.isEmpty) {
+      //       continue;
+      //     }
+      //     final Either<ApiException, void> toggleResult = await _salonRepository
+      //         .toggleShiftsActiveStatus(entry.value.toList(), entry.key);
+      //     if (toggleResult.isLeft()) {
+      //       final String errorMsg = toggleResult.fold(
+      //         (ApiException l) => l.message,
+      //         (r) => '',
+      //       );
+      //       if (!skipStatusEmit) {
+      //         emit(state.copyWith(requestStatus: RequestStatus.failure));
+      //       }
+      //       return Left<String, void>(errorMsg);
+      //     }
+      //   }
+      // }
+
       // Wait for delete/exclude operations
       if (operations.isNotEmpty) {
         final List<Either<ApiException, void>> results = await Future.wait(
@@ -2852,6 +2843,18 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           Map<String, List<String>>.from(state.shiftsToReturn);
       updatedShiftsToReturn.remove(specialistId);
 
+      // Remove from shiftsToToggle since it's been saved
+      final Map<
+        String,
+        List<({int dayIndex, List<String> shiftIds, bool isActive})>
+      >
+      updatedShiftsToToggle =
+          Map<
+            String,
+            List<({int dayIndex, List<String> shiftIds, bool isActive})>
+          >.from(state.shiftsToToggle);
+      updatedShiftsToToggle.remove(specialistId);
+
       // Clear any errors for this specialist
       final Map<String, List<String>> updatedCrossedErrors =
           Map<String, List<String>>.from(state.specialistCrossedErrors);
@@ -2878,6 +2881,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
             specialistPeriodErrors: updatedPeriodErrors,
             resetSpecialistIds: updatedResetIds,
             shiftsToReturn: updatedShiftsToReturn,
+            shiftsToToggle: updatedShiftsToToggle,
           ),
         );
       } else {
@@ -2891,6 +2895,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
             specialistPeriodErrors: updatedPeriodErrors,
             resetSpecialistIds: updatedResetIds,
             shiftsToReturn: updatedShiftsToReturn,
+            shiftsToToggle: updatedShiftsToToggle,
           ),
         );
       }
@@ -2966,6 +2971,15 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           ? salonDay.periods[i]
           : null;
 
+      // If this is an existing custom shift with an ID, do NOT send a replace
+      // using a salon shift id. We'll toggle the existing custom shift instead.
+      if (specPeriod != null &&
+          (specPeriod.type?.isCustomUserShift ?? false) &&
+          specPeriod.id != null &&
+          specPeriod.id!.isNotEmpty) {
+        continue;
+      }
+
       // Determine the salon shift id (prefer explicit salonPeriod.id, then specPeriod.id)
       String? salonShiftId;
       if (salonPeriod != null &&
@@ -3001,6 +3015,47 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           isOpen: isOpen,
         ));
       }
+    }
+
+    // Collect custom shift IDs to toggle (existing custom shifts only).
+    final Set<String> idsToToggle = <String>{};
+    for (final Period p in currentDay.periods) {
+      if ((p.type?.isCustomUserShift ?? false) &&
+          p.id != null &&
+          p.id!.isNotEmpty) {
+        idsToToggle.add(p.id!);
+      }
+    }
+
+    final Map<
+      String,
+      List<({int dayIndex, List<String> shiftIds, bool isActive})>
+    >
+    updatedShiftsToToggle =
+        Map<
+          String,
+          List<({int dayIndex, List<String> shiftIds, bool isActive})>
+        >.from(state.shiftsToToggle);
+    if (idsToToggle.isNotEmpty) {
+      final List<({int dayIndex, List<String> shiftIds, bool isActive})>
+      existing =
+          updatedShiftsToToggle[specialistId] ??
+          <({int dayIndex, List<String> shiftIds, bool isActive})>[];
+
+      // Merge by dayIndex so the latest change wins.
+      final Map<int, ({int dayIndex, List<String> shiftIds, bool isActive})>
+      mergedByDay =
+          <int, ({int dayIndex, List<String> shiftIds, bool isActive})>{};
+      for (final ({int dayIndex, List<String> shiftIds, bool isActive}) e
+          in existing) {
+        mergedByDay[e.dayIndex] = e;
+      }
+      mergedByDay[dayIndex] = (
+        dayIndex: dayIndex,
+        shiftIds: idsToToggle.toList(),
+        isActive: isOpen,
+      );
+      updatedShiftsToToggle[specialistId] = mergedByDay.values.toList();
     }
 
     final Map<
@@ -3096,6 +3151,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       state.copyWith(
         specialistWeekDays: updatedSpecialistWeekDays,
         shiftsToReplace: updatedShiftsToReplace,
+        shiftsToToggle: updatedShiftsToToggle,
       ),
     );
   }
@@ -3510,8 +3566,8 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     bool? isOpen,
     bool forceUpdate = false,
   }) async {
-    final Either<ApiException, void> result = await _salonRepository
-        .replaceSpecialistWorkingHours(
+    final Either<ApiException, Map<String, dynamic>> result =
+        await _salonRepository.replaceSpecialistWorkingHours(
           userId: specialistId,
           excludedShiftId: excludedShiftId,
           customShifts: customShifts,
@@ -3519,26 +3575,63 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           isOpen: isOpen,
         );
 
-    return result.fold((ApiException error) {
-      logger.e(
-        'Error replacing specialist working hours: ${error.statusNumber} - ${error.statusCode}',
-      );
-      // Check if it's a 409 validation error (shift time exceeds salon boundaries)
-      if (error.statusNumber == 409 && !forceUpdate) {
-        // Emit state with pending retry data for UI to show confirmation dialog
-        emit(
-          state.copyWith(
-            pendingForceUpdateData: _PendingForceUpdateData(
-              specialistId: specialistId,
-              dayIndex: dayIndex,
-              excludedShiftId: excludedShiftId,
-              customShifts: customShifts,
-            ),
-          ),
+    return await result.fold(
+      (ApiException error) {
+        logger.e(
+          'Error replacing specialist working hours: ${error.statusNumber} - ${error.statusCode}',
         );
-      }
-      return Left<ApiException, void>(error);
-    }, (void success) => Right<ApiException, void>(success));
+        if (error.statusNumber == 409 && !forceUpdate) {
+          emit(
+            state.copyWith(
+              pendingForceUpdateData: _PendingForceUpdateData(
+                specialistId: specialistId,
+                dayIndex: dayIndex,
+                excludedShiftId: excludedShiftId,
+                customShifts: customShifts,
+              ),
+            ),
+          );
+        }
+        return Left<ApiException, void>(error);
+      },
+      (Map<String, dynamic> data) async {
+        // After replace, if caller requested an explicit isOpen value, toggle
+        // the newly created shifts' active status accordingly.
+        if (isOpen != null) {
+          final List<String> createdIds = <String>[];
+
+          try {
+            if (data['custom_shifts'] is List) {
+              for (final dynamic item in data['custom_shifts'] as List) {
+                if (item is Map && item['id'] != null) {
+                  createdIds.add(item['id'].toString());
+                }
+              }
+            }
+          } catch (e) {
+            logger.w('Failed to parse replace response IDs: $e');
+          }
+
+          if (createdIds.isNotEmpty) {
+            final Either<ApiException, void> toggleResult =
+                await _salonRepository.toggleShiftsActiveStatus(
+                  createdIds,
+                  isOpen,
+                );
+
+            // If toggle failed, surface the error
+            if (toggleResult.isLeft()) {
+              return toggleResult.fold(
+                (ApiException err) => Left<ApiException, void>(err),
+                (_) => const Right<ApiException, void>(null),
+              );
+            }
+          }
+        }
+
+        return const Right<ApiException, void>(null);
+      },
+    );
   }
 
   /// Retry the pending force update after user confirmation

@@ -404,51 +404,12 @@ class _SpecialistWorkingHoursCardState
                       !(p.id != null && localExcludedIds.contains(p.id)),
                 )
                 .toList();
-            final List<WeekDay>? matches = widget.excludedSalonShifts
-                ?.where(
-                  (WeekDay d) =>
-                      d.name.toLowerCase() == weekDay.name.toLowerCase(),
-                )
-                .toList();
-            final WeekDay? excludedDay = (matches != null && matches.isNotEmpty)
-                ? matches.first
-                : null;
+            // excluded salon shifts for this day are intentionally ignored
+            // in the specialist view to reduce UI clutter.
             // If the specialist has replaced a salon period with a custom period
             // customUserShift, do not show the original salon period
-            // alongside the overridden custom period.
-            final List<Period> excludedPeriodsRaw =
-                excludedDay?.periods ?? <Period>[];
-            // Compose excludedPeriods: those reported by state + any local excludes
-            final List<Period> excludedByState = excludedPeriodsRaw;
-            final List<Period> localExcludedPeriods = <Period>[];
-            // If this specialist day has any custom user shifts, do not show
-            // salon source shifts for this day (they are overridden by custom shifts).
-            final bool dayHasCustomShift = specialistPeriods.any(
-              (Period p) =>
-                  p.type == PeriodType.customUserShift ||
-                  p.type?.isCustomUserShift == true,
-            );
-            if ((_locallyExcluded[dayIndex] ?? <String>{}).isNotEmpty) {
-              final Set<String> localExcludedIds = _locallyExcluded[dayIndex]!;
-              final List<Period> salonPeriods =
-                  widget.salonWeekDays.length > dayIndex
-                  ? widget.salonWeekDays[dayIndex].periods
-                  : <Period>[];
-              for (final String id in localExcludedIds) {
-                try {
-                  final Period p = salonPeriods.firstWhere(
-                    (Period sp) => sp.id == id,
-                  );
-                  localExcludedPeriods.add(p);
-                } catch (_) {
-                  // ignore not found
-                }
-              }
-            }
-
-            final List<Period> excludedPeriods = dayHasCustomShift
-                ? <Period>[]
-                : <Period>[...excludedByState, ...localExcludedPeriods];
+            // alongside the overridden custom period. We intentionally hide
+            // excluded salon periods in the specialist view to reduce clutter.
 
             // Build combined list, but deduplicate by period id or time window.
             final Map<String, Map<String, dynamic>> deduped =
@@ -482,9 +443,9 @@ class _SpecialistWorkingHoursCardState
               addRow(specialistPeriods[i], false, i);
             }
 
-            for (int i = 0; i < excludedPeriods.length; i++) {
-              addRow(excludedPeriods[i], true, -1);
-            }
+            // Do not render excluded salon periods in the specialist view.
+            // Excluded periods are salon defaults that were explicitly excluded
+            // for this specialist; hiding them reduces UI clutter.
 
             final List<Map<String, dynamic>> rows = deduped.values.toList();
 
@@ -531,23 +492,24 @@ class _SpecialistWorkingHoursCardState
 
           if (weekDay.isOpen && widget.onAddPeriod != null)
             Align(
-              alignment: context.isRtl
-                  ? Alignment.centerLeft
-                  : Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: disableActions
-                    ? null
-                    : () => widget.onAddPeriod?.call(dayIndex),
-                icon: FaIcon(
-                  FontAwesomeIcons.plus,
-                  size: 14,
-                  color: disableActions ? kGrayColor500 : kPrimaryColor,
-                ),
-                label: Text(
-                  LocaleKeys.add_work_hours.tr(),
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: disableActions ? kGrayColor500 : kPrimaryColor,
-                    fontWeight: FontWeight.w600,
+              alignment: Alignment.centerLeft,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () =>
+                    disableActions ? null : widget.onAddPeriod?.call(dayIndex),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: RichText(
+                    text: TextSpan(
+                      style: textTheme.titleMedium?.copyWith(
+                        color: kPrimaryColor,
+                        fontWeight: FontWeight.w400,
+                      ),
+                      children: <InlineSpan>[
+                        const WidgetSpan(child: Icon(Icons.add)),
+                        TextSpan(text: ' ${LocaleKeys.add_work_hours.tr()}'),
+                      ],
+                    ),
                   ),
                 ),
               ),
