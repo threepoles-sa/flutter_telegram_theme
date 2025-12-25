@@ -58,6 +58,8 @@ class PremiumHelper {
         : LocaleKeys.show_more.tr(),
     onConfirm: canSubscribe
         ? (BuildContext sheetContext) async {
+            // Close the sheet first
+            await Navigator.of(sheetContext).maybePop();
             if (openManageDirect) {
               try {
                 // Instantiate a temporary SubscriptionsCubit to run the
@@ -65,6 +67,10 @@ class PremiumHelper {
                 // provider to be present above the current context.
                 final SubscriptionsCubit subsCubit = SubscriptionsCubit();
                 try {
+                  if (!context.mounted) {
+                    return null;
+                  }
+
                   await subsCubit.authenticateAndOpenSubscriptionPage(context);
                   return null;
                 } finally {
