@@ -30,6 +30,23 @@ class SalonRepository extends AbstractRepository {
     required super.userId,
   });
 
+  bool _parseIsActive(dynamic v) {
+    if (v == null) {
+      return false;
+    }
+    if (v is bool) {
+      return v;
+    }
+    if (v is int) {
+      return v == 1;
+    }
+    if (v is String) {
+      final String s = v.trim().toLowerCase();
+      return s == '1' || s == 'true' || s == 'yes';
+    }
+    return false;
+  }
+
   /// Verify the registration OTP.
   ///
   /// params:
@@ -350,8 +367,9 @@ class SalonRepository extends AbstractRepository {
   /// - [weekDays] is the list of [WeekDay] to be updated.
   ///
   Future<Either<ApiException, void>> updateWorkingHours(
-    List<WeekDay> weekDays,
-  ) async {
+    List<WeekDay> weekDays, {
+    bool forceUpdate = false,
+  }) async {
     try {
       // Build form-style fields expected by the backend like:
       // shifts[0][id]: 1
@@ -360,13 +378,17 @@ class SalonRepository extends AbstractRepository {
       // shifts[0][start_time]: 2025-12-20 10:00:00
       // shifts[0][end_time]: 2025-12-20 18:00:00
       // shifts[0][is_active]: 1
-      final Map<String, dynamic> formBody = <String, dynamic>{};
+      final Map<String, dynamic> formBody = <String, dynamic>{
+        'force_update': forceUpdate ? 1 : 0,
+      };
       int shiftIndex = 0;
       for (final WeekDay day in weekDays) {
         for (final Period period in day.periods) {
           final String prefix = 'shifts[$shiftIndex]';
           // prefer explicit period id when present
-          if (period.id != null) formBody['$prefix[id]'] = period.id;
+          if (period.id != null) {
+            formBody['$prefix[id]'] = period.id;
+          }
           // day name and times
           formBody['$prefix[name_of_day]'] = day.name;
           formBody['$prefix[start_time]'] =
@@ -410,7 +432,9 @@ class SalonRepository extends AbstractRepository {
           .expand((WeekDay day) => day.periods)
           .first
           .userId;
-      if (userId != null) formBody['user_id'] = userId;
+      if (userId != null) {
+        formBody['user_id'] = userId;
+      }
 
       int shiftIndex = 0;
       for (final WeekDay day in workingHours) {
@@ -643,35 +667,114 @@ class SalonRepository extends AbstractRepository {
   /// {
   ///   "user_id": 1104,
   ///   "excluded_shift_id": 3,
+  ///   "is_active": 1,
   ///   "start_time": "2025-12-20 13:00:00",
   ///   "end_time": "2025-12-20 19:00:00"
   /// }
-  Future<Either<ApiException, void>> replaceSpecialistWorkingHours({
+  Future<Either<ApiException, Map<String, dynamic>>>
+  replaceSpecialistWorkingHours({
     required String userId,
     required String excludedShiftId,
-    required DateTime startTime,
-    required DateTime endTime,
+    required List<Period> customShifts,
+    bool? isOpen,
     bool forceUpdate = false,
   }) async {
     final String endpoint = '${Endpoints.shifts}/users/replace';
+    logger.i(
+      'Replacing specialist working hours for user $userId, excluded shift $excludedShiftId, '
+      'customShifts: ${customShifts.length}, forceUpdate: $forceUpdate',
+    );
+
     try {
+      final Map<String, dynamic> body = <String, dynamic>{
+        'force_update': forceUpdate ? 1 : 0,
+        'user_id': userId,
+        'excluded_shift_id': excludedShiftId,
+      };
+
+      // customShifts is required and must be non-empty
+      if (customShifts.isEmpty) {
+        return Left<ApiException, Map<String, dynamic>>(
+          UnknownException(
+            message: 'customShifts must be provided and non-empty',
+            url: endpoint,
+          ),
+        );
+      }
+
+      for (int i = 0; i < customShifts.length; i++) {
+        final Period p = customShifts[i];
+        body['custom_shifts[$i][start_time]'] =
+            p.from.toServerDateTimeOnlyFormat;
+        body['custom_shifts[$i][end_time]'] = p.to.toServerDateTimeOnlyFormat;
+        // if(forceUpdate) {
+        //   body['custom_shifts[$i][force_update]'] = 1;
+        // }
+        // Only include is_active when caller explicitly provided it.
+        if (isOpen != null) {
+          body['custom_shifts[$i][is_active]'] = isOpen ? 1 : 0;
+        }
+      }
+
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(endpoint: endpoint, body: FormData.fromMap(body))
+          .then((value) => value.data ?? <String, dynamic>{});
+
+      final Map<String, dynamic> data = response['data'] is Map
+          ? Map<String, dynamic>.from(response['data'])
+          : <String, dynamic>{};
+
+      return Right<ApiException, Map<String, dynamic>>(data);
+    } on ApiException catch (error) {
+      return Left<ApiException, Map<String, dynamic>>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while replacing specialist working hours',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, Map<String, dynamic>>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Toggle shift active status.
+  ///
+  /// - [shiftIds] is the list of shift IDs to be toggled.
+  /// - [isActive] is the new active status.
+  Future<Either<ApiException, void>> toggleShiftsActiveStatus(
+    List<String> shiftIds,
+    bool isActive, {
+    bool forceUpdate = false,
+  }) async {
+    final String endpoint = Endpoints.shifts;
+    try {
+      // Build form-style fields expected by the backend like:
+      // shifts[0][id]: 1
+      // shifts[0][is_active]: 1
+      final Map<String, dynamic> formBody = <String, dynamic>{
+        'force_update': forceUpdate ? 1 : 0,
+      };
+      int shiftIndex = 0;
+      for (final String shiftId in shiftIds) {
+        final String prefix = 'shifts[$shiftIndex]';
+        formBody['$prefix[id]'] = shiftId;
+        formBody['$prefix[is_active]'] = isActive ? 1 : 0;
+        shiftIndex++;
+      }
+
       await apiBaseHelper.post(
         endpoint: endpoint,
-        body: FormData.fromMap(<String, dynamic>{
-          'force_update': forceUpdate ? 1 : 0,
-          'user_id': userId,
-          'excluded_shift_id': excludedShiftId,
-          'start_time': startTime.toServerDateTimeOnlyFormat,
-          'end_time': endTime.toServerDateTimeOnlyFormat,
-        }),
+        queryParameters: <String, dynamic>{'_method': 'PATCH'},
+        body: FormData.fromMap(formBody),
       );
-
       return const Right<ApiException, void>(null);
     } on ApiException catch (error) {
       return Left<ApiException, void>(error);
     } catch (error, stackTrace) {
       logger.e(
-        'Error while replacing specialist working hours',
+        'Error while toggling shifts active status',
         error: error,
         stackTrace: stackTrace,
       );
@@ -706,6 +809,9 @@ class SalonRepository extends AbstractRepository {
               <String, List<Period>>{};
           final Map<String, bool> isOpenByDay = <String, bool>{};
 
+          final Map<String, List<bool>> activeFlagsByDay =
+              <String, List<bool>>{};
+
           for (final dynamic entry in data) {
             try {
               final Map<dynamic, dynamic> entryMap =
@@ -718,7 +824,9 @@ class SalonRepository extends AbstractRepository {
               final String dayName =
                   (attributes['name_of_day'] ?? attributes['day_name'] ?? '')
                       .toString();
-              if (dayName.isEmpty) continue;
+              if (dayName.isEmpty) {
+                continue;
+              }
 
               final String start = attributes['start_time']?.toString() ?? '';
               final String end = attributes['end_time']?.toString() ?? '';
@@ -738,13 +846,23 @@ class SalonRepository extends AbstractRepository {
                 }
               }
 
-              isOpenByDay[dayName] =
-                  (attributes['is_active'] as bool?) ??
-                  isOpenByDay[dayName] ??
-                  false;
+              final dynamic activeVal = attributes['is_active'];
+              if (activeVal != null) {
+                activeFlagsByDay
+                    .putIfAbsent(dayName, () => <bool>[])
+                    .add(_parseIsActive(activeVal));
+              }
             } catch (_) {
               // ignore malformed entry
             }
+          }
+
+          // Consolidate active flags into isOpen map for salon-level data
+          for (final MapEntry<String, List<bool>> e
+              in activeFlagsByDay.entries) {
+            isOpenByDay[e.key] = e.value.isNotEmpty
+                ? e.value.every((bool v) => v)
+                : (isOpenByDay[e.key] ?? false);
           }
 
           // Build WeekDay list
@@ -889,6 +1007,8 @@ class SalonRepository extends AbstractRepository {
               <String, Map<String, List<Period>>>{};
           final Map<String, Map<String, bool>> isOpenByUserAndDay =
               <String, Map<String, bool>>{};
+          final Map<String, Map<String, List<bool>>> activeFlagsByUserAndDay =
+              <String, Map<String, List<bool>>>{};
 
           for (final dynamic entry in data) {
             try {
@@ -910,7 +1030,9 @@ class SalonRepository extends AbstractRepository {
                 final String dayName =
                     (attributes['name_of_day'] ?? attributes['day_name'] ?? '')
                         .toString();
-                if (dayName.isEmpty) continue;
+                if (dayName.isEmpty) {
+                  continue;
+                }
 
                 // Get user_id, defaulting to empty string if not present
                 final String userId = (attributes['user_id']?.toString()) ?? '';
@@ -941,10 +1063,13 @@ class SalonRepository extends AbstractRepository {
                   }
                 }
 
-                isOpenByUserAndDay[userId]![dayName] =
-                    (attributes['is_active'] as bool?) ??
-                    isOpenByUserAndDay[userId]![dayName] ??
-                    false;
+                final dynamic aActive = attributes['is_active'];
+                if (aActive != null) {
+                  activeFlagsByUserAndDay
+                      .putIfAbsent(userId, () => <String, List<bool>>{})
+                      .putIfAbsent(dayName, () => <bool>[])
+                      .add(_parseIsActive(aActive));
+                }
               } else if (entryMap.containsKey('user_id') &&
                   entryMap.containsKey('shifts')) {
                 // New per-user grouped format
@@ -967,7 +1092,9 @@ class SalonRepository extends AbstractRepository {
                     final String dayName =
                         (shift['name_of_day'] ?? shift['day_name'] ?? '')
                             .toString();
-                    if (dayName.isEmpty) continue;
+                    if (dayName.isEmpty) {
+                      continue;
+                    }
 
                     final String start = shift['start_time']?.toString() ?? '';
                     final String end = shift['end_time']?.toString() ?? '';
@@ -987,10 +1114,13 @@ class SalonRepository extends AbstractRepository {
                       }
                     }
 
-                    isOpenByUserAndDay[userId]![dayName] =
-                        (shift['is_active'] as bool?) ??
-                        isOpenByUserAndDay[userId]![dayName] ??
-                        false;
+                    final dynamic sActive = shift['is_active'];
+                    if (sActive != null) {
+                      activeFlagsByUserAndDay
+                          .putIfAbsent(userId, () => <String, List<bool>>{})
+                          .putIfAbsent(dayName, () => <bool>[])
+                          .add(_parseIsActive(sActive));
+                    }
                   } catch (_) {
                     // ignore malformed shift
                   }
@@ -998,6 +1128,17 @@ class SalonRepository extends AbstractRepository {
               }
             } catch (_) {
               // ignore malformed entry
+            }
+          }
+
+          for (final String userId in activeFlagsByUserAndDay.keys) {
+            final Map<String, List<bool>> map =
+                activeFlagsByUserAndDay[userId]!;
+            for (final MapEntry<String, List<bool>> e in map.entries) {
+              isOpenByUserAndDay[userId] ??= <String, bool>{};
+              isOpenByUserAndDay[userId]![e.key] = e.value.isNotEmpty
+                  ? e.value.every((bool v) => v)
+                  : (isOpenByUserAndDay[userId]?[e.key] ?? false);
             }
           }
 

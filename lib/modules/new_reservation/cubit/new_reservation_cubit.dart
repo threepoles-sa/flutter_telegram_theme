@@ -1293,7 +1293,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         (Either<ApiException, DeviceModel> value) => value.fold(
           (ApiException l) => Left<String, bool>(l.message),
           (DeviceModel r) {
-            emit(state.copyWith(isDeviceActivated: r.isSelected));
+            safeEmit(state.copyWith(isDeviceActivated: r.isSelected));
             return Right<String, bool>(r.isSelected);
           },
         ),

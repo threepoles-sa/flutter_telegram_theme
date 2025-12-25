@@ -1003,7 +1003,10 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                           ),
 
                           // 8- Role selection (only shown if user has manageTeamRoles permission)
-                          RoleSelectionSection(itemPadding: itemPadding),
+                          RoleSelectionSection(
+                            itemPadding: itemPadding,
+                            openManageDirect: isSetupFlow,
+                          ),
                         ],
                       ),
                     ),

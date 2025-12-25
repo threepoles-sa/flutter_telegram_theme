@@ -213,35 +213,29 @@ class ListsView extends StatelessWidget {
                         horizontal: 16,
                         vertical: 8,
                       ),
-                      image: CachedNetworkImageProvider(user.imgUrl ?? ''),
+                      image: user.imgUrl.isBlank
+                          ? kPersonPlaceholder.image
+                          : CachedNetworkImageProvider(user.imgUrl ?? ''),
                       title: Expanded(
-                        child: Row(
-                          spacing: 8,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Expanded(
-                              child: Text(
-                                user.name,
-                                softWrap: true,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-
-                            // User role
-                            // Role display — reactive if AvailableRolesCubit is registered
-                            RoleChips(roles: user.roles),
-                          ],
+                        child: Text(
+                          user.name,
+                          softWrap: true,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
-                      subTitle1: Text(
-                        (user.fullPhoneNumber).formatPhoneNumber,
-                        textDirection: TextDirection.ltr,
+                      subTitle1: Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          (user.fullPhoneNumber).formatPhoneNumber,
+                          textDirection: TextDirection.ltr,
+                        ),
                       ),
                       subTitle2: Column(
+                        spacing: 6,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           subscriptionRecord != null &&
@@ -258,6 +252,9 @@ class ListsView extends StatelessWidget {
                               : kEmptyWidget,
 
                           Text('${LocaleKeys.salon.tr()}: ${salon.name}'),
+                          // User role
+                          // Role display — reactive if AvailableRolesCubit is registered
+                          RoleChips(roles: user.roles),
                         ],
                       ),
                     ),

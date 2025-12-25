@@ -611,7 +611,10 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                         kVerticalSpace,
 
                         // Working Hours
-                        if (isActive)
+                        if (isActive &&
+                            state.specialist.hasPermission(
+                              PermissionKey.haveReservation.key,
+                            ))
                           SpecialistWorkingHoursCard(
                             specialistId: state.specialist.id ?? '',
                             specialistName: state.specialist.name,

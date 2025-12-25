@@ -166,14 +166,21 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
         ],
         child: BlocListener<OpeningHoursCubit, OpeningHoursState>(
           listenWhen: (OpeningHoursState previous, OpeningHoursState current) =>
-              previous.pendingForceUpdateData == null &&
-              current.pendingForceUpdateData != null,
+              (previous.pendingForceUpdateData == null &&
+                  current.pendingForceUpdateData != null) ||
+              (previous.pendingSalonForceUpdateData == null &&
+                  current.pendingSalonForceUpdateData != null),
           listener: (BuildContext context, OpeningHoursState state) {
             if (state.pendingForceUpdateData != null) {
               _showForceUpdateConfirmationDialog(
                 context,
                 state.pendingForceUpdateData!.specialistId,
               );
+              return;
+            }
+
+            if (state.pendingSalonForceUpdateData != null) {
+              _showSalonForceUpdateConfirmationDialog(context);
             }
           },
           child: Scaffold(
@@ -339,9 +346,13 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                           // duplicate/conflicting UI (dialog already
                                           // explains the issue and prompts the user).
                                           if (_cubit
-                                                  .state
-                                                  .pendingForceUpdateData ==
-                                              null) {
+                                                      .state
+                                                      .pendingForceUpdateData ==
+                                                  null &&
+                                              _cubit
+                                                      .state
+                                                      .pendingSalonForceUpdateData ==
+                                                  null) {
                                             context.showErrorSnackBar(
                                               message: message,
                                             );
@@ -354,8 +365,10 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                               .tr(),
                                         );
 
+                                        final OpeningHoursCubit cubit = context
+                                            .read<OpeningHoursCubit>();
                                         widget.onWeekDaysChanged?.call(
-                                          state.weekDays,
+                                          cubit.state.weekDays,
                                         );
                                       },
                                     ),
@@ -475,6 +488,106 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
       ),
     ),
   );
+
+  /// Shows a confirmation bottom sheet when updating salon opening hours
+  /// causes a 409 conflict and needs a force-update retry.
+  void _showSalonForceUpdateConfirmationDialog(BuildContext context) =>
+      CustomBottomSheet.show(
+        context,
+        isDismissible: false,
+        enableDrag: false,
+        title: LocaleKeys.specialist_shift_exceeds_salon_boundary.tr(),
+        height: 400,
+        widget: (BuildContext sheetContext) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Column(
+            spacing: 24,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              // Icon
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: kYellow.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.access_time_rounded,
+                    size: 48,
+                    color: kYellow,
+                  ),
+                ),
+              ),
+
+              // Content
+              Text(
+                LocaleKeys.update_salon_shift_question.tr(),
+                style: context.textTheme.bodyLarge,
+                textAlign: TextAlign.center,
+              ),
+              const Spacer(),
+
+              // Action Buttons
+              SafeArea(
+                top: false,
+                child: Row(
+                  spacing: 16,
+                  children: <Widget>[
+                    // Cancel Button
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          context
+                              .read<OpeningHoursCubit>()
+                              .cancelSalonForceUpdate();
+                          Navigator.of(sheetContext).pop();
+                        },
+                        style: kElevatedOutlinedButtonTheme,
+                        child: Text(LocaleKeys.cancel.tr()),
+                      ),
+                    ),
+
+                    // Update Button
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          Navigator.of(sheetContext).pop();
+
+                          final Either<String, void> result = await context
+                              .read<OpeningHoursCubit>()
+                              .retryForceUpdateSalonWorkingHours();
+
+                          result.fold(
+                            (String error) {
+                              if (context.mounted) {
+                                context.showErrorSnackBar(message: error);
+                              }
+                            },
+                            (_) {
+                              if (context.mounted) {
+                                context.showSuccessSnackBar(
+                                  message: LocaleKeys.changes_saved.tr(),
+                                );
+                              }
+                            },
+                          );
+                        },
+                        child: Text(
+                          LocaleKeys.update_salon_shift.tr(),
+                          softWrap: true,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
 
   /// Builds the Salon tab content with location picker and working hours
   Widget _buildSalonTab(
@@ -730,19 +843,47 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                         ),
                                         const SizedBox(height: 8),
                                         weekDay.isOpen
-                                            ? Text(
-                                                weekDay.periods
-                                                    .map(
-                                                      (Period e) =>
-                                                          '${e.from.formatDateToTime(timeFormat: timeFormat)} - ${e.to.formatDateToTime(timeFormat: timeFormat)}',
-                                                    )
-                                                    .join(' . '),
-                                                overflow: TextOverflow.ellipsis,
-                                                style: textTheme.bodyLarge
-                                                    ?.copyWith(
-                                                      color: kDarkWhiteColor400,
-                                                    ),
-                                              )
+                                            ? () {
+                                                final List<Period> sorted =
+                                                    List<Period>.from(
+                                                      weekDay.periods,
+                                                    );
+                                                int minutesOfDay(DateTime t) =>
+                                                    t.hour * 60 + t.minute;
+                                                sorted.sort((
+                                                  Period a,
+                                                  Period b,
+                                                ) {
+                                                  final int c =
+                                                      minutesOfDay(
+                                                        a.from,
+                                                      ).compareTo(
+                                                        minutesOfDay(b.from),
+                                                      );
+                                                  if (c != 0) return c;
+                                                  return minutesOfDay(
+                                                    a.to,
+                                                  ).compareTo(
+                                                    minutesOfDay(b.to),
+                                                  );
+                                                });
+
+                                                return Text(
+                                                  sorted
+                                                      .map(
+                                                        (Period e) =>
+                                                            '${e.from.formatDateToTime(timeFormat: timeFormat)} - ${e.to.formatDateToTime(timeFormat: timeFormat)}',
+                                                      )
+                                                      .join(' . '),
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: textTheme.bodyLarge
+                                                      ?.copyWith(
+                                                        color:
+                                                            kDarkWhiteColor400,
+                                                      ),
+                                                );
+                                              }()
                                             : Text(
                                                 LocaleKeys.closed.tr(),
                                                 style: textTheme.bodyLarge
@@ -1021,52 +1162,55 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
 
                     // Add new period (only for admin)
                     if (isUserAdmin)
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          if (state.requestStatus.isLoading) {
-                            return;
-                          }
-                          if (!isFunctionActionAccessible(context)) {
-                            return;
-                          }
-                          _eventSender?.addEvent(
-                            AnalyticsEvent(
-                              _eventTags.settingsChanged,
-                              properties: <String, dynamic>{
-                                'item_type': 'opening_hours',
-                                'action': 'add_period',
-                                'day_index': weekDayIndex,
-                                'periods_count': weekDay.periods.length,
-                              },
-                            ),
-                          );
-                          final String? errorMessage = context
-                              .read<OpeningHoursCubit>()
-                              .addPeriod(weekDayIndex);
-
-                          if (errorMessage != null) {
-                            CustomSnackBar.warning(
-                              context,
-                              message: errorMessage,
-                              clearOldSnack: true,
-                            );
-                          }
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: RichText(
-                            text: TextSpan(
-                              style: textTheme.titleMedium?.copyWith(
-                                color: kPrimaryColor,
-                                fontWeight: FontWeight.w400,
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            if (state.requestStatus.isLoading) {
+                              return;
+                            }
+                            if (!isFunctionActionAccessible(context)) {
+                              return;
+                            }
+                            _eventSender?.addEvent(
+                              AnalyticsEvent(
+                                _eventTags.settingsChanged,
+                                properties: <String, dynamic>{
+                                  'item_type': 'opening_hours',
+                                  'action': 'add_period',
+                                  'day_index': weekDayIndex,
+                                  'periods_count': weekDay.periods.length,
+                                },
                               ),
-                              children: <InlineSpan>[
-                                const WidgetSpan(child: Icon(Icons.add)),
-                                TextSpan(
-                                  text: ' ${LocaleKeys.add_work_hours.tr()}',
+                            );
+                            final String? errorMessage = context
+                                .read<OpeningHoursCubit>()
+                                .addPeriod(weekDayIndex);
+
+                            if (errorMessage != null) {
+                              CustomSnackBar.warning(
+                                context,
+                                message: errorMessage,
+                                clearOldSnack: true,
+                              );
+                            }
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: RichText(
+                              text: TextSpan(
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: kPrimaryColor,
+                                  fontWeight: FontWeight.w400,
                                 ),
-                              ],
+                                children: <InlineSpan>[
+                                  const WidgetSpan(child: Icon(Icons.add)),
+                                  TextSpan(
+                                    text: ' ${LocaleKeys.add_work_hours.tr()}',
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -1184,12 +1328,9 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                 );
               }
             },
-            onRemovePeriod: (int dayIndex, int periodIndex) =>
-                context.read<OpeningHoursCubit>().removeOrResetSpecialistPeriod(
-                  specialistId,
-                  dayIndex,
-                  periodIndex,
-                ),
+            onRemovePeriod: (int dayIndex, int periodIndex) => context
+                .read<OpeningHoursCubit>()
+                .removeSpecialistPeriod(specialistId, dayIndex, periodIndex),
             onExcludeSalonShifts: (int dayIndex, List<String> shiftIds) =>
                 context.read<OpeningHoursCubit>().excludeSalonShifts(
                   specialistId,
