@@ -27,18 +27,17 @@ class PaymentRetryBottomSheet {
     required Reservation reservation,
     required String errorMessage,
     VoidCallback? onSuccess,
-  }) async =>
-      CustomBottomSheet.show(
-        context,
-        title: LocaleKeys.payment_failed.tr(),
-        height: 620,
-        widget: (BuildContext sheetContext) => PaymentRetryContent(
-          reservation: reservation,
-          errorMessage: errorMessage,
-          onSuccess: onSuccess,
-          onCancel: () => Navigator.of(sheetContext).maybePop(),
-        ),
-      );
+  }) async => CustomBottomSheet.show(
+    context,
+    title: LocaleKeys.payment_failed.tr(),
+    height: 620,
+    widget: (BuildContext sheetContext) => PaymentRetryContent(
+      reservation: reservation,
+      errorMessage: errorMessage,
+      onSuccess: onSuccess,
+      onCancel: () => Navigator.of(sheetContext).maybePop(),
+    ),
+  );
 }
 
 /// Content widget for the payment retry bottom sheet.
@@ -49,9 +48,9 @@ class PaymentRetryContent extends StatefulWidget {
   final VoidCallback? onCancel;
 
   const PaymentRetryContent({
-    super.key,
     required this.reservation,
     required this.errorMessage,
+    super.key,
     this.onSuccess,
     this.onCancel,
   });
@@ -71,10 +70,28 @@ class _PaymentRetryContentState extends State<PaymentRetryContent> {
     try {
       logger.i('Retrying payment for reservation ID: ${widget.reservation.id}');
 
-      final PaymentResult result =
-          await PaymentService.instance.retryPaymentForReservation(
-        context: context,
-        reservation: widget.reservation,
+      // Add a safety timeout to ensure the retry button always exits loading
+      // even if the underlying service layer hangs. This is a fail-safe on top
+      // of the timeouts in PaymentService.
+      final PaymentResult result = await PaymentService.instance
+          .retryPaymentForReservation(
+            context: context,
+            reservation: widget.reservation,
+          )
+          .timeout(
+            const Duration(minutes: 3, seconds: 30),
+            onTimeout: () {
+              logger.e(
+                'Payment retry timed out for reservation ${widget.reservation.id}',
+              );
+              return PaymentResult.failure(
+                LocaleKeys.payment_was_not_completed.tr(),
+              );
+            },
+          );
+
+      logger.i(
+        'Payment retry result: ${result.isSuccess ? "Success" : "Failure"} for reservation ID: ${widget.reservation.id}\nPaymentResult: $result',
       );
 
       if (!mounted) return;
@@ -92,9 +109,7 @@ class _PaymentRetryContentState extends State<PaymentRetryContent> {
     } catch (e, s) {
       logger.e('Error in payment retry', error: e, stackTrace: s);
       if (mounted) {
-        context.showErrorSnackBar(
-          message: LocaleKeys.error_happened.tr(),
-        );
+        context.showErrorSnackBar(message: LocaleKeys.error_happened.tr());
       }
     } finally {
       if (mounted) {
@@ -105,87 +120,97 @@ class _PaymentRetryContentState extends State<PaymentRetryContent> {
 
   @override
   Widget build(BuildContext context) => Column(
-        spacing: 20,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: <Widget>[
-          const Spacer(),
+    spacing: 20,
+    crossAxisAlignment: CrossAxisAlignment.center,
+    children: <Widget>[
+      const Spacer(),
 
-          // Error animation
-          Lottie.asset(
-            AppStrings.errorLottie,
-            repeat: false,
-            frameRate: FrameRate.max,
-            fit: BoxFit.fitHeight,
-            height: 300,
-          ),
+      // Error animation
+      Lottie.asset(
+        AppStrings.errorLottie,
+        repeat: false,
+        frameRate: FrameRate.max,
+        fit: BoxFit.fitHeight,
+        height: 300,
+      ),
 
-          // Error message
-          AutoSizeText(
-            widget.errorMessage,
-            textAlign: TextAlign.center,
-            softWrap: true,
-            maxLines: 4,
-            overflow: TextOverflow.ellipsis,
-            minFontSize: 14,
-            maxFontSize: 18,
-            style: const TextStyle(
-              color: kRedColor,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
+      // Error message
+      AutoSizeText(
+        widget.errorMessage,
+        textAlign: TextAlign.center,
+        softWrap: true,
+        maxLines: 4,
+        overflow: TextOverflow.ellipsis,
+        minFontSize: 14,
+        maxFontSize: 18,
+        style: const TextStyle(color: kRedColor, fontWeight: FontWeight.w500),
+      ),
 
-          const Spacer(),
+      const Spacer(),
 
-          // Action buttons
-          SafeArea(
-            top: false,
-            child: IntrinsicHeight(
-              child: Row(
-                spacing: 16,
-                children: <Widget>[
-                  // Cancel button
-                  Expanded(
-                    child: FractionallySizedBox(
-                      heightFactor: 1,
-                      child: OutlinedButton(
-                        onPressed: _isRetrying ? null : widget.onCancel,
-                        child: Text(LocaleKeys.cancel.tr()),
-                      ),
-                    ),
+      // Action buttons
+      SafeArea(
+        top: false,
+        // Use a fixed height instead of IntrinsicHeight to avoid triggering
+        // speculative intrinsic layout passes which can mutate the render
+        // tree and cause the debug assertion seen in stack traces.
+        child: SizedBox(
+          height: 65,
+          child: Row(
+            spacing: 16,
+            children: <Widget>[
+              // Cancel button
+              Expanded(
+                child: FractionallySizedBox(
+                  heightFactor: 1,
+                  child: OutlinedButton(
+                    onPressed: _isRetrying ? null : widget.onCancel,
+                    child: Text(LocaleKeys.cancel.tr()),
                   ),
-
-                  // Retry button
-                  Expanded(
-                    child: FractionallySizedBox(
-                      heightFactor: 1,
-                      child: ElevatedButton(
-                        onPressed: _isRetrying ? null : _handleRetry,
-                        child: _isRetrying
-                            ? Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                spacing: 8,
-                                children: <Widget>[
-                                  const SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                          Colors.white),
-                                    ),
-                                  ),
-                                  Text(LocaleKeys.retrying.tr(),
-                                      textAlign: TextAlign.center),
-                                ],
-                              )
-                            : Text(LocaleKeys.retry.tr()),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+
+              // Retry button
+              Expanded(
+                child: FractionallySizedBox(
+                  heightFactor: 1,
+                  child: ElevatedButton(
+                    onPressed: _isRetrying ? null : _handleRetry,
+                    child: _isRetrying
+                        ? Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            spacing: 8,
+                            children: <Widget>[
+                              const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.white,
+                                  ),
+                                ),
+                              ),
+                              Flexible(
+                                child: AutoSizeText(
+                                  LocaleKeys.retrying.tr(),
+                                  textAlign: TextAlign.center,
+                                  softWrap: true,
+                                  maxLines: 3,
+                                  wrapWords: false,
+                                  minFontSize: 12,
+                                ),
+                              ),
+                            ],
+                          )
+                        : Text(LocaleKeys.retry.tr()),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      );
+        ),
+      ),
+    ],
+  );
 }

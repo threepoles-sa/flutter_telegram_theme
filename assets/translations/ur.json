@@ -1208,6 +1208,7 @@
   "start_now": "ابھی شروع کریں",
   "the_easiest_app_to_manage_your_salon": "اپنے سیلون کا انتظام کرنے کے لیے سب سے آسان ایپ",
   "payment_was_not_completed": "ادائیگی مکمل نہیں ہوئی",
+  "payment_was_cancelled_by_user": "ادائیگی صارف نے منسوخ کر دی",
   "add_another_member": "ایک اور رکن شامل کریں",
   "availability_slot_duration": "گاہک کے لیے دستیاب دن",
   "availability_slot_duration_hint": "نئی ریزرویشن بنانے کے لیے گاہک کے لیے دستیاب دن۔",
