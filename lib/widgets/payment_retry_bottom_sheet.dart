@@ -21,11 +21,13 @@ class PaymentRetryBottomSheet {
   /// [context] - The build context
   /// [reservation] - The reservation for which payment failed
   /// [errorMessage] - The error message to display
+  /// [actionContext] - A still-mounted context to run retry flow from (e.g. the payment sheet context)
   /// [onSuccess] - Callback when payment is successfully retried
   static Future<void> show({
     required BuildContext context,
     required Reservation reservation,
     required String errorMessage,
+    required BuildContext actionContext,
     VoidCallback? onSuccess,
   }) async => CustomBottomSheet.show(
     context,
@@ -34,6 +36,7 @@ class PaymentRetryBottomSheet {
     widget: (BuildContext sheetContext) => PaymentRetryContent(
       reservation: reservation,
       errorMessage: errorMessage,
+      actionContext: actionContext,
       onSuccess: onSuccess,
       onCancel: () => Navigator.of(sheetContext).maybePop(),
     ),
@@ -44,12 +47,14 @@ class PaymentRetryBottomSheet {
 class PaymentRetryContent extends StatefulWidget {
   final Reservation reservation;
   final String errorMessage;
+  final BuildContext actionContext;
   final VoidCallback? onSuccess;
   final VoidCallback? onCancel;
 
   const PaymentRetryContent({
     required this.reservation,
     required this.errorMessage,
+    required this.actionContext,
     super.key,
     this.onSuccess,
     this.onCancel,
@@ -67,6 +72,10 @@ class _PaymentRetryContentState extends State<PaymentRetryContent> {
 
     setState(() => _isRetrying = true);
 
+    // Close the retry sheet immediately; the underlying payment sheet must
+    // remain visible while the payment is retried.
+    widget.onCancel?.call();
+
     try {
       logger.i('Retrying payment for reservation ID: ${widget.reservation.id}');
 
@@ -75,7 +84,7 @@ class _PaymentRetryContentState extends State<PaymentRetryContent> {
       // of the timeouts in PaymentService.
       final PaymentResult result = await PaymentService.instance
           .retryPaymentForReservation(
-            context: context,
+            context: widget.actionContext,
             reservation: widget.reservation,
           )
           .timeout(
@@ -94,22 +103,22 @@ class _PaymentRetryContentState extends State<PaymentRetryContent> {
         'Payment retry result: ${result.isSuccess ? "Success" : "Failure"} for reservation ID: ${widget.reservation.id}\nPaymentResult: $result',
       );
 
-      if (!mounted) return;
-
       if (result.isSuccess) {
-        // Close the bottom sheet and call success callback
-        widget.onCancel?.call();
         widget.onSuccess?.call();
       } else {
         // Show error message
-        context.showErrorSnackBar(
-          message: result.errorMessage ?? LocaleKeys.error_happened.tr(),
-        );
+        if (widget.actionContext.mounted) {
+          widget.actionContext.showErrorSnackBar(
+            message: result.errorMessage ?? LocaleKeys.error_happened.tr(),
+          );
+        }
       }
     } catch (e, s) {
       logger.e('Error in payment retry', error: e, stackTrace: s);
-      if (mounted) {
-        context.showErrorSnackBar(message: LocaleKeys.error_happened.tr());
+      if (widget.actionContext.mounted) {
+        widget.actionContext.showErrorSnackBar(
+          message: LocaleKeys.error_happened.tr(),
+        );
       }
     } finally {
       if (mounted) {

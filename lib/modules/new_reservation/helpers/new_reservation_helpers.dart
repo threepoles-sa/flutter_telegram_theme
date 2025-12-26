@@ -483,12 +483,8 @@ final class NewReservationHelpers {
             '${createdReservation.id}: $message',
           );
           if (!flowCompleter.isCompleted) {
-            // Close the payment sheet by returning `true` from onConfirm.
-            // DO NOT manually pop here to avoid 'scope != null' assertion from
-            // double-pop or popping with an invalid sheet context.
-            flowCompleter.complete(true);
-
-            await Future<void>.delayed(kTransitionDuration);
+            // Keep the payment sheet visible. We'll show the retry sheet over it.
+            flowCompleter.complete(false);
 
             final BuildContext? globalContext =
                 appRouter.globalRouterKey.currentContext;
@@ -497,23 +493,46 @@ final class NewReservationHelpers {
                 : (globalContext?.mounted == true ? globalContext : null);
 
             if (retryContext != null) {
-              cubit.updateRequestStatus(RequestStatus.failure);
-              PaymentRetryBottomSheet.show(
-                context: retryContext,
-                reservation: createdReservation,
-                errorMessage: message,
-                onSuccess: () => handleConfirmedReservation(
-                  context: outerContext.mounted ? outerContext : retryContext,
-                  reservation: createdReservation.copyWith(
-                    status: ElementStatus.completed,
-                    paymentStatus: PaymentStatus.succeeded,
-                  ),
-                  appRouter: appRouter,
-                  onReservationCreated: onReservationCreated,
-                  currency: currency,
-                  specialist: specialist,
-                ),
-              );
+              // Defer showing the retry sheet so the payment sheet can exit
+              // its loading state cleanly.
+              Future<void>.delayed(kTransitionDuration, () {
+                if (!retryContext.mounted) {
+                  return;
+                }
+                cubit.updateRequestStatus(RequestStatus.failure);
+
+                PaymentRetryBottomSheet.show(
+                  context: retryContext,
+                  actionContext: retryContext,
+                  reservation: createdReservation,
+                  errorMessage: message,
+                  onSuccess: () async {
+                    // Payment succeeded after retry: close the payment sheet
+                    // (still open underneath), then proceed with success flow.
+                    try {
+                      if (retryContext.mounted) {
+                        await Navigator.maybePop(retryContext);
+                      }
+                    } catch (_) {}
+
+                    await handleConfirmedReservation(
+                      context: outerContext.mounted
+                          ? outerContext
+                          : (globalContext?.mounted == true
+                                ? globalContext!
+                                : retryContext),
+                      reservation: createdReservation.copyWith(
+                        status: ElementStatus.completed,
+                        paymentStatus: PaymentStatus.succeeded,
+                      ),
+                      appRouter: appRouter,
+                      onReservationCreated: onReservationCreated,
+                      currency: currency,
+                      specialist: specialist,
+                    );
+                  },
+                );
+              });
             }
           }
         },

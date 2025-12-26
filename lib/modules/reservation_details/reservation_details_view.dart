@@ -34,6 +34,7 @@ import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/invoice_download_button.dart';
+import 'package:salon_template/widgets/payment_retry_bottom_sheet.dart';
 import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
@@ -392,8 +393,75 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                     },
                     onSendTransactionFailure: (String message) async {
                       if (!flowCompleter.isCompleted) {
+                        // Keep the payment sheet visible. We'll show the retry sheet over it.
                         flowCompleter.complete(false);
                       }
+
+                      // Defer showing the retry sheet so the payment sheet can exit
+                      // its loading state cleanly.
+                      Future<void>.delayed(kTransitionDuration, () {
+                        if (!context.mounted || !sheetContext.mounted) {
+                          return;
+                        }
+
+                        PaymentRetryBottomSheet.show(
+                          context: sheetContext,
+                          actionContext: sheetContext,
+                          reservation: reservation,
+                          errorMessage: message,
+                          onSuccess: () async {
+                            // Payment succeeded after retry: close the payment sheet
+                            // (still open underneath), then proceed with success flow.
+                            try {
+                              if (sheetContext.mounted) {
+                                await Navigator.maybePop(sheetContext);
+                              }
+                            } catch (_) {}
+
+                            if (!context.mounted) {
+                              return;
+                            }
+
+                            final Reservation completedReservation = reservation
+                                .copyWith(
+                                  status: ElementStatus.completed,
+                                  paymentStatus: PaymentStatus.succeeded,
+                                );
+
+                            CustomBottomSheet.showReservationSuccessSheet(
+                              context: context,
+                              isEdit: false,
+                              appRouter: context.router,
+                              appServices: appServices,
+                              specialist: state.specialist ?? kNullUser,
+                              currency: currency,
+                              reservation: completedReservation,
+                            );
+
+                            // Reload reservation details
+                            await context.read<ReservationDetailsCubit>().init(
+                              id: completedReservation.id ?? '',
+                            );
+
+                            if (context.mounted &&
+                                !context
+                                    .read<ReservationDetailsCubit>()
+                                    .isClosed) {
+                              widget.onReservationUpdated?.call(
+                                context
+                                        .read<ReservationDetailsCubit>()
+                                        .state
+                                        .reservation ??
+                                    completedReservation,
+                              );
+                            } else {
+                              widget.onReservationUpdated?.call(
+                                completedReservation,
+                              );
+                            }
+                          },
+                        );
+                      });
                     },
                   );
                 } else {
@@ -1341,7 +1409,6 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
   Future<String?> _handleNearPayPayment({
     required BuildContext context,
     required Reservation reservation,
-    VoidCallback? onReaderFinished,
     Function(String message)? onSendTransactionFailure,
     Function(PurchaseResponse response)? onSendTransactionCompleted,
   }) async {
