@@ -1341,6 +1341,7 @@
       "showing_phone_dialog": "Telefon bağlantı kodu diyalogu gösteriliyor..."
     }
   },
+  "payment_was_cancelled_by_user": "Ödeme kullanıcı tarafından iptal edildi",
   "add_another_member": "Başka bir üye ekle",
   "availability_slot_duration": "Müşteri için uygun günler",
   "availability_slot_duration_hint": "Müşterinin yeni bir rezervasyon oluşturabileceği uygun günler.",
@@ -1365,4 +1366,3 @@
   "today_clients": "Bugünün Müşterileri",
   "monthly_clients": "Aylık Müşteriler",
   "failed_to_load_data": "Veriler yüklenemedi"
-}

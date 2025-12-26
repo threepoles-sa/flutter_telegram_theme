@@ -34,7 +34,6 @@ import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/invoice_download_button.dart';
-import 'package:salon_template/widgets/payment_retry_bottom_sheet.dart';
 import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
@@ -296,7 +295,6 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
             final double cash = result.value2;
             final double credit = result.value3;
             final bool useNearpay = result.value4;
-            final bool isRetrying = result.value5;
 
             // Update reservation payment details in cubit
             cubit.changePaymentMethod(selectedPaymentMethod);
@@ -322,28 +320,28 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                   _handleNearPayPayment(
                     context: context,
                     reservation: reservation,
-                    onReaderFinished: () {
-                      Future<void>.delayed(const Duration(seconds: 2), () {
-                        if (!flowCompleter.isCompleted) {
-                          flowCompleter.complete(false);
-                        }
+                    // onReaderFinished: () {
+                    //   Future<void>.delayed(const Duration(seconds: 2), () {
+                    //     if (!flowCompleter.isCompleted) {
+                    //       flowCompleter.complete(false);
+                    //     }
 
-                        if (context.mounted) {
-                          PaymentRetryBottomSheet.show(
-                            context: context,
-                            reservation: reservation,
-                            errorMessage: LocaleKeys.payment_was_not_completed
-                                .tr(),
-                            onSuccess: () {
-                              context.showSuccessSnackBar(
-                                message: LocaleKeys.reservation_confirmed.tr(),
-                              );
-                              widget.onReservationUpdated?.call(reservation);
-                            },
-                          );
-                        }
-                      });
-                    },
+                    //     if (context.mounted) {
+                    //       PaymentRetryBottomSheet.show(
+                    //         context: context,
+                    //         reservation: reservation,
+                    //         errorMessage: LocaleKeys.payment_was_not_completed
+                    //             .tr(),
+                    //         onSuccess: () {
+                    //           context.showSuccessSnackBar(
+                    //             message: LocaleKeys.reservation_confirmed.tr(),
+                    //           );
+                    //           widget.onReservationUpdated?.call(reservation);
+                    //         },
+                    //       );
+                    //     }
+                    //   });
+                    // },
                     onSendTransactionCompleted: (PurchaseResponse result) async {
                       if (!flowCompleter.isCompleted) {
                         flowCompleter.complete(true);
@@ -805,7 +803,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                     ),
                                   ),
                                   subtitle: Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 8),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 8,
+                                    ),
                                     child: RoleChips(
                                       roles: state.specialist!.roles,
                                     ),
@@ -1348,34 +1348,72 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     // Set loading state when starting NearPay payment
     _updateRequestStatus(context, RequestStatus.loading);
 
+    final Completer<String?> resultCompleter = Completer<String?>();
+    bool didInvokeFailureCallback = false;
+    bool didInvokeSuccessCallback = false;
+    bool didInvokeReaderFinishedCallback = false;
+
     try {
-      final String? result = await PaymentService.instance
-          .processNearPayPayment(
-            context: context,
-            reservation: reservation,
-            onReaderFinished: () {
-              // Reset request status when reader is finished
-              onReaderFinished?.call();
-              _updateRequestStatus(context, RequestStatus.ready);
-            },
-            onSendTransactionFailure: (String message) {
-              // Set request status to ready on failure
-              _updateRequestStatus(context, RequestStatus.ready);
-              onSendTransactionFailure?.call(message);
-            },
-            onSendTransactionCompleted: (PurchaseResponse response) {
-              // Set request status to ready on success
-              _updateRequestStatus(context, RequestStatus.success);
-              onSendTransactionCompleted?.call(response);
-            },
-          );
+      // IMPORTANT: Do not await the NearPay SDK Future here.
+      // Some SDK paths can invoke callbacks but never complete the Future.
+      unawaited(
+        PaymentService.instance
+            .processNearPayPayment(
+              context: context,
+              reservation: reservation,
+              onSendTransactionFailure: (String message) {
+                didInvokeFailureCallback = true;
+                _updateRequestStatus(context, RequestStatus.ready);
+                onSendTransactionFailure?.call(message);
+                if (!resultCompleter.isCompleted) {
+                  resultCompleter.complete(message);
+                }
+              },
+              onSendTransactionCompleted: (PurchaseResponse response) {
+                didInvokeSuccessCallback = true;
+                _updateRequestStatus(context, RequestStatus.success);
+                onSendTransactionCompleted?.call(response);
+                if (!resultCompleter.isCompleted) {
+                  resultCompleter.complete(null);
+                }
+              },
+              timeout: const Duration(minutes: 3),
+            )
+            .then((String? result) {
+              // Fallback: handle immediate errors returned without callbacks.
+              if (result != null &&
+                  !didInvokeFailureCallback &&
+                  !didInvokeSuccessCallback &&
+                  !didInvokeReaderFinishedCallback) {
+                _updateRequestStatus(context, RequestStatus.ready);
+                onSendTransactionFailure?.call(result);
+                if (!resultCompleter.isCompleted) {
+                  resultCompleter.complete(result);
+                }
+              }
 
-      // Ensure request status is reset even if no callbacks were triggered
-      if (context.mounted) {
-        _updateRequestStatus(context, RequestStatus.ready);
-      }
+              // If it returned success without callbacks.
+              if (result == null && !resultCompleter.isCompleted) {
+                _updateRequestStatus(context, RequestStatus.success);
+                resultCompleter.complete(null);
+              }
+            })
+            .catchError((Object e, StackTrace s) {
+              logger.e('NearPay payment threw', error: e, stackTrace: s);
+              _updateRequestStatus(context, RequestStatus.ready);
+              if (!resultCompleter.isCompleted) {
+                resultCompleter.complete(LocaleKeys.error_happened.tr());
+              }
+            }),
+      );
 
-      return result;
+      return await resultCompleter.future.timeout(
+        const Duration(minutes: 3, seconds: 5),
+        onTimeout: () {
+          _updateRequestStatus(context, RequestStatus.ready);
+          return LocaleKeys.payment_was_not_completed.tr();
+        },
+      );
     } catch (e) {
       // Reset request status on exception
       if (context.mounted) {

@@ -1237,6 +1237,8 @@
   "availability_slot_duration": "Available days for the customer",
   "availability_slot_duration_hint": "The available days for the customer to create a new reservation.",
   "payment_was_not_completed": "Payment was not completed",
+  "payment_was_cancelled_by_user": "Payment was cancelled by user",
+  "add_another_member": "Add another member",
   "whats_new": "What's New",
   "shareek_whats": "Shareek Whats",
   "no_chats_yet": "No chats yet",
@@ -1413,4 +1415,3 @@
   "today_clients": "Today Clients",
   "monthly_clients": "Monthly Clients",
   "failed_to_load_data": "Failed to load data"
-}

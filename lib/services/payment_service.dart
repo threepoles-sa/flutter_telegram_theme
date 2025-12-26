@@ -59,27 +59,31 @@ class PaymentService {
     VoidCallback? onReaderFinished,
     Function(String message)? onSendTransactionFailure,
     Function(PurchaseResponse response)? onSendTransactionCompleted,
+    Duration? timeout,
   }) async {
     // Show loading indicator as the first step
     Completer<void>? loadingCompleter;
 
-    try {
-      // Create a new completer for managing the loading indicator
-      loadingCompleter = Completer<void>();
+    // Only show loading indicator if context is valid and mounted
+    if (context.mounted) {
+      try {
+        // Create a new completer for managing the loading indicator
+        loadingCompleter = Completer<void>();
 
-      // Show the loading indicator immediately at the start
-      CustomBottomSheet.showLoadingIndicator(
-        context,
-        message: LocaleKeys.preparing_payment_request.tr(),
-        onLoading: (BuildContext sheetContext) async =>
-            loadingCompleter?.future ?? Future<void>.value(),
-      );
-    } catch (e, s) {
-      logger.e(
-        'Error showing payment loading indicator',
-        error: e,
-        stackTrace: s,
-      );
+        // Show the loading indicator immediately at the start
+        CustomBottomSheet.showLoadingIndicator(
+          context,
+          message: LocaleKeys.preparing_payment_request.tr(),
+          onLoading: (BuildContext sheetContext) async =>
+              loadingCompleter?.future ?? Future<void>.value(),
+        );
+      } catch (e, s) {
+        logger.e(
+          'Error showing payment loading indicator',
+          error: e,
+          stackTrace: s,
+        );
+      }
     }
 
     // Helper function to close the loading indicator safely
@@ -92,9 +96,31 @@ class PaymentService {
       } catch (_) {}
     }
 
+    // Wrap callbacks so we always dismiss the loading indicator on terminal
+    // events (success/failure/finish), even if the NearPay SDK future hangs.
+    void wrappedFailure(String message) {
+      unawaited(closeLoadingIndicator());
+      onSendTransactionFailure?.call(message);
+    }
+
+    void wrappedSuccess(PurchaseResponse response) {
+      unawaited(closeLoadingIndicator());
+      onSendTransactionCompleted?.call(response);
+    }
+
+    void wrappedReaderFinished() {
+      unawaited(closeLoadingIndicator());
+      onReaderFinished?.call();
+    }
+
+    final Duration effectiveTimeout = timeout ?? const Duration(minutes: 3);
+
     try {
       // Step 1: Ensure NearPay is initialized
-      final String? initError = await _ensureNearpayInitialized();
+      final String? initError = await _ensureNearpayInitialized().timeout(
+        effectiveTimeout,
+        onTimeout: () => LocaleKeys.payment_was_not_completed.tr(),
+      );
 
       if (initError != null || _nearpayHelper == null) {
         logger.e('NearPay initialization error: $initError');
@@ -107,7 +133,10 @@ class PaymentService {
       }
 
       // Step 2: Get POS profile for authentication
-      final String? ownerPhoneNumber = await _getOwnerPhoneNumber();
+      final String? ownerPhoneNumber = await _getOwnerPhoneNumber().timeout(
+        effectiveTimeout,
+        onTimeout: () => null,
+      );
 
       if (ownerPhoneNumber == null) {
         logger.e('Owner phone number not found');
@@ -119,10 +148,11 @@ class PaymentService {
       }
 
       // Step 3: Authenticate user with NearPay if needed
-      final String? authError = await _authenticateNearPayUser(
-        context,
-        ownerPhoneNumber,
-      );
+      final String? authError =
+          await _authenticateNearPayUser(context, ownerPhoneNumber).timeout(
+            effectiveTimeout,
+            onTimeout: () => LocaleKeys.payment_was_not_completed.tr(),
+          );
 
       logger.i('NearPay user authenticated error: $authError');
 
@@ -136,6 +166,10 @@ class PaymentService {
       final Either<String, String> transactionIdResult =
           await _bindTransactionUuidWithReservation(
             reservationId: reservation.id ?? '',
+          ).timeout(
+            effectiveTimeout,
+            onTimeout: () =>
+                Left<String, String>(LocaleKeys.payment_was_not_completed.tr()),
           );
 
       if (transactionIdResult.isLeft()) {
@@ -152,19 +186,24 @@ class PaymentService {
         context: context,
         transactionUuid: transactionIdResult.getOrElse(() => ''),
         amount: reservation.totalPriceCredit,
-        onSendTransactionFailure: onSendTransactionFailure,
-        onSendTransactionCompleted: onSendTransactionCompleted,
-        onReaderFinished: () {
-          closeLoadingIndicator();
-          onReaderFinished?.call();
-        },
+        onSendTransactionFailure: wrappedFailure,
+        onSendTransactionCompleted: wrappedSuccess,
+        onReaderFinished: wrappedReaderFinished,
         onReaderDisplayed: () => closeLoadingIndicator(),
         closeLoadingIndicator: closeLoadingIndicator,
+      ).timeout(
+        effectiveTimeout,
+        onTimeout: () async {
+          await closeLoadingIndicator();
+          final String errorMessage = LocaleKeys.payment_was_not_completed.tr();
+          wrappedFailure(errorMessage);
+          return errorMessage;
+        },
       );
     } catch (e) {
       closeLoadingIndicator(); // Ensure loading indicator is closed on any error
       final String errorMessage = LocaleKeys.error_happened.tr();
-      onSendTransactionFailure?.call(errorMessage);
+      wrappedFailure(errorMessage);
       return errorMessage;
     }
   }
@@ -267,7 +306,10 @@ class PaymentService {
   Future<PaymentResult> retryPaymentForReservation({
     required BuildContext context,
     required Reservation reservation,
+    Duration timeout = const Duration(minutes: 3),
   }) async {
+    final Completer<PaymentResult> resultCompleter = Completer<PaymentResult>();
+
     try {
       // Initialize NearPay first
       final bool isInitialized = await initializeNearPay();
@@ -278,20 +320,76 @@ class PaymentService {
         );
       }
 
-      // Process the payment
-      final String? paymentError = await processNearPayPayment(
-        context: context,
-        reservation: reservation,
+      // IMPORTANT: Do not await the NearPay SDK Future here.
+      // Some SDK paths can invoke callbacks but never complete the Future,
+      // which would keep the UI loading forever. We complete based on callbacks.
+      unawaited(
+        processNearPayPayment(
+              context: context,
+              reservation: reservation,
+              timeout: timeout,
+              // onReaderFinished: () {
+              //   Future<void>.delayed(const Duration(seconds: 3), () {
+              //     if (!resultCompleter.isCompleted) {
+              //       resultCompleter.complete(
+              //         PaymentResult.failure(
+              //           LocaleKeys.payment_was_not_completed.tr(),
+              //         ),
+              //       );
+              //     }
+              //   });
+              // },
+              onSendTransactionFailure: (String message) {
+                if (!resultCompleter.isCompleted) {
+                  resultCompleter.complete(PaymentResult.failure(message));
+                }
+              },
+              onSendTransactionCompleted: (PurchaseResponse response) {
+                if (!resultCompleter.isCompleted) {
+                  resultCompleter.complete(const PaymentResult.success());
+                }
+              },
+            )
+            .then((String? paymentError) {
+              // Fallback: handle immediate errors returned without callbacks.
+              if (!resultCompleter.isCompleted) {
+                if (paymentError == null) {
+                  resultCompleter.complete(const PaymentResult.success());
+                } else {
+                  resultCompleter.complete(PaymentResult.failure(paymentError));
+                }
+              }
+            })
+            .catchError((Object e, StackTrace s) {
+              logger.e(
+                'Unhandled error in processNearPayPayment',
+                error: e,
+                stackTrace: s,
+              );
+              if (!resultCompleter.isCompleted) {
+                resultCompleter.complete(
+                  PaymentResult.failure(LocaleKeys.error_happened.tr()),
+                );
+              }
+            }),
       );
 
-      if (paymentError == null) {
-        return const PaymentResult.success();
-      } else {
-        return PaymentResult.failure(paymentError);
-      }
+      return await resultCompleter.future.timeout(
+        // Slight buffer over the NearPay timeout.
+        timeout + const Duration(seconds: 5),
+        onTimeout: () =>
+            PaymentResult.failure(LocaleKeys.payment_was_not_completed.tr()),
+      );
     } catch (e, s) {
       logger.e('Error in retryPaymentForReservation', error: e, stackTrace: s);
-      return PaymentResult.failure(LocaleKeys.error_happened.tr());
+
+      if (!resultCompleter.isCompleted) {
+        resultCompleter.complete(
+          PaymentResult.failure(LocaleKeys.error_happened.tr()),
+        );
+      }
+
+      return await resultCompleter.future;
     }
   }
 
@@ -379,7 +477,9 @@ class PaymentService {
   }) async {
     try {
       if (_nearpayHelper == null) {
-        return LocaleKeys.error_happened.tr();
+        final String errorMessage = LocaleKeys.error_happened.tr();
+        onSendTransactionFailure?.call(errorMessage);
+        return errorMessage;
       }
 
       return await _nearpayHelper!
@@ -395,23 +495,32 @@ class PaymentService {
             onSendTransactionFailure: onSendTransactionFailure,
             onSendTransactionCompleted: onSendTransactionCompleted,
             onReaderError: () {
-              // Optional: Handle reader error
+              // logger.w('NearPay reader error occurred');
+              // closeLoadingIndicator?.call();
+              // onSendTransactionFailure
+              //     ?.call(LocaleKeys.error_happened.tr());
             },
           )
           .then((Either<String, void> value) {
+            logger.i('NearPay purchase request completed');
             // Close the loading indicator after a delay, to make sure loading sheet shows
             Future<void>.delayed(
               const Duration(seconds: 1),
               () => closeLoadingIndicator?.call(),
             );
             return value.fold(
-              (String error) => error,
+              (String error) {
+                onSendTransactionFailure?.call(error);
+                return error;
+              },
               (void success) => null, // null means success
             );
           });
     } catch (e, s) {
       logger.e('Error creating purchase request', error: e, stackTrace: s);
-      return LocaleKeys.error_happened.tr();
+      final String errorMessage = LocaleKeys.error_happened.tr();
+      onSendTransactionFailure?.call(errorMessage);
+      return errorMessage;
     }
   }
 

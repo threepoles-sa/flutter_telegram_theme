@@ -490,6 +490,15 @@ class NearpayHelperImpl implements NearpayHelper {
                     stackTrace: StackTrace.current,
                   );
                 },
+                onReaderDismissed: () {
+                  // Handle reader dismissed if needed
+                  logger.i('Reader dismissed');
+                  onReaderFinished?.call();
+                  onSendTransactionFailure?.call(
+                    LocaleKeys.payment_was_cancelled_by_user.tr(),
+                  );
+                  isSuccess = false;
+                },
               ),
               onSendTransactionFailure: (String message) {
                 logger.e('Transaction failed: $message');

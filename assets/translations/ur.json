@@ -1341,6 +1341,7 @@
       "showing_phone_dialog": "فون لنک کوڈ ڈائیلاگ دکھایا جا رہا ہے..."
     }
   },
+  "payment_was_cancelled_by_user": "ادائیگی صارف نے منسوخ کر دی",
   "add_another_member": "ایک اور رکن شامل کریں",
   "availability_slot_duration": "گاہک کے لیے دستیاب دن",
   "availability_slot_duration_hint": "نئی ریزرویشن بنانے کے لیے گاہک کے لیے دستیاب دن۔",
@@ -1365,4 +1366,3 @@
   "today_clients": "آج کے گاہک",
   "monthly_clients": "ماہانہ گاہک",
   "failed_to_load_data": "ڈیٹا لوڈ کرنے میں ناکامی"
-}

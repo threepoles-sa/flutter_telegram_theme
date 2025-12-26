@@ -1341,6 +1341,7 @@
       "showing_phone_dialog": "Ipinapakita ang phone link code dialog..."
     }
   },
+  "payment_was_cancelled_by_user": "Kinansela ng user ang pagbabayad",
   "add_another_member": "Magdagdag ng isa pang miyembro",
   "availability_slot_duration": "Mga magagamit na araw para sa customer",
   "availability_slot_duration_hint": "Ang mga araw na magagamit ng customer para gumawa ng bagong reserbasyon.",
@@ -1365,4 +1366,3 @@
   "today_clients": "Mga kliyente ngayon",
   "monthly_clients": "Buwanang kliyente",
   "failed_to_load_data": "Nabigong i-load ang data"
-}

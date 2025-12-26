@@ -1228,11 +1228,13 @@ class CustomBottomSheet {
                               }
 
                               if (closeSheet) {
-                                if (sheetContext.mounted) {
-                                  await Navigator.maybePop(sheetContext);
-                                } else if (context.mounted) {
-                                  await Navigator.maybePop(context);
-                                }
+                                try {
+                                  if (sheetContext.mounted) {
+                                    await Navigator.maybePop(sheetContext);
+                                  } else if (context.mounted) {
+                                    await Navigator.maybePop(context);
+                                  }
+                                } catch (_) {}
                               } else {
                                 isRetrying = true;
                                 setState(() => isLoading = false);
@@ -2160,6 +2162,18 @@ class CustomBottomSheet {
     required String message,
     required Future<void> Function(BuildContext context) onLoading,
   }) async {
+    // Validate context before attempting to show any modal
+    if (!context.mounted) {
+      logger.w('Cannot show loading indicator: context is not mounted');
+      // Still run the loading operation even if we can't show the indicator
+      try {
+        await onLoading(context);
+      } catch (e) {
+        logger.e('Error in onLoading with unmounted context', error: e);
+      }
+      return;
+    }
+
     // Track whether the sheet has already been dismissed by the user or
     // programmatically. We'll show the sheet first, run the loading future,
     // then close the sheet only if it's still open.
@@ -2204,7 +2218,7 @@ class CustomBottomSheet {
     // Run the loading operation. In all cases (success/failure) attempt to
     // close the sheet if it hasn't already been closed by the user.
     try {
-      await onLoading(context);
+      await onLoading(sheetContext ?? context);
     } finally {
       if (!sheetDismissed && sheetContext != null) {
         try {

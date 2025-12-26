@@ -1236,6 +1236,7 @@
   "availability_slot_duration": "الأيام المتاحة للعميل.",
   "availability_slot_duration_hint": "الأيام المتاحة للعميل لإنشاء حجز جديد",
   "payment_was_not_completed": "لم تكتمل عملية الدفع",
+  "payment_was_cancelled_by_user": "تم إلغاء الدفع بواسطة المستخدم",
   "whats_new": "ما الجديد؟",
   "shareek_whats": "شريك واتس",
   "no_chats_yet": "لا توجد محادثات بعد",
