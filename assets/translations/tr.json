@@ -1232,5 +1232,6 @@
   "monthly_cancelled": "Aylık İptaller",
   "today_clients": "Bugünün Müşterileri",
   "monthly_clients": "Aylık Müşteriler",
-  "failed_to_load_data": "Veriler yüklenemedi"
+  "failed_to_load_data": "Veriler yüklenemedi",
+  "web_reservation": "Web"
 }

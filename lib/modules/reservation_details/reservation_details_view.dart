@@ -37,6 +37,7 @@ import 'package:salon_template/widgets/invoice_download_button.dart';
 import 'package:salon_template/widgets/payment_retry_bottom_sheet.dart';
 import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:salon_template/widgets/web_reservation_flag.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
@@ -296,7 +297,6 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
             final double cash = result.value2;
             final double credit = result.value3;
             final bool useNearpay = result.value4;
-            final bool isRetrying = result.value5;
 
             // Update reservation payment details in cubit
             cubit.changePaymentMethod(selectedPaymentMethod);
@@ -659,7 +659,17 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                             // Reservation details
                             InfoCard(
                               bodyPadding: EdgeInsets.zero,
-                              title: Text(LocaleKeys.reservation_details.tr()),
+                              title: Row(
+                                children: <Widget>[
+                                  Expanded(
+                                    child: Text(
+                                      LocaleKeys.reservation_details.tr(),
+                                    ),
+                                  ),
+                                  if (reservation.isByCustomer)
+                                    const WebReservationFlag(),
+                                ],
+                              ),
                               body: Column(
                                 children: <Widget>[
                                   // Reservation number
@@ -805,7 +815,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                     ),
                                   ),
                                   subtitle: Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 8),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 8,
+                                    ),
                                     child: RoleChips(
                                       roles: state.specialist!.roles,
                                     ),

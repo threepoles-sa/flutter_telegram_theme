@@ -1258,5 +1258,6 @@
   "monthly_cancelled": "ملغيات هذا الشهر",
   "today_clients": "عملاء اليوم",
   "monthly_clients": "عملاء هذا الشهر",
-  "failed_to_load_data": "فشل في تحميل البيانات"
+  "failed_to_load_data": "فشل في تحميل البيانات",
+  "web_reservation": "ویب"
 }
