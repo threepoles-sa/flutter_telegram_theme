@@ -1233,5 +1233,6 @@
   "monthly_cancelled": "Gikansela karong buwan",
   "today_clients": "Mga kliyente karon",
   "monthly_clients": "Buwanang kliyente",
-  "failed_to_load_data": "Napakyas sa pag-load sa data"
+  "failed_to_load_data": "Napakyas sa pag-load sa data",
+  "web_reservation": "Web"
 }

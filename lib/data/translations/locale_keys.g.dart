@@ -1256,5 +1256,6 @@ abstract class  LocaleKeys {
   static const today_clients = 'today_clients';
   static const monthly_clients = 'monthly_clients';
   static const failed_to_load_data = 'failed_to_load_data';
+  static const web_reservation = 'web_reservation';
 
 }

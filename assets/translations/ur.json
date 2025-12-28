@@ -1233,5 +1233,6 @@
   "monthly_cancelled": "ماہانہ منسوخ شدہ",
   "today_clients": "آج کے گاہک",
   "monthly_clients": "ماہانہ گاہک",
-  "failed_to_load_data": "ڈیٹا لوڈ کرنے میں ناکامی"
+  "failed_to_load_data": "ڈیٹا لوڈ کرنے میں ناکامی",
+  "web_reservation": "ویب"
 }
