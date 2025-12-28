@@ -1208,6 +1208,7 @@
   "start_now": "Simulan ngayon",
   "the_easiest_app_to_manage_your_salon": "Ang pinakamadaling app para pamahalaan ang iyong salon",
   "payment_was_not_completed": "Hindi nakumpleto ang pagbabayad",
+  "payment_was_cancelled_by_user": "Kinansela ng user ang pagbabayad",
   "add_another_member": "Magdagdag ng isa pang miyembro",
   "availability_slot_duration": "Mga magagamit na araw para sa customer",
   "availability_slot_duration_hint": "Ang mga araw na magagamit ng customer para gumawa ng bagong reserbasyon.",

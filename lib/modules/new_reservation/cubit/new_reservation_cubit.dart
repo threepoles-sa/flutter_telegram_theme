@@ -838,7 +838,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   void updateRequestStatus(RequestStatus status) {
     final RequestStatus? currentStatus = !status.isLoading ? status : null;
-    emit(
+    safeEmit(
       state.copyWith(
         requestStatus: status,
         scheduleRequestStatus: currentStatus,

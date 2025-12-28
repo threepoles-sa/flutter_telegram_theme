@@ -1232,6 +1232,7 @@ abstract class  LocaleKeys {
   static const availability_slot_duration = 'availability_slot_duration';
   static const availability_slot_duration_hint = 'availability_slot_duration_hint';
   static const payment_was_not_completed = 'payment_was_not_completed';
+  static const payment_was_cancelled_by_user = 'payment_was_cancelled_by_user';
   static const whats_new = 'whats_new';
   static const add_another_member = 'add_another_member';
   static const legend = 'legend';

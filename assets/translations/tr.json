@@ -1208,6 +1208,7 @@
   "start_now": "Şimdi başla",
   "the_easiest_app_to_manage_your_salon": "Salonunuzu yönetmek için en kolay uygulama",
   "payment_was_not_completed": "Ödeme tamamlanmadı",
+  "payment_was_cancelled_by_user": "Ödeme kullanıcı tarafından iptal edildi",
   "add_another_member": "Başka bir üye ekle",
   "availability_slot_duration": "Müşteri için uygun günler",
   "availability_slot_duration_hint": "Müşterinin yeni bir rezervasyon oluşturabileceği uygun günler.",
