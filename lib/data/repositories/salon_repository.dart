@@ -384,16 +384,22 @@ class SalonRepository extends AbstractRepository {
       int shiftIndex = 0;
       for (final WeekDay day in weekDays) {
         for (final Period period in day.periods) {
+          final DateTime utcFrom = period.from.toUtc();
+          final DateTime utcTo = period.to.toUtc();
+          final String utcDayName = _dayNameFromDateTime(utcFrom, useUtc: true);
+
           final String prefix = 'shifts[$shiftIndex]';
           // prefer explicit period id when present
           if (period.id != null) {
             formBody['$prefix[id]'] = period.id;
           }
           // day name and times
-          formBody['$prefix[name_of_day]'] = day.name;
-          formBody['$prefix[start_time]'] =
-              period.from.toServerDateTimeOnlyFormat;
-          formBody['$prefix[end_time]'] = period.to.toServerDateTimeOnlyFormat;
+          // IMPORTANT:
+          // After converting to UTC, if the shift starts on a different day,
+          // send the UTC day name to the API.
+          formBody['$prefix[name_of_day]'] = utcDayName;
+          formBody['$prefix[start_time]'] = utcFrom.toServerDateTimeOnlyFormat;
+          formBody['$prefix[end_time]'] = utcTo.toServerDateTimeOnlyFormat;
           formBody['$prefix[is_active]'] = day.isOpen ? 1 : 0;
           shiftIndex++;
         }
@@ -439,14 +445,17 @@ class SalonRepository extends AbstractRepository {
       int shiftIndex = 0;
       for (final WeekDay day in workingHours) {
         for (final Period period in day.periods) {
+          final DateTime utcFrom = period.from.toUtc();
+          final DateTime utcTo = period.to.toUtc();
+          final String utcDayName = _dayNameFromDateTime(utcFrom, useUtc: true);
+
           final String prefix = 'shifts[$shiftIndex]';
           formBody['$prefix[type]'] = 'salon_shift';
           // optional shift name commented out by request
           // formBody['$prefix[name]'] = 'Morning Shift';
-          formBody['$prefix[name_of_day]'] = day.name;
-          formBody['$prefix[start_time]'] =
-              period.from.toServerDateTimeOnlyFormat;
-          formBody['$prefix[end_time]'] = period.to.toServerDateTimeOnlyFormat;
+          formBody['$prefix[name_of_day]'] = utcDayName;
+          formBody['$prefix[start_time]'] = utcFrom.toServerDateTimeOnlyFormat;
+          formBody['$prefix[end_time]'] = utcTo.toServerDateTimeOnlyFormat;
           formBody['$prefix[is_active]'] = day.isOpen ? 1 : 0;
           shiftIndex++;
         }
@@ -707,6 +716,7 @@ class SalonRepository extends AbstractRepository {
         body['custom_shifts[$i][start_time]'] =
             p.from.toServerDateTimeOnlyFormat;
         body['custom_shifts[$i][end_time]'] = p.to.toServerDateTimeOnlyFormat;
+        body['custom_shifts[$i][name_of_day]'] = _dayNameFromDateTime(p.from, useUtc: true);
         // if(forceUpdate) {
         //   body['custom_shifts[$i][force_update]'] = 1;
         // }
@@ -821,15 +831,22 @@ class SalonRepository extends AbstractRepository {
                   <String, dynamic>{};
 
               final String? periodId = entryMap['id']?.toString();
-              final String dayName =
+              final String dayNameFromApi =
                   (attributes['name_of_day'] ?? attributes['day_name'] ?? '')
                       .toString();
-              if (dayName.isEmpty) {
-                continue;
-              }
 
               final String start = attributes['start_time']?.toString() ?? '';
               final String end = attributes['end_time']?.toString() ?? '';
+
+              // Convert to local time, then determine the day by the local date
+              // (not by the backend-provided day name).
+              final String? dayName = _inferDayNameFromStart(
+                start,
+                fallbackDayName: dayNameFromApi,
+              );
+              if (dayName == null || dayName.isEmpty) {
+                continue;
+              }
 
               if (start.isNotEmpty && end.isNotEmpty) {
                 final Period? period = _parsePeriodWithId(
@@ -1027,18 +1044,23 @@ class SalonRepository extends AbstractRepository {
                 final String? periodId =
                     entryMap['id']?.toString() ?? attributes['id']?.toString();
 
-                final String dayName =
+                final String dayNameFromApi =
                     (attributes['name_of_day'] ?? attributes['day_name'] ?? '')
                         .toString();
-                if (dayName.isEmpty) {
-                  continue;
-                }
 
                 // Get user_id, defaulting to empty string if not present
                 final String userId = (attributes['user_id']?.toString()) ?? '';
 
                 final String start = attributes['start_time']?.toString() ?? '';
                 final String end = attributes['end_time']?.toString() ?? '';
+
+                final String? dayName = _inferDayNameFromStart(
+                  start,
+                  fallbackDayName: dayNameFromApi,
+                );
+                if (dayName == null || dayName.isEmpty) {
+                  continue;
+                }
 
                 // Initialize maps for this user if needed
                 periodsByUserAndDay.putIfAbsent(
@@ -1089,15 +1111,20 @@ class SalonRepository extends AbstractRepository {
                     final Map<String, dynamic> shift =
                         s as Map<String, dynamic>;
                     final String? periodId = shift['id']?.toString();
-                    final String dayName =
+                    final String dayNameFromApi =
                         (shift['name_of_day'] ?? shift['day_name'] ?? '')
                             .toString();
-                    if (dayName.isEmpty) {
-                      continue;
-                    }
 
                     final String start = shift['start_time']?.toString() ?? '';
                     final String end = shift['end_time']?.toString() ?? '';
+
+                    final String? dayName = _inferDayNameFromStart(
+                      start,
+                      fallbackDayName: dayNameFromApi,
+                    );
+                    if (dayName == null || dayName.isEmpty) {
+                      continue;
+                    }
 
                     if (start.isNotEmpty && end.isNotEmpty) {
                       final Period? period = _parsePeriodWithId(
@@ -1474,5 +1501,38 @@ class SalonRepository extends AbstractRepository {
     } catch (_) {
       return null;
     }
+  }
+
+  /// Infer a canonical day name from the start time string.
+  ///
+  /// Requirement:
+  /// - Convert to locale first.
+  /// - Then determine the day based on the date of the parsed time.
+  String? _inferDayNameFromStart(
+    String start, {
+    required String fallbackDayName,
+  }) {
+    if (start.isNotEmpty) {
+      final DateTime? parsed = DateTime.tryParse(start);
+      if (parsed != null) {
+        return _dayNameFromDateTime(parsed, useUtc: false);
+      }
+    }
+
+    return fallbackDayName.isNotEmpty ? fallbackDayName : null;
+  }
+
+  /// Convert a DateTime to a canonical weekday name used by the backend.
+  ///
+  /// Uses Sunday-start mapping (`weekday % 7`) to match the rest of the app.
+  String _dayNameFromDateTime(DateTime dt, {required bool useUtc}) {
+    final DateTime t = useUtc ? dt.toUtc() : dt.toLocal();
+    final int idx = t.weekday % 7; // Sunday => 0
+    if (idx >= 0 && idx < DateTimeUtils.weekDays.length) {
+      return DateTimeUtils.weekDays[idx];
+    }
+    return DateTimeUtils.weekDays.isNotEmpty
+        ? DateTimeUtils.weekDays.first
+        : 'sunday';
   }
 }
