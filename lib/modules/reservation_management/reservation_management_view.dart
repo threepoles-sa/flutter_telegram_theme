@@ -393,374 +393,491 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
       ],
       child: GradientBackground(
         color: kPrimaryColor.withAlpha(100),
-        child: Scaffold(
-          backgroundColor: kTransparent,
-          appBar: AppBar(
-            title: Text(LocaleKeys.the_reservations.tr()),
-            backgroundColor: Colors.transparent,
-          ),
-          floatingActionButton:
-              BlocBuilder<
-                ReservationManagementCubit,
-                ReservationManagementState
-              >(
-                buildWhen:
-                    (
-                      ReservationManagementState previous,
-                      ReservationManagementState current,
-                    ) =>
-                        previous.viewMode != current.viewMode ||
-                        previous.isTimelineExpanded !=
-                            current.isTimelineExpanded,
-                builder:
-                    (
-                      BuildContext context,
-                      ReservationManagementState state,
-                    ) => AnimatedSwitcher(
-                      duration: kAnimationDuration,
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
-                      transitionBuilder:
-                          (Widget child, Animation<double> anim) {
-                            final Animation<Offset> offset = Tween<Offset>(
-                              begin: const Offset(0, 0.2),
-                              end: Offset.zero,
-                            ).animate(anim);
-
-                            return SlideTransition(
-                              position: offset,
-                              child: FadeTransition(
-                                opacity: anim,
-                                child: child,
-                              ),
-                            );
-                          },
-                      child: (state.viewMode == ReservationViewMode.threeDays)
-                          ? FloatingActionButton(
-                              key: const ValueKey('fab_visible'),
-                              mini: true,
-                              onPressed: () {
-                                context
-                                    .read<ReservationManagementCubit>()
-                                    .toggleTimelineExpanded();
-                              },
-                              child: AnimatedRotation(
-                                turns: state.isTimelineExpanded ? 0.5 : 0,
-                                duration: kFastAnimationDuration,
-                                child: Icon(
-                                  state.isTimelineExpanded
-                                      ? Icons.compress
-                                      : Icons.expand,
-                                ),
-                              ),
-                            )
-                          : const SizedBox.shrink(key: ValueKey('fab_hidden')),
-                    ),
-              ),
-          body: BlocSelector<UserSettingsCubit, UserSettingsState, Tuple2<UserPreferences, Currency?>>(
-            selector: (UserSettingsState state) =>
-                Tuple2<UserPreferences, Currency?>(
-                  state.userPreferences,
-                  state.salonSettings?.currency,
-                ),
-            builder: (BuildContext context, Tuple2<UserPreferences, Currency?> settings) {
-              final UserPreferences userPreferences = settings.value1;
-              final String timeFormat = userPreferences.timeFormat;
-              final String dateFormat = userPreferences.dateFormat;
-              final String currency =
-                  settings.value2?.code ?? settings.value2?.code ?? '';
-
-              return BlocBuilder<
-                ReservationManagementCubit,
-                ReservationManagementState
-              >(
-                builder: (BuildContext context, ReservationManagementState state) {
-                  // Sync TabController with viewMode
-                  // TabController removed; UI driven directly from cubit viewMode
-
-                  // Auto-refresh the list once the first time the list view appears.
-                  // We use the controller to trigger refresh manually and disable
-                  // the built-in `refreshOnStart` so switching views doesn't
-                  // re-trigger refresh repeatedly.
-                  if (state.viewMode == ReservationViewMode.list &&
-                      !_hasAutoRefreshedList) {
-                    _hasAutoRefreshedList = true;
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) {
-                        try {
-                          easyRefreshController.callRefresh();
-                        } catch (_) {
-                          // ignore any errors if controller isn't ready
-                        }
-                      }
-                    });
-                  }
-
-                  // Wrap with EasyRefresh only for list view
-                  if (state.viewMode == ReservationViewMode.list) {
-                    return EasyRefresh.builder(
-                      key: const ValueKey('list_view_refresh'),
-                      controller: easyRefreshController,
-                      refreshOnStart: false,
-                      resetAfterRefresh: true,
-                      callRefreshOverOffset: 50,
-                      scrollBehaviorBuilder: (ScrollPhysics? physics) =>
-                          const BouncingScrollBehavior(),
-                      onRefresh: () async {
-                        final bool isSuccess = await context
-                            .read<ReservationManagementCubit>()
-                            .updateReservationGroup(
-                              userPreferences: userPreferences,
-                              reloadAllData: true,
-                            );
-                        return isSuccess
-                            ? IndicatorResult.success
-                            : IndicatorResult.fail;
-                      },
-                      onLoad: () async {
-                        final bool isSuccess = await context
-                            .read<ReservationManagementCubit>()
-                            .loadMoreReservations();
-                        return isSuccess
-                            ? IndicatorResult.success
-                            : IndicatorResult.noMore;
-                      },
-                      header: ClassicHeader(
-                        position: IndicatorPosition.locator,
-                        showMessage: false,
-                        safeArea: true,
-                        clamping: false,
-                        spacing: 0,
-                        triggerOffset: 24,
-                        textBuilder:
-                            (
-                              BuildContext context,
-                              IndicatorState state,
-                              String text,
-                            ) => Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
-                              child: Text(
-                                text,
-                                style: textTheme.titleMedium?.copyWith(
-                                  color: kDarkWhiteColor500,
-                                ),
-                              ),
-                            ),
-                        dragText: LocaleKeys.pull_to_refresh.tr(),
-                        armedText: LocaleKeys.drop_to_refresh.tr(),
-                        readyText: LocaleKeys.refreshing.tr(),
-                        processingText: LocaleKeys.refreshing.tr(),
-                        processedText: LocaleKeys.refreshed_successfully.tr(),
-                        failedText: LocaleKeys.failed_refreshed.tr(),
-                        noMoreText: LocaleKeys.no_more_data.tr(),
-                        messageText: LocaleKeys.loading.tr(),
+        child: BlocBuilder<ReservationManagementCubit, ReservationManagementState>(
+          buildWhen:
+              (
+                ReservationManagementState previous,
+                ReservationManagementState current,
+              ) => previous.viewMode != current.viewMode,
+          builder: (BuildContext context, ReservationManagementState state) => Scaffold(
+            backgroundColor: kTransparent,
+            appBar: AppBar(
+              title: Text(LocaleKeys.the_reservations.tr()),
+              backgroundColor: Colors.transparent,
+            ),
+            body: Stack(
+              children: <Widget>[
+                BlocSelector<
+                  UserSettingsCubit,
+                  UserSettingsState,
+                  Tuple2<UserPreferences, Currency?>
+                >(
+                  selector: (UserSettingsState state) =>
+                      Tuple2<UserPreferences, Currency?>(
+                        state.userPreferences,
+                        state.salonSettings?.currency,
                       ),
-                      footer: ClassicFooter(
-                        position: IndicatorPosition.locator,
-                        triggerOffset: 50,
-                        messageBuilder:
-                            (
-                              BuildContext context,
-                              IndicatorState state,
-                              String? text,
-                              DateTime? lastUpdated,
-                            ) => Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: <Widget>[
-                                  Text(
-                                    text ?? '',
-                                    style: textTheme.titleMedium?.copyWith(
-                                      color: kDarkWhiteColor500,
+                  builder: (BuildContext context, Tuple2<UserPreferences, Currency?> settings) {
+                    final UserPreferences userPreferences = settings.value1;
+                    final String timeFormat = userPreferences.timeFormat;
+                    final String dateFormat = userPreferences.dateFormat;
+                    final String currency =
+                        settings.value2?.code ?? settings.value2?.code ?? '';
+
+                    return BlocBuilder<
+                      ReservationManagementCubit,
+                      ReservationManagementState
+                    >(
+                      builder: (BuildContext context, ReservationManagementState state) {
+                        // Sync TabController with viewMode`
+                        // TabController removed; UI driven directly from cubit viewMode
+
+                        // Auto-refresh the list once the first time the list view appears.
+                        // We use the controller to trigger refresh manually and disable
+                        // the built-in `refreshOnStart` so switching views doesn't
+                        // re-trigger refresh repeatedly.
+                        if (state.viewMode == ReservationViewMode.list &&
+                            !_hasAutoRefreshedList) {
+                          _hasAutoRefreshedList = true;
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted) {
+                              try {
+                                easyRefreshController.callRefresh();
+                              } catch (_) {
+                                // ignore any errors if controller isn't ready
+                              }
+                            }
+                          });
+                        }
+
+                        // Wrap with EasyRefresh only for list view
+                        if (state.viewMode == ReservationViewMode.list) {
+                          return EasyRefresh.builder(
+                            key: const ValueKey('list_view_refresh'),
+                            controller: easyRefreshController,
+                            refreshOnStart: false,
+                            resetAfterRefresh: true,
+                            callRefreshOverOffset: 50,
+                            scrollBehaviorBuilder: (ScrollPhysics? physics) =>
+                                const BouncingScrollBehavior(),
+                            onRefresh: () async {
+                              final bool isSuccess = await context
+                                  .read<ReservationManagementCubit>()
+                                  .updateReservationGroup(
+                                    userPreferences: userPreferences,
+                                    reloadAllData: true,
+                                  );
+                              return isSuccess
+                                  ? IndicatorResult.success
+                                  : IndicatorResult.fail;
+                            },
+                            onLoad: () async {
+                              final bool isSuccess = await context
+                                  .read<ReservationManagementCubit>()
+                                  .loadMoreReservations();
+                              return isSuccess
+                                  ? IndicatorResult.success
+                                  : IndicatorResult.noMore;
+                            },
+                            header: ClassicHeader(
+                              position: IndicatorPosition.locator,
+                              showMessage: false,
+                              safeArea: true,
+                              clamping: false,
+                              spacing: 0,
+                              triggerOffset: 24,
+                              textBuilder:
+                                  (
+                                    BuildContext context,
+                                    IndicatorState state,
+                                    String text,
+                                  ) => Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    child: Text(
+                                      text,
+                                      style: textTheme.titleMedium?.copyWith(
+                                        color: kDarkWhiteColor500,
+                                      ),
                                     ),
                                   ),
-                                  if (lastUpdated != null)
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                        bottom: 5.0,
+                              dragText: LocaleKeys.pull_to_refresh.tr(),
+                              armedText: LocaleKeys.drop_to_refresh.tr(),
+                              readyText: LocaleKeys.refreshing.tr(),
+                              processingText: LocaleKeys.refreshing.tr(),
+                              processedText: LocaleKeys.refreshed_successfully
+                                  .tr(),
+                              failedText: LocaleKeys.failed_refreshed.tr(),
+                              noMoreText: LocaleKeys.no_more_data.tr(),
+                              messageText: LocaleKeys.loading.tr(),
+                            ),
+                            footer: ClassicFooter(
+                              position: IndicatorPosition.locator,
+                              triggerOffset: 50,
+                              messageBuilder:
+                                  (
+                                    BuildContext context,
+                                    IndicatorState state,
+                                    String? text,
+                                    DateTime? lastUpdated,
+                                  ) => Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: <Widget>[
+                                        Text(
+                                          text ?? '',
+                                          style: textTheme.titleMedium
+                                              ?.copyWith(
+                                                color: kDarkWhiteColor500,
+                                              ),
+                                        ),
+                                        if (lastUpdated != null)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: 5.0,
+                                            ),
+                                            child: Text(
+                                              '${LocaleKeys.last_updated_at.tr()} ${lastUpdated.formatDateToTimeWithLatinDigits(timeFormat: timeFormat, languageCode: languageCode)}',
+                                              style: textTheme.bodyMedium
+                                                  ?.copyWith(
+                                                    color: kGrayColor500,
+                                                  ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                              textBuilder:
+                                  (
+                                    BuildContext context,
+                                    IndicatorState state,
+                                    String text,
+                                  ) => Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    child: Text(
+                                      text,
+                                      style: textTheme.titleMedium?.copyWith(
+                                        color: kDarkWhiteColor500,
                                       ),
-                                      child: Text(
-                                        '${LocaleKeys.last_updated_at.tr()} ${lastUpdated.formatDateToTimeWithLatinDigits(timeFormat: timeFormat, languageCode: languageCode)}',
-                                        style: textTheme.bodyMedium?.copyWith(
-                                          color: kGrayColor500,
+                                    ),
+                                  ),
+                              dragText: LocaleKeys.pull_to_refresh.tr(),
+                              armedText: LocaleKeys.drop_to_refresh.tr(),
+                              readyText: LocaleKeys.refreshing.tr(),
+                              processingText: LocaleKeys.refreshing.tr(),
+                              processedText: LocaleKeys.refreshed_successfully
+                                  .tr(),
+                              failedText: LocaleKeys.failed_refreshed.tr(),
+                              noMoreText: LocaleKeys.no_more_data.tr(),
+                              showMessage: false,
+                            ),
+                            childBuilder:
+                                (
+                                  BuildContext context,
+                                  ScrollPhysics physics,
+                                ) => CustomScrollView(
+                                  physics: physics,
+                                  controller: scrollController,
+                                  slivers: <Widget>[
+                                    SliverAppBar(
+                                      expandedHeight: 140,
+                                      automaticallyImplyLeading: false,
+                                      toolbarHeight: 0,
+                                      pinned: true,
+                                      floating: true,
+                                      snap: true,
+                                      stretchTriggerOffset: 100,
+                                      backgroundColor: kWhiteColor,
+                                      elevation: 0,
+                                      stretch: false,
+                                      flexibleSpace: FlexibleSpaceBar(
+                                        background: Column(
+                                          children: <Widget>[
+                                            // FilterSection
+                                            FilterSection(
+                                              state: state,
+                                              easyRefreshController:
+                                                  easyRefreshController,
+                                              scrollController:
+                                                  scrollController,
+                                              user: user,
+                                              isFunctionActionAccessible:
+                                                  isFunctionActionAccessible,
+                                              currency: currency,
+                                              eventTag: _eventTags,
+                                              eventSender: _eventSender,
+                                            ),
+
+                                            // TabBar
+                                            ViewModeTabBar(
+                                              currentIndex:
+                                                  state.viewMode.index,
+                                              onTap: (int index) {
+                                                final ReservationViewMode mode =
+                                                    ReservationViewMode
+                                                        .values[index];
+                                                context
+                                                    .read<
+                                                      ReservationManagementCubit
+                                                    >()
+                                                    .setViewMode(mode);
+                                              },
+                                            ),
+                                          ],
                                         ),
                                       ),
                                     ),
-                                ],
-                              ),
-                            ),
-                        textBuilder:
+                                    const HeaderLocator.sliver(
+                                      clearExtent: false,
+                                    ),
+                                    ..._buildListViewSlivers(
+                                      context,
+                                      state,
+                                      timeFormat,
+                                      dateFormat,
+                                      currency,
+                                      appRouter,
+                                      textTheme,
+                                      size,
+                                      languageCode,
+                                    ),
+                                    const FooterLocator.sliver(
+                                      clearExtent: false,
+                                    ),
+                                  ],
+                                ),
+                          );
+                        }
+
+                        // For non-list views, use NestedScrollView to coordinate SliverAppBar with nested scrolling
+                        return NestedScrollView(
+                          controller: scrollController,
+                          floatHeaderSlivers: true,
+                          headerSliverBuilder:
+                              (
+                                BuildContext context,
+                                bool innerBoxIsScrolled,
+                              ) => <Widget>[
+                                SliverAppBar(
+                                  expandedHeight: 140,
+                                  automaticallyImplyLeading: false,
+                                  toolbarHeight: 0,
+                                  pinned: true,
+                                  floating: false,
+                                  snap: false,
+                                  stretchTriggerOffset: 100,
+                                  backgroundColor: kWhiteColor,
+                                  elevation: 0,
+                                  stretch: false,
+                                  forceElevated: innerBoxIsScrolled,
+                                  flexibleSpace: FlexibleSpaceBar(
+                                    background: Column(
+                                      children: <Widget>[
+                                        // FilterSection as Sliver
+                                        FilterSection(
+                                          state: state,
+                                          easyRefreshController:
+                                              easyRefreshController,
+                                          scrollController: scrollController,
+                                          user: user,
+                                          isFunctionActionAccessible:
+                                              isFunctionActionAccessible,
+                                          currency: currency,
+                                          eventTag: _eventTags,
+                                          eventSender: _eventSender,
+                                        ),
+
+                                        // TabBar
+                                        ViewModeTabBar(
+                                          currentIndex: state.viewMode.index,
+                                          onTap: (int index) {
+                                            final ReservationViewMode mode =
+                                                ReservationViewMode
+                                                    .values[index];
+                                            context
+                                                .read<
+                                                  ReservationManagementCubit
+                                                >()
+                                                .setViewMode(mode);
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                          body: _buildViewContent(
+                            context,
+                            context.read<ReservationManagementCubit>(),
+                            userPreferences,
+                            timeFormat,
+                            dateFormat,
+                            currency,
+                            appRouter,
+                            textTheme,
+                            size,
+                            languageCode,
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+                // Action buttons positioned at bottom with smooth transitions
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 16,
+                  child:
+                      BlocBuilder<
+                        ReservationManagementCubit,
+                        ReservationManagementState
+                      >(
+                        buildWhen:
+                            (
+                              ReservationManagementState previous,
+                              ReservationManagementState current,
+                            ) =>
+                                previous.viewMode != current.viewMode ||
+                                previous.isTimelineExpanded !=
+                                    current.isTimelineExpanded,
+                        builder:
                             (
                               BuildContext context,
-                              IndicatorState state,
-                              String text,
-                            ) => Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
-                              child: Text(
-                                text,
-                                style: textTheme.titleMedium?.copyWith(
-                                  color: kDarkWhiteColor500,
+                              ReservationManagementState state,
+                            ) => AnimatedSwitcher(
+                              duration: kAnimationDuration,
+                              switchInCurve: Curves.easeOutCubic,
+                              switchOutCurve: Curves.easeInCubic,
+                              transitionBuilder:
+                                  (Widget child, Animation<double> animation) =>
+                                      FadeTransition(
+                                        opacity: animation,
+                                        child: SlideTransition(
+                                          position: Tween<Offset>(
+                                            begin: const Offset(0, 0.2),
+                                            end: Offset.zero,
+                                          ).animate(animation),
+                                          child: child,
+                                        ),
+                                      ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                child: Row(
+                                  spacing: 12,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    if (state.viewMode ==
+                                        ReservationViewMode.threeDays)
+                                      FloatingActionButton(
+                                        heroTag: 'list_expand_fab',
+                                        key: const ValueKey('list_expand_fab'),
+                                        mini: true,
+                                        onPressed: () => context
+                                            .read<ReservationManagementCubit>()
+                                            .toggleTimelineExpanded(),
+                                        child: AnimatedRotation(
+                                          turns: state.isTimelineExpanded
+                                              ? 0.5
+                                              : 0,
+                                          duration: kFastAnimationDuration,
+                                          child: Icon(
+                                            state.isTimelineExpanded
+                                                ? Icons.compress
+                                                : Icons.expand,
+                                          ),
+                                        ),
+                                      ),
+
+                                    if (PermissionHelper.hasPermission(
+                                          PermissionKey.viewAppointments,
+                                        ) &&
+                                        !PermissionHelper.hasPermission(
+                                          PermissionKey.viewPurchases,
+                                        ) &&
+                                        PermissionHelper.hasPermission(
+                                          PermissionKey.createAppointment,
+                                        ))
+                                      Flexible(
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                          ),
+                                          child: ElevatedButton(
+                                            key: const ValueKey(
+                                              'create_reservation_button',
+                                            ),
+                                            style: ElevatedButton.styleFrom(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 14,
+                                                    vertical: 12,
+                                                  ),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                              ),
+                                            ),
+                                            onPressed:
+                                                isFunctionActionAccessible(
+                                                  action: FunctionAction
+                                                      .addReservation,
+                                                )
+                                                ? () {
+                                                    appRouter.push(
+                                                      NewReservationRoute(
+                                                        onReservationCreated:
+                                                            (
+                                                              Reservation value,
+                                                            ) =>
+                                                                context
+                                                                    .read<
+                                                                      ReservationManagementCubit
+                                                                    >()
+                                                                    .isClosed
+                                                                ? null
+                                                                : context
+                                                                      .read<
+                                                                        ReservationManagementCubit
+                                                                      >()
+                                                                      .updateReservationGroup(),
+                                                      ),
+                                                    );
+                                                  }
+                                                : null,
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: <Widget>[
+                                                const Icon(Icons.add),
+                                                const SizedBox(width: 8),
+                                                Text(
+                                                  LocaleKeys.adding_reservation
+                                                      .tr(),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
                             ),
-                        dragText: LocaleKeys.pull_to_refresh.tr(),
-                        armedText: LocaleKeys.drop_to_refresh.tr(),
-                        readyText: LocaleKeys.refreshing.tr(),
-                        processingText: LocaleKeys.refreshing.tr(),
-                        processedText: LocaleKeys.refreshed_successfully.tr(),
-                        failedText: LocaleKeys.failed_refreshed.tr(),
-                        noMoreText: LocaleKeys.no_more_data.tr(),
-                        showMessage: false,
                       ),
-                      childBuilder:
-                          (
-                            BuildContext context,
-                            ScrollPhysics physics,
-                          ) => CustomScrollView(
-                            physics: physics,
-                            controller: scrollController,
-                            slivers: <Widget>[
-                              SliverAppBar(
-                                expandedHeight: 140,
-                                automaticallyImplyLeading: false,
-                                toolbarHeight: 0,
-                                pinned: true,
-                                floating: true,
-                                snap: true,
-                                stretchTriggerOffset: 100,
-                                backgroundColor: kWhiteColor,
-                                elevation: 0,
-                                stretch: false,
-                                flexibleSpace: FlexibleSpaceBar(
-                                  background: Column(
-                                    children: <Widget>[
-                                      // FilterSection
-                                      FilterSection(
-                                        state: state,
-                                        easyRefreshController:
-                                            easyRefreshController,
-                                        scrollController: scrollController,
-                                        user: user,
-                                        isFunctionActionAccessible:
-                                            isFunctionActionAccessible,
-                                        currency: currency,
-                                        eventTag: _eventTags,
-                                        eventSender: _eventSender,
-                                      ),
-
-                                      // TabBar
-                                      ViewModeTabBar(
-                                        currentIndex: state.viewMode.index,
-                                        onTap: (int index) {
-                                          final ReservationViewMode mode =
-                                              ReservationViewMode.values[index];
-                                          context
-                                              .read<
-                                                ReservationManagementCubit
-                                              >()
-                                              .setViewMode(mode);
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const HeaderLocator.sliver(clearExtent: false),
-                              ..._buildListViewSlivers(
-                                context,
-                                state,
-                                timeFormat,
-                                dateFormat,
-                                currency,
-                                appRouter,
-                                textTheme,
-                                size,
-                                languageCode,
-                              ),
-                              const FooterLocator.sliver(clearExtent: false),
-                            ],
-                          ),
-                    );
-                  }
-
-                  // For non-list views, use NestedScrollView to coordinate SliverAppBar with nested scrolling
-                  return NestedScrollView(
-                    controller: scrollController,
-                    floatHeaderSlivers: true,
-                    headerSliverBuilder:
-                        (
-                          BuildContext context,
-                          bool innerBoxIsScrolled,
-                        ) => <Widget>[
-                          SliverAppBar(
-                            expandedHeight: 140,
-                            automaticallyImplyLeading: false,
-                            toolbarHeight: 0,
-                            pinned: true,
-                            floating: false,
-                            snap: false,
-                            stretchTriggerOffset: 100,
-                            backgroundColor: kWhiteColor,
-                            elevation: 0,
-                            stretch: false,
-                            forceElevated: innerBoxIsScrolled,
-                            flexibleSpace: FlexibleSpaceBar(
-                              background: Column(
-                                children: <Widget>[
-                                  // FilterSection as Sliver
-                                  FilterSection(
-                                    state: state,
-                                    easyRefreshController:
-                                        easyRefreshController,
-                                    scrollController: scrollController,
-                                    user: user,
-                                    isFunctionActionAccessible:
-                                        isFunctionActionAccessible,
-                                    currency: currency,
-                                    eventTag: _eventTags,
-                                    eventSender: _eventSender,
-                                  ),
-
-                                  // TabBar
-                                  ViewModeTabBar(
-                                    currentIndex: state.viewMode.index,
-                                    onTap: (int index) {
-                                      final ReservationViewMode mode =
-                                          ReservationViewMode.values[index];
-                                      context
-                                          .read<ReservationManagementCubit>()
-                                          .setViewMode(mode);
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                    body: _buildViewContent(
-                      context,
-                      context.read<ReservationManagementCubit>(),
-                      userPreferences,
-                      timeFormat,
-                      dateFormat,
-                      currency,
-                      appRouter,
-                      textTheme,
-                      size,
-                      languageCode,
-                    ),
-                  );
-                },
-              );
-            },
+                ),
+              ],
+            ),
           ),
         ),
       ),

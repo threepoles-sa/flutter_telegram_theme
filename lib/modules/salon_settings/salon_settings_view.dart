@@ -908,7 +908,9 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               !isSalonSetupDone;
 
                           final List<Widget> quickAccessTiles = <Widget>[
-                            if (canViewSettings)
+                            if (PermissionHelper.hasPermission(
+                              PermissionKey.viewPosDevices,
+                            ))
                               PatternGridTile(
                                 iconWidget: Image.asset(
                                   context.isRtl
@@ -921,7 +923,9 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                 onTap: () =>
                                     context.router.push(PosManagementRoute()),
                               ),
-                            if (canViewSettings)
+                            if (PermissionHelper.hasPermission(
+                              PermissionKey.manageSubscription,
+                            ))
                               PatternGridTile(
                                 icon: Icons.subscriptions,
                                 title: LocaleKeys.subscriptions_record.tr(),
