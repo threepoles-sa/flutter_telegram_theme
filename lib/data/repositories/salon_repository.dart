@@ -716,7 +716,10 @@ class SalonRepository extends AbstractRepository {
         body['custom_shifts[$i][start_time]'] =
             p.from.toServerDateTimeOnlyFormat;
         body['custom_shifts[$i][end_time]'] = p.to.toServerDateTimeOnlyFormat;
-        body['custom_shifts[$i][name_of_day]'] = _dayNameFromDateTime(p.from, useUtc: true);
+        body['custom_shifts[$i][name_of_day]'] = _dayNameFromDateTime(
+          p.from,
+          useUtc: true,
+        );
         // if(forceUpdate) {
         //   body['custom_shifts[$i][force_update]'] = 1;
         // }
